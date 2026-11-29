@@ -163,7 +163,7 @@ function cursorsSeen(RawServer $server, string $name = 'cursor'): array
     return $seen;
 }
 
-test('bhv pagination 001 a paged operation reads no page until the first item or page is requested', function (): void {
+test('a paged operation reads no page until the first item or page is requested', function (): void {
     $server = catalogServer(2, 2);
 
     $paginator = pagedApi($server)->listPetCatalogPages();
@@ -176,16 +176,16 @@ test('bhv pagination 001 a paged operation reads no page until the first item or
     expect($server->hits())->toBe(1);
     expect($pages)->toBeInstanceOf(\Generator::class);
     expect($iterator)->toBeInstanceOf(\Generator::class);
-});
+})->group('pagination001');
 
-test('bhv pagination 002 a token cursor operation yields every item of every page in order sending each next cursor', function (): void {
+test('a token cursor operation yields every item of every page in order sending each next cursor', function (): void {
     $server = catalogServer(3, 2);
 
     expect(petNames(pagedApi($server)->listPetCatalogPages()))->toBe(['p0-0', 'p0-1', 'p1-0', 'p1-1', 'p2-0', 'p2-1']);
     expect(cursorsSeen($server))->toBe([null, 'c1', 'c2']);
-});
+})->group('pagination002');
 
-test('bhv pagination 003 the next request is sent only when the consumer asks for more items', function (): void {
+test('the next request is sent only when the consumer asks for more items', function (): void {
     $server = catalogServer(3, 2);
     $items = pagedApi($server)->listPetCatalogPages()->items();
 
@@ -194,39 +194,39 @@ test('bhv pagination 003 the next request is sent only when the consumer asks fo
     expect($server->hits())->toBe(1);
     $items->next();
     expect($server->hits())->toBe(2);
-});
+})->group('pagination003');
 
-test('bhv pagination 004 an offset and limit operation advances the offset by the items received and ends on an empty page', function (): void {
+test('an offset and limit operation advances the offset by the items received and ends on an empty page', function (): void {
     $server = offsetServer();
 
     expect(petNames(pagedApi($server)->listPetOffsetsPages()))->toBe(['p0', 'p1', 'p2', 'p3', 'p4']);
     expect(cursorsSeen($server, 'offset'))->toBe([null, '2', '4', '5']);
-});
+})->group('pagination004');
 
-test('bhv pagination 005 a page number operation starts at the supplied page and increments it', function (): void {
+test('a page number operation starts at the supplied page and increments it', function (): void {
     $server = pageNumberServer();
 
     expect(petNames(pagedApi($server)->listPetPageNumbersPages()))->toBe(['p0', 'p1', 'p2', 'p3', 'p4']);
     expect(cursorsSeen($server, 'page'))->toBe([null, '2', '3', '4']);
-});
+})->group('pagination005');
 
-test('bhv pagination 006 an id cursor operation ends when has more is false', function (): void {
+test('an id cursor operation ends when has more is false', function (): void {
     $server = afterServer();
 
     expect(petNames(pagedApi($server)->listPetsAfterPages()))->toBe(['p0', 'p1', 'p2', 'p3', 'p4']);
     expect(cursorsSeen($server, 'starting_after'))->toBe([null, 'p1', 'p3']);
     expect($server->hits())->toBe(3);
-});
+})->group('pagination006');
 
-test('bhv pagination 007 a Link header operation follows rel next and ends when it is absent', function (): void {
+test('a Link header operation follows rel next and ends when it is absent', function (): void {
     $server = feedServer(3);
 
     expect(petNames(pagedApi($server)->listPetFeedPages()))->toBe(['f0', 'f1', 'f2']);
     expect(cursorsSeen($server, 'page'))->toBe([null, '1', '2']);
     expect($server->path(2))->toBe('/pet/feed');
-});
+})->group('pagination007');
 
-test('bhv pagination 008 a Link next URL on another origin is refused and no credentials are sent to it', function (): void {
+test('a Link next URL on another origin is refused and no credentials are sent to it', function (): void {
     $elsewhere = RawServer::serve(<<<'PHP'
         replyJson($socket, 200, (string) json_encode([['id' => 1, 'name' => 'stolen', 'photoUrls' => []]]));
         PHP);
@@ -247,9 +247,9 @@ test('bhv pagination 008 a Link next URL on another origin is refused and no cre
 
     expect($elsewhere->hits())->toBe(0);
     expect($origin->hits())->toBe(1);
-});
+})->group('pagination008');
 
-test('bhv pagination 009 an empty page with a next cursor continues and an absent null or empty cursor ends iteration', function (): void {
+test('an empty page with a next cursor continues and an absent null or empty cursor ends iteration', function (): void {
     foreach (['', ',"next_cursor":null', ',"next_cursor":""'] as $end) {
         $server = RawServer::serve(str_replace('END', $end, <<<'PHP'
             if (!isset(queryOf($head)['cursor'])) {
@@ -262,9 +262,9 @@ test('bhv pagination 009 an empty page with a next cursor continues and an absen
         expect(petNames(pagedApi($server)->listPetCatalogPages()))->toBe(['only']);
         expect($server->hits())->toBe(2);
     }
-});
+})->group('pagination009');
 
-test('bhv pagination 010 pages yield one page per response with its items status headers body and next cursor', function (): void {
+test('pages yield one page per response with its items status headers body and next cursor', function (): void {
     $server = catalogServer(2, 2);
 
     $pages = iterator_to_array(pagedApi($server)->listPetCatalogPages()->pages(), false);
@@ -278,16 +278,16 @@ test('bhv pagination 010 pages yield one page per response with its items status
     expect($pages[0]->result->data)->toBeInstanceOf(PetCatalogPage::class);
     expect($pages[0]->nextCursor)->toBe('c1');
     expect($pages[1]->nextCursor)->toBeNull();
-});
+})->group('pagination010');
 
-test('bhv pagination 011 the cursor passed to the paged method is the starting position and the first request sends it', function (): void {
+test('the cursor passed to the paged method is the starting position and the first request sends it', function (): void {
     $server = catalogServer(3, 1);
 
     expect(petNames(pagedApi($server)->listPetCatalogPages(new ListPetCatalogOptions(cursor: 'c1'))))->toBe(['p1-0', 'p2-0']);
     expect($server->query(0)['cursor'] ?? null)->toBe('c1');
-});
+})->group('pagination011');
 
-test('bhv pagination 012 resuming with the next cursor of a page continues with the following page', function (): void {
+test('resuming with the next cursor of a page continues with the following page', function (): void {
     $server = catalogServer(3, 1);
     $api = pagedApi($server);
     $resume = null;
@@ -298,9 +298,9 @@ test('bhv pagination 012 resuming with the next cursor of a page continues with 
 
     expect($resume)->toBe('c1');
     expect(petNames($api->listPetCatalogPages(new ListPetCatalogOptions(cursor: $resume))))->toBe(['p1-0', 'p2-0']);
-});
+})->group('pagination012');
 
-test('bhv pagination 013 every other parameter including the page size is repeated unchanged on each page request', function (): void {
+test('every other parameter including the page size is repeated unchanged on each page request', function (): void {
     $server = catalogServer(3, 1);
 
     petNames(pagedApi($server)->listPetCatalogPages(new ListPetCatalogOptions(limit: 1, headers: ['X-Keep' => 'yes'])));
@@ -311,9 +311,9 @@ test('bhv pagination 013 every other parameter including the page size is repeat
         expect($server->header('x-keep', $i))->toBe('yes');
     }
     expect(cursorsSeen($server))->toBe([null, 'c1', 'c2']);
-});
+})->group('pagination013');
 
-test('bhv pagination 014 a repeated cursor or an offset that does not advance raises a pagination error not a loop', function (): void {
+test('a repeated cursor or an offset that does not advance raises a pagination error not a loop', function (): void {
     $server = RawServer::serve(<<<'PHP'
         replyJson($socket, 200, (string) json_encode(['items' => [['id' => 1, 'name' => 'p' . $hit, 'photoUrls' => []]], 'next_cursor' => 'c1']));
         PHP);
@@ -333,9 +333,9 @@ test('bhv pagination 014 a repeated cursor or an offset that does not advance ra
 
     expect($server->hits())->toBe(2);
     expect($items->valid())->toBeFalse();
-});
+})->group('pagination014');
 
-test('bhv pagination 015 an error on a later page is raised after the earlier items are delivered and ends iteration', function (): void {
+test('an error on a later page is raised after the earlier items are delivered and ends iteration', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if (!isset(queryOf($head)['cursor'])) {
             replyJson($socket, 200, '{"items":[{"id":1,"name":"p0-0","photoUrls":[]},{"id":1,"name":"p0-1","photoUrls":[]}],"next_cursor":"c1"}');
@@ -358,9 +358,9 @@ test('bhv pagination 015 an error on a later page is raised after the earlier it
     expect($delivered)->toBe(['p0-0', 'p0-1']);
     expect($items->valid())->toBeFalse();
     expect($server->hits())->toBe(2);
-});
+})->group('pagination015');
 
-test('bhv pagination 016 a 503 on the second page is retried under the retry rules and iteration continues', function (): void {
+test('a 503 on the second page is retried under the retry rules and iteration continues', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if ($hit === 2) {
             replyJson($socket, 503, '{}', 'Retry-After: 0');
@@ -372,9 +372,9 @@ test('bhv pagination 016 a 503 on the second page is retried under the retry rul
 
     expect(petNames(pagedApi($server, 2)->listPetCatalogPages()))->toBe(['p0-0', 'p1-0']);
     expect(cursorsSeen($server))->toBe([null, 'c1', 'c1']);
-});
+})->group('pagination016');
 
-test('bhv pagination 017 the per call timeout headers and retry count apply to each page request', function (): void {
+test('the per call timeout headers and retry count apply to each page request', function (): void {
     $flaky = RawServer::serve(<<<'PHP'
         if ($hit % 2 === 1) {
             replyJson($socket, 503, '{}', 'Retry-After: 0');
@@ -403,9 +403,9 @@ test('bhv pagination 017 the per call timeout headers and retry count apply to e
     $first = $items->current();
     expect($first->name)->toBe('p0-0');
     expect(fn () => $items->next())->toThrow(NetworkTimeoutException::class);
-});
+})->group('pagination017');
 
-test('bhv pagination 018 stopping early sends no further request and leaves nothing to close', function (): void {
+test('stopping early sends no further request and leaves nothing to close', function (): void {
     $server = catalogServer(3, 2);
     $paginator = pagedApi($server)->listPetCatalogPages();
 
@@ -423,9 +423,9 @@ test('bhv pagination 018 stopping early sends no further request and leaves noth
     }
     expect($server->hits())->toBe(3);
     expect(in_array('close', methodsOf(Paginator::class), true))->toBeFalse();
-});
+})->group('pagination018');
 
-test('bhv pagination 019 cancelling mid iteration aborts the in flight page request and is not a timeout', function (): void {
+test('cancelling mid iteration aborts the in flight page request and is not a timeout', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if (!isset(queryOf($head)['cursor'])) {
             replyJson($socket, 200, '{"items":[{"id":1,"name":"p0-0","photoUrls":[]}],"next_cursor":"c1"}');
@@ -453,9 +453,9 @@ test('bhv pagination 019 cancelling mid iteration aborts the in flight page requ
     expect(microtime(true) - $started)->toBeLessThan(10.0);
     expect($server->awaitClientGone())->toBeTrue();
     expect($server->hits())->toBe(2);
-});
+})->group('pagination019');
 
-test('bhv pagination 020 iterating a second time starts again from the starting position', function (): void {
+test('iterating a second time starts again from the starting position', function (): void {
     $server = catalogServer(2, 2);
     $paginator = pagedApi($server)->listPetCatalogPages();
 
@@ -465,9 +465,9 @@ test('bhv pagination 020 iterating a second time starts again from the starting 
     expect($second)->toBe($first);
     expect($server->hits())->toBe(4);
     expect(cursorsSeen($server))->toBe([null, 'c1', null, 'c1']);
-});
+})->group('pagination020');
 
-test('bhv pagination 021 a page that does not decode fails with a serialization error after the earlier items', function (): void {
+test('a page that does not decode fails with a serialization error after the earlier items', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if (!isset(queryOf($head)['cursor'])) {
             replyJson($socket, 200, '{"items":[{"id":1,"name":"p0-0","photoUrls":[]}],"next_cursor":"c1"}');
@@ -481,9 +481,9 @@ test('bhv pagination 021 a page that does not decode fails with a serialization 
     expect($first->name)->toBe('p0-0');
     expect(fn () => $items->next())->toThrow(SerializationException::class);
     expect($items->valid())->toBeFalse();
-});
+})->group('pagination021');
 
-test('bhv pagination 022 a refreshed credential is used for the next page', function (): void {
+test('a refreshed credential is used for the next page', function (): void {
     $server = catalogServer(3, 1);
     $issued = new \stdClass();
     $issued->count = 0;
@@ -520,9 +520,9 @@ test('bhv pagination 022 a refreshed credential is used for the next page', func
     expect($server->header('authorization', 0))->toBe('Bearer token-1');
     expect($server->header('authorization', 1))->toBe('Bearer token-2');
     expect($server->header('authorization', 2))->toBe('Bearer token-3');
-});
+})->group('pagination022');
 
-test('bhv pagination 023 an error from a Link driven page request carries the path without the query', function (): void {
+test('an error from a Link driven page request carries the path without the query', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if (isset(queryOf($head)['page'])) {
             replyJson($socket, 500, '{}');
@@ -542,7 +542,7 @@ test('bhv pagination 023 an error from a Link driven page request carries the pa
         expect($failure->getRequestPath())->toBe('/pet/feed');
         expect($failure->getMessage())->not->toContain('s3');
     }
-});
+})->group('pagination023');
 
 /**
  * The names of the public methods of a class.
@@ -559,7 +559,7 @@ function methodsOf(string $class): array
     );
 }
 
-test('bhv pagination 024 an operation with ambiguous cursors several arrays or a non GET method gets no paged method', function (): void {
+test('an operation with ambiguous cursors several arrays or a non GET method gets no paged method', function (): void {
     $paged = array_values(array_filter(methodsOf(PetApi::class), static fn (string $name): bool => str_ends_with($name, 'Pages')));
     sort($paged);
 
@@ -574,9 +574,9 @@ test('bhv pagination 024 an operation with ambiguous cursors several arrays or a
         'listPetsAfterPages',
     ]);
     expect(methodsOf(PetApi::class))->toContain('listPetMatches');
-});
+})->group('pagination024');
 
-test('bhv pagination 025 a paged method has the same parameters in the same order as the base method', function (): void {
+test('a paged method has the same parameters in the same order as the base method', function (): void {
     foreach (methodsOf(PetApi::class) as $name) {
         if (!str_ends_with($name, 'Pages')) {
             continue;
@@ -592,17 +592,17 @@ test('bhv pagination 025 a paged method has the same parameters in the same orde
         expect((string) $pages->getReturnType())->toBe(Paginator::class);
         expect((string) $base->getReturnType())->not->toBe(Paginator::class);
     }
-});
+})->group('pagination025');
 
-test('bhv pagination 026 the generator option overrides inference and can switch an operation or the feature off', function (): void {
+test('the generator option overrides inference and can switch an operation or the feature off', function (): void {
     $methods = methodsOf(PetApi::class);
 
     expect($methods)->toContain('listPetEventsPages');
     expect($methods)->not->toContain('listPetArchivePages');
     expect($methods)->toContain('listPetArchive');
-});
+})->group('pagination026');
 
-test('bhv pagination 027 headers and options given to the paged method are sent on every page request', function (): void {
+test('headers and options given to the paged method are sent on every page request', function (): void {
     $server = feedServer(3);
 
     petNames(pagedApi($server)->listPetFeedPages(new ListPetFeedOptions(limit: 1, headers: ['X-Keep' => 'yes'])));
@@ -612,9 +612,9 @@ test('bhv pagination 027 headers and options given to the paged method are sent 
         expect($server->header('x-keep', $i))->toBe('yes');
     }
     expect($server->query(0)['limit'] ?? null)->toBe('1');
-});
+})->group('pagination027');
 
-test('bhv pagination 028 the next pages cursor comes from the accepted response never from a retried attempt', function (): void {
+test('the next pages cursor comes from the accepted response never from a retried attempt', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if ($hit === 1) {
             replyJson($socket, 503, '{"items":[],"next_cursor":"WRONG"}', 'Retry-After: 0');
@@ -626,9 +626,9 @@ test('bhv pagination 028 the next pages cursor comes from the accepted response 
 
     expect(petNames(pagedApi($server, 2)->listPetCatalogPages()))->toBe(['p0-0', 'p1-0']);
     expect(cursorsSeen($server))->toBe([null, null, 'c1']);
-});
+})->group('pagination028');
 
-test('bhv pagination 029 a next URL in the body is followed and a next URL on another origin is refused', function (): void {
+test('a next URL in the body is followed and a next URL on another origin is refused', function (): void {
     $server = nextUrlServer();
 
     expect(petNames(pagedApi($server)->listPetNextUrlPages()))->toBe(['f0', 'f1', 'f2']);
@@ -653,13 +653,13 @@ test('bhv pagination 029 a next URL in the body is followed and a next URL on an
 
     expect($elsewhere->hits())->toBe(0);
     expect($origin->hits())->toBe(1);
-});
+})->group('pagination029');
 
-test('bhv pagination 030 a vendor extension on an operation is read as a hint and the override option wins over it', function (): void {
+test('a vendor extension on an operation is read as a hint and the override option wins over it', function (): void {
     expect(methodsOf(PetApi::class))->toContain('listPetNotesPages');
-});
+})->group('pagination030');
 
-test('bhv pagination 031 a repeated cursor failure is a pagination error and is not a network error or an API error', function (): void {
+test('a repeated cursor failure is a pagination error and is not a network error or an API error', function (): void {
     expect(get_parent_class(PaginationException::class))->toBe(OpenAPIException::class);
     $server = RawServer::serve(<<<'PHP'
         replyJson($socket, 200, '{"items":[],"next_cursor":"c1"}');
@@ -673,11 +673,11 @@ test('bhv pagination 031 a repeated cursor failure is a pagination error and is 
         expect($failure)->not->toBeInstanceOf(ApiException::class);
         expect($failure)->not->toBeInstanceOf(NetworkException::class);
     }
-});
+})->group('pagination031');
 
-test('bhv pagination 032 an operation that is streamed is never also given a paged method', function (): void {
+test('an operation that is streamed is never also given a paged method', function (): void {
     foreach (methodsOf(StoreApi::class) as $name) {
         expect(str_ends_with($name, 'Pages'))->toBeFalse();
     }
     expect(methodsOf(StoreApi::class))->toContain('exportOrdersStream');
-});
+})->group('pagination032');

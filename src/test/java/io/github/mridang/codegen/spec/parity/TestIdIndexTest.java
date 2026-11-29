@@ -1,0 +1,196 @@
+package io.github.mridang.codegen.spec.parity;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+@SuppressWarnings("NullAway.Init")
+class TestIdIndexTest {
+
+  @TempDir Path sdk;
+
+  /** Each language's generated idiom for one test, and the name its runner reports. */
+  private static final List<List<String>> LANGUAGES =
+      List.of(
+        List.of(
+            "java",
+            "class RetryTest {\n  @Test\n  @Tag(\"transport014\")\n"
+                + "  @DisplayName(\"retries on 503\")\n  void retriesOn503() {}\n}\n",
+            "com.example.RetryTest",
+            "retriesOn503()"),
+        List.of(
+            "kotlin",
+            "class RetryTest {\n  @Test\n  @Tag(\"transport014\")\n  @DisplayName(\n"
+                + "    \"retries on \" +\n      \"503\",\n  )\n  fun retriesWhenUnavailable() {}\n}\n",
+            "com.example.RetryTest",
+            "retries on 503[jvm]"),
+        List.of(
+            "csharp",
+            "public class RetryTest\n{\n    [Fact(DisplayName = \"retries on 503\")]\n"
+                + "    [Trait(\"bhv\", \"transport014\")]\n    public async Task RetriesOn503()\n    {\n    }\n}\n",
+            "Test.RetryTest",
+            "Test.RetryTest.RetriesOn503"),
+        List.of(
+            "php",
+            "test('retries on 503', function (int $status): void {\n    expect(f('(', \"}\"))->toBe(1);\n"
+                + "})->with([503])->group('transport014');\n",
+            "P\\Tests\\RetryTest",
+            "retries on 503 with data set \"(503)\""),
+        List.of(
+            "python",
+            "class TestRetry:\n    @pytest.mark.bhv(\"transport014\")\n"
+                + "    async def test_retries_on_503(self) -> None:\n        pass\n",
+            "test.test_retry.TestRetry",
+            "test_retries_on_503[a-b]"),
+        List.of(
+            "ruby",
+            "describe 'retries' do\n  # bhv: transport014\n  it 'retries on 503' do\n  end\nend\n",
+            "RetryTest",
+            "test_0003_retries on 503"),
+        List.of(
+            "node",
+            "describe('retries', () => {\n  // bhv: transport014\n  test.each([\n    ['a'],\n  ])"
+                + "('retries on 503 %s', async (x) => {});\n});\n",
+            "retries",
+            "retries retries on 503 a"),
+        List.of(
+            "dart",
+            "group('retries', () {\n  test(\n      'retries on '\n      '503', tags: ['transport014'], () {});\n});\n",
+            "retry_test",
+            "retries retries on 503"),
+        List.of(
+            "go",
+            "package retry\n\n// bhv: transport014\nfunc TestRetry_RetriesOn503(t *testing.T) {\n}\n",
+            "example.com/retry",
+            "TestRetry_RetriesOn503/case_one"),
+        List.of(
+            "rust",
+            "mod tests {\n    #[tokio::test]\n    // bhv: transport014\n"
+                + "    async fn retries_on_503() {\n    }\n}\n",
+            "retry_test",
+            "tests::retries_on_503"),
+        List.of(
+            "swift",
+            "@Suite final class RetryTests {\n    // bhv: transport014\n"
+                + "    @Test(\"retries on 503\", arguments: [503])\n    func testRetriesOn503(status: Int) {\n    }\n}\n",
+            "RetryTests",
+            "testRetriesOn503(status:)"),
+        List.of(
+            "elixir",
+            "describe \"retries\" do\n  @tag bhv: \"transport014\"\n  test \"retries on 503\", %{api: api} do\n"
+                + "  end\nend\n",
+            "Elixir.RetryTest",
+            "test retries retries on 503"));
+
+  @Test
+  void shouldReadTheIdFromTheMetadataOfEveryLanguage() {
+    for (List<String> row : LANGUAGES) {
+      TestIdIndex index = new TestIdIndex(TestIdIndex.read(row.get(0), "retry_test", row.get(1)));
+
+      assertThat(index.size()).as(row.get(0)).isEqualTo(1);
+      assertThat(index.lookup(row.get(2), row.get(3)).id()).as(row.get(0)).contains("transport014");
+    }
+  }
+
+  @Test
+  void shouldFindNoIdForATestWithoutMetadata() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read("go", "retry_test", "package retry\n\nfunc TestRetries(t *testing.T) {\n}\n"));
+
+    assertThat(index.size()).isZero();
+    assertThat(index.lookup("retry", "TestRetries").id()).isEmpty();
+  }
+
+  @Test
+  void shouldNotReadAnIdThatOnlyTheNameCarries() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java", "RetryTest", "class RetryTest {\n  @Test\n  void bhvTransport014RetriesOn503() {}\n}\n"));
+
+    assertThat(index.lookup("RetryTest", "bhvTransport014RetriesOn503()").id()).isEmpty();
+  }
+
+  @Test
+  void shouldTellTwoTestsWithTheSameNameApartByTheirEnclosingClass() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "SerializerTest",
+                "class SerializerTest {\n  class PathTests {\n    @Tag(\"paths001\")\n"
+                    + "    void returnsTheString() {}\n  }\n  class QueryTests {\n    @Tag(\"query001\")\n"
+                    + "    void returnsTheString() {}\n  }\n}\n"));
+
+    assertThat(index.lookup("SerializerTest$QueryTests", "returnsTheString()").id())
+        .contains("query001");
+    assertThat(index.lookup("SerializerTest$PathTests", "returnsTheString()").id())
+        .contains("paths001");
+  }
+
+  @Test
+  void shouldPreferTheLongerNameThatEndsTheReportedName() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "node",
+                "selector",
+                "// bhv: headers001\ntest('returns false', () => {});\n"
+                    + "// bhv: headers002\ntest('json returns false', () => {});\n"));
+
+    assertThat(index.lookup("", "HeaderSelector json returns false").id()).contains("headers002");
+    assertThat(index.lookup("", "HeaderSelector returns false").id()).contains("headers001");
+  }
+
+  @Test
+  void shouldMatchTheValueARunnerSubstitutesForAPlaceholder() {
+    assertThat(TestIdIndex.key("a body that breaks %s is refused")).isEqualTo("abodythatbreaks*isrefused");
+    assertThat(TestIdIndex.key("refuses $value for ${name}")).isEqualTo("refuses*for*");
+    assertThat(TestIdIndex.matchLength("suiteabodythatbreaksmultipleofisrefused", "abodythatbreaks*isrefused"))
+        .isEqualTo(24);
+    assertThat(TestIdIndex.matchLength("abodythatbreaksmultipleofisrefusedtwice", "abodythatbreaks*isrefused"))
+        .isEqualTo(-1);
+  }
+
+  @Test
+  void shouldReportTwoIdsThatMatchEquallyWellAsAmbiguous() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "node",
+                "selector",
+                "// bhv: headers001\ntest('returns false', () => {});\n"
+                    + "// bhv: headers002\ntest('returns false', () => {});\n"));
+
+    TestIdIndex.Lookup lookup = index.lookup("", "returns false");
+
+    assertThat(lookup.id()).isEmpty();
+    assertThat(lookup.ambiguous()).containsExactly("headers001", "headers002");
+  }
+
+  @Test
+  void shouldScanTheTestSourcesOfAnSdkAndSkipDependencies() throws IOException {
+    write("test/retry.test.ts", "// bhv: transport014\ntest('retries on 503', () => {});\n");
+    write(
+        "node_modules/lib/x.test.ts", "// bhv: transport015\ntest('backs off', () => {});\n");
+    write("README.md", "// bhv: transport016\ntest('documented', () => {});\n");
+
+    TestIdIndex index = TestIdIndex.scan("node", sdk);
+
+    assertThat(index.size()).isEqualTo(1);
+    assertThat(index.lookup("retry", "retries on 503").id()).contains("transport014");
+  }
+
+  private void write(String path, String text) throws IOException {
+    Path file = sdk.resolve(path);
+    Files.createDirectories(file.getParent());
+    Files.write(file, text.getBytes(StandardCharsets.UTF_8));
+  }
+}

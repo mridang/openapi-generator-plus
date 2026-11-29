@@ -22,7 +22,8 @@ func mustBearer(t *testing.T, host, token string) *auth.BearerAuthenticator {
 	return a
 }
 
-func TestBhvAuthbearer009_BearerAuthenticator_RawTokenIsPrefixedWithBearer(t *testing.T) {
+// bhv: authbearer009
+func TestBearerAuthenticator_RawTokenIsPrefixedWithBearer(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "xyz")
 	headers := a.AuthHeaders()
@@ -31,7 +32,8 @@ func TestBhvAuthbearer009_BearerAuthenticator_RawTokenIsPrefixedWithBearer(t *te
 	}
 }
 
-func TestBhvAuthbearer003_BearerAuthenticator_AlreadyPrefixedTokenIsNotDoubled(t *testing.T) {
+// bhv: authbearer003
+func TestBearerAuthenticator_AlreadyPrefixedTokenIsNotDoubled(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "Bearer xyz")
 	headers := a.AuthHeaders()
@@ -40,7 +42,8 @@ func TestBhvAuthbearer003_BearerAuthenticator_AlreadyPrefixedTokenIsNotDoubled(t
 	}
 }
 
-func TestBhvAuthbearer007_BearerAuthenticator_LowercaseBearerPrefixIsStripped(t *testing.T) {
+// bhv: authbearer007
+func TestBearerAuthenticator_LowercaseBearerPrefixIsStripped(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "bearer xyz")
 	headers := a.AuthHeaders()
@@ -49,7 +52,8 @@ func TestBhvAuthbearer007_BearerAuthenticator_LowercaseBearerPrefixIsStripped(t 
 	}
 }
 
-func TestBhvAuthbearer008_BearerAuthenticator_MixedCaseBearerPrefixIsStripped(t *testing.T) {
+// bhv: authbearer008
+func TestBearerAuthenticator_MixedCaseBearerPrefixIsStripped(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "BeArEr xyz")
 	headers := a.AuthHeaders()
@@ -60,7 +64,8 @@ func TestBhvAuthbearer008_BearerAuthenticator_MixedCaseBearerPrefixIsStripped(t 
 
 // A token that merely starts with the letters "bearer" is a different
 // credential, so only a whole-word "Bearer " prefix is removed.
-func TestBhvAuthbearer015_BearerAuthenticator_TokenThatMerelyBeginsWithTheWordBearerIsKeptWhole(t *testing.T) {
+// bhv: authbearer015
+func TestBearerAuthenticator_TokenThatMerelyBeginsWithTheWordBearerIsKeptWhole(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "bearerxyz")
 	if got, want := a.AuthHeaders()["Authorization"], "Bearer bearerxyz"; got != want {
@@ -69,7 +74,8 @@ func TestBhvAuthbearer015_BearerAuthenticator_TokenThatMerelyBeginsWithTheWordBe
 }
 
 // The prefix is removed once: a doubled prefix keeps its second word.
-func TestBhvAuthbearer004_BearerAuthenticator_DoubledBearerPrefixIsStrippedOnlyOnce(t *testing.T) {
+// bhv: authbearer004
+func TestBearerAuthenticator_DoubledBearerPrefixIsStrippedOnlyOnce(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "Bearer Bearer xyz")
 	if got, want := a.AuthHeaders()["Authorization"], "Bearer Bearer xyz"; got != want {
@@ -79,7 +85,8 @@ func TestBhvAuthbearer004_BearerAuthenticator_DoubledBearerPrefixIsStrippedOnlyO
 
 // A Unicode space is not blank: the printable-ASCII rule rejects it, not the
 // empty-token rule, as for the api-key authenticator.
-func TestBhvAuthbearer016_BearerAuthenticator_UnicodeSpaceIsNotBlankSoThePrintableAsciiCheckRejectsIt(t *testing.T) {
+// bhv: authbearer016
+func TestBearerAuthenticator_UnicodeSpaceIsNotBlankSoThePrintableAsciiCheckRejectsIt(t *testing.T) {
 	t.Parallel()
 	for _, token := range []string{"\u00a0", "\u2003"} {
 		_, err := auth.NewBearerAuthenticator("https://api.example.com", token)
@@ -96,7 +103,8 @@ func TestBhvAuthbearer016_BearerAuthenticator_UnicodeSpaceIsNotBlankSoThePrintab
 // trailing newlines from .env / file reads; CRLF would inject the
 // Authorization header, and non-ASCII bytes are silently mangled per HTTP lib.
 // The constructor returns ErrInvalidBearerToken for all of them, never panics.
-func TestBhvAuthbearer005_BearerAuthenticator_EmptyTokenIsRejectedAtConstruction(t *testing.T) {
+// bhv: authbearer005
+func TestBearerAuthenticator_EmptyTokenIsRejectedAtConstruction(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"", "   ", "\t", "\f", "\v", "tok\r\nInjected: yes", "ñoño"} {
 		a, err := auth.NewBearerAuthenticator("https://api.example.com", bad)
@@ -125,7 +133,8 @@ func TestBhvAuthbearer005_BearerAuthenticator_EmptyTokenIsRejectedAtConstruction
 
 // A per-scheme wrapper prints its own type name, not the base authenticator's,
 // and stays redacted when it is formatted as a value or through %#v.
-func TestBhvAuthbearer001_BearerAuthenticator_TheBearerAuthenticatorNamesItselfWithTheTokenMasked(t *testing.T) {
+// bhv: authbearer001
+func TestBearerAuthenticator_TheBearerAuthenticatorNamesItselfWithTheTokenMasked(t *testing.T) {
 	t.Parallel()
 	w, err := auth.NewPetStoreBearerAuthenticator("https://api.example.com", "super-secret-token")
 	if err != nil {
@@ -141,7 +150,8 @@ func TestBhvAuthbearer001_BearerAuthenticator_TheBearerAuthenticatorNamesItselfW
 
 // authenticator-secret-in-default-string-repr: the bearer token must not leak
 // through the default string/format representation.
-func TestBhvAuthbearer011_BearerAuthenticator_RedactsTheTokenInToString(t *testing.T) {
+// bhv: authbearer011
+func TestBearerAuthenticator_RedactsTheTokenInToString(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "super-secret-token")
 	for _, s := range []string{a.String(), fmt.Sprintf("%v", a), fmt.Sprintf("%+v", a), fmt.Sprintf("%#v", a), fmt.Sprintf("%v", *a), fmt.Sprintf("%+v", *a), fmt.Sprintf("%#v", *a)} {
@@ -155,7 +165,8 @@ func TestBhvAuthbearer011_BearerAuthenticator_RedactsTheTokenInToString(t *testi
 }
 
 // The printed form shows the non-secret host and masks only the token.
-func TestBhvAuthbearer013_BearerAuthenticator_TheRedactedReprShowsTheHostAndMasksTheToken(t *testing.T) {
+// bhv: authbearer013
+func TestBearerAuthenticator_TheRedactedReprShowsTheHostAndMasksTheToken(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "super-secret-token")
 	want := `BearerAuthenticator{host: "https://api.example.com", token: ***}`
@@ -167,7 +178,8 @@ func TestBhvAuthbearer013_BearerAuthenticator_TheRedactedReprShowsTheHostAndMask
 // The service-token wrapper is a Bearer authenticator under its own name: it
 // emits the same header, refuses an empty token, and prints its own name with
 // the token masked.
-func TestBhvAuthbearer023_BearerAuthenticator_GeneratedBearerSchemeWrappersEmitABearerHeaderAndKeepTheirOwnName(t *testing.T) {
+// bhv: authbearer023
+func TestBearerAuthenticator_GeneratedBearerSchemeWrappersEmitABearerHeaderAndKeepTheirOwnName(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewServiceTokenAuthenticator("https://api.example.com", "xyz")
 	if err != nil {
@@ -187,7 +199,8 @@ func TestBhvAuthbearer023_BearerAuthenticator_GeneratedBearerSchemeWrappersEmitA
 
 // A token the provider returns is checked like a fixed token: a bad one fails
 // the call with ErrInvalidBearerToken and no header is built.
-func TestBhvAuthbearer002_BearerAuthenticator_AProviderResultIsValidatedLikeAFixedToken(t *testing.T) {
+// bhv: authbearer002
+func TestBearerAuthenticator_AProviderResultIsValidatedLikeAFixedToken(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBearerAuthenticatorWithProvider("https://api.example.com", func(context.Context) (string, error) {
 		return "bad\r\nX-Injected: yes", nil
@@ -202,7 +215,8 @@ func TestBhvAuthbearer002_BearerAuthenticator_AProviderResultIsValidatedLikeAFix
 
 // The generated scheme wrapper emits the bearer header and keeps the token out
 // of its printed form.
-func TestBhvAuthbearer006_BearerAuthenticator_GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken(t *testing.T) {
+// bhv: authbearer006
+func TestBearerAuthenticator_GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken(t *testing.T) {
 	t.Parallel()
 	w, err := auth.NewPetStoreBearerAuthenticator("https://api.example.com", "super-secret-token")
 	if err != nil {
@@ -218,7 +232,8 @@ func TestBhvAuthbearer006_BearerAuthenticator_GeneratedSchemeWrapperEmitsABearer
 
 // A token with a control or non-ASCII character is refused whichever it is, so
 // CR/LF cannot inject a header and non-ASCII bytes are never mangled.
-func TestBhvAuthbearer012_BearerAuthenticator_RejectsCRLFAndNonASCIICharactersPerRFC7230(t *testing.T) {
+// bhv: authbearer012
+func TestBearerAuthenticator_RejectsCRLFAndNonASCIICharactersPerRFC7230(t *testing.T) {
 	t.Parallel()
 	for _, token := range []string{"tok\r\nX-Injected: yes", "t\nok", "toké"} {
 		a, err := auth.NewBearerAuthenticator("https://api.example.com", token)
@@ -231,9 +246,10 @@ func TestBhvAuthbearer012_BearerAuthenticator_RejectsCRLFAndNonASCIICharactersPe
 	}
 }
 
-// TestBhvAuthbearer028 pins that a token holding a carriage return and line feed is
+// TestBearerAuthenticator_ABearerTokenContainingCRLFIsRejectedAtConstruction pins that a token holding a carriage return and line feed is
 // rejected when the authenticator is built, so no request is ever sent with it.
-func TestBhvAuthbearer028_BearerAuthenticator_ABearerTokenContainingCRLFIsRejectedAtConstruction(t *testing.T) {
+// bhv: authbearer028
+func TestBearerAuthenticator_ABearerTokenContainingCRLFIsRejectedAtConstruction(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBearerAuthenticator("https://api.example.com", "tok\r\nX-Injected: yes")
 
@@ -246,7 +262,8 @@ func TestBhvAuthbearer028_BearerAuthenticator_ABearerTokenContainingCRLFIsReject
 }
 
 // The token provider is asked again for every request, not once at construction.
-func TestBhvAuthbearer014_BearerAuthenticator_TokenProviderIsCalledForEveryRequest(t *testing.T) {
+// bhv: authbearer014
+func TestBearerAuthenticator_TokenProviderIsCalledForEveryRequest(t *testing.T) {
 	t.Parallel()
 	calls := 0
 	a, err := auth.NewBearerAuthenticatorWithProvider("https://api.example.com", func(context.Context) (string, error) {
@@ -268,7 +285,8 @@ func TestBhvAuthbearer014_BearerAuthenticator_TokenProviderIsCalledForEveryReque
 
 // A whitespace-only token of any ASCII blank kind is rejected when the
 // authenticator is constructed.
-func TestBhvAuthbearer017_BearerAuthenticator_WhitespaceOnlyTokenIsRejectedAtConstruction(t *testing.T) {
+// bhv: authbearer017
+func TestBearerAuthenticator_WhitespaceOnlyTokenIsRejectedAtConstruction(t *testing.T) {
 	t.Parallel()
 	for _, token := range []string{"   ", " \t\r\n\f\v "} {
 		a, err := auth.NewBearerAuthenticator("https://api.example.com", token)
@@ -282,7 +300,8 @@ func TestBhvAuthbearer017_BearerAuthenticator_WhitespaceOnlyTokenIsRejectedAtCon
 }
 
 // A token outside printable ASCII is refused at construction with ErrInvalidBearerToken.
-func TestBhvAuthbearer022_BearerAuthenticator_ABearerAuthenticatorRejectsANonASCIITokenAtConstruction(t *testing.T) {
+// bhv: authbearer022
+func TestBearerAuthenticator_ABearerAuthenticatorRejectsANonASCIITokenAtConstruction(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBearerAuthenticator("https://api.example.com", "tök"+"én")
 	if !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -294,7 +313,8 @@ func TestBhvAuthbearer022_BearerAuthenticator_ABearerAuthenticatorRejectsANonASC
 }
 
 // Line breaks alone are whitespace, so a token made only of them is refused at construction.
-func TestBhvAuthbearer027_BearerAuthenticator_ABearerAuthenticatorRejectsAWhitespaceOnlyToken(t *testing.T) {
+// bhv: authbearer027
+func TestBearerAuthenticator_ABearerAuthenticatorRejectsAWhitespaceOnlyToken(t *testing.T) {
 	t.Parallel()
 	for _, token := range []string{"\n", "\r", "\n\n"} {
 		a, err := auth.NewBearerAuthenticator("https://api.example.com", token)
@@ -307,7 +327,8 @@ func TestBhvAuthbearer027_BearerAuthenticator_ABearerAuthenticatorRejectsAWhites
 	}
 }
 
-func TestBhvAuth022_BearerAuthenticator_AnExplicitArgumentWinsOverTheTokenProviderWhichWinsOverTheEnvironment(t *testing.T) {
+// bhv: auth022
+func TestBearerAuthenticator_AnExplicitArgumentWinsOverTheTokenProviderWhichWinsOverTheEnvironment(t *testing.T) {
 	t.Parallel()
 	explicit, err := auth.NewBearerAuthenticator("https://api.example.com", "explicit-token")
 	if err != nil {
@@ -327,7 +348,8 @@ func TestBhvAuth022_BearerAuthenticator_AnExplicitArgumentWinsOverTheTokenProvid
 	}
 }
 
-func TestBhvAuth023_BearerAuthenticator_AnExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue(t *testing.T) {
+// bhv: auth023
+func TestBearerAuthenticator_AnExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBearerAuthenticator("https://api.example.com", "")
 	if err == nil {
@@ -336,7 +358,8 @@ func TestBhvAuth023_BearerAuthenticator_AnExplicitlyPassedEmptyCredentialIsRefus
 }
 
 // A construction error for rejected credentials never includes the rejected value.
-func TestBhvMisc017_BearerAuthenticator_AConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue(t *testing.T) {
+// bhv: misc017
+func TestBearerAuthenticator_AConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue(t *testing.T) {
 	t.Parallel()
 	const secret = "bad-token-value-42"
 	_, err := auth.NewBearerAuthenticator("https://api.example.com", "bad\n"+secret)
@@ -345,7 +368,8 @@ func TestBhvMisc017_BearerAuthenticator_AConstructionErrorForRejectedCredentials
 	}
 }
 
-func TestBhvMisc174_BearerAuthenticator_AHeaderValueRefusedForALineBreakOrNULByteIsNotRepeatedInTheError(t *testing.T) {
+// bhv: misc174
+func TestBearerAuthenticator_AHeaderValueRefusedForALineBreakOrNULByteIsNotRepeatedInTheError(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBearerAuthenticatorWithProvider("https://api.example.com", func(context.Context) (string, error) {
 		return "bad\r\nX-Injected: yes", nil

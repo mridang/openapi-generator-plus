@@ -32,7 +32,8 @@ func mustBasic(t *testing.T, host, username, password string) *auth.BasicAuthent
 	return a
 }
 
-func TestBhvAuthbasic011_BasicAuthenticator_ValidCredentialsProduceBasicHeader(t *testing.T) {
+// bhv: authbasic011
+func TestBasicAuthenticator_ValidCredentialsProduceBasicHeader(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 	headers := a.AuthHeaders()
@@ -58,22 +59,26 @@ func requireBasicRejected(t *testing.T, username, password string, want error) {
 	}
 }
 
-func TestBhvAuthbasic009_BasicAuthenticator_RejectsUsernameWithCrlfAtConstruction(t *testing.T) {
+// bhv: authbasic009
+func TestBasicAuthenticator_RejectsUsernameWithCrlfAtConstruction(t *testing.T) {
 	t.Parallel()
 	requireBasicRejected(t, "alice\r\n", "s3cret", auth.ErrBasicAuthUsernameControlChar)
 }
 
-func TestBhvAuthbasic007_BasicAuthenticator_RejectsPasswordWithNulAtConstruction(t *testing.T) {
+// bhv: authbasic007
+func TestBasicAuthenticator_RejectsPasswordWithNulAtConstruction(t *testing.T) {
 	t.Parallel()
 	requireBasicRejected(t, "alice", "s3c\x00ret", auth.ErrBasicAuthPasswordControlChar)
 }
 
-func TestBhvAuthbasic008_BasicAuthenticator_RejectsUsernameWithColonAtConstruction(t *testing.T) {
+// bhv: authbasic008
+func TestBasicAuthenticator_RejectsUsernameWithColonAtConstruction(t *testing.T) {
 	t.Parallel()
 	requireBasicRejected(t, "ali:ce", "s3cret", auth.ErrBasicAuthUsernameColon)
 }
 
-func TestBhvAuthbasic006_BasicAuthenticator_RedactsSecret(t *testing.T) {
+// bhv: authbasic006
+func TestBasicAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 	for _, s := range []string{a.String(), fmt.Sprintf("%v", a), fmt.Sprintf("%+v", a), fmt.Sprintf("%#v", a), fmt.Sprintf("%v", *a), fmt.Sprintf("%+v", *a), fmt.Sprintf("%#v", *a)} {
@@ -88,7 +93,8 @@ func TestBhvAuthbasic006_BasicAuthenticator_RedactsSecret(t *testing.T) {
 
 // Credentials are encoded as UTF-8 before the base64 step (RFC 7617 §2.1), so a
 // non-ASCII pair yields the same header in every SDK.
-func TestBhvAuthbasic004_BasicAuthenticator_NonAsciiCredentialsAreEncodedAsUtf8(t *testing.T) {
+// bhv: authbasic004
+func TestBasicAuthenticator_NonAsciiCredentialsAreEncodedAsUtf8(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "ünïcødé", "pässwörd")
 	headers := a.AuthHeaders()
@@ -98,7 +104,8 @@ func TestBhvAuthbasic004_BasicAuthenticator_NonAsciiCredentialsAreEncodedAsUtf8(
 }
 
 // The password is masked in every default string form, including the value form.
-func TestBhvAuthbasic005_BasicAuthenticator_PasswordIsNotLeakedInDefaultToString(t *testing.T) {
+// bhv: authbasic005
+func TestBasicAuthenticator_PasswordIsNotLeakedInDefaultToString(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 
@@ -111,7 +118,8 @@ func TestBhvAuthbasic005_BasicAuthenticator_PasswordIsNotLeakedInDefaultToString
 
 // The printed form shows the non-secret fields, host and username, and masks
 // only the password.
-func TestBhvAuthbasic010_BasicAuthenticator_TheRedactedReprShowsHostAndUsernameAndMasksThePassword(t *testing.T) {
+// bhv: authbasic010
+func TestBasicAuthenticator_TheRedactedReprShowsHostAndUsernameAndMasksThePassword(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 	want := `BasicAuthenticator{host: "https://api.example.com", username: "alice", password: ***}`
@@ -123,7 +131,8 @@ func TestBhvAuthbasic010_BasicAuthenticator_TheRedactedReprShowsHostAndUsernameA
 // Each per-scheme wrapper is a Basic authenticator under its own name: it emits
 // the same Authorization header, refuses the same malformed credentials, and
 // prints its own name with the password masked.
-func TestBhvAuthbasic002_BasicAuthenticator_GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword(t *testing.T) {
+// bhv: authbasic002
+func TestBasicAuthenticator_GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword(t *testing.T) {
 	t.Parallel()
 	const host = "https://api.example.com"
 	type wrapper interface {
@@ -156,7 +165,8 @@ func TestBhvAuthbasic002_BasicAuthenticator_GeneratedSchemeWrapperEmitsABasicHea
 }
 
 // A colon is allowed in the password; only the username is forbidden from carrying one.
-func TestBhvAuthbasic018_BasicAuthenticator_ABasicPasswordMayContainAColon(t *testing.T) {
+// bhv: authbasic018
+func TestBasicAuthenticator_ABasicPasswordMayContainAColon(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "pass:word")
 	want := "Basic " + base64.StdEncoding.EncodeToString([]byte("alice:pass:word"))
@@ -166,7 +176,8 @@ func TestBhvAuthbasic018_BasicAuthenticator_ABasicPasswordMayContainAColon(t *te
 }
 
 // The password is masked in every debug form of the authenticator, including when it is nested in another value.
-func TestBhvAuthbasic020_BasicAuthenticator_ABasicAuthenticatorMasksThePasswordInItsDebugOutput(t *testing.T) {
+// bhv: authbasic020
+func TestBasicAuthenticator_ABasicAuthenticatorMasksThePasswordInItsDebugOutput(t *testing.T) {
 	t.Parallel()
 	a := mustBasic(t, "https://api.example.com", "alice", "s3cret")
 	holder := struct{ Auth *auth.BasicAuthenticator }{a}
@@ -179,7 +190,8 @@ func TestBhvAuthbasic020_BasicAuthenticator_ABasicAuthenticatorMasksThePasswordI
 	}
 }
 
-func TestBhvErrors081_BasicAuthenticator_ACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong(t *testing.T) {
+// bhv: errors081
+func TestBasicAuthenticator_ACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong(t *testing.T) {
 	t.Parallel()
 	_, userErr := auth.NewBasicAuthenticator("https://api.example.com", "bad:user", "secret")
 	if userErr == nil || !strings.Contains(userErr.Error(), "username") || strings.Contains(userErr.Error(), "password") {
@@ -192,7 +204,8 @@ func TestBhvErrors081_BasicAuthenticator_ACredentialRefusedAtConstructionNamesWh
 }
 
 // The username of a Basic authenticator may not contain a colon (RFC 7617 section 2).
-func TestBhvAuth036_BasicAuthenticator_ABasicAuthenticatorRejectsAUsernameContainingAColonWithAnError(t *testing.T) {
+// bhv: auth036
+func TestBasicAuthenticator_ABasicAuthenticatorRejectsAUsernameContainingAColonWithAnError(t *testing.T) {
 	t.Parallel()
 	a, err := auth.NewBasicAuthenticator("https://api.example.com", "user:name", "secret")
 	if !errors.Is(err, auth.ErrBasicAuthUsernameColon) || a != nil {
@@ -235,7 +248,8 @@ func digestAnswer(t *testing.T, challenge string) string {
 
 // The MD5 answer to the RFC 7616 example challenge has the published response
 // and the header fields in the fixed order.
-func TestBhvAuthdigest700_BasicAuthenticator_TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder(t *testing.T) {
+// bhv: authdigest700
+func TestBasicAuthenticator_TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder(t *testing.T) {
 	t.Parallel()
 	got := digestAnswer(t, `Digest realm="http-auth@example.org", qop="auth, auth-int", algorithm=MD5, nonce="`+digestNonce+`", opaque="`+digestOpaque+`"`)
 	want := `Digest username="Mufasa", realm="http-auth@example.org", nonce="` + digestNonce + `", uri="/dir/index.html", algorithm=MD5, response="8ca523f5e9506fed4657c9700eebdbec", qop=auth, nc=00000001, cnonce="` + digestCnonce + `", opaque="` + digestOpaque + `"`
@@ -246,7 +260,8 @@ func TestBhvAuthdigest700_BasicAuthenticator_TheMD5AnswerToTheRFC7616ExampleChal
 
 // The SHA-256 answer to the RFC 7616 example has the published response, and
 // the -sess variants hash the first value again with the nonce and the cnonce.
-func TestBhvAuthdigest701_BasicAuthenticator_TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse(t *testing.T) {
+// bhv: authdigest701
+func TestBasicAuthenticator_TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		algorithm string
@@ -268,7 +283,8 @@ func TestBhvAuthdigest701_BasicAuthenticator_TheSHA256DigestAnswerToTheRFC7616Ex
 // A challenge without qop is answered in the RFC 2069 form, with no qop, nc or
 // cnonce; opaque is echoed only when sent and algorithm only when named, as
 // written.
-func TestBhvAuthdigest704_BasicAuthenticator_AChallengeWithoutQopIsAnsweredInTheRFC2069Form(t *testing.T) {
+// bhv: authdigest704
+func TestBasicAuthenticator_AChallengeWithoutQopIsAnsweredInTheRFC2069Form(t *testing.T) {
 	t.Parallel()
 	plain := digestAnswer(t, `Digest realm="http-auth@example.org", nonce="`+digestNonce+`"`)
 	if want := `Digest username="Mufasa", realm="http-auth@example.org", nonce="` + digestNonce + `", uri="/dir/index.html", response="7b2cc3b30e75b4777ea31027084363fd"`; plain != want {
@@ -282,7 +298,8 @@ func TestBhvAuthdigest704_BasicAuthenticator_AChallengeWithoutQopIsAnsweredInThe
 
 // A challenge that offers only qop=auth-int, or names an unknown algorithm, is
 // not answered: nothing is accepted and no header is produced.
-func TestBhvAuthdigest705_BasicAuthenticator_AChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered(t *testing.T) {
+// bhv: authdigest705
+func TestBasicAuthenticator_AChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered(t *testing.T) {
 	t.Parallel()
 	for _, challenge := range []string{
 		`Digest realm="r", nonce="n", qop="auth-int"`,
@@ -301,7 +318,8 @@ func TestBhvAuthdigest705_BasicAuthenticator_AChallengeOfferingOnlyQopAuthIntOrA
 
 // An empty username, a line break or NUL in either field, or a double quote in
 // the username fails at construction, and the string form masks the password.
-func TestBhvAuthdigest706_BasicAuthenticator_DigestCredentialsAreCheckedAtConstructionAndThePasswordIsMasked(t *testing.T) {
+// bhv: authdigest706
+func TestBasicAuthenticator_DigestCredentialsAreCheckedAtConstructionAndThePasswordIsMasked(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		username, password string

@@ -14,7 +14,8 @@ describe Petstore::Client::CallHook do
 
   let(:outcome) { Petstore::Client::CallOutcome.new(status_code: 200, headers: {}, error: nil) }
 
-  it 'bhv_hooks_020 chained hooks start in order finish their observers in reverse and skip a no op hook' do
+  # bhv: hooks020
+  it 'chained hooks start in order finish their observers in reverse and skip a no op hook' do
     log = [] # : Array[String]
     first = RecordingCallHook.new('first', log)
     second = RecordingCallHook.new('second', log)
@@ -40,7 +41,8 @@ describe Petstore::Client::CallHook do
     _(skipped).must_equal ['start last', 'finish last']
   end
 
-  it 'bhv_langruby_022 every observer in a call hook chain runs even when one of them fails' do
+  # bhv: langruby022
+  it 'every observer in a call hook chain runs even when one of them fails' do
     failing = Object.new
     failing.define_singleton_method(:start) do |_info, _headers|
       observer = Object.new
@@ -54,7 +56,8 @@ describe Petstore::Client::CallHook do
     _(after.outcomes).must_equal [outcome]
   end
 
-  it 'bhv_langruby_023 the values describing a call are exposed as frozen values' do
+  # bhv: langruby023
+  it 'the values describing a call are exposed as frozen values' do
     _(info.operation_id).must_equal 'getItem'
     _(info.http_method).must_equal 'GET'
     _(info.url_template).must_equal '/items/{id}'

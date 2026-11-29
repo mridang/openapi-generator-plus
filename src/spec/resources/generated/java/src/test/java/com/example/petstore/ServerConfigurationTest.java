@@ -19,12 +19,15 @@ import com.example.petstore.errors.OpenAPIException;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ServerConfigurationTest {
 
   @Test
-  void bhvServers009ResolvesUrlTemplateUsingDefaultVariableValues() {
+  @Tag("servers009")
+  @DisplayName("resolves url template using default variable values")
+  void resolvesUrlTemplateUsingDefaultVariableValues() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com/v{version}",
@@ -37,13 +40,17 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers028TheGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation() {
+  @Tag("servers028")
+  @DisplayName("the generated server list and its variables cannot be changed after creation")
+  void theGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation() {
     org.junit.jupiter.api.Assertions.assertThrows(
         UnsupportedOperationException.class, () -> Servers.ALL.add(Servers.ALL.get(0)));
   }
 
   @Test
-  void bhvServers001APartialOverrideKeepsTheOtherVariablesDefaults() {
+  @Tag("servers001")
+  @DisplayName("a partial override keeps the other variables defaults")
+  void aPartialOverrideKeepsTheOtherVariablesDefaults() {
     // "env" is overridden, "version" is left to its default — the resolved
     // URL must mix both.
     ServerConfiguration config =
@@ -58,7 +65,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers006ExposesTheRawTemplateAndDescription() {
+  @Tag("servers006")
+  @DisplayName("exposes the raw template and description")
+  void exposesTheRawTemplateAndDescription() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com",
@@ -70,7 +79,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers008RejectsOverrideValueOutsideTheVariableEnum() {
+  @Tag("servers008")
+  @DisplayName("rejects override value outside the variable enum")
+  void rejectsOverrideValueOutsideTheVariableEnum() {
     // server-variable-enum-validation: an override that is not in the
     // variable's enum is rejected at resolution time.
     ServerConfiguration config =
@@ -90,7 +101,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers004DefaultValueOutsideTheEnumIsRejected() {
+  @Tag("servers004")
+  @DisplayName("default value outside the enum is rejected")
+  void defaultValueOutsideTheEnumIsRejected() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com",
@@ -104,7 +117,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers014VariableWithoutAnEnumAcceptsAnyOverride() {
+  @Tag("servers014")
+  @DisplayName("variable without an enum accepts any override")
+  void variableWithoutAnEnumAcceptsAnyOverride() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com",
@@ -116,7 +131,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers011TemplateWithoutVariablesIsReturnedUnchanged() {
+  @Tag("servers011")
+  @DisplayName("template without variables is returned unchanged")
+  void templateWithoutVariablesIsReturnedUnchanged() {
     ServerConfiguration config =
         new ServerConfiguration("https://api.example.com/v1", null, Map.of());
 
@@ -125,7 +142,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers002AVariableRepeatedInTheTemplateIsReplacedEverywhere() {
+  @Tag("servers002")
+  @DisplayName("a variable repeated in the template is replaced everywhere")
+  void aVariableRepeatedInTheTemplateIsReplacedEverywhere() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{region}.cdn.example.com/{region}/v1",
@@ -137,7 +156,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers005DoesNotExpandAPlaceholderThatASubstitutedValueIntroduces() {
+  @Tag("servers005")
+  @DisplayName("does not expand a placeholder that a substituted value introduces")
+  void doesNotExpandAPlaceholderThatASubstitutedValueIntroduces() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com/{version}",
@@ -152,7 +173,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers007LeavesAnUnknownPlaceholderInTheTemplateUntouched() {
+  @Tag("servers007")
+  @DisplayName("leaves an unknown placeholder in the template untouched")
+  void leavesAnUnknownPlaceholderInTheTemplateUntouched() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com/{other}",
@@ -163,7 +186,10 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers025ChangingTheVariablesMapAServerConfigurationWasBuiltFromDoesNotChangeIt() {
+  @Tag("servers025")
+  @DisplayName(
+      "changing the variables map a server configuration was built from does not change it")
+  void changingTheVariablesMapAServerConfigurationWasBuiltFromDoesNotChangeIt() {
     java.util.Map<String, ServerVariable> source = new java.util.HashMap<>();
     source.put("env", new ServerVariable("prod", null, List.of()));
     ServerConfiguration config =
@@ -177,7 +203,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers026ChangingTheAllowedValuesAServerVariableWasBuiltFromDoesNotChangeThem() {
+  @Tag("servers026")
+  @DisplayName("changing the allowed values a server variable was built from does not change them")
+  void changingTheAllowedValuesAServerVariableWasBuiltFromDoesNotChangeThem() {
     java.util.List<String> allowed = new java.util.ArrayList<>(List.of("prod"));
     ServerVariable variable = new ServerVariable("prod", null, allowed);
     ServerConfiguration config =
@@ -190,7 +218,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers003AcceptsAnOverrideValueThatIsInTheVariableEnum() {
+  @Tag("servers003")
+  @DisplayName("accepts an override value that is in the variable enum")
+  void acceptsAnOverrideValueThatIsInTheVariableEnum() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com",
@@ -201,7 +231,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers010SubstitutesVariablesWithTheirDefaultValues() {
+  @Tag("servers010")
+  @DisplayName("substitutes variables with their default values")
+  void substitutesVariablesWithTheirDefaultValues() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com/v{version}",
@@ -214,7 +246,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers012TheRejectionNamesTheValueTheVariableAndTheAllowedValues() {
+  @Tag("servers012")
+  @DisplayName("the rejection names the value the variable and the allowed values")
+  void theRejectionNamesTheValueTheVariableAndTheAllowedValues() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{region}.cdn.example.com",
@@ -230,7 +264,10 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers501AServerKeepsTheNameItWasBuiltWithAndAServerBuiltWithoutANameHasNone() {
+  @Tag("servers501")
+  @DisplayName(
+      "a server keeps the name it was built with and a server built without a name has none")
+  void aServerKeepsTheNameItWasBuiltWithAndAServerBuiltWithoutANameHasNone() {
     ServerConfiguration named =
         new ServerConfiguration("https://api.example.com", null, Map.of(), "primary");
     ServerConfiguration unnamed =
@@ -241,14 +278,18 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers502LookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames() {
+  @Tag("servers502")
+  @DisplayName("looking up a server by a name that no server has fails listing the known names")
+  void lookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames() {
     IllegalArgumentException ex =
         assertThrowsExactly(IllegalArgumentException.class, () -> Servers.byName("missing"));
     assertEquals("Unknown server name 'missing'. Known names: []", ex.getMessage());
   }
 
   @Test
-  void bhvServers015AllowsANullDescription() {
+  @Tag("servers015")
+  @DisplayName("allows a null description")
+  void allowsANullDescription() {
     ServerConfiguration config = new ServerConfiguration("https://api.example.com", null, Map.of());
 
     assertNull(config.getDescription());
@@ -256,7 +297,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers013TheThirdGlobalServerKeepsItsHostileTextUnchanged() {
+  @Tag("servers013")
+  @DisplayName("the third global server keeps its hostile text unchanged")
+  void theThirdGlobalServerKeepsItsHostileTextUnchanged() {
     ServerConfiguration server = Servers.SERVER_2;
 
     assertEquals("https://{tenant}.example.com/api", server.getUrlTemplate());
@@ -268,7 +311,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers020APerOperationServerVariableValueOutsideItsEnumIsRejected() {
+  @Tag("servers020")
+  @DisplayName("a per operation server variable value outside its enum is rejected")
+  void aPerOperationServerVariableValueOutsideItsEnumIsRejected() {
     ServerConfiguration server = Servers.SERVER_2;
 
     IllegalArgumentException ex =
@@ -280,7 +325,10 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers021AServerURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw() {
+  @Tag("servers021")
+  @DisplayName(
+      "a server URL with special characters in its defaults and enum values resolves them raw")
+  void aServerURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw() {
     ServerConfiguration server = Servers.SERVER_2;
 
     assertEquals("https://o'neil.example.com/api", server.getUrl());
@@ -288,7 +336,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvServers023AServerVariableValueContainingReplacementPatternsIsSubstitutedLiterally() {
+  @Tag("servers023")
+  @DisplayName("a server variable value containing replacement patterns is substituted literally")
+  void aServerVariableValueContainingReplacementPatternsIsSubstitutedLiterally() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com",
@@ -299,7 +349,10 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvMisc154EditingTheVariablesMapFromAServerConfigurationDoesNotChangeTheConfiguration() {
+  @Tag("misc154")
+  @DisplayName(
+      "editing the variables map from a server configuration does not change the configuration")
+  void editingTheVariablesMapFromAServerConfigurationDoesNotChangeTheConfiguration() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.example.com",
@@ -313,7 +366,10 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvMisc155AServerURLWithAnUnsetEnumVariableIsRefusedNamingTheVariableAndItsValues() {
+  @Tag("misc155")
+  @DisplayName(
+      "a server URL with an unset enum variable is refused naming the variable and its values")
+  void aServerURLWithAnUnsetEnumVariableIsRefusedNamingTheVariableAndItsValues() {
     IllegalArgumentException thrown =
         assertThrowsExactly(
             IllegalArgumentException.class,
@@ -329,8 +385,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvMisc156TheListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared()
-      throws Exception {
+  @Tag("misc156")
+  @DisplayName("the list of all generated servers keeps the order in which they are declared")
+  void theListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared() throws Exception {
     List<ServerConfiguration> declared = new java.util.ArrayList<>();
     for (int index = 0; ; index++) {
       try {
@@ -343,7 +400,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvMisc157AServerBuiltWithExplicitVariableValuesResolvesThoseValuesIntoItsURL() {
+  @Tag("misc157")
+  @DisplayName("a server built with explicit variable values resolves those values into its URL")
+  void aServerBuiltWithExplicitVariableValuesResolvesThoseValuesIntoItsURL() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com/v{version}",
@@ -359,17 +418,19 @@ class ServerConfigurationTest {
   }
 
   @Test
-  void bhvMisc158AServerBuiltWithAFixedURLReportsExactlyThatURLUnchanged() {
+  @Tag("misc158")
+  @DisplayName("a server built with a fixed URL reports exactly that URL unchanged")
+  void aServerBuiltWithAFixedURLReportsExactlyThatURLUnchanged() {
     assertEquals(
         "https://example.com/api/v1",
         new ServerConfiguration("https://example.com/api/v1").getUrl());
   }
 
   @Test
+  @Tag("misc278")
   @DisplayName(
-      "bhvMisc278 a templated server URL resolves from each variables default when no overrides are"
-          + " given")
-  void bhvMisc278ATemplatedServerURLResolvesFromEachVariablesDefaultWhenNoOverridesAreGiven() {
+      "a templated server URL resolves from each variables default when no overrides are given")
+  void aTemplatedServerURLResolvesFromEachVariablesDefaultWhenNoOverridesAreGiven() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.example.com/v{version}",
@@ -380,10 +441,10 @@ class ServerConfigurationTest {
   }
 
   @Test
+  @Tag("misc297")
   @DisplayName(
-      "bhvMisc297 server URL template variables are replaced with the supplied values when the URL"
-          + " is built")
-  void bhvMisc297ServerURLTemplateVariablesAreReplacedWithTheSuppliedValuesWhenTheURLIsBuilt() {
+      "server URL template variables are replaced with the supplied values when the URL is built")
+  void serverURLTemplateVariablesAreReplacedWithTheSuppliedValuesWhenTheURLIsBuilt() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.{region}.example.com/v{version}",
@@ -400,10 +461,10 @@ class ServerConfigurationTest {
   }
 
   @Test
+  @Tag("servers029")
   @DisplayName(
-      "bhvServers029 a placeholder introduced by a substituted value stays literal and is never"
-          + " expanded again")
-  void bhvServers029APlaceholderIntroducedByASubstitutedValueStaysLiteralAndIsNeverExpandedAgain() {
+      "a placeholder introduced by a substituted value stays literal and is never expanded again")
+  void aPlaceholderIntroducedByASubstitutedValueStaysLiteralAndIsNeverExpandedAgain() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.api.example.com/{version}",
@@ -414,10 +475,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  @DisplayName(
-      "bhvServers030 a value outside a server variables declared enum values is rejected with an"
-          + " error")
-  void bhvServers030AValueOutsideAServerVariablesDeclaredEnumValuesIsRejectedWithAnError() {
+  @Tag("servers030")
+  @DisplayName("a value outside a server variables declared enum values is rejected with an error")
+  void aValueOutsideAServerVariablesDeclaredEnumValuesIsRejectedWithAnError() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://api.example.com/{env}",
@@ -429,9 +489,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  @DisplayName(
-      "bhvMisc257 a variable declared with an empty enum accepts any value and the URL uses it")
-  void bhvMisc257AVariableDeclaredWithAnEmptyEnumAcceptsAnyValueAndTheURLUsesIt() {
+  @Tag("misc257")
+  @DisplayName("a variable declared with an empty enum accepts any value and the URL uses it")
+  void aVariableDeclaredWithAnEmptyEnumAcceptsAnyValueAndTheURLUsesIt() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.example.com",
@@ -441,9 +501,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  @DisplayName(
-      "bhvMisc258 when no override is supplied for a variable its default value is used in the URL")
-  void bhvMisc258WhenNoOverrideIsSuppliedForAVariableItsDefaultValueIsUsedInTheURL() {
+  @Tag("misc258")
+  @DisplayName("when no override is supplied for a variable its default value is used in the URL")
+  void whenNoOverrideIsSuppliedForAVariableItsDefaultValueIsUsedInTheURL() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.example.com",
@@ -453,9 +513,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  @DisplayName(
-      "bhvMisc259 a placeholder with no declared variable stays in the URL exactly as written")
-  void bhvMisc259APlaceholderWithNoDeclaredVariableStaysInTheURLExactlyAsWritten() {
+  @Tag("misc259")
+  @DisplayName("a placeholder with no declared variable stays in the URL exactly as written")
+  void aPlaceholderWithNoDeclaredVariableStaysInTheURLExactlyAsWritten() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.{region}.example.com",
@@ -465,10 +525,10 @@ class ServerConfigurationTest {
   }
 
   @Test
+  @Tag("misc260")
   @DisplayName(
-      "bhvMisc260 passing nil for an enum variable is rejected with an error instead of being"
-          + " substituted")
-  void bhvMisc260PassingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted() {
+      "passing nil for an enum variable is rejected with an error instead of being substituted")
+  void passingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://{env}.example.com",
@@ -480,9 +540,9 @@ class ServerConfigurationTest {
   }
 
   @Test
-  @DisplayName(
-      "bhvMisc261 a value containing backslash sequences is inserted into the URL exactly as given")
-  void bhvMisc261AValueContainingBackslashSequencesIsInsertedIntoTheURLExactlyAsGiven() {
+  @Tag("misc261")
+  @DisplayName("a value containing backslash sequences is inserted into the URL exactly as given")
+  void aValueContainingBackslashSequencesIsInsertedIntoTheURLExactlyAsGiven() {
     ServerConfiguration config =
         new ServerConfiguration(
             "https://example.com/{path}",

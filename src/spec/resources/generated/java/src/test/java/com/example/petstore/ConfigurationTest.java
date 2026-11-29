@@ -19,12 +19,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ConfigurationTest {
 
   @Test
-  void bhvConfig005BuilderProducesCorrectDefaults() {
+  @Tag("config005")
+  @DisplayName("builder produces correct defaults")
+  void builderProducesCorrectDefaults() {
     Configuration config = Configuration.builder().build();
 
     assertEquals("/api/v3", config.getBaseUrl());
@@ -32,7 +35,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig004BuilderMergesSingleAndBulkHeaders() {
+  @Tag("config004")
+  @DisplayName("builder merges single and bulk headers")
+  void builderMergesSingleAndBulkHeaders() {
     Configuration config =
         Configuration.builder()
             .defaultHeader("X-First", "one")
@@ -47,21 +52,27 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig007BuilderReturnsConfigurationBuilderInstance() {
+  @Tag("config007")
+  @DisplayName("builder returns configuration builder instance")
+  void builderReturnsConfigurationBuilderInstance() {
     Configuration.Builder builder = Configuration.builder();
 
     assertNotNull(builder);
   }
 
   @Test
-  void bhvConfig011BuilderSetsBaseUrl() {
+  @Tag("config011")
+  @DisplayName("builder sets base url")
+  void builderSetsBaseUrl() {
     Configuration config = Configuration.builder().baseUrl("https://custom.example.com").build();
 
     assertEquals("https://custom.example.com", config.getBaseUrl());
   }
 
   @Test
-  void bhvConfig013BuilderSetsSingleDefaultHeader() {
+  @Tag("config013")
+  @DisplayName("builder sets single default header")
+  void builderSetsSingleDefaultHeader() {
     Configuration config =
         Configuration.builder().defaultHeader("Authorization", "Bearer token123").build();
 
@@ -69,7 +80,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig012BuilderSetsMultipleDefaultHeaders() {
+  @Tag("config012")
+  @DisplayName("builder sets multiple default headers")
+  void builderSetsMultipleDefaultHeaders() {
     Configuration config =
         Configuration.builder()
             .defaultHeaders(
@@ -83,7 +96,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig002BuilderAccumulatesHeaders() {
+  @Tag("config002")
+  @DisplayName("builder accumulates headers")
+  void builderAccumulatesHeaders() {
     Configuration config =
         Configuration.builder()
             .defaultHeader("X-First", "one")
@@ -98,7 +113,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig010BuilderSetsAllFields() {
+  @Tag("config010")
+  @DisplayName("builder sets all fields")
+  void builderSetsAllFields() {
     Configuration config =
         Configuration.builder()
             .baseUrl("https://api.example.com")
@@ -112,7 +129,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig008BuilderServerResolvesUrl() {
+  @Tag("config008")
+  @DisplayName("builder server resolves url")
+  void builderServerResolvesUrl() {
     ServerConfiguration server =
         new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -127,7 +146,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig009BuilderServerWithVariableOverrides() {
+  @Tag("config009")
+  @DisplayName("builder server with variable overrides")
+  void builderServerWithVariableOverrides() {
     ServerConfiguration server =
         new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -143,7 +164,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig016InvalidServerVariableEnumValueThrows() {
+  @Tag("config016")
+  @DisplayName("invalid server variable enum value throws")
+  void invalidServerVariableEnumValueThrows() {
     ServerConfiguration server =
         new ServerConfiguration(
             "https://{env}.example.com",
@@ -156,7 +179,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig001BaseUrlOverridesServer() {
+  @Tag("config001")
+  @DisplayName("base url overrides server")
+  void baseUrlOverridesServer() {
     ServerConfiguration server = new ServerConfiguration("https://api.example.com", null, Map.of());
 
     Configuration config =
@@ -166,7 +191,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig019TheDefaultConfigurationFactoryReturnsTheSpecBaseURL() {
+  @Tag("config019")
+  @DisplayName("the default configuration factory returns the spec base URL")
+  void theDefaultConfigurationFactoryReturnsTheSpecBaseURL() {
     Configuration config = Configuration.defaultConfiguration();
 
     assertNotNull(config);
@@ -175,7 +202,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig015InspectMasksSensitiveDefaultHeaders() {
+  @Tag("config015")
+  @DisplayName("inspect masks sensitive default headers")
+  void inspectMasksSensitiveDefaultHeaders() {
     String text =
         Configuration.builder()
             .defaultHeader("Authorization", "Bearer c0nfig-value")
@@ -189,7 +218,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig014DefaultConfigurationIsStateless() {
+  @Tag("config014")
+  @DisplayName("default configuration is stateless")
+  void defaultConfigurationIsStateless() {
     // There is no settable process-wide default: every call hands back a
     // fresh instance, so one caller cannot change what another gets.
     Configuration first = Configuration.defaultConfiguration();
@@ -200,7 +231,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig017ConfigurationIsImmutable() {
+  @Tag("config017")
+  @DisplayName("configuration is immutable")
+  void configurationIsImmutable() {
     Configuration config = Configuration.builder().defaultHeader("X-Key", "value").build();
 
     assertThrows(
@@ -209,7 +242,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig006BuilderProducesIndependentInstances() {
+  @Tag("config006")
+  @DisplayName("builder produces independent instances")
+  void builderProducesIndependentInstances() {
     Configuration.Builder builder = Configuration.builder().baseUrl("https://example.com");
     Configuration first = builder.build();
     Configuration second = builder.build();
@@ -219,7 +254,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig003BuilderIsFluent() {
+  @Tag("config003")
+  @DisplayName("builder is fluent")
+  void builderIsFluent() {
     Configuration.Builder builder = Configuration.builder();
 
     assertSame(builder, builder.baseUrl("https://example.com"));
@@ -231,13 +268,18 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig018ADefaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec() {
+  @Tag("config018")
+  @DisplayName("a default constructed or built configuration uses the base URL from the spec")
+  void aDefaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec() {
     assertEquals("/api/v3", Configuration.builder().build().getBaseUrl());
     assertEquals("/api/v3", Configuration.defaultConfiguration().getBaseUrl());
   }
 
   @Test
-  void bhvConfig020AConfigurationBuilderChainSetsTheBaseURLAndDefaultHeadersInOneConfiguration() {
+  @Tag("config020")
+  @DisplayName(
+      "a configuration builder chain sets the base URL and default headers in one configuration")
+  void aConfigurationBuilderChainSetsTheBaseURLAndDefaultHeadersInOneConfiguration() {
     Configuration config =
         Configuration.builder()
             .baseUrl("https://example.com/v2")
@@ -251,7 +293,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig021AServerURLTemplateResolvesItsVariablesToTheirDefaults() {
+  @Tag("config021")
+  @DisplayName("a server URL template resolves its variables to their defaults")
+  void aServerURLTemplateResolvesItsVariablesToTheirDefaults() {
     ServerConfiguration server =
         new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -266,7 +310,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig022MutatingTheReturnedDefaultHeadersDoesNotChangeTheConfiguration() {
+  @Tag("config022")
+  @DisplayName("mutating the returned default headers does not change the configuration")
+  void mutatingTheReturnedDefaultHeadersDoesNotChangeTheConfiguration() {
     Configuration config = Configuration.builder().defaultHeader("X-Key", "value").build();
     Map<String, String> headers = config.getDefaultHeaders();
 
@@ -275,7 +321,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig023RepeatedCallsToTheDefaultConfigurationFactoryReturnTheSameBaseURL() {
+  @Tag("config023")
+  @DisplayName("repeated calls to the default configuration factory return the same base URL")
+  void repeatedCallsToTheDefaultConfigurationFactoryReturnTheSameBaseURL() {
     Configuration first = Configuration.defaultConfiguration();
     Configuration second = Configuration.defaultConfiguration();
 
@@ -284,7 +332,10 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvConfig024NoProcessWideDefaultConfigurationExistsSoEachLookupReturnsAFreshConfiguration() {
+  @Tag("config024")
+  @DisplayName(
+      "no process wide default configuration exists so each lookup returns a fresh configuration")
+  void noProcessWideDefaultConfigurationExistsSoEachLookupReturnsAFreshConfiguration() {
     boolean hasStaticSetter =
         java.util.Arrays.stream(Configuration.class.getMethods())
             .anyMatch(
@@ -295,21 +346,28 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvLangjava059TheConfigurationsStringFormOmitsTheCallHook() {
+  @Tag("langjava059")
+  @DisplayName("the configurations string form omits the call hook")
+  void theConfigurationsStringFormOmitsTheCallHook() {
     CallHook hook = (info, headers) -> null;
 
     assertFalse(Configuration.builder().callHook(hook).build().toString().contains("callHook"));
   }
 
   @Test
-  void bhvConfig026AConfigurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder() {
+  @Tag("config026")
+  @DisplayName("a configuration built through the builder returns the base URL set on the builder")
+  void aConfigurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder() {
     assertEquals(
         "https://api.example.com/v2",
         Configuration.builder().baseUrl("https://api.example.com/v2").build().getBaseUrl());
   }
 
   @Test
-  void bhvMisc136TheConfigurationsDebugTextShowsTheBaseURLAndTheNonSensitiveDefaultHeaders() {
+  @Tag("misc136")
+  @DisplayName(
+      "the configurations debug text shows the base URL and the non sensitive default headers")
+  void theConfigurationsDebugTextShowsTheBaseURLAndTheNonSensitiveDefaultHeaders() {
     String text =
         Configuration.builder()
             .baseUrl("https://api.example.com")
@@ -321,7 +379,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvMisc175CredentialBearingHeaderNamesAreRecognisedInAnyLetterCaseOthersAreNot() {
+  @Tag("misc175")
+  @DisplayName("credential bearing header names are recognised in any letter case others are not")
+  void credentialBearingHeaderNamesAreRecognisedInAnyLetterCaseOthersAreNot() {
     String text =
         Configuration.builder()
             .defaultHeader("AUTHORIZATION", "Bearer secret")
@@ -335,7 +395,9 @@ class ConfigurationTest {
   }
 
   @Test
-  void bhvMisc180TheInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive() {
+  @Tag("misc180")
+  @DisplayName("the inspect form shows the values of default headers whose names are not sensitive")
+  void theInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive() {
     String text =
         Configuration.builder()
             .defaultHeader("X-Visible", "shown-value")
@@ -347,26 +409,26 @@ class ConfigurationTest {
   }
 
   @Test
+  @Tag("misc276")
   @DisplayName(
-      "bhvMisc276 the default configuration and builder both use the base URL declared in the"
-          + " specification")
-  void bhvMisc276TheDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification() {
+      "the default configuration and builder both use the base URL declared in the specification")
+  void theDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification() {
     assertEquals("/api/v3", Configuration.builder().build().getBaseUrl());
     assertEquals("/api/v3", Configuration.defaultConfiguration().getBaseUrl());
   }
 
   @Test
-  @DisplayName(
-      "bhvMisc277 each call to the default configuration returns a distinct configuration object")
-  void bhvMisc277EachCallToTheDefaultConfigurationReturnsADistinctConfigurationObject() {
+  @Tag("misc277")
+  @DisplayName("each call to the default configuration returns a distinct configuration object")
+  void eachCallToTheDefaultConfigurationReturnsADistinctConfigurationObject() {
     assertNotSame(Configuration.defaultConfiguration(), Configuration.defaultConfiguration());
   }
 
   @Test
+  @Tag("misc279")
   @DisplayName(
-      "bhvMisc279 changing the headers returned from a configuration does not change the headers it"
-          + " holds")
-  void bhvMisc279ChangingTheHeadersReturnedFromAConfigurationDoesNotChangeTheHeadersItHolds() {
+      "changing the headers returned from a configuration does not change the headers it holds")
+  void changingTheHeadersReturnedFromAConfigurationDoesNotChangeTheHeadersItHolds() {
     Configuration config =
         Configuration.builder()
             .baseUrl("https://example.com")

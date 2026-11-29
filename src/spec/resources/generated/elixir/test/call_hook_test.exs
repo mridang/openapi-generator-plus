@@ -52,7 +52,8 @@ defmodule PetstoreClient.CallHookTest do
     end
   end
 
-  test "bhv hooks 020 chained hooks start in order finish their observers in reverse and skip a no op hook" do
+  @tag bhv: "hooks020"
+  test "chained hooks start in order finish their observers in reverse and skip a no op hook" do
     chained =
       PetstoreClient.CallHook.chain([hook(:a), hook(:skipped, %{nothing: true}), hook(:b)])
 
@@ -70,7 +71,8 @@ defmodule PetstoreClient.CallHookTest do
     assert events() == [finished: :b, finished: :a]
   end
 
-  test "bhv langelixir 042 every call hook observer is finished even when one of them fails" do
+  @tag bhv: "langelixir042"
+  test "every call hook observer is finished even when one of them fails" do
     chained =
       PetstoreClient.CallHook.chain([hook(:a), hook(:b, %{finish_raises: true}), hook(:c)])
 
@@ -83,7 +85,8 @@ defmodule PetstoreClient.CallHookTest do
     assert events() == [finished: :c, finished: :b, finished: :a]
   end
 
-  test "bhv langelixir 043 a chain of hooks that return nothing produces no observer state" do
+  @tag bhv: "langelixir043"
+  test "a chain of hooks that return nothing produces no observer state" do
     chained = PetstoreClient.CallHook.chain([hook(:a, %{nothing: true})])
 
     assert {%{}, nil} = PetstoreClient.CallHook.start_one(chained, info(), %{})

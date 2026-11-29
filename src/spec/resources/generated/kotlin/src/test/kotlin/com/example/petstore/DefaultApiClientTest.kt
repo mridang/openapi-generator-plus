@@ -27,6 +27,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class DefaultApiClientTest {
@@ -36,8 +37,9 @@ class DefaultApiClientTest {
     @DisplayName("injected transport")
     inner class InjectedTransport {
         @Test
-        @DisplayName("bhvTransport092 a caller supplied HTTP client or connection pool receives the SDKs request")
-        fun bhvTransport092ACallerSuppliedHTTPClientOrConnectionPoolReceivesTheSDKsRequest() {
+        @Tag("transport092")
+        @DisplayName("a caller supplied HTTP client or connection pool receives the SDKs request")
+        fun aCallerSuppliedHTTPClientOrConnectionPoolReceivesTheSDKsRequest() {
             var seenUserAgent: String? = null
             var seenUrl: String? = null
             val engine =
@@ -76,7 +78,8 @@ class DefaultApiClientTest {
     @DisplayName("response headers")
     inner class ResponseHeaders {
         @Test
-        @DisplayName("bhvTransport022 repeated response headers are joined in order")
+        @Tag("transport022")
+        @DisplayName("repeated response headers are joined in order")
         fun repeatedResponseHeadersAreJoined() {
             val client = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
             val response =
@@ -95,7 +98,8 @@ class DefaultApiClientTest {
     @DisplayName("TLS verification disabled")
     inner class TlsVerificationDisabled {
         @Test
-        @DisplayName("bhvTransport018 an HTTPS request with certificate verification off is made")
+        @Tag("transport018")
+        @DisplayName("an HTTPS request with certificate verification off is made")
         fun makesHttpsRequestWithVerifySslFalse() {
             val chasmUrl = ChasmContainer.getHttpsBaseUrl()
             val transport =
@@ -114,7 +118,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        fun bhvMisc269ASelfSignedEndpointIsReachedWhenCertificateVerificationIsOffAndRejectedWhenOn() =
+        @Tag("misc269")
+        @DisplayName("a self signed endpoint is reached when certificate verification is off and rejected when on")
+        fun aSelfSignedEndpointIsReachedWhenCertificateVerificationIsOffAndRejectedWhenOn() =
             runBlocking<Unit> {
                 val client = DefaultApiClient(TransportOptions.builder().verifySsl(false).build())
                 val response = client.sendRequest("GET", "${ChasmContainer.getHttpsBaseUrl()}/test/echo", emptyMap(), null)
@@ -138,8 +144,9 @@ class DefaultApiClientTest {
         private fun causes(ex: Throwable): List<Throwable> = generateSequence(ex) { it.cause }.toList()
 
         @Test
-        @DisplayName("bhvMisc038 with no CA certificate configured certificates are verified against the platform store")
-        fun bhvMisc038WithNoCACertificateConfiguredCertificatesAreVerifiedAgainstThePlatformStore() {
+        @Tag("misc038")
+        @DisplayName("with no CA certificate configured certificates are verified against the platform store")
+        fun withNoCACertificateConfiguredCertificatesAreVerifiedAgainstThePlatformStore() {
             val client = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
             val ex =
                 assertThrowsExactly(com.example.petstore.errors.NetworkException::class.java) {
@@ -152,7 +159,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport023 the default transport rejects a certificate from an untrusted CA")
+        @Tag("transport023")
+        @DisplayName("the default transport rejects a certificate from an untrusted CA")
         fun defaultTransportRejectsUntrustedCa() {
             val client = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
             val ex =
@@ -169,7 +177,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport025 with certificate verification on an address the certificate does not name is rejected")
+        @Tag("transport025")
+        @DisplayName("with certificate verification on an address the certificate does not name is rejected")
         fun verifySslTrueRejectsHostnameMismatch() {
             val transport =
                 TransportOptions
@@ -198,7 +207,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        fun bhvMisc268AServerCertificateFromATrustedCAIsStillRejectedWhenTheHostnameDoesNotMatch() =
+        @Tag("misc268")
+        @DisplayName("a server certificate from a trusted CA is still rejected when the hostname does not match")
+        fun aServerCertificateFromATrustedCAIsStillRejectedWhenTheHostnameDoesNotMatch() =
             runBlocking<Unit> {
                 val transport =
                     TransportOptions
@@ -218,7 +229,9 @@ class DefaultApiClientTest {
             }
 
         @Test
-        fun bhvTransport093AServerCertificateSignedByAnotherCAThanTheConfiguredOneIsRejectedAsANetworkError() =
+        @Tag("transport093")
+        @DisplayName("a server certificate signed by another CA than the configured one is rejected as a network error")
+        fun aServerCertificateSignedByAnotherCAThanTheConfiguredOneIsRejectedAsANetworkError() =
             runBlocking<Unit> {
                 val client = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
                 val ex =
@@ -233,7 +246,8 @@ class DefaultApiClientTest {
     @DisplayName("custom CA bundle")
     inner class CustomCaBundle {
         @Test
-        @DisplayName("bhvTransport066 a CA bundle file trusts every certificate it contains")
+        @Tag("transport066")
+        @DisplayName("a CA bundle file trusts every certificate it contains")
         fun trustsEveryCertificateInBundle(
             @org.junit.jupiter.api.io.TempDir tempDir: java.nio.file.Path,
         ) {
@@ -246,14 +260,16 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport065 a configured CA bundle replaces the system trust store instead of adding to it")
+        @Tag("transport065")
+        @DisplayName("a configured CA bundle replaces the system trust store instead of adding to it")
         fun configuredCaBundleReplacesTheSystemTrustStore() {
             val issuers = loadCaCertTrustManager(caCertPath).acceptedIssuers
             assertEquals(1, issuers.size, "only the configured certificate is trusted, the system roots are not added")
         }
 
         @Test
-        @DisplayName("bhvTransport017 makes HTTPS request with custom CA cert")
+        @Tag("transport017")
+        @DisplayName("makes HTTPS request with custom CA cert")
         fun makesHttpsRequestWithCustomCaCert() {
             val chasmUrl = ChasmContainer.getHttpsBaseUrl()
             val transport =
@@ -273,8 +289,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc033 a pinned CA file holding only a root accepts a server that also sends the intermediate")
-        fun bhvMisc033APinnedCAFileHoldingOnlyARootAcceptsAServerThatAlsoSendsTheIntermediate() {
+        @Tag("misc033")
+        @DisplayName("a pinned CA file holding only a root accepts a server that also sends the intermediate")
+        fun aPinnedCAFileHoldingOnlyARootAcceptsAServerThatAlsoSendsTheIntermediate() {
             val pem = java.io.File(caCertPath).readText()
             assertEquals(1, Regex("BEGIN CERTIFICATE").findAll(pem).count())
             val transport =
@@ -300,7 +317,8 @@ class DefaultApiClientTest {
     @DisplayName("HTTP proxy")
     inner class HttpProxy {
         @Test
-        @DisplayName("bhvTransport015 makes HTTP request through proxy")
+        @Tag("transport015")
+        @DisplayName("makes HTTP request through proxy")
         fun makesHttpRequestThroughProxy() {
             val chasmUrl = ChasmContainer.getInternalHttpUrl()
             val proxyUrl = SquidContainer.getProxyUrl()
@@ -329,7 +347,8 @@ class DefaultApiClientTest {
          * Basic Proxy-Authorization header value.
          */
         @Test
-        @DisplayName("bhvTransport021 proxy with credentials injects basic authorization")
+        @Tag("transport021")
+        @DisplayName("proxy with credentials injects basic authorization")
         fun proxyWithCredentialsInjectsBasicAuthorization() {
             val transport =
                 TransportOptions
@@ -348,7 +367,8 @@ class DefaultApiClientTest {
          * buggy here -- this asserts the credentials are honoured, not dropped.
          */
         @Test
-        @DisplayName("bhvTransport020 a proxy URL with user and password in its userinfo carries proxy credentials")
+        @Tag("transport020")
+        @DisplayName("a proxy URL with user and password in its userinfo carries proxy credentials")
         fun proxyUserinfoUserPassCarriedAsBasicAuthorization() {
             val transport =
                 TransportOptions
@@ -361,7 +381,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        fun bhvMisc271WithNoProxyConfiguredTheClientConnectsDirectlyEvenWhenAProxyVariableIsSet() =
+        @Tag("misc271")
+        @DisplayName("with no proxy configured the client connects directly even when a proxy variable is set")
+        fun withNoProxyConfiguredTheClientConnectsDirectlyEvenWhenAProxyVariableIsSet() =
             runBlocking<Unit> {
                 val transport = TransportOptions.builder().build()
                 assertNull(transport.proxy)
@@ -369,7 +391,9 @@ class DefaultApiClientTest {
             }
 
         @Test
-        fun bhvMisc272CredentialsInTheProxyURLAreAcceptedByAnAuthenticatingProxyEndToEnd() =
+        @Tag("misc272")
+        @DisplayName("credentials in the proxy URL are accepted by an authenticating proxy end to end")
+        fun credentialsInTheProxyURLAreAcceptedByAnAuthenticatingProxyEndToEnd() =
             runBlocking<Unit> {
                 val proxy = "http://user:pass@" + SquidContainer.getAuthProxyUrl().removePrefix("http://")
                 val client = DefaultApiClient(TransportOptions.builder().proxy(proxy).build())
@@ -382,7 +406,8 @@ class DefaultApiClientTest {
     @DisplayName("HTTP proxy with TLS")
     inner class HttpProxyWithTls {
         @Test
-        @DisplayName("bhvTransport016 an HTTPS request through a proxy with certificate verification off is made")
+        @Tag("transport016")
+        @DisplayName("an HTTPS request through a proxy with certificate verification off is made")
         fun makesHttpsRequestThroughProxyWithVerifySslFalse() {
             val chasmUrl = ChasmContainer.getInternalHttpsUrl()
             val proxyUrl = SquidContainer.getProxyUrl()
@@ -406,7 +431,8 @@ class DefaultApiClientTest {
     @DisplayName("request timeout")
     inner class RequestTimeout {
         @Test
-        @DisplayName("bhvTransport024 times out on slow endpoint")
+        @Tag("transport024")
+        @DisplayName("times out on slow endpoint")
         fun timesOutOnSlowEndpoint() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -427,7 +453,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport060 cancelling an in flight call aborts the request without reporting a timeout")
+        @Tag("transport060")
+        @DisplayName("cancelling an in flight call aborts the request without reporting a timeout")
         fun cancellingTheCallAbortsTheSlowEndpoint() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient(TransportOptions.builder().timeout(30_000L).build())
@@ -457,7 +484,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects009 the timeout is one budget for every redirect hop")
+        @Tag("redirects009")
+        @DisplayName("the timeout is one budget for every redirect hop")
         fun timeoutCoversTheWholeRedirectChain() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client =
@@ -478,7 +506,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects002 a redirect chain inside the budget completes")
+        @Tag("redirects002")
+        @DisplayName("a redirect chain inside the budget completes")
         fun redirectChainInsideTheBudgetCompletes() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client =
@@ -501,7 +530,8 @@ class DefaultApiClientTest {
     @DisplayName("User-Agent header")
     inner class UserAgentHeader {
         @Test
-        @DisplayName("bhvTransport012 injects custom User Agent header")
+        @Tag("transport012")
+        @DisplayName("injects custom User Agent header")
         fun injectsCustomUserAgentHeader() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -520,7 +550,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport003 a caller header in any letter case suppresses the injected User Agent and X Request ID")
+        @Tag("transport003")
+        @DisplayName("a caller header in any letter case suppresses the injected User Agent and X Request ID")
         fun callerHeaderInAnyCaseWins() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -546,7 +577,8 @@ class DefaultApiClientTest {
     @DisplayName("X-Request-ID injection")
     inner class RequestIdInjection {
         @Test
-        @DisplayName("bhvTransport014 injects X Request ID header with UUID format")
+        @Tag("transport014")
+        @DisplayName("injects X Request ID header with UUID format")
         fun injectsRequestIdHeader() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -572,7 +604,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport008 generates unique X Request ID per request")
+        @Tag("transport008")
+        @DisplayName("generates unique X Request ID per request")
         fun generatesUniqueRequestIds() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -613,7 +646,8 @@ class DefaultApiClientTest {
     @DisplayName("default headers")
     inner class DefaultHeaders {
         @Test
-        @DisplayName("bhvTransport011 includes transport level default headers")
+        @Tag("transport011")
+        @DisplayName("includes transport level default headers")
         fun includesTransportDefaultHeaders() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -632,7 +666,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvOptions004 caller headers override transport defaults")
+        @Tag("options004")
+        @DisplayName("caller headers override transport defaults")
         fun callerHeadersOverrideTransportDefaults() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -656,7 +691,8 @@ class DefaultApiClientTest {
     @DisplayName("redirect handling")
     inner class RedirectHandling {
         @Test
-        @DisplayName("bhvRedirects004 follows redirects when enabled")
+        @Tag("redirects004")
+        @DisplayName("follows redirects when enabled")
         fun followsRedirectsWhenEnabled() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -673,7 +709,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects007 returns redirect response when disabled")
+        @Tag("redirects007")
+        @DisplayName("returns redirect response when disabled")
         fun returnsRedirectWhenDisabled() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -690,7 +727,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects043 a relative Location is resolved against the URL of the request that received the redirect")
+        @Tag("redirects043")
+        @DisplayName("a relative Location is resolved against the URL of the request that received the redirect")
         fun resolvesQueryOnlyLocationAgainstBasePath() {
             var secondHopUrl: String? = null
             var hopCount = 0
@@ -717,8 +755,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvLangkotlin022 a redirect with an empty Location header returns the redirect response itself")
-        fun bhvLangkotlin022ARedirectWithAnEmptyLocationHeaderReturnsTheRedirectResponseItself() {
+        @Tag("langkotlin022")
+        @DisplayName("a redirect with an empty Location header returns the redirect response itself")
+        fun aRedirectWithAnEmptyLocationHeaderReturnsTheRedirectResponseItself() {
             var hopCount = 0
             val engine =
                 MockEngine { _ ->
@@ -741,8 +780,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvLangkotlin023 a redirect whose Location header cannot be parsed returns the redirect response itself")
-        fun bhvLangkotlin023ARedirectWhoseLocationHeaderCannotBeParsedReturnsTheRedirectResponseItself() {
+        @Tag("langkotlin023")
+        @DisplayName("a redirect whose Location header cannot be parsed returns the redirect response itself")
+        fun aRedirectWhoseLocationHeaderCannotBeParsedReturnsTheRedirectResponseItself() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
                 TransportOptions
@@ -770,8 +810,9 @@ class DefaultApiClientTest {
     @DisplayName("redirect method preservation (Gap T2)")
     inner class RedirectMethodPreservation {
         @Test
-        @DisplayName("bhvRedirects049 a 307 or 308 repeats the request with the same method and body and redirects are followed")
-        fun bhvRedirects049A307Or308RepeatsTheRequestWithTheSameMethodAndBodyAndRedirectsAreFollowed() {
+        @Tag("redirects049")
+        @DisplayName("a 307 or 308 repeats the request with the same method and body and redirects are followed")
+        fun a307Or308RepeatsTheRequestWithTheSameMethodAndBodyAndRedirectsAreFollowed() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient()
             val response =
@@ -795,11 +836,13 @@ class DefaultApiClientTest {
          * rebuilds the multipart body for every hop.
          */
         @Test
-        @DisplayName("bhvRetries046 a request body is resent unchanged when a 307 redirect keeps the same scheme")
-        fun bhvRetries046ARequestBodyIsResentUnchangedWhenA307RedirectKeepsTheSameScheme() = multipartBodyReplayedOn307Redirect()
+        @Tag("retries046")
+        @DisplayName("a request body is resent unchanged when a 307 redirect keeps the same scheme")
+        fun aRequestBodyIsResentUnchangedWhenA307RedirectKeepsTheSameScheme() = multipartBodyReplayedOn307Redirect()
 
         @Test
-        @DisplayName("bhvRetries012 multipart body replayed on 307 redirect")
+        @Tag("retries012")
+        @DisplayName("multipart body replayed on 307 redirect")
         fun multipartBodyReplayedOn307Redirect() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient()
@@ -831,7 +874,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects005 redirect 303 switches to GET and drops body")
+        @Tag("redirects005")
+        @DisplayName("redirect 303 switches to GET and drops body")
         fun redirect303SwitchesToGetAndDropsBody() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient()
@@ -863,7 +907,8 @@ class DefaultApiClientTest {
          * easily downgrade HTTPS->HTTP); only the guard logic is under test.
          */
         @Test
-        @DisplayName("bhvRedirects001 a 302 from https to http with a body is refused because the body is never replayed in plain text")
+        @Tag("redirects001")
+        @DisplayName("a 302 from https to http with a body is refused because the body is never replayed in plain text")
         fun redirect302HttpsToHttpWithBodyIsRefused() {
             var hopCount = 0
             val engine =
@@ -886,7 +931,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects029 a redirect rewrites the method only as RFC 9110 section 15 4 allows")
+        @Tag("redirects029")
+        @DisplayName("a redirect rewrites the method only as RFC 9110 section 15 4 allows")
         fun redirectMethodRewritingFollowsRfc9110() {
             val cases =
                 listOf(
@@ -929,8 +975,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects046 a redirect chain past the configured limit raises a too many redirects error with the 3xx status")
-        fun bhvRedirects046ARedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus() {
+        @Tag("redirects046")
+        @DisplayName("a redirect chain past the configured limit raises a too many redirects error with the 3xx status")
+        fun aRedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus() {
             val engine =
                 MockEngine { _ ->
                     respond(
@@ -955,8 +1002,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects052 a redirect to a different origin removes Authorization Cookie and secret headers")
-        fun bhvRedirects052ARedirectToADifferentOriginRemovesAuthorizationCookieAndSecretHeaders() {
+        @Tag("redirects052")
+        @DisplayName("a redirect to a different origin removes Authorization Cookie and secret headers")
+        fun aRedirectToADifferentOriginRemovesAuthorizationCookieAndSecretHeaders() {
             var hopCount = 0
             var secondHopHeaders: io.ktor.http.Headers? = null
             val engine =
@@ -995,8 +1043,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects047 a redirect refusal in one request does not change the outcome of concurrent requests")
-        fun bhvRedirects047ARedirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() {
+        @Tag("redirects047")
+        @DisplayName("a redirect refusal in one request does not change the outcome of concurrent requests")
+        fun aRedirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() {
             val engine =
                 MockEngine { req ->
                     when (req.url.host) {
@@ -1038,8 +1087,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects048 a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs")
-        fun bhvRedirects048A301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs() {
+        @Tag("redirects048")
+        @DisplayName("a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs")
+        fun a301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs() {
             for (status in listOf(HttpStatusCode.MovedPermanently, HttpStatusCode.Found)) {
                 for (method in listOf("POST", "PUT", "PATCH", "DELETE", "HEAD", "GET")) {
                     var hopCount = 0
@@ -1070,8 +1120,9 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects050 for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110")
-        fun bhvRedirects050ForRedirects301302303307And308TheFollowUpMethodAndBodyMatchRFC9110() {
+        @Tag("redirects050")
+        @DisplayName("for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110")
+        fun forRedirects301302303307And308TheFollowUpMethodAndBodyMatchRFC9110() {
             val table =
                 mapOf(
                     HttpStatusCode.MovedPermanently to "GET",
@@ -1107,12 +1158,13 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects051 a 303 turns a follow up request into a GET except that a HEAD request stays HEAD")
-        fun bhvRedirects051A303TurnsAFollowUpRequestIntoAGETExceptThatAHEADRequestStaysHEAD() =
-            redirect303TurnsEveryMethodExceptHeadIntoGet()
+        @Tag("redirects051")
+        @DisplayName("a 303 turns a follow up request into a GET except that a HEAD request stays HEAD")
+        fun a303TurnsAFollowUpRequestIntoAGETExceptThatAHEADRequestStaysHEAD() = redirect303TurnsEveryMethodExceptHeadIntoGet()
 
         @Test
-        @DisplayName("bhvRedirects036 a 303 redirect turns every method except HEAD into GET")
+        @Tag("redirects036")
+        @DisplayName("a 303 redirect turns every method except HEAD into GET")
         fun redirect303TurnsEveryMethodExceptHeadIntoGet() {
             for (method in listOf("POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD")) {
                 var hopCount = 0
@@ -1142,7 +1194,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRetries010 a 307 from https to http with a body raises an error since the body is never replayed")
+        @Tag("retries010")
+        @DisplayName("a 307 from https to http with a body raises an error since the body is never replayed")
         fun redirect307HttpsToHttpWithBodyThrows() {
             val engine =
                 MockEngine { _ ->
@@ -1172,7 +1225,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRetries011 a 308 from https to http with a body raises an error since the body is never replayed")
+        @Tag("retries011")
+        @DisplayName("a 308 from https to http with a body raises an error since the body is never replayed")
         fun redirect308HttpsToHttpWithBodyThrows() {
             val engine =
                 MockEngine { _ ->
@@ -1206,7 +1260,8 @@ class DefaultApiClientTest {
     @DisplayName("max redirects")
     inner class MaxRedirects {
         @Test
-        @DisplayName("bhvRedirects006 respects max Redirects limit")
+        @Tag("redirects006")
+        @DisplayName("respects max Redirects limit")
         fun respectsMaxRedirectsLimit() {
             val transport =
                 TransportOptions
@@ -1230,7 +1285,8 @@ class DefaultApiClientTest {
          * of the call that got it.
          */
         @Test
-        @DisplayName("bhvTransport800 one client shared by 50 concurrent calls returns each call the response to its own request")
+        @Tag("transport800")
+        @DisplayName("one client shared by 50 concurrent calls returns each call the response to its own request")
         fun oneClientSharedByConcurrentCallsReturnsEachCallItsOwnResponse() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient(TransportOptions.builder().build())
@@ -1294,7 +1350,8 @@ class DefaultApiClientTest {
          * counter (if one existed) would be observably corrupted here.
          */
         @Test
-        @DisplayName("bhvRedirects003 concurrent requests do not share their redirect budget")
+        @Tag("redirects003")
+        @DisplayName("concurrent requests do not share their redirect budget")
         fun concurrentRequestsDoNotShareRedirectState() {
             val engine =
                 MockEngine { req ->
@@ -1402,7 +1459,8 @@ class DefaultApiClientTest {
     @DisplayName("multipart body")
     inner class MultipartBody {
         @Test
-        @DisplayName("bhvSerializationwire027 sends multipart form data")
+        @Tag("serializationwire027")
+        @DisplayName("sends multipart form data")
         fun sendsMultipartFormData() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val formFields =
@@ -1424,7 +1482,8 @@ class DefaultApiClientTest {
         // opening a header-smuggling hole. This test uses a String value so
         // it exercises the non-binary branch.
         @Test
-        @DisplayName("bhvSerializationwire026 multipart field name with crlf rejected on string value")
+        @Tag("serializationwire026")
+        @DisplayName("multipart field name with crlf rejected on string value")
         fun multipartFieldNameWithCrlfRejectedOnStringValue() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient()
@@ -1447,7 +1506,8 @@ class DefaultApiClientTest {
         private fun compressionUrl(encoding: String) = "${ChasmContainer.getBaseUrl()}/test/compressed/$encoding"
 
         @Test
-        @DisplayName("bhvTransport005 decompresses gzip response")
+        @Tag("transport005")
+        @DisplayName("decompresses gzip response")
         fun decompressesGzipResponse() {
             val client = DefaultApiClient()
             val response =
@@ -1459,7 +1519,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport004 a br response is decoded with the SDK codec where available or a registered br decoder")
+        @Tag("transport004")
+        @DisplayName("a br response is decoded with the SDK codec where available or a registered br decoder")
         fun decompressesBrotliResponse() {
             val client = DefaultApiClient()
             val response =
@@ -1471,7 +1532,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport006 decompresses zstd response")
+        @Tag("transport006")
+        @DisplayName("decompresses zstd response")
         fun decompressesZstdResponse() {
             val client = DefaultApiClient()
             val response =
@@ -1495,7 +1557,8 @@ class DefaultApiClientTest {
          * equal and credentials survive the hop.
          */
         @Test
-        @DisplayName("bhvRedirects030 an explicit default port is the same origin as the implicit one")
+        @Tag("redirects030")
+        @DisplayName("an explicit default port is the same origin as the implicit one")
         fun redirectToExplicitDefaultPortPreservesAuthorizationImplicit() {
             assertTrue(
                 sameOrigin(java.net.URI("https://host/x"), java.net.URI("https://host:443/y")),
@@ -1533,7 +1596,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects037 a redirect to the explicit default port of the same origin keeps the Authorization header")
+        @Tag("redirects037")
+        @DisplayName("a redirect to the explicit default port of the same origin keeps the Authorization header")
         fun redirectToExplicitDefaultPortPreservesAuthorization() {
             assertTrue(
                 sameOrigin(java.net.URI("https://host/x"), java.net.URI("https://host:443/y")),
@@ -1571,7 +1635,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects034 origin comparison separates a different scheme host or port")
+        @Tag("redirects034")
+        @DisplayName("origin comparison separates a different scheme host or port")
         fun originComparisonSeparatesSchemeHostAndPort() {
             val base = java.net.URI("https://host:8443/x")
             assertFalse(sameOrigin(base, java.net.URI("http://host:8443/y")), "a different scheme")
@@ -1587,8 +1652,9 @@ class DefaultApiClientTest {
          * over plain HTTP.
          */
         @Test
-        @DisplayName("bhvRedirects053 authorization is kept on same origin redirects and removed when the scheme changes")
-        fun bhvRedirects053AuthorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges() {
+        @Tag("redirects053")
+        @DisplayName("authorization is kept on same origin redirects and removed when the scheme changes")
+        fun authorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges() {
             assertFalse(
                 sameOrigin(
                     java.net.URI("https://host:8443/x"),
@@ -1631,7 +1697,8 @@ class DefaultApiClientTest {
          * engine emits the header.
          */
         @Test
-        @DisplayName("bhvTransport019 post with null body sends content length zero")
+        @Tag("transport019")
+        @DisplayName("post with null body sends content length zero")
         fun postWithNullBodySendsContentLengthZero() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient()
@@ -1653,7 +1720,8 @@ class DefaultApiClientTest {
     @DisplayName("client lifecycle (Gap T6)")
     inner class ClientLifecycle {
         @Test
-        @DisplayName("bhvLifecycle018 close releases underlying client")
+        @Tag("lifecycle018")
+        @DisplayName("close releases underlying client")
         fun closeReleasesUnderlyingClient() {
             val client = DefaultApiClient()
             client.close()

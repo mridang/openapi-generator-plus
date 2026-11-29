@@ -179,7 +179,8 @@ void main() {
 
   group('StoreApi', () {
     test(
-      'bhv streaming 028 a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one',
+      'a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one',
+      tags: ['streaming028'],
       () {
         final api = _newStoreApiForIntegration();
         final dynamic untyped = api;
@@ -208,7 +209,8 @@ void main() {
     );
 
     test(
-      'bhv misc 074 an alternative whose requirement names two schemes sends the credentials of both',
+      'an alternative whose requirement names two schemes sends the credentials of both',
+      tags: ['misc074'],
       () async {
         final received = <String, String>{};
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -255,7 +257,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 004 a query array with unique items is sent as repeated key pairs in the order given',
+      'a query array with unique items is sent as repeated key pairs in the order given',
+      tags: ['langdart004'],
       () async {
         String? query;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -289,7 +292,8 @@ void main() {
     );
 
     test(
-      'bhv operations 121 search Store sends the content header X Filter as the Object Serializer JSON',
+      'search Store sends the content header X Filter as the Object Serializer JSON',
+      tags: ['operations121'],
       () async {
         String? header;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -318,7 +322,8 @@ void main() {
     );
 
     test(
-      'bhv operations 097 content json query param is the object serializer output',
+      'content json query param is the object serializer output',
+      tags: ['operations097'],
       () async {
         String? query;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -352,7 +357,8 @@ void main() {
     );
 
     test(
-      'bhv operations 128 a content query parameter that cannot be serialized raises a serialization error sending nothing',
+      'a content query parameter that cannot be serialized raises a serialization error sending nothing',
+      tags: ['operations128'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -386,7 +392,8 @@ void main() {
     );
 
     test(
-      'bhv operations 139 a time query parameter keeps its fractional seconds when non zero',
+      'a time query parameter keeps its fractional seconds when non zero',
+      tags: ['operations139'],
       () async {
         String? query;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -415,7 +422,8 @@ void main() {
     );
 
     test(
-      'bhv misc 082 an enum value given in a path query or header parameter is sent as its wire value',
+      'an enum value given in a path query or header parameter is sent as its wire value',
+      tags: ['misc082'],
       () async {
         String? path;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -444,7 +452,8 @@ void main() {
     );
 
     test(
-      'bhv operations 107 get By Swatch omits the optional query parameter and header when they are not set',
+      'get By Swatch omits the optional query parameter and header when they are not set',
+      tags: ['operations107'],
       () async {
         String? query;
         String? header;
@@ -476,7 +485,8 @@ void main() {
     );
 
     test(
-      'bhv operations 098 create Account sends the write Only password and decodes the read Only id',
+      'create Account sends the write Only password and decodes the read Only id',
+      tags: ['operations098'],
       () async {
         String? requestBody;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -510,7 +520,8 @@ void main() {
     );
 
     test(
-      'bhv operations 124 test get order by tracking id puts the lowercase uuid in the path',
+      'test get order by tracking id puts the lowercase uuid in the path',
+      tags: ['operations124'],
       () async {
         String? path;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -547,14 +558,16 @@ void main() {
     );
 
     test(
-      'bhv operations 111 get Order By Tracking Id rejects a malformed uuid before sending a request',
+      'get Order By Tracking Id rejects a malformed uuid before sending a request',
+      tags: ['operations111'],
       () {
         expect(() => UuidValue.fromString('not-a-uuid'), throwsArgumentError);
       },
     );
 
     test(
-      'bhv operations 117 placing an order returns the placed order',
+      'placing an order returns the placed order',
+      tags: ['operations117'],
       () async {
         final api = _newStoreApiForIntegration();
 
@@ -564,7 +577,8 @@ void main() {
     );
 
     test(
-      'bhv operations 126 place order without an argument sends no body',
+      'place order without an argument sends no body',
+      tags: ['operations126'],
       () async {
         var bodyLength = -1;
         String? contentType = 'unset';
@@ -592,7 +606,7 @@ void main() {
       },
     );
 
-    test('bhv operations 119 place order with http info', () async {
+    test('place order with http info', tags: ['operations119'], () async {
       final api = _newStoreApiForIntegration();
 
       final result = await api.placeOrderWithHttpInfo(Order(), null);
@@ -607,7 +621,8 @@ void main() {
      * default-constructed model serialises the default on the wire
      * (`"status":"placed"`) like the other SDKs — rather than omitting it. */
     test(
-      'bhv langdart 005 a model built without arguments serializes its default enum value',
+      'a model built without arguments serializes its default enum value',
+      tags: ['langdart005'],
       () {
         final json = Order().toJson();
         expect(json['status'], equals('placed'));
@@ -615,7 +630,8 @@ void main() {
     );
 
     test(
-      'bhv headers 501 typed response headers read each declared header in its type leaving absent ones empty',
+      'typed response headers read each declared header in its type leaving absent ones empty',
+      tags: ['headers501'],
       () {
         final headers = GetMemoResponseHeaders.from({
           'x-revision': '7',
@@ -629,7 +645,8 @@ void main() {
     );
 
     test(
-      'bhv headers 502 a response header that does not parse as its declared type raises a serialization error',
+      'a response header that does not parse as its declared type raises a serialization error',
+      tags: ['headers502'],
       () {
         expect(
           () => GetMemoResponseHeaders.from({'x-revision': 'seven'}),
@@ -645,7 +662,8 @@ void main() {
     );
 
     test(
-      'bhv headers 800 a date-time response header is read into the date-time type',
+      'a date-time response header is read into the date-time type',
+      tags: ['headers800'],
       () {
         final headers = GetMemoResponseHeaders.from({
           'x-expires-at': '2024-05-06T07:08:09.123+02:00',
@@ -659,7 +677,8 @@ void main() {
     );
 
     test(
-      'bhv headers 801 a date-time response header that is not rfc3339 raises a serialization error',
+      'a date-time response header that is not rfc3339 raises a serialization error',
+      tags: ['headers801'],
       () {
         expect(
           () => GetMemoResponseHeaders.from({'x-expires-at': 'soon'}),
@@ -675,7 +694,8 @@ void main() {
     );
 
     test(
-      'bhv operations 102 getting the inventory returns the counts by status',
+      'getting the inventory returns the counts by status',
+      tags: ['operations102'],
       () async {
         final api = _newStoreApiForIntegration();
 
@@ -684,7 +704,7 @@ void main() {
       },
     );
 
-    test('bhv operations 103 get inventory with http info', () async {
+    test('get inventory with http info', tags: ['operations103'], () async {
       final api = _newStoreApiForIntegration();
 
       final result = await api.getInventoryWithHttpInfo(null);
@@ -693,7 +713,8 @@ void main() {
     });
 
     test(
-      'bhv misc 009 an operation called without an options object sends none of the per call headers',
+      'an operation called without an options object sends none of the per call headers',
+      tags: ['misc009'],
       () async {
         String? perCall;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -722,7 +743,8 @@ void main() {
     );
 
     test(
-      'bhv misc 011 an options object for an operation with no parameters accepts timeout headers and retries',
+      'an options object for an operation with no parameters accepts timeout headers and retries',
+      tags: ['misc011'],
       () async {
         String? perCall;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -758,7 +780,8 @@ void main() {
     );
 
     test(
-      'bhv misc 013 an operation with no parameters can be called with no argument and returns its result',
+      'an operation with no parameters can be called with no argument and returns its result',
+      tags: ['misc013'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -785,7 +808,8 @@ void main() {
     );
 
     test(
-      'bhv operations 104 getting an order by id returns that order',
+      'getting an order by id returns that order',
+      tags: ['operations104'],
       () async {
         final api = _newStoreApiForIntegration();
 
@@ -794,7 +818,7 @@ void main() {
       },
     );
 
-    test('bhv operations 105 get order by id with http info', () async {
+    test('get order by id with http info', tags: ['operations105'], () async {
       final api = _newStoreApiForIntegration();
 
       final result = await api.getOrderByIdWithHttpInfo(1, null);
@@ -803,7 +827,8 @@ void main() {
     });
 
     test(
-      'bhv operations 099 deleting an order sends the delete request',
+      'deleting an order sends the delete request',
+      tags: ['operations099'],
       () async {
         final api = _newStoreApiForIntegration();
         await api.deleteOrder(1, null);
@@ -811,7 +836,8 @@ void main() {
     );
 
     test(
-      'bhv operations 106 getting an order that is not found raises the not found error',
+      'getting an order that is not found raises the not found error',
+      tags: ['operations106'],
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('$chasmHttpUrl/test/status/404')
@@ -828,7 +854,8 @@ void main() {
     );
 
     test(
-      'bhv operations 110 get Order By Id picks the status specific error class for each typed status route',
+      'get Order By Id picks the status specific error class for each typed status route',
+      tags: ['operations110'],
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('$chasmHttpUrl/test/status/500')
@@ -850,7 +877,8 @@ void main() {
     );
 
     test(
-      'bhv operations 118 placing an order that fails with a server error raises the server error',
+      'placing an order that fails with a server error raises the server error',
+      tags: ['operations118'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -890,7 +918,8 @@ void main() {
      * instances, not raw maps. Drive the generated operation against a local
      * echo server returning the nested body and assert the leaf types. */
     test(
-      'bhv operations 101 get grouped categories deserializes nested leaves to typed models',
+      'get grouped categories deserializes nested leaves to typed models',
+      tags: ['operations101'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -931,7 +960,8 @@ void main() {
      * nested array whose leaves are NOT maps. The top-level deserializer must
      * not hard-cast each outer element to a Map. */
     test(
-      'bhv operations 109 get Matrix decodes an array of integer arrays',
+      'get Matrix decodes an array of integer arrays',
+      tags: ['operations109'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -967,7 +997,8 @@ void main() {
      * element like a single primitive; a quoted number, a fractional for an
      * integer or a null raises the SDK SerializationException. */
     test(
-      'bhv langdart 006 an array response with an element of the wrong type raises a serialization error',
+      'an array response with an element of the wrong type raises a serialization error',
+      tags: ['langdart006'],
       () async {
         for (final bad in const [
           '{"available":"abc"}',
@@ -1004,7 +1035,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 007 a map of arrays response with an element of the wrong type raises a serialization error',
+      'a map of arrays response with an element of the wrong type raises a serialization error',
+      tags: ['langdart007'],
       () async {
         for (final bad in const ['[[1,"2"]]', '[[1.5]]', '[[null]]']) {
           final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1038,7 +1070,8 @@ void main() {
      * List<Map<String, Swatch>> — an enum leaf. The leaf must go through the
      * enum's String fromJson, not the model fromJson(Map) path. */
     test(
-      'bhv operations 114 get Swatch Groups decodes enum leaves into Swatch',
+      'get Swatch Groups decodes enum leaves into Swatch',
+      tags: ['operations114'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1069,7 +1102,8 @@ void main() {
      * List<Map<String, DateTime>> — a date-time leaf must be parsed into a
      * DateTime, not left as a raw String. */
     test(
-      'bhv operations 115 get Timestamp Groups decodes date time leaves into Date',
+      'get Timestamp Groups decodes date time leaves into Date',
+      tags: ['operations115'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1097,7 +1131,7 @@ void main() {
       },
     );
 
-    test('bhv operations 113 get Swatch decodes a bare enum', () async {
+    test('get Swatch decodes a bare enum', tags: ['operations113'], () async {
       final server = await _serveJson('"green"');
       try {
         expect(
@@ -1110,7 +1144,8 @@ void main() {
     });
 
     test(
-      'bhv operations 116 get Tree decodes the self recursive model',
+      'get Tree decodes the self recursive model',
+      tags: ['operations116'],
       () async {
         final server = await _serveJson(
           '{"value":"a","child":{"value":"b","child":{"value":"c"}}}',
@@ -1128,7 +1163,8 @@ void main() {
     );
 
     test(
-      'bhv operations 108 get Department decodes the mutually recursive models',
+      'get Department decodes the mutually recursive models',
+      tags: ['operations108'],
       () async {
         final server = await _serveJson(
           '{"name":"d","lead":{"name":"e","department":{"name":"d2"}}}',
@@ -1145,7 +1181,8 @@ void main() {
     );
 
     test(
-      'bhv misc 215 an input object with no fields is filled with every declared default value',
+      'an input object with no fields is filled with every declared default value',
+      tags: ['misc215'],
       () async {
         final server = await _serveJson('{}');
         try {
@@ -1160,7 +1197,8 @@ void main() {
     );
 
     test(
-      'bhv operations 123 test get defaults applies the schema defaults to missing fields',
+      'test get defaults applies the schema defaults to missing fields',
+      tags: ['operations123'],
       () async {
         final server = await _serveJson('{}');
         try {
@@ -1179,7 +1217,8 @@ void main() {
     );
 
     test(
-      'bhv operations 112 get Stock Item decodes the int enum and the nested arrays',
+      'get Stock Item decodes the int enum and the nested arrays',
+      tags: ['operations112'],
       () async {
         final server = await _serveJson('{"priority":2,"matrix":[[1,2],[3]]}');
         try {
@@ -1199,7 +1238,8 @@ void main() {
     );
 
     test(
-      'bhv operations 100 deleting an order that is not found raises the not found error',
+      'deleting an order that is not found raises the not found error',
+      tags: ['operations100'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1227,7 +1267,8 @@ void main() {
     );
 
     test(
-      'bhv servers 031 an operation under a path item with its own servers is sent to a server chosen from them',
+      'an operation under a path item with its own servers is sent to a server chosen from them',
+      tags: ['servers031'],
       () async {
         final client = _RecordingApiClient();
 
@@ -1244,7 +1285,8 @@ void main() {
     );
 
     test(
-      'bhv operations 166 a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method',
+      'a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method',
+      tags: ['operations166'],
       () async {
         final client = _RecordingApiClient();
         final api = _recordingStoreApi(client);
@@ -1259,7 +1301,8 @@ void main() {
     );
 
     test(
-      'bhv models 706 constraint validation is off by default so a body breaking a keyword is sent unchanged',
+      'constraint validation is off by default so a body breaking a keyword is sent unchanged',
+      tags: ['models706'],
       () async {
         final client = _RecordingApiClient();
         final config = ConfigurationBuilder()
@@ -1280,7 +1323,8 @@ void main() {
 
     for (final (keyword, body, message) in _constraintRows) {
       test(
-        'bhv models 707 a body that breaks $keyword is refused before it is sent',
+        'a body that breaks $keyword is refused before it is sent',
+        tags: ['models707'],
         () async {
           final client = _RecordingApiClient();
 
@@ -1303,7 +1347,8 @@ void main() {
 
     for (final (body, message) in _nestedConstraintRows) {
       test(
-        'bhv models 708 a violation inside a held model names its path: $message',
+        'a violation inside a held model names its path: $message',
+        tags: ['models708'],
         () async {
           final client = _RecordingApiClient();
 
@@ -1325,7 +1370,8 @@ void main() {
     }
 
     test(
-      'bhv models 709 a body within every constraint is sent and null or absent values are not checked',
+      'a body within every constraint is sent and null or absent values are not checked',
+      tags: ['models709'],
       () async {
         final client = _RecordingApiClient();
         final api = _validatingStoreApi(client);

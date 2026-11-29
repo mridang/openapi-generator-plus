@@ -551,6 +551,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             "dev_dependencies.mustache",
                             ".openapi-generator",
                             "DEV-DEPENDENCIES"));
+            // Declares every behaviour id the tests carry as a tag, so the runner does not
+            // warn about undeclared tags.
+            supportingFiles.add(new SupportingFile("dart_test.mustache", "", "dart_test.yaml"));
             supportingFiles.add(
                     new SupportingFile(
                             "test/default_api_client_unit_test.mustache",
@@ -1443,7 +1446,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return null;
         }
         final Map<String, Object> out = new HashMap<>();
-        out.put("authSchemeTestName", "bhv authscheme " + id + " " + description);
+        out.put("authSchemeTestName", description);
+        out.put("authSchemeTestId", "authscheme" + id);
         out.put("emptyVariable", emptyName);
         out.put("emptyEnvironment", environmentLiteral(fields, emptyName));
         return out;

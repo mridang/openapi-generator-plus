@@ -100,28 +100,32 @@ mod tests {
     use super::HeaderSelector;
 
     #[test]
-    fn test_bhv_headers_012_returns_false_for_application_octet_stream() {
+    // bhv: headers012
+    fn returns_false_for_application_octet_stream() {
         let hs = HeaderSelector::new();
 
         assert!(!hs.is_json_mime("application/octet-stream"));
     }
 
     #[test]
-    fn test_bhv_headers_013_returns_false_for_application_xml() {
+    // bhv: headers013
+    fn returns_false_for_application_xml() {
         let hs = HeaderSelector::new();
 
         assert!(!hs.is_json_mime("application/xml"));
     }
 
     #[test]
-    fn test_bhv_headers_014_returns_false_for_empty_string() {
+    // bhv: headers014
+    fn returns_false_for_empty_string() {
         let hs = HeaderSelector::new();
 
         assert!(!hs.is_json_mime(""));
     }
 
     #[test]
-    fn test_bhv_headers_016_returns_false_for_text_html() {
+    // bhv: headers016
+    fn returns_false_for_text_html() {
         let hs = HeaderSelector::new();
 
         assert!(!hs.is_json_mime("text/html"));
@@ -129,21 +133,24 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_019_returns_true_for_application_json() {
+    // bhv: headers019
+    fn returns_true_for_application_json() {
         let hs = HeaderSelector::new();
 
         assert!(hs.is_json_mime("application/json"));
     }
 
     #[test]
-    fn test_bhv_headers_020_returns_true_for_application_json_with_a_charset() {
+    // bhv: headers020
+    fn returns_true_for_application_json_with_a_charset() {
         let hs = HeaderSelector::new();
 
         assert!(hs.is_json_mime("application/json; charset=utf-8"));
     }
 
     #[test]
-    fn test_bhv_headers_022_returns_true_for_vendor_json_types() {
+    // bhv: headers022
+    fn returns_true_for_vendor_json_types() {
         let hs = HeaderSelector::new();
 
         assert!(hs.is_json_mime("application/vnd.api+json"));
@@ -151,7 +158,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_025_sets_content_type_header_when_not_multipart() {
+    // bhv: headers025
+    fn sets_content_type_header_when_not_multipart() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["application/json"], "text/plain", false);
@@ -160,7 +168,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_009_filters_out_empty_and_blank_entries() {
+    // bhv: headers009
+    fn filters_out_empty_and_blank_entries() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -173,14 +182,16 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_029_the_accept_header_is_empty_when_every_entry_is_blank() {
+    // bhv: headers029
+    fn the_accept_header_is_empty_when_every_entry_is_blank() {
         let hs = HeaderSelector::new();
 
         assert_eq!("", hs.select_accept_header(&["", "   "]));
     }
 
     #[test]
-    fn test_bhv_headers_023_select_headers_with_single_accept() {
+    // bhv: headers023
+    fn select_headers_with_single_accept() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -194,7 +205,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_024_sets_accept_header_when_accepts_provided() {
+    // bhv: headers024
+    fn sets_accept_header_when_accepts_provided() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -211,7 +223,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_004_does_not_set_accept_header_for_empty_accepts() {
+    // bhv: headers004
+    fn does_not_set_accept_header_for_empty_accepts() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&[], "application/json", false);
@@ -220,14 +233,16 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_027_returns_empty_string_for_empty_accept_array() {
+    // bhv: headers027
+    fn returns_empty_string_for_empty_accept_array() {
         let hs = HeaderSelector::new();
 
         assert_eq!("", hs.select_accept_header(&[]));
     }
 
     #[test]
-    fn test_bhv_headers_007_does_not_set_content_type_header_when_multipart() {
+    // bhv: headers007
+    fn does_not_set_content_type_header_when_multipart() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -243,7 +258,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_001_defaults_content_type_to_application_json_when_empty() {
+    // bhv: headers001
+    fn defaults_content_type_to_application_json_when_empty() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["application/json"], "", false);
@@ -252,7 +268,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_011_joins_media_types_in_declaration_order_with_a_comma() {
+    // bhv: headers011
+    fn joins_media_types_in_declaration_order_with_a_comma() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -268,7 +285,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_017_returns_single_accept_as_is() {
+    // bhv: headers017
+    fn returns_single_accept_as_is() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["application/json"], "application/json", false);
@@ -277,7 +295,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_003_does_not_reorder_or_prioritize_json_types() {
+    // bhv: headers003
+    fn does_not_reorder_or_prioritize_json_types() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -293,14 +312,16 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_021_returns_true_for_application_json_in_any_case() {
+    // bhv: headers021
+    fn returns_true_for_application_json_in_any_case() {
         let hs = HeaderSelector::new();
 
         assert!(hs.is_json_mime("APPLICATION/JSON"));
     }
 
     #[test]
-    fn test_bhv_headers_018_returns_single_non_json_accept_as_is() {
+    // bhv: headers018
+    fn returns_single_non_json_accept_as_is() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["text/html"], "application/json", false);
@@ -309,7 +330,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_026_should_join_non_json_types_in_declaration_order() {
+    // bhv: headers026
+    fn should_join_non_json_types_in_declaration_order() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["text/html", "text/plain"], "application/json", false);
@@ -318,7 +340,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_010_filters_out_empty_entries() {
+    // bhv: headers010
+    fn filters_out_empty_entries() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(
@@ -334,7 +357,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_008_drops_whitespace_only_entries() {
+    // bhv: headers008
+    fn drops_whitespace_only_entries() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["   ", "application/json"], "application/json", false);
@@ -343,7 +367,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_headers_006_does_not_set_accept_header_when_all_entries_are_blank() {
+    // bhv: headers006
+    fn does_not_set_accept_header_when_all_entries_are_blank() {
         let hs = HeaderSelector::new();
 
         let headers = hs.select_headers(&["", ""], "application/json", false);

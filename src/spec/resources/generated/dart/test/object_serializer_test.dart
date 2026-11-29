@@ -17,7 +17,8 @@ import 'package:petstore_client/src/object_serializer.dart';
 void main() {
   group('ObjectSerializer', () {
     test(
-      'bhv misc 094 a free form JSON object is written with its members and their values unchanged',
+      'a free form JSON object is written with its members and their values unchanged',
+      tags: ['misc094'],
       () {
         final data = {
           'b': [1, 'x'],
@@ -28,7 +29,8 @@ void main() {
     );
 
     test(
-      'bhv misc 102 a binary field keeps exactly the bytes it was given through construction and copying',
+      'a binary field keeps exactly the bytes it was given through construction and copying',
+      tags: ['misc102'],
       () {
         final bytes = Uint8List.fromList([0, 255, 16]);
         final copy = BinaryVault(seal: bytes).copyWith();
@@ -37,7 +39,8 @@ void main() {
     );
 
     test(
-      'bhv misc 103 a strict model rejects undeclared keys while other models accept and ignore them',
+      'a strict model rejects undeclared keys while other models accept and ignore them',
+      tags: ['misc103'],
       () {
         expect(
           () => deserialize<StrictTag>('{"rogue":"x"}', StrictTag.fromJson),
@@ -54,21 +57,24 @@ void main() {
     );
 
     test(
-      'bhv misc 105 copying a model never validates the values it is given',
+      'copying a model never validates the values it is given',
+      tags: ['misc105'],
       () {
         expect(Order().copyWith(quantity: 500).quantity, equals(500));
       },
     );
 
     test(
-      'bhv misc 106 a null element in an array body is kept in its position when the body is serialized',
+      'a null element in an array body is kept in its position when the body is serialized',
+      tags: ['misc106'],
       () {
         expect(serialize([1, null, 2]), equals('[1,null,2]'));
       },
     );
 
     test(
-      'bhv misc 108 a model built with a valid integer enum member keeps that members wire value',
+      'a model built with a valid integer enum member keeps that members wire value',
+      tags: ['misc108'],
       () {
         expect(
           jsonDecode(serialize(const Subscription(rank: Rank.low))),
@@ -78,7 +84,8 @@ void main() {
     );
 
     test(
-      'bhv misc 109 decoding an object validates its nested objects with the same rules as the outer object',
+      'decoding an object validates its nested objects with the same rules as the outer object',
+      tags: ['misc109'],
       () {
         expect(
           () => deserialize<EdgeCases>(
@@ -91,7 +98,8 @@ void main() {
     );
 
     test(
-      'bhv misc 110 a list of dates is refused with a type error when any element is not a calendar date',
+      'a list of dates is refused with a type error when any element is not a calendar date',
+      tags: ['misc110'],
       () {
         expect(
           () => deserializeArray<DateTime>(
@@ -104,7 +112,8 @@ void main() {
     );
 
     test(
-      'bhv misc 047 serializing a union holding a value outside its variants fails with an error naming it',
+      'serializing a union holding a value outside its variants fails with an error naming it',
+      tags: ['misc047'],
       () {
         const wrapped = PetFood('kibble');
         expect(
@@ -121,7 +130,8 @@ void main() {
     );
 
     test(
-      'bhv misc 214 an unserializable query content value raises a serialization error before any request',
+      'an unserializable query content value raises a serialization error before any request',
+      tags: ['misc214'],
       () {
         expect(
           () => serialize(
@@ -133,7 +143,8 @@ void main() {
     );
 
     test(
-      'bhv misc 104 a string field declared with the email format decodes to a plain string without validation',
+      'a string field declared with the email format decodes to a plain string without validation',
+      tags: ['misc104'],
       () {
         final decoded = PetWithOwner.fromJson({
           'name': 'n',
@@ -146,7 +157,8 @@ void main() {
     );
 
     test(
-      'bhv misc 112 decoding an array that must be unique drops repeated elements keeping one copy of each',
+      'decoding an array that must be unique drops repeated elements keeping one copy of each',
+      tags: ['misc112'],
       () {
         final decoded = Pet.fromJson({
           'name': 'n',
@@ -157,7 +169,8 @@ void main() {
     );
 
     test(
-      'bhv misc 111 a collection of unique strings or numbers is written in sorted order',
+      'a collection of unique strings or numbers is written in sorted order',
+      tags: ['misc111'],
       () {
         final wire = wireList<String>(
           {'pear', 'Apple', 'apple'},
@@ -168,7 +181,8 @@ void main() {
     );
 
     test(
-      'bhv misc 113 a models string form shows the contents of its list map and byte fields',
+      'a models string form shows the contents of its list map and byte fields',
+      tags: ['misc113'],
       () {
         final text = BinaryVault(
           seal: Uint8List.fromList([1, 2, 3]),
@@ -192,21 +206,24 @@ void main() {
     );
 
     test(
-      'bhv misc 115 serializing a bare string value yields a quoted JSON string',
+      'serializing a bare string value yields a quoted JSON string',
+      tags: ['misc115'],
       () {
         expect(serialize('hello'), equals('"hello"'));
       },
     );
 
     test(
-      'bhv misc 117 serializing an absent value writes the JSON literal null',
+      'serializing an absent value writes the JSON literal null',
+      tags: ['misc117'],
       () {
         expect(serialize(null), equals('null'));
       },
     );
 
     test(
-      'bhv misc 118 when a payload has a property and a differently cased duplicate the exact case is decoded',
+      'when a payload has a property and a differently cased duplicate the exact case is decoded',
+      tags: ['misc118'],
       () {
         final decoded = deserialize<Category>(
           '{"NAME":"Other","name":"Exact"}',
@@ -217,7 +234,8 @@ void main() {
     );
 
     test(
-      'bhv misc 119 object keys that differ only by an escape sequence are one key and the last value wins',
+      'object keys that differ only by an escape sequence are one key and the last value wins',
+      tags: ['misc119'],
       () {
         final decoded = deserialize<Category>(
           r'{"name":"First","name":"Last"}',
@@ -228,7 +246,8 @@ void main() {
     );
 
     test(
-      'bhv misc 121 an object with no declared schema is written as a JSON object of its properties',
+      'an object with no declared schema is written as a JSON object of its properties',
+      tags: ['misc121'],
       () {
         expect(
           jsonDecode(serialize({'a': 1, 'b': 'x'})),
@@ -238,7 +257,8 @@ void main() {
     );
 
     test(
-      'bhv misc 122 a schema string default is applied as the exact literal quotes and template text included',
+      'a schema string default is applied as the exact literal quotes and template text included',
+      tags: ['misc122'],
       () {
         final filled = Defaults.fromJson({});
         expect(
@@ -249,7 +269,8 @@ void main() {
     );
 
     test(
-      'bhv misc 089 a date time is written in canonical form in a field and inside optional list set and map',
+      'a date time is written in canonical form in a field and inside optional list set and map',
+      tags: ['misc089'],
       () {
         final at = DateTime.utc(2026, 1, 2, 3, 4, 5);
         expect(
@@ -260,7 +281,8 @@ void main() {
     );
 
     test(
-      'bhv misc 090 a duration field of a record writes its fractional seconds in the wire form',
+      'a duration field of a record writes its fractional seconds in the wire form',
+      tags: ['misc090'],
       () {
         final model = EdgeCases(
           retryAfter: const Duration(seconds: 3600, microseconds: 1),
@@ -270,7 +292,8 @@ void main() {
     );
 
     test(
-      'bhv misc 092 properties are read and matched only by their wire name never by the SDKs attribute name',
+      'properties are read and matched only by their wire name never by the SDKs attribute name',
+      tags: ['misc092'],
       () {
         final decoded = deserialize<EdgeCases>(
           '{"retry_after":"3600s"}',
@@ -281,7 +304,8 @@ void main() {
     );
 
     test(
-      'bhv misc 093 additional properties with numeric names are written as members beside the named fields',
+      'additional properties with numeric names are written as members beside the named fields',
+      tags: ['misc093'],
       () {
         final metadata = deserialize<Metadata>(
           '{"404":"missing","7":"seven"}',
@@ -294,7 +318,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 200 a serialize failure carries the canonical prefix and names the detail',
+      'a serialize failure carries the canonical prefix and names the detail',
+      tags: ['serializationobject200'],
       () {
         const prefix = 'Failed to serialize object to JSON: ';
         expect(
@@ -313,7 +338,8 @@ void main() {
     );
 
     test(
-      'bhv misc 230 a model with no extra properties writes exactly its declared keys with no nested data key',
+      'a model with no extra properties writes exactly its declared keys with no nested data key',
+      tags: ['misc230'],
       () {
         final order = Order.fromJson({'id': 1, 'quantity': 2});
         expect(
@@ -324,7 +350,8 @@ void main() {
     );
 
     test(
-      'bhv misc 234 a nested model or list of models keeps its additional properties through serialization',
+      'a nested model or list of models keeps its additional properties through serialization',
+      tags: ['misc234'],
       () {
         final freeform = deserialize<Freeform>(
           '{"label":"x","rogue":{"inner":"x"}}',
@@ -341,7 +368,8 @@ void main() {
     );
 
     test(
-      'bhv misc 235 a duration field with fractional seconds keeps its fraction when serialized',
+      'a duration field with fractional seconds keeps its fraction when serialized',
+      tags: ['misc235'],
       () {
         expect(
           formatProtobufDuration(const Duration(milliseconds: 1500)),
@@ -351,7 +379,8 @@ void main() {
     );
 
     test(
-      'bhv misc 243 an absent optional array field decodes to null not to an empty list',
+      'an absent optional array field decodes to null not to an empty list',
+      tags: ['misc243'],
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[]}',
@@ -362,7 +391,8 @@ void main() {
     );
 
     test(
-      'bhv misc 244 a body with a leading byte order mark decodes into the model',
+      'a body with a leading byte order mark decodes into the model',
+      tags: ['misc244'],
       () {
         final order = deserialize<Order>(
           '﻿{"trackingId":"3F2504E0-4F89-11D3-9A0C-0305E82C3301"}',
@@ -373,7 +403,8 @@ void main() {
     );
 
     test(
-      'bhv misc 245 a time of day in a plain object is serialized as a JSON string',
+      'a time of day in a plain object is serialized as a JSON string',
+      tags: ['misc245'],
       () {
         expect(
           jsonDecode(serialize({'openAt': '08:00:00'})),
@@ -383,7 +414,8 @@ void main() {
     );
 
     test(
-      'bhv misc 246 a negative whole second protobuf duration string parses to a negative duration',
+      'a negative whole second protobuf duration string parses to a negative duration',
+      tags: ['misc246'],
       () {
         expect(
           parseProtobufDuration('-90s'),
@@ -393,7 +425,8 @@ void main() {
     );
 
     test(
-      'bhv misc 247 a UUID string with the wrong segment lengths is rejected',
+      'a UUID string with the wrong segment lengths is rejected',
+      tags: ['misc247'],
       () {
         expect(
           () => UuidValue.fromString('550e8400-e29b-41d4-a716-44665544000'),
@@ -403,7 +436,8 @@ void main() {
     );
 
     test(
-      'bhv misc 248 a duration with days is formatted as a duration string',
+      'a duration with days is formatted as a duration string',
+      tags: ['misc248'],
       () {
         expect(
           formatProtobufDuration(const Duration(days: 3)),
@@ -413,7 +447,8 @@ void main() {
     );
 
     test(
-      'bhv misc 249 a free form object field keeps its object and integer entries through a JSON round trip',
+      'a free form object field keeps its object and integer entries through a JSON round trip',
+      tags: ['misc249'],
       () {
         final json = serialize({
           'props': {'count': 3, 'tag': 'x'},
@@ -428,7 +463,8 @@ void main() {
     );
 
     test(
-      'bhv misc 251 a duration string with a day designator is rejected',
+      'a duration string with a day designator is rejected',
+      tags: ['misc251'],
       () {
         expect(
           () => parseProtobufDuration('1d'),
@@ -438,13 +474,14 @@ void main() {
     );
 
     test(
-      'bhv misc 252 an enum wire value containing separators round trips unchanged',
+      'an enum wire value containing separators round trips unchanged',
+      tags: ['misc252'],
       () {
         expect(parseJson(serialize('a,b;c d/e:f')), equals('a,b;c d/e:f'));
       },
     );
 
-    test('bhv serializationobject 147 serialize map to JSON', () {
+    test('serialize map to JSON', tags: ['serializationobject147'], () {
       final input = {'name': 'Fido', 'age': 3};
 
       final jsonString = serialize(input);
@@ -455,7 +492,8 @@ void main() {
     });
 
     test(
-      'bhv serializationobject 188 an empty object serializes to an empty JSON object',
+      'an empty object serializes to an empty JSON object',
+      tags: ['serializationobject188'],
       () {
         expect(serialize(const Category()), equals('{}'));
         expect(serialize(<String, dynamic>{}), equals('{}'));
@@ -463,7 +501,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 189 mutually recursive models decode from nested JSON',
+      'mutually recursive models decode from nested JSON',
+      tags: ['serializationobject189'],
       () {
         final department = deserialize<Department>(
           '{"name":"d","lead":{"name":"e","department":{"name":"d2"}}}',
@@ -476,7 +515,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 125 required nullable property keeps an explicit null and writes the key',
+      'required nullable property keeps an explicit null and writes the key',
+      tags: ['serializationobject125'],
       () {
         final decoded = deserialize<RequiredNullable>(
           '{"note":null}',
@@ -492,7 +532,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 218 a required nullable property that has a value is written as given',
+      'a required nullable property that has a value is written as given',
+      tags: ['serializationobject218'],
       () {
         final decoded = deserialize<RequiredNullable>(
           '{"note":"hi"}',
@@ -507,7 +548,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 126 required nullable property rejects a missing key',
+      'required nullable property rejects a missing key',
+      tags: ['serializationobject126'],
       () {
         expect(
           () => deserialize<RequiredNullable>('{}', RequiredNullable.fromJson),
@@ -517,7 +559,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 032 constraint keywords are not enforced so the constrained fields decode as given',
+      'constraint keywords are not enforced so the constrained fields decode as given',
+      tags: ['serializationobject032'],
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"nickname":"ZZZZZZZZZZ"}',
@@ -530,7 +573,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 057 deserialize raises on a double literal that overflows to Infinity',
+      'deserialize raises on a double literal that overflows to Infinity',
+      tags: ['serializationobject057'],
       () {
         for (final literal in ['1e400', '-1e400']) {
           expect(
@@ -545,7 +589,7 @@ void main() {
       },
     );
 
-    test('bhv langdart 064 a finite double decodes', () {
+    test('a finite double decodes', tags: ['langdart064'], () {
       final pet = deserialize<Pet>(
         '{"name":"a","photoUrls":[],"weightKg":1.5e300}',
         Pet.fromJson,
@@ -555,7 +599,8 @@ void main() {
     });
 
     test(
-      'bhv serializationobject 209 a model copy replaces the given fields and leaves the original unchanged',
+      'a model copy replaces the given fields and leaves the original unchanged',
+      tags: ['serializationobject209'],
       () {
         const original = Pet(name: 'Fido', photoUrls: {'a'}, id: 7);
 
@@ -569,7 +614,8 @@ void main() {
     );
 
     test(
-      'bhv misc 146 copying a model with no changes yields a new instance that compares equal to the original',
+      'copying a model with no changes yields a new instance that compares equal to the original',
+      tags: ['misc146'],
       () {
         const original = Pet(name: 'Fido', photoUrls: {'a'}, id: 7);
 
@@ -578,7 +624,8 @@ void main() {
     );
 
     test(
-      'bhv models 016 a copy clears an optional field only when null is passed explicitly else keeps it',
+      'a copy clears an optional field only when null is passed explicitly else keeps it',
+      tags: ['models016'],
       () {
         const original = Pet(name: 'Fido', photoUrls: {'a'}, id: 7);
 
@@ -588,26 +635,34 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 049 decodes an explicit null to nil', () {
-      const original = RequiredNullable(note: 'hi');
+    test(
+      'decodes an explicit null to nil',
+      tags: ['serializationobject049'],
+      () {
+        const original = RequiredNullable(note: 'hi');
 
-      expect(original.copyWith(note: null).note, isNull);
-      expect(original.copyWith().note, equals('hi'));
-    });
+        expect(original.copyWith(note: null).note, isNull);
+        expect(original.copyWith().note, equals('hi'));
+      },
+    );
 
-    test('bhv langdart 065 a raw JSON string decodes into a map', () {
+    test('a raw JSON string decodes into a map', tags: ['langdart065'], () {
       final input = '{"name":"Fido","age":3}';
 
       final result = deserializeRaw(input) as Map<String, dynamic>;
       expect(result['name'], equals('Fido'));
     });
 
-    test('bhv serializationobject 130 returns empty string for nil', () {
-      final result = deserializeRaw('');
-      expect(result, isNull);
-    });
+    test(
+      'deserializing empty data returns nothing',
+      tags: ['serializationobject130'],
+      () {
+        final result = deserializeRaw('');
+        expect(result, isNull);
+      },
+    );
 
-    test('bhv serializationobject 066 deserialize Raw invalid JSON', () {
+    test('deserialize Raw invalid JSON', tags: ['serializationobject066'], () {
       expect(
         () => deserializeRaw('not json'),
         throwsA(isA<SerializationException>()),
@@ -621,7 +676,8 @@ void main() {
     // strips it transparently (parity with Java Jackson / C# System.Text.Json)
     // so a BOM-prefixed body still deserializes into the model. GREEN here.
     test(
-      'bhv serializationobject 060 deserialize strips a leading UTF 8 BOM before parsing into a model',
+      'deserialize strips a leading UTF 8 BOM before parsing into a model',
+      tags: ['serializationobject060'],
       () {
         const bomJson = '﻿{"id":1,"name":"Dogs"}';
         final category = deserialize<Category>(bomJson, Category.fromJson);
@@ -639,7 +695,8 @@ void main() {
     // `deserialize<T>(json, T.fromJson)` entry point the other model
     // deserialize tests use.
     test(
-      'bhv serializationobject 053 deserialize applies schema default for absent field',
+      'deserialize applies schema default for absent field',
+      tags: ['serializationobject053'],
       () {
         const json = '{"id":10,"petId":198772}';
         final order = deserialize<Order>(json, Order.fromJson);
@@ -657,7 +714,8 @@ void main() {
     // must be PRESERVED as null, not replaced by the default (JSON-Schema
     // contract; parity with go/rust/python).
     test(
-      'bhv serializationobject 025 applies defaults only for absent fields preserving explicit null',
+      'applies defaults only for absent fields preserving explicit null',
+      tags: ['serializationobject025'],
       () {
         final fromEmpty = deserialize<Defaults>('{}', Defaults.fromJson);
         expect(fromEmpty, isNotNull);
@@ -680,7 +738,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 850 a boolean array or object default applies to an absent property',
+      'a boolean array or object default applies to an absent property',
+      tags: ['serializationobject850'],
       () {
         final filled = deserialize<Defaults>('{}', Defaults.fromJson);
         expect(filled, isNotNull);
@@ -704,7 +763,8 @@ void main() {
     // sibling default `on-hold`. Construction, decode of an absent key and
     // encode all see it; an explicit JSON null is still a provided value.
     test(
-      'bhv serializationobject 001 a reference property with a sibling default starts at that default',
+      'a reference property with a sibling default starts at that default',
+      tags: ['serializationobject001'],
       () {
         const built = StockItem(priority: Priority.number1);
         expect(built.availability, equals(Availability.onHold));
@@ -734,7 +794,8 @@ void main() {
     // (a pattern, a bound, an empty required string) build fine; the unknown
     // enum string fails loudly, and only when it is decoded.
     test(
-      'bhv serializationobject 029 building a model never validates the values it is given',
+      'building a model never validates the values it is given',
+      tags: ['serializationobject029'],
       () {
         expect(
           () => const StockItem(priority: Priority.number1),
@@ -759,7 +820,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 066 a JSON nesting depth over the limit is refused during deserialization',
+      'a JSON nesting depth over the limit is refused during deserialization',
+      tags: ['langdart066'],
       () {
         final deep = '[' * 1001 + ']' * 1001;
         expect(
@@ -776,7 +838,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 004 a deserialize failure carries the canonical message with the parser detail',
+      'a deserialize failure carries the canonical message with the parser detail',
+      tags: ['serializationobject004'],
       () {
         expect(
           () => deserialize<Category>('{', Category.fromJson),
@@ -797,7 +860,8 @@ void main() {
     // a nested literal must decode the `child` into a real TreeNode instance
     // (not a raw map), and the leaf node's absent `child` must read as null.
     test(
-      'bhv serializationobject 068 deserializes a self referential model preserving nesting',
+      'deserializes a self referential model preserving nesting',
+      tags: ['serializationobject068'],
       () {
         const json = '{"value":"root","child":{"value":"leaf"}}';
         final top = deserialize<TreeNode>(json, TreeNode.fromJson);
@@ -810,133 +874,193 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 141 returns the string for a string value',
+      'returns the string for a string value for a path value',
+      tags: ['serializationobject141'],
       () {
         expect(toPathValue('hello'), equals('hello'));
       },
     );
 
-    test('bhv serializationobject 036 converts integer to string', () {
-      expect(toPathValue(42), equals('42'));
-    });
+    test(
+      'converts integer to string for a path value',
+      tags: ['serializationobject036'],
+      () {
+        expect(toPathValue(42), equals('42'));
+      },
+    );
 
-    test('bhv serializationobject 166 to Path Value bool', () {
+    test('to Path Value bool', tags: ['serializationobject166'], () {
       expect(toPathValue(true), equals('true'));
       expect(toPathValue(false), equals('false'));
     });
 
-    test('bhv serializationobject 131 returns empty string for nil', () {
-      expect(toPathValue(null), equals(''));
-    });
+    test(
+      'returns empty string for nil for a path value',
+      tags: ['serializationobject131'],
+      () {
+        expect(toPathValue(null), equals(''));
+      },
+    );
 
-    test('bhv serializationobject 167 to Query Value string', () {
+    test('to Query Value string', tags: ['serializationobject167'], () {
       expect(toQueryValue('hello', ''), equals('hello'));
     });
 
-    test('bhv serializationobject 168 to Query Value string slice CSV', () {
-      expect(toQueryValue(['a', 'b', 'c'], 'csv'), equals('a,b,c'));
-    });
+    test(
+      'to Query Value string slice CSV',
+      tags: ['serializationobject168'],
+      () {
+        expect(toQueryValue(['a', 'b', 'c'], 'csv'), equals('a,b,c'));
+      },
+    );
 
-    test('bhv serializationobject 169 to Query Value string slice SSV', () {
-      expect(toQueryValue(['a', 'b', 'c'], 'ssv'), equals('a b c'));
-    });
+    test(
+      'to Query Value string slice SSV',
+      tags: ['serializationobject169'],
+      () {
+        expect(toQueryValue(['a', 'b', 'c'], 'ssv'), equals('a b c'));
+      },
+    );
 
-    test('bhv serializationobject 101 joins array with tab for tsv', () {
+    test('joins array with tab for tsv', tags: ['serializationobject101'], () {
       expect(toQueryValue(['a', 'b', 'c'], 'tsv'), equals('a\tb\tc'));
     });
 
-    test('bhv serializationobject 099 joins array with pipe for pipes', () {
-      expect(toQueryValue(['a', 'b', 'c'], 'pipes'), equals('a|b|c'));
-    });
+    test(
+      'joins array with pipe for pipes',
+      tags: ['serializationobject099'],
+      () {
+        expect(toQueryValue(['a', 'b', 'c'], 'pipes'), equals('a|b|c'));
+      },
+    );
 
-    test('bhv serializationobject 135 returns list as is for multi', () {
+    test('returns list as is for multi', tags: ['serializationobject135'], () {
       expect(toQueryValue(['a', 'b', 'c'], 'multi'), equals(['a', 'b', 'c']));
     });
 
-    test('bhv serializationobject 097 joins array with comma by default', () {
-      expect(toQueryValue(['a', 'b', 'c'], ''), equals('a,b,c'));
-    });
-
-    test('bhv serializationobject 037 converts integer to string', () {
-      expect(toQueryValue(42, ''), equals('42'));
-    });
+    test(
+      'joins array with comma by default',
+      tags: ['serializationobject097'],
+      () {
+        expect(toQueryValue(['a', 'b', 'c'], ''), equals('a,b,c'));
+      },
+    );
 
     test(
-      'bhv serializationobject 028 boolean true is written as the text true',
+      'converts integer to string for a query value',
+      tags: ['serializationobject037'],
+      () {
+        expect(toQueryValue(42, ''), equals('42'));
+      },
+    );
+
+    test(
+      'boolean true is written as the text true',
+      tags: ['serializationobject028'],
       () {
         expect(toQueryValue(true, ''), equals('true'));
       },
     );
 
     test(
-      'bhv serializationobject 027 boolean false is written as the text false',
+      'boolean false is written as the text false',
+      tags: ['serializationobject027'],
       () {
         expect(toQueryValue(false, ''), equals('false'));
       },
     );
 
-    test('bhv serializationobject 137 returns nil for nil', () {
+    test('returns nil for nil', tags: ['serializationobject137'], () {
       expect(toQueryValue(null, ''), isNull);
     });
 
     test(
-      'bhv serializationobject 142 returns the string for a string value',
+      'returns the string for a string value for a header value',
+      tags: ['serializationobject142'],
       () {
         expect(toHeaderValue('hello'), equals('hello'));
       },
     );
 
     test(
-      'bhv serializationobject 210 a header value for a list of strings is joined with commas',
+      'a header value for a list of strings is joined with commas',
+      tags: ['serializationobject210'],
       () {
         expect(toHeaderValue(['a', 'b', 'c']), equals('a,b,c'));
       },
     );
 
-    test('bhv serializationobject 038 converts integer to string', () {
-      expect(toHeaderValue(42), equals('42'));
-    });
-
-    test('bhv serializationobject 034 converts false to the text false', () {
-      expect(toHeaderValue(false), equals('false'));
-    });
-
-    test('bhv serializationobject 043 converts true to the text true', () {
-      expect(toHeaderValue(true), equals('true'));
-    });
-
-    test('bhv serializationobject 132 returns empty string for nil', () {
-      expect(toHeaderValue(null), equals(''));
-    });
+    test(
+      'converts integer to string for a header value',
+      tags: ['serializationobject038'],
+      () {
+        expect(toHeaderValue(42), equals('42'));
+      },
+    );
 
     test(
-      'bhv serializationobject 140 returns the string for a string value',
+      'converts false to the text false for a header value',
+      tags: ['serializationobject034'],
+      () {
+        expect(toHeaderValue(false), equals('false'));
+      },
+    );
+
+    test(
+      'converts true to the text true for a header value',
+      tags: ['serializationobject043'],
+      () {
+        expect(toHeaderValue(true), equals('true'));
+      },
+    );
+
+    test(
+      'returns empty string for nil for a header value',
+      tags: ['serializationobject132'],
+      () {
+        expect(toHeaderValue(null), equals(''));
+      },
+    );
+
+    test(
+      'returns the string for a string value for a form value',
+      tags: ['serializationobject140'],
       () {
         expect(toFormValue('hello'), equals('hello'));
       },
     );
 
     test(
-      'bhv langdart 067 a form value of an integer is written as its digits',
+      'a form value of an integer is written as its digits',
+      tags: ['langdart067'],
       () {
         expect(toFormValue(123), equals('123'));
       },
     );
 
-    test('bhv serializationobject 165 to Form Value null', () {
+    test('to Form Value null', tags: ['serializationobject165'], () {
       expect(toFormValue(null), equals(''));
     });
 
-    test('bhv serializationobject 042 converts true to the text true', () {
-      expect(toFormValue(true), equals('true'));
-    });
-
-    test('bhv serializationobject 035 converts false to the text false', () {
-      expect(toFormValue(false), equals('false'));
-    });
+    test(
+      'converts true to the text true for a form value',
+      tags: ['serializationobject042'],
+      () {
+        expect(toFormValue(true), equals('true'));
+      },
+    );
 
     test(
-      'bhv misc 233 a cookie parameter carrying a JSON model is fully percent encoded colons and dots included',
+      'converts false to the text false for a form value',
+      tags: ['serializationobject035'],
+      () {
+        expect(toFormValue(false), equals('false'));
+      },
+    );
+
+    test(
+      'a cookie parameter carrying a JSON model is fully percent encoded colons and dots included',
+      tags: ['misc233'],
       () {
         expect(
           encodeContentCookie('{"a":1.5}'),
@@ -946,7 +1070,8 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 118 a content cookie value is encoded to the shared percent encoded bytes',
+      'a content cookie value is encoded to the shared percent encoded bytes',
+      tags: ['serializationparam118'],
       () {
         expect(
           encodeContentCookie('{"k":"a b~*\u00e9"}'),
@@ -956,7 +1081,8 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 104 a content cookie keeps only unreserved characters literal and encodes the dot too',
+      'a content cookie keeps only unreserved characters literal and encodes the dot too',
+      tags: ['serializationparam104'],
       () {
         expect(
           encodeContentCookie('{"k":"a b~*\u00e9"}'),
@@ -970,7 +1096,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 224 a content cookie value is JSON percent encoded keeping only unreserved characters literal',
+      'a content cookie value is JSON percent encoded keeping only unreserved characters literal',
+      tags: ['serializationobject224'],
       () {
         final wire = serialize(<String, String>{'k': 'a b~*é'});
         expect(
@@ -981,62 +1108,94 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 143 returns the string for a string value',
+      'returns the string for a string value for a cookie value',
+      tags: ['serializationobject143'],
       () {
         expect(toCookieValue('hello'), equals('hello'));
       },
     );
 
-    test('bhv serializationobject 033 converts false to the text false', () {
-      expect(toCookieValue(false), equals('false'));
-    });
+    test(
+      'converts false to the text false for a cookie value',
+      tags: ['serializationobject033'],
+      () {
+        expect(toCookieValue(false), equals('false'));
+      },
+    );
 
-    test('bhv serializationobject 041 converts true to the text true', () {
-      expect(toCookieValue(true), equals('true'));
-    });
+    test(
+      'converts true to the text true for a cookie value',
+      tags: ['serializationobject041'],
+      () {
+        expect(toCookieValue(true), equals('true'));
+      },
+    );
 
-    test('bhv serializationobject 133 returns empty string for nil', () {
-      expect(toCookieValue(null), equals(''));
-    });
+    test(
+      'returns empty string for nil for a cookie value',
+      tags: ['serializationobject133'],
+      () {
+        expect(toCookieValue(null), equals(''));
+      },
+    );
 
-    test('bhv serializationobject 040 converts integer to string', () {
-      expect(toCookieValue(42), equals('42'));
-    });
+    test(
+      'converts integer to string for a cookie value',
+      tags: ['serializationobject040'],
+      () {
+        expect(toCookieValue(42), equals('42'));
+      },
+    );
 
-    test('bhv serializationobject 159 stringify string', () {
+    test('stringify string', tags: ['serializationobject159'], () {
       expect(stringify('hello'), equals('hello'));
     });
 
-    test('bhv serializationobject 039 converts integer to string', () {
-      expect(stringify(42), equals('42'));
-    });
+    test(
+      'converts integer to string when stringified',
+      tags: ['serializationobject039'],
+      () {
+        expect(stringify(42), equals('42'));
+      },
+    );
 
     test(
-      'bhv serializationobject 211 an int64 is stringified to its decimal digits',
+      'an int64 is stringified to its decimal digits',
+      tags: ['serializationobject211'],
       () {
         expect(stringify(9999999999), equals('9999999999'));
       },
     );
 
-    test('bhv serializationobject 078 float returns string representation', () {
-      expect(stringify(3.14), equals('3.14'));
-    });
+    test(
+      'float returns string representation',
+      tags: ['serializationobject078'],
+      () {
+        expect(stringify(3.14), equals('3.14'));
+      },
+    );
 
     test(
-      'bhv serializationobject 156 stringify bytes is padded standard base64',
+      'stringify bytes is padded standard base64',
+      tags: ['serializationobject156'],
       () {
         expect(stringify(Uint8List.fromList([0x68, 0x69])), equals('aGk='));
         expect(stringify(Uint8List.fromList([0xFB, 0xFF])), equals('+/8='));
       },
     );
 
-    test('bhv serializationobject 014 a read Only property is decoded', () {
-      final decoded = Account.fromJson({'id': 7, 'username': 'u'});
-      expect(decoded.id, equals(7));
-    });
+    test(
+      'a read Only property is decoded',
+      tags: ['serializationobject014'],
+      () {
+        final decoded = Account.fromJson({'id': 7, 'username': 'u'});
+        expect(decoded.id, equals(7));
+      },
+    );
 
     test(
-      'bhv misc 242 a read Only or write Only property has no wire effect and is read and written like others',
+      'a read Only or write Only property has no wire effect and is read and written like others',
+      tags: ['misc242'],
       () {
         final encoded = serialize(
           const Account(id: 7, username: 'u', password: 'p'),
@@ -1048,22 +1207,31 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 018 a write Only property is serialized', () {
-      final encoded = serialize(const Account(username: 'u', password: 'p'));
-      expect(jsonDecode(encoded), equals({'username': 'u', 'password': 'p'}));
-    });
-
-    test('bhv serializationobject 017 a write Only property is decoded', () {
-      final decoded = Account.fromJson({
-        'id': 7,
-        'username': 'u',
-        'password': 'p',
-      });
-      expect(decoded.password, equals('p'));
-    });
+    test(
+      'a write Only property is serialized',
+      tags: ['serializationobject018'],
+      () {
+        final encoded = serialize(const Account(username: 'u', password: 'p'));
+        expect(jsonDecode(encoded), equals({'username': 'u', 'password': 'p'}));
+      },
+    );
 
     test(
-      'bhv serializationobject 007 a password format property is masked in to String and kept on the wire',
+      'a write Only property is decoded',
+      tags: ['serializationobject017'],
+      () {
+        final decoded = Account.fromJson({
+          'id': 7,
+          'username': 'u',
+          'password': 'p',
+        });
+        expect(decoded.password, equals('p'));
+      },
+    );
+
+    test(
+      'a password format property is masked in to String and kept on the wire',
+      tags: ['serializationobject007'],
       () {
         final secret = ['s', 'e', 'c', 'r', 'e', 't'].join();
         final account = Account(username: 'u', password: secret);
@@ -1078,13 +1246,14 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 155 stringify bool', () {
+    test('stringify bool', tags: ['serializationobject155'], () {
       expect(stringify(true), equals('true'));
       expect(stringify(false), equals('false'));
     });
 
     test(
-      'bhv serializationobject 157 stringify date time returns iso 8601 string',
+      'stringify date time returns iso 8601 string',
+      tags: ['serializationobject157'],
       () {
         final ts = DateTime.utc(2024, 1, 15, 10, 30, 0);
         final result = stringify(ts);
@@ -1092,14 +1261,19 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 110 null returns empty string', () {
-      expect(stringify(null), equals(''));
-    });
+    test(
+      'null returns empty string when stringified',
+      tags: ['serializationobject110'],
+      () {
+        expect(stringify(null), equals(''));
+      },
+    );
 
     // DateTimeOffsetPreservationTests
 
     test(
-      'bhv serializationobject 174 UTC datetime serializes containing date time and offset',
+      'UTC datetime serializes containing date time and offset',
+      tags: ['serializationobject174'],
       () {
         final dt = DateTime.utc(2024, 1, 1, 12, 30, 45);
         final result = stringify(dt);
@@ -1108,7 +1282,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 116 positive offset preserved in serialized string',
+      'positive offset preserved in serialized string',
+      tags: ['serializationobject116'],
       () {
         // Use a fixed UTC equivalent: 12:30:45+05:30 = 07:00:45 UTC
         final utcDt = DateTime.utc(2024, 1, 1, 7, 0, 45);
@@ -1118,7 +1293,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 107 negative offset preserved in serialized string',
+      'negative offset preserved in serialized string',
+      tags: ['serializationobject107'],
       () {
         final utcDt = DateTime.utc(
           2024,
@@ -1134,7 +1310,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 199 subseconds are preserved in a serialized datetime',
+      'subseconds are preserved in a serialized datetime',
+      tags: ['serializationobject199'],
       () {
         final dt = DateTime.utc(2020, 1, 2, 3, 4, 5, 123);
         expect(serialize(dt), contains('05.123'));
@@ -1142,7 +1319,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 046 date time serialization preserves sub second precision',
+      'date time serialization preserves sub second precision',
+      tags: ['serializationobject046'],
       () {
         // Canonical cross-SDK regression: the decode path (DateTime.parse)
         // accepts fractional seconds, so the encode path must emit them too.
@@ -1168,7 +1346,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 134 returns ISO 8601 date string for Date',
+      'returns ISO 8601 date string for Date',
+      tags: ['serializationobject134'],
       () {
         final dt = DateTime.utc(2024, 1, 1, 0, 0, 0);
         final result = stringify(dt);
@@ -1177,7 +1356,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 150 serialized datetime string ends with a numeric offset never Z',
+      'serialized datetime string ends with a numeric offset never Z',
+      tags: ['serializationobject150'],
       () {
         final dt = DateTime.utc(2024, 1, 1, 12, 30, 45);
         final result = stringify(dt);
@@ -1191,7 +1371,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 068 a microsecond component is cut to a fixed three digit fraction',
+      'a microsecond component is cut to a fixed three digit fraction',
+      tags: ['langdart068'],
       () {
         final dt = DateTime.utc(2020, 1, 2, 3, 4, 5, 123, 456);
         expect(stringify(dt), equals('2020-01-02T03:04:05.123+00:00'));
@@ -1199,7 +1380,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 045 date time serialization preserves sub second precision',
+      'a date time model field keeps its sub second precision',
+      tags: ['serializationobject045'],
       () {
         final metadata = Metadata(
           createdAt: DateTime.utc(2024, 1, 2, 3, 4, 5, 678),
@@ -1212,7 +1394,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 144 round trip datetime yields equivalent instant',
+      'round trip datetime yields equivalent instant',
+      tags: ['serializationobject144'],
       () {
         final dt = DateTime.utc(2024, 1, 1, 12, 30, 45);
         final result = stringify(dt);
@@ -1227,7 +1410,8 @@ void main() {
     // NonAsciiSerializationTests
 
     test(
-      'bhv serializationobject 019 accented character serializes without unicode escape',
+      'accented character serializes without unicode escape',
+      tags: ['serializationobject019'],
       () {
         final result = serialize({'key': 'café'});
         expect(result, contains('é'));
@@ -1235,7 +1419,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 031 CJK characters serialize without unicode escape',
+      'CJK characters serialize without unicode escape',
+      tags: ['serializationobject031'],
       () {
         final result = serialize({'key': '日本'});
         expect(result, contains('日本'));
@@ -1243,7 +1428,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 160 tab character escaped properly in json',
+      'tab character escaped properly in json',
+      tags: ['serializationobject160'],
       () {
         final result = serialize({'key': 'a\tb'});
         expect(result, contains(r'\t'));
@@ -1253,7 +1439,8 @@ void main() {
     // Fixture models: wire names, typed defaults and typed values
 
     test(
-      'bhv serializationobject 117 properties named after keywords and literals keep their wire keys',
+      'properties named after keywords and literals keep their wire keys',
+      tags: ['serializationobject117'],
       () {
         final wire = <String, Object?>{
           'and': true,
@@ -1281,7 +1468,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 050 a property whose name begins with a digit reads and writes under its exact wire name',
+      'a property whose name begins with a digit reads and writes under its exact wire name',
+      tags: ['serialization050'],
       () {
         final decoded = deserialize<EdgeCases>(
           '{"2fa":true}',
@@ -1293,7 +1481,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 111 numeric schema defaults are exact typed values',
+      'numeric schema defaults are exact typed values',
+      tags: ['serializationobject111'],
       () {
         final defaults = deserialize<Defaults>('{}', Defaults.fromJson)!;
         expect(defaults.ratio, equals(1.5));
@@ -1304,7 +1493,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 050 decoding a payload without the property gives the default',
+      'decoding a payload without the property gives the default',
+      tags: ['serializationobject050'],
       () {
         final defaults = deserialize<Defaults>(
           '{"retries":5}',
@@ -1315,7 +1505,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 196 an explicit value on the wire replaces the declared default',
+      'an explicit value on the wire replaces the declared default',
+      tags: ['serializationobject196'],
       () {
         final defaults = deserialize<Defaults>(
           '{"ratio":2.5,"scale":0.5,"weight":3,"ceiling":7}',
@@ -1329,7 +1520,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 115 a content Encoding base64 field round trips as bytes',
+      'a content Encoding base64 field round trips as bytes',
+      tags: ['serializationobject115'],
       () {
         final passport = deserialize<PetPassport>(
           '{"biometricChip":"aGk="}',
@@ -1347,7 +1539,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 016 a uuid property is written lowercase and decoded from uppercase',
+      'a uuid property is written lowercase and decoded from uppercase',
+      tags: ['serializationobject016'],
       () {
         final order = deserialize<Order>(
           '{"trackingId":"3F2504E0-4F89-11D3-9A0C-0305E82C3301"}',
@@ -1371,7 +1564,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 104 models named Error and Result nest and round trip',
+      'models named Error and Result nest and round trip',
+      tags: ['serializationobject104'],
       () {
         final wire = <String, Object?>{
           'lastError': {'code': 1, 'message': 'm'},
@@ -1389,7 +1583,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 024 an unknown inline enum value is rejected',
+      'an unknown inline enum value is rejected',
+      tags: ['serializationobject024'],
       () {
         for (final wire in ['In-Stock', 'on-hold', 'OUT_OF_STOCK']) {
           final decoded = deserialize<EdgeCases>(
@@ -1413,7 +1608,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 022 an inline enum round trips its non identifier wire values',
+      'an inline enum round trips its non identifier wire values',
+      tags: ['serializationobject022'],
       () {
         for (final member in EdgeCasesPhaseEnum.values) {
           final decoded = deserialize<EdgeCases>(
@@ -1430,7 +1626,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 013 a protobuf JSON duration decodes encodes back and keeps its sign',
+      'a protobuf JSON duration decodes encodes back and keeps its sign',
+      tags: ['serializationobject013'],
       () {
         final decoded = deserialize<EdgeCases>(
           '{"retryAfter":"3600s"}',
@@ -1445,7 +1642,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 076 every Availability member hostile ones included round trips its wire value',
+      'every Availability member hostile ones included round trips its wire value',
+      tags: ['serializationobject076'],
       () {
         for (final wire in ["o'clock", r'a\b', r'$eq', '#{x}']) {
           expect(Availability.fromJson(wire).toJson(), equals(wire));
@@ -1454,7 +1652,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 124 request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash',
+      'request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash',
+      tags: ['serializationobject124'],
       () {
         final out = serialize({'k': 'a\u2028b\u2029c\u007fd/<>&\u00e9'});
         expect(out, equals('{"k":"a\u2028b\u2029c\u007fd/<>&\u00e9"}'));
@@ -1462,14 +1661,16 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 186 request JSON escapes only the quote the backslash and controls',
+      'request JSON escapes only the quote the backslash and controls',
+      tags: ['serializationobject186'],
       () {
         expect(serialize({'k': 'q"b\\n\n'}), equals(r'{"k":"q\"b\\n\n"}'));
       },
     );
 
     test(
-      'bhv serializationobject 219 a time value keeps its milliseconds when it is written',
+      'a time value keeps its milliseconds when it is written',
+      tags: ['serializationobject219'],
       () {
         final decoded = deserialize<EdgeCases>(
           '{"cutoff":"10:30:00.123"}',
@@ -1483,7 +1684,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 114 passes through plain string unchanged',
+      'passes through plain string unchanged',
+      tags: ['serializationobject114'],
       () {
         for (final wire in ['10:30:00', '10:30:00.123']) {
           final decoded = deserialize<EdgeCases>(
@@ -1500,7 +1702,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 012 a tuple of prefix items keeps its mixed items in order',
+      'a tuple of prefix items keeps its mixed items in order',
+      tags: ['serializationobject012'],
       () {
         final pet = deserialize<Pet>(
           '{"name":"n","photoUrls":[],"location":[1.5,2.5,"label"]}',
@@ -1513,7 +1716,8 @@ void main() {
     );
 
     test(
-      'bhv models 700 an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged',
+      'an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged',
+      tags: ['models700'],
       () {
         final text = deserialize<Reading>(
           '{"level":"high","inlineLevel":3}',
@@ -1535,7 +1739,8 @@ void main() {
     );
 
     test(
-      'bhv models 701 an OAS 3 1 type array of array and object decodes both kinds and writes each back unchanged',
+      'an OAS 3 1 type array of array and object decodes both kinds and writes each back unchanged',
+      tags: ['models701'],
       () {
         final list = deserialize<Reading>(
           '{"level":1,"shape":["a","b"]}',
@@ -1559,7 +1764,8 @@ void main() {
     );
 
     test(
-      'bhv unions 700 a discriminated union decodes a missing or unmapped discriminator as the default variant',
+      'a discriminated union decodes a missing or unmapped discriminator as the default variant',
+      tags: ['unions700'],
       () {
         final unlisted = deserialize<Parcel>(
           '{"kind":"postcard","pages":2}',
@@ -1581,7 +1787,8 @@ void main() {
     );
 
     test(
-      'bhv models 705 the then and else properties are optional and write back and the if condition is not enforced',
+      'the then and else properties are optional and write back and the if condition is not enforced',
+      tags: ['models705'],
       () {
         final shipment = deserialize<Shipment>(
           '{"kind":"domestic","customsCode":"C2","postcode":"2000"}',
@@ -1598,7 +1805,8 @@ void main() {
     );
 
     test(
-      'bhv models 703 validation only JSON Schema 2020 12 keywords are not enforced so the value decodes as given',
+      'validation only JSON Schema 2020 12 keywords are not enforced so the value decodes as given',
+      tags: ['models703'],
       () {
         final audit = deserialize<Audit>(
           '{"tags":["a","b"],"score":-5,"payload":"not json"}',
@@ -1614,16 +1822,21 @@ void main() {
       },
     );
 
-    test('bhv models 702 a property of the OAS 3 1 null type accepts null', () {
-      final reading = deserialize<Reading>(
-        '{"level":1,"nothing":null}',
-        Reading.fromJson,
-      )!;
-      expect(reading.nothing, isNull);
-    });
+    test(
+      'a property of the OAS 3 1 null type accepts null',
+      tags: ['models702'],
+      () {
+        final reading = deserialize<Reading>(
+          '{"level":1,"nothing":null}',
+          Reading.fromJson,
+        )!;
+        expect(reading.nothing, isNull);
+      },
+    );
 
     test(
-      'bhv serializationobject 006 a duplicate object key resolves to the last value',
+      'a duplicate object key resolves to the last value',
+      tags: ['serializationobject006'],
       () {
         expect(deserializeRaw('{"a":1,"a":2}'), equals({'a': 2}));
         expect(
@@ -1641,7 +1854,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 161 the four Separator wire values decode to distinct constants and re encode',
+      'the four Separator wire values decode to distinct constants and re encode',
+      tags: ['serializationobject161'],
       () {
         final wires = [' ', '@@', 'a-b', 'a_b'];
         final constants = wires.map(Separator.fromJson).toSet();
@@ -1658,7 +1872,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 010 a nickname longer than its declared maximum still decodes and round trips',
+      'a nickname longer than its declared maximum still decodes and round trips',
+      tags: ['serializationobject010'],
       () {
         final nickname = List.filled(10, 'Z').join();
         final decoded = deserialize<Pet>(
@@ -1674,7 +1889,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 074 edge Cases slug accepts a value matching its pattern',
+      'edge Cases slug accepts a value matching its pattern',
+      tags: ['serializationobject074'],
       () {
         final decoded = deserialize<EdgeCases>(
           '{"slug":"12/ab"}',
@@ -1712,7 +1928,8 @@ void main() {
           ),
     };
     test(
-      'bhv serializationobject 077 every wire shape failure is a Serialization Error',
+      'every wire shape failure is a Serialization Error',
+      tags: ['serializationobject077'],
       () {
         wireShapeFailures.forEach((failure, decode) {
           expect(
@@ -1736,14 +1953,15 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 047 declared keys decode', () {
+    test('declared keys decode', tags: ['serializationobject047'], () {
       final tag = deserialize('{"id":1,"name":"x"}', StrictTag.fromJson);
       expect(tag!.id, equals(1));
       expect(tag.name, equals('x'));
     });
 
     test(
-      'bhv serializationobject 058 deserialize rejects an undeclared key on a model that forbids unevaluated properties',
+      'deserialize rejects an undeclared key on a model that forbids unevaluated properties',
+      tags: ['serializationobject058'],
       () {
         final category = deserialize(
           '{"id":1,"name":"x","unexpected":true}',
@@ -1754,7 +1972,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 118 raises Serialization Error for a scalar where a nested model is expected',
+      'raises Serialization Error for a scalar where a nested model is expected',
+      tags: ['serializationobject118'],
       () {
         expect(
           () => deserialize<Pet>(
@@ -1767,7 +1986,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 121 rejects a null element in an array of models',
+      'rejects a null element in an array of models',
+      tags: ['serializationobject121'],
       () {
         expect(
           () => deserialize<Pet>(
@@ -1780,7 +2000,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 122 a null element of a map of int32 or of a nested int32 array is rejected',
+      'a null element of a map of int32 or of a nested int32 array is rejected',
+      tags: ['serializationobject122'],
       () {
         expect(
           () => deserializeMap<int>(<String, Object?>{'a': null}, readInt32),
@@ -1790,7 +2011,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 069 a null element of a nested int32 array raises a serialization error',
+      'a null element of a nested int32 array raises a serialization error',
+      tags: ['langdart069'],
       () {
         expect(
           () => deserializeArray<List<int>>(<Object?>[
@@ -1802,7 +2024,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 123 rejects a null value in a map of models',
+      'rejects a null value in a map of models',
+      tags: ['serializationobject123'],
       () {
         expect(
           () => deserializeMap<Tag>(<String, Object?>{
@@ -1814,7 +2037,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 227 a model external Docs description is documented verbatim without HTML entities',
+      'a model external Docs description is documented verbatim without HTML entities',
+      tags: ['serializationobject227'],
       () {
         final source = File('lib/src/models/account.dart').readAsStringSync();
         expect(source, contains('Account <docs> & "notes" it\'s here'));
@@ -1822,7 +2046,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 229 deserializing a map of models returns a model instance for each value',
+      'deserializing a map of models returns a model instance for each value',
+      tags: ['serializationobject229'],
       () {
         final decoded = deserializeMap<Category>(<String, Object?>{
           'dogs': {'id': 1, 'name': 'Dogs'},
@@ -1835,7 +2060,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 230 a time value survives a stringify and parse round trip',
+      'a time value survives a stringify and parse round trip',
+      tags: ['serializationobject230'],
       () {
         final decoded = deserialize<EdgeCases>(
           '{"cutoff":"11:22:33"}',
@@ -1850,7 +2076,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 231 deserializing a payload that omits optional fields leaves them unset',
+      'deserializing a payload that omits optional fields leaves them unset',
+      tags: ['serializationobject231'],
       () {
         final decoded = deserialize<Account>(
           '{"username":"ann"}',
@@ -1861,19 +2088,21 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 138 returns nil for nil input', () {
+    test('returns nil for nil input', tags: ['serializationobject138'], () {
       expect(deserialize<Category>('', Category.fromJson), isNull);
     });
 
     test(
-      'bhv serializationobject 139 returns the string for a string value',
+      'returns the string for a string value for a query value',
+      tags: ['serializationobject139'],
       () {
         expect(toQueryValue('hello', 'csv'), equals('hello'));
       },
     );
 
     test(
-      'bhv serializationobject 148 serialize writes a uuid field in lowercase',
+      'serialize writes a uuid field in lowercase',
+      tags: ['serializationobject148'],
       () {
         final order = deserialize<Order>(
           '{"trackingId":"3F2504E0-4F89-11D3-9A0C-0305E82C3301"}',
@@ -1888,7 +2117,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 149 serialized datetime string contains offset',
+      'serialized datetime string contains offset',
+      tags: ['serializationobject149'],
       () {
         expect(
           stringify(DateTime(2024, 1, 1, 12, 30, 45)),
@@ -1898,7 +2128,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 151 serializes a Date Time in the canonical date time form',
+      'serializes a Date Time in the canonical date time form',
+      tags: ['serializationobject151'],
       () {
         expect(
           stringify(DateTime.utc(2024, 1, 1, 12, 30, 45, 678)),
@@ -1909,13 +2140,18 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 152 serializes a model to valid JSON', () {
-      final decoded = jsonDecode(serialize(Category(id: 1, name: 'x')));
-      expect(decoded, isA<Map<String, dynamic>>());
-    });
+    test(
+      'serializes a model to valid JSON',
+      tags: ['serializationobject152'],
+      () {
+        final decoded = jsonDecode(serialize(Category(id: 1, name: 'x')));
+        expect(decoded, isA<Map<String, dynamic>>());
+      },
+    );
 
     test(
-      'bhv serializationobject 154 strict model rejects an undeclared key through deserialize',
+      'strict model rejects an undeclared key through deserialize',
+      tags: ['serializationobject154'],
       () {
         expect(
           () => deserialize<StrictTag>(
@@ -1928,7 +2164,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 052 deserialize accepts a strict model when every key is declared',
+      'deserialize accepts a strict model when every key is declared',
+      tags: ['serializationobject052'],
       () {
         final tag = deserialize<StrictTag>(
           '{"id":1,"name":"x"}',
@@ -1940,7 +2177,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 172 unknown enum value raises Serialization Error',
+      'unknown enum value raises Serialization Error',
+      tags: ['serializationobject172'],
       () {
         expect(
           () => deserialize<StockItem>(
@@ -1953,7 +2191,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 177 a kilogram weight survives a serialize and deserialize round trip as a number',
+      'a kilogram weight survives a serialize and deserialize round trip as a number',
+      tags: ['serializationobject177'],
       () {
         const pet = Pet(
           name: 'Fido',
@@ -1966,7 +2205,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 178 wet subtype serialize auto emits discriminator',
+      'wet subtype serialize auto emits discriminator',
+      tags: ['serializationobject178'],
       () {
         final parsed =
             jsonDecode(serialize(WetFood(volumeMl: 120)))
@@ -1976,7 +2216,8 @@ void main() {
     );
 
     test(
-      'bhv misc 256 a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s',
+      'a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s',
+      tags: ['misc256'],
       () {
         expect(
           formatProtobufDuration(const Duration(milliseconds: 1500)),
@@ -1986,7 +2227,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 179 whole second datetime serializes with a fixed three digit fraction',
+      'whole second datetime serializes with a fixed three digit fraction',
+      tags: ['serializationobject179'],
       () {
         expect(
           stringify(DateTime.utc(2020, 5, 6, 7, 8, 9)),
@@ -1996,7 +2238,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 180 wrong primitive type throws Serialization Exception',
+      'wrong primitive type throws Serialization Exception',
+      tags: ['serializationobject180'],
       () {
         expect(
           () => deserialize<Category>(
@@ -2009,7 +2252,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 170 truncated JSON raises Serialization Error',
+      'truncated JSON raises Serialization Error',
+      tags: ['serializationobject170'],
       () {
         expect(
           () => deserializeRaw('{'),
@@ -2019,7 +2263,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 089 incomplete JSON object raises Serialization Error',
+      'incomplete JSON object raises Serialization Error',
+      tags: ['serializationobject089'],
       () {
         expect(
           () => deserializeRaw('{"name":'),
@@ -2029,7 +2274,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 162 thrown Serialization Error has a cause referencing original error',
+      'thrown Serialization Error has a cause referencing original error',
+      tags: ['serializationobject162'],
       () {
         try {
           deserializeRaw('{');
@@ -2043,7 +2289,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 088 includes fields explicitly set to default values',
+      'includes fields explicitly set to default values',
+      tags: ['serializationobject088'],
       () {
         final category = Category(id: 0, name: '');
         final json = serialize(category);
@@ -2066,7 +2313,8 @@ void main() {
     // Gap K — discriminator auto-emitted on subtype serialise.
 
     test(
-      'bhv serializationobject 072 dry subtype serialize auto emits discriminator',
+      'dry subtype serialize auto emits discriminator',
+      tags: ['serializationobject072'],
       () {
         final dry = DryFood(weightKg: 2.5);
         final json = serialize(dry);
@@ -2077,7 +2325,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 055 deserialize parent routes to subtype by discriminator',
+      'deserialize parent routes to subtype by discriminator',
+      tags: ['serializationobject055'],
       () {
         final dry = DryFood(weightKg: 1.25);
         final json = serialize(dry);
@@ -2094,7 +2343,8 @@ void main() {
     // container. With no discriminator value the switch lands on the
     // `default:` branch (disc == null) and throws.
     test(
-      'bhv serializationobject 085 from Json throws when the discriminator property is missing',
+      'from Json throws when the discriminator property is missing',
+      tags: ['serializationobject085'],
       () {
         final input = <String, dynamic>{'weightKg': 5.0};
         expect(
@@ -2110,7 +2360,8 @@ void main() {
     // keys from the toJson() map entirely (no `"id": null` slots). Required
     // fields and explicit defaults must still appear.
     test(
-      'bhv serializationobject 015 a unique items array of strings is written in sorted order as sets are',
+      'a unique items array of strings is written in sorted order as sets are',
+      tags: ['serializationobject015'],
       () {
         final pet = Pet(name: 'n', photoUrls: <String>{'c', 'a', 'b'});
         for (var run = 0; run < 2; run++) {
@@ -2120,7 +2371,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 202 a null field is omitted on serialize while non null fields are kept',
+      'a null field is omitted on serialize while non null fields are kept',
+      tags: ['serializationobject202'],
       () {
         final item = StockItem(priority: Priority.number2, availability: null);
         expect(
@@ -2131,7 +2383,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 023 an optional nullable field still drops its null',
+      'an optional nullable field still drops its null',
+      tags: ['serializationobject023'],
       () {
         final pet = Pet(name: 'Fido', photoUrls: <String>{'http://x/y.jpg'});
         final json = pet.toJson();
@@ -2164,7 +2417,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 070 optional fields are written when they are set explicitly',
+      'optional fields are written when they are set explicitly',
+      tags: ['langdart070'],
       () {
         final pet = Pet(
           id: 7,
@@ -2182,7 +2436,8 @@ void main() {
     // on the wire, exactly like a byte scalar or array. A plain assignment
     // would hand jsonEncode a Uint8List, which it writes as an int array.
     test(
-      'bhv serialization 088 byte values are written as base64 strings including each element of a list of bytes',
+      'byte values are written as base64 strings including each element of a list of bytes',
+      tags: ['serialization088'],
       () {
         final vault = BinaryVault(
           labels: <String, Uint8List>{
@@ -2201,7 +2456,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 026 array of byte field round trips through base64',
+      'array of byte field round trips through base64',
+      tags: ['serializationobject026'],
       () {
         final vault = BinaryVault(
           seal: Uint8List.fromList(<int>[9, 8]),
@@ -2228,7 +2484,8 @@ void main() {
     // of a list and each value of a map. Equal content in distinct arrays is
     // equal and hashes alike.
     test(
-      'bhv serializationobject 075 equality compares byte arrays by content as bare values lists and maps',
+      'equality compares byte arrays by content as bare values lists and maps',
+      tags: ['serializationobject075'],
       () {
         final base = BinaryVault(
           seal: Uint8List.fromList(<int>[1, 2]),
@@ -2291,7 +2548,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 206 a differing map key makes two models unequal',
+      'a differing map key makes two models unequal',
+      tags: ['serializationobject206'],
       () {
         final left = BinaryVault(
           labels: <String, Uint8List>{
@@ -2308,7 +2566,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 005 a differing byte inside a map VALUE makes them unequal',
+      'a differing byte inside a map VALUE makes them unequal',
+      tags: ['serializationobject005'],
       () {
         final a = BinaryVault(
           labels: <String, Uint8List>{
@@ -2325,7 +2584,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 009 a list of byte arrays is not equal to a map of them',
+      'a list of byte arrays is not equal to a map of them',
+      tags: ['serializationobject009'],
       () {
         final asList = BinaryVault(
           shards: <Uint8List>[
@@ -2342,7 +2602,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 090 instances holding equal content are equal though every array is distinct',
+      'instances holding equal content are equal though every array is distinct',
+      tags: ['serializationobject090'],
       () {
         final a = BinaryVault(
           seal: Uint8List.fromList(<int>[1, 2]),
@@ -2374,7 +2635,8 @@ void main() {
     // keys (no exception thrown). This protects clients against new server
     // fields added after the SDK was generated.
     test(
-      'bhv serialization 068 building a model in code does not validate it so wrong types are kept as given',
+      'building a model in code does not validate it so wrong types are kept as given',
+      tags: ['serialization068'],
       () {
         final pet = Pet(
           name: '',
@@ -2388,7 +2650,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 069 schema constraints such as maximum pattern and length are not enforced',
+      'schema constraints such as maximum pattern and length are not enforced',
+      tags: ['serialization069'],
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"nickname":"ZZZZZZZZZZ"}',
@@ -2400,7 +2663,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 070 a JSON null is accepted where a field is optional or nullable and decodes to null',
+      'a JSON null is accepted where a field is optional or nullable and decodes to null',
+      tags: ['serialization070'],
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"nickname":null}',
@@ -2412,7 +2676,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 072 keys the model does not declare are skipped without error at any depth and in any number',
+      'keys the model does not declare are skipped without error at any depth and in any number',
+      tags: ['serialization072'],
       () {
         final pet = Pet.fromJson(<String, dynamic>{
           'id': 1,
@@ -2427,7 +2692,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 073 a required field that is missing or null fails decoding with an error naming that field',
+      'a required field that is missing or null fails decoding with an error naming that field',
+      tags: ['serialization073'],
       () {
         expect(
           () => deserialize<Pet>('{"photoUrls":[]}', Pet.fromJson),
@@ -2437,7 +2703,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 082 from Json silently ignores unknown extra fields',
+      'from Json silently ignores unknown extra fields',
+      tags: ['serializationobject082'],
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2464,7 +2731,8 @@ void main() {
     // than silently building a partial object. Pet requires both `name` and
     // `photoUrls`.
     test(
-      'bhv serializationobject 083 from Json throws when a required field is absent',
+      'from Json throws when a required field is absent',
+      tags: ['serializationobject083'],
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2479,7 +2747,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 084 from Json throws when a required field is explicitly null',
+      'from Json throws when a required field is explicitly null',
+      tags: ['serializationobject084'],
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2494,7 +2763,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 063 deserialize throws when a required field is missing',
+      'deserialize throws when a required field is missing',
+      tags: ['serializationobject063'],
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2509,7 +2779,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 062 deserialize throws when a required container field is explicitly null',
+      'deserialize throws when a required container field is explicitly null',
+      tags: ['serializationobject062'],
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2524,7 +2795,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 061 deserialize succeeds when all required fields are present',
+      'deserialize succeeds when all required fields are present',
+      tags: ['serializationobject061'],
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2545,7 +2817,8 @@ void main() {
     // same `.map((k, v) => MapEntry(k, Foo.fromJson(v as Map<String, dynamic>)))`
     // shape that model.mustache emits for non-primitive map item types.
     test(
-      'bhv serializationobject 145 round trip duration yields equivalent value',
+      'round trip duration yields equivalent value',
+      tags: ['serializationobject145'],
       () {
         final tags = <String, Tag>{
           'a': const Tag(id: 10, name: 'alpha'),
@@ -2566,26 +2839,38 @@ void main() {
     // than a raw `String`, so the public API is typed and construction
     // validates the wire shape. These tests cover the stringify/serialize
     // path the generated `model.toJson()` calls into.
-    test('bhv serializationobject 175 UUID returns string representation', () {
-      final u = UuidValue.fromString('12345678-1234-1234-1234-1234567890ab');
-      expect(stringify(u), equals('12345678-1234-1234-1234-1234567890ab'));
-    });
+    test(
+      'UUID returns string representation',
+      tags: ['serializationobject175'],
+      () {
+        final u = UuidValue.fromString('12345678-1234-1234-1234-1234567890ab');
+        expect(stringify(u), equals('12345678-1234-1234-1234-1234567890ab'));
+      },
+    );
 
-    test('bhv serializationobject 048 decode rejects a malformed uuid', () {
-      // Constructor-side validation is the whole reason we wrap.
-      expect(
-        () => UuidValue.fromString('not-a-uuid'),
-        throwsA(isA<ArgumentError>()),
-      );
-    });
+    test(
+      'decode rejects a malformed uuid',
+      tags: ['serializationobject048'],
+      () {
+        // Constructor-side validation is the whole reason we wrap.
+        expect(
+          () => UuidValue.fromString('not-a-uuid'),
+          throwsA(isA<ArgumentError>()),
+        );
+      },
+    );
 
-    test('bhv serializationobject 176 UUID round trip preserves identity', () {
-      final u = UuidValue.fromString('abcdef01-2345-6789-abcd-ef0123456789');
-      final encoded = jsonEncode({'id': u.toString()});
-      final decoded = jsonDecode(encoded) as Map<String, dynamic>;
-      final restored = UuidValue.fromString(decoded['id'] as String);
-      expect(restored, equals(u));
-    });
+    test(
+      'UUID round trip preserves identity',
+      tags: ['serializationobject176'],
+      () {
+        final u = UuidValue.fromString('abcdef01-2345-6789-abcd-ef0123456789');
+        final encoded = jsonEncode({'id': u.toString()});
+        final decoded = jsonDecode(encoded) as Map<String, dynamic>;
+        final restored = UuidValue.fromString(decoded['id'] as String);
+        expect(restored, equals(u));
+      },
+    );
 
     // -- ProtobufDurationTests (4.8) --
     //
@@ -2596,7 +2881,8 @@ void main() {
     // suffixed with `s`, e.g. `5400s`) and `Duration` in memory.
 
     test(
-      'bhv serializationobject 112 parse Protobuf Duration parses whole seconds',
+      'parse Protobuf Duration parses whole seconds',
+      tags: ['serializationobject112'],
       () {
         expect(
           parseProtobufDuration('5400s'),
@@ -2606,7 +2892,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 080 protobuf duration strings are accepted across the full range and one past the bound is refused',
+      'protobuf duration strings are accepted across the full range and one past the bound is refused',
+      tags: ['serialization080'],
       () {
         expect(
           parseProtobufDuration('93784s'),
@@ -2615,12 +2902,17 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 181 zero Duration stringifies as 0s', () {
-      expect(parseProtobufDuration('0s'), equals(Duration.zero));
-    });
+    test(
+      'zero Duration stringifies as 0s',
+      tags: ['serializationobject181'],
+      () {
+        expect(parseProtobufDuration('0s'), equals(Duration.zero));
+      },
+    );
 
     test(
-      'bhv serializationobject 054 deserialize duration parses fractional protobuf seconds',
+      'deserialize duration parses fractional protobuf seconds',
+      tags: ['serializationobject054'],
       () {
         expect(
           parseProtobufDuration('0.5s'),
@@ -2634,7 +2926,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 071 a protobuf duration truncates digits finer than a microsecond toward zero',
+      'a protobuf duration truncates digits finer than a microsecond toward zero',
+      tags: ['langdart071'],
       () {
         // Nanosecond resolution on the wire, microsecond resolution in
         // memory — digits below 1µs are truncated.
@@ -2643,7 +2936,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 223 a protobuf duration at the plus or minus bound is accepted and one past it is rejected',
+      'a protobuf duration at the plus or minus bound is accepted and one past it is rejected',
+      tags: ['serializationobject223'],
       () {
         expect(
           parseProtobufDuration('315576000000s'),
@@ -2667,7 +2961,7 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 113 parses negative durations', () {
+    test('parses negative durations', tags: ['serializationobject113'], () {
       expect(
         parseProtobufDuration('-3600s'),
         equals(const Duration(hours: -1)),
@@ -2675,7 +2969,8 @@ void main() {
     });
 
     test(
-      'bhv serializationobject 080 a malformed duration or one that overflows raises the SDK serialization exception',
+      'a malformed duration or one that overflows raises the SDK serialization exception',
+      tags: ['serializationobject080'],
       () {
         expect(
           () => parseProtobufDuration('not-a-duration'),
@@ -2698,26 +2993,32 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 184 iso8601 duration string rejected', () {
-      expect(
-        () => parseProtobufDuration('PT1H'),
-        throwsA(isA<SerializationException>()),
-      );
-      expect(
-        () => parseProtobufDuration('P1Y'),
-        throwsA(isA<SerializationException>()),
-      );
-    });
+    test(
+      'iso8601 duration string rejected',
+      tags: ['serializationobject184'],
+      () {
+        expect(
+          () => parseProtobufDuration('PT1H'),
+          throwsA(isA<SerializationException>()),
+        );
+        expect(
+          () => parseProtobufDuration('P1Y'),
+          throwsA(isA<SerializationException>()),
+        );
+      },
+    );
 
     test(
-      'bhv serializationobject 158 stringify emits canonical protobuf duration for a Duration',
+      'stringify emits canonical protobuf duration for a Duration',
+      tags: ['serializationobject158'],
       () {
         expect(formatProtobufDuration(Duration.zero), equals('0s'));
       },
     );
 
     test(
-      'bhv serializationobject 081 format Protobuf Duration emits whole seconds',
+      'format Protobuf Duration emits whole seconds',
+      tags: ['serializationobject081'],
       () {
         expect(
           formatProtobufDuration(const Duration(hours: 1, minutes: 30)),
@@ -2732,7 +3033,7 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 106 negative fractional duration', () {
+    test('negative fractional duration', tags: ['serializationobject106'], () {
       expect(
         formatProtobufDuration(const Duration(milliseconds: 500)),
         equals('0.500s'),
@@ -2743,15 +3044,20 @@ void main() {
       );
     });
 
-    test('bhv serializationobject 105 negative duration carries the sign', () {
-      expect(
-        formatProtobufDuration(const Duration(hours: -1)),
-        equals('-3600s'),
-      );
-    });
+    test(
+      'negative duration carries the sign',
+      tags: ['serializationobject105'],
+      () {
+        expect(
+          formatProtobufDuration(const Duration(hours: -1)),
+          equals('-3600s'),
+        );
+      },
+    );
 
     test(
-      'bhv serializationobject 073 duration round trips through a model body',
+      'duration round trips through a model body',
+      tags: ['serializationobject073'],
       () {
         const original = Duration(days: 3, hours: 4, minutes: 5, seconds: 6);
         final wire = formatProtobufDuration(original);
@@ -2760,7 +3066,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 146 serialize emits the protobuf JSON duration string inside a hash',
+      'serialize emits the protobuf JSON duration string inside a hash',
+      tags: ['serializationobject146'],
       () {
         // Dart's Duration.toString() would print "1:30:00.000000" — we
         // explicitly want the protobuf-JSON wire form on every transport-
@@ -2777,21 +3084,24 @@ void main() {
     // so callers opting into validation get a useful failure mode.
 
     test(
-      'bhv langdart 072 a partial time string in HH MM SS form is accepted',
+      'a partial time string in HH MM SS form is accepted',
+      tags: ['langdart072'],
       () {
         expect(validatePartialTime('14:30:00'), equals('14:30:00'));
       },
     );
 
     test(
-      'bhv serializationobject 163 time body property uses the partial time form and round trips',
+      'time body property uses the partial time form and round trips',
+      tags: ['serializationobject163'],
       () {
         expect(validatePartialTime('14:30:00.123'), equals('14:30:00.123'));
       },
     );
 
     test(
-      'bhv serializationobject 102 malformed date time throws Serialization Exception',
+      'malformed date time throws Serialization Exception',
+      tags: ['serializationobject102'],
       () {
         // A bad argument to a public helper is an ArgumentError, never a raw
         // FormatException.
@@ -2802,7 +3112,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 205 an extra key survives a full deserialize then serialize round trip',
+      'an extra key survives a full deserialize then serialize round trip',
+      tags: ['serializationobject205'],
       () {
         final meta = deserialize<Metadata>(
           '{"region":"emea"}',
@@ -2814,7 +3125,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 073 unknown fields read from JSON are not written back on serialization',
+      'unknown fields read from JSON are not written back on serialization',
+      tags: ['langdart073'],
       () {
         final input = <String, dynamic>{
           'id': 9,
@@ -2840,7 +3152,8 @@ void main() {
     // matching member. StockItem.priority is the model-field carrier, so this
     // exercises the same toJson()/fromJson() the generated model calls into.
     test(
-      'bhv serializationobject 093 integer backed enum serializes as a JSON number not a string',
+      'integer backed enum serializes as a JSON number not a string',
+      tags: ['serializationobject093'],
       () {
         expect(Priority.number2.toJson(), equals(2));
         expect(Priority.number2.toJson(), isA<int>());
@@ -2858,7 +3171,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 092 integer backed enum deserializes from a JSON number to the member',
+      'integer backed enum deserializes from a JSON number to the member',
+      tags: ['serializationobject092'],
       () {
         expect(Priority.fromJson(2), equals(Priority.number2));
 
@@ -2868,7 +3182,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 193 an unknown integer enum value is rejected on decode',
+      'an unknown integer enum value is rejected on decode',
+      tags: ['serializationobject193'],
       () {
         expect(
           () => deserialize<StockItem>('{"priority":99}', StockItem.fromJson),
@@ -2887,7 +3202,8 @@ void main() {
     // SDKs hit). It also asserts the value survives serialize -> deserialize as
     // a number.
     test(
-      'bhv serializationobject 171 a Big Decimal number field serializes as an unquoted JSON number',
+      'a Big Decimal number field serializes as an unquoted JSON number',
+      tags: ['serializationobject171'],
       () {
         final pet = Pet(
           name: 'Fido',
@@ -2919,7 +3235,8 @@ void main() {
     // wire casing must round-trip verbatim, deserializing "Available" must
     // yield the right member, and an unknown value must be rejected.
     test(
-      'bhv serializationobject 109 a non lowercase string enum round trips with its wire casing preserved',
+      'a non lowercase string enum round trips with its wire casing preserved',
+      tags: ['serializationobject109'],
       () {
         expect(Availability.available.toJson(), equals('Available'));
         expect(Availability.sold.toJson(), equals('Sold'));
@@ -2928,7 +3245,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 069 deserializes an inline model enum with a known value',
+      'deserializes an inline model enum with a known value',
+      tags: ['serializationobject069'],
       () {
         expect(
           Availability.fromJson('Available'),
@@ -2939,7 +3257,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 194 a hyphenated enum wire value is serialized exactly as declared',
+      'a hyphenated enum wire value is serialized exactly as declared',
+      tags: ['serializationobject194'],
       () {
         final item = StockItem(
           priority: Priority.number1,
@@ -2953,7 +3272,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 208 hostile enum member wire strings are kept exactly through serialize and decode',
+      'hostile enum member wire strings are kept exactly through serialize and decode',
+      tags: ['serializationobject208'],
       () {
         for (final wire in ["o'clock", r'a\b', r'$eq', '#{x}']) {
           final item = StockItem(
@@ -2979,7 +3299,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 059 deserialize rejects an unknown availability wire value',
+      'deserialize rejects an unknown availability wire value',
+      tags: ['serializationobject059'],
       () {
         expect(
           () => Availability.fromJson('available'),
@@ -2999,7 +3320,8 @@ void main() {
     // array-of-byte field (scans). Both must base64-encode on toJson and
     // base64-decode back to the original bytes on fromJson.
     test(
-      'bhv serializationobject 108 nested array of array deep round trips to typed int leaves',
+      'nested array of array deep round trips to typed int leaves',
+      tags: ['serializationobject108'],
       () {
         final item = deserialize<StockItem>(
           '{"priority":1,"matrix":[[1,2],[3]]}',
@@ -3024,7 +3346,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 079 byte scalar and array fields round trip through base64',
+      'byte scalar and array fields round trip through base64',
+      tags: ['serializationobject079'],
       () {
         final thumb = Uint8List.fromList(<int>[0xDE, 0xAD, 0xBE, 0xEF]);
         final scanA = Uint8List.fromList(<int>[1, 2, 3]);
@@ -3052,7 +3375,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 221 deserializing an array of base64 strings decodes each element to raw bytes',
+      'deserializing an array of base64 strings decodes each element to raw bytes',
+      tags: ['serializationobject221'],
       () {
         final vault = BinaryVault.fromJson(<String, dynamic>{
           'shards': ['AQID', '/w=='],
@@ -3068,7 +3392,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 222 an array of byte values encodes each element to base64 in the wire array',
+      'an array of byte values encodes each element to base64 in the wire array',
+      tags: ['serializationobject222'],
       () {
         final vault = BinaryVault(
           shards: <Uint8List>[
@@ -3087,7 +3412,8 @@ void main() {
     // ({"lat":5}, not 5.0) without crashing. Dart's `5 as double` throws, so
     // the generated fromJson coerces via `(json[..] as num?)?.toDouble()`.
     test(
-      'bhv serializationobject 071 double field deserializes from an integral JSON value',
+      'double field deserializes from an integral JSON value',
+      tags: ['serializationobject071'],
       () {
         final loc = PhotoMetadataLocation.fromJson(<String, dynamic>{
           'lat': 5,
@@ -3113,7 +3439,8 @@ void main() {
     // Availability enum, so an unknown value must surface as an ArgumentError
     // out of StockItem.fromJson.
     test(
-      'bhv serializationobject 119 referenced enum field rejects an unknown wire value',
+      'referenced enum field rejects an unknown wire value',
+      tags: ['serializationobject119'],
       () {
         expect(
           () => StockItem.fromJson(<String, dynamic>{
@@ -3132,7 +3459,8 @@ void main() {
     // duration must round-trip. The bulk of the duration matrix is covered
     // above; this nails the no-scientific-notation guard explicitly.
     test(
-      'bhv serializationobject 212 a sub 0 0001 second or negative duration is written without scientific notation',
+      'a sub 0 0001 second or negative duration is written without scientific notation',
+      tags: ['serializationobject212'],
       () {
         final tiny = formatProtobufDuration(const Duration(microseconds: 50));
         expect(tiny, equals('0.000050s'));
@@ -3160,7 +3488,8 @@ void main() {
     // returns the first matching variant, and throws a SerializationException
     // (never returns null) when no variant matches.
     test(
-      'bhv serializationobject 128 resolve One Of returns first matching variant',
+      'resolve One Of returns first matching variant',
+      tags: ['serializationobject128'],
       () {
         final result = resolveOneOf<String>(
           <String, dynamic>{'k': 'v'},
@@ -3174,7 +3503,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 129 resolve One Of throws when no variant matches',
+      'resolve One Of throws when no variant matches',
+      tags: ['serializationobject129'],
       () {
         expect(
           () => resolveOneOf<String>(
@@ -3190,7 +3520,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 127 resolve Any Of throws when no variant matches',
+      'resolve Any Of throws when no variant matches',
+      tags: ['serializationobject127'],
       () {
         expect(
           () => resolveAnyOf<String>(
@@ -3206,7 +3537,7 @@ void main() {
 
     // serialize(null) must emit the literal "null" (regression guard for the
     // null-body fix), NOT throw or emit an empty string.
-    test('bhv serializationobject 087 handles nil', () {
+    test('handles nil', tags: ['serializationobject087'], () {
       expect(serialize(null), equals('null'));
     });
 
@@ -3214,7 +3545,8 @@ void main() {
     // silently emitted (RFC 8259 §6 has no such token). jsonEncode throws a
     // JsonUnsupportedObjectError, which serialize wraps as SerializationException.
     test(
-      'bhv serializationobject 153 serializing a non finite double throws Serialization Exception',
+      'serializing a non finite double throws Serialization Exception',
+      tags: ['serializationobject153'],
       () {
         expect(
           () => serialize(double.nan),
@@ -3234,14 +3566,15 @@ void main() {
     // A bare JSON null body decoded to a model type returns null (rather than
     // throwing "Expected JSON object, got Null").
     test(
-      'bhv serializationobject 067 deserializes a literal null body to nil',
+      'deserializes a literal null body to nil',
+      tags: ['serializationobject067'],
       () {
         expect(deserialize<Category>('null', Category.fromJson), isNull);
       },
     );
 
     // An empty body decoded to a model type returns null.
-    test('bhv serializationobject 136 returns nil for empty input', () {
+    test('returns nil for empty input', tags: ['serializationobject136'], () {
       expect(deserialize<Category>('', Category.fromJson), isNull);
     });
 
@@ -3249,7 +3582,8 @@ void main() {
     // base64 string is rejected: base64Decode throws a FormatException rather
     // than silently truncating, surfaced as the SDK's SerializationException.
     test(
-      'bhv serializationobject 094 invalid base64 in a byte field throws Serialization Exception',
+      'invalid base64 in a byte field throws Serialization Exception',
+      tags: ['serializationobject094'],
       () {
         expect(
           () => deserialize<PetPassport>(
@@ -3262,7 +3596,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 011 a date time that is not RFC 3339 is rejected',
+      'a date time that is not RFC 3339 is rejected',
+      tags: ['serializationobject011'],
       () {
         for (final text in [
           '2024-01-01T10:00:00',
@@ -3285,7 +3620,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 003 a date time without an offset is rejected',
+      'a date time without an offset is rejected',
+      tags: ['serializationobject003'],
       () {
         expect(
           () => parseDateTime('2024-01-01T10:00:00'),
@@ -3295,7 +3631,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 074 an RFC 3339 date time with any fraction and offset is accepted',
+      'an RFC 3339 date time with any fraction and offset is accepted',
+      tags: ['langdart074'],
       () {
         expect(
           parseDateTime('2024-01-01T10:00:00Z'),
@@ -3309,7 +3646,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 207 a non standard base64 value is rejected on decode',
+      'a non standard base64 value is rejected on decode',
+      tags: ['serializationobject207'],
       () {
         for (final text in [
           'dGVzdA',
@@ -3331,7 +3669,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 185 canonical padded base64 is accepted on deserialize',
+      'canonical padded base64 is accepted on deserialize',
+      tags: ['serializationobject185'],
       () {
         final decoded = deserialize<PetPassport>(
           '{"thumbnail":"dGVzdA=="}',
@@ -3342,7 +3681,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 021 an absolute URI is accepted verbatim',
+      'an absolute URI is accepted verbatim',
+      tags: ['serializationobject021'],
       () {
         for (final uri in [
           'urn:isbn:0451450523',
@@ -3356,7 +3696,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 008 a URI format model field rejects a relative reference',
+      'a URI format model field rejects a relative reference',
+      tags: ['serializationobject008'],
       () {
         expect(
           () => deserialize<Pet>(
@@ -3369,7 +3710,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 173 uri reference field still accepts a relative reference',
+      'uri reference field still accepts a relative reference',
+      tags: ['serializationobject173'],
       () {
         final decoded = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"thumbnailRef":"/assets/thumb.png",'
@@ -3381,7 +3723,7 @@ void main() {
       },
     );
 
-    test('bhv langdart 075 a URI that is not absolute is refused', () {
+    test('a URI that is not absolute is refused', tags: ['langdart075'], () {
       for (final uri in ['/relative', 'not a uri', '']) {
         expect(
           () => parseUri(uri),
@@ -3393,7 +3735,8 @@ void main() {
 
     // parseJson parses a payload within the 1000-deep cap and rejects one past it.
     test(
-      'bhv serializationobject 051 deep JSON within the depth cap decodes but past it is rejected',
+      'deep JSON within the depth cap decodes but past it is rejected',
+      tags: ['serializationobject051'],
       () {
         final within = '[' * 600 + ']' * 600;
         expect(parseJson(within), isNotNull);
@@ -3403,7 +3746,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 056 deserialize preserves an explicit null over the default',
+      'deserialize preserves an explicit null over the default',
+      tags: ['serializationobject056'],
       () {
         final decoded = deserialize<Defaults>(
           '{"label":null}',
@@ -3414,7 +3758,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 064 deserialize time as Date Time Immutable preserves time portion',
+      'deserialize time as Date Time Immutable preserves time portion',
+      tags: ['serializationobject064'],
       () {
         final decoded = deserialize<EdgeCases>(
           '{"cutoff":"23:59:59.999"}',
@@ -3424,7 +3769,7 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 065 deserialize uuid from string', () {
+    test('deserialize uuid from string', tags: ['serializationobject065'], () {
       final order = deserialize<Order>(
         '{"trackingId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301"}',
         Order.fromJson,
@@ -3436,17 +3781,22 @@ void main() {
       );
     });
 
-    test('bhv serializationobject 070 deserializes JSON to typed model', () {
-      final pet = deserialize<Pet>(
-        '{"name":"Fido","photoUrls":["u"]}',
-        Pet.fromJson,
-      );
-      expect(pet, isA<Pet>());
-      expect(pet!.name, equals('Fido'));
-    });
+    test(
+      'deserializes JSON to typed model',
+      tags: ['serializationobject070'],
+      () {
+        final pet = deserialize<Pet>(
+          '{"name":"Fido","photoUrls":["u"]}',
+          Pet.fromJson,
+        );
+        expect(pet, isA<Pet>());
+        expect(pet!.name, equals('Fido'));
+      },
+    );
 
     test(
-      'bhv serializationobject 086 a null on a required non nullable field throws',
+      'a null on a required non nullable field throws',
+      tags: ['serializationobject086'],
       () {
         expect(
           () =>
@@ -3457,14 +3807,16 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 091 integer returns string representation',
+      'integer returns string representation',
+      tags: ['serializationobject091'],
       () {
         expect(stringify(42), equals('42'));
       },
     );
 
     test(
-      'bhv serializationobject 095 invalid json structure throws Serialization Exception',
+      'invalid json structure throws Serialization Exception',
+      tags: ['serializationobject095'],
       () {
         expect(
           () => deserialize<Pet>('[1,2]', Pet.fromJson),
@@ -3473,20 +3825,29 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 096 joins array with comma', () {
+    test('joins array with comma', tags: ['serializationobject096'], () {
       expect(toHeaderValue([1, 2, 3]), equals('1,2,3'));
     });
 
-    test('bhv serializationobject 098 joins array with comma for csv', () {
-      expect(toQueryValue(['a', 'b'], 'csv'), equals('a,b'));
-    });
-
-    test('bhv serializationobject 100 joins array with space for ssv', () {
-      expect(toQueryValue(['a', 'b'], 'ssv'), equals('a b'));
-    });
+    test(
+      'joins array with comma for csv',
+      tags: ['serializationobject098'],
+      () {
+        expect(toQueryValue(['a', 'b'], 'csv'), equals('a,b'));
+      },
+    );
 
     test(
-      'bhv serializationobject 103 malformed UUID string raises Serialization Exception on decode',
+      'joins array with space for ssv',
+      tags: ['serializationobject100'],
+      () {
+        expect(toQueryValue(['a', 'b'], 'ssv'), equals('a b'));
+      },
+    );
+
+    test(
+      'malformed UUID string raises Serialization Exception on decode',
+      tags: ['serializationobject103'],
       () {
         expect(
           () => deserialize<Order>('{"trackingId":"12345"}', Order.fromJson),
@@ -3498,7 +3859,8 @@ void main() {
 
   group('integer fields', () {
     test(
-      'bhv serialization 131 an integer with no format is 64 bit so a value above 2 31 decodes exactly into its field',
+      'an integer with no format is 64 bit so a value above 2 31 decodes exactly into its field',
+      tags: ['serialization131'],
       () {
         final ledger = deserialize<Ledger>(
           '{"entryId":3000000000,"entryIds":[4000000000]}',
@@ -3510,7 +3872,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 030 builds a model with an out of range integer and rejects it when decoded',
+      'builds a model with an out of range integer and rejects it when decoded',
+      tags: ['serializationobject030'],
       () {
         expect(
           () => deserialize<ApiResponse>(
@@ -3523,7 +3886,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 120 rejects a fractional number for an int32 field',
+      'rejects a fractional number for an int32 field',
+      tags: ['serializationobject120'],
       () {
         expect(
           () => deserialize<ApiResponse>('{"code":1.5}', ApiResponse.fromJson),
@@ -3533,7 +3897,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 191 an int64 above 2 53 keeps every digit when decoded',
+      'an int64 above 2 53 keeps every digit when decoded',
+      tags: ['serializationobject191'],
       () {
         final order = deserialize<Order>(
           '{"id":9007199254740993}',
@@ -3545,14 +3910,16 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 190 a long is stringified to its exact decimal digits',
+      'a long is stringified to its exact decimal digits',
+      tags: ['serializationobject190'],
       () {
         expect(stringify(9007199254740993), equals('9007199254740993'));
       },
     );
 
     test(
-      'bhv serializationobject 192 an unknown enum string fails at decode',
+      'an unknown enum string fails at decode',
+      tags: ['serializationobject192'],
       () {
         expect(
           () => deserialize<StockItem>(
@@ -3571,7 +3938,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 011 query parameters and model keys are written in the order given by the caller or schema',
+      'query parameters and model keys are written in the order given by the caller or schema',
+      tags: ['serialization011'],
       () {
         final json = serialize(const Category(id: 1, name: 'dog'));
 
@@ -3584,7 +3952,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 009 a value that cannot be serialized raises the serialization error before any output is produced',
+      'a value that cannot be serialized raises the serialization error before any output is produced',
+      tags: ['serialization009'],
       () {
         expect(
           () => serialize({'ok': 1, 'bad': Object()}),
@@ -3594,7 +3963,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 022 a top level body that is a JSON scalar decodes to a value of that scalars own type',
+      'a top level body that is a JSON scalar decodes to a value of that scalars own type',
+      tags: ['serialization022'],
       () {
         expect(deserializeRaw('42'), equals(42));
         expect(deserializeRaw('"text"'), equals('text'));
@@ -3603,7 +3973,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 023 a payload that is not well formed JSON including trailing content fails with a serialization error',
+      'a payload that is not well formed JSON including trailing content fails with a serialization error',
+      tags: ['serialization023'],
       () {
         expect(
           () => deserializeRaw('{"a":1} trailing'),
@@ -3617,7 +3988,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 024 brackets inside JSON strings never count toward the nesting depth limit',
+      'brackets inside JSON strings never count toward the nesting depth limit',
+      tags: ['serialization024'],
       () {
         final brackets = '"${List.filled(2000, '[').join()}"';
         expect(deserializeRaw('{"s":$brackets}'), isA<Map<String, dynamic>>());
@@ -3632,7 +4004,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 025 typed leaves nested in arrays maps and models decode to their own typed values',
+      'typed leaves nested in arrays maps and models decode to their own typed values',
+      tags: ['serialization025'],
       () {
         final pet = Pet.fromJson(
           jsonDecode(
@@ -3647,7 +4020,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 026 a JSON object decodes to a map of its typed values and an empty object to an empty map',
+      'a JSON object decodes to a map of its typed values and an empty object to an empty map',
+      tags: ['serialization026'],
       () {
         expect(deserializeRaw('{"a":1,"b":"x"}'), equals({'a': 1, 'b': 'x'}));
         expect(deserializeRaw('{}'), isEmpty);
@@ -3656,7 +4030,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 027 an empty JSON array decodes to an empty collection distinct from an absent value',
+      'an empty JSON array decodes to an empty collection distinct from an absent value',
+      tags: ['serialization027'],
       () {
         final present = Pet.fromJson({
           'name': 'Fido',
@@ -3672,7 +4047,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 028 a JSON value of the wrong kind for a model list or map is refused with a serialization error',
+      'a JSON value of the wrong kind for a model list or map is refused with a serialization error',
+      tags: ['serialization028'],
       () {
         expect(
           () => deserialize<Category>('[1]', Category.fromJson),
@@ -3686,7 +4062,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 029 a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused',
+      'a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused',
+      tags: ['serialization029'],
       () {
         expect(
           () => Category.fromJson({'id': '7'}),
@@ -3696,7 +4073,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 030 a date time field accepts only a string so a number boolean or array there is refused',
+      'a date time field accepts only a string so a number boolean or array there is refused',
+      tags: ['serialization030'],
       () {
         expect(
           () => Order.fromJson({'shipDate': 5}),
@@ -3710,7 +4088,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 031 a whole number within an integer range including the largest 32 and 64 bit values decodes exactly',
+      'a whole number within an integer range including the largest 32 and 64 bit values decodes exactly',
+      tags: ['serialization031'],
       () {
         expect(Category.fromJson({'id': 2147483647}).id, equals(2147483647));
         expect(
@@ -3721,7 +4100,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 032 an integer field refuses any number written with a fraction or an exponent even when whole',
+      'an integer field refuses any number written with a fraction or an exponent even when whole',
+      tags: ['serialization032'],
       () {
         expect(
           () => Category.fromJson({'id': 1.0}),
@@ -3732,7 +4112,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 033 each leaf of an integer map or nested integer array must be a plain integer in range',
+      'each leaf of an integer map or nested integer array must be a plain integer in range',
+      tags: ['serialization033'],
       () {
         expect(readInt32(7), equals(7));
         expect(() => readInt32('7'), throwsA(isA<SerializationException>()));
@@ -3744,7 +4125,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 034 a floating point field decodes any finite JSON number to its exact numeric value',
+      'a floating point field decodes any finite JSON number to its exact numeric value',
+      tags: ['serialization034'],
       () {
         expect(readDouble(0.1), equals(0.1));
         expect(readDouble(3), equals(3.0));
@@ -3753,7 +4135,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 035 the non standard Na N and Infinity literals are refused when a payload is decoded',
+      'the non standard Na N and Infinity literals are refused when a payload is decoded',
+      tags: ['serialization035'],
       () {
         expect(
           () => deserializeRaw('NaN'),
@@ -3771,14 +4154,16 @@ void main() {
     );
 
     test(
-      'bhv serialization 036 a whole number floating point value is written with a decimal point so one is written 1 0',
+      'a whole number floating point value is written with a decimal point so one is written 1 0',
+      tags: ['serialization036'],
       () {
         expect(serialize(1.0), equals('1.0'));
       },
     );
 
     test(
-      'bhv serialization 038 a time with digits finer than a millisecond is truncated to milliseconds never rounded up',
+      'a time with digits finer than a millisecond is truncated to milliseconds never rounded up',
+      tags: ['serialization038'],
       () {
         final json = serialize(DateTime.utc(2024, 1, 1, 0, 0, 0, 999, 999));
 
@@ -3788,7 +4173,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 039 a date time is read from any RFC 3339 spelling to the same instant whatever its offset',
+      'a date time is read from any RFC 3339 spelling to the same instant whatever its offset',
+      tags: ['serialization039'],
       () {
         expect(
           parseDateTime('2024-01-01T05:30:00+05:30').toUtc(),
@@ -3806,7 +4192,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 045 a malformed time or duration string is refused with a serialization error not decoded wrongly',
+      'a malformed time or duration string is refused with a serialization error not decoded wrongly',
+      tags: ['serialization045'],
       () {
         expect(
           () => parseDateTime('2024-13-99T99:99:99Z'),
@@ -3816,7 +4203,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 049 a URI format value must be absolute and a relative empty or non URI string is refused',
+      'a URI format value must be absolute and a relative empty or non URI string is refused',
+      tags: ['serialization049'],
       () {
         expect(
           parseUri('https://example.com/a'),
@@ -3831,7 +4219,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 054 a free form value keeps its JSON type so a string stays a string and a null stays null',
+      'a free form value keeps its JSON type so a string stays a string and a null stays null',
+      tags: ['serialization054'],
       () {
         final decoded =
             deserializeRaw('{"s":"text","n":null}') as Map<String, dynamic>;
@@ -3843,42 +4232,48 @@ void main() {
     );
 
     test(
-      'bhv serialization 061 slash angle brackets ampersand and non ASCII text are written literally in serialized output',
+      'slash angle brackets ampersand and non ASCII text are written literally in serialized output',
+      tags: ['serialization061'],
       () {
         expect(serialize('a/b<c>&é'), equals('"a/b<c>&é"'));
       },
     );
 
     test(
-      'bhv serialization 062 a base64 string for a byte typed value decodes to the raw bytes it encodes',
+      'a base64 string for a byte typed value decodes to the raw bytes it encodes',
+      tags: ['serialization062'],
       () {
         expect(decodeBase64('aGk='), equals(Uint8List.fromList([104, 105])));
       },
     );
 
     test(
-      'bhv serialization 063 raw bytes are written as padded standard base64 text as a property or a top level value',
+      'raw bytes are written as padded standard base64 text as a property or a top level value',
+      tags: ['serialization063'],
       () {
         expect(serialize(Uint8List.fromList([104, 105])), equals('"aGk="'));
       },
     );
 
     test(
-      'bhv serialization 064 a collection of unique values is written as a JSON array of its members',
+      'a collection of unique values is written as a JSON array of its members',
+      tags: ['serialization064'],
       () {
         expect(serialize(<String>{'a', 'b'}), equals('["a","b"]'));
       },
     );
 
     test(
-      'bhv serialization 065 a null inside an array or map of plain or timestamp values is kept in its own position',
+      'a null inside an array or map of plain or timestamp values is kept in its own position',
+      tags: ['serialization065'],
       () {
         expect(deserializeRaw('[1,null,3]'), equals([1, null, 3]));
       },
     );
 
     test(
-      'bhv serialization 066 a null is kept only where a property is declared nullable and a value decodes as given',
+      'a null is kept only where a property is declared nullable and a value decodes as given',
+      tags: ['serialization066'],
       () {
         expect(
           () => Pet.fromJson({'name': null, 'photoUrls': <String>[]}),
@@ -3889,7 +4284,8 @@ void main() {
     );
 
     test(
-      'bhv models 017 a copy can set or clear an optional field and the original model keeps its value',
+      'a copy can set or clear an optional field and the original model keeps its value',
+      tags: ['models017'],
       () {
         const original = Category(id: 1, name: 'dog');
         final cleared = original.copyWith(name: null);
@@ -3900,7 +4296,8 @@ void main() {
     );
 
     test(
-      'bhv models 019 two models with a different value in any field compare unequal',
+      'two models with a different value in any field compare unequal',
+      tags: ['models019'],
       () {
         expect(
           const Category(id: 1, name: 'a'),
@@ -3914,7 +4311,8 @@ void main() {
     );
 
     test(
-      'bhv models 020 models with the same field values compare equal and hash alike so a set stores them once',
+      'models with the same field values compare equal and hash alike so a set stores them once',
+      tags: ['models020'],
       () {
         const first = Category(id: 1, name: 'a');
         final second = Category(id: 1, name: 'a');
@@ -3926,7 +4324,8 @@ void main() {
     );
 
     test(
-      'bhv models 021 each member of an integer backed enum carries its declared number as its value',
+      'each member of an integer backed enum carries its declared number as its value',
+      tags: ['models021'],
       () {
         expect(Priority.number1.value, equals(1));
         expect(Priority.number2.value, equals(2));
@@ -3935,7 +4334,8 @@ void main() {
     );
 
     test(
-      'bhv misc 137 a generated enum lists its declared values and reports whether a value is one of them',
+      'a generated enum lists its declared values and reports whether a value is one of them',
+      tags: ['misc137'],
       () {
         expect(
           Separator.values.map((e) => e.value).toList(),
@@ -3946,7 +4346,8 @@ void main() {
     );
 
     test(
-      'bhv misc 138 converting an enum member to text yields its wire value',
+      'converting an enum member to text yields its wire value',
+      tags: ['misc138'],
       () {
         expect(Separator.ab.toString(), equals('a-b'));
         expect(Separator.ab2.toString(), equals('a_b'));
@@ -3954,7 +4355,8 @@ void main() {
     );
 
     test(
-      'bhv misc 140 building a model without a required property fails with an error naming it',
+      'building a model without a required property fails with an error naming it',
+      tags: ['misc140'],
       () {
         expect(
           () => Account.fromJson({'id': 7}),
@@ -3970,7 +4372,8 @@ void main() {
     );
 
     test(
-      'bhv misc 141 a model built without a value for a property with a schema default holds that default',
+      'a model built without a value for a property with a schema default holds that default',
+      tags: ['misc141'],
       () {
         const model = Defaults();
 
@@ -3983,7 +4386,8 @@ void main() {
     );
 
     test(
-      'bhv misc 142 values stored in additional properties are returned unchanged when read back by key',
+      'values stored in additional properties are returned unchanged when read back by key',
+      tags: ['misc142'],
       () {
         final meta = Metadata.fromJson(<String, dynamic>{
           'note': 'x',
@@ -3999,7 +4403,8 @@ void main() {
     );
 
     test(
-      'bhv misc 143 a model with an additional properties map keeps those entries and its copy compares equal',
+      'a model with an additional properties map keeps those entries and its copy compares equal',
+      tags: ['misc143'],
       () {
         final original = Metadata.fromJson(<String, dynamic>{
           'customField': 'a',
@@ -4012,7 +4417,8 @@ void main() {
     );
 
     test(
-      'bhv misc 144 validating a model refuses a string given for a numeric field',
+      'validating a model refuses a string given for a numeric field',
+      tags: ['misc144'],
       () {
         expect(
           () => deserialize<Defaults>('{"retries":"3"}', Defaults.fromJson),
@@ -4022,7 +4428,8 @@ void main() {
     );
 
     test(
-      'bhv misc 147 a copy of a model holds the same nested object as the original rather than a duplicate',
+      'a copy of a model holds the same nested object as the original rather than a duplicate',
+      tags: ['misc147'],
       () {
         const error = ModelError(code: 1);
         const original = EdgeCases(lastError: error);
@@ -4032,7 +4439,8 @@ void main() {
     );
 
     test(
-      'bhv misc 148 a copy of a model serializes to the same wire form with its changes applied',
+      'a copy of a model serializes to the same wire form with its changes applied',
+      tags: ['misc148'],
       () {
         final copy = const Category(id: 1, name: 'Dogs').copyWith(name: 'Cats');
 
@@ -4041,7 +4449,8 @@ void main() {
     );
 
     test(
-      'bhv misc 150 models with equal field values compare equal and models whose fields differ do not',
+      'models with equal field values compare equal and models whose fields differ do not',
+      tags: ['misc150'],
       () {
         const category = Category(id: 1, name: 'Dogs');
 
@@ -4050,7 +4459,8 @@ void main() {
     );
 
     test(
-      'bhv misc 151 a model holding a map compares equal to another when the maps hold the same entries',
+      'a model holding a map compares equal to another when the maps hold the same entries',
+      tags: ['misc151'],
       () {
         final first = Metadata.fromJson(<String, dynamic>{'a': '1', 'b': '2'});
         final same = Metadata.fromJson(<String, dynamic>{'a': '1', 'b': '2'});
@@ -4065,7 +4475,8 @@ void main() {
     );
 
     test(
-      'bhv models 024 a newly built model leaves its optional properties unset',
+      'a newly built model leaves its optional properties unset',
+      tags: ['models024'],
       () {
         const empty = Category();
 
@@ -4075,7 +4486,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 020 a field the caller leaves unset is written with its schema default value',
+      'a field the caller leaves unset is written with its schema default value',
+      tags: ['serialization020'],
       () {
         expect(
           jsonDecode(serialize(const Defaults())),
@@ -4089,7 +4501,8 @@ void main() {
     );
 
     test(
-      'bhv models 013 a newly built models additional properties start as an empty collection never null',
+      'a newly built models additional properties start as an empty collection never null',
+      tags: ['models013'],
       () {
         final model = Metadata.fromJson(<String, dynamic>{});
 
@@ -4099,7 +4512,8 @@ void main() {
     );
 
     test(
-      'bhv models 015 a changed copy of a model keeps the additional properties of the original',
+      'a changed copy of a model keeps the additional properties of the original',
+      tags: ['models015'],
       () {
         final original = Metadata.fromJson(<String, dynamic>{'extra': 'a'});
         final changed = original.copyWith(createdAt: null);
@@ -4109,7 +4523,8 @@ void main() {
     );
 
     test(
-      'bhv models 018 models whose decimal fields are numerically equal compare equal whatever their trailing zeros',
+      'models whose decimal fields are numerically equal compare equal whatever their trailing zeros',
+      tags: ['models018'],
       () {
         const first = Defaults(ratio: 1.0);
         const second = Defaults(ratio: 1.00);
@@ -4119,7 +4534,8 @@ void main() {
     );
 
     test(
-      'bhv models 022 a generated model whose schema allows undeclared properties reports that it does',
+      'a generated model whose schema allows undeclared properties reports that it does',
+      tags: ['models022'],
       () {
         final model = Metadata.fromJson(<String, dynamic>{'extra': 'x'});
 
@@ -4128,7 +4544,8 @@ void main() {
     );
 
     test(
-      'bhv models 023 undeclared keys named like the SDKs own methods are kept as additional properties',
+      'undeclared keys named like the SDKs own methods are kept as additional properties',
+      tags: ['models023'],
       () {
         final model = Metadata.fromJson(<String, dynamic>{
           'toJson': 'a',
@@ -4144,14 +4561,16 @@ void main() {
     );
 
     test(
-      'bhv serialization 012 keys of maps and additional properties are written in ascending order so output is stable',
+      'keys of maps and additional properties are written in ascending order so output is stable',
+      tags: ['serialization012'],
       () {
         expect(serialize({'b': 1, 'a': 2}), equals('{"a":2,"b":1}'));
       },
     );
 
     test(
-      'bhv serialization 019 an unset optional property or a null map entry is left out of the serialized output',
+      'an unset optional property or a null map entry is left out of the serialized output',
+      tags: ['serialization019'],
       () {
         expect(
           serialize(const Category(name: 'dog')),
@@ -4161,7 +4580,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 021 values with equal content compare and hash equal and values with different content are distinct',
+      'values with equal content compare and hash equal and values with different content are distinct',
+      tags: ['serialization021'],
       () {
         const first = Category(id: 1, name: 'a');
         const second = Category(id: 1, name: 'a');
@@ -4174,7 +4594,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 040 a form encoded body writes date times durations numbers and booleans in canonical text',
+      'a form encoded body writes date times durations numbers and booleans in canonical text',
+      tags: ['serialization040'],
       () {
         expect(toFormValue(true), equals('true'));
         expect(toFormValue(3), equals('3'));
@@ -4187,21 +4608,24 @@ void main() {
     );
 
     test(
-      'bhv serialization 041 a time string in hours minutes and seconds form parses into a time value with those fields',
+      'a time string in hours minutes and seconds form parses into a time value with those fields',
+      tags: ['serialization041'],
       () {
         expect(() => validatePartialTime('10:20:30'), returnsNormally);
       },
     );
 
     test(
-      'bhv serialization 043 a time of day is written as hours minutes and seconds and never as a full date time',
+      'a time of day is written as hours minutes and seconds and never as a full date time',
+      tags: ['serialization043'],
       () {
         expect(validatePartialTime('10:20:30'), isNot(contains('T')));
       },
     );
 
     test(
-      'bhv serialization 046 a durations fractional seconds use the shortest group of three six or nine digits',
+      'a durations fractional seconds use the shortest group of three six or nine digits',
+      tags: ['serialization046'],
       () {
         expect(
           formatProtobufDuration(const Duration(milliseconds: 1500)),
@@ -4215,7 +4639,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 047 a duration too large for a 64 bit nanosecond count round trips and an out of range one is refused',
+      'a duration too large for a 64 bit nanosecond count round trips and an out of range one is refused',
+      tags: ['serialization047'],
       () {
         expect(
           () => formatProtobufDuration(const Duration(days: 365 * 200)),
@@ -4229,7 +4654,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 048 a duration written outside a model is written as its protobuf JSON seconds string',
+      'a duration written outside a model is written as its protobuf JSON seconds string',
+      tags: ['serialization048'],
       () {
         expect(
           formatProtobufDuration(const Duration(seconds: 2)),
@@ -4239,7 +4665,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 052 undeclared keys are kept as additional properties on every nested model read from the wire',
+      'undeclared keys are kept as additional properties on every nested model read from the wire',
+      tags: ['serialization052'],
       () {
         final model = Metadata.fromJson(<String, dynamic>{
           'undeclared': 'kept',
@@ -4251,7 +4678,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 053 undeclared keys held by a nested model are written back under that model when serialized',
+      'undeclared keys held by a nested model are written back under that model when serialized',
+      tags: ['serialization053'],
       () {
         final json = Metadata.fromJson(<String, dynamic>{
           'undeclared': 'kept',
@@ -4262,14 +4690,16 @@ void main() {
     );
 
     test(
-      'bhv serialization 001 the text form of an enum member is exactly its declared wire value',
+      'the text form of an enum member is exactly its declared wire value',
+      tags: ['serialization001'],
       () {
         expect(Swatch.green.value, equals('green'));
       },
     );
 
     test(
-      'bhv serialization 002 an enum member held by a model is written as its exact declared wire string',
+      'an enum member held by a model is written as its exact declared wire string',
+      tags: ['serialization002'],
       () {
         expect(
           serialize(Defaults(swatch: Swatch.green)),
@@ -4279,7 +4709,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 003 a wire value an enum declares decodes to the member carrying exactly that value',
+      'a wire value an enum declares decodes to the member carrying exactly that value',
+      tags: ['serialization003'],
       () {
         expect(
           Defaults.fromJson({'swatch': 'green'}).swatch,
@@ -4289,7 +4720,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 004 a generated enum lists its members maps each to its wire value and refuses other values',
+      'a generated enum lists its members maps each to its wire value and refuses other values',
+      tags: ['serialization004'],
       () {
         expect(
           () => Defaults.fromJson({'swatch': 'purple'}),
@@ -4303,7 +4735,8 @@ void main() {
           deserialize<NativeValues>(json, NativeValues.fromJson)!;
 
       test(
-        'bhv serializationobject 403 a duration field is the languages native duration type or the documented fallback',
+        'a duration field is the languages native duration type or the documented fallback',
+        tags: ['serializationobject403'],
         () {
           final Duration? wait = decode('{"wait":"3600s"}').wait;
 
@@ -4312,7 +4745,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 404 a duration finer than the native type keeps every digit it can hold and truncates the rest',
+        'a duration finer than the native type keeps every digit it can hold and truncates the rest',
+        tags: ['serializationobject404'],
         () {
           expect(
             decode('{"wait":"1.123456789s"}').wait,
@@ -4326,7 +4760,8 @@ void main() {
       );
 
       test(
-        'bhv misc 088 a decimal decoded from text keeps the number of decimal places it was written with',
+        'a decimal decoded from text keeps the number of decimal places it was written with',
+        tags: ['misc088'],
         () {
           const json = '{"amount":12.50,"ledger":"12.50"}';
           final values = decode(json);
@@ -4337,7 +4772,8 @@ void main() {
       );
 
       test(
-        'bhv misc 087 a decimal field in a loosely built request body is written as a bare JSON number',
+        'a decimal field in a loosely built request body is written as a bare JSON number',
+        tags: ['misc087'],
         () {
           expect(
             serialize({'amount': Decimal.parse('12.5')}),
@@ -4347,7 +4783,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 405 an ipv4 field decodes a dotted decimal address and writes it back the same way',
+        'an ipv4 field decodes a dotted decimal address and writes it back the same way',
+        tags: ['serializationobject405'],
         () {
           expect(
             serialize(decode('{"address4":"192.0.2.1"}')),
@@ -4357,7 +4794,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 406 an ipv6 field accepts any RFC 4291 text and writes the RFC 5952 form',
+        'an ipv6 field accepts any RFC 4291 text and writes the RFC 5952 form',
+        tags: ['serializationobject406'],
         () {
           for (final text in ['2001:0DB8:0:0:0:0:0:1', '2001:db8::1', '::1']) {
             expect(
@@ -4369,7 +4807,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 407 an ipv4 or ipv6 value with a leading zero prefix zone brackets or spaces fails decoding',
+        'an ipv4 or ipv6 value with a leading zero prefix zone brackets or spaces fails decoding',
+        tags: ['serializationobject407'],
         () {
           for (final entry in <List<Object>>[
             ['address4', '01.2.3.4'],
@@ -4399,7 +4838,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 408 every absolute URI of the shared corpus round trips byte for byte through a uri field',
+        'every absolute URI of the shared corpus round trips byte for byte through a uri field',
+        tags: ['serializationobject408'],
         () {
           for (final text in [
             'https://example.com',
@@ -4419,7 +4859,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 409 a hostname or email value is kept as given and never rejected',
+        'a hostname or email value is kept as given and never rejected',
+        tags: ['serializationobject409'],
         () {
           const json = '{"host":"not a host!","contact":"x@"}';
 
@@ -4428,7 +4869,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 410 a number field keeps all 25 digits from decode to encode as a bare JSON number',
+        'a number field keeps all 25 digits from decode to encode as a bare JSON number',
+        tags: ['serializationobject410'],
         () {
           const json = '{"amount":12.345678901234567890123}';
           final values = decode(json);
@@ -4442,7 +4884,8 @@ void main() {
       );
 
       test(
-        'bhv serialization 037 a decimal number is written with every significant digit and is not rounded',
+        'a decimal number is written with every significant digit and is not rounded',
+        tags: ['serialization037'],
         () {
           const json = '{"amount":0.1000000000000000055511151231}';
           final values = decode(json);
@@ -4456,7 +4899,8 @@ void main() {
       );
 
       test(
-        'bhv serialization 114 numeric values keep every digit when serialized including long decimals and 64 bit integers',
+        'numeric values keep every digit when serialized including long decimals and 64 bit integers',
+        tags: ['serialization114'],
         () {
           const json = '{"amounts":[12.345678901234567890123,0.1]}';
           final values = decode(json);
@@ -4470,7 +4914,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 411 a decimal string field decodes a quoted number and rejects a bare JSON number',
+        'a decimal string field decodes a quoted number and rejects a bare JSON number',
+        tags: ['serializationobject411'],
         () {
           final values = decode('{"ledger":"12.50"}');
 
@@ -4484,7 +4929,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 412 a number the native decimal cannot hold fails with the serialization error never rounded',
+        'a number the native decimal cannot hold fails with the serialization error never rounded',
+        tags: ['serializationobject412'],
         () {
           const digits = '1234567890123456789012345678901234567890';
           final values = decode('{"amount":$digits}');
@@ -4495,7 +4941,8 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 413 a decimal field is the languages exact decimal type and never a binary float',
+        'a decimal field is the languages exact decimal type and never a binary float',
+        tags: ['serializationobject413'],
         () {
           final values = decode('{"amount":0.1,"ledger":"0.2"}');
 
@@ -4539,7 +4986,8 @@ void main() {
         File('lib/src/models/$name.dart').readAsStringSync();
 
     test(
-      'bhv enums 001 a string enum member named by an array of names exposes that name and keeps its wire value',
+      'a string enum member named by an array of names exposes that name and keeps its wire value',
+      tags: ['enums001'],
       () {
         expect([
           Tier.small.value,
@@ -4555,7 +5003,8 @@ void main() {
     );
 
     test(
-      'bhv enums 002 an integer enum member named by an array of names exposes that name and keeps its number',
+      'an integer enum member named by an array of names exposes that name and keeps its number',
+      tags: ['enums002'],
       () {
         expect([
           Rank.low.value,
@@ -4572,7 +5021,8 @@ void main() {
     );
 
     test(
-      'bhv enums 003 an enum keyed by wire value names the listed members and derives the rest',
+      'an enum keyed by wire value names the listed members and derives the rest',
+      tags: ['enums003'],
       () {
         expect(
           deserialize<Subscription>(
@@ -4592,14 +5042,16 @@ void main() {
     );
 
     test(
-      'bhv enums 004 a supplied enum name that is not a legal identifier is cleaned like a derived name',
+      'a supplied enum name that is not a legal identifier is cleaned like a derived name',
+      tags: ['enums004'],
       () {
         expect(Stage.onHold.value, equals('paused'));
       },
     );
 
     test(
-      'bhv enums 005 two members whose names collide after casing keep distinct names and their own wire values',
+      'two members whose names collide after casing keep distinct names and their own wire values',
+      tags: ['enums005'],
       () {
         expect(Stage.active.value, equals('active'));
         expect(Stage.active2.value, equals('live'));
@@ -4614,7 +5066,8 @@ void main() {
     );
 
     test(
-      'bhv enums 006 an inline property enum takes its member names from its own keys',
+      'an inline property enum takes its member names from its own keys',
+      tags: ['enums006'],
       () {
         expect(SubscriptionIntervalEnum.monthly.value, equals('month'));
         expect(SubscriptionIntervalEnum.yearly.value, equals('year'));
@@ -4622,7 +5075,8 @@ void main() {
     );
 
     test(
-      'bhv enums 007 a default on a referenced enum property starts at the member with the supplied name',
+      'a default on a referenced enum property starts at the member with the supplied name',
+      tags: ['enums007'],
       () {
         expect(const Subscription(rank: Rank.low).tier, equals(Tier.medium));
         expect(
@@ -4633,7 +5087,8 @@ void main() {
     );
 
     test(
-      'bhv enums 013 a referenced enum property with a default starts at that member when it is absent',
+      'a referenced enum property with a default starts at that member when it is absent',
+      tags: ['enums013'],
       () {
         expect(const Defaults().swatch, equals(Swatch.green));
         expect(
@@ -4644,7 +5099,8 @@ void main() {
     );
 
     test(
-      'bhv enums 008 encoding writes the wire value and decoding rejects a name with a serialization error',
+      'encoding writes the wire value and decoding rejects a name with a serialization error',
+      tags: ['enums008'],
       () {
         expect(
           const Subscription(
@@ -4670,7 +5126,8 @@ void main() {
     );
 
     test(
-      'bhv enums 012 an enum value the spec does not list fails decoding and the message names it',
+      'an enum value the spec does not list fails decoding and the message names it',
+      tags: ['enums012'],
       () {
         expect(
           () => deserialize<Subscription>(
@@ -4690,7 +5147,8 @@ void main() {
     );
 
     test(
-      'bhv enums 009 a member with a description carries it as a one line doc comment directly above it',
+      'a member with a description carries it as a one line doc comment directly above it',
+      tags: ['enums009'],
       () {
         expect(source('tier'), contains('  /// The smallest tier.\n  small('));
         expect(source('tier'), contains('  /// The medium tier.\n  medium('));
@@ -4698,7 +5156,8 @@ void main() {
     );
 
     test(
-      'bhv enums 010 a member without a description keeps the comment it has today',
+      'a member without a description keeps the comment it has today',
+      tags: ['enums010'],
       () {
         expect(
           source('rank'),
@@ -4708,7 +5167,8 @@ void main() {
     );
 
     test(
-      'bhv enums 011 a description with comment terminators or interpolation sigils still compiles',
+      'a description with comment terminators or interpolation sigils still compiles',
+      tags: ['enums011'],
       () {
         expect(
           source('tier'),
@@ -4721,7 +5181,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 090 base64 byte values decode only as strict RFC 4648 text including inside arrays and maps',
+      'base64 byte values decode only as strict RFC 4648 text including inside arrays and maps',
+      tags: ['serialization090'],
       () {
         expect(
           () => decodeBase64('aGk'),
@@ -4745,7 +5206,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 091 byte values including bytes with the high bit set survive an encode and decode round trip',
+      'byte values including bytes with the high bit set survive an encode and decode round trip',
+      tags: ['serialization091'],
       () {
         final data = Uint8List.fromList([0xff, 0x80, 0x00]);
         expect(decodeBase64(stringify(data)), equals(data));
@@ -4753,14 +5215,16 @@ void main() {
     );
 
     test(
-      'bhv serialization 092 a time of day round trips through its string form back to the same time',
+      'a time of day round trips through its string form back to the same time',
+      tags: ['serialization092'],
       () {
         expect(validatePartialTime('23:59:59'), equals('23:59:59'));
       },
     );
 
     test(
-      'bhv serialization 093 a date time is written as ISO 8601 with a numeric UTC offset never Z',
+      'a date time is written as ISO 8601 with a numeric UTC offset never Z',
+      tags: ['serialization093'],
       () {
         final moment = DateTime.utc(2024, 1, 2, 3, 4, 5, 5);
         final out = stringify(moment);
@@ -4770,7 +5234,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 094 strings in models additional properties and sets are written without HTML escaping',
+      'strings in models additional properties and sets are written without HTML escaping',
+      tags: ['serialization094'],
       () {
         final text = serialize(Freeform(label: '<a>&/b'));
         expect(jsonDecode(text), containsPair('label', '<a>&/b'));
@@ -4779,7 +5244,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 095 a value present on the wire even an explicit null replaces the schema default',
+      'a value present on the wire even an explicit null replaces the schema default',
+      tags: ['serialization095'],
       () {
         expect(
           deserialize<Defaults>('{"retries":null}', Defaults.fromJson)?.retries,
@@ -4789,7 +5255,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 096 an absent field decodes to its declared schema default',
+      'an absent field decodes to its declared schema default',
+      tags: ['serialization096'],
       () {
         expect(
           deserialize<Defaults>('{}', Defaults.fromJson)?.retries,
@@ -4799,7 +5266,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 097 an enum field with a schema default is written with that default when serialized',
+      'an enum field with a schema default is written with that default when serialized',
+      tags: ['serialization097'],
       () {
         expect(
           jsonDecode(serialize(const Defaults())),
@@ -4809,7 +5277,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 098 an unset optional field is left out of the serialized output at any depth',
+      'an unset optional field is left out of the serialized output at any depth',
+      tags: ['serialization098'],
       () {
         final wire =
             jsonDecode(serialize({'current': const StrictTag(name: 'Dogs')}))
@@ -4819,7 +5288,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 099 a strict model rejects an undeclared key with an error where a plain model discards it',
+      'a strict model rejects an undeclared key with an error where a plain model discards it',
+      tags: ['serialization099'],
       () {
         expect(
           () => deserialize<StrictTag>(
@@ -4832,7 +5302,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 100 a valid payload with several declared fields decodes every field through the typed decoder',
+      'a valid payload with several declared fields decodes every field through the typed decoder',
+      tags: ['serialization100'],
       () {
         final order = deserialize<Order>(
           '{"id":1,"petId":2,"quantity":3,"status":"approved"}',
@@ -4846,7 +5317,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 101 an integer backed enum is written as a JSON number and decodes back to its member',
+      'an integer backed enum is written as a JSON number and decodes back to its member',
+      tags: ['serialization101'],
       () {
         expect(serialize(Priority.number2), equals('2'));
         expect(Priority.fromJson(2), equals(Priority.number2));
@@ -4854,7 +5326,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 102 a date time keeps a non UTC offset on the wire and a Z timestamp decodes to the same instant',
+      'a date time keeps a non UTC offset on the wire and a Z timestamp decodes to the same instant',
+      tags: ['serialization102'],
       () {
         final metadata = deserialize<Metadata>(
           '{"createdAt":"2024-01-01T00:00:00Z"}',
@@ -4866,7 +5339,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 103 a body that is not well formed JSON is rejected with an error describing the document',
+      'a body that is not well formed JSON is rejected with an error describing the document',
+      tags: ['serialization103'],
       () {
         expect(
           () => parseJson('{"a":'),
@@ -4882,7 +5356,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 104 a UUID is written in lowercase canonical form and an uppercase one is read as lowercase',
+      'a UUID is written in lowercase canonical form and an uppercase one is read as lowercase',
+      tags: ['serialization104'],
       () {
         final order = deserialize<Order>(
           '{"trackingId":"0F8FAD5B-D9CB-469F-A165-70867728950E"}',
@@ -4896,7 +5371,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 105 an enum value outside the declared members including a wrong case match raises an error',
+      'an enum value outside the declared members including a wrong case match raises an error',
+      tags: ['serialization105'],
       () {
         expect(
           () => deserialize<Order>('{"status":"PLACED"}', Order.fromJson),
@@ -4906,7 +5382,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 112 a password property is masked in the string and debug forms of a model',
+      'a password property is masked in the string and debug forms of a model',
+      tags: ['serialization112'],
       () {
         const account = Account(username: 'u', password: 'p-secret-value');
         expect(account.toString(), isNot(contains('p-secret-value')));
@@ -4915,14 +5392,16 @@ void main() {
     );
 
     test(
-      'bhv serialization 113 a string value passes through unchanged without normalising its form',
+      'a string value passes through unchanged without normalising its form',
+      tags: ['serialization113'],
       () {
         expect(stringify('é'), equals('é'));
       },
     );
 
     test(
-      'bhv serialization 115 an integral JSON number decoded into a floating point field becomes a float',
+      'an integral JSON number decoded into a floating point field becomes a float',
+      tags: ['serialization115'],
       () {
         final food = deserialize<DryFood>(
           '{"foodType":"dry","weightKg":5}',
@@ -4934,7 +5413,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 116 a property named after a language keyword keeps its exact wire key',
+      'a property named after a language keyword keeps its exact wire key',
+      tags: ['serialization116'],
       () {
         expect(
           deserialize<EdgeCases>('{"class":"x"}', EdgeCases.fromJson)?.class_,
@@ -4944,7 +5424,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 117 a protobuf duration string decodes into a duration value as a property or standalone',
+      'a protobuf duration string decodes into a duration value as a property or standalone',
+      tags: ['serialization117'],
       () {
         expect(
           parseProtobufDuration('3600s'),
@@ -4960,7 +5441,8 @@ void main() {
       },
     );
     test(
-      'bhv misc 287 a wire key named additional properties is kept as an extra rather than clashing with them',
+      'a wire key named additional properties is kept as an extra rather than clashing with them',
+      tags: ['misc287'],
       () {
         final metadata = deserialize<Metadata>(
           '{"additional_properties":"bar","region":"eu"}',
@@ -4976,7 +5458,8 @@ void main() {
     );
 
     test(
-      'bhv misc 288 a snake case input key at the top level of an object is captured as an undeclared extra',
+      'a snake case input key at the top level of an object is captured as an undeclared extra',
+      tags: ['misc288'],
       () {
         final freeform = deserialize<Freeform>(
           '{"label":"x","snake_case_key":1}',
@@ -4988,7 +5471,8 @@ void main() {
     );
 
     test(
-      'bhv misc 289 a snake case input key inside a list element is captured as an undeclared extra',
+      'a snake case input key inside a list element is captured as an undeclared extra',
+      tags: ['misc289'],
       () {
         final items =
             (jsonDecode('[{"label":"x","snake_case_key":1}]') as List<dynamic>)
@@ -5000,7 +5484,8 @@ void main() {
     );
 
     test(
-      'bhv misc 290 an undeclared key whose value is a dictionary survives a serialize and deserialize round trip',
+      'an undeclared key whose value is a dictionary survives a serialize and deserialize round trip',
+      tags: ['misc290'],
       () {
         final freeform = deserialize<Freeform>(
           '{"label":"x","nested":{"a":1}}',
@@ -5017,7 +5502,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 130 a failed serialize reports its detail under the canonical serialize message prefix',
+      'a failed serialize reports its detail under the canonical serialize message prefix',
+      tags: ['serialization130'],
       () {
         expect(
           () => serialize(Object()),
@@ -5032,7 +5518,8 @@ void main() {
       },
     );
     test(
-      'bhv serialization 067 extra properties set on a model are written as top level keys beside its declared fields',
+      'extra properties set on a model are written as top level keys beside its declared fields',
+      tags: ['serialization067'],
       () {
         final metadata = deserialize<Metadata>(
           '{"createdAt":"2024-01-01T00:00:00Z","region":"eu"}',
@@ -5047,7 +5534,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 071 JSON nested deeper than the allowed depth is refused before parsing begins',
+      'JSON nested deeper than the allowed depth is refused before parsing begins',
+      tags: ['serialization071'],
       () {
         final deep = '[' * 1001 + ']' * 1001;
 
@@ -5065,7 +5553,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 074 nested arrays serialize back to the same nested shape they were decoded from',
+      'nested arrays serialize back to the same nested shape they were decoded from',
+      tags: ['serialization074'],
       () {
         expect(
           jsonDecode(
@@ -5083,7 +5572,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 075 an enum value decodes from its wire casing to the matching member',
+      'an enum value decodes from its wire casing to the matching member',
+      tags: ['serialization075'],
       () {
         final order = deserialize<Order>(
           '{"id":10,"status":"placed"}',
@@ -5095,7 +5585,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 077 a duration written to its wire string and decoded back is the same at every extreme',
+      'a duration written to its wire string and decoded back is the same at every extreme',
+      tags: ['serialization077'],
       () {
         final values = <Duration>[
           Duration.zero,
@@ -5115,7 +5606,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 079 copying a model with named changes returns a new instance with only those fields changed',
+      'copying a model with named changes returns a new instance with only those fields changed',
+      tags: ['serialization079'],
       () {
         final original = Order();
 
@@ -5128,7 +5620,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 081 a value whose JSON type does not match the schema raises an error and is never coerced',
+      'a value whose JSON type does not match the schema raises an error and is never coerced',
+      tags: ['serialization081'],
       () {
         expect(
           () => deserialize<Metadata>('{"createdAt":123}', Metadata.fromJson),
@@ -5138,7 +5631,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 083 a serialization error can be caught as the librarys error type with a non empty message',
+      'a serialization error can be caught as the librarys error type with a non empty message',
+      tags: ['serialization083'],
       () {
         expect(
           () => deserialize<Metadata>('{', Metadata.fromJson),
@@ -5154,7 +5648,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 084 the fractional seconds of a protobuf duration string parse to their exact nanosecond value',
+      'the fractional seconds of a protobuf duration string parse to their exact nanosecond value',
+      tags: ['serialization084'],
       () {
         expect(
           parseProtobufDuration('1.5s'),
@@ -5172,7 +5667,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 085 a date time field in a model decodes from its ISO 8601 string into a date time value',
+      'a date time field in a model decodes from its ISO 8601 string into a date time value',
+      tags: ['serialization085'],
       () {
         final metadata = deserialize<Metadata>(
           '{"createdAt":"2024-01-01T00:00:00Z"}',
@@ -5185,7 +5681,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 086 a duration is written as a protobuf seconds string with a fraction only when non zero',
+      'a duration is written as a protobuf seconds string with a fraction only when non zero',
+      tags: ['serialization086'],
       () {
         expect(
           formatProtobufDuration(const Duration(days: 1, seconds: 5)),
@@ -5199,7 +5696,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 087 a very small or precise duration is written as fixed point digits never scientific notation',
+      'a very small or precise duration is written as fixed point digits never scientific notation',
+      tags: ['serialization087'],
       () {
         final out = formatProtobufDuration(const Duration(microseconds: 1));
 
@@ -5209,7 +5707,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 089 a base64 string on the wire decodes into a byte value',
+      'a base64 string on the wire decodes into a byte value',
+      tags: ['serialization089'],
       () {
         final request = SetPetAvatarThumbnailRequest.fromJson('aGk=');
 
@@ -5227,7 +5726,8 @@ void main() {
    * JSON document. */
   group('round trip of every model', () {
     test(
-      'bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null',
+      'a nullable property with a default that is null is written as null and reads back as null',
+      tags: ['serialization851'],
       () {
         final decoded = Defaults.fromJson(
           jsonDecode('{"label":null}') as Map<String, dynamic>,
@@ -5241,7 +5741,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 850 every model round-trips random schema-valid values through JSON',
+      'every model round-trips random schema-valid values through JSON',
+      tags: ['serialization850'],
       () {
         final schemas =
             jsonDecode(utf8.decode(base64Decode(_roundTripSchemas.join())))

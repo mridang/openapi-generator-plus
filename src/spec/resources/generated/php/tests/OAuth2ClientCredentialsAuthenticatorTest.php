@@ -18,7 +18,7 @@ use PetstoreClient\Auth\OAuth\ClientAuthMethod;
 use PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator;
 use PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
 
-test('bhv authoauthtwoclientcred 010 sends client credentials grant type', function (): void {
+test('sends client credentials grant type', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -40,9 +40,9 @@ test('bhv authoauthtwoclientcred 010 sends client credentials grant type', funct
     expect($client->capturedRequests)->toHaveCount(1);
     $request = $client->capturedRequests[0];
     expect($request['body'] ?? '')->toContain('grant_type=client_credentials');
-});
+})->group('authoauthtwoclientcred010');
 
-test('bhv authoauthtwoclientcred 011 sends client id and secret', function (): void {
+test('sends client id and secret', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -63,9 +63,9 @@ test('bhv authoauthtwoclientcred 011 sends client id and secret', function (): v
     $request = $client->capturedRequests[0];
     expect($request['body'] ?? '')->toContain('client_id=my-client-id');
     expect($request['body'] ?? '')->toContain('client_secret=my-client-secret');
-});
+})->group('authoauthtwoclientcred011');
 
-test('bhv authoauthtwoclientcred 013 sends scopes', function (): void {
+test('sends scopes', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -85,9 +85,9 @@ test('bhv authoauthtwoclientcred 013 sends scopes', function (): void {
 
     $request = $client->capturedRequests[0];
     expect($request['body'] ?? '')->toContain('scope=read+write');
-});
+})->group('authoauthtwoclientcred013');
 
-test('bhv authoauthtwoclientcred 004 get host returns configured host', function (): void {
+test('get host returns configured host', function (): void {
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -97,9 +97,9 @@ test('bhv authoauthtwoclientcred 004 get host returns configured host', function
     );
 
     expect($authenticator->getHost())->toBe('https://api.example.com');
-});
+})->group('authoauthtwoclientcred004');
 
-test('bhv authoauthtwoclientcred 008 returns authorization bearer header', function (): void {
+test('returns authorization bearer header', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -116,9 +116,9 @@ test('bhv authoauthtwoclientcred 008 returns authorization bearer header', funct
     $authenticator->setApiClient($client);
 
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer cc-token']);
-});
+})->group('authoauthtwoclientcred008');
 
-test('bhv authoauthtwoclientcred 003 caches token across calls', function (): void {
+test('caches token across calls', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cached-cc-token',
@@ -140,9 +140,9 @@ test('bhv authoauthtwoclientcred 003 caches token across calls', function (): vo
     expect($headers1['Authorization'])->toBe('Bearer cached-cc-token');
     expect($headers2['Authorization'])->toBe('Bearer cached-cc-token');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwoclientcred003');
 
-test('bhv authoauthtwoclientcred 002 basic auth url encodes client id and secret', function (): void {
+test('basic auth url encodes client id and secret', function (): void {
     // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
     // client_id and client_secret MUST be application/x-www-form-
     // urlencoded BEFORE being joined with ':' and base64-encoded.
@@ -172,9 +172,9 @@ test('bhv authoauthtwoclientcred 002 basic auth url encodes client id and secret
     $decoded = base64_decode(substr($authHeader, strlen('Basic ')));
     // Expected: form-urlencoded id ':' form-urlencoded secret
     expect($decoded)->toBe('id%2Bwith%2Fspecial:secret%26with%3Dstuff');
-});
+})->group('authoauthtwoclientcred002');
 
-test('bhv authoauthtwoclientcred 012 sends request to token url', function (): void {
+test('sends request to token url', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -194,9 +194,9 @@ test('bhv authoauthtwoclientcred 012 sends request to token url', function (): v
 
     $request = $client->capturedRequests[0];
     expect($request['url'])->toBe('https://auth.example.com/token');
-});
+})->group('authoauthtwoclientcred012');
 
-test('bhv authoauthtwoclientcred 015 token fetch error is surfaced not swallowed', function (): void {
+test('token fetch error is surfaced not swallowed', function (): void {
     /* oauth-cc-authheaders-error-swallow: a failed client-credentials token
      * exchange must surface to the caller as a thrown error — NOT be
      * swallowed into an empty header map that would send the API request
@@ -217,14 +217,14 @@ test('bhv authoauthtwoclientcred 015 token fetch error is surfaced not swallowed
 
     expect(fn (): mixed => $authenticator->getAuthHeaders())
         ->toThrow(\PetstoreClient\Errors\OAuth2ServerException::class);
-});
+})->group('authoauthtwoclientcred015');
 
 /**
  * Asserts that the client secret never leaks through print_r()'s use of
  * __debugInfo(): the literal secret is absent and the masked '***'
  * placeholder is present.
  */
-test('bhv authoauthtwoclientcred 007 redacts secret', function (): void {
+test('redacts secret', function (): void {
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -237,9 +237,9 @@ test('bhv authoauthtwoclientcred 007 redacts secret', function (): void {
 
     expect($printR)->not->toContain('my-client-secret');
     expect($printR)->toContain('***');
-});
+})->group('authoauthtwoclientcred007');
 
-test('bhv authoauthtwoclientcred 001 basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation', function (): void {
+test('basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation', function (): void {
     /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
      * parentheses are percent-encoded in the Basic client credentials. */
     $client = new MockTokenApiClient();
@@ -264,9 +264,9 @@ test('bhv authoauthtwoclientcred 001 basic auth keeps the unreserved tilde liter
     expect($authHeader)->toStartWith('Basic ');
     expect(base64_decode(substr($authHeader, strlen('Basic '))))
         ->toBe('id-._~%2A%21%27%28%29:sec-._~%2A%21%27%28%29');
-});
+})->group('authoauthtwoclientcred001');
 
-test('bhv authoauthtwoclientcred 016 the client credentials token request body uses a fixed parameter order', function (): void {
+test('the client credentials token request body uses a fixed parameter order', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -287,9 +287,9 @@ test('bhv authoauthtwoclientcred 016 the client credentials token request body u
     expect($client->capturedRequests[0]['body'] ?? '')->toBe(
         'grant_type=client_credentials&client_id=my-client-id&client_secret=my-client-secret&scope=read+write'
     );
-});
+})->group('authoauthtwoclientcred016');
 
-test('bhv authoauthtwoclientcred 006 the token request body keeps tilde literal and percent encodes reserved punctuation', function (): void {
+test('the token request body keeps tilde literal and percent encodes reserved punctuation', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
@@ -311,9 +311,9 @@ test('bhv authoauthtwoclientcred 006 the token request body keeps tilde literal 
     expect($body)->toContain('client_id=id-._~%2A%21%27%28%29');
     expect($body)->toContain('client_secret=sec-._~%2A%21%27%28%29');
     expect($body)->toContain('scope=a%2Ab+c~d');
-});
+})->group('authoauthtwoclientcred006');
 
-test('bhv authoauthtwoclientcred 014 the redacted repr shows the non secret fields', function (): void {
+test('the redacted repr shows the non secret fields', function (): void {
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -330,9 +330,9 @@ test('bhv authoauthtwoclientcred 014 the redacted repr shows the non secret fiel
     expect($printR)->toContain('[clientSecret] => ***');
     expect($printR)->toContain('[tokenUrl] => https://auth.example.com/token');
     expect($printR)->toContain('[clientAuthMethod] => Basic');
-});
+})->group('authoauthtwoclientcred014');
 
-test('bhv authoauthtwoclientcred 005 invalidate Access Token drops the cached token so the next call fetches a new one', function (): void {
+test('invalidate Access Token drops the cached token so the next call fetches a new one', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token-1',
@@ -359,13 +359,13 @@ test('bhv authoauthtwoclientcred 005 invalidate Access Token drops the cached to
     expect($first['Authorization'])->toBe('Bearer cc-token-1');
     expect($second['Authorization'])->toBe('Bearer cc-token-2');
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwoclientcred005');
 
-test('bhv authscheme 700 a scheme that declares a metadata URL exposes it as a constant on its wrapper', function (): void {
+test('a scheme that declares a metadata URL exposes it as a constant on its wrapper', function (): void {
     expect(\PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator::METADATA_URL)->toBe('https://auth.example.com/.well-known/oauth-authorization-server');
-});
+})->group('authscheme700');
 
-test('bhv authoauthtwoclientcred 009 scheme wrapper sends the spec scopes to the spec token url', function (): void {
+test('scheme wrapper sends the spec scopes to the spec token url', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -380,9 +380,9 @@ test('bhv authoauthtwoclientcred 009 scheme wrapper sends the spec scopes to the
     expect($client->capturedRequests)->toHaveCount(1);
     expect($client->capturedRequests[0]['url'])->toBe('https://auth.example.com/oauth/token');
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('scope=' . str_replace('%20', '+', rawurlencode(implode(' ', ['pets:read', 'pets:write']))));
-});
+})->group('authoauthtwoclientcred009');
 
-test('bhv authscheme 013 an empty client credentials environment variable counts as unset and fails naming it', function (): void {
+test('an empty client credentials environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
     foreach (glob(__DIR__ . '/../lib/Auth/OAuth/*.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\OAuth\\' . basename($file, '.php');
@@ -414,9 +414,9 @@ test('bhv authscheme 013 an empty client credentials environment variable counts
         }
     }
     expect($wrappers)->toBeGreaterThan(0);
-});
+})->group('authscheme013');
 
-test('bhv auth 050 the client credentials grant posts the declared scopes joined by a plus to the token URL', function (): void {
+test('the client credentials grant posts the declared scopes joined by a plus to the token URL', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -438,9 +438,9 @@ test('bhv auth 050 the client credentials grant posts the declared scopes joined
     expect($request['url'])->toBe('https://auth.example.com/token');
     expect($request['body'])->toContain('grant_type=client_credentials');
     expect($request['body'])->toContain('scope=read+write');
-});
+})->group('auth050');
 
-test('bhv misc 063 a per scheme wrapper sends its token request to the token URL its security scheme declares', function (): void {
+test('a per scheme wrapper sends its token request to the token URL its security scheme declares', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -458,9 +458,9 @@ test('bhv misc 063 a per scheme wrapper sends its token request to the token URL
     $authenticator->getAuthHeaders();
 
     expect($client->capturedRequests[0]['url'])->toBe('https://auth.example.com/token');
-});
+})->group('misc063');
 
-test('bhv misc 198 a new client credentials grant without expires in clears the expiry of the previous token', function (): void {
+test('a new client credentials grant without expires in clears the expiry of the previous token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'expiring-cc-token',
@@ -483,4 +483,4 @@ test('bhv misc 198 a new client credentials grant without expires in clears the 
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer open-cc-token']);
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer open-cc-token']);
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('misc198');

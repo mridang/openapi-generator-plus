@@ -10,167 +10,167 @@ beforeEach(function (): void {
 
 // isJsonMime tests
 
-test('bhv headers 019 returns true for application json', function (): void {
+test('returns true for application json', function (): void {
     expect($this->headerSelector->isJsonMime('application/json'))->toBeTrue();
-});
+})->group('headers019');
 
-test('bhv headers 020 returns true for application json with a charset', function (): void {
+test('returns true for application json with a charset', function (): void {
     expect($this->headerSelector->isJsonMime('application/json; charset=UTF-8'))->toBeTrue();
-});
+})->group('headers020');
 
-test('bhv headers 021 returns true for APPLICATION JSON in any case', function (): void {
+test('returns true for APPLICATION JSON in any case', function (): void {
     expect($this->headerSelector->isJsonMime('APPLICATION/JSON'))->toBeTrue();
-});
+})->group('headers021');
 
-test('bhv headers 022 returns true for vendor JSON types', function (): void {
+test('returns true for vendor JSON types', function (): void {
     expect($this->headerSelector->isJsonMime('application/vnd.api+json'))->toBeTrue();
     expect($this->headerSelector->isJsonMime('application/vnd.company+json'))->toBeTrue();
     expect($this->headerSelector->isJsonMime('application/hal+json'))->toBeTrue();
-});
+})->group('headers022');
 
-test('bhv headers 016 returns false for text html', function (): void {
+test('returns false for text html', function (): void {
     expect($this->headerSelector->isJsonMime('text/html'))->toBeFalse();
-});
+})->group('headers016');
 
-test('bhv headers 013 returns false for application xml', function (): void {
+test('returns false for application xml', function (): void {
     expect($this->headerSelector->isJsonMime('application/xml'))->toBeFalse();
-});
+})->group('headers013');
 
-test('bhv headers 012 returns false for application octet stream', function (): void {
+test('returns false for application octet stream', function (): void {
     expect($this->headerSelector->isJsonMime('application/octet-stream'))->toBeFalse();
-});
+})->group('headers012');
 
-test('bhv headers 014 returns false for empty string', function (): void {
+test('returns false for empty string', function (): void {
     expect($this->headerSelector->isJsonMime(''))->toBeFalse();
-});
+})->group('headers014');
 
-test('bhv headers 015 returns false for nil', function (): void {
+test('returns false for nil', function (): void {
     expect($this->headerSelector->isJsonMime(null))->toBeFalse();
-});
+})->group('headers015');
 
 // selectHeaders tests
 
-test('bhv headers 002 defaults Content Type to application json when nil', function (): void {
+test('defaults Content Type to application json when nil', function (): void {
     $headers = $this->headerSelector->selectHeaders(['application/json'], null, false);
     expect($headers['Content-Type'])->toEqual('application/json');
-});
+})->group('headers002');
 
-test('bhv headers 005 does not set Accept header for null accepts', function (): void {
+test('does not set Accept header for null accepts', function (): void {
     $headers = $this->headerSelector->selectHeaders(null, 'application/json', false);
     expect($headers)->not->toHaveKey('Accept');
-});
+})->group('headers005');
 
-test('bhv headers 024 sets Accept header when accepts provided', function (): void {
+test('sets Accept header when accepts provided', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('application/json');
-});
+})->group('headers024');
 
-test('bhv headers 004 does not set Accept header for empty accepts', function (): void {
+test('does not set Accept header for empty accepts', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         [],
         'application/json',
         false
     );
     expect($headers)->not->toHaveKey('Accept');
-});
+})->group('headers004');
 
-test('bhv headers 027 returns empty string for empty accept array', function (): void {
+test('returns empty string for empty accept array', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         [],
         'application/json',
         false
     );
     expect($headers)->not->toHaveKey('Accept');
-});
+})->group('headers027');
 
-test('bhv headers 025 sets Content Type header when not multipart', function (): void {
+test('sets Content Type header when not multipart', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',
         false
     );
     expect($headers['Content-Type'])->toEqual('application/json');
-});
+})->group('headers025');
 
-test('bhv headers 007 does not set Content Type header when multipart', function (): void {
+test('does not set Content Type header when multipart', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',
         true
     );
     expect($headers)->not->toHaveKey('Content-Type');
-});
+})->group('headers007');
 
-test('bhv headers 006 does not set Accept header when all entries are blank', function (): void {
+test('does not set Accept header when all entries are blank', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['', '   '],
         'application/json',
         false
     );
     expect($headers)->not->toHaveKey('Accept');
-});
+})->group('headers006');
 
-test('bhv headers 023 select Headers with single accept', function (): void {
+test('select Headers with single accept', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('application/json');
-});
+})->group('headers023');
 
-test('bhv headers 001 defaults Content Type to application json when empty', function (): void {
+test('defaults Content Type to application json when empty', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         '',
         false
     );
     expect($headers['Content-Type'])->toEqual('application/json');
-});
+})->group('headers001');
 
 // selectAcceptHeader tests (via selectHeaders)
 
-test('bhv headers 017 returns single accept as is', function (): void {
+test('returns single accept as is', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['application/json'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('application/json');
-});
+})->group('headers017');
 
-test('bhv headers 018 returns single non JSON accept as is', function (): void {
+test('returns single non JSON accept as is', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['text/html'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('text/html');
-});
+})->group('headers018');
 
-test('bhv headers 011 joins media types in declaration order with a comma', function (): void {
+test('joins media types in declaration order with a comma', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['image/jpeg', 'image/png', 'application/json'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('image/jpeg, image/png, application/json');
-});
+})->group('headers011');
 
-test('bhv headers 003 does not reorder or prioritize JSON types', function (): void {
+test('does not reorder or prioritize JSON types', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['text/html', 'application/vnd.api+json', 'application/json'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('text/html, application/vnd.api+json, application/json');
-});
+})->group('headers003');
 
-test('bhv headers 032 the Accept header lists media types without quality weights', function (): void {
+test('the Accept header lists media types without quality weights', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['text/html', 'application/json'],
         'application/json',
@@ -178,46 +178,46 @@ test('bhv headers 032 the Accept header lists media types without quality weight
     );
     expect($headers['Accept'])->toEqual('text/html, application/json');
     expect($headers['Accept'])->not->toContain(';q=');
-});
+})->group('headers032');
 
-test('bhv headers 026 should join non JSON types in declaration order', function (): void {
+test('should join non JSON types in declaration order', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['text/html', 'text/plain'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('text/html, text/plain');
-});
+})->group('headers026');
 
-test('bhv headers 010 filters out empty entries', function (): void {
+test('filters out empty entries', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['', 'image/jpeg', '', 'image/png'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('image/jpeg, image/png');
-});
+})->group('headers010');
 
-test('bhv headers 009 filters out empty and blank entries', function (): void {
+test('filters out empty and blank entries', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['', 'application/json'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('application/json');
-});
+})->group('headers009');
 
-test('bhv headers 008 drops whitespace only entries', function (): void {
+test('drops whitespace only entries', function (): void {
     $headers = $this->headerSelector->selectHeaders(
         ['   ', 'application/json'],
         'application/json',
         false
     );
     expect($headers['Accept'])->toEqual('application/json');
-});
+})->group('headers008');
 
-test('bhv headers 029 the Accept header is empty when every entry is blank', function (): void {
+test('the Accept header is empty when every entry is blank', function (): void {
     $method = new \ReflectionMethod($this->headerSelector, 'selectAcceptHeader');
 
     expect($method->invoke($this->headerSelector, ['', '   ']))->toBe('');
-});
+})->group('headers029');

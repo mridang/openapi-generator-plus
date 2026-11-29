@@ -1949,7 +1949,8 @@ mod tests {
     use crate::object_serializer;
 
     #[test]
-    fn test_bhv_transport_066_a_ca_bundle_file_trusts_every_certificate_it_contains() {
+    // bhv: transport066
+    fn a_ca_bundle_file_trusts_every_certificate_it_contains() {
         use super::root_certificates;
         let ca = std::fs::read(concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -1966,7 +1967,8 @@ mod tests {
     /* F861: a query-parameter API key or a password in the user information must
      * not reach a redirect refusal message. */
     #[test]
-    fn test_bhv_errors_077_a_diagnostic_url_drops_query_userinfo_and_fragment() {
+    // bhv: errors077
+    fn a_diagnostic_url_drops_query_userinfo_and_fragment() {
         let url =
             reqwest::Url::parse("https://user:secret@api.example.com:8443/v1/items?api_key=k#frag")
                 .expect("valid url");
@@ -1975,7 +1977,8 @@ mod tests {
 
     /* D16: the redirect refusal texts, with the query and fragment left out. */
     #[test]
-    fn test_bhv_redirects_019_redirect_refusal_messages_never_carry_a_query_parameter_credential() {
+    // bhv: redirects019
+    fn redirect_refusal_messages_never_carry_a_query_parameter_credential() {
         let file = reqwest::Url::parse("file:///etc/passwd?k=secret#frag").unwrap();
         assert_eq!(
             "Refusing to follow redirect to non-HTTP(S) URL: file:///etc/passwd",
@@ -1998,8 +2001,8 @@ mod tests {
     /* F1093: the redirect strip also covers any header the redaction rule calls
      * a credential, not only the spec's own names. */
     #[test]
-    fn test_bhv_langrust_007_credential_bearing_headers_are_recognised_by_name_so_their_values_are_redacted_from_logs(
-    ) {
+    // bhv: langrust007
+    fn credential_bearing_headers_are_recognised_by_name_so_their_values_are_redacted_from_logs() {
         for name in [
             "Authorization",
             "COOKIE",
@@ -2024,8 +2027,8 @@ mod tests {
     /* D13: a refusal carries the headers of the response that arrived, so the
      * helper keeps every name lower-case and joins repeated lines in order. */
     #[test]
-    fn test_bhv_transport_090_response_headers_repeated_on_the_wire_are_returned_with_every_value_present(
-    ) {
+    // bhv: transport090
+    fn response_headers_repeated_on_the_wire_are_returned_with_every_value_present() {
         let mut headers = reqwest::header::HeaderMap::new();
         headers.append("Location", "http://b.example/y".parse().unwrap());
         headers.append("Set-Cookie", "a=1".parse().unwrap());
@@ -2042,8 +2045,8 @@ mod tests {
     /* A request with no body has nothing to leak, so a redirect from HTTPS to plain HTTP
      * that keeps its method is followed for every method and status that keeps it. */
     #[test]
-    fn test_bhv_redirects_039_a_bodyless_request_is_followed_across_a_redirect_from_https_to_http_since_no_body_is_sent(
-    ) {
+    // bhv: redirects039
+    fn a_bodyless_request_is_followed_across_a_redirect_from_https_to_http_since_no_body_is_sent() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let http = reqwest::Url::parse("http://example.com/x").unwrap();
 
@@ -2059,8 +2062,8 @@ mod tests {
 
     /* A 301 or 302 from HTTPS to plain HTTP is refused for a request with a body, even a POST that would become GET. */
     #[test]
-    fn test_bhv_misc_124_a_request_body_is_not_replayed_across_a_301_from_https_to_http_and_the_call_fails(
-    ) {
+    // bhv: misc124
+    fn a_request_body_is_not_replayed_across_a_301_from_https_to_http_and_the_call_fails() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let http = reqwest::Url::parse("http://example.com/x").unwrap();
         for status in [301, 302] {
@@ -2090,8 +2093,8 @@ mod tests {
 
     /* A 307 that stays on one scheme, or upgrades HTTP to HTTPS, never sends the body in cleartext. */
     #[test]
-    fn test_bhv_misc_125_a_307_redirect_that_stays_on_one_scheme_or_upgrades_to_https_is_not_refused(
-    ) {
+    // bhv: misc125
+    fn a_307_redirect_that_stays_on_one_scheme_or_upgrades_to_https_is_not_refused() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let http = reqwest::Url::parse("http://example.com/x").unwrap();
         assert!(!is_https_to_http_body_replay(
@@ -2112,8 +2115,8 @@ mod tests {
 
     /* A 301 or 302 redirect from HTTPS to plain HTTP that carries a body is refused, while a 303 is followed. */
     #[test]
-    fn test_bhv_redirects_040_a_303_from_https_to_http_is_followed_while_a_301_or_302_that_carries_a_body_is_refused(
-    ) {
+    // bhv: redirects040
+    fn a_303_from_https_to_http_is_followed_while_a_301_or_302_that_carries_a_body_is_refused() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let http = reqwest::Url::parse("http://example.com/x").unwrap();
 
@@ -2134,8 +2137,8 @@ mod tests {
      * The predicate gates the body-replay guard in `send_request_with_options`
      * and traffics in `reqwest::Url`, so it can only be exercised in-crate. */
     #[test]
-    fn test_bhv_retries_011_a_308_from_https_to_http_with_a_body_raises_an_error_since_the_body_is_never_replayed(
-    ) {
+    // bhv: retries011
+    fn a_308_from_https_to_http_with_a_body_raises_an_error_since_the_body_is_never_replayed() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let http = reqwest::Url::parse("http://example.com/x").unwrap();
         let https2 = reqwest::Url::parse("https://example.com/y").unwrap();
@@ -2236,8 +2239,8 @@ mod tests {
 
     /* A 307 or 308 that keeps the body across an HTTPS to HTTPS hop is replayed. */
     #[test]
-    fn test_bhv_retries_016_a_body_is_replayed_across_an_https_to_https_redirect_because_no_security_is_downgraded(
-    ) {
+    // bhv: retries016
+    fn a_body_is_replayed_across_an_https_to_https_redirect_because_no_security_is_downgraded() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let https2 = reqwest::Url::parse("https://example.com/y").unwrap();
         assert!(!is_https_to_http_body_replay(
@@ -2258,7 +2261,8 @@ mod tests {
 
     /* A 307 that downgrades HTTPS to HTTP with a PUT body is refused. */
     #[test]
-    fn test_bhv_retries_017_https_to_http_downgrade_refuses_body_replay_on_307() {
+    // bhv: retries017
+    fn https_to_http_downgrade_refuses_body_replay_on_307() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let http = reqwest::Url::parse("http://example.com/x").unwrap();
         assert!(is_https_to_http_body_replay(
@@ -2272,7 +2276,8 @@ mod tests {
 
     /* A POST body is not replayed across a 307 from HTTPS to HTTP. */
     #[test]
-    fn test_bhv_retries_020_refuses_to_replay_post_body_when_redirected_from_https_to_http() {
+    // bhv: retries020
+    fn refuses_to_replay_post_body_when_redirected_from_https_to_http() {
         let https = reqwest::Url::parse("https://example.com/x").unwrap();
         let http = reqwest::Url::parse("http://example.com/x").unwrap();
         assert!(is_https_to_http_body_replay(
@@ -2285,8 +2290,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_errors_078_a_transport_failure_message_never_shows_the_query_string_of_the_request_url(
-    ) {
+    // bhv: errors078
+    async fn a_transport_failure_message_never_shows_the_query_string_of_the_request_url() {
         let err = reqwest::Client::new()
             .get("http://127.0.0.1:1/items?api_key=SECRET")
             .send()
@@ -2303,8 +2308,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_redirects_050_for_redirects_301_302_303_307_and_308_the_follow_up_method_and_body_match_rfc_9110(
-    ) {
+    // bhv: redirects050
+    fn for_redirects_301_302_303_307_and_308_the_follow_up_method_and_body_match_rfc_9110() {
         for status in [307u16, 308] {
             for m in ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] {
                 assert_eq!(redirect_next_method(status, m), m);
@@ -2328,7 +2333,8 @@ mod tests {
      * traffics in `reqwest::Url`, so it can only be exercised in-crate. A
      * default port written out must not make the same origin look foreign. */
     #[test]
-    fn test_bhv_redirects_030_an_explicit_default_port_is_the_same_origin_as_the_implicit_one() {
+    // bhv: redirects030
+    fn an_explicit_default_port_is_the_same_origin_as_the_implicit_one() {
         let parse = |s: &str| reqwest::Url::parse(s).unwrap();
         assert!(same_origin(
             &parse("https://example.com/a"),
@@ -2347,8 +2353,8 @@ mod tests {
     /* redirects037: the credentials are kept on a redirect that stays on the origin, and the
      * explicit default port is that same origin. */
     #[test]
-    fn test_bhv_redirects_037_a_redirect_to_the_explicit_default_port_of_the_same_origin_keeps_the_authorization_header(
-    ) {
+    // bhv: redirects037
+    fn a_redirect_to_the_explicit_default_port_of_the_same_origin_keeps_the_authorization_header() {
         let parse = |s: &str| reqwest::Url::parse(s).unwrap();
         assert!(same_origin(
             &parse("https://example.com/start"),
@@ -2361,7 +2367,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_redirects_034_origin_comparison_separates_a_different_scheme_host_or_port() {
+    // bhv: redirects034
+    fn origin_comparison_separates_a_different_scheme_host_or_port() {
         let parse = |s: &str| reqwest::Url::parse(s).unwrap();
         assert!(!same_origin(
             &parse("https://example.com/a"),
@@ -2384,7 +2391,8 @@ mod tests {
     /* ── Per-part MIME sniffing ── */
 
     #[test]
-    fn test_bhv_langrust_008_image_file_extensions_map_to_their_standard_media_types() {
+    // bhv: langrust008
+    fn image_file_extensions_map_to_their_standard_media_types() {
         assert_eq!(mime_for_filename("photo.png"), "image/png");
         assert_eq!(mime_for_filename("photo.JPG"), "image/jpeg");
         assert_eq!(mime_for_filename("photo.jpeg"), "image/jpeg");
@@ -2392,7 +2400,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_langrust_009_document_file_extensions_map_to_their_standard_media_types() {
+    // bhv: langrust009
+    fn document_file_extensions_map_to_their_standard_media_types() {
         assert_eq!(mime_for_filename("doc.pdf"), "application/pdf");
         assert_eq!(mime_for_filename("payload.json"), "application/json");
         assert_eq!(mime_for_filename("notes.txt"), "text/plain");
@@ -2412,7 +2421,8 @@ mod tests {
      * names are deliberately unsorted (z, a, m) so a sorting or hashing
      * container would fail this test. */
     #[test]
-    fn test_bhv_operations_147_multipart_parts_are_sent_in_declaration_order() {
+    // bhv: operations147
+    fn multipart_parts_are_sent_in_declaration_order() {
         let fields: [(String, MultipartValue); 3] = [
             ("z".to_string(), MultipartValue::Text("1".to_string())),
             ("a".to_string(), MultipartValue::Text("2".to_string())),
@@ -2433,8 +2443,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_056_an_unknown_file_extension_falls_back_to_application_octet_stream(
-    ) {
+    // bhv: serializationwire056
+    fn an_unknown_file_extension_falls_back_to_application_octet_stream() {
         let fields = [(
             "payload.zzz".to_string(),
             MultipartValue::Bytes(vec![1, 2, 3]),
@@ -2449,8 +2459,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_061_a_multipart_filename_with_an_embedded_quote_is_backslash_escaped(
-    ) {
+    // bhv: serializationwire061
+    fn a_multipart_filename_with_an_embedded_quote_is_backslash_escaped() {
         let fields = [("a\"b.txt".to_string(), MultipartValue::Bytes(vec![0x01]))];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
@@ -2462,8 +2472,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_039_multipart_file_with_png_extension_sets_image_png_content_type(
-    ) {
+    // bhv: serializationwire039
+    fn multipart_file_with_png_extension_sets_image_png_content_type() {
         let fields = [(
             "avatar.png".to_string(),
             MultipartValue::Bytes(vec![0x89, 0x50, 0x4e, 0x47]),
@@ -2478,8 +2488,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_037_multipart_file_part_content_type_follows_the_filename_extension(
-    ) {
+    // bhv: serializationwire037
+    fn multipart_file_part_content_type_follows_the_filename_extension() {
         let fields = [(
             "data.json".to_string(),
             MultipartValue::Bytes(b"{}".to_vec()),
@@ -2494,7 +2504,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_040_multipart_file_without_extension_defaults_to_octet_stream() {
+    // bhv: serializationwire040
+    fn multipart_file_without_extension_defaults_to_octet_stream() {
         let fields = [("file".to_string(), MultipartValue::Bytes(vec![1, 2, 3]))];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
@@ -2510,8 +2521,8 @@ mod tests {
      * the field name carries no (known) extension. Mirrors the cross-language
      * contract already implemented by go, node, and java. */
     #[test]
-    fn test_bhv_serializationwire_049_multipart_raw_bytes_part_reuses_field_name_as_filename_with_octet_stream(
-    ) {
+    // bhv: serializationwire049
+    fn multipart_raw_bytes_part_reuses_field_name_as_filename_with_octet_stream() {
         let fields = [(
             "file".to_string(),
             MultipartValue::Bytes(vec![0x00, 0x01, 0x02]),
@@ -2531,8 +2542,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_038_multipart_file_with_pdf_extension_sets_application_pdf_content_type(
-    ) {
+    // bhv: serializationwire038
+    fn multipart_file_with_pdf_extension_sets_application_pdf_content_type() {
         let fields = [(
             "report.pdf".to_string(),
             MultipartValue::Bytes(b"%PDF-1.4".to_vec()),
@@ -2547,7 +2558,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_047_multipart_png_file_gets_image_png_content_type() {
+    // bhv: serializationwire047
+    fn multipart_png_file_gets_image_png_content_type() {
         let fields = [(
             "avatar.png".to_string(),
             MultipartValue::Bytes(vec![0x89, 0x50, 0x4e, 0x47]),
@@ -2558,8 +2570,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_048_multipart_primitive_parts_are_plain_text_and_only_models_are_json(
-    ) {
+    // bhv: serializationwire048
+    fn multipart_primitive_parts_are_plain_text_and_only_models_are_json() {
         let fields = [
             ("count".to_string(), MultipartValue::Text("3".to_string())),
             (
@@ -2605,8 +2617,8 @@ mod tests {
      * through `serialize_multipart_body` (the lowest-level multipart writer the
      * operation ultimately drives) and asserts on the captured body bytes. */
     #[test]
-    fn test_bhv_serializationwire_045_multipart_model_part_uses_wire_property_names_and_date_time_format(
-    ) {
+    // bhv: serializationwire045
+    fn multipart_model_part_uses_wire_property_names_and_date_time_format() {
         use crate::date_time::DateTime;
 
         /* Build a PhotoMetadata exactly as a caller of the multipart operation would,
@@ -2680,8 +2692,8 @@ mod tests {
         );
     }
     #[test]
-    fn test_bhv_serialization_055_the_charset_in_a_response_content_type_is_honoured_matched_by_parameter_name_only(
-    ) {
+    // bhv: serialization055
+    fn the_charset_in_a_response_content_type_is_honoured_matched_by_parameter_name_only() {
         assert_eq!(
             parse_charset("text/plain; Charset=ISO-8859-1").as_deref(),
             Some("ISO-8859-1")
@@ -2707,8 +2719,9 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_056_quotes_and_backslashes_in_multipart_names_are_escaped_so_the_part_header_stays_well_formed(
-    ) {
+    // bhv: serialization056
+    fn quotes_and_backslashes_in_multipart_names_are_escaped_so_the_part_header_stays_well_formed()
+    {
         assert_eq!(super::escape_multipart_field_name(r#"a"b\c"#), r#"a\"b\\c"#);
         let fields = [(r#"x"y"#.to_string(), MultipartValue::Text("v".to_string()))];
         let body =
@@ -2721,8 +2734,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_057_a_multipart_field_or_file_name_with_a_nul_byte_or_line_break_is_refused_before_sending(
-    ) {
+    // bhv: serialization057
+    fn a_multipart_field_or_file_name_with_a_nul_byte_or_line_break_is_refused_before_sending() {
         assert!(validate_multipart_field_name("bad\0name").is_err());
         assert!(validate_multipart_field_name("bad\r\nname").is_err());
         assert!(validate_multipart_filename("file\nname.txt").is_err());
@@ -2734,8 +2747,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_058_a_multipart_part_with_no_filename_is_sent_as_application_octet_stream(
-    ) {
+    // bhv: serialization058
+    fn a_multipart_part_with_no_filename_is_sent_as_application_octet_stream() {
         let fields = [("blob".to_string(), MultipartValue::Bytes(vec![1, 2, 3]))];
         let body = serialize_multipart_body(&fields, "B").unwrap();
         let text = String::from_utf8_lossy(&body);
@@ -2747,7 +2760,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_059_a_byte_stream_or_raw_binary_value_sent_as_a_multipart_part_is_a_file_part_with_exactly_its_bytes(
+    // bhv: serialization059
+    fn a_byte_stream_or_raw_binary_value_sent_as_a_multipart_part_is_a_file_part_with_exactly_its_bytes(
     ) {
         let bytes = vec![0u8, 255, 10, 13, 0x41];
         let fields = [(
@@ -2765,8 +2779,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_060_a_model_sent_as_a_multipart_part_declares_the_application_json_media_type(
-    ) {
+    // bhv: serialization060
+    fn a_model_sent_as_a_multipart_part_declares_the_application_json_media_type() {
         let fields = [(
             "meta".to_string(),
             MultipartValue::Json("{\"a\":1}".to_string()),
@@ -2787,7 +2801,8 @@ mod tests {
      * parameter — never transliterated to `?` nor stripped. */
 
     #[test]
-    fn test_bhv_serializationwire_046_multipart_non_ascii_field_name_preserved_as_utf8() {
+    // bhv: serializationwire046
+    fn multipart_non_ascii_field_name_preserved_as_utf8() {
         let field_name = "café"; // 'é' is U+00E9 -> UTF-8 0xC3 0xA9
         let fields = [(
             field_name.to_string(),
@@ -2809,8 +2824,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_126_a_non_ascii_multipart_field_name_is_preserved_as_utf_8_in_the_part_header(
-    ) {
+    // bhv: serialization126
+    fn a_non_ascii_multipart_field_name_is_preserved_as_utf_8_in_the_part_header() {
         /* CJK field name on a bytes (file) part — must also survive as UTF-8. */
         let field_name = "日本.png"; // emits image/png too (behavior 4 cross-check)
         let fields = [(field_name.to_string(), MultipartValue::Bytes(vec![0, 1, 2]))];
@@ -2835,8 +2850,8 @@ mod tests {
      * ASCII fallback has one underscore for it, and filename* carries its four
      * UTF-8 bytes. */
     #[test]
-    fn test_bhv_serializationwire_028_a_non_bmp_character_in_a_multipart_filename_becomes_one_underscore(
-    ) {
+    // bhv: serializationwire028
+    fn a_non_bmp_character_in_a_multipart_filename_becomes_one_underscore() {
         assert_eq!(
             "filename=\"_.png\"; filename*=UTF-8''%F0%9F%98%80.png",
             build_filename_directive("\u{1F600}.png")
@@ -2844,7 +2859,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_042_multipart_filename_backslash_escapes_quotes() {
+    // bhv: serializationwire042
+    fn multipart_filename_backslash_escapes_quotes() {
         let directive = build_filename_directive("a\"b.txt");
         assert!(
             directive.contains("a\\\"b.txt"),
@@ -2856,7 +2872,8 @@ mod tests {
     /// Non-ASCII multipart filenames must use RFC 5987 filename*=UTF-8''<pct>
     /// rather than raw UTF-8 inside the quoted filename="" form.
     #[test]
-    fn test_bhv_serializationwire_044_multipart_filename_non_ascii_emits_rfc_5987() {
+    // bhv: serializationwire044
+    fn multipart_filename_non_ascii_emits_rfc_5987() {
         let directive = build_filename_directive("日本.pdf");
         assert!(
             directive.contains("filename*=UTF-8''"),
@@ -2877,7 +2894,8 @@ mod tests {
 
     /// ASCII-only filenames must NOT emit a filename*= parameter.
     #[test]
-    fn test_bhv_serializationwire_041_multipart_filename_ascii_only_omits_filename_star() {
+    // bhv: serializationwire041
+    fn multipart_filename_ascii_only_omits_filename_star() {
         let directive = build_filename_directive("file.png");
         assert_eq!(directive, "filename=\"file.png\"");
         assert!(
@@ -2890,14 +2908,16 @@ mod tests {
     /* ── Multipart filename / field-name validation ── */
 
     #[test]
-    fn test_bhv_serializationwire_050_rejects_multipart_filename_containing_nul() {
+    // bhv: serializationwire050
+    fn rejects_multipart_filename_containing_nul() {
         assert!(validate_multipart_filename("a\u{0}b.pdf").is_err());
     }
 
     /// Filenames containing CR/LF/NUL must be rejected to prevent
     /// Content-Disposition header injection.
     #[test]
-    fn test_bhv_serializationwire_043_multipart_filename_crlf_rejected() {
+    // bhv: serializationwire043
+    fn multipart_filename_crlf_rejected() {
         for bad in &["a\rb.pdf", "a\nb.pdf", "a\r\nb.pdf", "a\0b.pdf"] {
             assert!(
                 validate_multipart_filename(bad).is_err(),
@@ -2914,7 +2934,8 @@ mod tests {
     /// hole. This test asserts the validator rejects CR/LF/NUL for a String value
     /// scenario.
     #[test]
-    fn test_bhv_serializationwire_026_multipart_field_name_with_crlf_rejected_on_string_value() {
+    // bhv: serializationwire026
+    fn multipart_field_name_with_crlf_rejected_on_string_value() {
         for bad in &[
             "name\rInjected: yes",
             "name\nInjected: yes",
@@ -2949,20 +2970,23 @@ mod tests {
     /* ── Response charset decoding ── */
 
     #[test]
-    fn test_bhv_serializationwire_032_decodes_iso_8859_1_body_to_utf_8_when_charset_declared() {
+    // bhv: serializationwire032
+    fn decodes_iso_8859_1_body_to_utf_8_when_charset_declared() {
         /* 0xE9 is "é" in ISO-8859-1. */
         let decoded = decode_text_body(&[0xE9], "text/plain; charset=ISO-8859-1");
         assert_eq!(decoded, "é");
     }
 
     #[test]
-    fn test_bhv_serializationwire_034_defaults_to_utf_8_when_no_charset_is_declared() {
+    // bhv: serializationwire034
+    fn defaults_to_utf_8_when_no_charset_is_declared() {
         let decoded = decode_text_body("héllo".as_bytes(), "text/plain");
         assert_eq!(decoded, "héllo");
     }
 
     #[test]
-    fn test_bhv_serializationwire_035_falls_back_to_utf8_when_charset_is_unknown() {
+    // bhv: serializationwire035
+    fn falls_back_to_utf8_when_charset_is_unknown() {
         /* Unknown charset must not panic and must fall back to UTF-8. */
         let decoded =
             decode_text_body("héllo".as_bytes(), "text/plain; charset=not-a-real-charset");
@@ -2975,15 +2999,16 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_033_decodes_response_body_using_declared_charset() {
+    // bhv: serializationwire033
+    fn decodes_response_body_using_declared_charset() {
         /* 0xE9 in ISO-8859-1 is "é"; UTF-8 lossy would yield U+FFFD. */
         let decoded = decode_text_body(&[0xE9], "text/plain; charset=ISO-8859-1");
         assert_eq!(decoded, "é");
     }
 
     #[test]
-    fn test_bhv_langrust_010_a_charset_parameter_is_read_from_a_content_type_value_including_quoted_values(
-    ) {
+    // bhv: langrust010
+    fn a_charset_parameter_is_read_from_a_content_type_value_including_quoted_values() {
         assert_eq!(
             parse_charset("text/plain; charset=\"UTF-8\""),
             Some("UTF-8".to_string())
@@ -2991,7 +3016,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_031_decodes_bom_less_utf_16_body_as_big_endian() {
+    // bhv: serializationwire031
+    fn decodes_bom_less_utf_16_body_as_big_endian() {
         /* RFC 2781: a UTF-16 body with no BOM defaults to BIG-ENDIAN.
          * "Tag" as UTF-16BE without a BOM is 00 54 00 61 00 67. */
         let big_endian_bytes = [0x00, 0x54, 0x00, 0x61, 0x00, 0x67];
@@ -3005,7 +3031,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_054_decodes_a_little_endian_bom_utf_16_body_as_little_endian() {
+    // bhv: serializationwire054
+    fn decodes_a_little_endian_bom_utf_16_body_as_little_endian() {
         /* A UTF-16LE BOM (FF FE) must override the big-endian default and
          * select little-endian. "Tag" as UTF-16LE: 54 00 61 00 67 00. */
         let le_with_bom = [0xFF, 0xFE, 0x54, 0x00, 0x61, 0x00, 0x67, 0x00];
@@ -3014,7 +3041,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_030_decodes_a_big_endian_bom_utf_16_body_as_big_endian() {
+    // bhv: serializationwire030
+    fn decodes_a_big_endian_bom_utf_16_body_as_big_endian() {
         /* A UTF-16BE BOM (FE FF) selects big-endian explicitly.
          * "Tag" as UTF-16BE: FE FF 00 54 00 61 00 67. */
         let be_with_bom = [0xFE, 0xFF, 0x00, 0x54, 0x00, 0x61, 0x00, 0x67];
@@ -3028,7 +3056,8 @@ mod tests {
     /// to the cross-origin redirect strip allowlist. The static base set
     /// (authorization / cookie / proxy-authorization) must always be present.
     #[test]
-    fn test_bhv_transport_057_sensitive_header_names_includes_static_triple() {
+    // bhv: transport057
+    fn sensitive_header_names_includes_static_triple() {
         let names: Vec<&str> = SENSITIVE_HEADER_NAMES.to_vec();
         assert!(
             names.contains(&"authorization"),
@@ -3053,7 +3082,8 @@ mod tests {
     /* ── spec-declared API-key header names are sensitive ── */
 
     #[test]
-    fn test_bhv_transport_056_sensitive_header_names_includes_api_key_header_names() {
+    // bhv: transport056
+    fn sensitive_header_names_includes_api_key_header_names() {
         let names: Vec<&str> = SENSITIVE_HEADER_NAMES.to_vec();
         assert!(
             names.contains(&"x-api-key"),
@@ -3072,8 +3102,8 @@ mod tests {
         );
     }
     #[test]
-    fn test_bhv_misc_095_a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd(
-    ) {
+    // bhv: misc095
+    fn a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd() {
         assert_eq!(
             decode_text_body(&[b'a', 0xFF, b'b'], "text/plain; charset=utf-8"),
             "a\u{FFFD}b"
@@ -3081,8 +3111,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_096_a_multipart_part_has_no_content_transfer_encoding_and_a_text_part_only_its_disposition(
-    ) {
+    // bhv: misc096
+    fn a_multipart_part_has_no_content_transfer_encoding_and_a_text_part_only_its_disposition() {
         let body = serialize_multipart_body(
             &[("note".to_string(), MultipartValue::Text("hi".to_string()))],
             "B",
@@ -3099,8 +3129,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_097_each_element_of_a_multipart_array_field_is_sent_as_its_own_part_in_order()
-    {
+    // bhv: misc097
+    fn each_element_of_a_multipart_array_field_is_sent_as_its_own_part_in_order() {
         let items = MultipartValue::List(vec![
             MultipartValue::Text("a".to_string()),
             MultipartValue::Text("b".to_string()),
@@ -3114,7 +3144,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_099_every_multipart_filename_becomes_one_canonical_content_disposition() {
+    // bhv: misc099
+    fn every_multipart_filename_becomes_one_canonical_content_disposition() {
         assert_eq!(
             build_filename_directive("report.txt"),
             "filename=\"report.txt\""
@@ -3126,8 +3157,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_redirects_053_authorization_is_kept_on_same_origin_redirects_and_removed_when_the_scheme_changes(
-    ) {
+    // bhv: redirects053
+    fn authorization_is_kept_on_same_origin_redirects_and_removed_when_the_scheme_changes() {
         let https = reqwest::Url::parse("https://example.com/a").unwrap();
         let https_next = reqwest::Url::parse("https://example.com/b").unwrap();
         let http_next = reqwest::Url::parse("http://example.com/b").unwrap();
@@ -3146,8 +3177,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_retries_051_a_request_with_a_body_fails_with_status_307_when_a_redirect_downgrades_https_to_http(
-    ) {
+    // bhv: retries051
+    fn a_request_with_a_body_fails_with_status_307_when_a_redirect_downgrades_https_to_http() {
         let https = reqwest::Url::parse("https://example.com/secure").unwrap();
         let http = reqwest::Url::parse("http://example.com/insecure").unwrap();
         assert!(super::is_https_to_http_body_replay(
@@ -3166,8 +3197,8 @@ mod tests {
     /* -- charset, multipart and filename wire rules (chunk 15) -- */
 
     #[test]
-    fn test_bhv_serialization_119_a_response_body_decodes_with_its_declared_charset_falling_back_to_utf_8(
-    ) {
+    // bhv: serialization119
+    fn a_response_body_decodes_with_its_declared_charset_falling_back_to_utf_8() {
         assert_eq!(
             decode_text_body(&[0x63, 0x61, 0x66, 0xE9], "text/plain; charset=ISO-8859-1"),
             "café"
@@ -3183,8 +3214,9 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_120_a_multipart_file_part_takes_its_content_type_from_its_extension_or_octet_stream_if_unknown(
-    ) {
+    // bhv: serialization120
+    fn a_multipart_file_part_takes_its_content_type_from_its_extension_or_octet_stream_if_unknown()
+    {
         let fields = [
             (
                 "report.pdf".to_string(),
@@ -3210,8 +3242,9 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_123_a_multipart_name_with_a_carriage_return_line_feed_or_nul_is_refused_and_a_quote_is_escaped(
-    ) {
+    // bhv: serialization123
+    fn a_multipart_name_with_a_carriage_return_line_feed_or_nul_is_refused_and_a_quote_is_escaped()
+    {
         for bad in &["a\r\nb", "a\nb", "a\rb", "a\0b"] {
             let fields = [(bad.to_string(), MultipartValue::Text("x".to_string()))];
             assert!(
@@ -3226,8 +3259,9 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_124_a_non_ascii_multipart_filename_is_sent_with_an_ascii_fallback_and_an_rfc_5987_encoded_form(
-    ) {
+    // bhv: serialization124
+    fn a_non_ascii_multipart_filename_is_sent_with_an_ascii_fallback_and_an_rfc_5987_encoded_form()
+    {
         let directive = build_filename_directive("café.pdf");
         assert!(directive.starts_with("filename=\""), "got: {}", directive);
         assert!(
@@ -3238,8 +3272,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_127_primitive_multipart_parts_are_sent_as_plain_text_and_only_model_parts_are_sent_as_json(
-    ) {
+    // bhv: serialization127
+    fn primitive_multipart_parts_are_sent_as_plain_text_and_only_model_parts_are_sent_as_json() {
         let fields = [
             ("count".to_string(), MultipartValue::Text("3".to_string())),
             (

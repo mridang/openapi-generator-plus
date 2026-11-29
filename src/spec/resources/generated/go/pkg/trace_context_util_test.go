@@ -21,7 +21,8 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func TestBhvTracing007_TraceContextUtil_NoOpWithoutTracer(t *testing.T) {
+// bhv: tracing007
+func TestTraceContextUtil_NoOpWithoutTracer(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"X-Existing": "value",
@@ -36,7 +37,8 @@ func TestBhvTracing007_TraceContextUtil_NoOpWithoutTracer(t *testing.T) {
 	}
 }
 
-func TestBhvTracing003_TraceContextUtil_EmptyHeadersDoNotCauseException(t *testing.T) {
+// bhv: tracing003
+func TestTraceContextUtil_EmptyHeadersDoNotCauseException(t *testing.T) {
 	t.Parallel()
 	headers := make(map[string]string)
 
@@ -44,7 +46,8 @@ func TestBhvTracing003_TraceContextUtil_EmptyHeadersDoNotCauseException(t *testi
 	InjectTraceContext(context.Background(), headers)
 }
 
-func TestBhvTracing001_TraceContextUtil_DoesNotInjectTraceparentWithoutOTel(t *testing.T) {
+// bhv: tracing001
+func TestTraceContextUtil_DoesNotInjectTraceparentWithoutOTel(t *testing.T) {
 	t.Parallel()
 	headers := make(map[string]string)
 
@@ -55,7 +58,8 @@ func TestBhvTracing001_TraceContextUtil_DoesNotInjectTraceparentWithoutOTel(t *t
 	}
 }
 
-func TestBhvTracing002_TraceContextUtil_DoesNotInjectTracestateWithoutOTel(t *testing.T) {
+// bhv: tracing002
+func TestTraceContextUtil_DoesNotInjectTracestateWithoutOTel(t *testing.T) {
 	t.Parallel()
 	headers := make(map[string]string)
 
@@ -66,7 +70,8 @@ func TestBhvTracing002_TraceContextUtil_DoesNotInjectTracestateWithoutOTel(t *te
 	}
 }
 
-func TestBhvTracing010_TraceContextUtil_PreservesAuthorizationHeader(t *testing.T) {
+// bhv: tracing010
+func TestTraceContextUtil_PreservesAuthorizationHeader(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"Authorization": "Bearer token123",
@@ -79,7 +84,8 @@ func TestBhvTracing010_TraceContextUtil_PreservesAuthorizationHeader(t *testing.
 	}
 }
 
-func TestBhvTracing011_TraceContextUtil_PreservesContentTypeHeader(t *testing.T) {
+// bhv: tracing011
+func TestTraceContextUtil_PreservesContentTypeHeader(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"Content-Type": "application/json",
@@ -92,7 +98,8 @@ func TestBhvTracing011_TraceContextUtil_PreservesContentTypeHeader(t *testing.T)
 	}
 }
 
-func TestBhvTracing012_TraceContextUtil_PreservesXRequestIDHeader(t *testing.T) {
+// bhv: tracing012
+func TestTraceContextUtil_PreservesXRequestIDHeader(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"X-Request-ID": "req-12345",
@@ -105,7 +112,8 @@ func TestBhvTracing012_TraceContextUtil_PreservesXRequestIDHeader(t *testing.T) 
 	}
 }
 
-func TestBhvTracing009_TraceContextUtil_PreservesAllExistingHeaders(t *testing.T) {
+// bhv: tracing009
+func TestTraceContextUtil_PreservesAllExistingHeaders(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{
 		"Authorization": "Bearer token",
@@ -129,7 +137,8 @@ func TestBhvTracing009_TraceContextUtil_PreservesAllExistingHeaders(t *testing.T
 // Registering and clearing the propagator while requests inject trace context
 // is race-free: the suite runs with -race, which fails on an unsynchronised
 // global.
-func TestBhvLanggo099_TraceContextUtil_TraceContextUtilConcurrentSetAndInjectIsRaceFree(t *testing.T) {
+// bhv: langgo099
+func TestTraceContextUtil_TraceContextUtilConcurrentSetAndInjectIsRaceFree(t *testing.T) {
 	t.Cleanup(func() { SetTraceContextPropagator(nil) })
 	var wg sync.WaitGroup
 	for i := 0; i < 4; i++ {
@@ -157,7 +166,8 @@ func TestBhvLanggo099_TraceContextUtil_TraceContextUtilConcurrentSetAndInjectIsR
 // the doc example tells a caller to register is public and actually used: an
 // unreachable or ignored hook would mean trace context is never injected. The
 // propagator is package state, so this test does not run in parallel.
-func TestBhvLanggo100_TraceContextUtil_TraceContextUtilRegisteredPropagatorIsUsed(t *testing.T) {
+// bhv: langgo100
+func TestTraceContextUtil_TraceContextUtilRegisteredPropagatorIsUsed(t *testing.T) {
 	const traceparent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
 	SetTraceContextPropagator(func(_ context.Context, headers map[string]string) {
 		headers["traceparent"] = traceparent
@@ -213,7 +223,8 @@ func remoteParent(t *testing.T, state string) context.Context {
 	return trace.ContextWithRemoteSpanContext(context.Background(), parent)
 }
 
-func TestBhvTracing006_TraceContextUtil_InjectsTraceparentWhenASpanIsActive(t *testing.T) {
+// bhv: tracing006
+func TestTraceContextUtil_InjectsTraceparentWhenASpanIsActive(t *testing.T) {
 	ctx, span, exporter := withActiveSpan(t, context.Background(), sdktrace.AlwaysSample())
 	headers := map[string]string{}
 
@@ -230,7 +241,8 @@ func TestBhvTracing006_TraceContextUtil_InjectsTraceparentWhenASpanIsActive(t *t
 	}
 }
 
-func TestBhvTracing005_TraceContextUtil_IncludesTracestateWhenPresentOnTheActiveSpan(t *testing.T) {
+// bhv: tracing005
+func TestTraceContextUtil_IncludesTracestateWhenPresentOnTheActiveSpan(t *testing.T) {
 	ctx, span, _ := withActiveSpan(t, remoteParent(t, "vendor=value"), sdktrace.AlwaysSample())
 	defer span.End()
 	headers := map[string]string{}
@@ -242,7 +254,8 @@ func TestBhvTracing005_TraceContextUtil_IncludesTracestateWhenPresentOnTheActive
 	}
 }
 
-func TestBhvTracing008_TraceContextUtil_OmitsTracestateWhenEmptyOnTheActiveSpan(t *testing.T) {
+// bhv: tracing008
+func TestTraceContextUtil_OmitsTracestateWhenEmptyOnTheActiveSpan(t *testing.T) {
 	ctx, span, _ := withActiveSpan(t, context.Background(), sdktrace.AlwaysSample())
 	defer span.End()
 	headers := map[string]string{}
@@ -257,7 +270,8 @@ func TestBhvTracing008_TraceContextUtil_OmitsTracestateWhenEmptyOnTheActiveSpan(
 	}
 }
 
-func TestBhvTracing004_TraceContextUtil_FormatsTraceFlagsCorrectlyOnTheActiveSpan(t *testing.T) {
+// bhv: tracing004
+func TestTraceContextUtil_FormatsTraceFlagsCorrectlyOnTheActiveSpan(t *testing.T) {
 	for _, tc := range []struct {
 		sampler sdktrace.Sampler
 		flags   string
@@ -280,7 +294,8 @@ func TestBhvTracing004_TraceContextUtil_FormatsTraceFlagsCorrectlyOnTheActiveSpa
 }
 
 // A propagator the caller registers is the one used, and headers already on the request are kept.
-func TestBhvMisc002_TraceContextUtil_ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders(t *testing.T) {
+// bhv: misc002
+func TestTraceContextUtil_ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders(t *testing.T) {
 	SetTraceContextPropagator(func(_ context.Context, headers map[string]string) {
 		headers["traceparent"] = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
 	})
@@ -296,7 +311,8 @@ func TestBhvMisc002_TraceContextUtil_ATracePropagatorTheCallerRegistersInjectsTr
 	}
 }
 
-func TestBhvLanggo101_TraceContextUtil_TraceContextUtilPropagatorReadsTheSpanFromTheCallContext(t *testing.T) {
+// bhv: langgo101
+func TestTraceContextUtil_TraceContextUtilPropagatorReadsTheSpanFromTheCallContext(t *testing.T) {
 	_, span, _ := withActiveSpan(t, context.Background(), sdktrace.AlwaysSample())
 	defer span.End()
 	other := context.Background()

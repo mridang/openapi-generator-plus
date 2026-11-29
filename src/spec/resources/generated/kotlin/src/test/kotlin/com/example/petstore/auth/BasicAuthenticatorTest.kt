@@ -10,11 +10,14 @@ package com.example.petstore.auth
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class BasicAuthenticatorTest {
     @Test
-    fun bhvAuthbasic011ValidCredentialsProduceBasicHeader() =
+    @Tag("authbasic011")
+    @DisplayName("valid credentials produce basic header")
+    fun validCredentialsProduceBasicHeader() =
         runBlocking {
             val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
             val headers = auth.getAuthHeaders()
@@ -22,21 +25,27 @@ class BasicAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthbasic009RejectsUsernameWithCrlfAtConstruction() {
+    @Tag("authbasic009")
+    @DisplayName("rejects username with crlf at construction")
+    fun rejectsUsernameWithCrlfAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             BasicAuthenticator("https://api.example.com", "alice\r\n", "s3cret")
         }
     }
 
     @Test
-    fun bhvAuthbasic007RejectsPasswordWithNulAtConstruction() {
+    @Tag("authbasic007")
+    @DisplayName("rejects password with nul at construction")
+    fun rejectsPasswordWithNulAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             BasicAuthenticator("https://api.example.com", "alice", "s3c\u0000ret")
         }
     }
 
     @Test
-    fun bhvAuthbasic008RejectsUsernameWithColonAtConstruction() {
+    @Tag("authbasic008")
+    @DisplayName("rejects username with colon at construction")
+    fun rejectsUsernameWithColonAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             BasicAuthenticator("https://api.example.com", "ali:ce", "s3cret")
         }
@@ -45,13 +54,17 @@ class BasicAuthenticatorTest {
     // authenticator-secret-in-default-string-repr: the default toString()
     // must never expose the stored password.
     @Test
-    fun bhvAuthbasic005PasswordIsNotLeakedInDefaultToString() {
+    @Tag("authbasic005")
+    @DisplayName("password is not leaked in default to string")
+    fun passwordIsNotLeakedInDefaultToString() {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
         assertFalse(auth.toString().contains("s3cret"))
     }
 
     @Test
-    fun bhvAuthbasic006RedactsSecret() {
+    @Tag("authbasic006")
+    @DisplayName("redacts secret")
+    fun redactsSecret() {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
         val rendered = auth.toString()
         assertFalse(rendered.contains("s3cret"))
@@ -59,7 +72,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthbasic004NonAsciiCredentialsAreEncodedAsUtf8() =
+    @Tag("authbasic004")
+    @DisplayName("non ascii credentials are encoded as utf 8")
+    fun nonAsciiCredentialsAreEncodedAsUtf8() =
         runBlocking {
             val auth = BasicAuthenticator("https://api.example.com", "ünïcødé", "pässwörd")
             val headers = auth.getAuthHeaders()
@@ -67,13 +82,17 @@ class BasicAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthbasic010TheRedactedReprShowsHostAndUsernameAndMasksThePassword() {
+    @Tag("authbasic010")
+    @DisplayName("the redacted repr shows host and username and masks the password")
+    fun theRedactedReprShowsHostAndUsernameAndMasksThePassword() {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
         assertEquals("BasicAuthenticator(host=https://api.example.com, username=alice, password=***)", auth.toString())
     }
 
     @Test
-    fun bhvAuthbasic002GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword() {
+    @Tag("authbasic002")
+    @DisplayName("generated scheme wrapper emits a basic header and masks the password")
+    fun generatedSchemeWrapperEmitsABasicHeaderAndMasksThePassword() {
         runBlocking {
             val auth = AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret")
             assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders()["Authorization"])
@@ -85,14 +104,18 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthbasic018ABasicPasswordMayContainAColon() =
+    @Tag("authbasic018")
+    @DisplayName("a basic password may contain a colon")
+    fun aBasicPasswordMayContainAColon() =
         runBlocking {
             val auth = BasicAuthenticator("https://api.example.com", "alice", "p:ss:w0rd")
             assertEquals("Basic YWxpY2U6cDpzczp3MHJk", auth.getAuthHeaders()["Authorization"])
         }
 
     @Test
-    fun bhvAuthbasic019GeneratedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator() =
+    @Tag("authbasic019")
+    @DisplayName("generated basic scheme wrappers emit the same basic header as the base authenticator")
+    fun generatedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator() =
         runBlocking {
             val base = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
             val wrapper = AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret")
@@ -101,7 +124,9 @@ class BasicAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthbasic020ABasicAuthenticatorMasksThePasswordInItsDebugOutput() {
+    @Tag("authbasic020")
+    @DisplayName("a basic authenticator masks the password in its debug output")
+    fun aBasicAuthenticatorMasksThePasswordInItsDebugOutput() {
         val auth = PetStoreBasicAuthenticator("https://api.example.com", "alice", "s3cret")
         val rendered = "$auth"
         assertTrue(rendered.startsWith("PetStoreBasicAuthenticator("))
@@ -110,7 +135,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthscheme003ASchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty() {
+    @Tag("authscheme003")
+    @DisplayName("a scheme authenticator fails at construction naming its variable when it is empty")
+    fun aSchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty() {
         val env =
             mapOf(
                 "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME" to "alice",
@@ -124,8 +151,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth007 an authenticator reads only the environment variables it is told to read")
-    fun bhvAuth007AnAuthenticatorReadsOnlyTheEnvironmentVariablesItIsToldToRead() {
+    @Tag("auth007")
+    @DisplayName("an authenticator reads only the environment variables it is told to read")
+    fun anAuthenticatorReadsOnlyTheEnvironmentVariablesItIsToldToRead() {
         val read = mutableListOf<String>()
         val saved = CredentialEnvironment.lookup
         CredentialEnvironment.lookup = { name ->
@@ -143,8 +171,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth024 each credential field takes its passed value or else its own environment variable")
-    fun bhvAuth024EachCredentialFieldTakesItsPassedValueOrElseItsOwnEnvironmentVariable() =
+    @Tag("auth024")
+    @DisplayName("each credential field takes its passed value or else its own environment variable")
+    fun eachCredentialFieldTakesItsPassedValueOrElseItsOwnEnvironmentVariable() =
         runBlocking {
             val auth =
                 withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD" to "pw")) {
@@ -167,7 +196,8 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbasic001 basic credentials are read from the environment when none are passed")
+    @Tag("authbasic001")
+    @DisplayName("basic credentials are read from the environment when none are passed")
     fun credentialsComeFromTheEnvironment() =
         runBlocking {
             val env =
@@ -183,7 +213,8 @@ class BasicAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbasic003 missing or empty credentials fail at construction")
+    @Tag("authbasic003")
+    @DisplayName("missing or empty credentials fail at construction")
     fun missingCredentialFailsAtConstruction() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME" to "alice", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD" to "")) {
@@ -193,7 +224,8 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbasic013 explicit credentials win over the environment")
+    @Tag("authbasic013")
+    @DisplayName("explicit credentials win over the environment")
     fun explicitCredentialWinsOverTheEnvironment() =
         runBlocking {
             val env =
@@ -210,7 +242,8 @@ class BasicAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbasic012 an empty variable counts as unset")
+    @Tag("authbasic012")
+    @DisplayName("an empty variable counts as unset")
     fun emptyUsernameVariableFails() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME" to "", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD" to "x")) {
@@ -220,8 +253,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin007 a generated basic scheme wrapper reads its user and password from its own variables")
-    fun bhvLangkotlin007AGeneratedBasicSchemeWrapperReadsItsUserAndPasswordFromItsOwnVariables() =
+    @Tag("langkotlin007")
+    @DisplayName("a generated basic scheme wrapper reads its user and password from its own variables")
+    fun aGeneratedBasicSchemeWrapperReadsItsUserAndPasswordFromItsOwnVariables() =
         runBlocking {
             val env =
                 mapOf(
@@ -241,8 +275,9 @@ class BasicAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthscheme004 an empty environment variable for the Admin Basic scheme counts as unset")
-    fun bhvAuthscheme004AnEmptyEnvironmentVariableForTheAdminBasicSchemeCountsAsUnset() {
+    @Tag("authscheme004")
+    @DisplayName("an empty environment variable for the Admin Basic scheme counts as unset")
+    fun anEmptyEnvironmentVariableForTheAdminBasicSchemeCountsAsUnset() {
         val env =
             mapOf(
                 "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME" to "alice",
@@ -256,7 +291,8 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvErrors081 a credential refused at construction names whether the username or password is wrong")
+    @Tag("errors081")
+    @DisplayName("a credential refused at construction names whether the username or password is wrong")
     fun refusedCredentialNamesTheFaultyField() {
         val user =
             assertThrows(IllegalArgumentException::class.java) {
@@ -271,8 +307,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth036 a Basic authenticator rejects a username containing a colon with an error")
-    fun bhvAuth036ABasicAuthenticatorRejectsAUsernameContainingAColonWithAnError() {
+    @Tag("auth036")
+    @DisplayName("a Basic authenticator rejects a username containing a colon with an error")
+    fun aBasicAuthenticatorRejectsAUsernameContainingAColonWithAnError() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
                 BasicAuthenticator("https://api.example.com", "al:ice", "s3cret")
@@ -303,7 +340,9 @@ class BasicAuthenticatorTest {
             "opaque=\"$digestOpaque\""
 
     @Test
-    fun bhvAuthdigest700TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() =
+    @Tag("authdigest700")
+    @DisplayName("the MD 5 answer to the RFC 7616 example challenge has the expected response and field order")
+    fun theMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() =
         runBlocking {
             val auth = rfcDigest()
             assertNull(auth.authorization("GET", "/dir/index.html"))
@@ -313,7 +352,9 @@ class BasicAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthdigest701TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse() {
+    @Tag("authdigest701")
+    @DisplayName("the SHA 256 digest answer to the RFC 7616 example challenge has the expected response")
+    fun theSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse() {
         val sha256 = rfcDigest()
         assertTrue(sha256.acceptChallenge(rfcChallenge("SHA-256")))
         assertEquals(
@@ -335,7 +376,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthdigest704AChallengeWithoutQopIsAnsweredInTheRFC2069Form() {
+    @Tag("authdigest704")
+    @DisplayName("a challenge without qop is answered in the RFC 2069 form")
+    fun aChallengeWithoutQopIsAnsweredInTheRFC2069Form() {
         val plain = rfcDigest()
         assertTrue(plain.acceptChallenge("Basic realm=\"other\", Digest realm=\"$digestRealm\", nonce=\"$digestNonce\""))
         assertEquals(
@@ -357,7 +400,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthdigest705AChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered() {
+    @Tag("authdigest705")
+    @DisplayName("a challenge offering only qop auth int or an unknown algorithm is not answered")
+    fun aChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered() {
         val authInt = rfcDigest()
         assertFalse(authInt.acceptChallenge("Digest realm=\"$digestRealm\", qop=\"auth-int\", nonce=\"$digestNonce\""))
         assertNull(authInt.authorization("GET", "/dir/index.html"))
@@ -367,7 +412,9 @@ class BasicAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthdigest706RefusesBadCredentialsAtConstructionAndMasksThePassword() {
+    @Tag("authdigest706")
+    @DisplayName("refuses bad credentials at construction and masks the password")
+    fun refusesBadCredentialsAtConstructionAndMasksThePassword() {
         val secret = listOf("s3", "cret").joinToString("")
         val empty =
             assertThrows(IllegalArgumentException::class.java) {

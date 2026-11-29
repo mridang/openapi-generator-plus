@@ -69,7 +69,8 @@ func createPasswordAuthenticator() *oauth.OAuth2PasswordAuthenticator {
 	)
 }
 
-func TestBhvAuthoauthtwopassword014_OAuth2PasswordAuthenticator_SendsPasswordGrantType(t *testing.T) {
+// bhv: authoauthtwopassword014
+func TestOAuth2PasswordAuthenticator_SendsPasswordGrantType(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -88,7 +89,8 @@ func TestBhvAuthoauthtwopassword014_OAuth2PasswordAuthenticator_SendsPasswordGra
 }
 
 // The per-scheme wrapper requests the scopes its security scheme declares.
-func TestBhvAuthoauthtwopassword012_OAuth2PasswordAuthenticator_SchemeWrapperSendsTheSpecScopesAndUrls(t *testing.T) {
+// bhv: authoauthtwopassword012
+func TestOAuth2PasswordAuthenticator_ThePasswordSchemeWrapperSendsTheSpecScopesAndUrls(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -110,7 +112,8 @@ func TestBhvAuthoauthtwopassword012_OAuth2PasswordAuthenticator_SchemeWrapperSen
 	}
 }
 
-func TestBhvAuthoauthtwopassword016_OAuth2PasswordAuthenticator_SendsUsernameAndPassword(t *testing.T) {
+// bhv: authoauthtwopassword016
+func TestOAuth2PasswordAuthenticator_SendsUsernameAndPassword(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -131,7 +134,8 @@ func TestBhvAuthoauthtwopassword016_OAuth2PasswordAuthenticator_SendsUsernameAnd
 	}
 }
 
-func TestBhvAuthoauthtwopassword013_OAuth2PasswordAuthenticator_SendsClientIdAndSecret(t *testing.T) {
+// bhv: authoauthtwopassword013
+func TestOAuth2PasswordAuthenticator_SendsClientIdAndSecret(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -152,7 +156,8 @@ func TestBhvAuthoauthtwopassword013_OAuth2PasswordAuthenticator_SendsClientIdAnd
 	}
 }
 
-func TestBhvAuthoauthtwopassword011_OAuth2PasswordAuthenticator_ReturnsAuthorizationBearerHeader(t *testing.T) {
+// bhv: authoauthtwopassword011
+func TestOAuth2PasswordAuthenticator_ReturnsAuthorizationBearerHeader(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -170,7 +175,8 @@ func TestBhvAuthoauthtwopassword011_OAuth2PasswordAuthenticator_ReturnsAuthoriza
 	}
 }
 
-func TestBhvAuthoauthtwopassword019_OAuth2PasswordAuthenticator_UsesRefreshTokenOnSubsequentCalls(t *testing.T) {
+// bhv: authoauthtwopassword019
+func TestOAuth2PasswordAuthenticator_UsesRefreshTokenOnSubsequentCalls(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -195,7 +201,8 @@ func TestBhvAuthoauthtwopassword019_OAuth2PasswordAuthenticator_UsesRefreshToken
 	}
 }
 
-func TestBhvAuthoauthtwopassword003_OAuth2PasswordAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
+// bhv: authoauthtwopassword003
+func TestOAuth2PasswordAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 	t.Parallel()
 	authObj := createPasswordAuthenticator()
 
@@ -204,7 +211,8 @@ func TestBhvAuthoauthtwopassword003_OAuth2PasswordAuthenticator_GetHostReturnsCo
 	}
 }
 
-func TestBhvAuthoauthtwopassword007_OAuth2PasswordAuthenticator_RedactsSecret(t *testing.T) {
+// bhv: authoauthtwopassword007
+func TestOAuth2PasswordAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createPasswordAuthenticator()
 	for _, s := range []string{authObj.String(), fmt.Sprintf("%v", authObj), fmt.Sprintf("%+v", authObj), fmt.Sprintf("%#v", authObj), fmt.Sprintf("%v", *authObj), fmt.Sprintf("%+v", *authObj), fmt.Sprintf("%#v", *authObj)} {
@@ -220,7 +228,8 @@ func TestBhvAuthoauthtwopassword007_OAuth2PasswordAuthenticator_RedactsSecret(t 
 	}
 }
 
-func TestBhvAuthoauthtwopassword002_OAuth2PasswordAuthenticator_BasicAuthUrlEncodesClientIdAndSecret(t *testing.T) {
+// bhv: authoauthtwopassword002
+func TestOAuth2PasswordAuthenticator_BasicAuthUrlEncodesClientIdAndSecret(t *testing.T) {
 	t.Parallel()
 	// Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
 	// client_id and client_secret MUST be application/x-www-form-
@@ -267,7 +276,8 @@ func TestBhvAuthoauthtwopassword002_OAuth2PasswordAuthenticator_BasicAuthUrlEnco
 
 // The first grant goes to tokenUrl and the refresh grant to refreshUrl, so the
 // two URLs are told apart by giving the authenticator distinct ones.
-func TestBhvAuthoauthtwopassword017_OAuth2PasswordAuthenticator_TheFirstGrantGoesToTokenUrlAndTheRefreshGrantToRefreshUrl(t *testing.T) {
+// bhv: authoauthtwopassword017
+func TestOAuth2PasswordAuthenticator_TheFirstGrantGoesToTokenUrlAndTheRefreshGrantToRefreshUrl(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -300,7 +310,8 @@ func TestBhvAuthoauthtwopassword017_OAuth2PasswordAuthenticator_TheFirstGrantGoe
 }
 
 // Without a refreshUrl the refresh grant also goes to tokenUrl.
-func TestBhvAuthoauthtwopassword020_OAuth2PasswordAuthenticator_WithoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl(t *testing.T) {
+// bhv: authoauthtwopassword020
+func TestOAuth2PasswordAuthenticator_WithoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -318,7 +329,8 @@ func TestBhvAuthoauthtwopassword020_OAuth2PasswordAuthenticator_WithoutARefreshU
 }
 
 // Without a refreshUrl the refresh grant falls back to tokenUrl.
-func TestBhvAuthoauthtwopassword006_OAuth2PasswordAuthenticator_ThePasswordRefreshGrantGoesToTheRefreshURLAndFallsBackToTheTokenURL(t *testing.T) {
+// bhv: authoauthtwopassword006
+func TestOAuth2PasswordAuthenticator_ThePasswordRefreshGrantGoesToTheRefreshURLAndFallsBackToTheTokenURL(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -337,7 +349,8 @@ func TestBhvAuthoauthtwopassword006_OAuth2PasswordAuthenticator_ThePasswordRefre
 
 // The per-scheme wrapper sends its grants to the URLs its security scheme
 // declares: the first to the token URL, the refresh to the refresh URL.
-func TestBhvAuthoauthtwopassword022_OAuth2PasswordAuthenticator_ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL(t *testing.T) {
+// bhv: authoauthtwopassword022
+func TestOAuth2PasswordAuthenticator_ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -364,7 +377,8 @@ func TestBhvAuthoauthtwopassword022_OAuth2PasswordAuthenticator_ThePasswordWrapp
 // RFC 6749 §2.3.1 form-urlencoding, in the token body and in the Basic header:
 // exactly `-._~` stays literal, and `*`, `!`, `'`, `(` and `)` are
 // percent-encoded.
-func TestBhvAuthoauthtwopassword001_OAuth2PasswordAuthenticator_BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation(t *testing.T) {
+// bhv: authoauthtwopassword001
+func TestOAuth2PasswordAuthenticator_BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation(t *testing.T) {
 	t.Parallel()
 	const (
 		id            = "id~-._*!'()"
@@ -405,7 +419,8 @@ func TestBhvAuthoauthtwopassword001_OAuth2PasswordAuthenticator_BasicAuthKeepsTh
 
 // The token body keeps the unreserved marks literal and percent-encodes the
 // sub-delimiters of the client id and secret.
-func TestBhvAuthoauthtwopassword005_OAuth2PasswordAuthenticator_ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation(t *testing.T) {
+// bhv: authoauthtwopassword005
+func TestOAuth2PasswordAuthenticator_ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{responses: []fakePasswordResponse{
 		{body: `{"access_token":"at","expires_in":3600}`, statusCode: 200},
@@ -425,7 +440,8 @@ func TestBhvAuthoauthtwopassword005_OAuth2PasswordAuthenticator_ThePasswordToken
 
 // The token body is x-www-form-urlencoded, so the space between scopes is a
 // plus, not %20.
-func TestBhvAuthoauthtwopassword015_OAuth2PasswordAuthenticator_SendsScopesWithSpacesAsPlusInTheTokenBody(t *testing.T) {
+// bhv: authoauthtwopassword015
+func TestOAuth2PasswordAuthenticator_SendsScopesWithSpacesAsPlusInTheTokenBody(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -446,7 +462,8 @@ func TestBhvAuthoauthtwopassword015_OAuth2PasswordAuthenticator_SendsScopesWithS
 }
 
 // The printed form shows the non-secret fields and masks only the secrets.
-func TestBhvAuthoauthtwopassword018_OAuth2PasswordAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
+// bhv: authoauthtwopassword018
+func TestOAuth2PasswordAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
 	t.Parallel()
 	repr := createPasswordAuthenticator().String()
 	for _, want := range []string{
@@ -481,7 +498,8 @@ func newPasswordAuthenticatorWithRefreshURL() *oauth.OAuth2PasswordAuthenticator
 }
 
 // The password grant body is emitted in the shared key order.
-func TestBhvAuthoauthtwopassword021_OAuth2PasswordAuthenticator_ThePasswordGrantTokenRequestBodyUsesAFixedParameterOrder(t *testing.T) {
+// bhv: authoauthtwopassword021
+func TestOAuth2PasswordAuthenticator_ThePasswordGrantTokenRequestBodyUsesAFixedParameterOrder(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","expires_in":3600}`, statusCode: 200},
@@ -499,7 +517,8 @@ func TestBhvAuthoauthtwopassword021_OAuth2PasswordAuthenticator_ThePasswordGrant
 
 // RFC 6749 §6: in BODY mode the refresh carries the client credentials the
 // password grant authenticated with, and goes to the refresh URL.
-func TestBhvAuthoauthtwopassword009_OAuth2PasswordAuthenticator_RefreshInBodyModeCarriesTheClientCredentials(t *testing.T) {
+// bhv: authoauthtwopassword009
+func TestOAuth2PasswordAuthenticator_RefreshInBodyModeCarriesTheClientCredentials(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -528,7 +547,8 @@ func TestBhvAuthoauthtwopassword009_OAuth2PasswordAuthenticator_RefreshInBodyMod
 
 // In BASIC mode the refresh authenticates with the same Basic header and puts
 // no client credentials in the body.
-func TestBhvAuthoauthtwopassword008_OAuth2PasswordAuthenticator_RefreshInBasicModeCarriesTheBasicHeaderAndNoClientId(t *testing.T) {
+// bhv: authoauthtwopassword008
+func TestOAuth2PasswordAuthenticator_RefreshInBasicModeCarriesTheBasicHeaderAndNoClientId(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -554,7 +574,8 @@ func TestBhvAuthoauthtwopassword008_OAuth2PasswordAuthenticator_RefreshInBasicMo
 
 // A rejected refresh re-runs the password grant at the token URL and returns
 // its token.
-func TestBhvAuthoauthtwopassword010_OAuth2PasswordAuthenticator_RejectedRefreshReRunsThePasswordGrant(t *testing.T) {
+// bhv: authoauthtwopassword010
+func TestOAuth2PasswordAuthenticator_RejectedRefreshReRunsThePasswordGrant(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -586,7 +607,8 @@ func TestBhvAuthoauthtwopassword010_OAuth2PasswordAuthenticator_RejectedRefreshR
 
 // F855: InvalidateAccessToken keeps the refresh token, so the next call is a
 // refresh grant first.
-func TestBhvAuthoauthtwopassword004_OAuth2PasswordAuthenticator_InvalidateAccessTokenKeepsTheRefreshTokenAndRefreshesWithIt(t *testing.T) {
+// bhv: authoauthtwopassword004
+func TestOAuth2PasswordAuthenticator_InvalidateAccessTokenKeepsTheRefreshTokenAndRefreshesWithIt(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}`, statusCode: 200},
@@ -612,7 +634,8 @@ func TestBhvAuthoauthtwopassword004_OAuth2PasswordAuthenticator_InvalidateAccess
 }
 
 // The password grant posts the declared scopes to tokenUrl, and the refresh grant goes to refreshUrl.
-func TestBhvAuth051_OAuth2PasswordAuthenticator_ThePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL(t *testing.T) {
+// bhv: auth051
+func TestOAuth2PasswordAuthenticator_ThePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},

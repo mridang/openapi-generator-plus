@@ -38,7 +38,7 @@ function makeOAuth2TokenManagerResponse(
     return new ApiHttpResponse(200, (string) json_encode($body), ['Content-Type' => 'application/json']);
 }
 
-test('bhv authoauthtwotokenmgr 028 stores refresh token', function (): void {
+test('stores refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('access1', 3600, 'refresh1'));
 
@@ -48,9 +48,9 @@ test('bhv authoauthtwotokenmgr 028 stores refresh token', function (): void {
     $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'authorization_code']);
 
     expect($manager->getRefreshToken())->toBe('refresh1');
-});
+})->group('authoauthtwotokenmgr028');
 
-test('bhv authoauthtwotokenmgr 014 extracts access token from response', function (): void {
+test('extracts access token from response', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('my-access-token', 3600));
 
@@ -60,9 +60,9 @@ test('bhv authoauthtwotokenmgr 014 extracts access token from response', functio
     $token = $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
 
     expect($token)->toBe('my-access-token');
-});
+})->group('authoauthtwotokenmgr014');
 
-test('bhv authoauthtwotokenmgr 025 returns cached token when not expired', function (): void {
+test('returns cached token when not expired', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('cached-token', 3600));
 
@@ -75,9 +75,9 @@ test('bhv authoauthtwotokenmgr 025 returns cached token when not expired', funct
     expect($token1)->toBe('cached-token');
     expect($token2)->toBe('cached-token');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr025');
 
-test('bhv authoauthtwotokenmgr 021 refetches token when expired', function (): void {
+test('refetches token when expired', function (): void {
     $client = new MockTokenApiClient();
     // First token expires immediately (expires_in = 0 means it will be in the past after the 30s buffer)
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('expired-token', 0));
@@ -92,9 +92,9 @@ test('bhv authoauthtwotokenmgr 021 refetches token when expired', function (): v
     expect($token1)->toBe('expired-token');
     expect($token2)->toBe('new-token');
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwotokenmgr021');
 
-test('bhv authoauthtwotokenmgr 026 set access token bypasses endpoint', function (): void {
+test('set access token bypasses endpoint', function (): void {
     $client = new MockTokenApiClient();
 
     $manager = new OAuth2TokenManager();
@@ -105,9 +105,9 @@ test('bhv authoauthtwotokenmgr 026 set access token bypasses endpoint', function
 
     expect($token)->toBe('manual-token');
     expect($client->capturedRequests)->toHaveCount(0);
-});
+})->group('authoauthtwotokenmgr026');
 
-test('bhv authoauthtwotokenmgr 018 invalidate access token forces refetch', function (): void {
+test('invalidate access token forces refetch', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok1', 3600));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok2', 3600));
@@ -122,18 +122,18 @@ test('bhv authoauthtwotokenmgr 018 invalidate access token forces refetch', func
     expect($first)->toBe('tok1');
     expect($second)->toBe('tok2');
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwotokenmgr018');
 
-test('bhv authoauthtwotokenmgr 030 throws when no api client injected', function (): void {
+test('throws when no api client injected', function (): void {
     $manager = new OAuth2TokenManager();
 
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\LogicException::class);
         });
-});
+})->group('authoauthtwotokenmgr030');
 
-test('bhv authoauthtwotokenmgr 013 expires in short lived token does not storm', function (): void {
+test('expires in short lived token does not storm', function (): void {
     // Gap CM: short-lived token (expires_in < buffer) must produce exactly
     // ONE network call from a single getAccessToken invocation.
     $client = new MockTokenApiClient();
@@ -146,9 +146,9 @@ test('bhv authoauthtwotokenmgr 013 expires in short lived token does not storm',
 
     expect($token)->toBe('short');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr013');
 
-test('bhv authoauthtwotokenmgr 010 expires in long lived token applies full buffer', function (): void {
+test('expires in long lived token applies full buffer', function (): void {
     // Gap CM: long-lived token gets full 30s buffer; second call serves
     // from cache.
     $client = new MockTokenApiClient();
@@ -163,9 +163,9 @@ test('bhv authoauthtwotokenmgr 010 expires in long lived token applies full buff
     expect($first)->toBe('long');
     expect($second)->toBe('long');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr010');
 
-test('bhv authoauthtwotokenmgr 007 expires in applies one margin capped at half the lifetime', function (): void {
+test('expires in applies one margin capped at half the lifetime', function (): void {
     // One margin of min(60 s, expires_in / 2): a 30 s token is cached.
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('edge1', 30));
@@ -179,9 +179,9 @@ test('bhv authoauthtwotokenmgr 007 expires in applies one margin capped at half 
     expect($first)->toBe('edge1');
     expect($second)->toBe('edge1');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr007');
 
-test('bhv authoauthtwotokenmgr 012 expires in of zero is stale at once', function (): void {
+test('expires in of zero is stale at once', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('zero1', 0));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('zero2', 0));
@@ -195,9 +195,9 @@ test('bhv authoauthtwotokenmgr 012 expires in of zero is stale at once', functio
     expect($first)->toBe('zero1');
     expect($second)->toBe('zero2');
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwotokenmgr012');
 
-test('bhv authoauthtwotokenmgr 005 an expires in beyond one year is clamped to one year', function (mixed $expiresIn): void {
+test('an expires in beyond one year is clamped to one year', function (mixed $expiresIn): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         200,
@@ -213,9 +213,9 @@ test('bhv authoauthtwotokenmgr 005 an expires in beyond one year is clamped to o
     expect($expiry)->toBeFloat();
     expect($expiry)->toBeLessThanOrEqual(microtime(true) + 31536000.0);
     expect($expiry)->toBeGreaterThan(microtime(true) + 31536000.0 - 120.0);
-})->with([9999999999, 1.0e20, '9999999999', '99999999999999999999999999']);
+})->group('authoauthtwotokenmgr005')->with([9999999999, 1.0e20, '9999999999', '99999999999999999999999999']);
 
-test('bhv authoauthtwotokenmgr 043 the token request body is serialised with its parameters in one fixed key order', function (): void {
+test('the token request body is serialised with its parameters in one fixed key order', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 'a1']), ['Content-Type' => 'application/json']));
     $manager = new OAuth2TokenManager();
@@ -235,9 +235,9 @@ test('bhv authoauthtwotokenmgr 043 the token request body is serialised with its
     expect($client->capturedRequests[0]['body'] ?? '')->toBe(
         'grant_type=password&username=u&password=p&client_id=ci&client_secret=cs&scope=s&alpha=a&zeta=z'
     );
-});
+})->group('authoauthtwotokenmgr043');
 
-test('bhv authoauthtwotokenmgr 045 a padded decimal expires in string is accepted as a lifetime', function (): void {
+test('a padded decimal expires in string is accepted as a lifetime', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'padded',
@@ -250,9 +250,9 @@ test('bhv authoauthtwotokenmgr 045 a padded decimal expires in string is accepte
     $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
 
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr045');
 
-test('bhv authoauthtwotokenmgr 046 an expires in string outside the plain decimal grammar leaves the token stale', function (string $expiresIn): void {
+test('an expires in string outside the plain decimal grammar leaves the token stale', function (string $expiresIn): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         200,
@@ -270,9 +270,9 @@ test('bhv authoauthtwotokenmgr 046 an expires in string outside the plain decima
     expect($first)->toBe('odd1');
     expect($second)->toBe('odd2');
     expect($client->capturedRequests)->toHaveCount(2);
-})->with(['1e3', '0x10', '3_600', '5.', '+5', '-5', 'abc', '']);
+})->group('authoauthtwotokenmgr046')->with(['1e3', '0x10', '3_600', '5.', '+5', '-5', 'abc', '']);
 
-test('bhv authoauthtwotokenmgr 035 token request is a form post accepting json', function (): void {
+test('token request is a form post accepting json', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('hdr', 3600));
 
@@ -284,9 +284,9 @@ test('bhv authoauthtwotokenmgr 035 token request is a form post accepting json',
     expect($request['method'])->toBe('POST');
     expect($request['headers']['Content-Type'])->toBe('application/x-www-form-urlencoded');
     expect($request['headers']['Accept'])->toBe('application/json');
-});
+})->group('authoauthtwotokenmgr035');
 
-test('bhv authoauthtwotokenmgr 024 refresh token empty string preserves existing', function (): void {
+test('refresh token empty string preserves existing', function (): void {
     // Gap A3 (RFC 6749 §6): an empty refresh_token in a refresh response
     // MUST NOT clobber the cached refresh_token.
     $client = new MockTokenApiClient();
@@ -308,9 +308,9 @@ test('bhv authoauthtwotokenmgr 024 refresh token empty string preserves existing
 
     $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'authorization_code']);
     expect($manager->getRefreshToken())->toBe('old_refresh');
-});
+})->group('authoauthtwotokenmgr024');
 
-test('bhv authoauthtwotokenmgr 009 expires in as json string is accepted', function (): void {
+test('expires in as json string is accepted', function (): void {
     // D1: RFC 6749 §5.1 — providers like Salesforce send expires_in as a
     // quoted string. The manager must accept it and cache the token; a
     // second call within the buffer window must serve from cache.
@@ -330,9 +330,9 @@ test('bhv authoauthtwotokenmgr 009 expires in as json string is accepted', funct
     expect($first)->toBe('str-tok');
     expect($second)->toBe('str-tok');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr009');
 
-test('bhv authoauthtwotokenmgr 008 expires in as float is floored', function (): void {
+test('expires in as float is floored', function (): void {
     // D1: some providers send expires_in as a JSON float (e.g. 3600.5).
     // The manager must floor it and cache the token.
     $client = new MockTokenApiClient();
@@ -351,9 +351,9 @@ test('bhv authoauthtwotokenmgr 008 expires in as float is floored', function ():
     expect($first)->toBe('flt-tok');
     expect($second)->toBe('flt-tok');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr008');
 
-test('bhv authoauthtwotokenmgr 011 expires in negative skips caching', function (): void {
+test('expires in negative skips caching', function (): void {
     // D1: a negative expires_in (e.g. -1) must mark the token as
     // immediately stale so the very next call refetches.
     $client = new MockTokenApiClient();
@@ -373,9 +373,9 @@ test('bhv authoauthtwotokenmgr 011 expires in negative skips caching', function 
     expect($first)->toBe('neg1');
     expect($second)->toBe('neg2');
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwotokenmgr011');
 
-test('bhv authoauthtwotokenmgr 031 throws when token request fails', function (): void {
+test('throws when token request fails', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         401,
@@ -391,9 +391,9 @@ test('bhv authoauthtwotokenmgr 031 throws when token request fails', function ()
             expect($e::class)->toBe(OAuth2ServerException::class);
             expect($e)->toBeInstanceOf(\PetstoreClient\Errors\OpenAPIException::class);
         });
-});
+})->group('authoauthtwotokenmgr031');
 
-test('bhv authoauthtwotokenmgr 001 a 2xx token response that is not JSON raises OAuth2 Token Error', function (): void {
+test('a 2xx token response that is not JSON raises OAuth2 Token Error', function (): void {
     // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException.
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, '<html>not json</html>', ['Content-Type' => 'text/html']));
@@ -405,9 +405,9 @@ test('bhv authoauthtwotokenmgr 001 a 2xx token response that is not JSON raises 
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(OAuth2TokenException::class);
         });
-});
+})->group('authoauthtwotokenmgr001');
 
-test('bhv misc 172 a token endpoint request is sent once and not retried even when the server answers 503', function (): void {
+test('a token endpoint request is sent once and not retried even when the server answers 503', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         503,
@@ -421,9 +421,9 @@ test('bhv misc 172 a token endpoint request is sent once and not retried even wh
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
         ->toThrow(OAuth2ServerException::class);
     expect(count($client->capturedRequests))->toBe(1);
-});
+})->group('misc172');
 
-test('bhv authoauthtwotokenmgr 037 token transport failure propagates network exception', function (): void {
+test('token transport failure propagates network exception', function (): void {
     // A transport failure on the token POST reaches the caller unchanged.
     $failure = new \PetstoreClient\Errors\NetworkException('connection refused', new \RuntimeException('refused'));
     $client = new MockTokenApiClient();
@@ -436,9 +436,9 @@ test('bhv authoauthtwotokenmgr 037 token transport failure propagates network ex
         ->toThrow(function (\Exception $e) use ($failure): void {
             expect($e)->toBe($failure);
         });
-});
+})->group('authoauthtwotokenmgr037');
 
-test('bhv authoauthtwotokenmgr 016 failed refresh falls back to the original grant', function (): void {
+test('failed refresh falls back to the original grant', function (): void {
     // OAuth2ServerException extends the SDK root: the refresh fallback must
     // catch it and re-run the original grant instead of letting it escape.
     $client = new MockTokenApiClient();
@@ -460,9 +460,9 @@ test('bhv authoauthtwotokenmgr 016 failed refresh falls back to the original gra
     expect($client->capturedRequests)->toHaveCount(3);
     expect($client->capturedRequests[1]['body'] ?? '')->toContain('grant_type=refresh_token');
     expect($client->capturedRequests[2]['body'] ?? '')->toContain('grant_type=client_credentials');
-});
+})->group('authoauthtwotokenmgr016');
 
-test('bhv authoauthtwotokenmgr 036 token response missing access token throws typed error', function (): void {
+test('token response missing access token throws typed error', function (): void {
     // A 2xx response whose body omits access_token must surface as the typed
     // OAuth2TokenException, not silently cache an empty token.
     $client = new MockTokenApiClient();
@@ -479,9 +479,9 @@ test('bhv authoauthtwotokenmgr 036 token response missing access token throws ty
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(OAuth2TokenException::class);
         });
-});
+})->group('authoauthtwotokenmgr036');
 
-test('bhv authoauthtwotokenmgr 032 token endpoint error response parsed to typed error', function (): void {
+test('token endpoint error response parsed to typed error', function (): void {
     // RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
     // typed OAuth2ServerException carrying code/description/uri.
     $client = new MockTokenApiClient();
@@ -507,11 +507,11 @@ test('bhv authoauthtwotokenmgr 032 token endpoint error response parsed to typed
         expect($error->description)->toBe('refresh token expired');
         expect($error->uri)->toBe('https://docs.example.com/errors/invalid_grant');
     }
-});
+})->group('authoauthtwotokenmgr032');
 
 // -- 3.2: token POSTs refuse ALL 3xx redirects --
 
-test('bhv authoauthtwotokenmgr 034 token post requests no redirect from transport', function (): void {
+test('token post requests no redirect from transport', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok', 3600));
 
@@ -523,13 +523,13 @@ test('bhv authoauthtwotokenmgr 034 token post requests no redirect from transpor
     expect($client->capturedRequests[0]['noRedirect'])->toBeTrue();
     expect($client->capturedRequests[0]['noDefaultHeaders'])->toBeTrue();
     expect($client->capturedRequests[0]['method'])->toBe('POST');
-});
+})->group('authoauthtwotokenmgr034');
 
 // RFC 6749 §3.2 forbids redirects at the token endpoint; the manager must
 // refuse the whole 300-399 range (302 and 307 both covered here, plus
 // 301/303/308) rather than only the body-preserving 307/308. A 3xx is a
 // non-2xx answer, so it is an OAuth2ServerException carrying the status.
-test('bhv authoauthtwotokenmgr 033 token endpoint redirect is rejected', function (int $status): void {
+test('token endpoint redirect is rejected', function (int $status): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse($status, '', ['Location' => 'https://attacker.example.com/token']));
 
@@ -544,9 +544,9 @@ test('bhv authoauthtwotokenmgr 033 token endpoint redirect is rejected', functio
         assert($e instanceof OAuth2ServerException);
         expect($e->statusCode)->toBe($status);
     });
-})->with([301, 302, 303, 307, 308]);
+})->group('authoauthtwotokenmgr033')->with([301, 302, 303, 307, 308]);
 
-test('bhv authoauthtwotokenmgr 039 token without expires in is cached indefinitely', function (): void {
+test('token without expires in is cached indefinitely', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         200,
@@ -563,9 +563,9 @@ test('bhv authoauthtwotokenmgr 039 token without expires in is cached indefinite
     expect($first)->toBe('no-expiry');
     expect($second)->toBe('no-expiry');
     expect($client->capturedRequests)->toHaveCount(1);
-});
+})->group('authoauthtwotokenmgr039');
 
-test('bhv authoauthtwotokenmgr 004 a token with a 60 second lifetime is reused and not fetched on every call', function (int $expiresIn): void {
+test('a token with a 60 second lifetime is reused and not fetched on every call', function (int $expiresIn): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('short-lived', $expiresIn));
 
@@ -578,9 +578,9 @@ test('bhv authoauthtwotokenmgr 004 a token with a 60 second lifetime is reused a
     expect($first)->toBe('short-lived');
     expect($second)->toBe('short-lived');
     expect($client->capturedRequests)->toHaveCount(1);
-})->with([31, 60, 90, 120]);
+})->group('authoauthtwotokenmgr004')->with([31, 60, 90, 120]);
 
-test('bhv authoauthtwotokenmgr 003 a refresh response without expires in clears the stale expiry', function (): void {
+test('a refresh response without expires in clears the stale expiry', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('old', 0, 'refresh-token'));
     $client->enqueueResponse(new ApiHttpResponse(
@@ -599,9 +599,9 @@ test('bhv authoauthtwotokenmgr 003 a refresh response without expires in clears 
     expect($second)->toBe('new');
     expect($third)->toBe('new');
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwotokenmgr003');
 
-test('bhv authoauthtwotokenmgr 041 a 2xx token response that is not a JSON object is refused and its body is not echoed', function (
+test('a 2xx token response that is not a JSON object is refused and its body is not echoed', function (
     string $body,
     string $message
 ): void {
@@ -620,13 +620,13 @@ test('bhv authoauthtwotokenmgr 041 a 2xx token response that is not a JSON objec
     \assert($error instanceof OAuth2TokenException);
     expect($error->getMessage())->toContain($message);
     expect($error->getMessage())->not->toContain($body);
-})->with([
+})->group('authoauthtwotokenmgr041')->with([
     'form encoded' => ['access_token=abc&token_type=bearer', 'Token response is not valid JSON'],
     'list' => ['["tok"]', 'Token response is not a JSON object'],
     'scalar' => ['"tok"', 'Token response is not a JSON object'],
 ]);
 
-test('bhv authoauthtwotokenmgr 040 unusable token response has the canonical message and no cause', function (string $body): void {
+test('unusable token response has the canonical message and no cause', function (string $body): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, $body, ['Content-Type' => 'application/json']));
 
@@ -641,14 +641,14 @@ test('bhv authoauthtwotokenmgr 040 unusable token response has the canonical mes
         expect($e->getMessage())->toBe('Token response missing or empty access_token field');
         expect($e->getPrevious())->toBeNull();
     });
-})->with([
+})->group('authoauthtwotokenmgr040')->with([
     'empty object' => ['{}'],
     'empty string' => ['{"access_token":""}'],
     'null' => ['{"access_token":null}'],
     'number' => ['{"access_token":123}'],
 ]);
 
-test('bhv authoauthtwotokenmgr 038 token type other than bearer is refused without echoing it', function (mixed $tokenType): void {
+test('token type other than bearer is refused without echoing it', function (mixed $tokenType): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         200,
@@ -666,14 +666,14 @@ test('bhv authoauthtwotokenmgr 038 token type other than bearer is refused witho
         expect($e::class)->toBe(OAuth2TokenException::class);
         expect($e->getMessage())->toBe('Unsupported token_type in token response');
     });
-})->with([
+})->group('authoauthtwotokenmgr038')->with([
     'dpop' => ['DPoP'],
     'mac' => ['mac'],
     'empty string' => [''],
     'number' => [5],
 ]);
 
-test('bhv authoauthtwotokenmgr 002 a bearer or absent token type is accepted', function (array $extra): void {
+test('a bearer or absent token type is accepted', function (array $extra): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         200,
@@ -686,7 +686,7 @@ test('bhv authoauthtwotokenmgr 002 a bearer or absent token type is accepted', f
 
     expect($manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
         ->toBe('at');
-})->with([
+})->group('authoauthtwotokenmgr002')->with([
     'absent' => [[]],
     'null' => [['token_type' => null]],
     'lower case' => [['token_type' => 'bearer']],
@@ -694,7 +694,7 @@ test('bhv authoauthtwotokenmgr 002 a bearer or absent token type is accepted', f
     'upper case' => [['token_type' => 'BEARER']],
 ]);
 
-test('bhv authoauthtwotokenmgr 020 non string refresh token is ignored', function (mixed $refreshToken): void {
+test('non string refresh token is ignored', function (mixed $refreshToken): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         200,
@@ -708,14 +708,14 @@ test('bhv authoauthtwotokenmgr 020 non string refresh token is ignored', functio
     $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
 
     expect($manager->getRefreshToken())->toBeNull();
-})->with([
+})->group('authoauthtwotokenmgr020')->with([
     'integer' => [12345],
     'boolean' => [true],
     'array' => [['x']],
     'null' => [null],
 ]);
 
-test('bhv authoauthtwotokenmgr 042 a token server error names the status and any error code and description', function (int $status, string $body, string $expected): void {
+test('a token server error names the status and any error code and description', function (int $status, string $body, string $expected): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse($status, $body, ['Content-Type' => 'application/json']));
 
@@ -728,7 +728,7 @@ test('bhv authoauthtwotokenmgr 042 a token server error names the status and any
     } catch (OAuth2ServerException $error) {
         expect($error->getMessage())->toBe($expected);
     }
-})->with([
+})->group('authoauthtwotokenmgr042')->with([
     'code and description' => [
         400,
         '{"error":"invalid_grant","error_description":"refresh token expired"}',
@@ -746,7 +746,7 @@ test('bhv authoauthtwotokenmgr 042 a token server error names the status and any
     ],
 ]);
 
-test('bhv authoauthtwotokenmgr 029 the refresh grant goes to the refresh Url', function (): void {
+test('the refresh grant goes to the refresh Url', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('old_access', 0, 'old_refresh'));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('fresh_access', 3600));
@@ -764,9 +764,9 @@ test('bhv authoauthtwotokenmgr 029 the refresh grant goes to the refresh Url', f
     expect($client->capturedRequests[1]['headers']['X-Extra'] ?? null)->toBe('e');
     expect($client->capturedRequests[1]['body'])
         ->toBe('grant_type=refresh_token&refresh_token=old_refresh&client_id=cid&client_secret=sec');
-});
+})->group('authoauthtwotokenmgr029');
 
-test('bhv authoauthtwotokenmgr 023 refresh grant in the params is posted exactly once', function (): void {
+test('refresh grant in the params is posted exactly once', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('old_access', 0, 'old_refresh'));
     $client->enqueueResponse(new ApiHttpResponse(
@@ -784,9 +784,9 @@ test('bhv authoauthtwotokenmgr 023 refresh grant in the params is posted exactly
         ->toThrow(OAuth2ServerException::class);
     expect($client->capturedRequests)->toHaveCount(2);
     expect($client->capturedRequests[1]['url'])->toBe('https://auth.example.com/refresh');
-});
+})->group('authoauthtwotokenmgr023');
 
-test('bhv authoauthtwotokenmgr 006 exchange bypasses the cached token and the refresh token', function (): void {
+test('exchange bypasses the cached token and the refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('first', 3600, 'first_refresh'));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('second', 3600));
@@ -801,9 +801,9 @@ test('bhv authoauthtwotokenmgr 006 exchange bypasses the cached token and the re
     expect($manager->getRefreshToken())->toBeNull();
     expect($client->capturedRequests)->toHaveCount(2);
     expect($client->capturedRequests[1]['body'])->toBe('grant_type=authorization_code&code=b');
-});
+})->group('authoauthtwotokenmgr006');
 
-test('bhv authoauthtwotokenmgr 015 failed exchange restores the previous session', function (): void {
+test('failed exchange restores the previous session', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('first', 3600, 'first_refresh'));
     $client->enqueueResponse(new ApiHttpResponse(
@@ -821,9 +821,9 @@ test('bhv authoauthtwotokenmgr 015 failed exchange restores the previous session
     expect($manager->getRefreshToken())->toBe('first_refresh');
     expect($manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))->toBe('first');
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwotokenmgr015');
 
-test('bhv auth 028 when the first code exchange fails no session is recorded', function (): void {
+test('when the first code exchange fails no session is recorded', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(
         400,
@@ -837,9 +837,9 @@ test('bhv auth 028 when the first code exchange fails no session is recorded', f
     expect(fn () => $manager->exchange('https://auth.example.com/token', ['grant_type' => 'authorization_code', 'code' => 'bad']))
         ->toThrow(OAuth2ServerException::class);
     expect($manager->isExchanged())->toBeFalse();
-});
+})->group('auth028');
 
-test('bhv authoauthtwotokenmgr 017 ignores non string refresh token', function (): void {
+test('ignores non string refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('first', 3600, 'kept_refresh'));
     $client->enqueueResponse(new ApiHttpResponse(
@@ -855,9 +855,9 @@ test('bhv authoauthtwotokenmgr 017 ignores non string refresh token', function (
     $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
 
     expect($manager->getRefreshToken())->toBe('kept_refresh');
-});
+})->group('authoauthtwotokenmgr017');
 
-test('bhv authoauthtwotokenmgr 022 refresh grant carries the refresh token and the client credentials only', function (): void {
+test('refresh grant carries the refresh token and the client credentials only', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('old_access', 0, 'old_refresh'));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('fresh_access', 3600));
@@ -871,9 +871,9 @@ test('bhv authoauthtwotokenmgr 022 refresh grant carries the refresh token and t
 
     expect($client->capturedRequests[1]['body'])
         ->toBe('grant_type=refresh_token&refresh_token=old_refresh&client_id=cid&client_secret=sec');
-});
+})->group('authoauthtwotokenmgr022');
 
-test('bhv authoauthtwotokenmgr 047 an OAuth2 server error without an error code names the status and the raw body', function (): void {
+test('an OAuth2 server error without an error code names the status and the raw body', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(502, '<html>bad gateway</html>', ['Content-Type' => 'text/html']));
 
@@ -889,9 +889,9 @@ test('bhv authoauthtwotokenmgr 047 an OAuth2 server error without an error code 
         expect($error->rawBody)->toBe('<html>bad gateway</html>');
         expect($error->getMessage())->toBe('Token request failed with status 502: <html>bad gateway</html>');
     }
-});
+})->group('authoauthtwotokenmgr047');
 
-test('bhv auth 002 invalidating the token before any exchange raises nothing and sends no request', function (): void {
+test('invalidating the token before any exchange raises nothing and sends no request', function (): void {
     $client = new MockTokenApiClient();
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -900,9 +900,9 @@ test('bhv auth 002 invalidating the token before any exchange raises nothing and
 
     expect($client->capturedRequests)->toBe([]);
     expect($manager->isExchanged())->toBeFalse();
-});
+})->group('auth002');
 
-test('bhv auth 017 a form token request writes a space as plus and encodes other reserved punctuation', function (): void {
+test('a form token request writes a space as plus and encodes other reserved punctuation', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('access', 3600));
 
@@ -916,9 +916,9 @@ test('bhv auth 017 a form token request writes a space as plus and encodes other
 
     expect($client->capturedRequests[0]['body'])
         ->toBe('grant_type=password&username=a+b&password=x%26y%3Dz%2B~-_.%2A');
-});
+})->group('auth017');
 
-test('bhv auth 026 when refresh and the fallback grant both fail the caller gets the fallback grants error', function (): void {
+test('when refresh and the fallback grant both fail the caller gets the fallback grants error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('first', 0, 'revoked_refresh'));
     $client->enqueueResponse(new ApiHttpResponse(401, (string) json_encode(['error' => 'invalid_grant']), ['Content-Type' => 'application/json']));
@@ -935,9 +935,9 @@ test('bhv auth 026 when refresh and the fallback grant both fail the caller gets
         expect($error->statusCode)->toBe(503);
         expect($error->errorCode)->toBe('temporarily_unavailable');
     }
-});
+})->group('auth026');
 
-test('bhv errors 082 a token error keeps a valid error code when its optional fields are malformed', function (): void {
+test('a token error keeps a valid error code when its optional fields are malformed', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(400, (string) json_encode([
         'error' => 'invalid_grant',
@@ -956,9 +956,9 @@ test('bhv errors 082 a token error keeps a valid error code when its optional fi
         expect($error->description)->toBeNull();
         expect($error->uri)->toBeNull();
     }
-});
+})->group('errors082');
 
-test('bhv langphp 065 a non string error value is not taken as an error code', function (): void {
+test('a non string error value is not taken as an error code', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(400, (string) json_encode(['error' => 7]), ['Content-Type' => 'application/json']));
 
@@ -971,16 +971,16 @@ test('bhv langphp 065 a non string error value is not taken as an error code', f
     } catch (OAuth2ServerException $error) {
         expect($error->errorCode)->toBeNull();
     }
-});
+})->group('langphp065');
 
-test('bhv auth 001 a synchronous header call on a credential that needs an async step raises an error', function (): void {
+test('a synchronous header call on a credential that needs an async step raises an error', function (): void {
     $manager = new OAuth2TokenManager();
 
     expect(fn (): string => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
         ->toThrow(\LogicException::class);
-});
+})->group('auth001');
 
-test('bhv auth 054 a non success token response surfaces as an OAuth2 server error with status and body', function (): void {
+test('a non success token response surfaces as an OAuth2 server error with status and body', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(401, 'token endpoint refused', ['Content-Type' => 'text/plain']));
 
@@ -989,9 +989,9 @@ test('bhv auth 054 a non success token response surfaces as an OAuth2 server err
 
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
         ->toThrow(OAuth2ServerException::class, 'Token request failed with status 401: token endpoint refused');
-});
+})->group('auth054');
 
-test('bhv auth 055 a network failure during a token request reaches the caller unchanged', function (): void {
+test('a network failure during a token request reaches the caller unchanged', function (): void {
     $failure = new \RuntimeException('connection reset');
     $client = new MockTokenApiClient();
     $client->enqueueFailure($failure);
@@ -1006,9 +1006,9 @@ test('bhv auth 055 a network failure during a token request reaches the caller u
         $caught = $e;
     }
     expect($caught)->toBe($failure);
-});
+})->group('auth055');
 
-test('bhv auth 056 an expires in value is honoured only as a decimal number otherwise the token is stale', function (mixed $expiresIn, bool $cached): void {
+test('an expires in value is honoured only as a decimal number otherwise the token is stale', function (mixed $expiresIn, bool $cached): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'first-token',
@@ -1027,7 +1027,7 @@ test('bhv auth 056 an expires in value is honoured only as a decimal number othe
     $second = $manager->getAccessToken('https://auth.example.com/token', $params);
 
     expect($second)->toBe($cached ? 'first-token' : 'second-token');
-})->with([
+})->group('auth056')->with([
     'integer' => [60, true],
     'decimal string' => ['60', true],
     'padded decimal string' => [' 60 ', true],
@@ -1036,7 +1036,7 @@ test('bhv auth 056 an expires in value is honoured only as a decimal number othe
     'trailing text' => ['60x', false],
 ]);
 
-test('bhv auth 058 a request that needs a new token uses the refresh grant first when a refresh token is held', function (): void {
+test('a request that needs a new token uses the refresh grant first when a refresh token is held', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'first-token',
@@ -1056,9 +1056,9 @@ test('bhv auth 058 a request that needs a new token uses the refresh grant first
 
     expect($client->capturedRequests[1]['body'])->toContain('grant_type=refresh_token');
     expect($client->capturedRequests[1]['body'])->toContain('refresh_token=held-refresh');
-});
+})->group('auth058');
 
-test('bhv auth 057 a rejected unreachable or malformed refresh falls back to the original grant', function (): void {
+test('a rejected unreachable or malformed refresh falls back to the original grant', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'first-token',
@@ -1081,9 +1081,9 @@ test('bhv auth 057 a rejected unreachable or malformed refresh falls back to the
 
     expect($token)->toBe('fresh-token');
     expect($client->capturedRequests[2]['body'])->toContain('grant_type=password');
-});
+})->group('auth057');
 
-test('bhv misc 059 a token whose lifetime is not a finite number is not cached so the next call fetches one', function (string $body): void {
+test('a token whose lifetime is not a finite number is not cached so the next call fetches one', function (string $body): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, $body, ['Content-Type' => 'application/json']));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('inf2', 3600));
@@ -1097,12 +1097,12 @@ test('bhv misc 059 a token whose lifetime is not a finite number is not cached s
     expect($first)->toBe('inf1');
     expect($second)->toBe('inf2');
     expect($client->capturedRequests)->toHaveCount(2);
-})->with([
+})->group('misc059')->with([
     'overflowing lifetime' => ['{"access_token":"inf1","expires_in":1e999}'],
     'negative overflowing lifetime' => ['{"access_token":"inf1","expires_in":-1e999}'],
 ]);
 
-test('bhv misc 069 a token response with an empty or non string access token or a non object body is refused', function (): void {
+test('a token response with an empty or non string access token or a non object body is refused', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 12345, 'expires_in' => 3600]), ['Content-Type' => 'application/json']));
     $manager = new OAuth2TokenManager();
@@ -1110,9 +1110,9 @@ test('bhv misc 069 a token response with an empty or non string access token or 
 
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
         ->toThrow(OAuth2TokenException::class, 'access_token');
-});
+})->group('misc069');
 
-test('bhv misc 286 an OAuth server error message names both its HTTP status and its OAuth error code', function (int $status, string $body, string $expected): void {
+test('an OAuth server error message names both its HTTP status and its OAuth error code', function (int $status, string $body, string $expected): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse($status, $body, ['Content-Type' => 'application/json']));
 
@@ -1125,7 +1125,7 @@ test('bhv misc 286 an OAuth server error message names both its HTTP status and 
     } catch (OAuth2ServerException $error) {
         expect($error->getMessage())->toBe($expected);
     }
-})->with([
+})->group('misc286')->with([
     'code and description' => [
         400,
         '{"error":"invalid_grant","error_description":"refresh token expired"}',
@@ -1194,7 +1194,7 @@ function cancellableTokenManager(): OAuth2TokenManager
     return $manager;
 }
 
-test('bhv auth 013 cancelling a call stops the token request it started', function (): void {
+test('cancelling a call stops the token request it started', function (): void {
     $server = RawServer::serve(<<<'PHP'
         holdUntilGone($socket);
         gone();
@@ -1215,9 +1215,9 @@ test('bhv auth 013 cancelling a call stops the token request it started', functi
     expect(microtime(true) - $started)->toBeLessThan(10.0);
     expect($server->awaitClientGone())->toBeTrue();
     expect($server->hits())->toBe(1);
-});
+})->group('auth013');
 
-test('bhv auth 027 a cancelled token refresh is rethrown and the original grant is not run as a fallback', function (): void {
+test('a cancelled token refresh is rethrown and the original grant is not run as a fallback', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if ($hit === 1) {
             recordBody($socket, $head, $hit);
@@ -1245,9 +1245,9 @@ test('bhv auth 027 a cancelled token refresh is rethrown and the original grant 
     expect($server->hits())->toBe(2);
     expect($server->heads()[1])->toContain('POST /token');
     expect($manager->getRefreshToken())->toBe('old_refresh');
-});
+})->group('auth027');
 
-test('bhv misc 185 stopping a token manager twice is a no op and a later token request fails with a typed error', function (): void {
+test('stopping a token manager twice is a no op and a later token request fails with a typed error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok'));
     $manager = new OAuth2TokenManager();
@@ -1262,9 +1262,9 @@ test('bhv misc 185 stopping a token manager twice is a no op and a later token r
         expect($e->getMessage())->toBe('The token manager has been stopped.');
     }
     expect($client->capturedRequests)->toBe([]);
-});
+})->group('misc185');
 
-test('bhv misc 001 replacing the access token while others read headers is race free and each read sees one token', function (): void {
+test('replacing the access token while others read headers is race free and each read sees one token', function (): void {
     /** @var \ArrayObject<int, string> $requests */
     $requests = new \ArrayObject();
     $client = inFlightTokenClient($requests);
@@ -1282,9 +1282,9 @@ test('bhv misc 001 replacing the access token while others read headers is race 
     $read = $reader->getReturn();
     expect(['replacement', 'late'])->toContain($read);
     expect($manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))->toBe($read);
-});
+})->group('misc001');
 
-test('bhv auth 030 token state set and read from several threads never shows a value that was not set', function (): void {
+test('token state set and read from several threads never shows a value that was not set', function (): void {
     /** @var \ArrayObject<int, string> $requests */
     $requests = new \ArrayObject();
     $client = inFlightTokenClient($requests);
@@ -1305,7 +1305,7 @@ test('bhv auth 030 token state set and read from several threads never shows a v
     expect(['first', 'second', 'late'])->toContain(
         $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials'])
     );
-});
+})->group('auth030');
 
 function deviceAnswer(int $status, string $body): ApiHttpResponse
 {
@@ -1366,7 +1366,7 @@ function deviceAuthorization(int $interval, int $expiresIn = 600): DeviceAuthori
     return new DeviceAuthorization('dev-code', 'USER-CODE', 'https://auth.example.com/activate', null, $expiresIn, $interval);
 }
 
-test('bhv authoauthtwodevice 700 the device authorization request posts the client id and space separated scopes', function (): void {
+test('the device authorization request posts the client id and space separated scopes', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceAnswer(200, '{"device_code":"dev-code","user_code":"USER-CODE","verification_uri":"https://auth.example.com/activate","verification_uri_complete":"https://auth.example.com/activate?user_code=USER-CODE","expires_in":600,"interval":7}'));
     $client->enqueueResponse(deviceAnswer(200, '{"device_code":"dev-code","user_code":"USER-CODE","verification_uri":"https://auth.example.com/activate","expires_in":"900"}'));
@@ -1388,15 +1388,15 @@ test('bhv authoauthtwodevice 700 the device authorization request posts the clie
     expect($second->verificationUriComplete)->toBeNull();
     expect($second->expiresIn)->toBe(900);
     expect($second->interval)->toBe(5);
-});
+})->group('authoauthtwodevice700');
 
-test('bhv authoauthtwodevice 701 an unusable device authorization response fails with the exact OAuth2 token error', function (string $body, string $message): void {
+test('an unusable device authorization response fails with the exact OAuth2 token error', function (string $body, string $message): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceAnswer(200, $body));
 
     expect(fn () => deviceAuthenticator($client)->requestDeviceAuthorization())
         ->toThrow(new OAuth2TokenException($message));
-})->with([
+})->group('authoauthtwodevice701')->with([
     ['<html>', 'Device authorization response is not valid JSON'],
     ['["device_code"]', 'Device authorization response is not a JSON object'],
     ['{"user_code":"U","verification_uri":"https://v"}', 'Device authorization response missing or empty device_code field'],
@@ -1404,7 +1404,7 @@ test('bhv authoauthtwodevice 701 an unusable device authorization response fails
     ['{"device_code":"D","user_code":"U","verification_uri":7}', 'Device authorization response missing or empty verification_uri field'],
 ]);
 
-test('bhv authoauthtwodevice 701 a non-2xx device authorization answer fails with the OAuth2 server error', function (): void {
+test('a non-2xx device authorization answer fails with the OAuth2 server error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceAnswer(400, '{"error":"invalid_client"}'));
 
@@ -1418,9 +1418,9 @@ test('bhv authoauthtwodevice 701 a non-2xx device authorization answer fails wit
     expect($caught)->toBeInstanceOf(OAuth2ServerException::class);
     expect($caught?->errorCode)->toBe('invalid_client');
     expect($caught?->getMessage())->toBe('Token request failed with status 400: invalid_client');
-});
+})->group('authoauthtwodevice701');
 
-test('bhv authoauthtwodevice 702 polling posts the device code grant and keeps polling while authorization is pending', function (): void {
+test('polling posts the device code grant and keeps polling while authorization is pending', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(devicePending());
     $client->enqueueResponse(devicePending());
@@ -1434,9 +1434,9 @@ test('bhv authoauthtwodevice 702 polling posts the device code grant and keeps p
     expect($client->capturedRequests[2]['body'])
         ->toBe('grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id=device-client&device_code=dev-code');
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer device-token']);
-});
+})->group('authoauthtwodevice702');
 
-test('bhv authoauthtwodevice 703 a slow down answer adds five seconds to the polling interval', function (): void {
+test('a slow down answer adds five seconds to the polling interval', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceAnswer(400, '{"error":"slow_down"}'));
     $client->enqueueResponse(devicePending());
@@ -1447,9 +1447,9 @@ test('bhv authoauthtwodevice 703 a slow down answer adds five seconds to the pol
     $authenticator->pollForToken(deviceAuthorization(5));
 
     expect($slept->getArrayCopy())->toBe([5, 10, 10]);
-});
+})->group('authoauthtwodevice703');
 
-test('bhv authoauthtwodevice 704 a refused grant ends polling with the OAuth2 server error', function (string $code): void {
+test('a refused grant ends polling with the OAuth2 server error', function (string $code): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(devicePending());
     $client->enqueueResponse(deviceAnswer(400, '{"error":"' . $code . '"}'));
@@ -1465,9 +1465,9 @@ test('bhv authoauthtwodevice 704 a refused grant ends polling with the OAuth2 se
 
     expect($caught)->toBeInstanceOf(OAuth2ServerException::class);
     expect($caught?->errorCode)->toBe($code);
-})->with(['access_denied', 'expired_token']);
+})->group('authoauthtwodevice704')->with(['access_denied', 'expired_token']);
 
-test('bhv authoauthtwodevice 704 polling past expires_in ends with the OAuth2 token error', function (): void {
+test('polling past expires_in ends with the OAuth2 token error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(devicePending());
     $client->enqueueResponse(devicePending());
@@ -1478,9 +1478,9 @@ test('bhv authoauthtwodevice 704 polling past expires_in ends with the OAuth2 to
     expect(fn () => $authenticator->pollForToken(deviceAuthorization(5, 12)))
         ->toThrow(new OAuth2TokenException('Device authorization expired before the user approved it'));
     expect($client->capturedRequests)->toHaveCount(2);
-});
+})->group('authoauthtwodevice704');
 
-test('bhv authoauthtwodevice 705 before polling completes the authenticator refuses and afterwards sends the token', function (): void {
+test('before polling completes the authenticator refuses and afterwards sends the token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceGranted());
     $authenticator = deviceAuthenticator($client);
@@ -1493,9 +1493,9 @@ test('bhv authoauthtwodevice 705 before polling completes the authenticator refu
 
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer device-token']);
     expect(print_r($authenticator, true))->not->toContain('device-token');
-});
+})->group('authoauthtwodevice705');
 
-test('bhv authoauthtwodevice 706 the generated device scheme wrapper passes the spec URLs and scopes in declared order', function (): void {
+test('the generated device scheme wrapper passes the spec URLs and scopes in declared order', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceAnswer(200, '{"device_code":"dev-code","user_code":"USER-CODE","verification_uri":"https://auth.example.com/activate","expires_in":600}'));
     $client->enqueueResponse(deviceGranted());
@@ -1508,4 +1508,4 @@ test('bhv authoauthtwodevice 706 the generated device scheme wrapper passes the 
     expect(array_column($client->capturedRequests, 'url'))->toBe(['https://auth.example.com/oauth/device', 'https://auth.example.com/oauth/token']);
     parse_str((string) $client->capturedRequests[0]['body'], $form);
     expect($form['scope'] ?? null)->toBe('pets:read pets:write');
-});
+})->group('authoauthtwodevice706');

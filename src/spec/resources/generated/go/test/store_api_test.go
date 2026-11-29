@@ -55,7 +55,8 @@ func newStoreApiForMock(t *testing.T, server *httptest.Server) *petstore.StoreAp
 
 // F1128: createAccount sends the write-only password, keeps the read-only id
 // of the response, and carries no credential of its own.
-func TestBhvOperations098_StoreApi_CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId(t *testing.T) {
+// bhv: operations098
+func TestStoreApi_CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId(t *testing.T) {
 	t.Parallel()
 	var gotBody, gotMethod, gotPath, gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -89,7 +90,8 @@ func TestBhvOperations098_StoreApi_CreateAccountSendsTheWriteOnlyPasswordAndDeco
 
 // F1161: the typed status routes of the mock answer getOrderById with each
 // status, and the matching status-specific error class is chosen.
-func TestBhvOperations110_StoreApi_GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute(t *testing.T) {
+// bhv: operations110
+func TestStoreApi_GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		status int
@@ -119,7 +121,8 @@ func TestBhvOperations110_StoreApi_GetOrderByIdPicksTheStatusSpecificErrorClassF
 }
 
 // F1069: a uuid path parameter reaches the path in its canonical lowercase form.
-func TestBhvOperations124_StoreApi_TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath(t *testing.T) {
+// bhv: operations124
+func TestStoreApi_TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath(t *testing.T) {
 	t.Parallel()
 	var gotPath string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -140,7 +143,8 @@ func TestBhvOperations124_StoreApi_TestGetOrderByTrackingIdPutsTheLowercaseUuidI
 	}
 }
 
-func TestBhvOperations117_StoreApi_PlacingAnOrderReturnsThePlacedOrder(t *testing.T) {
+// bhv: operations117
+func TestStoreApi_PlacingAnOrderReturnsThePlacedOrder(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -155,7 +159,8 @@ func TestBhvOperations117_StoreApi_PlacingAnOrderReturnsThePlacedOrder(t *testin
 	}
 }
 
-func TestBhvOperations119_StoreApi_PlaceOrderWithHttpInfo(t *testing.T) {
+// bhv: operations119
+func TestStoreApi_PlaceOrderWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -179,7 +184,8 @@ func TestBhvOperations119_StoreApi_PlaceOrderWithHttpInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations104_StoreApi_GettingAnOrderByIdReturnsThatOrder(t *testing.T) {
+// bhv: operations104
+func TestStoreApi_GettingAnOrderByIdReturnsThatOrder(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -192,7 +198,8 @@ func TestBhvOperations104_StoreApi_GettingAnOrderByIdReturnsThatOrder(t *testing
 	}
 }
 
-func TestBhvOperations105_StoreApi_GetOrderByIdWithHttpInfo(t *testing.T) {
+// bhv: operations105
+func TestStoreApi_GetOrderByIdWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -211,7 +218,8 @@ func TestBhvOperations105_StoreApi_GetOrderByIdWithHttpInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations099_StoreApi_DeletingAnOrderSendsTheDeleteRequest(t *testing.T) {
+// bhv: operations099
+func TestStoreApi_DeletingAnOrderSendsTheDeleteRequest(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -221,7 +229,8 @@ func TestBhvOperations099_StoreApi_DeletingAnOrderSendsTheDeleteRequest(t *testi
 	}
 }
 
-func TestBhvOperations102_StoreApi_GettingTheInventoryReturnsTheCountsByStatus(t *testing.T) {
+// bhv: operations102
+func TestStoreApi_GettingTheInventoryReturnsTheCountsByStatus(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -234,7 +243,8 @@ func TestBhvOperations102_StoreApi_GettingTheInventoryReturnsTheCountsByStatus(t
 	}
 }
 
-func TestBhvOperations103_StoreApi_GetInventoryWithHttpInfo(t *testing.T) {
+// bhv: operations103
+func TestStoreApi_GetInventoryWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newStoreApiForIntegration(t)
 
@@ -253,7 +263,8 @@ func TestBhvOperations103_StoreApi_GetInventoryWithHttpInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations106_StoreApi_GettingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.T) {
+// bhv: operations106
+func TestStoreApi_GettingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -277,7 +288,8 @@ func TestBhvOperations106_StoreApi_GettingAnOrderThatIsNotFoundRaisesTheNotFound
 	}
 }
 
-func TestBhvOperations118_StoreApi_PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError(t *testing.T) {
+// bhv: operations118
+func TestStoreApi_PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -306,7 +318,8 @@ func TestBhvOperations118_StoreApi_PlacingAnOrderThatFailsWithAServerErrorRaises
 // leaves are typed Category instances, not raw maps. The static type of the
 // result already guarantees this in Go; this asserts the values decode and the
 // typed fields are populated end-to-end through the operation.
-func TestBhvOperations101_StoreApi_GetGroupedCategoriesDeserializesNestedLeavesToTypedModels(t *testing.T) {
+// bhv: operations101
+func TestStoreApi_GetGroupedCategoriesDeserializesNestedLeavesToTypedModels(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -347,7 +360,8 @@ func TestBhvOperations101_StoreApi_GetGroupedCategoriesDeserializesNestedLeavesT
 	}
 }
 
-func TestBhvOperations100_StoreApi_DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.T) {
+// bhv: operations100
+func TestStoreApi_DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -382,7 +396,8 @@ func jsonStoreServer(body string, seen func(*http.Request)) *httptest.Server {
 // A named-enum ($ref) parameter reaches the wire as its declared value in the
 // path, in the query and in a header, never as a Go-specific rendering of the
 // type.
-func TestBhvOperations122_StoreApi_TestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader(t *testing.T) {
+// bhv: operations122
+func TestStoreApi_TestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader(t *testing.T) {
 	t.Parallel()
 	var path, query, header string
 	server := jsonStoreServer(`{"id":1,"name":"echo"}`, func(r *http.Request) {
@@ -417,7 +432,8 @@ func TestBhvOperations122_StoreApi_TestGetBySwatchSendsTheEnumWireValueInPathQue
 }
 
 // The optional enum parameters are left off the wire when they are not set.
-func TestBhvOperations107_StoreApi_GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet(t *testing.T) {
+// bhv: operations107
+func TestStoreApi_GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet(t *testing.T) {
 	t.Parallel()
 	var query, header string
 	server := jsonStoreServer(`{"id":1}`, func(r *http.Request) {
@@ -440,7 +456,8 @@ func TestBhvOperations107_StoreApi_GetBySwatchOmitsTheOptionalQueryParameterAndH
 
 // Nested containers and enum bodies decode into their typed leaves through the
 // operation, not just through the serializer.
-func TestBhvLanggo008_StoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
+// bhv: langgo008
+func TestStoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
 	t.Parallel()
 
 	t.Run("matrix", func(t *testing.T) {
@@ -516,7 +533,8 @@ func TestBhvLanggo008_StoreApi_NestedContainerOperationsDecodeTypedLeaves(t *tes
 }
 
 // An array of integer arrays decodes into nested int32 slices.
-func TestBhvOperations109_StoreApi_GetMatrixDecodesAnArrayOfIntegerArrays(t *testing.T) {
+// bhv: operations109
+func TestStoreApi_GetMatrixDecodesAnArrayOfIntegerArrays(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`[[1,2],[3,4]]`, func(*http.Request) {})
 	defer server.Close()
@@ -530,7 +548,8 @@ func TestBhvOperations109_StoreApi_GetMatrixDecodesAnArrayOfIntegerArrays(t *tes
 }
 
 // A bare enum response decodes into its typed member.
-func TestBhvOperations113_StoreApi_GetSwatchDecodesABareEnum(t *testing.T) {
+// bhv: operations113
+func TestStoreApi_GetSwatchDecodesABareEnum(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`"green"`, func(*http.Request) {})
 	defer server.Close()
@@ -544,7 +563,8 @@ func TestBhvOperations113_StoreApi_GetSwatchDecodesABareEnum(t *testing.T) {
 }
 
 // Enum leaves inside an array of maps decode into typed Swatch values.
-func TestBhvOperations114_StoreApi_GetSwatchGroupsDecodesEnumLeavesIntoSwatch(t *testing.T) {
+// bhv: operations114
+func TestStoreApi_GetSwatchGroupsDecodesEnumLeavesIntoSwatch(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`[{"warm":"red"},{"cool":"blue"}]`, func(*http.Request) {})
 	defer server.Close()
@@ -558,7 +578,8 @@ func TestBhvOperations114_StoreApi_GetSwatchGroupsDecodesEnumLeavesIntoSwatch(t 
 }
 
 // Date-time leaves inside an array of maps decode into DateTime values.
-func TestBhvOperations115_StoreApi_GetTimestampGroupsDecodesDateTimeLeavesIntoDate(t *testing.T) {
+// bhv: operations115
+func TestStoreApi_GetTimestampGroupsDecodesDateTimeLeavesIntoDate(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`[{"created":"2024-01-02T03:04:05.000Z"}]`, func(*http.Request) {})
 	defer server.Close()
@@ -575,7 +596,8 @@ func TestBhvOperations115_StoreApi_GetTimestampGroupsDecodesDateTimeLeavesIntoDa
 }
 
 // A self-recursive model decodes into typed nodes, each holding its child.
-func TestBhvOperations116_StoreApi_GetTreeDecodesTheSelfRecursiveModel(t *testing.T) {
+// bhv: operations116
+func TestStoreApi_GetTreeDecodesTheSelfRecursiveModel(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`{"value":"root","child":{"value":"leaf"}}`, func(*http.Request) {})
 	defer server.Close()
@@ -590,7 +612,8 @@ func TestBhvOperations116_StoreApi_GetTreeDecodesTheSelfRecursiveModel(t *testin
 
 // A model that refers back to the one that contains it decodes through the
 // operation without recursing forever.
-func TestBhvOperations108_StoreApi_GetDepartmentDecodesTheMutuallyRecursiveModels(t *testing.T) {
+// bhv: operations108
+func TestStoreApi_GetDepartmentDecodesTheMutuallyRecursiveModels(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`{"name":"eng","lead":{"name":"ada","department":{"name":"inner"}}}`, func(*http.Request) {})
 	defer server.Close()
@@ -610,7 +633,8 @@ func TestBhvOperations108_StoreApi_GetDepartmentDecodesTheMutuallyRecursiveModel
 // A model with schema defaults decodes through the operation: the values the
 // server sent win, an explicit null stays null, and an absent key takes its
 // declared default.
-func TestBhvOperations123_StoreApi_TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields(t *testing.T) {
+// bhv: operations123
+func TestStoreApi_TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`{"retries":5,"mode":"high","label":null,"swatch":"blue","ceiling":9000000001}`, func(*http.Request) {})
 	defer server.Close()
@@ -641,7 +665,8 @@ func TestBhvOperations123_StoreApi_TestGetDefaultsAppliesTheSchemaDefaultsToMiss
 
 // F827: an operation with no parameter and no security has no options struct,
 // and still takes the per-call options like every other operation.
-func TestBhvOperations096_StoreApi_AnOperationWithoutParametersOrSecurityTakesPerCallHeaders(t *testing.T) {
+// bhv: operations096
+func TestStoreApi_AnOperationWithoutParametersOrSecurityTakesPerCallHeaders(t *testing.T) {
 	t.Parallel()
 	var sent string
 	server := jsonStoreServer(`{}`, func(r *http.Request) { sent = r.Header.Get("X-Call") })
@@ -658,7 +683,8 @@ func TestBhvOperations096_StoreApi_AnOperationWithoutParametersOrSecurityTakesPe
 
 // A content-typed query value is JSON-encoded exactly once: the raw query holds the
 // encoded JSON, never an encoding of an encoding.
-func TestBhvSerialization008_StoreApi_AContentTypedParameterIsJSONEncodedOnceThenEncodedByItsLocationOnlyAsNeeded(t *testing.T) {
+// bhv: serialization008
+func TestStoreApi_AContentTypedParameterIsJSONEncodedOnceThenEncodedByItsLocationOnlyAsNeeded(t *testing.T) {
 	t.Parallel()
 	var rawQuery string
 	server := jsonStoreServer(`[]`, func(r *http.Request) {
@@ -686,7 +712,8 @@ func TestBhvSerialization008_StoreApi_AContentTypedParameterIsJSONEncodedOnceThe
 
 // A content-encoded value that fails serialization in one field raises the error
 // before any request, even when the other fields are valid.
-func TestBhvSerialization009_StoreApi_AValueThatCannotBeSerializedRaisesTheSerializationErrorBeforeAnyOutputIsProduced(t *testing.T) {
+// bhv: serialization009
+func TestStoreApi_AValueThatCannotBeSerializedRaisesTheSerializationErrorBeforeAnyOutputIsProduced(t *testing.T) {
 	t.Parallel()
 	requests := 0
 	server := jsonStoreServer(`[]`, func(_ *http.Request) {
@@ -711,7 +738,8 @@ func TestBhvSerialization009_StoreApi_AValueThatCannotBeSerializedRaisesTheSeria
 }
 
 // An optional date-time query parameter is sent in the canonical date-time form.
-func TestBhvOperations112_StoreApi_GetStockItemDecodesTheIntEnumAndTheNestedArrays(t *testing.T) {
+// bhv: operations112
+func TestStoreApi_GetStockItemDecodesTheIntEnumAndTheNestedArrays(t *testing.T) {
 	t.Parallel()
 	var query string
 	server := jsonStoreServer(`{"priority":1}`, func(r *http.Request) {
@@ -730,7 +758,8 @@ func TestBhvOperations112_StoreApi_GetStockItemDecodesTheIntEnumAndTheNestedArra
 
 // A content-encoded query value goes through the body serializer: compact
 // JSON with '/', '<' and non-ASCII left unescaped, then percent-encoded.
-func TestBhvOperations097_StoreApi_ContentJsonQueryParamIsTheObjectSerializerOutput(t *testing.T) {
+// bhv: operations097
+func TestStoreApi_ContentJsonQueryParamIsTheObjectSerializerOutput(t *testing.T) {
 	t.Parallel()
 	var query string
 	server := jsonStoreServer(`[]`, func(r *http.Request) {
@@ -750,7 +779,8 @@ func TestBhvOperations097_StoreApi_ContentJsonQueryParamIsTheObjectSerializerOut
 
 // A content-encoded query value that cannot be serialized is a
 // *SerializationError and no request is sent.
-func TestBhvOperations128_StoreApi_AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing(t *testing.T) {
+// bhv: operations128
+func TestStoreApi_AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing(t *testing.T) {
 	t.Parallel()
 	requests := 0
 	server := jsonStoreServer(`[]`, func(_ *http.Request) {
@@ -776,7 +806,8 @@ func TestBhvOperations128_StoreApi_AContentQueryParameterThatCannotBeSerializedR
 // An operation with several success responses decodes the body as the schema of
 // the status the server answered with, never by guessing from its shape: this
 // body fits both schemas, and the status alone says which one it is.
-func TestBhvOperations120_StoreApi_ReserveStockDecodesA201BodyAsTheNewReceipt(t *testing.T) {
+// bhv: operations120
+func TestStoreApi_ReserveStockDecodesA201BodyAsTheNewReceipt(t *testing.T) {
 	t.Parallel()
 	const both = `{"reservationId":31,"quantity":4,"receiptCode":"rcpt-77","expiresAt":"2030-01-01T00:00:00.000+00:00"}`
 	for _, tc := range []struct {
@@ -799,7 +830,8 @@ func TestBhvOperations120_StoreApi_ReserveStockDecodesA201BodyAsTheNewReceipt(t 
 	}
 }
 
-func TestBhvOperations129_StoreApi_A200ResponseFromReserveStockDecodesAsTheExistingReservation(t *testing.T) {
+// bhv: operations129
+func TestStoreApi_A200ResponseFromReserveStockDecodesAsTheExistingReservation(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`{"reservationId":31,"quantity":4}`, func(*http.Request) {})
 	defer server.Close()
@@ -820,7 +852,8 @@ func TestBhvOperations129_StoreApi_A200ResponseFromReserveStockDecodesAsTheExist
 // A response body is checked only against the schema of its own status code: a 200
 // body that fits only the 201 schema, and a 201 body that fits only the 200 schema,
 // are both refused.
-func TestBhvOperations154_StoreApi_AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode(t *testing.T) {
+// bhv: operations154
+func TestStoreApi_AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		status int
@@ -846,7 +879,8 @@ func TestBhvOperations154_StoreApi_AResponseBodyIsCheckedOnlyAgainstTheSchemaOfI
 
 // The status code, not the shape of the body, selects the variant: this body fits
 // the receipt schema but not the reservation schema, so a 200 is refused.
-func TestBhvUnions036_StoreApi_TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAndAMisfitIsRefused(t *testing.T) {
+// bhv: unions036
+func TestStoreApi_TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAndAMisfitIsRefused(t *testing.T) {
 	t.Parallel()
 	server := jsonStoreServer(`{"receiptCode":"rcpt-77","expiresAt":"2030-01-01T00:00:00.000+00:00"}`, func(*http.Request) {})
 	defer server.Close()
@@ -858,7 +892,8 @@ func TestBhvUnions036_StoreApi_TheResponseStatusSelectsWhichDeclaredVariantDecod
 	}
 }
 
-func TestBhvOperations139_StoreApi_ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero(t *testing.T) {
+// bhv: operations139
+func TestStoreApi_ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero(t *testing.T) {
 	t.Parallel()
 	var query string
 	server := jsonStoreServer(`[]`, func(r *http.Request) {
@@ -876,7 +911,8 @@ func TestBhvOperations139_StoreApi_ATimeQueryParameterKeepsItsFractionalSecondsW
 }
 
 // A 201 body is decoded as the new receipt, because the status is what selects the schema.
-func TestBhvMisc114_StoreApi_ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived(t *testing.T) {
+// bhv: misc114
+func TestStoreApi_ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -895,7 +931,8 @@ func TestBhvMisc114_StoreApi_ASuccessResponseIsDecodedByTheDecoderForTheStatusCo
 }
 
 // A date-time inside a JSON query parameter keeps its wire date-time form.
-func TestBhvMisc211_StoreApi_ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm(t *testing.T) {
+// bhv: misc211
+func TestStoreApi_ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm(t *testing.T) {
 	t.Parallel()
 	var query string
 	server := jsonStoreServer(`[]`, func(r *http.Request) {
@@ -917,7 +954,8 @@ func TestBhvMisc211_StoreApi_ADateTimeInsideAJSONQueryParameterKeepsItsWireDateT
 }
 
 // An unserializable query content value raises a serialization error before any request is sent.
-func TestBhvMisc214_StoreApi_AnUnserializableQueryContentValueRaisesASerializationErrorBeforeAnyRequest(t *testing.T) {
+// bhv: misc214
+func TestStoreApi_AnUnserializableQueryContentValueRaisesASerializationErrorBeforeAnyRequest(t *testing.T) {
 	t.Parallel()
 	requests := 0
 	server := jsonStoreServer(`[]`, func(r *http.Request) { requests++ })
@@ -984,7 +1022,8 @@ func newMemoRecordingClient(t *testing.T, rt *memoRecordingRoundTripper) *petsto
 }
 
 // An operation under a path item that declares its own servers is sent to the server chosen from them.
-func TestBhvServers031_StoreApi_AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem(t *testing.T) {
+// bhv: servers031
+func TestStoreApi_AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem(t *testing.T) {
 	t.Parallel()
 	rt := newMemoRecordingRoundTripper()
 	client := newMemoRecordingClient(t, rt)
@@ -998,7 +1037,8 @@ func TestBhvServers031_StoreApi_AnOperationUnderAPathItemWithItsOwnServersIsSent
 }
 
 // The typed response headers read each declared header in its declared type, whatever the case of its name, and leave an absent one nil.
-func TestBhvHeaders501_StoreApi_TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty(t *testing.T) {
+// bhv: headers501
+func TestStoreApi_TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty(t *testing.T) {
 	t.Parallel()
 	headers, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-revision": "7", "X-LABELS": "a, b"})
 	if err != nil {
@@ -1016,7 +1056,8 @@ func TestBhvHeaders501_StoreApi_TypedResponseHeadersReadEachDeclaredHeaderInItsT
 }
 
 // A declared response header whose value does not parse as its type is a SerializationError naming the header.
-func TestBhvHeaders502_StoreApi_AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError(t *testing.T) {
+// bhv: headers502
+func TestStoreApi_AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	_, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-revision": "seven"})
 	var serErr *pkgerrors.SerializationError
@@ -1029,7 +1070,8 @@ func TestBhvHeaders502_StoreApi_AResponseHeaderThatDoesNotParseAsItsDeclaredType
 }
 
 // A date-time response header is read into models.DateTime, the SDK's date-time type.
-func TestBhvHeaders800_StoreApi_ADateTimeResponseHeaderIsReadIntoTheDateTimeType(t *testing.T) {
+// bhv: headers800
+func TestStoreApi_ADateTimeResponseHeaderIsReadIntoTheDateTimeType(t *testing.T) {
 	t.Parallel()
 	headers, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-expires-at": "2024-05-06T07:08:09.123+02:00"})
 	if err != nil {
@@ -1041,7 +1083,8 @@ func TestBhvHeaders800_StoreApi_ADateTimeResponseHeaderIsReadIntoTheDateTimeType
 }
 
 // A date-time response header that is not RFC 3339 is a SerializationError naming the header.
-func TestBhvHeaders801_StoreApi_ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError(t *testing.T) {
+// bhv: headers801
+func TestStoreApi_ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	_, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-expires-at": "soon"})
 	var serErr *pkgerrors.SerializationError
@@ -1054,7 +1097,8 @@ func TestBhvHeaders801_StoreApi_ADateTimeResponseHeaderThatIsNotRfc3339RaisesASe
 }
 
 // A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method.
-func TestBhvOperations166_StoreApi_APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod(t *testing.T) {
+// bhv: operations166
+func TestStoreApi_APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod(t *testing.T) {
 	t.Parallel()
 	rt := newMemoRecordingRoundTripper()
 	client := newMemoRecordingClient(t, rt)

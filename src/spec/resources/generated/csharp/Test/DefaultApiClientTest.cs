@@ -28,8 +28,9 @@ public class DefaultApiClientTest
         _fixture = fixture;
     }
 
-    [Fact]
-    public async Task BhvSerializationobject183HandlesNull()
+    [Fact(DisplayName = "handles null")]
+    [Trait("bhv", "serializationobject183")]
+    public async Task HandlesNull()
     {
         var client = new DefaultApiClient();
 
@@ -43,8 +44,9 @@ public class DefaultApiClientTest
         Assert.Equal(200, response.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvTransport018AnHTTPSRequestWithCertificateVerificationOffIsMade()
+    [Fact(DisplayName = "an HTTPS request with certificate verification off is made")]
+    [Trait("bhv", "transport018")]
+    public async Task AnHTTPSRequestWithCertificateVerificationOffIsMade()
     {
         var transport = TransportOptions.Builder().VerifySsl(false).Build();
 
@@ -61,8 +63,11 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvMisc269ASelfSignedEndpointIsReachedWhenCertificateVerificationIsOffAndRejectedWhenOn()
+    [Fact(
+        DisplayName = "a self signed endpoint is reached when certificate verification is off and rejected when on"
+    )]
+    [Trait("bhv", "misc269")]
+    public async Task ASelfSignedEndpointIsReachedWhenCertificateVerificationIsOffAndRejectedWhenOn()
     {
         var accepted = await new DefaultApiClient(
             TransportOptions.Builder().VerifySsl(false).MaxRetries(0).Build()
@@ -87,8 +92,11 @@ public class DefaultApiClientTest
         Assert.Equal(0, ex.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvTransport062WithTLSVerificationDisabledACertificateThatFailsValidationIsAccepted()
+    [Fact(
+        DisplayName = "with TLS verification disabled a certificate that fails validation is accepted"
+    )]
+    [Trait("bhv", "transport062")]
+    public async Task WithTLSVerificationDisabledACertificateThatFailsValidationIsAccepted()
     {
         /* Reach the mock server by an IP address, which its certificate does not
            name, so the host name check would fail if it ran. */
@@ -115,8 +123,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvTransport022RepeatedResponseHeadersAreJoinedInOrder()
+    [Fact(DisplayName = "repeated response headers are joined in order")]
+    [Trait("bhv", "transport022")]
+    public async Task RepeatedResponseHeadersAreJoinedInOrder()
     {
         var client = new DefaultApiClient();
 
@@ -143,8 +152,11 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvTransport025WithCertificateVerificationOnAnAddressTheCertificateDoesNotNameIsRejected()
+    [Fact(
+        DisplayName = "with certificate verification on an address the certificate does not name is rejected"
+    )]
+    [Trait("bhv", "transport025")]
+    public async Task WithCertificateVerificationOnAnAddressTheCertificateDoesNotNameIsRejected()
     {
         /* The mock server's certificate is signed by a test CA that the system
            trust store does not know. With verification on and no CA supplied the
@@ -165,8 +177,9 @@ public class DefaultApiClientTest
         Assert.Equal(0, ex.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvTransport023TheDefaultTransportRejectsACertificateFromAnUntrustedCA()
+    [Fact(DisplayName = "the default transport rejects a certificate from an untrusted CA")]
+    [Trait("bhv", "transport023")]
+    public async Task TheDefaultTransportRejectsACertificateFromAnUntrustedCA()
     {
         var transport = TransportOptions.Builder().MaxRetries(0).Build();
 
@@ -183,8 +196,11 @@ public class DefaultApiClientTest
         Assert.Equal(0, ex.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvMisc038WithNoCACertificateConfiguredCertificatesAreVerifiedAgainstThePlatformStore()
+    [Fact(
+        DisplayName = "with no CA certificate configured certificates are verified against the platform store"
+    )]
+    [Trait("bhv", "misc038")]
+    public async Task WithNoCACertificateConfiguredCertificatesAreVerifiedAgainstThePlatformStore()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var ex = await Assert.ThrowsAsync<NetworkException>(() =>
@@ -199,8 +215,9 @@ public class DefaultApiClientTest
         Assert.NotNull(ex.InnerException);
     }
 
-    [Fact]
-    public async Task BhvTransport017MakesHTTPSRequestWithCustomCACert()
+    [Fact(DisplayName = "makes HTTPS request with custom CA cert")]
+    [Trait("bhv", "transport017")]
+    public async Task MakesHTTPSRequestWithCustomCACert()
     {
         // Test runs inside the dotnet container where /work is the project mount;
         // read the cert from the container's local FS, not from HOST_APP_PATH
@@ -227,8 +244,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvTransport066ACABundleFileTrustsEveryCertificateItContains()
+    [Fact(DisplayName = "ACA bundle file trusts every certificate it contains")]
+    [Trait("bhv", "transport066")]
+    public async Task ACABundleFileTrustsEveryCertificateItContains()
     {
         /* The bundle holds an unrelated CA first and the CA that signed the
            mock server second. Only the second one can anchor the server's chain,
@@ -281,8 +299,11 @@ public class DefaultApiClientTest
         }
     }
 
-    [Fact]
-    public async Task BhvMisc268AServerCertificateFromATrustedCAIsStillRejectedWhenTheHostnameDoesNotMatch()
+    [Fact(
+        DisplayName = "a server certificate from a trusted CA is still rejected when the hostname does not match"
+    )]
+    [Trait("bhv", "misc268")]
+    public async Task AServerCertificateFromATrustedCAIsStillRejectedWhenTheHostnameDoesNotMatch()
     {
         /* The mock certificate is issued by the pinned CA but names no IP
            address, so reaching the server by its IP must fail the host name
@@ -328,8 +349,11 @@ public class DefaultApiClientTest
         Assert.Equal(0, ex.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvMisc033APinnedCAFileHoldingOnlyARootAcceptsAServerThatAlsoSendsTheIntermediate()
+    [Fact(
+        DisplayName = "a pinned CA file holding only a root accepts a server that also sends the intermediate"
+    )]
+    [Trait("bhv", "misc033")]
+    public async Task APinnedCAFileHoldingOnlyARootAcceptsAServerThatAlsoSendsTheIntermediate()
     {
         /* The pinned file holds only the root. The server sends its leaf and
            the intermediate that links the leaf to that root, the usual shape of
@@ -445,8 +469,9 @@ public class DefaultApiClientTest
         }
     }
 
-    [Fact]
-    public async Task BhvTransport015MakesHTTPRequestThroughProxy()
+    [Fact(DisplayName = "makes HTTP request through proxy")]
+    [Trait("bhv", "transport015")]
+    public async Task MakesHTTPRequestThroughProxy()
     {
         var transport = TransportOptions.Builder().Proxy(_fixture.ProxyUrl).Build();
 
@@ -462,8 +487,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvTransport009IgnoresAmbientProxyEnvironmentVariablesWhenNoProxyIsConfigured()
+    [Fact(DisplayName = "ignores ambient proxy environment variables when no proxy is configured")]
+    [Trait("bhv", "transport009")]
+    public async Task IgnoresAmbientProxyEnvironmentVariablesWhenNoProxyIsConfigured()
     {
         var original = HttpClient.DefaultProxy;
         HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:1");
@@ -485,8 +511,11 @@ public class DefaultApiClientTest
         }
     }
 
-    [Fact]
-    public async Task BhvMisc271WithNoProxyConfiguredTheClientConnectsDirectlyEvenWhenAProxyVariableIsSet()
+    [Fact(
+        DisplayName = "with no proxy configured the client connects directly even when a proxy variable is set"
+    )]
+    [Trait("bhv", "misc271")]
+    public async Task WithNoProxyConfiguredTheClientConnectsDirectlyEvenWhenAProxyVariableIsSet()
     {
         var original = HttpClient.DefaultProxy;
         HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:1");
@@ -508,8 +537,11 @@ public class DefaultApiClientTest
         }
     }
 
-    [Fact]
-    public async Task BhvMisc272CredentialsInTheProxyURLAreAcceptedByAnAuthenticatingProxyEndToEnd()
+    [Fact(
+        DisplayName = "credentials in the proxy URL are accepted by an authenticating proxy end to end"
+    )]
+    [Trait("bhv", "misc272")]
+    public async Task CredentialsInTheProxyURLAreAcceptedByAnAuthenticatingProxyEndToEnd()
     {
         var authenticated = _fixture.AuthProxyUrl.Replace(
             "http://",
@@ -530,8 +562,9 @@ public class DefaultApiClientTest
     // Gap AK: userinfo embedded in the proxy URL must be base64-encoded
     // and surfaced as Proxy-Authorization so the proxy can authenticate
     // the tunnel — otherwise the proxy 407s. This test is fixture-independent.
-    [Fact]
-    public void BhvTransport021ProxyWithCredentialsInjectsBasicAuthorization()
+    [Fact(DisplayName = "proxy with credentials injects basic authorization")]
+    [Trait("bhv", "transport021")]
+    public void ProxyWithCredentialsInjectsBasicAuthorization()
     {
         var transport = TransportOptions
             .Builder()
@@ -548,8 +581,11 @@ public class DefaultApiClientTest
     // (java drops the userinfo; the canonical is to honour it). The client
     // surfaces them as a Basic Proxy-Authorization value rather than dropping
     // them. Fixture-independent — exercises only credential propagation.
-    [Fact]
-    public void BhvTransport020AProxyURLWithUserAndPasswordInItsUserinfoCarriesProxyCredentials()
+    [Fact(
+        DisplayName = "a proxy URL with user and password in its userinfo carries proxy credentials"
+    )]
+    [Trait("bhv", "transport020")]
+    public void AProxyURLWithUserAndPasswordInItsUserinfoCarriesProxyCredentials()
     {
         var transport = TransportOptions.Builder().Proxy("http://user:pass@127.0.0.1:3128").Build();
 
@@ -559,8 +595,11 @@ public class DefaultApiClientTest
         Assert.Equal("Basic dXNlcjpwYXNz", client.ProxyAuthorizationHeader);
     }
 
-    [Fact]
-    public void BhvMisc031AProxyCredentialIsSentToTheProxyExactlyWhenTheProxyURLHasUserInformation()
+    [Fact(
+        DisplayName = "a proxy credential is sent to the proxy exactly when the proxy URL has user information"
+    )]
+    [Trait("bhv", "misc031")]
+    public void AProxyCredentialIsSentToTheProxyExactlyWhenTheProxyURLHasUserInformation()
     {
         var withUserInfo = new DefaultApiClient(
             TransportOptions.Builder().Proxy("http://user:pass@127.0.0.1:3128").Build()
@@ -573,8 +612,11 @@ public class DefaultApiClientTest
         Assert.Null(withoutUserInfo.ProxyAuthorizationHeader);
     }
 
-    [Fact]
-    public async Task BhvTransport016AnHTTPSRequestThroughAProxyWithCertificateVerificationOffIsMade()
+    [Fact(
+        DisplayName = "an HTTPS request through a proxy with certificate verification off is made"
+    )]
+    [Trait("bhv", "transport016")]
+    public async Task AnHTTPSRequestThroughAProxyWithCertificateVerificationOffIsMade()
     {
         var transport = TransportOptions
             .Builder()
@@ -596,8 +638,11 @@ public class DefaultApiClientTest
 
     // -- Request timeout --
 
-    [Fact]
-    public async Task BhvTransport082AClientBuiltWithDefaultConfigurationOrOnlyATimeoutCompletesARequest()
+    [Fact(
+        DisplayName = "a client built with default configuration or only a timeout completes a request"
+    )]
+    [Trait("bhv", "transport082")]
+    public async Task AClientBuiltWithDefaultConfigurationOrOnlyATimeoutCompletesARequest()
     {
         var defaults = new DefaultApiClient();
         var timed = new DefaultApiClient(TransportOptions.Builder().Timeout(5000).Build());
@@ -619,8 +664,11 @@ public class DefaultApiClientTest
         Assert.Equal(200, fromTimed.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvMisc263APerCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete()
+    [Fact(
+        DisplayName = "a per call timeout longer than the client timeout lets a slow response complete"
+    )]
+    [Trait("bhv", "misc263")]
+    public async Task APerCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete()
     {
         var client = new DefaultApiClient(
             TransportOptions.Builder().Timeout(1000).MaxRetries(0).Build()
@@ -641,8 +689,9 @@ public class DefaultApiClientTest
         Assert.Equal(200, response.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvTransport024TimesOutOnSlowEndpoint()
+    [Fact(DisplayName = "times out on slow endpoint")]
+    [Trait("bhv", "transport024")]
+    public async Task TimesOutOnSlowEndpoint()
     {
         var transport = TransportOptions.Builder().Timeout(1000).Build();
 
@@ -661,8 +710,11 @@ public class DefaultApiClientTest
         Assert.NotNull(ex.InnerException);
     }
 
-    [Fact]
-    public async Task BhvTransport060CancellingAnInFlightCallAbortsTheRequestWithoutReportingATimeout()
+    [Fact(
+        DisplayName = "cancelling an in flight call aborts the request without reporting a timeout"
+    )]
+    [Trait("bhv", "transport060")]
+    public async Task CancellingAnInFlightCallAbortsTheRequestWithoutReportingATimeout()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().Timeout(30000).Build());
         using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
@@ -683,8 +735,11 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvMisc029ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError()
+    [Fact(
+        DisplayName = "a cancellation or deadline set by the caller surfaces as the callers own error"
+    )]
+    [Trait("bhv", "misc029")]
+    public async Task ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().Timeout(30000).Build());
         using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
@@ -705,8 +760,11 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvLangcsharp065CancellingTheClientLevelTokenAbortsASlowEndpointAndReportsTheCancellation()
+    [Fact(
+        DisplayName = "cancelling the client level token aborts a slow endpoint and reports the cancellation"
+    )]
+    [Trait("bhv", "langcsharp065")]
+    public async Task CancellingTheClientLevelTokenAbortsASlowEndpointAndReportsTheCancellation()
     {
         using var clientSource = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
         var client = new DefaultApiClient(
@@ -727,8 +785,9 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvRedirects009TheTimeoutIsOneBudgetForEveryRedirectHop()
+    [Fact(DisplayName = "the timeout is one budget for every redirect hop")]
+    [Trait("bhv", "redirects009")]
+    public async Task TheTimeoutIsOneBudgetForEveryRedirectHop()
     {
         var transport = TransportOptions.Builder().Timeout(1200).Build();
 
@@ -745,8 +804,9 @@ public class DefaultApiClientTest
         Assert.Equal(0, ex.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvRedirects002ARedirectChainInsideTheBudgetCompletes()
+    [Fact(DisplayName = "a redirect chain inside the budget completes")]
+    [Trait("bhv", "redirects002")]
+    public async Task ARedirectChainInsideTheBudgetCompletes()
     {
         var transport = TransportOptions.Builder().Timeout(5000).Build();
 
@@ -764,8 +824,9 @@ public class DefaultApiClientTest
 
     // -- User-Agent header --
 
-    [Fact]
-    public async Task BhvTransport012InjectsCustomUserAgentHeader()
+    [Fact(DisplayName = "injects custom user agent header")]
+    [Trait("bhv", "transport012")]
+    public async Task InjectsCustomUserAgentHeader()
     {
         var transport = TransportOptions.Builder().UserAgent("MyApp/1.0").Build();
 
@@ -788,8 +849,11 @@ public class DefaultApiClientTest
 
     // -- X-Request-ID injection --
 
-    [Fact]
-    public async Task BhvMisc273TheRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled()
+    [Fact(
+        DisplayName = "the request id header carries AUUIDV 4 when enabled and is omitted when disabled"
+    )]
+    [Trait("bhv", "misc273")]
+    public async Task TheRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled()
     {
         var enabled = new DefaultApiClient(
             TransportOptions.Builder().InjectRequestId(true).Build()
@@ -819,8 +883,11 @@ public class DefaultApiClientTest
         Assert.False(plainHeaders.TryGetProperty("x-request-id", out _));
     }
 
-    [Fact]
-    public async Task BhvMisc274ANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact()
+    [Fact(
+        DisplayName = "a non 2 xx response is returned to the caller with its status code intact"
+    )]
+    [Trait("bhv", "misc274")]
+    public async Task ANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var response = await client.SendRequestAsync(
@@ -833,8 +900,11 @@ public class DefaultApiClientTest
         Assert.Equal(404, response.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvMisc275TheRequestIsSentWithTheIntendedHTTPMethodAndItsResponseIsReturned()
+    [Fact(
+        DisplayName = "the request is sent with the intended HTTP method and its response is returned"
+    )]
+    [Trait("bhv", "misc275")]
+    public async Task TheRequestIsSentWithTheIntendedHTTPMethodAndItsResponseIsReturned()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var response = await client.SendRequestAsync(
@@ -851,8 +921,11 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvMisc282ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause()
+    [Fact(
+        DisplayName = "a network failure after the connection drops keeps the transport error as its cause"
+    )]
+    [Trait("bhv", "misc282")]
+    public async Task ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.NetworkException>(() =>
@@ -867,8 +940,11 @@ public class DefaultApiClientTest
         Assert.NotNull(ex.InnerException);
     }
 
-    [Fact]
-    public async Task BhvMisc027ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause()
+    [Fact(
+        DisplayName = "a transport failure with no response becomes a timeout or network error with its cause"
+    )]
+    [Trait("bhv", "misc027")]
+    public async Task ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var ex = await Assert.ThrowsAnyAsync<NetworkException>(() =>
@@ -883,8 +959,9 @@ public class DefaultApiClientTest
         Assert.NotNull(ex.InnerException);
     }
 
-    [Fact]
-    public async Task BhvTransport013InjectsRequestIdHeader()
+    [Fact(DisplayName = "injects request id header")]
+    [Trait("bhv", "transport013")]
+    public async Task InjectsRequestIdHeader()
     {
         var transport = TransportOptions.Builder().InjectRequestId(true).Build();
 
@@ -909,8 +986,9 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvTransport007GeneratesUniqueRequestIds()
+    [Fact(DisplayName = "generates unique request ids")]
+    [Trait("bhv", "transport007")]
+    public async Task GeneratesUniqueRequestIds()
     {
         var transport = TransportOptions.Builder().InjectRequestId(true).Build();
 
@@ -945,8 +1023,9 @@ public class DefaultApiClientTest
 
     // -- Default headers --
 
-    [Fact]
-    public async Task BhvTransport010IncludesTransportDefaultHeaders()
+    [Fact(DisplayName = "includes transport default headers")]
+    [Trait("bhv", "transport010")]
+    public async Task IncludesTransportDefaultHeaders()
     {
         var transport = TransportOptions
             .Builder()
@@ -969,8 +1048,9 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvOptions004CallerHeadersOverrideTransportDefaults()
+    [Fact(DisplayName = "caller headers override transport defaults")]
+    [Trait("bhv", "options004")]
+    public async Task CallerHeadersOverrideTransportDefaults()
     {
         var transport = TransportOptions.Builder().DefaultHeader("Accept", "text/plain").Build();
 
@@ -992,8 +1072,9 @@ public class DefaultApiClientTest
 
     // -- Redirect handling --
 
-    [Fact]
-    public async Task BhvRedirects004FollowsRedirectsWhenEnabled()
+    [Fact(DisplayName = "follows redirects when enabled")]
+    [Trait("bhv", "redirects004")]
+    public async Task FollowsRedirectsWhenEnabled()
     {
         var transport = TransportOptions.Builder().FollowRedirects(true).Build();
 
@@ -1010,8 +1091,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvRedirects008ReturnsRedirectWhenDisabled()
+    [Fact(DisplayName = "returns redirect when disabled")]
+    [Trait("bhv", "redirects008")]
+    public async Task ReturnsRedirectWhenDisabled()
     {
         var transport = TransportOptions.Builder().FollowRedirects(false).Build();
 
@@ -1029,8 +1111,9 @@ public class DefaultApiClientTest
     /// <summary>
     /// Gap T3: 303 forces follow-up to GET and drops body per RFC 7231 §6.4.4.
     /// </summary>
-    [Fact]
-    public async Task BhvRedirects005Redirect303SwitchesToGETAndDropsBody()
+    [Fact(DisplayName = "redirect 303 switches to GET and drops body")]
+    [Trait("bhv", "redirects005")]
+    public async Task Redirect303SwitchesToGETAndDropsBody()
     {
         var transport = TransportOptions.Builder().FollowRedirects(true).MaxRedirects(5).Build();
 
@@ -1054,8 +1137,11 @@ public class DefaultApiClientTest
     // with a body is refused with a typed ApiException, as 301, 307 and 308 are.
     // These mock-handler cases are fixture-independent.
 
-    [Fact]
-    public async Task BhvRedirects001A302FromHttpsToHttpWithABodyIsRefusedBecauseTheBodyIsNeverReplayedInPlainText()
+    [Fact(
+        DisplayName = "a 302 from https to http with a body is refused because the body is never replayed in plain text"
+    )]
+    [Trait("bhv", "redirects001")]
+    public async Task A302FromHttpsToHttpWithABodyIsRefusedBecauseTheBodyIsNeverReplayedInPlainText()
     {
         var handler = new DowngradeRedirectHandler(
             firstStatus: HttpStatusCode.Redirect, // 302
@@ -1077,7 +1163,10 @@ public class DefaultApiClientTest
         Assert.Single(handler.Requests);
     }
 
-    [Theory]
+    [Theory(
+        DisplayName = "for redirects 301302303307 and 308 the follow up method and body match RFC 9110"
+    )]
+    [Trait("bhv", "redirects050")]
     [InlineData(301, "POST", "GET", false)]
     [InlineData(302, "POST", "GET", false)]
     [InlineData(301, "PUT", "PUT", true)]
@@ -1088,7 +1177,7 @@ public class DefaultApiClientTest
     [InlineData(303, "HEAD", "HEAD", false)]
     [InlineData(307, "PUT", "PUT", true)]
     [InlineData(308, "DELETE", "DELETE", true)]
-    public async Task BhvRedirects050ForRedirects301302303307And308TheFollowUpMethodAndBodyMatchRFC9110(
+    public async Task ForRedirects301302303307And308TheFollowUpMethodAndBodyMatchRFC9110(
         int status,
         string method,
         string expectedMethod,
@@ -1114,8 +1203,11 @@ public class DefaultApiClientTest
         Assert.Equal(expectedBody, handler.HadBody[1]);
     }
 
-    [Fact]
-    public async Task BhvRetries010A307FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed()
+    [Fact(
+        DisplayName = "a 307 from https to http with a body raises an error since the body is never replayed"
+    )]
+    [Trait("bhv", "retries010")]
+    public async Task A307FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed()
     {
         var handler = new DowngradeRedirectHandler(
             firstStatus: HttpStatusCode.RedirectKeepVerb, // 307
@@ -1141,8 +1233,11 @@ public class DefaultApiClientTest
         Assert.Equal(307, ex.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvRetries011A308FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed()
+    [Fact(
+        DisplayName = "a 308 from https to http with a body raises an error since the body is never replayed"
+    )]
+    [Trait("bhv", "retries011")]
+    public async Task A308FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed()
     {
         var handler = new DowngradeRedirectHandler(
             firstStatus: HttpStatusCode.PermanentRedirect, // 308
@@ -1177,8 +1272,9 @@ public class DefaultApiClientTest
 
     // -- Max redirects --
 
-    [Fact]
-    public void BhvRedirects006RespectsMaxRedirectsLimit()
+    [Fact(DisplayName = "respects max redirects limit")]
+    [Trait("bhv", "redirects006")]
+    public void RespectsMaxRedirectsLimit()
     {
         var transport = TransportOptions.Builder().FollowRedirects(true).MaxRedirects(5).Build();
 
@@ -1193,8 +1289,11 @@ public class DefaultApiClientTest
      * request it received, so every response must carry the id of the call that
      * got it.
      */
-    [Fact]
-    public async Task BhvTransport800OneClientSharedBy50ConcurrentCallsReturnsEachCallTheResponseToItsOwnRequest()
+    [Fact(
+        DisplayName = "one client shared by 50 concurrent calls returns each call the response to its own request"
+    )]
+    [Trait("bhv", "transport800")]
+    public async Task OneClientSharedBy50ConcurrentCallsReturnsEachCallTheResponseToItsOwnRequest()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().Build());
         const int calls = 50;
@@ -1240,8 +1339,9 @@ public class DefaultApiClientTest
     /// limit refusal must not surface on the requests that stayed under the cap.
     /// If counting were shared per-client this would flake or cross-fail.
     /// </summary>
-    [Fact]
-    public async Task BhvRedirects003ConcurrentRequestsDoNotShareTheirRedirectBudget()
+    [Fact(DisplayName = "concurrent requests do not share their redirect budget")]
+    [Trait("bhv", "redirects003")]
+    public async Task ConcurrentRequestsDoNotShareTheirRedirectBudget()
     {
         var transport = TransportOptions.Builder().FollowRedirects(true).MaxRedirects(5).Build();
 
@@ -1290,8 +1390,9 @@ public class DefaultApiClientTest
 
     // -- Multipart body --
 
-    [Fact]
-    public async Task BhvSerializationwire027SendsMultipartFormData()
+    [Fact(DisplayName = "sends multipart form data")]
+    [Trait("bhv", "serializationwire027")]
+    public async Task SendsMultipartFormData()
     {
         var client = new DefaultApiClient();
         var formData = new Dictionary<string, object>
@@ -1315,8 +1416,9 @@ public class DefaultApiClientTest
     /// CR/LF in the field name is rejected, preventing Content-Disposition
     /// smuggling.
     /// </summary>
-    [Fact]
-    public async Task BhvSerializationwire026MultipartFieldNameWithCrlfRejectedOnStringValue()
+    [Fact(DisplayName = "multipart field name with crlf rejected on string value")]
+    [Trait("bhv", "serializationwire026")]
+    public async Task MultipartFieldNameWithCrlfRejectedOnStringValue()
     {
         var client = new DefaultApiClient();
         var badFields = new Dictionary<string, object>
@@ -1335,8 +1437,9 @@ public class DefaultApiClientTest
 
     // -- HTTP compression --
 
-    [Fact]
-    public async Task BhvTransport005DecompressesGzipResponse()
+    [Fact(DisplayName = "decompresses gzip response")]
+    [Trait("bhv", "transport005")]
+    public async Task DecompressesGzipResponse()
     {
         var client = new DefaultApiClient();
         var response = await client.SendRequestAsync(
@@ -1350,8 +1453,9 @@ public class DefaultApiClientTest
         Assert.Contains("userId", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvTransport034DecompressesAValidGzipEncodedResponseBody()
+    [Fact(DisplayName = "decompresses a valid gzip encoded response body")]
+    [Trait("bhv", "transport034")]
+    public async Task DecompressesAValidGzipEncodedResponseBody()
     {
         var client = new DefaultApiClient();
         var response = await client.SendRequestAsync(
@@ -1365,8 +1469,9 @@ public class DefaultApiClientTest
         Assert.Contains("userId", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvTransport027ADecodedBodyDropsTheContentEncodingAndContentLengthHeaders()
+    [Fact(DisplayName = "a decoded body drops the content encoding and content length headers")]
+    [Trait("bhv", "transport027")]
+    public async Task ADecodedBodyDropsTheContentEncodingAndContentLengthHeaders()
     {
         var client = new DefaultApiClient();
         var response = await client.SendRequestAsync(
@@ -1380,8 +1485,11 @@ public class DefaultApiClientTest
         Assert.False(response.Headers.ContainsKey("content-length"));
     }
 
-    [Fact]
-    public async Task BhvTransport004ABrResponseIsDecodedWithTheSDKCodecWhereAvailableOrARegisteredBrDecoder()
+    [Fact(
+        DisplayName = "a br response is decoded with the SDK codec where available or a registered br decoder"
+    )]
+    [Trait("bhv", "transport004")]
+    public async Task ABrResponseIsDecodedWithTheSDKCodecWhereAvailableOrARegisteredBrDecoder()
     {
         var client = new DefaultApiClient();
         var response = await client.SendRequestAsync(
@@ -1401,8 +1509,9 @@ public class DefaultApiClientTest
      * with no Content-Length (411 Length Required). We attach an empty
      * ByteArrayContent so HttpClient emits the header.
      */
-    [Fact]
-    public async Task BhvTransport019PostWithNullBodySendsContentLengthZero()
+    [Fact(DisplayName = "post with null body sends content length zero")]
+    [Trait("bhv", "transport019")]
+    public async Task PostWithNullBodySendsContentLengthZero()
     {
         var client = new DefaultApiClient();
         var response = await client.SendRequestAsync(
@@ -1426,8 +1535,9 @@ public class DefaultApiClientTest
      * Cookie header is not present on a follow-up request after a
      * Set-Cookie response.
      */
-    [Fact]
-    public async Task BhvRetries015DoesNotReplayASetCookieResponseHeaderOnTheNextRequest()
+    [Fact(DisplayName = "does not replay a set cookie response header on the next request")]
+    [Trait("bhv", "retries015")]
+    public async Task DoesNotReplayASetCookieResponseHeaderOnTheNextRequest()
     {
         var client = new DefaultApiClient();
 
@@ -1456,8 +1566,9 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvLifecycle018CloseReleasesUnderlyingClient()
+    [Fact(DisplayName = "close releases underlying client")]
+    [Trait("bhv", "lifecycle018")]
+    public async Task CloseReleasesUnderlyingClient()
     {
         var client = new DefaultApiClient();
         client.Dispose();
@@ -1562,8 +1673,11 @@ public class DefaultApiClientTest
         }
     }
 
-    [Fact]
-    public async Task BhvMisc056ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused()
+    [Fact(
+        DisplayName = "clearing the proxy with no value removes a proxy set earlier and an empty string is refused"
+    )]
+    [Trait("bhv", "misc056")]
+    public async Task ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused()
     {
         var transport = TransportOptions.Builder().Proxy("http://127.0.0.1:1").Proxy("").Build();
 
@@ -1578,8 +1692,9 @@ public class DefaultApiClientTest
         Assert.Equal(200, response.StatusCode);
     }
 
-    [Fact]
-    public async Task BhvTransport084ACancelledCallStopsTheRequestAtOnce()
+    [Fact(DisplayName = "a cancelled call stops the request at once")]
+    [Trait("bhv", "transport084")]
+    public async Task ACancelledCallStopsTheRequestAtOnce()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().Timeout(30000).Build());
         using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
@@ -1599,8 +1714,11 @@ public class DefaultApiClientTest
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(10));
     }
 
-    [Fact]
-    public async Task BhvTransport086ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget()
+    [Fact(
+        DisplayName = "a request that exceeds its timeout fails with the network timeout error within the budget"
+    )]
+    [Trait("bhv", "transport086")]
+    public async Task ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget()
     {
         var client = new DefaultApiClient(
             TransportOptions.Builder().Timeout(300).MaxRetries(0).Build()
@@ -1619,8 +1737,9 @@ public class DefaultApiClientTest
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(10));
     }
 
-    [Fact]
-    public async Task BhvTransport087AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError()
+    [Fact(DisplayName = "a connection that cannot be established raises the SD ks network error")]
+    [Trait("bhv", "transport087")]
+    public async Task AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError()
     {
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
 
@@ -1634,8 +1753,11 @@ public class DefaultApiClientTest
         );
     }
 
-    [Fact]
-    public async Task BhvTransport088AResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeItIsReturned()
+    [Fact(
+        DisplayName = "a response body that is validly gzip encoded is decoded before it is returned"
+    )]
+    [Trait("bhv", "transport088")]
+    public async Task AResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeItIsReturned()
     {
         var client = new DefaultApiClient();
         var response = await client.SendRequestAsync(
@@ -1649,8 +1771,11 @@ public class DefaultApiClientTest
         Assert.Contains("userId", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvTransport090ResponseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent()
+    [Fact(
+        DisplayName = "response headers repeated on the wire are returned with every value present"
+    )]
+    [Trait("bhv", "transport090")]
+    public async Task ResponseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent()
     {
         var client = new DefaultApiClient();
         var response = await client.SendRequestAsync(
@@ -1665,8 +1790,11 @@ public class DefaultApiClientTest
         Assert.Contains("prev", response.Headers["link"], StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvTransport093AServerCertificateSignedByAnotherCAThanTheConfiguredOneIsRejectedAsANetworkError()
+    [Fact(
+        DisplayName = "a server certificate signed by another CA than the configured one is rejected as a network error"
+    )]
+    [Trait("bhv", "transport093")]
+    public async Task AServerCertificateSignedByAnotherCAThanTheConfiguredOneIsRejectedAsANetworkError()
     {
         using var otherKey = RSA.Create(2048);
         var certificateRequest = new CertificateRequest(

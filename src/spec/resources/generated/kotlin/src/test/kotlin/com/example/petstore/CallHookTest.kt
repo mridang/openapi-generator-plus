@@ -9,6 +9,7 @@ package com.example.petstore
 
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class CallHookTest {
@@ -24,7 +25,8 @@ class CallHookTest {
         }
 
     @Test
-    @DisplayName("bhvHooks020 chained hooks start in order finish their observers in reverse and skip a no op hook")
+    @Tag("hooks020")
+    @DisplayName("chained hooks start in order finish their observers in reverse and skip a no op hook")
     fun chainOrdersStartAndFinish() {
         val log = mutableListOf<String>()
         val silent =
@@ -42,8 +44,9 @@ class CallHookTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin010 a failing observer does not stop the other observers from being told the outcome")
-    fun bhvLangkotlin010AFailingObserverDoesNotStopTheOtherObserversFromBeingToldTheOutcome() {
+    @Tag("langkotlin010")
+    @DisplayName("a failing observer does not stop the other observers from being told the outcome")
+    fun aFailingObserverDoesNotStopTheOtherObserversFromBeingToldTheOutcome() {
         val log = mutableListOf<String>()
         val failing = CallHook { _, _ -> CallObserver { throw IllegalStateException("observer") } }
 
@@ -56,8 +59,9 @@ class CallHookTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin011 a hook sees the request as edited by the hooks that ran before it")
-    fun bhvLangkotlin011AHookSeesTheRequestAsEditedByTheHooksThatRanBeforeIt() {
+    @Tag("langkotlin011")
+    @DisplayName("a hook sees the request as edited by the hooks that ran before it")
+    fun aHookSeesTheRequestAsEditedByTheHooksThatRanBeforeIt() {
         val first =
             CallHook { _, headers ->
                 headers["X-Step"] = "one"

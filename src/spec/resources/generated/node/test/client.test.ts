@@ -48,14 +48,16 @@ import { Pet } from "../src/models/index.js";
 describe("Client", () => {
   const authenticator = new BearerAuthenticator("/api/v3", "test-token");
 
-  test("bhv misc 203 calling close on a client that is already closed does nothing and raises no error", async () => {
+  // bhv: misc203
+  test("calling close on a client that is already closed does nothing and raises no error", async () => {
     const client = new Client(authenticator);
     await client.close();
 
     await expect(client.close()).resolves.toBeUndefined();
   });
 
-  test("bhv misc 206 a client built with only a default authenticator takes its host from that authenticator", () => {
+  // bhv: misc206
+  test("a client built with only a default authenticator takes its host from that authenticator", () => {
     const onlyDefault = new BearerAuthenticator(
       "https://only-default.example.com",
       "tok",
@@ -63,19 +65,22 @@ describe("Client", () => {
 
     expect(() => new Client(onlyDefault)).not.toThrow();
   });
-  test("bhv lifecycle 012 construct with authenticator only", () => {
+  // bhv: lifecycle012
+  test("construct with authenticator only", () => {
     const client = new Client(authenticator);
 
     expect(client).toBeDefined();
   });
 
-  test("bhv lifecycle 010 construct with authenticator and nil transport options", () => {
+  // bhv: lifecycle010
+  test("construct with authenticator and nil transport options", () => {
     const client = new Client(authenticator, undefined, {});
 
     expect(client).toBeDefined();
   });
 
-  test("bhv lifecycle 011 construct with authenticator and transport options", () => {
+  // bhv: lifecycle011
+  test("construct with authenticator and transport options", () => {
     const transport = TransportOptions.builder().build();
 
     const client = new Client(authenticator, transport);
@@ -83,7 +88,8 @@ describe("Client", () => {
     expect(client).toBeDefined();
   });
 
-  test("bhv langnode 037 a client built with an authenticator default transport and a client level signal works", () => {
+  // bhv: langnode037
+  test("a client built with an authenticator default transport and a client level signal works", () => {
     const controller = new AbortController();
     const transport = TransportOptions.builder()
       .cancellationToken(controller.signal)
@@ -96,7 +102,8 @@ describe("Client", () => {
     expect(Client.withAuthenticator(authenticator, transport)).toBeDefined();
   });
 
-  test("bhv langnode 038 the client options hand the call hook to every API object", async () => {
+  // bhv: langnode038
+  test("the client options hand the call hook to every API object", async () => {
     const stub = (async () =>
       new Response('{"id":1,"name":"x","photoUrls":[]}', {
         status: 200,
@@ -141,19 +148,22 @@ describe("Client", () => {
       }
     });
 
-    test("bhv lifecycle 014 reads the token from the environment when none is passed", () => {
+    // bhv: lifecycle014
+    test("a client built without a token reads it from the environment", () => {
       process.env[variable] = "from-env";
 
       expect(Client.withToken("/api/v3")).toBeDefined();
     });
 
-    test("bhv lifecycle 017 with Token takes a token provider instead of a token", () => {
+    // bhv: lifecycle017
+    test("with Token takes a token provider instead of a token", () => {
       expect(
         Client.withToken("/api/v3", async () => "rotating-token"),
       ).toBeDefined();
     });
 
-    test("bhv lifecycle 013 fails when the client is built with no token and no variable", () => {
+    // bhv: lifecycle013
+    test("fails when the client is built with no token and no variable", () => {
       delete process.env[variable];
 
       expect(() => Client.withToken("/api/v3")).toThrow(
@@ -163,7 +173,8 @@ describe("Client", () => {
       );
     });
 
-    test("bhv config 025 an empty base URL or token environment value counts as unset and fails naming it", () => {
+    // bhv: config025
+    test("an empty base URL or token environment value counts as unset and fails naming it", () => {
       process.env[variable] = "";
 
       expect(() => Client.withToken("/api/v3")).toThrow(
@@ -173,7 +184,8 @@ describe("Client", () => {
       );
     });
 
-    test("bhv lifecycle 028 an explicit host and token win over the environment", async () => {
+    // bhv: lifecycle028
+    test("an explicit host and token win over the environment", async () => {
       process.env[variable] = "env-token";
       const seen: Array<{ url: string; authorization: string | undefined }> =
         [];
@@ -205,7 +217,8 @@ describe("Client", () => {
       expect(seen[0]!.authorization).toBe("Bearer arg-token");
     });
 
-    test("bhv lifecycle 032 a token passed to the client is preferred to the one in the environment", async () => {
+    // bhv: lifecycle032
+    test("a token passed to the client is preferred to the one in the environment", async () => {
       process.env[variable] = "env-token";
       const seen: Array<string | undefined> = [];
       const stub = (async (
@@ -231,20 +244,23 @@ describe("Client", () => {
       expect(seen[0]).toBe("Bearer arg-token");
     });
 
-    test("bhv authbasic 012 an empty variable counts as unset", () => {
+    // bhv: authbasic012
+    test("an empty variable counts as unset", () => {
       process.env[variable] = "";
 
       expect(() => Client.withToken("/api/v3")).toThrow(TypeError);
     });
   });
 
-  test("bhv lifecycle 039 a client with no host or an empty token is refused at construction", () => {
+  // bhv: lifecycle039
+  test("a client with no host or an empty token is refused at construction", () => {
     expect(() => Client.withToken("", "valid-token")).toThrow(TypeError);
     expect(() => Client.withToken("/api/v3", "")).toThrow(TypeError);
     expect(Client.withToken("/api/v3", "valid-token")).toBeDefined();
   });
 
-  test("bhv retries 043 an unauthorized response is returned after one request when no authenticator can refresh", async () => {
+  // bhv: retries043
+  test("an unauthorized response is returned after one request when no authenticator can refresh", async () => {
     let calls = 0;
     const stub = (async (): Promise<Response> => {
       calls++;
@@ -267,7 +283,8 @@ describe("Client", () => {
     expect(calls).toBe(1);
   });
 
-  test("bhv lifecycle 042 a client built with a caller supplied HTTP transport sends its requests through it", async () => {
+  // bhv: lifecycle042
+  test("a client built with a caller supplied HTTP transport sends its requests through it", async () => {
     const calls: string[] = [];
     const transport = TransportOptions.builder()
       .fetch((async (input: string | URL | Request) => {
@@ -293,7 +310,8 @@ describe("Client", () => {
     expect(calls[0]).toContain("/store/inventory");
   });
 
-  test("bhv lifecycle 045 closing the SDK client does not close an HTTP client or session the caller supplied", async () => {
+  // bhv: lifecycle045
+  test("closing the SDK client does not close an HTTP client or session the caller supplied", async () => {
     let called = 0;
     const customFetch = (async () => {
       called++;
@@ -348,7 +366,8 @@ describe("Client", () => {
       };
     }
 
-    test("bhv langnode 039 an operation uses the credential of the scheme its spec names", async () => {
+    // bhv: langnode039
+    test("an operation uses the credential of the scheme its spec names", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         {
@@ -362,7 +381,8 @@ describe("Client", () => {
       expect(seen[0]!.headers["Authorization"]).toBe("Bearer bearer-token");
     });
 
-    test("bhv auth 043 each operation sends only the credential of the scheme it names", async () => {
+    // bhv: auth043
+    test("each operation sends only the credential of the scheme it names", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         {
@@ -378,7 +398,8 @@ describe("Client", () => {
       expect(seen[0]!.headers["Authorization"]).toBeUndefined();
     });
 
-    test("bhv auth 045 an operations scheme credential replaces the default Authorization header", async () => {
+    // bhv: auth045
+    test("an operations scheme credential replaces the default Authorization header", async () => {
       const seen: Array<Record<string, string>> = [];
       const stub = (async (
         _input: string | URL | Request,
@@ -406,7 +427,8 @@ describe("Client", () => {
       expect(seen[0]!["Authorization"]).toBe("Bearer bearer-token");
     });
 
-    test("bhv operations 148 an operation uses the first scheme of its security requirement that the client holds", async () => {
+    // bhv: operations148
+    test("an operation uses the first scheme of its security requirement that the client holds", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         {
@@ -422,7 +444,8 @@ describe("Client", () => {
       expect(seen[0]!.headers["Authorization"]).toBeUndefined();
     });
 
-    test("bhv auth 046 an operation that inherits document level security sends the clients authenticator", async () => {
+    // bhv: auth046
+    test("an operation that inherits document level security sends the clients authenticator", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         {
@@ -437,7 +460,8 @@ describe("Client", () => {
       expect(seen[0]!.headers["Authorization"]).toBe("Bearer default-token");
     });
 
-    test("bhv auth 047 with several schemes the client uses the first it holds and sends none when it holds none", async () => {
+    // bhv: auth047
+    test("with several schemes the client uses the first it holds and sends none when it holds none", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         { adminBasic: new AdminBasicAuthenticator(host, "a", "b") },
@@ -450,7 +474,8 @@ describe("Client", () => {
       expect(seen[0]!.headers["X-API-Key"]).toBeUndefined();
     });
 
-    test("bhv lifecycle 016 with token fails when no token provider or environment variable gives one", async () => {
+    // bhv: lifecycle016
+    test("with token fails when no token provider or environment variable gives one", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         { adminBasic: new AdminBasicAuthenticator(host, "a", "b") },
@@ -463,7 +488,8 @@ describe("Client", () => {
       expect(seen[0]!.headers["X-API-Key"]).toBeUndefined();
     });
 
-    test("bhv auth 044 an operation that declares no security requirement sends no credential on the wire", async () => {
+    // bhv: auth044
+    test("an operation that declares no security requirement sends no credential on the wire", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         { authenticator: new BearerAuthenticator(host, "default-token") },
@@ -475,7 +501,8 @@ describe("Client", () => {
       expect(seen[0]!.headers["Authorization"]).toBeUndefined();
     });
 
-    test("bhv lifecycle 030 the base URL comes from the default authenticator then the first scheme credential", async () => {
+    // bhv: lifecycle030
+    test("the base URL comes from the default authenticator then the first scheme credential", async () => {
       const first = recordingTransport();
       await new Client(
         {
@@ -513,7 +540,8 @@ describe("Client", () => {
       );
     });
 
-    test("bhv lifecycle 015 takes one optional keyword credential per security scheme named after it", () => {
+    // bhv: lifecycle015
+    test("takes one optional keyword credential per security scheme named after it", () => {
       const credentials: ClientCredentials = {
         apiKeyHeader: new ApiKeyHeaderAuthenticator(host, "key-token"),
         petStoreBearer: new PetStoreBearerAuthenticator(host, "bearer-token"),
@@ -522,7 +550,8 @@ describe("Client", () => {
       expect(new Client(credentials)).toBeDefined();
     });
 
-    test("bhv misc 197 an operation whose schemes the client does not hold is served by the default authenticator", async () => {
+    // bhv: misc197
+    test("an operation whose schemes the client does not hold is served by the default authenticator", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         new BearerAuthenticator(host, "default-token"),
@@ -535,13 +564,15 @@ describe("Client", () => {
         "Bearer default-token",
       );
     });
-    test("bhv lifecycle 026 a client built with no credential at all is refused", () => {
+    // bhv: lifecycle026
+    test("a client built with no credential at all is refused", () => {
       expect(() => new Client({})).toThrow(
         new TypeError("At least one credential is required"),
       );
     });
 
-    test("bhv auth 025 a credential that sends HTTP requests uses the clients transport", async () => {
+    // bhv: auth025
+    test("a credential that sends HTTP requests uses the clients transport", async () => {
       const { transport, seen } = recordingTransport();
       const client = new Client(
         {
@@ -599,7 +630,8 @@ describe("Client", () => {
       };
     }
 
-    test("bhv langnode 040 a request already running finishes after close", async () => {
+    // bhv: langnode040
+    test("a request already running finishes after close", async () => {
       const { transport, started, release } = gatedFetch();
       const client = new Client(closable, transport);
 
@@ -611,7 +643,8 @@ describe("Client", () => {
       expect((await pending).name).toBe("x");
     });
 
-    test("bhv lifecycle 035 a request after close fails with the closed client error and never reaches the transport", async () => {
+    // bhv: lifecycle035
+    test("a request after close fails with the closed client error and never reaches the transport", async () => {
       const { transport, calls } = gatedFetch();
       const client = new Client(closable, transport);
 
@@ -623,7 +656,8 @@ describe("Client", () => {
       expect(calls()).toBe(0);
     });
 
-    test("bhv lifecycle 036 closing a client a second time raises no error and releases nothing further", async () => {
+    // bhv: lifecycle036
+    test("closing a client a second time raises no error and releases nothing further", async () => {
       const client = new Client(closable);
 
       await client.close();
@@ -631,7 +665,8 @@ describe("Client", () => {
       await expect(client.close()).resolves.toBeUndefined();
     });
 
-    test("bhv misc 184 closing a client returns without waiting for a running request and does not cancel it", async () => {
+    // bhv: misc184
+    test("closing a client returns without waiting for a running request and does not cancel it", async () => {
       const { transport, started, release } = gatedFetch();
       const client = new Client(closable, transport);
       const pending = client.pet.getPetById(1);
@@ -644,7 +679,8 @@ describe("Client", () => {
     });
   });
 
-  test("bhv lifecycle 008 closed client rejects further requests", async () => {
+  // bhv: lifecycle008
+  test("closed client rejects further requests", async () => {
     const client = new Client(authenticator);
 
     await client.close();
@@ -658,7 +694,8 @@ describe("Client", () => {
     );
   });
 
-  test("bhv streaming 021 closing the client cancels open streams and the next read raises the closed client error", async () => {
+  // bhv: streaming021
+  test("closing the client cancels open streams and the next read raises the closed client error", async () => {
     const server = http.createServer((_request, response) => {
       response.writeHead(200, { "content-type": "application/octet-stream" });
       response.write("tick");
@@ -691,7 +728,8 @@ describe("Client", () => {
     }
   });
 
-  test("bhv lifecycle 040 leaving the languages scoped disposal construct closes the client and its transport", async () => {
+  // bhv: lifecycle040
+  test("leaving the languages scoped disposal construct closes the client and its transport", async () => {
     const client = new Client(authenticator);
 
     await client[Symbol.asyncDispose]();
@@ -702,7 +740,8 @@ describe("Client", () => {
     ).rejects.toThrow("closed");
   });
 
-  test("bhv lifecycle 007 close on a client with a supplied transport leaves that transport usable", async () => {
+  // bhv: lifecycle007
+  test("close on a client with a supplied transport leaves that transport usable", async () => {
     let called = 0;
     const customFetch = (async () => {
       called++;
@@ -721,7 +760,8 @@ describe("Client", () => {
     expect(called).toBe(1);
   });
 
-  test("bhv lifecycle 009 closing a client never closes a transport the caller supplied", async () => {
+  // bhv: lifecycle009
+  test("closing a client never closes a transport the caller supplied", async () => {
     let called = 0;
     const customFetch = (async () => {
       called++;
@@ -740,21 +780,24 @@ describe("Client", () => {
     );
   });
 
-  test("bhv lifecycle 006 the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230", () => {
+  // bhv: lifecycle006
+  test("the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230", () => {
     expect(
       () => new BearerAuthenticator("/api/v3", "tok\r\nInjected: yes"),
     ).toThrow(TypeError);
     expect(() => new BearerAuthenticator("/api/v3", "ñoño")).toThrow(TypeError);
   });
 
-  test("bhv lifecycle 005 bearer rejects empty token", () => {
+  // bhv: lifecycle005
+  test("bearer rejects empty token", () => {
     // bearer-no-empty-token-guard: an empty/whitespace token would emit a
     // bare "Authorization: Bearer " header that silently fails auth.
     expect(() => new BearerAuthenticator("/api/v3", "")).toThrow(TypeError);
     expect(() => new BearerAuthenticator("/api/v3", "   ")).toThrow(TypeError);
   });
 
-  test("bhv lifecycle 002 api key header rejects crlf and non ascii", () => {
+  // bhv: lifecycle002
+  test("api key header rejects crlf and non ascii", () => {
     expect(
       () => new ApiKeyHeaderAuthenticator("/api/v3", "abc\r\nInjected: yes"),
     ).toThrow(TypeError);
@@ -763,12 +806,14 @@ describe("Client", () => {
     );
   });
 
-  test("bhv lifecycle 003 api key query accepts non ascii", () => {
+  // bhv: lifecycle003
+  test("api key query accepts non ascii", () => {
     const query = new ApiKeyQueryAuthenticator("/api/v3", "kéy");
     expect(query.getQueryParams()).toEqual({ api_key: "kéy" });
   });
 
-  test("bhv lifecycle 004 the API key authenticator in header mode rejects CR LF and non ASCII characters", () => {
+  // bhv: lifecycle004
+  test("the API key authenticator in header mode rejects CR LF and non ASCII characters", () => {
     // HEADER location must reject anything outside printable ASCII +
     // TAB to prevent header injection (\r\n) and silent UTF-8 mangling.
     expect(
@@ -799,7 +844,8 @@ describe("Client", () => {
     expect(queryAuth.getQueryParams()).toEqual({ api_key: "kéy" });
   });
 
-  test("bhv lifecycle 001 api groups are accessible", () => {
+  // bhv: lifecycle001
+  test("api groups are accessible", () => {
     const client = new Client(authenticator);
 
     expect(client.pet).toBeDefined();
@@ -811,7 +857,8 @@ describe("Client", () => {
 describe("scheme authenticators the spec declares", () => {
   const host = "https://api.example.com";
 
-  test("bhv misc 057 an API key configured for one location is never sent at another location", () => {
+  // bhv: misc057
+  test("an API key configured for one location is never sent at another location", () => {
     for (const [_name, auth, location, expected] of [
       [
         "ApiKeyHeaderAuthenticator",
@@ -854,7 +901,8 @@ describe("scheme authenticators the spec declares", () => {
     }
   });
 
-  test("bhv langnode 049 an empty API key is rejected at construction", () => {
+  // bhv: langnode049
+  test("an empty API key is rejected at construction", () => {
     for (const [, Wrapper] of [
       ["ApiKeyHeaderAuthenticator", ApiKeyHeaderAuthenticator],
       ["InternalApiKeyAuthenticator", InternalApiKeyAuthenticator],
@@ -865,7 +913,8 @@ describe("scheme authenticators the spec declares", () => {
     }
   });
 
-  test("bhv authbasic 019 generated basic scheme wrappers emit the same Basic header as the base authenticator", () => {
+  // bhv: authbasic019
+  test("generated basic scheme wrappers emit the same Basic header as the base authenticator", () => {
     const base = new BasicAuthenticator(
       host,
       "alice",
@@ -885,7 +934,8 @@ describe("scheme authenticators the spec declares", () => {
     );
   });
 
-  test("bhv authbearer 023 generated bearer scheme wrappers emit a Bearer header and keep their own name", () => {
+  // bhv: authbearer023
+  test("generated bearer scheme wrappers emit a Bearer header and keep their own name", () => {
     expect(
       new PetStoreBearerAuthenticator(host, "tok").getAuthHeaders(),
     ).toEqual({ Authorization: "Bearer tok" });
@@ -944,7 +994,8 @@ describe("scheme authenticators the spec declares", () => {
       }
     }
 
-    test("bhv auth 050 the client credentials grant posts the declared scopes joined by a plus to the token URL", async () => {
+    // bhv: auth050
+    test("the client credentials grant posts the declared scopes joined by a plus to the token URL", async () => {
       const auth = new MachineAuthClientCredentialsAuthenticator(
         host,
         "cid",
@@ -960,7 +1011,8 @@ describe("scheme authenticators the spec declares", () => {
       expect(calls[0]!.params.get("scope")).toBe("pets:read pets:write");
     });
 
-    test("bhv auth 051 the password grant posts to the token URL and refreshes at the refresh URL", async () => {
+    // bhv: auth051
+    test("the password grant posts to the token URL and refreshes at the refresh URL", async () => {
       const auth = new LegacyAuthPasswordAuthenticator(
         host,
         "cid",
@@ -982,7 +1034,8 @@ describe("scheme authenticators the spec declares", () => {
       expect(calls[1]!.params.get("grant_type")).toBe("refresh_token");
     });
 
-    test("bhv authoauthtwoauthcode 020 scheme wrapper sends the spec scopes and urls", async () => {
+    // bhv: authoauthtwoauthcode020
+    test("the authorization code scheme wrapper sends the spec scopes and urls", async () => {
       const auth = new UserAuthAuthorizationCodeAuthenticator(
         host,
         "cid",
@@ -1010,7 +1063,8 @@ describe("scheme authenticators the spec declares", () => {
       ]);
     });
 
-    test("bhv authoauthtwoimplicit 006 generated scheme wrapper uses its spec url and scopes", () => {
+    // bhv: authoauthtwoimplicit006
+    test("generated scheme wrapper uses its spec url and scopes", () => {
       const auth = new BrowserAuthImplicitAuthenticator(host, "cid");
 
       expect(auth.buildAuthorizationUrl()).toBe(
@@ -1018,7 +1072,8 @@ describe("scheme authenticators the spec declares", () => {
       );
     });
 
-    test("bhv authoidc 012 generated scheme wrapper discovers from its spec url and sends the open id scope", async () => {
+    // bhv: authoidc012
+    test("generated scheme wrapper discovers from its spec url and sends the open id scope", async () => {
       const discovery: ApiClient = {
         async sendRequest(
           method: string,
@@ -1058,7 +1113,8 @@ describe("scheme authenticators the spec declares", () => {
       );
     });
 
-    test("bhv authoidc 008 does not send the transport default headers to the discovery endpoint", async () => {
+    // bhv: authoidc008
+    test("does not send the transport default headers to the discovery endpoint", async () => {
       const seen: Array<{ url: string; headers: Record<string, string> }> = [];
       const stub = (async (
         input: string | URL | Request,
@@ -1113,14 +1169,16 @@ describe("generated documentation", () => {
     ),
   ].filter((m) => !m[3]!.startsWith("node:"));
 
-  test("bhv langnode 041 generated usage notes import every symbol from the published package", () => {
+  // bhv: langnode041
+  test("generated usage notes import every symbol from the published package", () => {
     expect(imports.length).toBeGreaterThan(0);
     expect(new Set(imports.map((m) => m[3]))).toEqual(
       new Set(["petstore-client"]),
     );
   });
 
-  test("bhv langnode 042 generated usage notes import only values the entry point exports", () => {
+  // bhv: langnode042
+  test("generated usage notes import only values the entry point exports", () => {
     const exported = new Set(Object.keys(entryPoint));
     const missing: string[] = [];
     for (const [, typeOnly, names] of imports) {
@@ -1136,7 +1194,8 @@ describe("generated documentation", () => {
     expect(missing).toEqual([]);
   });
 
-  test("bhv langnode 043 generated usage notes show error handling with real arguments", () => {
+  // bhv: langnode043
+  test("generated usage notes show error handling with real arguments", () => {
     const errorHandling = skills.slice(
       skills.indexOf("## Error Handling"),
       skills.indexOf("## Configuration"),
@@ -1151,7 +1210,8 @@ describe("generated documentation", () => {
     expect(skills).toContain("} else if (error instanceof ApiError) {");
   });
 
-  test("bhv skills 001 the skills guide names the root error and the error types that are siblings of the API error", () => {
+  // bhv: skills001
+  test("the skills guide names the root error and the error types that are siblings of the API error", () => {
     for (const name of [
       "`OpenAPIError` (root)",
       "`SerializationError`",
@@ -1163,7 +1223,8 @@ describe("generated documentation", () => {
     }
   });
 
-  test("bhv skills 002 the skills guide documents the retries in its configuration section", () => {
+  // bhv: skills002
+  test("the skills guide documents the retries in its configuration section", () => {
     const configuration = skills.slice(
       skills.indexOf("## Configuration"),
       skills.indexOf("## API Methods"),
@@ -1175,7 +1236,8 @@ describe("generated documentation", () => {
     );
   });
 
-  test("bhv langnode 044 the generated README documents schema constraints unique Items order and cancellation", () => {
+  // bhv: langnode044
+  test("the generated README documents schema constraints unique Items order and cancellation", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
@@ -1193,7 +1255,8 @@ describe("generated documentation", () => {
     expect(readme).not.toContain("no cancellation API");
   });
 
-  test("bhv langnode 045 the generated README opens with a quick start that installs the package by name", () => {
+  // bhv: langnode045
+  test("the generated README opens with a quick start that installs the package by name", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
@@ -1208,7 +1271,8 @@ describe("generated documentation", () => {
     expect(readme).toContain("[SKILLS.md](SKILLS.md)");
   });
 
-  test("bhv langnode 046 the generated README lists the features that are not generated", () => {
+  // bhv: langnode046
+  test("the generated README lists the features that are not generated", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
@@ -1219,7 +1283,8 @@ describe("generated documentation", () => {
     expect(readme).toContain("### Mutual TLS");
   });
 
-  test("bhv langnode 047 the generated docs cancel through the per call signal only", () => {
+  // bhv: langnode047
+  test("the generated docs cancel through the per call signal only", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
@@ -1234,11 +1299,13 @@ describe("generated documentation", () => {
     expect(readme).toContain("{ signal: controller.signal }");
   });
 
-  test("bhv langnode 048 the generated docs show how to stub the transport with a canned fetch", () => {
+  // bhv: langnode048
+  test("the generated docs show how to stub the transport with a canned fetch", () => {
     expect(skills).toContain("TransportOptions.builder().fetch(stub).build()");
   });
 
-  test("bhv options 044 README names the builder setter that rejects a SOCKS proxy", () => {
+  // bhv: options044
+  test("README names the builder setter that rejects a SOCKS proxy", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
@@ -1264,14 +1331,16 @@ describe("generated documentation", () => {
     }));
   const quickstart = rootFile("examples/quickstart.ts");
 
-  test("bhv langnode 175 a generated SDK ships a quickstart example that builds a client and calls one operation", () => {
+  // bhv: langnode175
+  test("a generated SDK ships a quickstart example that builds a client and calls one operation", () => {
     expect(quickstart).toContain("petstore-client");
     expect(quickstart).toContain("Client.withToken(host, token)");
     expect(quickstart).toContain("client.store.getDefaults(");
     expect(quickstart).toContain("await client.close();");
   });
 
-  test("bhv langnode 176 the quickstart reads the host and token from the environment and holds no literal credential", () => {
+  // bhv: langnode176
+  test("the quickstart reads the host and token from the environment and holds no literal credential", () => {
     const readme = rootFile("README.md");
 
     for (const name of [
@@ -1284,7 +1353,8 @@ describe("generated documentation", () => {
     expect(quickstart).not.toContain("your-token");
   });
 
-  test("bhv langnode 177 the README usage fence and the quickstart hold the same statements line for line", () => {
+  // bhv: langnode177
+  test("the README usage fence and the quickstart hold the same statements line for line", () => {
     const readme = rootFile("README.md");
     const usage = readme.slice(readme.indexOf("\n## Usage\n"));
     const fence = typescriptFences(
@@ -1302,7 +1372,8 @@ describe("generated documentation", () => {
     }
   });
 
-  test("bhv langnode 178 every fence in the README and SKILLS tagged with the SDK language declares its kind", () => {
+  // bhv: langnode178
+  test("every fence in the README and SKILLS tagged with the SDK language declares its kind", () => {
     for (const name of ["README.md", "SKILLS.md"]) {
       for (const { info } of typescriptFences(rootFile(name))) {
         expect({
@@ -1313,7 +1384,8 @@ describe("generated documentation", () => {
     }
   });
 
-  test("bhv langnode 179 no fence tagged with the SDK language holds a placeholder line", () => {
+  // bhv: langnode179
+  test("no fence tagged with the SDK language holds a placeholder line", () => {
     const exported = new Set(Object.keys(entryPoint));
     const found: string[] = [];
     for (const name of ["README.md", "SKILLS.md"]) {
@@ -1338,7 +1410,8 @@ describe("generated documentation", () => {
     expect(found).toEqual([]);
   });
 
-  test("bhv langnode 180 the SDK Makefile has an examples target that builds every file under examples", () => {
+  // bhv: langnode180
+  test("the SDK Makefile has an examples target that builds every file under examples", () => {
     const makefile = rootFile("Makefile");
 
     expect(makefile).toContain("\nexamples: build\n");
@@ -1351,7 +1424,8 @@ describe("generated documentation", () => {
 describe("mockable client", () => {
   const authenticator = new BearerAuthenticator("/api/v3", "test-token");
 
-  test("bhv mocking 001 every API group has an interface listing its operations and the with http info variants", () => {
+  // bhv: mocking001
+  test("every API group has an interface listing its operations and the with http info variants", () => {
     const client = new Client(authenticator);
     const petGroup: PetApiInterface = client.pet;
     const petListed = [
@@ -1532,7 +1606,8 @@ describe("mockable client", () => {
     }
   });
 
-  test("bhv mocking 002 the group interface lists exactly the public operations of the group class", () => {
+  // bhv: mocking002
+  test("the group interface lists exactly the public operations of the group class", () => {
     const petClass = Object.getOwnPropertyNames(PetApi.prototype)
       .filter((name) => name !== "constructor")
       .sort();
@@ -1711,7 +1786,8 @@ describe("mockable client", () => {
     );
   });
 
-  test("bhv mocking 007 the top level client interface exposes every group as its group interface plus close", async () => {
+  // bhv: mocking007
+  test("the top level client interface exposes every group as its group interface plus close", async () => {
     const client = new Client(authenticator);
     const viaInterface: ClientInterface = client;
 
@@ -1731,7 +1807,8 @@ describe("mockable client", () => {
     );
   });
 
-  test("bhv mocking 008 a fake client built from fake groups never opens a connection and closing it does not fail", async () => {
+  // bhv: mocking008
+  test("a fake client built from fake groups never opens a connection and closing it does not fail", async () => {
     let closed = 0;
     const fake: ClientInterface = {
       pet: {} as PetApiInterface,
@@ -1761,7 +1838,8 @@ describe("client credentials and API groups", () => {
     );
   }
 
-  it("bhv misc 071 a client level credential that needs the HTTP transport receives the clients own transport", () => {
+  // bhv: misc071
+  it("a client level credential that needs the HTTP transport receives the clients own transport", () => {
     const received: unknown[] = [];
     class TransportAware extends BearerAuthenticator {
       setApiClient(apiClient: ApiClient): void {
@@ -1775,7 +1853,8 @@ describe("client credentials and API groups", () => {
     expect(received[0]).toBeInstanceOf(DefaultApiClient);
   });
 
-  it("bhv misc 075 a credential keyed to a scheme the API does not declare is refused when the client is built", () => {
+  // bhv: misc075
+  it("a credential keyed to a scheme the API does not declare is refused when the client is built", () => {
     const credentials = {
       authenticator: new BearerAuthenticator(host, "tok"),
       noSuchScheme: new BearerAuthenticator(host, "x"),
@@ -1786,7 +1865,8 @@ describe("client credentials and API groups", () => {
     ).toThrow(/noSuchScheme/);
   });
 
-  it("bhv misc 065 scheme credentials are copied when the API is built so later map changes do not reach it", () => {
+  // bhv: misc065
+  it("scheme credentials are copied when the API is built so later map changes do not reach it", () => {
     const held = new BearerAuthenticator(host, "first");
     const credentials: { serviceToken?: BearerAuthenticator } = {
       serviceToken: held,
@@ -1806,7 +1886,8 @@ describe("client credentials and API groups", () => {
     }
   });
 
-  it("bhv misc 072 each API group of a client holds the default and scheme credentials it was built with", () => {
+  // bhv: misc072
+  it("each API group of a client holds the default and scheme credentials it was built with", () => {
     const def = new BearerAuthenticator(host, "default");
     const held = new BearerAuthenticator(host, "scheme");
     const client = new Client({ authenticator: def, serviceToken: held });

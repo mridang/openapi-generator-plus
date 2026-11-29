@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** Guards that the claims and examples in SKILLS.md match the SDK. */
@@ -32,7 +34,11 @@ class SkillsTest {
   }
 
   @Test
-  void bhvSkills001TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
+  @Tag("skills001")
+  @DisplayName(
+      "the skills guide names the root error and the error types that are siblings of the API"
+          + " error")
+  void theSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
       throws IOException {
     String section = section("## Error Handling", "## Configuration");
     assertTrue(section.contains("`OpenAPIException` (root)"));
@@ -41,8 +47,9 @@ class SkillsTest {
   }
 
   @Test
-  void bhvLangjava047TheErrorHandlingExampleInTheSkillEndsWithTheAPIExceptionArm()
-      throws IOException {
+  @Tag("langjava047")
+  @DisplayName("the error handling example in the skill ends with the API exception arm")
+  void theErrorHandlingExampleInTheSkillEndsWithTheAPIExceptionArm() throws IOException {
     String section = section("## Error Handling", "## Configuration");
     int example = section.indexOf("```java");
     assertTrue(example >= 0, "expected a java example in the Error Handling section");
@@ -55,7 +62,9 @@ class SkillsTest {
   }
 
   @Test
-  void bhvSkills002TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection() throws IOException {
+  @Tag("skills002")
+  @DisplayName("the skills guide documents the retries in its configuration section")
+  void theSkillsGuideDocumentsTheRetriesInItsConfigurationSection() throws IOException {
     String section = section("## Configuration", "## API Methods");
     assertTrue(section.contains("### Retries"));
     assertTrue(section.contains("`maxRetries`"));
@@ -63,7 +72,10 @@ class SkillsTest {
   }
 
   @Test
-  void bhvLangjava048TheConfigurationSectionOfTheSkillHasTheSharedSubsectionsInTheSharedOrder()
+  @Tag("langjava048")
+  @DisplayName(
+      "the configuration section of the skill has the shared subsections in the shared order")
+  void theConfigurationSectionOfTheSkillHasTheSharedSubsectionsInTheSharedOrder()
       throws IOException {
     String skills = skills();
     int position = -1;
@@ -83,7 +95,9 @@ class SkillsTest {
   }
 
   @Test
-  void bhvLangjava049TheSkillDocumentsTheEnvironmentVariableOfEveryCredential() throws IOException {
+  @Tag("langjava049")
+  @DisplayName("the skill documents the environment variable of every credential")
+  void theSkillDocumentsTheEnvironmentVariableOfEveryCredential() throws IOException {
     String skills = skills();
     String[] rows = {
       "| `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |",

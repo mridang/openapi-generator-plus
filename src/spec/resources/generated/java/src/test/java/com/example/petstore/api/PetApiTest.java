@@ -52,6 +52,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** Integration tests for the Pet API endpoints. */
@@ -81,7 +83,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvLangjava050EachSchemeAuthenticatorPrintsItsOwnNameWithItsSecretRedacted() {
+  @Tag("langjava050")
+  @DisplayName("each scheme authenticator prints its own name with its secret redacted")
+  void eachSchemeAuthenticatorPrintsItsOwnNameWithItsSecretRedacted() {
     String baseUrl = ChasmContainer.getBaseUrl();
     assertThat(bearerAuth.toString())
         .isEqualTo("PetStoreBearerAuthenticator(host=" + baseUrl + ", token=***)");
@@ -90,7 +94,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations022AddingAPetSendsThePetAndReturnsTheStoredPet() throws Exception {
+  @Tag("operations022")
+  @DisplayName("adding a pet sends the pet and returns the stored pet")
+  void addingAPetSendsThePetAndReturnsTheStoredPet() throws Exception {
     Pet pet =
         Pet.builder()
             .id(12345L)
@@ -106,7 +112,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations081TestAddPetUsingConfiguredCredentials() throws Exception {
+  @Tag("operations081")
+  @DisplayName("test add pet using configured credentials")
+  void testAddPetUsingConfiguredCredentials() throws Exception {
     // The Options arg is optional: omitting it sends the configured credentials
     // (the default Authorization header set in setUp), which must satisfy the
     // secured endpoint.
@@ -125,7 +133,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations025AddPetWithHttpInfo() throws Exception {
+  @Tag("operations025")
+  @DisplayName("add pet with http info")
+  void addPetWithHttpInfo() throws Exception {
     Pet pet =
         Pet.builder()
             .id(99L)
@@ -142,7 +152,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations039FindingPetsByStatusReturnsTheMatchingPets() throws Exception {
+  @Tag("operations039")
+  @DisplayName("finding pets by status returns the matching pets")
+  void findingPetsByStatusReturnsTheMatchingPets() throws Exception {
     List<Pet> result = api.findPetsByStatus(new FindPetsByStatusOptions().status("available"));
     assertNotNull(result);
 
@@ -151,7 +163,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations042FindPetsByStatusWithHttpInfo() throws Exception {
+  @Tag("operations042")
+  @DisplayName("find pets by status with http info")
+  void findPetsByStatusWithHttpInfo() throws Exception {
     var result =
         api.findPetsByStatusWithHttpInfo(new FindPetsByStatusOptions().status("available"));
     assertNotNull(result);
@@ -160,7 +174,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations047GettingAPetByIdReturnsThatPet() throws Exception {
+  @Tag("operations047")
+  @DisplayName("getting a pet by id returns that pet")
+  void gettingAPetByIdReturnsThatPet() throws Exception {
     Pet result = api.getPetById(1L);
     assertNotNull(result);
 
@@ -169,7 +185,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations048GetPetByIdWithHttpInfo() throws Exception {
+  @Tag("operations048")
+  @DisplayName("get pet by id with http info")
+  void getPetByIdWithHttpInfo() throws Exception {
     var result = api.getPetByIdWithHttpInfo(1L);
     assertNotNull(result);
 
@@ -178,7 +196,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations087UpdatingAPetSendsThePetAndReturnsTheUpdatedPet() throws Exception {
+  @Tag("operations087")
+  @DisplayName("updating a pet sends the pet and returns the updated pet")
+  void updatingAPetSendsThePetAndReturnsTheUpdatedPet() throws Exception {
     Pet pet =
         Pet.builder()
             .id(1L)
@@ -192,7 +212,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations088UpdatePetWithHttpInfo() throws Exception {
+  @Tag("operations088")
+  @DisplayName("update pet with http info")
+  void updatePetWithHttpInfo() throws Exception {
     Pet pet =
         Pet.builder()
             .id(1L)
@@ -208,14 +230,18 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations027DeletingAPetSendsTheDeleteRequestAndReturnsNothing() throws Exception {
+  @Tag("operations027")
+  @DisplayName("deleting a pet sends the delete request and returns nothing")
+  void deletingAPetSendsTheDeleteRequestAndReturnsNothing() throws Exception {
     api.deletePet(1L);
 
     assertThat(true).isTrue();
   }
 
   @Test
-  void bhvOperations031DeletePetWithHttpInfo() throws Exception {
+  @Tag("operations031")
+  @DisplayName("delete pet with http info")
+  void deletePetWithHttpInfo() throws Exception {
     var result = api.deletePetWithHttpInfo(1L);
     assertNotNull(result);
 
@@ -223,7 +249,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations070SettingAPetAvatarUploadsTheAvatarBytes() throws Exception {
+  @Tag("operations070")
+  @DisplayName("setting a pet avatar uploads the avatar bytes")
+  void settingAPetAvatarUploadsTheAvatarBytes() throws Exception {
     BodySource fakeImageData = BodySource.of("fake-image-data".getBytes(StandardCharsets.UTF_8));
     api.setPetAvatar(1L, fakeImageData);
 
@@ -231,14 +259,18 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations045GettingAPetAvatarReturnsTheAvatarBytes() throws Exception {
+  @Tag("operations045")
+  @DisplayName("getting a pet avatar returns the avatar bytes")
+  void gettingAPetAvatarReturnsTheAvatarBytes() throws Exception {
     try (InputStream result = api.getPetAvatar(1L)) {
       assertNotNull(result);
     }
   }
 
   @Test
-  void bhvStreaming009AStreamExposesTheStatusAndTheLowerCasedResponseHeaders() throws Exception {
+  @Tag("streaming009")
+  @DisplayName("a stream exposes the status and the lower cased response headers")
+  void aStreamExposesTheStatusAndTheLowerCasedResponseHeaders() throws Exception {
     try (ByteStream stream = api.getPetAvatar(1L)) {
       assertThat(stream.getStatusCode()).isEqualTo(200);
       assertThat(stream.getHeaders()).containsKey("content-type");
@@ -254,7 +286,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations063GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError() {
+  @Tag("operations063")
+  @DisplayName("get pet avatar thumbnail rejects malformed base 64 with a serialization error")
+  void getPetAvatarThumbnailRejectsMalformedBase64WithASerializationError() {
     ApiClient malformed =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -267,7 +301,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations046GettingAPetAvatarThumbnailReturnsTheThumbnailBytes() throws Exception {
+  @Tag("operations046")
+  @DisplayName("getting a pet avatar thumbnail returns the thumbnail bytes")
+  void gettingAPetAvatarThumbnailReturnsTheThumbnailBytes() throws Exception {
     // The thumbnail is a top-level `format: byte` value carried as
     // application/json, so it arrives as the JSON string literal
     // "dGVzdC1pbWFnZQ==". The SDK must JSON-parse the literal and then
@@ -279,7 +315,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations074SettingAPetAvatarThumbnailUploadsTheThumbnailBytes() throws Exception {
+  @Tag("operations074")
+  @DisplayName("setting a pet avatar thumbnail uploads the thumbnail bytes")
+  void settingAPetAvatarThumbnailUploadsTheThumbnailBytes() throws Exception {
     byte[] thumbnailData = new byte[] {0x01, 0x02, 0x03, 0x04};
     SetPetAvatarThumbnailRequest request = new SetPetAvatarThumbnailRequest(thumbnailData);
 
@@ -289,8 +327,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations090UploadingAPetCertificateSendsTheCertificateAndReturnsTheResult()
-      throws Exception {
+  @Tag("operations090")
+  @DisplayName("uploading a pet certificate sends the certificate and returns the result")
+  void uploadingAPetCertificateSendsTheCertificateAndReturnsTheResult() throws Exception {
     InputStream fakeFile =
         new ByteArrayInputStream("fake-pdf-data".getBytes(StandardCharsets.UTF_8));
     ApiResponse result = api.uploadPetCertificate(1L, new UploadPetCertificateOptions(fakeFile));
@@ -298,7 +337,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations091UploadingAPetDocumentSendsTheDocumentAndReturnsTheResult() throws Exception {
+  @Tag("operations091")
+  @DisplayName("uploading a pet document sends the document and returns the result")
+  void uploadingAPetDocumentSendsTheDocumentAndReturnsTheResult() throws Exception {
     InputStream fakeDoc =
         new ByteArrayInputStream("fake-doc-data".getBytes(StandardCharsets.UTF_8));
     ApiResponse result =
@@ -311,7 +352,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations023AddingPetPhotosSendsThePhotosAndReturnsThePet() throws Exception {
+  @Tag("operations023")
+  @DisplayName("adding pet photos sends the photos and returns the pet")
+  void addingPetPhotosSendsThePhotosAndReturnsThePet() throws Exception {
     PhotoMetadata metadata = PhotoMetadata.builder().caption("Test photo").isPrimary(true).build();
 
     List<InputStream> files =
@@ -321,21 +364,27 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations035DownloadingAPetDocumentReturnsTheDocumentStream() throws Exception {
+  @Tag("operations035")
+  @DisplayName("downloading a pet document returns the document stream")
+  void downloadingAPetDocumentReturnsTheDocumentStream() throws Exception {
     try (InputStream result = api.downloadPetDocument(1L, 1L)) {
       assertNotNull(result);
     }
   }
 
   @Test
-  void bhvOperations055GettingAPetPhotoReturnsThePhotoBytes() throws Exception {
+  @Tag("operations055")
+  @DisplayName("getting a pet photo returns the photo bytes")
+  void gettingAPetPhotoReturnsThePhotoBytes() throws Exception {
     try (InputStream result = api.getPetPhoto(1L, 1L)) {
       assertNotNull(result);
     }
   }
 
   @Test
-  void bhvOperations058GettingAPetTagReturnsTheTag() throws Exception {
+  @Tag("operations058")
+  @DisplayName("getting a pet tag returns the tag")
+  void gettingAPetTagReturnsTheTag() throws Exception {
     Pet result =
         api.getPetTag(
             5L,
@@ -345,7 +394,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations061GetExternalPetInfoUsesThePerOperationServer() throws Exception {
+  @Tag("operations061")
+  @DisplayName("get external pet info uses the per operation server")
+  void getExternalPetInfoUsesThePerOperationServer() throws Exception {
     /* The operation declares its own server. The client below sends every
      * request for that server to the mock server instead, and records the
      * URL the SDK asked for, so the test proves the chosen per-operation
@@ -383,7 +434,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations053GettingAPetPassportReturnsThePassportWithItsFields() throws Exception {
+  @Tag("operations053")
+  @DisplayName("getting a pet passport returns the passport with its fields")
+  void gettingAPetPassportReturnsThePassportWithItsFields() throws Exception {
     PetPassport result = api.getPetPassport(1L);
     assertNotNull(result);
 
@@ -394,7 +447,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations054GetPetPassportWithHttpInfo() throws Exception {
+  @Tag("operations054")
+  @DisplayName("get pet passport with http info")
+  void getPetPassportWithHttpInfo() throws Exception {
     var result = api.getPetPassportWithHttpInfo(1L);
     assertNotNull(result);
 
@@ -420,7 +475,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations037ErrorHandlingReturnsANotFoundErrorForAMissingPet() throws Exception {
+  @Tag("operations037")
+  @DisplayName("error handling returns a not found error for a missing pet")
+  void errorHandlingReturnsANotFoundErrorForAMissingPet() throws Exception {
     PetApi mockApi = newPetApiForMock(404, "application/json", "{\"message\":\"Pet not found\"}");
 
     assertThatThrownBy(() -> mockApi.getPetById(99999L))
@@ -435,7 +492,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations038ErrorHandlingRaisesTheServerErrorForAFailingPetCall() throws Exception {
+  @Tag("operations038")
+  @DisplayName("error handling raises the server error for a failing pet call")
+  void errorHandlingRaisesTheServerErrorForAFailingPetCall() throws Exception {
     PetApi mockApi =
         newPetApiForMock(500, "application/json", "{\"message\":\"Internal server error\"}");
 
@@ -448,7 +507,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations036EmptyBodyOnABodyReturningOpThrowsApiError() throws Exception {
+  @Tag("operations036")
+  @DisplayName("empty body on a body returning op throws api error")
+  void emptyBodyOnABodyReturningOpThrowsApiError() throws Exception {
     // A 200 with an empty body for a body-returning operation must surface
     // as a typed ApiException from the plain convenience accessor, never a
     // silent null return.
@@ -460,7 +521,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations130AMalformed2xxJSONBodyPropagatesTheDeserializationError() throws Exception {
+  @Tag("operations130")
+  @DisplayName("a malformed 2 xx JSON body propagates the deserialization error")
+  void aMalformed2xxJSONBodyPropagatesTheDeserializationError() throws Exception {
     // A 200 whose body is not valid JSON for the declared return type must
     // surface the deserialization failure loudly rather than handing back
     // the raw, un-parsed string. Truncated JSON ("{" never closes) forces
@@ -472,7 +535,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations034DownloadingABinaryMockReturnsTheBytes() throws Exception {
+  @Tag("operations034")
+  @DisplayName("downloading a binary mock returns the bytes")
+  void downloadingABinaryMockReturnsTheBytes() throws Exception {
     PetApi mockApi = newPetApiForMock(200, "application/octet-stream", "FAKE_BINARY_DATA");
 
     try (InputStream result = mockApi.getPetAvatar(1L)) {
@@ -483,7 +548,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations089UploadingAMultipartMockSendsThePartsAndReturnsTheResult() throws Exception {
+  @Tag("operations089")
+  @DisplayName("uploading a multipart mock sends the parts and returns the result")
+  void uploadingAMultipartMockSendsThePartsAndReturnsTheResult() throws Exception {
     PetApi mockApi =
         newPetApiForMock(
             200, "application/json", "{\"code\":200,\"type\":\"\",\"message\":\"success\"}");
@@ -496,7 +563,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations079TestAddPetUsesTheCredentialOfTheSchemeTheSpecRequires() throws Exception {
+  @Tag("operations079")
+  @DisplayName("test add pet uses the credential of the scheme the spec requires")
+  void testAddPetUsesTheCredentialOfTheSchemeTheSpecRequires() throws Exception {
     // addPet lists the apiKeyHeader and petStoreBearer schemes. The client holds only a
     // bearer credential, so it is the one on the wire, and it replaces the default header.
     CapturingApiClient capturing = new CapturingApiClient();
@@ -518,8 +587,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations080TestAddPetUsesTheFirstDeclaredSchemeTheClientHoldsACredentialFor()
-      throws Exception {
+  @Tag("operations080")
+  @DisplayName("test add pet uses the first declared scheme the client holds a credential for")
+  void testAddPetUsesTheFirstDeclaredSchemeTheClientHoldsACredentialFor() throws Exception {
     // The spec lists apiKeyHeader before petStoreBearer, so holding both sends the key.
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi schemeApi =
@@ -540,8 +610,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations020ACredentialHeldForASchemeTheOperationDoesNotNameIsNeverSent()
-      throws Exception {
+  @Tag("operations020")
+  @DisplayName("a credential held for a scheme the operation does not name is never sent")
+  void aCredentialHeldForASchemeTheOperationDoesNotNameIsNeverSent() throws Exception {
     // adminBasic is not one of the schemes addPet lists, so its credential never goes out.
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi schemeApi =
@@ -560,8 +631,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations026AnOperationNoSchemeCredentialMatchesUsesTheClientLevelAuthenticator()
-      throws Exception {
+  @Tag("operations026")
+  @DisplayName("an operation no scheme credential matches uses the client level authenticator")
+  void anOperationNoSchemeCredentialMatchesUsesTheClientLevelAuthenticator() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi schemeApi =
         new PetApi(
@@ -578,7 +650,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvLangjava051TheClientRoutesEachSchemesCredentialOnlyToTheOperationsThatRequireThatScheme()
+  @Tag("langjava051")
+  @DisplayName(
+      "the client routes each schemes credential only to the operations that require that scheme")
+  void theClientRoutesEachSchemesCredentialOnlyToTheOperationsThatRequireThatScheme()
       throws Exception {
     List<Map<String, String>> sent = new java.util.ArrayList<>();
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
@@ -618,8 +693,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvAuth021ARequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused()
-      throws Exception {
+  @Tag("auth021")
+  @DisplayName(
+      "a request with no credential is sent with no authorization header and is not refused")
+  void aRequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused() throws Exception {
     List<String> sent = new java.util.ArrayList<>();
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -646,7 +723,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations082TestNoOperationOptionsOffersAPerCallAuthenticator() {
+  @Tag("operations082")
+  @DisplayName("test no operation options offers a per call authenticator")
+  void testNoOperationOptionsOffersAPerCallAuthenticator() {
     for (Class<?> options : List.of(AddPetOptions.class, DeletePetOptions.class)) {
       assertThat(
               java.util.Arrays.stream(options.getMethods()).map(java.lang.reflect.Method::getName))
@@ -659,8 +738,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations078TestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld()
-      throws Exception {
+  @Tag("operations078")
+  @DisplayName("test add pet uses configured credentials when no scheme credential is held")
+  void testAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld() throws Exception {
     // When the client holds no credential for the operation's scheme, the
     // credentials configured on the Configuration (the default Authorization
     // header) are all there is. Verify that token reaches the wire.
@@ -698,7 +778,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations086UnsecuredOperationOptionsHasNoAuthField() throws Exception {
+  @Tag("operations086")
+  @DisplayName("unsecured operation options has no auth field")
+  void unsecuredOperationOptionsHasNoAuthField() throws Exception {
     // Compile-level guard: an unsecured operation's Options object must NOT
     // expose an auth field/method, and unsecured ops with path params only
     // (getPetById) take no Options arg at all. This is a no-op at runtime;
@@ -736,7 +818,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvLangjava052ATildeInAPathParameterIsLeftUnencodedInTheRequestPath() throws Exception {
+  @Tag("langjava052")
+  @DisplayName("a tilde in a path parameter is left unencoded in the request path")
+  void aTildeInAPathParameterIsLeftUnencodedInTheRequestPath() throws Exception {
     // RFC 3986 unreserved '~' must survive in a path segment as a literal
     // tilde, never percent-encoded to %7E.
     CapturingApiClient capturing = new CapturingApiClient();
@@ -751,7 +835,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations051GetPetByNameRejectsADotSegmentBeforeDispatch() throws Exception {
+  @Tag("operations051")
+  @DisplayName("get pet by name rejects a dot segment before dispatch")
+  void getPetByNameRejectsADotSegmentBeforeDispatch() throws Exception {
     // RFC 3986 section 5.2.4: '.' and '..' are path navigation, so a URL
     // parser could re-route the request. They are rejected client-side.
     CapturingApiClient capturing = new CapturingApiClient();
@@ -770,7 +856,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations052GetPetByNameThrowsWhenRequiredPathParamIsEmpty() {
+  @Tag("operations052")
+  @DisplayName("get pet by name throws when required path param is empty")
+  void getPetByNameThrowsWhenRequiredPathParamIsEmpty() {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -782,7 +870,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations064GetPetByNameKeepsANameThatOnlyContainsDots() throws Exception {
+  @Tag("operations064")
+  @DisplayName("get pet by name keeps a name that only contains dots")
+  void getPetByNameKeepsANameThatOnlyContainsDots() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -793,7 +883,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations065GetPetByNameSendsTheRequiredQueryParamOnTheWire() throws Exception {
+  @Tag("operations065")
+  @DisplayName("get pet by name sends the required query param on the wire")
+  void getPetByNameSendsTheRequiredQueryParamOnTheWire() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -804,8 +896,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations157ANullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValue()
-      throws Exception {
+  @Tag("operations157")
+  @DisplayName("a null required nullable query parameter is sent as the key with an empty value")
+  void aNullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValue() throws Exception {
     {
       CapturingApiClient capturing = new CapturingApiClient();
       PetApi petApi =
@@ -867,7 +960,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations159ANonNullRequiredNullableQueryParameterIsSentWithItsValue() throws Exception {
+  @Tag("operations159")
+  @DisplayName("a non null required nullable query parameter is sent with its value")
+  void aNonNullRequiredNullableQueryParameterIsSentWithItsValue() throws Exception {
     {
       CapturingApiClient capturing = new CapturingApiClient();
       PetApi petApi =
@@ -887,7 +982,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations059GetPetTagSendsByteParametersAsStandardPaddedBase64() throws Exception {
+  @Tag("operations059")
+  @DisplayName("get pet tag sends byte parameters as standard padded base 64")
+  void getPetTagSendsByteParametersAsStandardPaddedBase64() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -908,8 +1005,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations155AnOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem()
-      throws Exception {
+  @Tag("operations155")
+  @DisplayName(
+      "an operation sends its query parameters in the order the specification declares them")
+  void anOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -929,7 +1028,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations060GetPetTagUsesTheMatrixAndLabelPathStyles() throws Exception {
+  @Tag("operations060")
+  @DisplayName("get pet tag uses the matrix and label path styles")
+  void getPetTagUsesTheMatrixAndLabelPathStyles() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -940,8 +1041,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations068GetPetTagSerializesOptionalArrayQueryParamsAsStyledValues()
-      throws Exception {
+  @Tag("operations068")
+  @DisplayName("get pet tag serializes optional array query params as styled values")
+  void getPetTagSerializesOptionalArrayQueryParamsAsStyledValues() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -955,7 +1057,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations066AnAllowReservedTagValueKeepsReservedCharactersAndPercentEncodesTheHashSign()
+  @Tag("operations066")
+  @DisplayName(
+      "an allow reserved tag value keeps reserved characters and percent encodes the hash sign")
+  void anAllowReservedTagValueKeepsReservedCharactersAndPercentEncodesTheHashSign()
       throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
@@ -967,7 +1072,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations125ANilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
+  @Tag("operations125")
+  @DisplayName(
+      "a nil required query parameter raises the languages argument error naming the parameter")
+  void aNilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
       throws Exception {
     // A required query param that is null at runtime must fail client-side
     // with a clear error before any request is made — parity with path/body
@@ -994,7 +1102,9 @@ class PetApiTest {
   /* Passing null for a required Options object is the violation under test;
    * NullAway forbids it by design, so it is suppressed on this one method. */
   @SuppressWarnings("NullAway")
-  void bhvOperations132AMissingRequiredOptionsObjectOrBodyNamesTheFirstRequiredField() {
+  @Tag("operations132")
+  @DisplayName("a missing required options object or body names the first required field")
+  void aMissingRequiredOptionsObjectOrBodyNamesTheFirstRequiredField() {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1023,8 +1133,10 @@ class PetApiTest {
   /* A null path parameter beside a null required Options object is the
    * violation under test; NullAway forbids it by design. */
   @SuppressWarnings("NullAway")
-  void
-      bhvLangjava064ANullPathParameterBesideANullRequiredOptionsObjectIsTheFirstViolationReported() {
+  @Tag("langjava064")
+  @DisplayName(
+      "a null path parameter beside a null required options object is the first violation reported")
+  void aNullPathParameterBesideANullRequiredOptionsObjectIsTheFirstViolationReported() {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1036,7 +1148,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations049GetPetByNameEmptyRequiredStringQueryParamThrows() throws Exception {
+  @Tag("operations049")
+  @DisplayName("get pet by name empty required string query param throws")
+  void getPetByNameEmptyRequiredStringQueryParamThrows() throws Exception {
     // Parity with go/rust/swift/elixir: a required STRING param that is the
     // empty string "" is treated as absent and must fail client-side with
     // the same missing-required-parameter error, before any request is made.
@@ -1054,7 +1168,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations041FindPetsByStatusOmittingStatusSendsNoStatusKeyInQuery() throws Exception {
+  @Tag("operations041")
+  @DisplayName("find pets by status omitting status sends no status key in query")
+  void findPetsByStatusOmittingStatusSendsNoStatusKeyInQuery() throws Exception {
     // allowEmptyValue:true means the server tolerates an empty value WHEN the
     // client chooses to send the key — it does not oblige the SDK to always
     // send it. An omitted optional param must be left out of the query string
@@ -1076,8 +1192,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvSerializationWire010OmittingAnOptionalStatusArraySendsNoStatusKeyInTheQuery()
-      throws Exception {
+  @Tag("serializationwire010")
+  @DisplayName("omitting an optional status array sends no status key in the query")
+  void omittingAnOptionalStatusArraySendsNoStatusKeyInTheQuery() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1093,7 +1210,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations040FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery() throws Exception {
+  @Tag("operations040")
+  @DisplayName("find pets by status explicit empty status sends status key in query")
+  void findPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery() throws Exception {
     // The counterpart to the omit case: when the caller explicitly opts into
     // an empty value (status=""), allowEmptyValue:true permits the key to ride
     // the wire with an empty value, so "status=" must be present.
@@ -1113,9 +1232,12 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvOperations156AnOperationSendsItsFormEncodedBodyFieldsInTheOrderTheSpecificationDeclaresThem()
-          throws Exception {
+  @Tag("operations156")
+  @DisplayName(
+      "an operation sends its form encoded body fields in the order the specification declares"
+          + " them")
+  void anOperationSendsItsFormEncodedBodyFieldsInTheOrderTheSpecificationDeclaresThem()
+      throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1133,7 +1255,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations147MultipartPartsAreSentInDeclarationOrder() throws Exception {
+  @Tag("operations147")
+  @DisplayName("multipart parts are sent in declaration order")
+  void multipartPartsAreSentInDeclarationOrder() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -1173,7 +1297,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations075ADateTimeFormFieldIsSerialisedInItsCanonicalForm() throws Exception {
+  @Tag("operations075")
+  @DisplayName("a date time form field is serialised in its canonical form")
+  void aDateTimeFormFieldIsSerialisedInItsCanonicalForm() throws Exception {
     // Parity regression: application/x-www-form-urlencoded body must encode
     //   - a space as '+' (nickname="a b" -> nickname=a+b)
     //   - an array as repeated keys, exploded (tags=x&tags=y, never tags=x,y)
@@ -1204,7 +1330,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvSerializationWire055ASpaceInAFormValueEncodesAsPlus() throws Exception {
+  @Tag("serializationwire055")
+  @DisplayName("a space in a form value encodes as plus")
+  void aSpaceInAFormValueEncodesAsPlus() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1218,9 +1346,9 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvSerializationWire501AFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral()
-          throws Exception {
+  @Tag("serializationwire501")
+  @DisplayName("a form field whose encoding sets allow reserved keeps reserved characters literal")
+  void aFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1233,9 +1361,9 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvSerializationWire502AFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator()
-          throws Exception {
+  @Tag("serializationwire502")
+  @DisplayName("a form field whose encoding declares a style is written with that styles separator")
+  void aFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1247,9 +1375,11 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvSerializationWire503AMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition()
-          throws Exception {
+  @Tag("serializationwire503")
+  @DisplayName(
+      "a multipart part whose encoding declares a content type sends it after its disposition")
+  void aMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition()
+      throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -1301,7 +1431,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations073SetPetAvatarStreamsRawBytesWithDeclaredContentType() throws Exception {
+  @Tag("operations073")
+  @DisplayName("set pet avatar streams raw bytes with declared content type")
+  void setPetAvatarStreamsRawBytesWithDeclaredContentType() throws Exception {
     // A request body declared `type: string, format: binary` with a declared
     // Content-Type of image/jpeg must ride the wire as the RAW bytes, with the
     // declared Content-Type preserved. It must NEVER be JSON-marshaled (a JSON
@@ -1335,7 +1467,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations071SetPetAvatarHonoursTheSelectedRequestContentType() throws Exception {
+  @Tag("operations071")
+  @DisplayName("set pet avatar honours the selected request content type")
+  void setPetAvatarHonoursTheSelectedRequestContentType() throws Exception {
     // setPetAvatar declares three request content-types
     // (image/jpeg, image/png, application/json). The optional
     // content-type selector must let the caller pick among them, with the
@@ -1371,8 +1505,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations850UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange()
-      throws Exception {
+  @Tag("operations850")
+  @DisplayName("upload pet scan sends the chosen type inside the declared media range")
+  void uploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange() throws Exception {
     // uploadPetScan declares its request body under image/* and its
     // response under */* (D216): the caller picks the concrete type inside
     // the range, application/octet-stream is sent when it picks none, the
@@ -1431,7 +1566,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations072SetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector() throws Exception {
+  @Tag("operations072")
+  @DisplayName("set pet avatar sends the bytes verbatim under the json selector")
+  void setPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector() throws Exception {
     // A format:binary body is never routed through the JSON serializer:
     // the application/json selector only changes the Content-Type.
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
@@ -1451,8 +1588,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations092UploadPetDocumentOctetStreamSelectionSendsRawBytesNotMultipart()
-      throws Exception {
+  @Tag("operations092")
+  @DisplayName("upload pet document octet stream selection sends raw bytes not multipart")
+  void uploadPetDocumentOctetStreamSelectionSendsRawBytesNotMultipart() throws Exception {
     // uploadPetDocument declares TWO request content-types
     // (multipart/form-data AND application/octet-stream). When the caller
     // selects application/octet-stream the SDK must send the file's RAW
@@ -1494,7 +1632,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations095UploadPetDocumentSendsPrimitiveFieldsAsPlainTextParts() throws Exception {
+  @Tag("operations095")
+  @DisplayName("upload pet document sends primitive fields as plain text parts")
+  void uploadPetDocumentSendsPrimitiveFieldsAsPlainTextParts() throws Exception {
     // Primitive multipart fields are text parts with no part Content-Type
     // and the canonical stringify form; never quoted JSON parts.
     final byte[][] capturedBody = new byte[1][];
@@ -1537,8 +1677,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations094UploadPetDocumentDefaultSelectionStillSendsAMultipartBody()
-      throws Exception {
+  @Tag("operations094")
+  @DisplayName("upload pet document default selection still sends a multipart body")
+  void uploadPetDocumentDefaultSelectionStillSendsAMultipartBody() throws Exception {
     // Over-correction guard: the default selection (and an explicit
     // multipart/form-data selection) must STILL send a multipart body. The
     // transport receives the form-style Map and turns it into a
@@ -1585,7 +1726,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations069DateFormatQueryAndHeaderParametersSerializeAsYYYYMMDD() throws Exception {
+  @Tag("operations069")
+  @DisplayName("date format query and header parameters serialize as YYYYMMDD")
+  void dateFormatQueryAndHeaderParametersSerializeAsYYYYMMDD() throws Exception {
     // format:date params (bornAfter query, Report-Date header) are typed
     // LocalDate and must hit the wire as a bare YYYY-MM-DD, never as a
     // date-time (no T00:00:00 / offset suffix).
@@ -1619,7 +1762,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations019ADateOnlyFormFieldSerializesAsYYYYMMDD() throws Exception {
+  @Tag("operations019")
+  @DisplayName("a date only form field serializes as YYYYMMDD")
+  void aDateOnlyFormFieldSerializesAsYYYYMMDD() throws Exception {
     // The format:date form field renewalDate must be sent as YYYY-MM-DD in
     // the x-www-form-urlencoded body, with no time component.
     Object[] capturedBody = new Object[1];
@@ -1642,8 +1787,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations062GetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes()
-      throws Exception {
+  @Tag("operations062")
+  @DisplayName("get pet avatar thumbnail decodes AJSON string literal as base 64 bytes")
+  void getPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes() throws Exception {
     // Deterministic (no live server) guard for the byte-over-JSON path: the
     // body is the JSON string literal "dGVzdC1pbWFnZQ==". It must be
     // JSON-parsed then base64-decoded to the raw bytes "test-image".
@@ -1660,8 +1806,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations083TheGeneratedStagingServerVariantResolvesItsVariablesIntoTheRequestURL()
-      throws Exception {
+  @Tag("operations083")
+  @DisplayName("the generated staging server variant resolves its variables into the request URL")
+  void theGeneratedStagingServerVariantResolvesItsVariablesIntoTheRequestURL() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1687,7 +1834,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations084TheMirrorOperationServerResolvesReservedCharactersRaw() throws Exception {
+  @Tag("operations084")
+  @DisplayName("the mirror operation server resolves reserved characters raw")
+  void theMirrorOperationServerResolvesReservedCharactersRaw() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1704,7 +1853,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations085TheMultiServerOperationOffersAFixedAndATemplatedServer() throws Exception {
+  @Tag("operations085")
+  @DisplayName("the multi server operation offers a fixed and a templated server")
+  void theMultiServerOperationOffersAFixedAndATemplatedServer() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1731,7 +1882,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations043ADateFormatPathParameterSerializesAsYYYYMMDD() throws Exception {
+  @Tag("operations043")
+  @DisplayName("a date format path parameter serializes as YYYYMMDD")
+  void aDateFormatPathParameterSerializesAsYYYYMMDD() throws Exception {
     String[] capturedUrl = new String[1];
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -1758,8 +1911,9 @@ class PetApiTest {
         "a\\b",
         "café"
       })
-  void bhvOperations028DeletePetCookieParamWithACharacterOutsideCookieOctetFailsBeforeSending(
-      String value) {
+  @Tag("operations028")
+  @DisplayName("delete pet cookie param with a character outside cookie octet fails before sending")
+  void deletePetCookieParamWithACharacterOutsideCookieOctetFailsBeforeSending(String value) {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1775,7 +1929,9 @@ class PetApiTest {
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(
       strings = {"k-1", "a%20b%3D", "dG9rZW4=", "!#$%&'()*+-./:<=>?@[]^_`{|}~"})
-  void bhvOperations030DeletePetSendsALegalCookieValueRaw(String value) throws Exception {
+  @Tag("operations030")
+  @DisplayName("delete pet sends a legal cookie value raw")
+  void deletePetSendsALegalCookieValueRaw(String value) throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1789,7 +1945,9 @@ class PetApiTest {
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(
       strings = {"abc\r\nInjected: yes", "abc\rdef", "abc\ndef"})
-  void bhvOperations029DeletePetCookieParamWithCRLFFailsClosed(String value) {
+  @Tag("operations029")
+  @DisplayName("delete pet cookie param with CRLF fails closed")
+  void deletePetCookieParamWithCRLFFailsClosed(String value) {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1803,8 +1961,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations077SetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString()
-      throws Exception {
+  @Tag("operations077")
+  @DisplayName("set pet avatar thumbnail still sends a byte body as a base 64 json string")
+  void setPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1815,7 +1974,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations076SetPetAvatarRejectsAnUnrecognisedRequestContentType() throws Exception {
+  @Tag("operations076")
+  @DisplayName("set pet avatar rejects an unrecognised request content type")
+  void setPetAvatarRejectsAnUnrecognisedRequestContentType() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1833,7 +1994,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations093UploadPetDocumentRejectsAnUndeclaredRequestContentType() throws Exception {
+  @Tag("operations093")
+  @DisplayName("upload pet document rejects an undeclared request content type")
+  void uploadPetDocumentRejectsAnUndeclaredRequestContentType() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1870,8 +2033,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations057ACallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray()
-      throws Exception {
+  @Tag("operations057")
+  @DisplayName("a call sends the matrix date segment the session cookie and the date array")
+  void aCallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray() throws Exception {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -1892,7 +2056,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc176ARequiredCookieParameterIsSentInTheCookieHeaderWithItsValue() throws Exception {
+  @Tag("misc176")
+  @DisplayName("a required cookie parameter is sent in the cookie header with its value")
+  void aRequiredCookieParameterIsSentInTheCookieHeaderWithItsValue() throws Exception {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -1906,7 +2072,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations056GetPetSummaryRefusesAnEmptyRequiredCookieBeforeSending() throws Exception {
+  @Tag("operations056")
+  @DisplayName("get pet summary refuses an empty required cookie before sending")
+  void getPetSummaryRefusesAnEmptyRequiredCookieBeforeSending() throws Exception {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -1923,7 +2091,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations050GetPetByNameRefusesAnEmptyRequiredHeaderBeforeSending() throws Exception {
+  @Tag("operations050")
+  @DisplayName("get pet by name refuses an empty required header before sending")
+  void getPetByNameRefusesAnEmptyRequiredHeaderBeforeSending() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -1963,7 +2133,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations021ADigitLeadingQueryParameterKeepsItsWireName() throws Exception {
+  @Tag("operations021")
+  @DisplayName("a digit leading query parameter keeps its wire name")
+  void aDigitLeadingQueryParameterKeepsItsWireName() throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -1974,7 +2146,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations044FindPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs() throws Exception {
+  @Tag("operations044")
+  @DisplayName("find pets by status sends the deep object filter as bracketed pairs")
+  void findPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs() throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -1991,8 +2165,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc083ARawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten()
-      throws Exception {
+  @Tag("misc083")
+  @DisplayName(
+      "a raw query given per call is appended after the encoded parameters exactly as written")
+  void aRawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten() throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2004,7 +2180,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOptions800ARawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
+  @Tag("options800")
+  @DisplayName(
+      "a raw query with a character not allowed in a url query is refused before any request")
+  void aRawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2021,7 +2200,11 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOptions801ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing()
+  @Tag("options801")
+  @DisplayName(
+      "a raw query on a call with no query parameters starts the query and an empty one adds"
+          + " nothing")
+  void aRawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing()
       throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
@@ -2035,8 +2218,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations067GetPetTagSendsObjectValuedQueryAndHeaderParametersInTheirStyles()
-      throws Exception {
+  @Tag("operations067")
+  @DisplayName("get pet tag sends object valued query and header parameters in their styles")
+  void getPetTagSendsObjectValuedQueryAndHeaderParametersInTheirStyles() throws Exception {
     UrlRecording recording = new UrlRecording("{\"name\":\"x\",\"photoUrls\":[]}");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2063,7 +2247,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations024AddPetTreatmentSendsTheChosenAnyOfVariantAsTheBody() throws Exception {
+  @Tag("operations024")
+  @DisplayName("add pet treatment sends the chosen any of variant as the body")
+  void addPetTreatmentSendsTheChosenAnyOfVariantAsTheBody() throws Exception {
     UrlRecording recording = new UrlRecording("{\"drugName\":\"aspirin\"}");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2082,8 +2268,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations032DeprecatedOperationsParametersAndModelsCarryTheDeprecationMarker()
-      throws Exception {
+  @Tag("operations032")
+  @DisplayName("deprecated operations parameters and models carry the deprecation marker")
+  void deprecatedOperationsParametersAndModelsCarryTheDeprecationMarker() throws Exception {
     assertThat(
             PetApi.class
                 .getMethod("findPetsByStatus", FindPetsByStatusOptions.class)
@@ -2099,7 +2286,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations033DeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() {
+  @Tag("operations033")
+  @DisplayName("deprecation markers sit on every variant of a deprecated operation")
+  void deprecationMarkersSitOnEveryVariantOfADeprecatedOperation() {
     var variants =
         java.util.Arrays.stream(PetApi.class.getMethods())
             .filter(m -> m.getName().startsWith("findPetsByStatus"))
@@ -2109,7 +2298,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations138AnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes()
+  @Tag("operations138")
+  @DisplayName(
+      "an error response is thrown as the exception class for its status through the typed routes")
+  void anErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes()
       throws Exception {
     Object[][] table = {
       {400, com.example.petstore.errors.BadRequestException.class},
@@ -2170,8 +2362,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOptions054AnOperationAcceptsPerCallRequestOptionsAlongsideItsOtherArguments()
-      throws Exception {
+  @Tag("options054")
+  @DisplayName("an operation accepts per call request options alongside its other arguments")
+  void anOperationAcceptsPerCallRequestOptionsAlongsideItsOtherArguments() throws Exception {
     PerCallRecording recording = new PerCallRecording();
     PetApi perCall =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2189,7 +2382,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOptions053PerCallOptionsSuchAsTimeoutRetryLimitAndHeadersTakeEffectOnThatOneCallOnly()
+  @Tag("options053")
+  @DisplayName(
+      "per call options such as timeout retry limit and headers take effect on that one call only")
+  void perCallOptionsSuchAsTimeoutRetryLimitAndHeadersTakeEffectOnThatOneCallOnly()
       throws Exception {
     PerCallRecording recording = new PerCallRecording();
     PetApi perCall =
@@ -2209,8 +2405,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOptions055ACallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders()
-      throws Exception {
+  @Tag("options055")
+  @DisplayName(
+      "a call made without per call options keeps the client timeout retry limit and headers")
+  void aCallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders() throws Exception {
     PerCallRecording recording = new PerCallRecording();
     PetApi plain =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2258,7 +2456,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMocking003AHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs() {
+  @Tag("mocking003")
+  @DisplayName("a hand written fake of a group is accepted wherever the group interface is")
+  void aHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs() {
     java.util.List<Object[]> calls = new java.util.ArrayList<>();
 
     Pet pet = lookUp(fakeApi(calls, null), 42L);
@@ -2269,8 +2469,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMocking004AFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes()
-      throws Exception {
+  @Tag("mocking004")
+  @DisplayName("a fake raises the SDK typed error from an operation as the real client does")
+  void aFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes() throws Exception {
     PetApiInterface fake =
         fakeApi(
             new java.util.ArrayList<>(),
@@ -2284,8 +2485,11 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvMocking005AnOperationCalledThroughTheInterfaceSendsTheSameRequestAndReturnsTheSameResult() {
+  @Tag("mocking005")
+  @DisplayName(
+      "an operation called through the interface sends the same request and returns the same"
+          + " result")
+  void anOperationCalledThroughTheInterfaceSendsTheSameRequestAndReturnsTheSameResult() {
     PetApiInterface viaInterface = api;
 
     var direct = api.getPetByIdWithHttpInfo(1L);
@@ -2297,7 +2501,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMocking006CallingAnOperationWithoutPerCallOptionsReachesTheFakeWithTheOptionsAbsent() {
+  @Tag("mocking006")
+  @DisplayName(
+      "calling an operation without per call options reaches the fake with the options absent")
+  void callingAnOperationWithoutPerCallOptionsReachesTheFakeWithTheOptionsAbsent() {
     java.util.List<Object[]> calls = new java.util.ArrayList<>();
 
     lookUp(fakeApi(calls, null), 7L);
@@ -2310,7 +2517,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvAuth043EachOperationSendsOnlyTheCredentialOfTheSchemeItNames() throws Exception {
+  @Tag("auth043")
+  @DisplayName("each operation sends only the credential of the scheme it names")
+  void eachOperationSendsOnlyTheCredentialOfTheSchemeItNames() throws Exception {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2335,8 +2544,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvAuth044AnOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnTheWire()
-      throws Exception {
+  @Tag("auth044")
+  @DisplayName("an operation that declares no security requirement sends no credential on the wire")
+  void anOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnTheWire() throws Exception {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2355,8 +2565,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvAuth045AnOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeader()
-      throws Exception {
+  @Tag("auth045")
+  @DisplayName("an operations scheme credential replaces the default authorization header")
+  void anOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeader() throws Exception {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2382,7 +2593,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvAuth047WithSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenItHoldsNone()
+  @Tag("auth047")
+  @DisplayName(
+      "with several schemes the client uses the first it holds and sends none when it holds none")
+  void withSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenItHoldsNone()
       throws Exception {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
@@ -2400,8 +2614,10 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvOperations160ACallToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedServerVariant() {
+  @Tag("operations160")
+  @DisplayName(
+      "a call to an external variant operation is sent to the URL of the generated server variant")
+  void aCallToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedServerVariant() {
     UrlRecording recording = new UrlRecording("{\"name\":\"x\",\"photoUrls\":[]}");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2410,8 +2626,11 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvOperations161ATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64() {
+  @Tag("operations161")
+  @DisplayName(
+      "a text plain response is returned as raw text and never decoded even if it looks like base"
+          + " 64")
+  void aTextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64() {
     ApiClient textual =
         (method, url, headers, body) ->
             new ApiHttpResponse(200, "aGVsbG8=", Map.of("Content-Type", "text/plain"));
@@ -2426,8 +2645,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations162ADateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions()
-      throws Exception {
+  @Tag("operations162")
+  @DisplayName(
+      "a date only parameter is sent as a bare date in form query header and path positions")
+  void aDateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions() throws Exception {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2443,7 +2664,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations163ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() {
+  @Tag("operations163")
+  @DisplayName(
+      "a request with no body sends no content type header whatever the default headers case")
+  void aRequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2462,8 +2686,10 @@ class PetApiTest {
   }
 
   @Test
-  void
-      bhvOperations164ACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing() {
+  @Tag("operations164")
+  @DisplayName(
+      "a call with a missing or nil required parameter raises an argument error and sends nothing")
+  void aCallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing() {
     int[] sends = new int[1];
     ApiClient counting =
         (method, url, headers, body) -> {
@@ -2477,7 +2703,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvOperations165APathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares() {
+  @Tag("operations165")
+  @DisplayName("a path parameter is written using the serialization style the operation declares")
+  void aPathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares() {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2489,8 +2717,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvAuth046AnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator()
-      throws Exception {
+  @Tag("auth046")
+  @DisplayName("an operation that inherits document level security sends the clients authenticator")
+  void anOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator() throws Exception {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2508,7 +2737,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc003AnOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndSendsNone() {
+  @Tag("misc003")
+  @DisplayName(
+      "an operation whose parameters are all optional runs with no arguments and sends none")
+  void anOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndSendsNone() {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2517,7 +2749,11 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc004CallingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField() {
+  @Tag("misc004")
+  @DisplayName(
+      "calling an operation with required fields and no options object names the first missing"
+          + " field")
+  void callingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField() {
     ApiClient unused = (method, url, headers, body) -> new ApiHttpResponse(200, "", Map.of());
     PetApi petApi = new PetApi(unused, Configuration.builder().baseUrl("http://localhost").build());
     assertThatThrownBy(
@@ -2531,7 +2767,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc005AListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() {
+  @Tag("misc005")
+  @DisplayName("a list operation that receives a bare JSON null body raises an API error")
+  void aListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() {
     ApiClient nullBody = (method, url, headers, body) -> new ApiHttpResponse(200, "null", Map.of());
     PetApi petApi =
         new PetApi(nullBody, Configuration.builder().baseUrl("http://localhost").build());
@@ -2540,7 +2778,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc006ABareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders() {
+  @Tag("misc006")
+  @DisplayName(
+      "a bare JSON null response gives no data through the variant that also returns headers")
+  void aBareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders() {
     ApiClient nullBody = (method, url, headers, body) -> new ApiHttpResponse(200, "null", Map.of());
     PetApi petApi =
         new PetApi(nullBody, Configuration.builder().baseUrl("http://localhost").build());
@@ -2550,7 +2791,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc007AMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent() {
+  @Tag("misc007")
+  @DisplayName("a missing required path parameter and options object are named and nothing is sent")
+  void aMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent() {
     int[] sends = new int[1];
     ApiClient counting =
         (method, url, headers, body) -> {
@@ -2566,7 +2809,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc008ASuppliedRequiredCookieParameterIsSentInTheCookieHeader() {
+  @Tag("misc008")
+  @DisplayName("a supplied required cookie parameter is sent in the cookie header")
+  void aSuppliedRequiredCookieParameterIsSentInTheCookieHeader() {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2583,7 +2828,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc009AnOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHeaders() {
+  @Tag("misc009")
+  @DisplayName("an operation called without an options object sends none of the per call headers")
+  void anOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHeaders() {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2597,7 +2844,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc010AnOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions() {
+  @Tag("misc010")
+  @DisplayName(
+      "an operation whose options have required fields refuses a call that omits the options")
+  void anOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions() {
     ApiClient unused = (method, url, headers, body) -> new ApiHttpResponse(200, "", Map.of());
     PetApi petApi = new PetApi(unused, Configuration.builder().baseUrl("http://localhost").build());
     assertThatThrownBy(() -> petApi.getPetSummary(7L, LocalDate.of(2024, 1, 15), null))
@@ -2605,7 +2855,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvErrors091TheRenderedErrorMessageIncludesTheMethodAndPathWithPathParametersSubstituted() {
+  @Tag("errors091")
+  @DisplayName(
+      "the rendered error message includes the method and path with path parameters substituted")
+  void theRenderedErrorMessageIncludesTheMethodAndPathWithPathParametersSubstituted() {
     ApiClient failing = (method, url, headers, body) -> new ApiHttpResponse(500, "", Map.of());
     PetApi petApi =
         new PetApi(failing, Configuration.builder().baseUrl("http://localhost").build());
@@ -2619,8 +2872,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc179AnOperationWithAFormUrlencodedBodySendsTheFormUrlencodedContentType()
-      throws Exception {
+  @Tag("misc179")
+  @DisplayName("an operation with a form urlencoded body sends the form urlencoded content type")
+  void anOperationWithAFormUrlencodedBodySendsTheFormUrlencodedContentType() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -2632,7 +2886,10 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc191AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError() {
+  @Tag("misc191")
+  @DisplayName(
+      "an auth cookie with a character RFC 6265 forbids raises an argument error not an API error")
+  void anAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError() {
     PetApi petApi =
         new PetApi(
             new CapturingApiClient(), Configuration.builder().baseUrl("http://localhost").build());
@@ -2642,8 +2899,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc219AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt()
-      throws Exception {
+  @Tag("misc219")
+  @DisplayName("an operation with several servers sends its request to the server chosen for it")
+  void anOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi petApi =
         new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
@@ -2658,7 +2916,9 @@ class PetApiTest {
   }
 
   @Test
-  void bhvMisc236ADateOnlyValueIsWrittenAsYyyyMmDdWithNoTimeInAnyLocation() throws Exception {
+  @Tag("misc236")
+  @DisplayName("a date only value is written as yyyy mm dd with no time in any location")
+  void aDateOnlyValueIsWrittenAsYyyyMmDdWithNoTimeInAnyLocation() throws Exception {
     String[] capturedUrl = new String[1];
     Map<String, String> capturedHeaders = new HashMap<>();
     ApiClient recording =

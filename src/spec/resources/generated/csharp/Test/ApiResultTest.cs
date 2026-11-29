@@ -14,8 +14,9 @@ namespace Test;
 
 public class ApiResultTest
 {
-    [Fact]
-    public void BhvResults003ExposesStatusCodeDataRawBodyAndHeaders()
+    [Fact(DisplayName = "exposes status code data raw body and headers")]
+    [Trait("bhv", "results003")]
+    public void ExposesStatusCodeDataRawBodyAndHeaders()
     {
         var headers = new Dictionary<string, string>
         {
@@ -32,8 +33,9 @@ public class ApiResultTest
         Assert.Equal("abc123", result.Headers["X-Request-Id"]);
     }
 
-    [Fact]
-    public void BhvResults001AllowsNilDataForEmptyResponses()
+    [Fact(DisplayName = "allows nil data for empty responses")]
+    [Trait("bhv", "results001")]
+    public void AllowsNilDataForEmptyResponses()
     {
         var result = new ApiResult<string>(
             204,
@@ -48,8 +50,9 @@ public class ApiResultTest
         Assert.Empty(result.Headers);
     }
 
-    [Fact]
-    public void BhvResults002ExposesHeaders()
+    [Fact(DisplayName = "exposes headers")]
+    [Trait("bhv", "results002")]
+    public void ExposesHeaders()
     {
         var source = new Dictionary<string, string> { ["X-Key"] = "value" };
         var result = new ApiResult<int>(200, 42, "42", source);
@@ -64,8 +67,9 @@ public class ApiResultTest
         Assert.IsAssignableFrom<IReadOnlyDictionary<string, string>>(result.Headers);
     }
 
-    [Fact]
-    public void BhvResults004AnAPIResultExposesTheDeserializedData()
+    [Fact(DisplayName = "an API result exposes the deserialized data")]
+    [Trait("bhv", "results004")]
+    public void AnAPIResultExposesTheDeserializedData()
     {
         var result = new ApiResult<string>(
             200,
@@ -77,8 +81,9 @@ public class ApiResultTest
         Assert.Equal("payload", result.Data);
     }
 
-    [Fact]
-    public void BhvResults005AResultExposesTheRawResponseBody()
+    [Fact(DisplayName = "a result exposes the raw response body")]
+    [Trait("bhv", "results005")]
+    public void AResultExposesTheRawResponseBody()
     {
         var result = new ApiResult<string>(
             200,
@@ -90,16 +95,20 @@ public class ApiResultTest
         Assert.Equal("{\"id\":1}", result.RawBody);
     }
 
-    [Fact]
-    public void BhvLangcsharp073ATypedValueCarriesItsDataUnchanged()
+    [Fact(DisplayName = "a typed value carries its data unchanged")]
+    [Trait("bhv", "langcsharp073")]
+    public void ATypedValueCarriesItsDataUnchanged()
     {
         var result = new ApiResult<int>(200, 42, "42", new Dictionary<string, string>());
 
         Assert.Equal(42, result.Data);
     }
 
-    [Fact]
-    public void BhvResults006TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt()
+    [Fact(
+        DisplayName = "the headers of an API result are a read only copy taken when the result is built"
+    )]
+    [Trait("bhv", "results006")]
+    public void TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt()
     {
         var source = new Dictionary<string, string> { ["x-trace"] = "abc" };
         var result = new ApiResult<string>(200, "ok", "ok", source);
@@ -114,8 +123,11 @@ public class ApiResultTest
         );
     }
 
-    [Fact]
-    public void BhvResults007AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied()
+    [Fact(
+        DisplayName = "a result returns the payload raw body and response headers together exactly as supplied"
+    )]
+    [Trait("bhv", "results007")]
+    public void AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied()
     {
         var headers = new Dictionary<string, string> { ["X-Request-Id"] = "42" };
         var result = new ApiResult<Freeform>(

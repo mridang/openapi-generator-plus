@@ -178,6 +178,7 @@ final class FileRoleNormaliser {
     manifest("csharp", "src/PetstoreClient/PetstoreClient.csproj", "the dotnet library project file");
     manifest("csharp", "src/PetstoreClient/ILLink.Descriptors.xml", "trimming descriptor so AOT keeps models");
     manifest("dart", "analysis_options.yaml", "dart analyzer and lint configuration");
+    manifest("dart", "dart_test.yaml", "declares the behaviour ids the tests carry as tags");
     manifest("dart", "pubspec.yaml", "dart package manifest");
     manifest("elixir", ".credo.exs", "credo lint configuration");
     manifest("elixir", ".formatter.exs", "mix format configuration");

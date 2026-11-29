@@ -31,7 +31,9 @@ import Testing
 
   // MARK: - Integration Tests
 
-  @Test func testBhvOperations117PlacingAnOrderReturnsThePlacedOrder() async throws {
+  // bhv: operations117
+  @Test("placing an order returns the placed order")
+  func testPlacingAnOrderReturnsThePlacedOrder() async throws {
     let api = storeApiForIntegration()
 
     let order = Order()
@@ -40,7 +42,9 @@ import Testing
     _ = result
   }
 
-  @Test func testBhvOperations119PlaceOrderWithHttpInfo() async throws {
+  // bhv: operations119
+  @Test("place order with http info")
+  func testPlaceOrderWithHttpInfo() async throws {
     let api = storeApiForIntegration()
 
     let order = Order()
@@ -51,14 +55,18 @@ import Testing
     #expect(!(result.rawBody.isEmpty))
   }
 
-  @Test func testBhvOperations104GettingAnOrderByIdReturnsThatOrder() async throws {
+  // bhv: operations104
+  @Test("getting an order by id returns that order")
+  func testGettingAnOrderByIdReturnsThatOrder() async throws {
     let api = storeApiForIntegration()
 
     let result = try await api.getOrderById(orderId: 1)
     _ = result
   }
 
-  @Test func testBhvOperations105GetOrderByIdWithHttpInfo() async throws {
+  // bhv: operations105
+  @Test("get order by id with http info")
+  func testGetOrderByIdWithHttpInfo() async throws {
     let api = storeApiForIntegration()
 
     let result = try await api.getOrderByIdWithHTTPInfo(orderId: 1)
@@ -66,20 +74,26 @@ import Testing
     _ = result.headers
   }
 
-  @Test func testBhvOperations099DeletingAnOrderSendsTheDeleteRequest() async throws {
+  // bhv: operations099
+  @Test("deleting an order sends the delete request")
+  func testDeletingAnOrderSendsTheDeleteRequest() async throws {
     let api = storeApiForIntegration()
 
     try await api.deleteOrder(orderId: 1)
   }
 
-  @Test func testBhvOperations102GettingTheInventoryReturnsTheCountsByStatus() async throws {
+  // bhv: operations102
+  @Test("getting the inventory returns the counts by status")
+  func testGettingTheInventoryReturnsTheCountsByStatus() async throws {
     let api = storeApiForIntegration()
 
     let result = try await api.getInventory()
     _ = result
   }
 
-  @Test func testBhvOperations103GetInventoryWithHttpInfo() async throws {
+  // bhv: operations103
+  @Test("get inventory with http info")
+  func testGetInventoryWithHttpInfo() async throws {
     let api = storeApiForIntegration()
 
     let result = try await api.getInventoryWithHTTPInfo()
@@ -87,10 +101,11 @@ import Testing
   }
 
   /* An operation with a streaming media type gets a stream method, and an SSE or JSON Lines only operation gets no buffered method. */
-  @Test
-  func
-    testBhvStreaming028AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne()
-    throws
+  // bhv: streaming028
+  @Test(
+    "a streaming media type gets a stream method and AJSON lines only operation gets no buffered one"
+  )
+  func testAStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne() throws
   {
     let api = storeApiForIntegration()
     let _: (ExportOrdersOptions?, StreamOptions?) async throws -> JsonLinesStream<Order> =
@@ -134,7 +149,9 @@ import Testing
 
   // MARK: - Mock Tests
 
-  @Test func testBhvOperations106GettingAnOrderThatIsNotFoundRaisesTheNotFoundError() async throws {
+  // bhv: operations106
+  @Test("getting an order that is not found raises the not found error")
+  func testGettingAnOrderThatIsNotFoundRaisesTheNotFoundError() async throws {
     let mockApi = storeApiForMock(statusCode: 404, body: "{\"message\":\"Order not found\"}")
     let error = await #expect(throws: NotFoundError.self) {
       _ = try await mockApi.getOrderById(orderId: 99999)
@@ -143,7 +160,9 @@ import Testing
   }
 
   /* An optional request body can be left out of the call altogether. */
-  @Test func testBhvOperations126PlaceOrderWithoutAnArgumentSendsNoBody() async throws {
+  // bhv: operations126
+  @Test("place order without an argument sends no body")
+  func testPlaceOrderWithoutAnArgumentSendsNoBody() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "{\"id\":1}")
     let result = try await mockApi.placeOrder()
     #expect(result.id == 1)
@@ -152,9 +171,9 @@ import Testing
   }
 
   /* A success status that no declared response row names decodes as the operation's union return type. */
-  @Test
-  func testBhvMisc048ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType()
-    async throws
+  // bhv: misc048
+  @Test("a success status no declared response names decodes as the operations union return type")
+  func testASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType() async throws
   {
     let mockApi = storeApiForMock(statusCode: 202, body: "{\"reservationId\":7,\"quantity\":2}")
     let result = try await mockApi.reserveStock()
@@ -162,9 +181,9 @@ import Testing
   }
 
   /* Per-call headers are a copy: a later change to the caller's own map does not reach the request. */
-  @Test func testBhvMisc054PerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach()
-    async throws
-  {
+  // bhv: misc054
+  @Test("per call headers are a read only copy that later changes to the callers map do not reach")
+  func testPerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"available\":1}"
@@ -179,9 +198,9 @@ import Testing
   }
 
   /* A 200 from reserveStock is the existing reservation, not a new receipt. */
-  @Test func testBhvOperations129A200ResponseFromReserveStockDecodesAsTheExistingReservation()
-    async throws
-  {
+  // bhv: operations129
+  @Test("a 200 response from reserve stock decodes as the existing reservation")
+  func testA200ResponseFromReserveStockDecodesAsTheExistingReservation() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "{\"reservationId\":31,\"quantity\":4}")
     let result = try await mockApi.reserveStock()
     #expect(result.isReservation)
@@ -191,8 +210,10 @@ import Testing
   }
 
   /* A 201 from reserveStock is decoded as the receipt the status declares. */
-  @Test
-  func testBhvMisc079OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachByItsOwnStatus()
+  // bhv: misc079
+  @Test(
+    "operations declaring different body types per success status decode each by its own status")
+  func testOperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachByItsOwnStatus()
     async throws
   {
     let mockApi = storeApiForMock(
@@ -202,7 +223,9 @@ import Testing
   }
 
   /* Per-call options are values: changing a copy of a field leaves the built options as they were. */
-  @Test func testBhvOptions063ABuiltPerCallOptionsObjectCannotHaveItsFieldsChanged() {
+  // bhv: options063
+  @Test("a built per call options object cannot have its fields changed")
+  func testABuiltPerCallOptionsObjectCannotHaveItsFieldsChanged() {
     let options = GetInventoryOptions(headers: ["X-Per-Call": "1"])
     var copy = options.headers
     copy?["X-Per-Call"] = "2"
@@ -210,7 +233,9 @@ import Testing
   }
 
   /* The generated server list is a constant: changing a copy of it leaves it as it was. */
-  @Test func testBhvServers028TheGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation() {
+  // bhv: servers028
+  @Test("the generated server list and its variables cannot be changed after creation")
+  func testTheGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation() {
     let before = Servers.all.count
     var copy = Servers.all
     copy.removeAll()
@@ -218,9 +243,9 @@ import Testing
   }
 
   /* A success response is decoded by the decoder for the status code actually received. */
-  @Test func testBhvMisc114ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived()
-    async throws
-  {
+  // bhv: misc114
+  @Test("a success response is decoded by the decoder for the status code actually received")
+  func testASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived() async throws {
     let created = storeApiForMock(
       statusCode: 201, body: "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}")
     let receipt = try await created.reserveStock()
@@ -233,8 +258,10 @@ import Testing
   }
 
   /* A 200 body that fits only the 201 receipt is refused: it is decoded with its own status's schema. */
-  @Test
-  func testBhvMisc080AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
+  // bhv: misc080
+  @Test(
+    "a response body is decoded with the schema of its own status code so other bodies are refused")
+  func testAResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
     async throws
   {
     let mockApi = storeApiForMock(
@@ -245,9 +272,9 @@ import Testing
   }
 
   /* A malformed 2xx JSON body is not returned raw: the decoding error propagates. */
-  @Test func testBhvOperations130AMalformed2xxJSONBodyPropagatesTheDeserializationError()
-    async throws
-  {
+  // bhv: operations130
+  @Test("a malformed 2 xx JSON body propagates the deserialization error")
+  func testAMalformed2xxJSONBodyPropagatesTheDeserializationError() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "{ this is not valid json ::: }")
     await #expect(throws: SerializationError.self) {
       _ = try await mockApi.getOrderById(orderId: 1)
@@ -256,9 +283,9 @@ import Testing
 
   /* readOnly and writeOnly have no wire effect: the writeOnly password is
      sent and the readOnly id is decoded from the response. */
-  @Test func testBhvOperations098CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId()
-    async throws
-  {
+  // bhv: operations098
+  @Test("create account sends the write only password and decodes the read only id")
+  func testCreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":7,\"username\":\"u\",\"password\":\"p\"}"
@@ -276,9 +303,9 @@ import Testing
 
   /* A format: password property never reaches a log; the wire form is
      unchanged. */
-  @Test func testBhvSerialization112APasswordPropertyIsMaskedInTheStringAndDebugFormsOfAModel()
-    throws
-  {
+  // bhv: serialization112
+  @Test("a password property is masked in the string and debug forms of a model")
+  func testAPasswordPropertyIsMaskedInTheStringAndDebugFormsOfAModel() throws {
     let marker = ["hid", "den"].joined()
     let account = Account(username: "u", password: marker)
     #expect(!String(describing: account).contains(marker))
@@ -290,9 +317,9 @@ import Testing
     #expect(try ObjectSerializer.serialize(account).contains("\"password\":\"\(marker)\""))
   }
 
-  @Test func testBhvOperations118PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError()
-    async throws
-  {
+  // bhv: operations118
+  @Test("placing an order that fails with a server error raises the server error")
+  func testPlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError() async throws {
     let mockApi = storeApiForMock(statusCode: 500, body: "{\"message\":\"Internal server error\"}")
     let error = await #expect(throws: InternalServerError.self) {
       _ = try await mockApi.placeOrder(order: Order())
@@ -305,9 +332,9 @@ import Testing
   // value must decode into a TYPED Category instance (id/name accessible),
   // not a raw [String: Any] map. The mock server returns a two-element array
   // whose maps key onto Category objects.
-  @Test func testBhvOperations101GetGroupedCategoriesDeserializesNestedLeavesToTypedModels()
-    async throws
-  {
+  // bhv: operations101
+  @Test("get grouped categories deserializes nested leaves to typed models")
+  func testGetGroupedCategoriesDeserializesNestedLeavesToTypedModels() async throws {
     let mockApi = storeApiForMock(
       statusCode: 200,
       body: "[{\"a\":{\"id\":1,\"name\":\"Dogs\"}},{\"b\":{\"id\":2,\"name\":\"Cats\"}}]"
@@ -325,9 +352,9 @@ import Testing
 
   /* A named enum travels as its wire value in the path, the query and a
    * header, never as the case name or a type-qualified description. */
-  @Test func testBhvOperations122TestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader()
-    async throws
-  {
+  // bhv: operations122
+  @Test("test get by swatch sends the enum wire value in path query and header")
+  func testTestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -342,10 +369,9 @@ import Testing
     #expect(mockClient.lastHeaders["Preferred-Swatch"] == "blue")
   }
 
-  @Test
-  func testBhvOperations107GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet()
-    async throws
-  {
+  // bhv: operations107
+  @Test("get by swatch omits the optional query parameter and header when they are not set")
+  func testGetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -358,10 +384,9 @@ import Testing
   }
 
   /* An operation under a path item that declares its own servers is sent to the server chosen from them. */
-  @Test
-  func testBhvServers031AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem()
-    async throws
-  {
+  // bhv: servers031
+  @Test("an operation under a path item with its own servers is sent to a server chosen from them")
+  func testAnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"memoId\":\"m1\"}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -373,10 +398,9 @@ import Testing
   }
 
   /* The typed response headers read each declared header whatever its casing, in its declared type, and leave an absent one nil. */
-  @Test
-  func testBhvHeaders501TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty()
-    throws
-  {
+  // bhv: headers501
+  @Test("typed response headers read each declared header in its type leaving absent ones empty")
+  func testTypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() throws {
     let headers = try GetMemoResponseHeaders.from(["x-revision": "7", "X-LABELS": "a, b"])
 
     #expect(headers.xRevision == 7)
@@ -385,10 +409,9 @@ import Testing
   }
 
   /* A declared response header whose value does not parse raises a SerializationError naming the header. */
-  @Test
-  func testBhvHeaders502AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError()
-    throws
-  {
+  // bhv: headers502
+  @Test("a response header that does not parse as its declared type raises a serialization error")
+  func testAResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError() throws {
     do {
       _ = try GetMemoResponseHeaders.from(["x-revision": "seven"])
       Issue.record("Expected a SerializationError")
@@ -398,7 +421,9 @@ import Testing
   }
 
   /* A date-time response header is read into Date, the SDK's date-time type. */
-  @Test func testBhvHeaders800ADateTimeResponseHeaderIsReadIntoTheDateTimeType() throws {
+  // bhv: headers800
+  @Test("a date time response header is read into the date time type")
+  func testADateTimeResponseHeaderIsReadIntoTheDateTimeType() throws {
     let headers = try GetMemoResponseHeaders.from(["x-expires-at": "2024-05-06T07:08:09.123+02:00"])
 
     #expect(
@@ -406,9 +431,9 @@ import Testing
   }
 
   /* A date-time response header that is not RFC 3339 raises a SerializationError naming the header. */
-  @Test func testBhvHeaders801ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError()
-    throws
-  {
+  // bhv: headers801
+  @Test("a date time response header that is not rfc 3339 raises a serialization error")
+  func testADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError() throws {
     do {
       _ = try GetMemoResponseHeaders.from(["x-expires-at": "soon"])
       Issue.record("Expected a SerializationError")
@@ -418,9 +443,9 @@ import Testing
   }
 
   /* A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method. */
-  @Test func testBhvOperations166APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod()
-    async throws
-  {
+  // bhv: operations166
+  @Test("APATCHHEADOPTIONS or TRACE operation is sent with its own HTTP method")
+  func testAPATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod() async throws {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: mockClient, config: config)
@@ -444,7 +469,9 @@ import Testing
   }
 
   /* Nested containers decode their leaves into the declared element type. */
-  @Test func testBhvOperations109GetMatrixDecodesAnArrayOfIntegerArrays() async throws {
+  // bhv: operations109
+  @Test("get matrix decodes an array of integer arrays")
+  func testGetMatrixDecodesAnArrayOfIntegerArrays() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "[[1,2],[3,4,5]]")
     let result = try await mockApi.getMatrix()
     #expect(result == [[1, 2], [3, 4, 5]])
@@ -453,7 +480,9 @@ import Testing
   /* A content-encoded parameter goes through the SDK's own serializer in
      every location: the query value is the JSON text, the header is the
      JSON text verbatim, and neither is dropped. */
-  @Test func testBhvOperations097ContentJsonQueryParamIsTheObjectSerializerOutput() async throws {
+  // bhv: operations097
+  @Test("content json query param is the object serializer output")
+  func testContentJsonQueryParamIsTheObjectSerializerOutput() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "[]"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -466,9 +495,9 @@ import Testing
     #expect(q == "{\"caption\":\"plain\"}")
   }
 
-  @Test func testBhvOperations121SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON()
-    async throws
-  {
+  // bhv: operations121
+  @Test("search store sends the content header x filter as the object serializer JSON")
+  func testSearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "[]"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -486,9 +515,11 @@ import Testing
 
   /* A content-encoded parameter that cannot be serialized is an error and
      no request is sent. */
-  @Test
-  func
-    testBhvOperations128AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
+  // bhv: operations128
+  @Test(
+    "a content query parameter that cannot be serialized raises a serialization error sending nothing"
+  )
+  func testAContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
     async throws
   {
     let mockClient = MockApiClient()
@@ -505,9 +536,9 @@ import Testing
 
   /* A time parameter goes on the wire with its fractional seconds when they are non-zero. */
   /* A time written into a query keeps non-zero milliseconds, and a whole second stays HH:MM:SS. */
-  @Test func testBhvMisc241ATimeOfDayInAQueryKeepsNonZeroMillisecondsAndDropsFinerPrecision()
-    async throws
-  {
+  // bhv: misc241
+  @Test("a time of day in a query keeps non zero milliseconds and drops finer precision")
+  func testATimeOfDayInAQueryKeepsNonZeroMillisecondsAndDropsFinerPrecision() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -524,9 +555,9 @@ import Testing
     #expect(!mockClient.lastURL.contains("30."))
   }
 
-  @Test func testBhvOperations139ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero()
-    async throws
-  {
+  // bhv: operations139
+  @Test("a time query parameter keeps its fractional seconds when non zero")
+  func testATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -539,7 +570,9 @@ import Testing
     #expect(mockClient.lastURL.contains("at=10%3A30%3A00.123"))
   }
 
-  @Test func testBhvOperations114GetSwatchGroupsDecodesEnumLeavesIntoSwatch() async throws {
+  // bhv: operations114
+  @Test("get swatch groups decodes enum leaves into swatch")
+  func testGetSwatchGroupsDecodesEnumLeavesIntoSwatch() async throws {
     let mockApi = storeApiForMock(
       statusCode: 200, body: "[{\"a\":\"red\"},{\"b\":\"blue\",\"c\":\"green\"}]")
     let result = try await mockApi.getSwatchGroups()
@@ -549,7 +582,9 @@ import Testing
     #expect(result[1]["c"] == Swatch.green)
   }
 
-  @Test func testBhvOperations115GetTimestampGroupsDecodesDateTimeLeavesIntoDate() async throws {
+  // bhv: operations115
+  @Test("get timestamp groups decodes date time leaves into date")
+  func testGetTimestampGroupsDecodesDateTimeLeavesIntoDate() async throws {
     let mockApi = storeApiForMock(
       statusCode: 200, body: "[{\"t\":\"2024-01-02T03:04:05Z\"}]")
     let result = try await mockApi.getTimestampGroups()
@@ -558,9 +593,9 @@ import Testing
   }
 
   /* A uuid path parameter is written in lowercase whatever the caller's case. */
-  @Test func testBhvOperations124TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath()
-    async throws
-  {
+  // bhv: operations124
+  @Test("test get order by tracking id puts the lowercase uuid in the path")
+  func testTestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -577,12 +612,16 @@ import Testing
   /* The response-shape operations decode a bare enum, a mutually recursive
      pair, a self-recursive model, schema defaults and an integer-backed enum
      with nested arrays. */
-  @Test func testBhvOperations113GetSwatchDecodesABareEnum() async throws {
+  // bhv: operations113
+  @Test("get swatch decodes a bare enum")
+  func testGetSwatchDecodesABareEnum() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "\"green\"")
     #expect(try await mockApi.getSwatch() == Swatch.green)
   }
 
-  @Test func testBhvOperations108GetDepartmentDecodesTheMutuallyRecursiveModels() async throws {
+  // bhv: operations108
+  @Test("get department decodes the mutually recursive models")
+  func testGetDepartmentDecodesTheMutuallyRecursiveModels() async throws {
     let mockApi = storeApiForMock(
       statusCode: 200,
       body: "{\"name\":\"d\",\"lead\":{\"name\":\"e\",\"department\":{\"name\":\"d2\"}}}")
@@ -592,7 +631,9 @@ import Testing
     #expect(result.lead?.department?.name == "d2")
   }
 
-  @Test func testBhvOperations116GetTreeDecodesTheSelfRecursiveModel() async throws {
+  // bhv: operations116
+  @Test("get tree decodes the self recursive model")
+  func testGetTreeDecodesTheSelfRecursiveModel() async throws {
     let mockApi = storeApiForMock(
       statusCode: 200,
       body: "{\"value\":\"a\",\"child\":{\"value\":\"b\",\"child\":{\"value\":\"c\"}}}")
@@ -601,9 +642,9 @@ import Testing
     #expect(result.child?.child?.value == "c")
   }
 
-  @Test func testBhvOperations123TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields()
-    async throws
-  {
+  // bhv: operations123
+  @Test("test get defaults applies the schema defaults to missing fields")
+  func testTestGetDefaultsAppliesTheSchemaDefaultsToMissingFields() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "{}")
     let result = try await mockApi.getDefaults()
     #expect(result.retries == 3)
@@ -611,7 +652,9 @@ import Testing
     #expect(result.ceiling == 9_000_000_000)
   }
 
-  @Test func testBhvOperations112GetStockItemDecodesTheIntEnumAndTheNestedArrays() async throws {
+  // bhv: operations112
+  @Test("get stock item decodes the int enum and the nested arrays")
+  func testGetStockItemDecodesTheIntEnumAndTheNestedArrays() async throws {
     let mockApi = storeApiForMock(
       statusCode: 200, body: "{\"priority\":2,\"matrix\":[[1],[2,3]]}")
     let result = try await mockApi.getStockItem()
@@ -619,8 +662,9 @@ import Testing
     #expect(result.matrix == [[1], [2, 3]])
   }
 
-  @Test func testBhvOperations100DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError() async throws
-  {
+  // bhv: operations100
+  @Test("deleting an order that is not found raises the not found error")
+  func testDeletingAnOrderThatIsNotFoundRaisesTheNotFoundError() async throws {
     let mockApi = storeApiForMock(statusCode: 404, body: "{\"message\":\"Order not found\"}")
     let error = await #expect(throws: NotFoundError.self) {
       try await mockApi.deleteOrder(orderId: 99999)
@@ -629,17 +673,18 @@ import Testing
   }
 
   /* An operation with no parameters can be called with no argument and returns its decoded result. */
-  @Test func testBhvMisc013AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult()
-    async throws
-  {
+  // bhv: misc013
+  @Test("an operation with no parameters can be called with no argument and returns its result")
+  func testAnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult() async throws {
     let api = storeApiForMock(statusCode: 200, body: "{\"available\":3}")
     let inventory = try await api.getInventory()
     #expect(inventory["available"] == 3)
   }
 
   /* An options object for an operation with no parameters carries the per-call header to the request. */
-  @Test
-  func testBhvMisc011AnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeadersAndRetries()
+  // bhv: misc011
+  @Test("an options object for an operation with no parameters accepts timeout headers and retries")
+  func testAnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeadersAndRetries()
     async throws
   {
     let mockClient = MockApiClient()

@@ -2,51 +2,62 @@ defmodule PetstoreClient.HeaderSelectorTest do
   use ExUnit.Case, async: true
 
   describe "json_mime?/1" do
-    test "bhv headers 019 returns true for application json" do
+    @tag bhv: "headers019"
+    test "returns true for application json" do
       assert PetstoreClient.HeaderSelector.json_mime?("application/json") == true
     end
 
-    test "bhv headers 020 returns true for application json with a charset" do
+    @tag bhv: "headers020"
+    test "returns true for application json with a charset" do
       assert PetstoreClient.HeaderSelector.json_mime?("application/json; charset=UTF-8") == true
     end
 
-    test "bhv headers 021 returns true for APPLICATION JSON in any case" do
+    @tag bhv: "headers021"
+    test "returns true for APPLICATION JSON in any case" do
       assert PetstoreClient.HeaderSelector.json_mime?("APPLICATION/JSON") == true
     end
 
-    test "bhv headers 022 returns true for vendor JSON types" do
+    @tag bhv: "headers022"
+    test "returns true for vendor JSON types" do
       assert PetstoreClient.HeaderSelector.json_mime?("application/vnd.api+json") == true
       assert PetstoreClient.HeaderSelector.json_mime?("application/vnd.company+json") == true
       assert PetstoreClient.HeaderSelector.json_mime?("application/hal+json") == true
     end
 
-    test "bhv headers 016 returns false for text html" do
+    @tag bhv: "headers016"
+    test "returns false for text html" do
       assert PetstoreClient.HeaderSelector.json_mime?("text/html") == false
     end
 
-    test "bhv headers 013 returns false for application xml" do
+    @tag bhv: "headers013"
+    test "returns false for application xml" do
       assert PetstoreClient.HeaderSelector.json_mime?("application/xml") == false
     end
 
-    test "bhv headers 015 returns false for nil" do
+    @tag bhv: "headers015"
+    test "returns false for nil" do
       assert PetstoreClient.HeaderSelector.json_mime?(nil) == false
     end
 
-    test "bhv headers 014 returns false for empty string" do
+    @tag bhv: "headers014"
+    test "returns false for empty string" do
       assert PetstoreClient.HeaderSelector.json_mime?("") == false
     end
 
-    test "bhv langelixir 088 the header selector reports false for a plain text media type" do
+    @tag bhv: "langelixir088"
+    test "the header selector reports false for a plain text media type" do
       assert PetstoreClient.HeaderSelector.json_mime?("text/plain") == false
     end
 
-    test "bhv headers 012 returns false for application octet stream" do
+    @tag bhv: "headers012"
+    test "returns false for application octet stream" do
       assert PetstoreClient.HeaderSelector.json_mime?("application/octet-stream") == false
     end
   end
 
   describe "select_headers/3" do
-    test "bhv headers 024 sets Accept header when accepts provided" do
+    @tag bhv: "headers024"
+    test "sets Accept header when accepts provided" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -57,35 +68,41 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Accept"] == "application/json"
     end
 
-    test "bhv headers 004 does not set Accept header for empty accepts" do
+    @tag bhv: "headers004"
+    test "does not set Accept header for empty accepts" do
       headers = PetstoreClient.HeaderSelector.select_headers([], "application/json", false)
       assert headers["Accept"] == nil
       refute Map.has_key?(headers, "Accept")
     end
 
-    test "bhv headers 027 returns empty string for empty accept array" do
+    @tag bhv: "headers027"
+    test "returns empty string for empty accept array" do
       headers = PetstoreClient.HeaderSelector.select_headers([], "application/json", false)
       assert headers == %{"Content-Type" => "application/json"}
     end
 
-    test "bhv headers 005 does not set Accept header for null accepts" do
+    @tag bhv: "headers005"
+    test "does not set Accept header for null accepts" do
       headers = PetstoreClient.HeaderSelector.select_headers(nil, "application/json", false)
       refute Map.has_key?(headers, "Accept")
     end
 
-    test "bhv headers 006 does not set Accept header when all entries are blank" do
+    @tag bhv: "headers006"
+    test "does not set Accept header when all entries are blank" do
       headers = PetstoreClient.HeaderSelector.select_headers(["", nil], "application/json", false)
       refute Map.has_key?(headers, "Accept")
     end
 
-    test "bhv headers 029 the Accept header is empty when every entry is blank" do
+    @tag bhv: "headers029"
+    test "the Accept header is empty when every entry is blank" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(["  ", "\t", ""], "application/json", false)
 
       assert headers == %{"Content-Type" => "application/json"}
     end
 
-    test "bhv headers 025 sets Content Type header when not multipart" do
+    @tag bhv: "headers025"
+    test "sets Content Type header when not multipart" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -96,7 +113,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Content-Type"] == "application/json"
     end
 
-    test "bhv headers 007 does not set Content Type header when multipart" do
+    @tag bhv: "headers007"
+    test "does not set Content Type header when multipart" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -107,17 +125,20 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Content-Type"] == nil
     end
 
-    test "bhv headers 001 defaults Content Type to application json when empty" do
+    @tag bhv: "headers001"
+    test "defaults Content Type to application json when empty" do
       headers = PetstoreClient.HeaderSelector.select_headers(["application/json"], "", false)
       assert headers["Content-Type"] == "application/json"
     end
 
-    test "bhv headers 002 defaults Content Type to application json when nil" do
+    @tag bhv: "headers002"
+    test "defaults Content Type to application json when nil" do
       headers = PetstoreClient.HeaderSelector.select_headers(["application/json"], nil, false)
       assert headers["Content-Type"] == "application/json"
     end
 
-    test "bhv headers 017 returns single accept as is" do
+    @tag bhv: "headers017"
+    test "returns single accept as is" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -128,7 +149,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Accept"] == "application/json"
     end
 
-    test "bhv headers 023 select Headers with single accept" do
+    @tag bhv: "headers023"
+    test "select Headers with single accept" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -139,14 +161,16 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers == %{"Accept" => "application/json", "Content-Type" => "application/json"}
     end
 
-    test "bhv headers 018 returns single non JSON accept as is" do
+    @tag bhv: "headers018"
+    test "returns single non JSON accept as is" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(["text/html"], "application/json", false)
 
       assert headers["Accept"] == "text/html"
     end
 
-    test "bhv headers 011 joins media types in declaration order with a comma" do
+    @tag bhv: "headers011"
+    test "joins media types in declaration order with a comma" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["image/jpeg", "image/png", "application/json"],
@@ -157,7 +181,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Accept"] == "image/jpeg, image/png, application/json"
     end
 
-    test "bhv headers 003 does not reorder or prioritize JSON types" do
+    @tag bhv: "headers003"
+    test "does not reorder or prioritize JSON types" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["text/html", "application/json"],
@@ -168,7 +193,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Accept"] == "text/html, application/json"
     end
 
-    test "bhv headers 026 should join non JSON types in declaration order" do
+    @tag bhv: "headers026"
+    test "should join non JSON types in declaration order" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["text/html", "text/plain"],
@@ -179,7 +205,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Accept"] == "text/html, text/plain"
     end
 
-    test "bhv headers 010 filters out empty entries" do
+    @tag bhv: "headers010"
+    test "filters out empty entries" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["", "image/png", nil, "application/json"],
@@ -190,7 +217,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Accept"] == "image/png, application/json"
     end
 
-    test "bhv headers 008 drops whitespace only entries" do
+    @tag bhv: "headers008"
+    test "drops whitespace only entries" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["   ", "application/json"],
@@ -201,7 +229,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
       assert headers["Accept"] == "application/json"
     end
 
-    test "bhv headers 009 filters out empty and blank entries" do
+    @tag bhv: "headers009"
+    test "filters out empty and blank entries" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json"],
@@ -214,7 +243,8 @@ defmodule PetstoreClient.HeaderSelectorTest do
   end
 
   describe "Accept header weights" do
-    test "bhv headers 032 the Accept header lists media types without quality weights" do
+    @tag bhv: "headers032"
+    test "the Accept header lists media types without quality weights" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["application/json", "application/xml"],

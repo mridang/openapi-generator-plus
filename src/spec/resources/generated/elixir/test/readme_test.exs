@@ -1,7 +1,8 @@
 defmodule PetstoreClient.ReadmeTest do
   use ExUnit.Case, async: true
 
-  test "bhv mocking 009 the README has a Testing your code section that names the interfaces and shows a fake" do
+  @tag bhv: "mocking009"
+  test "the README has a Testing your code section that names the interfaces and shows a fake" do
     readme = File.read!("README.md")
     [_, rest] = String.split(readme, "### Testing your code", parts: 2)
     [section | _] = String.split(rest, "\n### ", parts: 2)
@@ -11,7 +12,8 @@ defmodule PetstoreClient.ReadmeTest do
     assert section =~ "@behaviour"
   end
 
-  test "bhv metadata 001 the README carries an API information section with the spec metadata" do
+  @tag bhv: "metadata001"
+  test "the README carries an API information section with the spec metadata" do
     assert File.read!("README.md") =~ "\n## API information\n"
   end
 
@@ -23,7 +25,8 @@ defmodule PetstoreClient.ReadmeTest do
     |> Enum.map(fn [_, info, body] -> {info, body} end)
   end
 
-  test "bhv langelixir 094 a generated SDK ships a quickstart example that builds a client and calls one operation" do
+  @tag bhv: "langelixir094"
+  test "a generated SDK ships a quickstart example that builds a client and calls one operation" do
     quickstart = File.read!("examples/quickstart.ex")
 
     assert quickstart =~ "PetstoreClient.Client.with_token(host, token)"
@@ -31,7 +34,8 @@ defmodule PetstoreClient.ReadmeTest do
     assert quickstart =~ "PetstoreClient.Client.close(client)"
   end
 
-  test "bhv langelixir 095 the quickstart reads the host and token from the environment and holds no literal credential" do
+  @tag bhv: "langelixir095"
+  test "the quickstart reads the host and token from the environment and holds no literal credential" do
     quickstart = File.read!("examples/quickstart.ex")
     readme = File.read!("README.md")
 
@@ -43,7 +47,8 @@ defmodule PetstoreClient.ReadmeTest do
     refute quickstart =~ "your-token"
   end
 
-  test "bhv langelixir 096 the README usage fence and the quickstart hold the same statements line for line" do
+  @tag bhv: "langelixir096"
+  test "the README usage fence and the quickstart hold the same statements line for line" do
     quickstart = File.read!("examples/quickstart.ex")
     [_, rest] = String.split(File.read!("README.md"), "\n## Usage\n", parts: 2)
     [section | _] = String.split(rest, "\n## ", parts: 2)
@@ -59,13 +64,15 @@ defmodule PetstoreClient.ReadmeTest do
     end)
   end
 
-  test "bhv langelixir 097 every fence in the README and SKILLS tagged with the SDK language declares its kind" do
+  @tag bhv: "langelixir097"
+  test "every fence in the README and SKILLS tagged with the SDK language declares its kind" do
     for name <- ["README.md", "SKILLS.md"], {info, _} <- elixir_fences(File.read!(name)) do
       assert info in ["elixir file", "elixir statements"], "#{name}: #{info}"
     end
   end
 
-  test "bhv langelixir 098 no fence tagged with the SDK language holds a placeholder line" do
+  @tag bhv: "langelixir098"
+  test "no fence tagged with the SDK language holds a placeholder line" do
     for name <- ["README.md", "SKILLS.md"],
         {_, body} <- elixir_fences(File.read!(name)),
         line <- String.split(body, "\n") do
@@ -80,7 +87,8 @@ defmodule PetstoreClient.ReadmeTest do
     end
   end
 
-  test "bhv langelixir 099 the SDK Makefile has an examples target that builds every file under examples" do
+  @tag bhv: "langelixir099"
+  test "the SDK Makefile has an examples target that builds every file under examples" do
     makefile = File.read!("Makefile")
 
     assert makefile =~ "\nexamples: install\n"

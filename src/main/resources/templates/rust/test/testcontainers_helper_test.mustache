@@ -10,7 +10,8 @@ fn lock_path_for(name: &str) -> std::path::PathBuf {
 }
 
 #[test]
-fn test_bhv_langrust_052_the_creation_lock_is_released_when_the_guarded_work_panics() {
+// bhv: langrust052
+fn the_creation_lock_is_released_when_the_guarded_work_panics() {
     let path = lock_path_for("panic");
     let _ = std::fs::remove_file(&path);
 
@@ -23,7 +24,8 @@ fn test_bhv_langrust_052_the_creation_lock_is_released_when_the_guarded_work_pan
 }
 
 #[test]
-fn test_bhv_langrust_053_the_creation_lock_is_released_when_the_guarded_work_returns() {
+// bhv: langrust053
+fn the_creation_lock_is_released_when_the_guarded_work_returns() {
     let path = lock_path_for("return");
     let _ = std::fs::remove_file(&path);
 
@@ -37,7 +39,8 @@ fn test_bhv_langrust_053_the_creation_lock_is_released_when_the_guarded_work_ret
 }
 
 #[test]
-fn test_bhv_langrust_054_a_panic_payload_is_reported_whether_it_is_a_string_or_an_owned_string() {
+// bhv: langrust054
+fn a_panic_payload_is_reported_whether_it_is_a_string_or_an_owned_string() {
     let from_str = std::panic::catch_unwind(|| panic!("static reason")).unwrap_err();
     assert_eq!("static reason", testcontainers_helper::panic_message(from_str.as_ref()));
 

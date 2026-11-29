@@ -15,21 +15,25 @@ describe("HeaderSelector", () => {
   });
 
   describe("isJsonMime", () => {
-    test("bhv headers 019 returns true for application json", () => {
+    // bhv: headers019
+    test("returns true for application json", () => {
       expect(headerSelector.isJsonMime("application/json")).toBe(true);
     });
 
-    test("bhv headers 020 returns true for application json with a charset", () => {
+    // bhv: headers020
+    test("returns true for application json with a charset", () => {
       expect(headerSelector.isJsonMime("application/json; charset=UTF-8")).toBe(
         true,
       );
     });
 
-    test("bhv headers 021 returns true for APPLICATION JSON in any case", () => {
+    // bhv: headers021
+    test("returns true for APPLICATION JSON in any case", () => {
       expect(headerSelector.isJsonMime("APPLICATION/JSON")).toBe(true);
     });
 
-    test("bhv headers 022 returns true for vendor JSON types", () => {
+    // bhv: headers022
+    test("returns true for vendor JSON types", () => {
       expect(headerSelector.isJsonMime("application/vnd.api+json")).toBe(true);
       expect(headerSelector.isJsonMime("application/vnd.company+json")).toBe(
         true,
@@ -37,29 +41,35 @@ describe("HeaderSelector", () => {
       expect(headerSelector.isJsonMime("application/hal+json")).toBe(true);
     });
 
-    test("bhv headers 016 returns false for text html", () => {
+    // bhv: headers016
+    test("returns false for text html", () => {
       expect(headerSelector.isJsonMime("text/html")).toBe(false);
     });
 
-    test("bhv headers 013 returns false for application xml", () => {
+    // bhv: headers013
+    test("returns false for application xml", () => {
       expect(headerSelector.isJsonMime("application/xml")).toBe(false);
     });
 
-    test("bhv headers 012 returns false for application octet stream", () => {
+    // bhv: headers012
+    test("returns false for application octet stream", () => {
       expect(headerSelector.isJsonMime("application/octet-stream")).toBe(false);
     });
 
-    test("bhv headers 015 returns false for nil", () => {
+    // bhv: headers015
+    test("returns false for nil", () => {
       expect(headerSelector.isJsonMime(null)).toBe(false);
     });
 
-    test("bhv headers 014 returns false for empty string", () => {
+    // bhv: headers014
+    test("returns false for empty string", () => {
       expect(headerSelector.isJsonMime("")).toBe(false);
     });
   });
 
   describe("selectAcceptHeader", () => {
-    test("bhv headers 027 returns empty string for empty accept array", () => {
+    // bhv: headers027
+    test("returns empty string for empty accept array", () => {
       const select = (
         headerSelector as unknown as {
           selectAcceptHeader(accept: string[] | null): string;
@@ -70,7 +80,8 @@ describe("HeaderSelector", () => {
   });
 
   describe("selectHeaders", () => {
-    test("bhv headers 024 sets Accept header when accepts provided", () => {
+    // bhv: headers024
+    test("sets Accept header when accepts provided", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",
@@ -79,7 +90,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("application/json");
     });
 
-    test("bhv headers 005 does not set Accept header for null accepts", () => {
+    // bhv: headers005
+    test("does not set Accept header for null accepts", () => {
       const headers = headerSelector.selectHeaders(
         null as unknown as string[],
         "application/json",
@@ -88,7 +100,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBeUndefined();
     });
 
-    test("bhv headers 009 filters out empty and blank entries", () => {
+    // bhv: headers009
+    test("filters out empty and blank entries", () => {
       const headers = headerSelector.selectHeaders(
         ["", "   ", "application/json"],
         "application/json",
@@ -97,7 +110,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("application/json");
     });
 
-    test("bhv headers 004 does not set Accept header for empty accepts", () => {
+    // bhv: headers004
+    test("does not set Accept header for empty accepts", () => {
       const headers = headerSelector.selectHeaders(
         [],
         "application/json",
@@ -106,7 +120,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBeUndefined();
     });
 
-    test("bhv headers 025 sets Content Type header when not multipart", () => {
+    // bhv: headers025
+    test("sets Content Type header when not multipart", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",
@@ -115,7 +130,8 @@ describe("HeaderSelector", () => {
       expect(headers["Content-Type"]).toBe("application/json");
     });
 
-    test("bhv headers 007 does not set Content Type header when multipart", () => {
+    // bhv: headers007
+    test("does not set Content Type header when multipart", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",
@@ -124,7 +140,8 @@ describe("HeaderSelector", () => {
       expect(headers["Content-Type"]).toBeUndefined();
     });
 
-    test("bhv headers 001 defaults Content Type to application json when empty", () => {
+    // bhv: headers001
+    test("defaults Content Type to application json when empty", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "",
@@ -133,7 +150,8 @@ describe("HeaderSelector", () => {
       expect(headers["Content-Type"]).toBe("application/json");
     });
 
-    test("bhv headers 002 defaults Content Type to application json when nil", () => {
+    // bhv: headers002
+    test("defaults Content Type to application json when nil", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         null,
@@ -142,7 +160,8 @@ describe("HeaderSelector", () => {
       expect(headers["Content-Type"]).toBe("application/json");
     });
 
-    test("bhv headers 017 returns single accept as is", () => {
+    // bhv: headers017
+    test("returns single accept as is", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",
@@ -151,7 +170,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("application/json");
     });
 
-    test("bhv headers 032 the Accept header lists media types without quality weights", () => {
+    // bhv: headers032
+    test("the Accept header lists media types without quality weights", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json", "text/plain"],
         "application/json",
@@ -161,7 +181,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).not.toMatch(/;\s*q=/);
     });
 
-    test("bhv headers 018 returns single non JSON accept as is", () => {
+    // bhv: headers018
+    test("returns single non JSON accept as is", () => {
       const headers = headerSelector.selectHeaders(
         ["text/html"],
         "application/json",
@@ -170,7 +191,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("text/html");
     });
 
-    test("bhv headers 011 joins media types in declaration order with a comma", () => {
+    // bhv: headers011
+    test("joins media types in declaration order with a comma", () => {
       const headers = headerSelector.selectHeaders(
         ["image/jpeg", "image/png", "application/json"],
         "application/json",
@@ -179,7 +201,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("image/jpeg, image/png, application/json");
     });
 
-    test("bhv headers 023 select Headers with single accept", () => {
+    // bhv: headers023
+    test("select Headers with single accept", () => {
       const headers = headerSelector.selectHeaders(
         ["application/json"],
         "application/json",
@@ -188,7 +211,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("application/json");
     });
 
-    test("bhv headers 003 does not reorder or prioritize JSON types", () => {
+    // bhv: headers003
+    test("does not reorder or prioritize JSON types", () => {
       const headers = headerSelector.selectHeaders(
         ["text/html", "application/json"],
         "application/json",
@@ -197,7 +221,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("text/html, application/json");
     });
 
-    test("bhv headers 026 should join non JSON types in declaration order", () => {
+    // bhv: headers026
+    test("should join non JSON types in declaration order", () => {
       const headers = headerSelector.selectHeaders(
         ["text/html", "text/plain"],
         "application/json",
@@ -206,7 +231,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("text/html, text/plain");
     });
 
-    test("bhv headers 010 filters out empty entries", () => {
+    // bhv: headers010
+    test("filters out empty entries", () => {
       const headers = headerSelector.selectHeaders(
         ["", "application/json"],
         "application/json",
@@ -215,7 +241,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("application/json");
     });
 
-    test("bhv headers 008 drops whitespace only entries", () => {
+    // bhv: headers008
+    test("drops whitespace only entries", () => {
       const headers = headerSelector.selectHeaders(
         ["   ", "application/json"],
         "application/json",
@@ -224,7 +251,8 @@ describe("HeaderSelector", () => {
       expect(headers["Accept"]).toBe("application/json");
     });
 
-    test("bhv headers 029 the Accept header is empty when every entry is blank", () => {
+    // bhv: headers029
+    test("the Accept header is empty when every entry is blank", () => {
       const headers = headerSelector.selectHeaders(
         ["", "   "],
         "application/json",
@@ -233,7 +261,8 @@ describe("HeaderSelector", () => {
       expect(headers).toEqual({ "Content-Type": "application/json" });
     });
 
-    test("bhv headers 006 does not set Accept header when all entries are blank", () => {
+    // bhv: headers006
+    test("does not set Accept header when all entries are blank", () => {
       const headers = headerSelector.selectHeaders(
         ["", "   "],
         "application/json",

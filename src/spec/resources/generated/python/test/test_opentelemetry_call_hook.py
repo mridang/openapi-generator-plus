@@ -136,7 +136,8 @@ async def _fail(api: _Api, error: type, **extra: Any) -> BaseException:
 
 
 class TestSpan:
-    async def test_bhv_telemetry_001_the_span_is_named_with_the_spec_operation_id_and_has_kind_client(
+    @pytest.mark.bhv("telemetry001")
+    async def test_the_span_is_named_with_the_spec_operation_id_and_has_kind_client(
         self, recorded: _Recorded
     ) -> None:
         await recorded.api(_Transport(_OK)).get()
@@ -145,7 +146,8 @@ class TestSpan:
         assert span.name == "getItem"
         assert span.kind == SpanKind.CLIENT
 
-    async def test_bhv_telemetry_002_a_2xx_response_sets_the_method_url_template_server_address_and_status_code_span_unset(
+    @pytest.mark.bhv("telemetry002")
+    async def test_a_2xx_response_sets_the_method_url_template_server_address_and_status_code_span_unset(
         self, recorded: _Recorded
     ) -> None:
         await recorded.api(_Transport(_OK)).get()
@@ -160,7 +162,8 @@ class TestSpan:
         assert span.status.status_code == StatusCode.UNSET
 
     @pytest.mark.parametrize("status", [404, 503])
-    async def test_bhv_telemetry_003_a_4xx_or_5xx_response_sets_the_error_type_to_the_status_code_and_marks_the_span_as_an_error(
+    @pytest.mark.bhv("telemetry003")
+    async def test_a_4xx_or_5xx_response_sets_the_error_type_to_the_status_code_and_marks_the_span_as_an_error(
         self, recorded: _Recorded, status: int
     ) -> None:
         reply = ApiHttpResponse(status_code=status, body="{}", headers=_JSON)
@@ -185,7 +188,8 @@ class TestSpan:
             ),
         ],
     )
-    async def test_bhv_telemetry_004_the_error_type_is_timeout_network_error_serialization_error_cancelled_or_other_as_matched(
+    @pytest.mark.bhv("telemetry004")
+    async def test_the_error_type_is_timeout_network_error_serialization_error_cancelled_or_other_as_matched(
         self, recorded: _Recorded, reply: Any, expected: str
     ) -> None:
         with pytest.raises(Exception):
@@ -195,9 +199,8 @@ class TestSpan:
         assert (span.attributes or {})["error.type"] == expected
         assert span.status.status_code == StatusCode.ERROR
 
-    async def test_bhv_lang_python_204_a_cancelled_call_is_cancelled(
-        self, recorded: _Recorded
-    ) -> None:
+    @pytest.mark.bhv("langpython204")
+    async def test_a_cancelled_call_is_cancelled(self, recorded: _Recorded) -> None:
         transport = _Transport(_OK)
         transport.blocking = True
         task = asyncio.ensure_future(recorded.api(transport).get())
@@ -215,7 +218,8 @@ class TestSpan:
         assert (span.attributes or {})["error.type"] == "cancelled"
         assert span.status.status_code == StatusCode.ERROR
 
-    async def test_bhv_telemetry_005_a_call_with_no_response_sets_no_status_code_on_the_span(
+    @pytest.mark.bhv("telemetry005")
+    async def test_a_call_with_no_response_sets_no_status_code_on_the_span(
         self, recorded: _Recorded
     ) -> None:
         await _fail(
@@ -225,7 +229,8 @@ class TestSpan:
         (span,) = recorded.finished()
         assert "http.response.status_code" not in (span.attributes or {})
 
-    async def test_bhv_telemetry_006_the_span_is_a_child_of_the_callers_active_span_and_the_traceparent_names_it_as_parent(
+    @pytest.mark.bhv("telemetry006")
+    async def test_the_span_is_a_child_of_the_callers_active_span_and_the_traceparent_names_it_as_parent(
         self, recorded: _Recorded
     ) -> None:
         transport = _Transport(_OK)
@@ -245,7 +250,8 @@ class TestSpan:
         span_id = f"{client.context.span_id:016x}"
         assert transport.sent[0]["traceparent"].split("-")[1:3] == [trace_id, span_id]
 
-    async def test_bhv_telemetry_007_a_call_retried_by_the_transport_records_one_span_and_one_count(
+    @pytest.mark.bhv("telemetry007")
+    async def test_a_call_retried_by_the_transport_records_one_span_and_one_count(
         self, recorded: _Recorded
     ) -> None:
         busy = ApiHttpResponse(
@@ -260,7 +266,8 @@ class TestSpan:
         _, count = recorded.metric("http.client.request.count")
         assert [point.value for point in count.data.data_points] == [1]
 
-    async def test_bhv_telemetry_013_the_span_ends_exactly_once_also_when_the_call_throws(
+    @pytest.mark.bhv("telemetry013")
+    async def test_the_span_ends_exactly_once_also_when_the_call_throws(
         self, recorded: _Recorded, caplog: pytest.LogCaptureFixture
     ) -> None:
         reply = ApiHttpResponse(status_code=404, body="{}", headers=_JSON)
@@ -271,7 +278,8 @@ class TestSpan:
         assert len(recorded.finished()) == 1
         assert "ended span" not in caplog.text
 
-    async def test_bhv_telemetry_014_no_attribute_carries_a_query_string_a_header_value_or_a_credential(
+    @pytest.mark.bhv("telemetry014")
+    async def test_no_attribute_carries_a_query_string_a_header_value_or_a_credential(
         self, recorded: _Recorded
     ) -> None:
         api = recorded.api(
@@ -299,7 +307,8 @@ class TestSpan:
 
 
 class TestMetrics:
-    async def test_bhv_telemetry_008_the_request_count_is_incremented_once_per_call_with_the_same_attributes_as_the_span(
+    @pytest.mark.bhv("telemetry008")
+    async def test_the_request_count_is_incremented_once_per_call_with_the_same_attributes_as_the_span(
         self, recorded: _Recorded
     ) -> None:
         await recorded.api(_Transport(_OK)).get()
@@ -311,7 +320,8 @@ class TestMetrics:
         assert point.value == 1
         assert dict(point.attributes or {}) == dict(span.attributes or {})
 
-    async def test_bhv_telemetry_009_the_duration_histogram_records_one_value_in_seconds_per_call_with_the_spans_attributes(
+    @pytest.mark.bhv("telemetry009")
+    async def test_the_duration_histogram_records_one_value_in_seconds_per_call_with_the_spans_attributes(
         self, recorded: _Recorded
     ) -> None:
         await recorded.api(_Transport(_OK)).get()
@@ -324,7 +334,8 @@ class TestMetrics:
         assert 0 <= point.sum < 5
         assert dict(point.attributes or {}) == dict(span.attributes or {})
 
-    async def test_bhv_telemetry_010_the_instrumentation_scope_is_named_after_the_published_package_and_carries_the_sdk_version(
+    @pytest.mark.bhv("telemetry010")
+    async def test_the_instrumentation_scope_is_named_after_the_published_package_and_carries_the_sdk_version(
         self, recorded: _Recorded
     ) -> None:
         await recorded.api(_Transport(_OK)).get()
@@ -341,7 +352,8 @@ class TestMetrics:
 
 
 class TestProviders:
-    async def test_bhv_telemetry_011_a_provider_handed_to_the_adapter_is_used_instead_of_the_global_one(
+    @pytest.mark.bhv("telemetry011")
+    async def test_a_provider_handed_to_the_adapter_is_used_instead_of_the_global_one(
         self, recorded: _Recorded, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         elsewhere = _Recorded()
@@ -364,7 +376,8 @@ class TestProviders:
         assert elsewhere.has_metrics()
         assert len(recorded.finished()) == 1
 
-    async def test_bhv_telemetry_012_with_no_provider_configured_the_adapter_does_nothing_and_the_call_is_unchanged(
+    @pytest.mark.bhv("telemetry012")
+    async def test_with_no_provider_configured_the_adapter_does_nothing_and_the_call_is_unchanged(
         self,
     ) -> None:
         transport = _Transport(_OK)

@@ -17,7 +17,8 @@ use {{packageName}}::models::*;
 // -- Error dispatch via chasm --
 
 #[tokio::test]
-async fn test_bhv_langrust_017_a_400_response_is_dispatched_to_the_bad_request_error_kind() {
+// bhv: langrust017
+async fn a_400_response_is_dispatched_to_the_bad_request_error_kind() {
     let base_url = format!("{}/test/status/400", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -28,7 +29,8 @@ async fn test_bhv_langrust_017_a_400_response_is_dispatched_to_the_bad_request_e
 }
 
 #[tokio::test]
-async fn test_bhv_langrust_018_a_401_response_is_dispatched_to_the_unauthorized_error_kind() {
+// bhv: langrust018
+async fn a_401_response_is_dispatched_to_the_unauthorized_error_kind() {
     let base_url = format!("{}/test/status/401", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -39,7 +41,8 @@ async fn test_bhv_langrust_018_a_401_response_is_dispatched_to_the_unauthorized_
 }
 
 #[tokio::test]
-async fn test_bhv_langrust_019_a_403_response_is_dispatched_to_the_forbidden_error_kind() {
+// bhv: langrust019
+async fn a_403_response_is_dispatched_to_the_forbidden_error_kind() {
     let base_url = format!("{}/test/status/403", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -50,7 +53,8 @@ async fn test_bhv_langrust_019_a_403_response_is_dispatched_to_the_forbidden_err
 }
 
 #[tokio::test]
-async fn test_bhv_langrust_020_a_404_response_is_dispatched_to_the_not_found_error_kind() {
+// bhv: langrust020
+async fn a_404_response_is_dispatched_to_the_not_found_error_kind() {
     let base_url = format!("{}/test/status/404", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -61,7 +65,8 @@ async fn test_bhv_langrust_020_a_404_response_is_dispatched_to_the_not_found_err
 }
 
 #[tokio::test]
-async fn test_bhv_errors_067_a_409_response_becomes_a_conflict_error() {
+// bhv: errors067
+async fn a_409_response_becomes_a_conflict_error() {
     let base_url = format!("{}/test/status/409", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(Some(TransportOptions::builder().max_retries(0).build().expect("valid transport options")));
@@ -72,7 +77,8 @@ async fn test_bhv_errors_067_a_409_response_becomes_a_conflict_error() {
 }
 
 #[tokio::test]
-async fn test_bhv_langrust_021_a_422_response_is_dispatched_to_the_unprocessable_entity_error_kind() {
+// bhv: langrust021
+async fn a_422_response_is_dispatched_to_the_unprocessable_entity_error_kind() {
     let base_url = format!("{}/test/status/422", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -83,7 +89,8 @@ async fn test_bhv_langrust_021_a_422_response_is_dispatched_to_the_unprocessable
 }
 
 #[tokio::test]
-async fn test_bhv_errors_070_a_502_response_becomes_a_server_error() {
+// bhv: errors070
+async fn a_502_response_becomes_a_server_error() {
     let base_url = format!("{}/test/status/502", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(Some(TransportOptions::builder().max_retries(0).build().expect("valid transport options")));
@@ -96,7 +103,8 @@ async fn test_bhv_errors_070_a_502_response_becomes_a_server_error() {
 // -- Error body parsing --
 
 #[tokio::test]
-async fn test_bhv_errors_034_parses_json_error_body() {
+// bhv: errors034
+async fn parses_json_error_body() {
     let base_url = format!("{}/test/status/400", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -124,7 +132,8 @@ async fn test_bhv_errors_034_parses_json_error_body() {
 // -- Empty 200 response --
 
 #[tokio::test]
-async fn test_bhv_transport_067_a_successful_response_with_no_body_is_returned_as_a_success_with_an_empty_body() {
+// bhv: transport067
+async fn a_successful_response_with_no_body_is_returned_as_a_success_with_an_empty_body() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
     let resp = client
@@ -139,7 +148,8 @@ async fn test_bhv_transport_067_a_successful_response_with_no_body_is_returned_a
 // -- JSON response deserialization --
 
 #[tokio::test]
-async fn test_bhv_serializationwire_004_deserializes_json_response() {
+// bhv: serializationwire004
+async fn deserializes_json_response() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
     let resp = client
@@ -157,7 +167,8 @@ async fn test_bhv_serializationwire_004_deserializes_json_response() {
 // -- Non-JSON response --
 
 #[tokio::test]
-async fn test_bhv_serializationwire_019_returns_raw_string_for_non_json_response() {
+// bhv: serializationwire019
+async fn returns_raw_string_for_non_json_response() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
     let resp = client
@@ -171,7 +182,8 @@ async fn test_bhv_serializationwire_019_returns_raw_string_for_non_json_response
 // -- Returns unit when return type is void --
 
 #[tokio::test]
-async fn test_bhv_operations_015_returns_nil_when_the_return_type_is_nil() {
+// bhv: operations015
+async fn returns_nil_when_the_return_type_is_nil() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let auth = NoopAuthenticator;
@@ -184,7 +196,8 @@ async fn test_bhv_operations_015_returns_nil_when_the_return_type_is_nil() {
 // -- Gap Z: URL trailing-slash collapse --
 
 #[tokio::test]
-async fn test_bhv_operations_007_collapses_double_slash_when_base_url_has_trailing_slash() {
+// bhv: operations007
+async fn collapses_double_slash_when_base_url_has_trailing_slash() {
     // baseUrl='http://x/' + path='/y' must produce 'http://x/y', not
     // 'http://x//y' which most servers route to 404.
     let client = Arc::new(CapturingApiClient::new());
@@ -208,7 +221,8 @@ async fn test_bhv_operations_007_collapses_double_slash_when_base_url_has_traili
 // -- Auth header forwarding --
 
 #[tokio::test]
-async fn test_bhv_authintegration_010_forwards_auth_headers() {
+// bhv: authintegration010
+async fn forwards_auth_headers() {
     let client = DefaultApiClient::new(None);
     let mut headers = HashMap::new();
     headers.insert("Authorization".to_string(), "Bearer test-token".to_string());
@@ -226,7 +240,8 @@ async fn test_bhv_authintegration_010_forwards_auth_headers() {
 // -- Nil body handling --
 
 #[tokio::test]
-async fn test_bhv_serializationobject_183_handles_null() {
+// bhv: serializationobject183
+async fn handles_null() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
     let resp = client
@@ -283,7 +298,8 @@ impl {{packageName}}::api_client::ApiClient for VendorJsonApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_005_vendor_json_media_types_such_as_application_problem_json_are_parsed_as_json() {
+// bhv: serializationwire005
+async fn vendor_json_media_types_such_as_application_problem_json_are_parsed_as_json() {
     let client = Arc::new(VendorJsonApiClient);
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client, config, None);
@@ -384,7 +400,8 @@ impl {{packageName}}::api_client::ApiClient for CapturingApiClient {
 // -- Header flow-through tests --
 
 #[tokio::test]
-async fn test_bhv_operations_002_all_headers_from_selector_flow_through() {
+// bhv: operations002
+async fn all_headers_from_selector_flow_through() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let pet = Pet::new("TestPet".to_string(), HashSet::new());
@@ -397,7 +414,8 @@ async fn test_bhv_operations_002_all_headers_from_selector_flow_through() {
 }
 
 #[tokio::test]
-async fn test_bhv_options_001_config_default_header_overrides_operation_negotiated_accept() {
+// bhv: options001
+async fn config_default_header_overrides_operation_negotiated_accept() {
     /* A config default header must win over the operation-negotiated Accept.
      * get_pet_by_id negotiates `Accept: application/json`; with a config
      * default of `Accept: application/xml`, the outgoing request must carry
@@ -418,7 +436,8 @@ async fn test_bhv_options_001_config_default_header_overrides_operation_negotiat
 }
 
 #[tokio::test]
-async fn test_bhv_operations_001_a_per_call_header_replaces_a_default_header_of_the_same_name() {
+// bhv: operations001
+async fn a_per_call_header_replaces_a_default_header_of_the_same_name() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -437,7 +456,8 @@ async fn test_bhv_operations_001_a_per_call_header_replaces_a_default_header_of_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_004_an_explicit_accept_header_parameter_beats_the_config_default_and_the_negotiated_accept() {
+// bhv: operations004
+async fn an_explicit_accept_header_parameter_beats_the_config_default_and_the_negotiated_accept() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -457,7 +477,8 @@ async fn test_bhv_operations_004_an_explicit_accept_header_parameter_beats_the_c
 /* operations501: a per-call Accept picks one of the media types the success response declares,
  * and it is the only Accept header on the wire. */
 #[tokio::test]
-async fn test_bhv_operations_501_a_per_call_accept_header_replaces_the_declared_response_media_types_on_the_wire() {
+// bhv: operations501
+async fn a_per_call_accept_header_replaces_the_declared_response_media_types_on_the_wire() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Content-Type: image/png", "Content-Length: 3"]);
         let _ = conn.write(b"png");
@@ -484,7 +505,8 @@ async fn test_bhv_operations_501_a_per_call_accept_header_replaces_the_declared_
 // -- Auth Option<>: falling back to the client-level authenticator --
 
 #[tokio::test]
-async fn test_bhv_authintegration_009_falls_back_to_client_level_authenticator_when_no_per_call_auth_is_supplied() {
+// bhv: authintegration009
+async fn falls_back_to_client_level_authenticator_when_no_per_call_auth_is_supplied() {
     /* When `None` is passed for `auth`, the operation must fall back to the
      * authenticator that was wired into the BaseApi at construction time. */
     let client = Arc::new(CapturingApiClient::new());
@@ -525,7 +547,8 @@ impl {{packageName}}::auth::Authenticator for HeaderAuthenticator {
 
 {{#hasOAuth2AuthorizationCode}}
 #[tokio::test]
-async fn test_bhv_errors_037_throws_correct_exception() {
+// bhv: errors037
+async fn throws_correct_exception() {
     /* An authorization-code authenticator whose code was never exchanged must
      * fail the call with OAuth2AuthorizationCodeError::CodeNotExchanged; the
      * request must NOT go out unauthenticated. */
@@ -561,7 +584,8 @@ async fn test_bhv_errors_037_throws_correct_exception() {
 {{/hasOAuth2AuthorizationCode}}
 
 #[tokio::test]
-async fn test_bhv_auth_021_a_request_with_no_credential_is_sent_with_no_authorization_header_and_is_not_refused() {
+// bhv: auth021
+async fn a_request_with_no_credential_is_sent_with_no_authorization_header_and_is_not_refused() {
     /* Passing None for both the op auth and the client authenticator is
      * permitted for endpoints that don't strictly require credentials. */
     let client = Arc::new(CapturingApiClient::new());
@@ -576,7 +600,8 @@ async fn test_bhv_auth_021_a_request_with_no_credential_is_sent_with_no_authoriz
 // -- Body serialization tests --
 
 #[tokio::test]
-async fn test_bhv_serializationwire_022_serializes_json_body_for_post() {
+// bhv: serializationwire022
+async fn serializes_json_body_for_post() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let pet = Pet::new("TestPet".to_string(), HashSet::new());
@@ -602,7 +627,8 @@ async fn test_bhv_serializationwire_022_serializes_json_body_for_post() {
 //   2. an optional null/absent field is omitted entirely (no `note=`);
 //   3. a space encodes as `+`, never `%20`.
 #[tokio::test]
-async fn test_bhv_serializationwire_013_form_urlencoded_body_keeps_a_well_formed_surrogate_pair() {
+// bhv: serializationwire013
+async fn form_urlencoded_body_keeps_a_well_formed_surrogate_pair() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -633,7 +659,8 @@ async fn test_bhv_serializationwire_013_form_urlencoded_body_keeps_a_well_formed
 // A date-time form field goes on the wire in the canonical stringify form
 // (millisecond fraction, numeric offset), percent-encoded.
 #[tokio::test]
-async fn test_bhv_operations_075_a_date_time_form_field_is_serialised_in_its_canonical_form() {
+// bhv: operations075
+async fn a_date_time_form_field_is_serialised_in_its_canonical_form() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -655,7 +682,8 @@ async fn test_bhv_operations_075_a_date_time_form_field_is_serialised_in_its_can
 
 /* A space in a form value encodes as `+` for every field. */
 #[tokio::test]
-async fn test_bhv_serializationwire_055_a_space_in_a_form_value_encodes_as_plus() {
+// bhv: serializationwire055
+async fn a_space_in_a_form_value_encodes_as_plus() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -673,7 +701,8 @@ async fn test_bhv_serializationwire_055_a_space_in_a_form_value_encodes_as_plus(
 /* A field whose Encoding Object sets allowReserved keeps the reserved
  * characters literal; the other fields are encoded as usual. */
 #[tokio::test]
-async fn test_bhv_serializationwire_501_a_form_field_whose_encoding_sets_allow_reserved_keeps_reserved_characters_literal() {
+// bhv: serializationwire501
+async fn a_form_field_whose_encoding_sets_allow_reserved_keeps_reserved_characters_literal() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -689,7 +718,8 @@ async fn test_bhv_serializationwire_501_a_form_field_whose_encoding_sets_allow_r
 /* A field whose Encoding Object sets a style is joined like a query parameter
  * and the joined text is then encoded with the form rules. */
 #[tokio::test]
-async fn test_bhv_serializationwire_502_a_form_field_whose_encoding_declares_a_style_is_written_with_that_styles_separator() {
+// bhv: serializationwire502
+async fn a_form_field_whose_encoding_declares_a_style_is_written_with_that_styles_separator() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -704,7 +734,8 @@ async fn test_bhv_serializationwire_502_a_form_field_whose_encoding_declares_a_s
 
 // -- form-urlencoded Content-Type set on the generated operation --
 #[tokio::test]
-async fn test_bhv_misc_179_an_operation_with_a_form_urlencoded_body_sends_the_form_urlencoded_content_type() {
+// bhv: misc179
+async fn an_operation_with_a_form_urlencoded_body_sends_the_form_urlencoded_content_type() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -725,7 +756,8 @@ async fn test_bhv_misc_179_an_operation_with_a_form_urlencoded_body_sends_the_fo
 // for each position: query (`bornAfter`), header (`Report-Date`) and
 // form-urlencoded body (`renewalDate`). None may carry a time component.
 #[tokio::test]
-async fn test_bhv_serializationobject_044_date_only_serializes_as_iso_8601_date_without_time_component() {
+// bhv: serializationobject044
+async fn date_only_serializes_as_iso_8601_date_without_time_component() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -748,7 +780,8 @@ async fn test_bhv_serializationobject_044_date_only_serializes_as_iso_8601_date_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_069_date_format_query_and_header_parameters_serialize_as_yyyy_mm_dd() {
+// bhv: operations069
+async fn date_format_query_and_header_parameters_serialize_as_yyyy_mm_dd() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -765,7 +798,8 @@ async fn test_bhv_operations_069_date_format_query_and_header_parameters_seriali
 }
 
 #[tokio::test]
-async fn test_bhv_operations_019_a_date_only_form_field_serializes_as_yyyy_mm_dd() {
+// bhv: operations019
+async fn a_date_only_form_field_serializes_as_yyyy_mm_dd() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -785,7 +819,8 @@ async fn test_bhv_operations_019_a_date_only_form_field_serializes_as_yyyy_mm_dd
 // -- 418 Teapot (unrecognized status) --
 
 #[tokio::test]
-async fn test_bhv_errors_048_a_418_throws_client_exception() {
+// bhv: errors048
+async fn a_418_throws_client_exception() {
     let base_url = format!("{}/test/status/418", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -803,7 +838,8 @@ async fn test_bhv_errors_048_a_418_throws_client_exception() {
 // -- Exception hierarchy --
 
 #[tokio::test]
-async fn test_bhv_errors_033_not_found_error_is_client_error_is_api_error() {
+// bhv: errors033
+async fn not_found_error_is_client_error_is_api_error() {
     let base_url = format!("{}/test/status/404", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -819,7 +855,8 @@ async fn test_bhv_errors_033_not_found_error_is_client_error_is_api_error() {
 }
 
 #[tokio::test]
-async fn test_bhv_errors_031_internal_server_error_exception_is_a_server_exception() {
+// bhv: errors031
+async fn internal_server_error_exception_is_a_server_exception() {
     let base_url = format!("{}/test/status/500", testcontainers_helper::chasm_http_url());
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(Some(TransportOptions::builder().max_retries(0).build().expect("valid transport options")));
@@ -859,7 +896,8 @@ impl {{packageName}}::auth::Authenticator for CookieAuthenticator {
 }
 
 #[tokio::test]
-async fn test_bhv_authintegration_017_sets_cookie_header_from_auth_cookies() {
+// bhv: authintegration017
+async fn sets_cookie_header_from_auth_cookies() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let auth = CookieAuthenticator;
@@ -897,7 +935,8 @@ impl {{packageName}}::auth::Authenticator for ManyCookiesAuthenticator {
 /* F1089: two or more authenticator cookies are written sorted by name, so the
  * Cookie header has the same bytes on every run. */
 #[tokio::test]
-async fn test_bhv_authintegration_004_appends_auth_cookies_to_a_cookie_header_the_operation_already_set() {
+// bhv: authintegration004
+async fn appends_auth_cookies_to_a_cookie_header_the_operation_already_set() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, Some(Arc::new(ManyCookiesAuthenticator)));
@@ -936,7 +975,8 @@ impl {{packageName}}::auth::Authenticator for InvalidCookieAuthenticator {
 /// mistake: `ConfigurationError::InvalidArgument` before any request is sent,
 /// never a panic.
 #[tokio::test]
-async fn test_bhv_authintegration_019_an_invalid_auth_cookie_fails_the_call_before_any_request_is_sent() {
+// bhv: authintegration019
+async fn an_invalid_auth_cookie_fails_the_call_before_any_request_is_sent() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, Some(Arc::new(InvalidCookieAuthenticator)));
@@ -959,7 +999,8 @@ async fn test_bhv_authintegration_019_an_invalid_auth_cookie_fails_the_call_befo
 /// A missing required parameter is a caller mistake:
 /// `ConfigurationError::InvalidArgument` before any request is sent.
 #[tokio::test]
-async fn test_bhv_operations_164_a_call_with_a_missing_or_nil_required_parameter_raises_an_argument_error_and_sends_nothing() {
+// bhv: operations164
+async fn a_call_with_a_missing_or_nil_required_parameter_raises_an_argument_error_and_sends_nothing() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -987,7 +1028,8 @@ async fn test_bhv_operations_164_a_call_with_a_missing_or_nil_required_parameter
 // -- Empty content-type defaults to application/json --
 
 #[tokio::test]
-async fn test_bhv_serializationwire_007_an_empty_content_type_defaults_to_application_json() {
+// bhv: serializationwire007
+async fn an_empty_content_type_defaults_to_application_json() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1032,7 +1074,8 @@ impl {{packageName}}::api_client::ApiClient for QueryCapturingApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_langrust_022_query_parameters_are_serialized_into_the_request_url_in_the_declared_style() {
+// bhv: langrust022
+async fn query_parameters_are_serialized_into_the_request_url_in_the_declared_style() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1043,7 +1086,8 @@ async fn test_bhv_langrust_022_query_parameters_are_serialized_into_the_request_
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_009_expands_array_query_params() {
+// bhv: serializationwire009
+async fn expands_array_query_params() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = StoreApi::new(client.clone(), config, None);
@@ -1055,7 +1099,8 @@ async fn test_bhv_serializationwire_009_expands_array_query_params() {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_015_handles_empty_query_params() {
+// bhv: serializationwire015
+async fn handles_empty_query_params() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1065,7 +1110,8 @@ async fn test_bhv_serializationwire_015_handles_empty_query_params() {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_001_allow_empty_value_param_omitted_when_value_is_null_in_options() {
+// bhv: serializationwire001
+async fn allow_empty_value_param_omitted_when_value_is_null_in_options() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1075,7 +1121,8 @@ async fn test_bhv_serializationwire_001_allow_empty_value_param_omitted_when_val
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_010_omitting_an_optional_status_array_sends_no_status_key_in_the_query() {
+// bhv: serializationwire010
+async fn omitting_an_optional_status_array_sends_no_status_key_in_the_query() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1090,7 +1137,8 @@ async fn test_bhv_serializationwire_010_omitting_an_optional_status_array_sends_
 }
 
 #[tokio::test]
-async fn test_bhv_options_002_null_options_omits_allow_empty_value_param() {
+// bhv: options002
+async fn null_options_omits_allow_empty_value_param() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1104,7 +1152,8 @@ async fn test_bhv_options_002_null_options_omits_allow_empty_value_param() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_003_allow_empty_value_param_included_when_value_is_empty_string() {
+// bhv: operations003
+async fn allow_empty_value_param_included_when_value_is_empty_string() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1119,7 +1168,8 @@ async fn test_bhv_operations_003_allow_empty_value_param_included_when_value_is_
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_016_includes_empty_value_param_in_query_string_when_value_is_empty_string() {
+// bhv: serializationwire016
+async fn includes_empty_value_param_in_query_string_when_value_is_empty_string() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1150,7 +1200,8 @@ impl {{packageName}}::auth::Authenticator for StatusQueryAuthenticator {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_002_appends_query_params_to_url() {
+// bhv: serializationwire002
+async fn appends_query_params_to_url() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let client_auth: Arc<dyn {{packageName}}::auth::Authenticator> = Arc::new(StatusQueryAuthenticator);
@@ -1171,7 +1222,8 @@ async fn test_bhv_serializationwire_002_appends_query_params_to_url() {
 // -- Server variable overrides --
 
 #[test]
-fn test_bhv_options_003_server_variable_overrides_resolve_in_base_url() {
+// bhv: options003
+fn server_variable_overrides_resolve_in_base_url() {
     let mut vars = HashMap::new();
     vars.insert("environment".to_string(), "staging".to_string());
     let config = ConfigurationBuilder::new()
@@ -1181,7 +1233,8 @@ fn test_bhv_options_003_server_variable_overrides_resolve_in_base_url() {
 }
 
 #[test]
-fn test_bhv_operations_009_default_server_variables_produce_correct_base_url() {
+// bhv: operations009
+fn default_server_variables_produce_correct_base_url() {
     let config = ConfigurationBuilder::new()
         .server(&{{packageName}}::servers::server_1(), &HashMap::new()).unwrap()
         .build();
@@ -1189,7 +1242,8 @@ fn test_bhv_operations_009_default_server_variables_produce_correct_base_url() {
 }
 
 #[test]
-fn test_bhv_errors_032_invalid_enum_value_throws_error() {
+// bhv: errors032
+fn invalid_enum_value_throws_error() {
     let mut vars = HashMap::new();
     vars.insert("environment".to_string(), "invalid".to_string());
     let result = ConfigurationBuilder::new()
@@ -1198,7 +1252,8 @@ fn test_bhv_errors_032_invalid_enum_value_throws_error() {
 }
 
 #[test]
-fn test_bhv_operations_005_api_request_uses_resolved_server_url() {
+// bhv: operations005
+fn api_request_uses_resolved_server_url() {
     let mut vars = HashMap::new();
     vars.insert("environment".to_string(), "staging".to_string());
     let config = ConfigurationBuilder::new()
@@ -1211,7 +1266,8 @@ fn test_bhv_operations_005_api_request_uses_resolved_server_url() {
 // -- Query serialization --
 
 #[tokio::test]
-async fn test_bhv_serializationwire_020_serializes_boolean_query_params() {
+// bhv: serializationwire020
+async fn serializes_boolean_query_params() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1223,7 +1279,8 @@ async fn test_bhv_serializationwire_020_serializes_boolean_query_params() {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_023_serializes_number_query_params() {
+// bhv: serializationwire023
+async fn serializes_number_query_params() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1295,7 +1352,8 @@ impl {{packageName}}::api_client::ApiClient for BinaryStreamApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_018_octet_stream_response_decoded_as_base64_bytes() {
+// bhv: serializationwire018
+async fn octet_stream_response_decoded_as_base64_bytes() {
     /* Bytes chosen to include 0x00 and 0xFF -- values that get mangled by
      * naive UTF-8 conversion. The operation hands the bytes out as they arrived
      * and its raw body stays empty. */
@@ -1318,7 +1376,8 @@ async fn test_bhv_serializationwire_018_octet_stream_response_decoded_as_base64_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_012_image_png_response_decoded_as_bytes() {
+// bhv: operations012
+async fn image_png_response_decoded_as_bytes() {
     /* PNG magic header -- another byte sequence with high bytes that would
      * be corrupted under a UTF-8 round-trip. */
     let original: Vec<u8> = vec![0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d];
@@ -1335,7 +1394,8 @@ async fn test_bhv_operations_012_image_png_response_decoded_as_bytes() {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_003_an_application_json_response_is_parsed_to_an_object() {
+// bhv: serializationwire003
+async fn an_application_json_response_is_parsed_to_an_object() {
     let client = Arc::new(BinaryResponseApiClient {
         body: r#"{"id":42,"name":"test","photoUrls":["u"]}"#.to_string(),
         content_type: "application/json".to_string(),
@@ -1351,7 +1411,8 @@ async fn test_bhv_serializationwire_003_an_application_json_response_is_parsed_t
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_017_octet_stream_binary_response_roundtrips_exactly_via_base64_decode() {
+// bhv: serializationwire017
+async fn octet_stream_binary_response_roundtrips_exactly_via_base64_decode() {
     /* `getPetAvatarThumbnail` returns a top-level `format: byte` schema served
      * as `application/json`: the body is a JSON STRING of base64
      * (`"dGVzdC1pbWFnZQ=="`, quotes included). base_api must JSON-parse it and
@@ -1371,7 +1432,8 @@ async fn test_bhv_serializationwire_017_octet_stream_binary_response_roundtrips_
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_025_skips_deserialization_for_non_json_content_type() {
+// bhv: serializationwire025
+async fn skips_deserialization_for_non_json_content_type() {
     let client = Arc::new(BinaryResponseApiClient {
         body: "hello world".to_string(),
         content_type: "text/plain".to_string(),
@@ -1387,7 +1449,8 @@ async fn test_bhv_serializationwire_025_skips_deserialization_for_non_json_conte
 }
 
 #[tokio::test]
-async fn test_bhv_errors_035_a_text_plain_body_for_a_model_return_is_rejected_naming_the_content_type() {
+// bhv: errors035
+async fn a_text_plain_body_for_a_model_return_is_rejected_naming_the_content_type() {
     let client = Arc::new(BinaryResponseApiClient {
         body: "hello world".to_string(),
         content_type: "text/plain; charset=utf-8".to_string(),
@@ -1408,7 +1471,8 @@ async fn test_bhv_errors_035_a_text_plain_body_for_a_model_return_is_rejected_na
 }
 
 #[tokio::test]
-async fn test_bhv_errors_054_an_unexpected_content_type_error_names_the_operation_rather_than_the_http_verb() {
+// bhv: errors054
+async fn an_unexpected_content_type_error_names_the_operation_rather_than_the_http_verb() {
     let client = Arc::new(BinaryResponseApiClient {
         body: "hello world".to_string(),
         content_type: "text/plain".to_string(),
@@ -1430,7 +1494,8 @@ async fn test_bhv_errors_054_an_unexpected_content_type_error_names_the_operatio
 }
 
 #[tokio::test]
-async fn test_bhv_operations_010_empty_body_yields_null() {
+// bhv: operations010
+async fn empty_body_yields_null() {
     let client = Arc::new(BinaryResponseApiClient {
         body: "".to_string(),
         content_type: "application/octet-stream".to_string(),
@@ -1484,7 +1549,8 @@ impl {{packageName}}::api_client::ApiClient for HeaderCapturingApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_014_passes_binary_body_as_is() {
+// bhv: operations014
+async fn passes_binary_body_as_is() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1500,7 +1566,8 @@ async fn test_bhv_operations_014_passes_binary_body_as_is() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_013_null_body_post_does_not_send_content_type() {
+// bhv: operations013
+async fn null_body_post_does_not_send_content_type() {
     let client = Arc::new(HeaderCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let auth = NoopAuthenticator;
@@ -1513,7 +1580,8 @@ async fn test_bhv_operations_013_null_body_post_does_not_send_content_type() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_011_empty_string_body_includes_content_type() {
+// bhv: operations011
+async fn empty_string_body_includes_content_type() {
     let client = Arc::new(HeaderCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let auth = NoopAuthenticator;
@@ -1526,7 +1594,8 @@ async fn test_bhv_operations_011_empty_string_body_includes_content_type() {
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_008_empty_json_object_body_includes_content_type() {
+// bhv: serializationwire008
+async fn empty_json_object_body_includes_content_type() {
     let client = Arc::new(HeaderCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = StoreApi::new(client.clone(), config, None);
@@ -1549,7 +1618,8 @@ async fn test_bhv_serializationwire_008_empty_json_object_body_includes_content_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_131_a_request_with_no_body_sends_no_content_type_header() {
+// bhv: operations131
+async fn a_request_with_no_body_sends_no_content_type_header() {
     let client = Arc::new(HeaderCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -1562,7 +1632,8 @@ async fn test_bhv_operations_131_a_request_with_no_body_sends_no_content_type_he
 // -- Proxy authentication propagation --
 
 #[tokio::test]
-async fn test_bhv_transport_001_proxy_url_with_embedded_basic_auth_credentials_routes_through_proxy() {
+// bhv: transport001
+async fn proxy_url_with_embedded_basic_auth_credentials_routes_through_proxy() {
     /* Cross-language parity: a `http://user:pass@proxy:port` URL must
      * forward Proxy-Authorization correctly. The bundled Squid testcontainer
      * is configured without basic-auth, so we exercise the credential-bearing
@@ -1606,74 +1677,86 @@ fn make_api_error(code: u16) -> {{packageName}}::ApiError {
 }
 
 #[test]
-fn test_bhv_errors_058_a_400_response_maps_to_the_bad_request_error() {
+// bhv: errors058
+fn a_400_response_maps_to_the_bad_request_error() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(400).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::BadRequest(_)));
     assert_eq!(kind.status_code(), 400);
 }
 
 #[test]
-fn test_bhv_errors_071_a_401_response_surfaces_as_an_unauthorized_error() {
+// bhv: errors071
+fn a_401_response_surfaces_as_an_unauthorized_error() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(401).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::Unauthorized(_)));
 }
 
 #[test]
-fn test_bhv_errors_059_a_403_response_maps_to_the_forbidden_error() {
+// bhv: errors059
+fn a_403_response_maps_to_the_forbidden_error() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(403).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::Forbidden(_)));
 }
 
 #[test]
-fn test_bhv_errors_060_a_404_response_maps_to_the_not_found_error() {
+// bhv: errors060
+fn a_404_response_maps_to_the_not_found_error() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(404).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::NotFound(_)));
 }
 
 #[test]
-fn test_bhv_langrust_023_a_409_response_maps_to_the_conflict_error_kind() {
+// bhv: langrust023
+fn a_409_response_maps_to_the_conflict_error_kind() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(409).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::Conflict(_)));
 }
 
 #[test]
-fn test_bhv_langrust_024_a_429_response_maps_to_the_too_many_requests_error_kind() {
+// bhv: langrust024
+fn a_429_response_maps_to_the_too_many_requests_error_kind() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(429).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::TooManyRequests(_)));
 }
 
 #[test]
-fn test_bhv_errors_068_a_422_response_becomes_an_unprocessable_entity_error() {
+// bhv: errors068
+fn a_422_response_becomes_an_unprocessable_entity_error() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(422).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::UnprocessableEntity(_)));
 }
 
 #[test]
-fn test_bhv_errors_069_a_500_response_becomes_an_internal_server_error() {
+// bhv: errors069
+fn a_500_response_becomes_an_internal_server_error() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(500).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::InternalServerError(_)));
 }
 
 #[test]
-fn test_bhv_langrust_025_an_unlisted_4xx_status_maps_to_the_generic_client_error_kind() {
+// bhv: langrust025
+fn an_unlisted_4xx_status_maps_to_the_generic_client_error_kind() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(418).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::ClientError(_)));
 }
 
 #[test]
-fn test_bhv_langrust_026_an_unlisted_5xx_status_maps_to_the_generic_server_error_kind() {
+// bhv: langrust026
+fn an_unlisted_5xx_status_maps_to_the_generic_server_error_kind() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(599).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::ServerError(_)));
 }
 
 #[test]
-fn test_bhv_langrust_027_a_status_outside_the_error_ranges_maps_to_the_other_error_kind() {
+// bhv: langrust027
+fn a_status_outside_the_error_ranges_maps_to_the_other_error_kind() {
     let kind: {{packageName}}::ApiErrorKind = make_api_error(0).into();
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::Other(_, _)));
 }
 
 #[test]
-fn test_bhv_langrust_028_network_error_kinds_report_status_zero() {
+// bhv: langrust028
+fn network_error_kinds_report_status_zero() {
     let fields = {{packageName}}::ApiErrorFields::from(make_api_error(0));
     let kind = {{packageName}}::ApiErrorKind::Network(fields.clone());
     assert!(matches!(kind, {{packageName}}::ApiErrorKind::Network(_)));
@@ -1686,7 +1769,8 @@ fn test_bhv_langrust_028_network_error_kinds_report_status_zero() {
 // -- ApiError::typed_error_body (typed error-body accessor) --
 
 #[test]
-fn test_bhv_errors_030_get_typed_error_body_returns_null_when_there_is_no_response_body() {
+// bhv: errors030
+fn the_typed_error_body_accessor_returns_null_without_a_response_body() {
     #[derive(serde::Deserialize, Debug, PartialEq)]
     struct Problem {
         title: String,
@@ -1706,7 +1790,8 @@ fn test_bhv_errors_030_get_typed_error_body_returns_null_when_there_is_no_respon
 }
 
 #[test]
-fn test_bhv_errors_028_get_typed_error_body_returns_null_for_empty_body() {
+// bhv: errors028
+fn get_typed_error_body_returns_null_for_empty_body() {
     let err = {{packageName}}::ApiError::new(
         500,
         "boom".to_string(),
@@ -1719,7 +1804,8 @@ fn test_bhv_errors_028_get_typed_error_body_returns_null_for_empty_body() {
 }
 
 #[test]
-fn test_bhv_errors_029_get_typed_error_body_deserializes_the_raw_body_into_the_requested_type() {
+// bhv: errors029
+fn get_typed_error_body_deserializes_the_raw_body_into_the_requested_type() {
     // The field is only a deserialization target and is never read directly;
     // underscore-prefixing exempts it from dead_code without a suppression,
     // while `serde(rename)` preserves the on-the-wire field name `id`.
@@ -1740,7 +1826,8 @@ fn test_bhv_errors_029_get_typed_error_body_deserializes_the_raw_body_into_the_r
 // read but never mutate the status / body / headers / data after the SDK
 // produced them.
 #[test]
-fn test_bhv_operations_006_the_raw_body_is_a_non_nil_string_even_for_an_empty_body() {
+// bhv: operations006
+fn the_raw_body_is_a_non_nil_string_even_for_an_empty_body() {
     let mut headers = HashMap::new();
     headers.insert("content-type".to_string(), "application/json".to_string());
 
@@ -1771,7 +1858,8 @@ fn test_bhv_operations_006_the_raw_body_is_a_non_nil_string_even_for_an_empty_bo
 // only through accessor methods (no `pub` field to forge or mutate error
 // state). Walk the full BadRequest -> ClientError -> ApiError accessor chain.
 #[test]
-fn test_bhv_langrust_029_typed_error_wrappers_expose_their_payload_only_through_accessors() {
+// bhv: langrust029
+fn typed_error_wrappers_expose_their_payload_only_through_accessors() {
     let api_error = {{packageName}}::ApiError::new(
         400,
         "bad request".to_string(),
@@ -1799,7 +1887,8 @@ fn test_bhv_langrust_029_typed_error_wrappers_expose_their_payload_only_through_
 // through a SECURED operation and asserts the credential it produces actually
 // lands on the outbound request the SDK puts on the wire.
 #[tokio::test]
-async fn test_bhv_authintegration_006_configured_bearer_authenticator_is_applied_to_a_secured_operation() {
+// bhv: authintegration006
+async fn configured_bearer_authenticator_is_applied_to_a_secured_operation() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let auth = {{packageName}}::auth::BearerAuthenticator::new("http://localhost", "secret-token").unwrap();
@@ -1818,7 +1907,8 @@ async fn test_bhv_authintegration_006_configured_bearer_authenticator_is_applied
 // the credential in a header (X-API-Key, as the spec's apiKeyHeader scheme
 // defines) must likewise reach the outbound request.
 #[tokio::test]
-async fn test_bhv_authintegration_018_a_configured_client_authenticator_is_applied_to_a_secured_operation() {
+// bhv: authintegration018
+async fn a_configured_client_authenticator_is_applied_to_a_secured_operation() {
     use {{packageName}}::auth::api_key_authenticator::ApiKeyAuthenticator;
     use {{packageName}}::auth::api_key_location::ApiKeyLocation;
     let client = Arc::new(CapturingApiClient::new());
@@ -1892,7 +1982,8 @@ impl {{packageName}}::auth::Authenticator for EverywhereAuthenticator {
 }
 
 #[tokio::test]
-async fn test_bhv_authintegration_005_the_client_authenticator_is_suppressed_on_an_operation_with_empty_security() {
+// bhv: authintegration005
+async fn the_client_authenticator_is_suppressed_on_an_operation_with_empty_security() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     // Client-level authenticator configured (no per-call override below).
@@ -1936,7 +2027,8 @@ async fn test_bhv_authintegration_005_the_client_authenticator_is_suppressed_on_
 // authenticator` branch of the three-state contract; the sentinel change must
 // not regress it. `add_pet` is a secured operation.
 #[tokio::test]
-async fn test_bhv_operations_026_an_operation_no_scheme_credential_matches_uses_the_client_level_authenticator() {
+// bhv: operations026
+async fn an_operation_no_scheme_credential_matches_uses_the_client_level_authenticator() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let client_auth: Arc<dyn {{packageName}}::auth::Authenticator> =
@@ -1964,7 +2056,8 @@ async fn test_bhv_operations_026_an_operation_no_scheme_credential_matches_uses_
 // MUST reach the wire -- the regression that silently dropped auth on every
 // inherited-security operation.
 #[tokio::test]
-async fn test_bhv_authintegration_012_inherited_security_operation_applies_the_configured_client_authenticator() {
+// bhv: authintegration012
+async fn inherited_security_operation_applies_the_configured_client_authenticator() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let client_auth: Arc<dyn {{packageName}}::auth::Authenticator> =
@@ -2062,7 +2155,8 @@ impl {{packageName}}::api_client::ApiClient for StatusSequenceApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_retries_001_a_401_drops_the_token_and_replays_the_request_once_with_fresh_headers() {
+// bhv: retries001
+async fn a_401_drops_the_token_and_replays_the_request_once_with_fresh_headers() {
     let client = Arc::new(StatusSequenceApiClient {
         statuses: Mutex::new(vec![401, 200]),
         authorizations: Mutex::new(Vec::new()),
@@ -2082,7 +2176,8 @@ async fn test_bhv_retries_001_a_401_drops_the_token_and_replays_the_request_once
 }
 
 #[tokio::test]
-async fn test_bhv_retries_008_reports_a_second_401_as_unauthorized_after_exactly_one_replay() {
+// bhv: retries008
+async fn reports_a_second_401_as_unauthorized_after_exactly_one_replay() {
     let client = Arc::new(StatusSequenceApiClient {
         statuses: Mutex::new(vec![401, 401]),
         authorizations: Mutex::new(Vec::new()),
@@ -2156,7 +2251,8 @@ fn digest_answer_for(response: &str, nc: &str) -> Option<String> {
 /// A request goes without credentials, the 401 with a Digest challenge is
 /// answered and the request replayed once, and a second 401 is returned as is.
 #[tokio::test]
-async fn test_bhv_authdigest_702_a_digest_401_is_answered_once_and_a_second_401_is_returned_as_is() {
+// bhv: authdigest702
+async fn a_digest_401_is_answered_once_and_a_second_401_is_returned_as_is() {
     let client = Arc::new(DigestChallengeApiClient { statuses: vec![401, 200], authorizations: Mutex::new(Vec::new()) });
     digest_api(client.clone())
         .delete_pet(1, None)
@@ -2179,7 +2275,8 @@ async fn test_bhv_authdigest_702_a_digest_401_is_answered_once_and_a_second_401_
 /// A later request answers the remembered challenge up front, with the nonce
 /// count incremented to 00000002.
 #[tokio::test]
-async fn test_bhv_authdigest_703_a_later_request_answers_the_remembered_challenge_up_front_with_the_nonce_count_incremented() {
+// bhv: authdigest703
+async fn a_later_request_answers_the_remembered_challenge_up_front_with_the_nonce_count_incremented() {
     let client = Arc::new(DigestChallengeApiClient { statuses: vec![401, 200], authorizations: Mutex::new(Vec::new()) });
     let api = digest_api(client.clone());
     for _ in 0..2 {
@@ -2197,7 +2294,8 @@ async fn test_bhv_authdigest_703_a_later_request_answers_the_remembered_challeng
 
 {{/hasDigestAuth}}
 #[tokio::test]
-async fn test_bhv_authintegration_002_a_per_call_http_aware_authenticator_is_given_the_apis_client() {
+// bhv: authintegration002
+async fn a_per_call_http_aware_authenticator_is_given_the_apis_client() {
     let client = Arc::new(StatusSequenceApiClient {
         statuses: Mutex::new(vec![200]),
         authorizations: Mutex::new(Vec::new()),
@@ -2337,7 +2435,8 @@ fn retrying_api_with(
 }
 
 #[tokio::test]
-async fn test_bhv_retries_038_a_503_is_sent_again_until_it_succeeds() {
+// bhv: retries038
+async fn a_503_is_sent_again_until_it_succeeds() {
     let client = ScriptedApiClient::new(
         vec![
             Scripted::Status(503, Some("0")),
@@ -2357,7 +2456,8 @@ async fn test_bhv_retries_038_a_503_is_sent_again_until_it_succeeds() {
 }
 
 #[tokio::test]
-async fn test_bhv_retries_024_stops_after_max_retries_and_returns_the_last_response() {
+// bhv: retries024
+async fn stops_after_max_retries_and_returns_the_last_response() {
     let client = ScriptedApiClient::new(
         vec![
             Scripted::Status(500, Some("0")),
@@ -2379,7 +2479,8 @@ async fn test_bhv_retries_024_stops_after_max_retries_and_returns_the_last_respo
 }
 
 #[tokio::test]
-async fn test_bhv_retries_007_does_not_replay_other_statuses() {
+// bhv: retries007
+async fn does_not_replay_other_statuses() {
     for status in [400, 404, 422, 501] {
         let client = ScriptedApiClient::new(
             vec![Scripted::Status(status, Some("0")), Scripted::Status(200, None)],
@@ -2395,7 +2496,8 @@ async fn test_bhv_retries_007_does_not_replay_other_statuses() {
 }
 
 #[tokio::test]
-async fn test_bhv_retries_004_a_per_call_max_retries_replaces_the_transport_setting_for_that_call_only() {
+// bhv: retries004
+async fn a_per_call_max_retries_replaces_the_transport_setting_for_that_call_only() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("0")), Scripted::Status(200, None)],
         0,
@@ -2409,7 +2511,8 @@ async fn test_bhv_retries_004_a_per_call_max_retries_replaces_the_transport_sett
 }
 
 #[tokio::test]
-async fn test_bhv_retries_013_a_network_error_before_a_response_is_retried() {
+// bhv: retries013
+async fn a_network_error_before_a_response_is_retried() {
     let client = ScriptedApiClient::new(vec![Scripted::Network, Scripted::Status(200, None)], 2, None);
     retrying_api(&client)
         .delete_pet(1, None)
@@ -2427,7 +2530,8 @@ async fn test_bhv_retries_013_a_network_error_before_a_response_is_retried() {
 }
 
 #[tokio::test]
-async fn test_bhv_retries_005_a_retry_asks_the_authenticator_for_the_headers_again() {
+// bhv: retries005
+async fn a_retry_asks_the_authenticator_for_the_headers_again() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("0")), Scripted::Status(200, None)],
         2,
@@ -2447,7 +2551,8 @@ async fn test_bhv_retries_005_a_retry_asks_the_authenticator_for_the_headers_aga
 }
 
 #[tokio::test]
-async fn test_bhv_retries_039_every_retry_is_a_fresh_request_that_carries_the_same_authentication_headers_again() {
+// bhv: retries039
+async fn every_retry_is_a_fresh_request_that_carries_the_same_authentication_headers_again() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("0")), Scripted::Status(200, None)],
         2,
@@ -2468,7 +2573,8 @@ async fn test_bhv_retries_039_every_retry_is_a_fresh_request_that_carries_the_sa
 }
 
 #[tokio::test]
-async fn test_bhv_retries_026_waits_for_a_retry_after_given_in_seconds() {
+// bhv: retries026
+async fn waits_for_a_retry_after_given_in_seconds() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(429, Some("1")), Scripted::Status(200, None)],
         2,
@@ -2485,7 +2591,8 @@ async fn test_bhv_retries_026_waits_for_a_retry_after_given_in_seconds() {
 }
 
 #[tokio::test]
-async fn test_bhv_retries_028_cancelling_the_caller_during_the_wait_stops_the_retrying() {
+// bhv: retries028
+async fn cancelling_the_caller_during_the_wait_stops_the_retrying() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("30")), Scripted::Status(200, None)],
         2,
@@ -2503,7 +2610,8 @@ async fn test_bhv_retries_028_cancelling_the_caller_during_the_wait_stops_the_re
 }
 
 #[tokio::test]
-async fn test_bhv_retries_025_the_retries_never_extend_the_end_to_end_timeout() {
+// bhv: retries025
+async fn the_retries_never_extend_the_end_to_end_timeout() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("30")), Scripted::Status(200, None)],
         2,
@@ -2519,7 +2627,8 @@ async fn test_bhv_retries_025_the_retries_never_extend_the_end_to_end_timeout() 
 }
 
 #[tokio::test]
-async fn test_bhv_langrust_030_all_retry_attempts_of_one_call_share_a_single_deadline() {
+// bhv: langrust030
+async fn all_retry_attempts_of_one_call_share_a_single_deadline() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("0")), Scripted::Status(200, None)],
         2,
@@ -2538,7 +2647,8 @@ async fn test_bhv_langrust_030_all_retry_attempts_of_one_call_share_a_single_dea
 }
 
 #[tokio::test]
-async fn test_bhv_retries_003_a_multipart_body_is_not_retried() {
+// bhv: retries003
+async fn a_multipart_body_is_not_retried() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("0")), Scripted::Status(200, None)],
         2,
@@ -2556,7 +2666,8 @@ async fn test_bhv_retries_003_a_multipart_body_is_not_retried() {
 /// A bearer token cannot be renewed, so a 401 is reported after one attempt and
 /// the request is not sent again.
 #[tokio::test]
-async fn test_bhv_retries_002_a_bearer_authenticator_never_replays() {
+// bhv: retries002
+async fn a_bearer_authenticator_never_replays() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(401, None), Scripted::Status(200, None)],
         2,
@@ -2574,7 +2685,8 @@ async fn test_bhv_retries_002_a_bearer_authenticator_never_replays() {
 /// A multipart body is not sent again after a 401, even though the authenticator
 /// could renew its token: the body cannot be replayed.
 #[tokio::test]
-async fn test_bhv_retries_006_does_not_replay_a_multipart_body() {
+// bhv: retries006
+async fn does_not_replay_a_multipart_body() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(401, None), Scripted::Status(200, None)],
         2,
@@ -2592,7 +2704,8 @@ async fn test_bhv_retries_006_does_not_replay_a_multipart_body() {
 /// With max retries at zero a failing call is sent exactly once, and its error is
 /// reported.
 #[tokio::test]
-async fn test_bhv_retries_018_max_retries_0_sends_the_request_once() {
+// bhv: retries018
+async fn max_retries_0_sends_the_request_once() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("0")), Scripted::Status(200, None)],
         0,
@@ -2608,7 +2721,8 @@ async fn test_bhv_retries_018_max_retries_0_sends_the_request_once() {
 /// Every call starts its own end-to-end budget, so the second call's deadline is
 /// measured from when it starts rather than from the first call.
 #[tokio::test]
-async fn test_bhv_retries_019_psr18_timeout_budget_starts_afresh_for_every_call() {
+// bhv: retries019
+async fn psr18_timeout_budget_starts_afresh_for_every_call() {
     let budget = std::time::Duration::from_secs(30);
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(200, None), Scripted::Status(200, None)],
@@ -2630,7 +2744,8 @@ async fn test_bhv_retries_019_psr18_timeout_budget_starts_afresh_for_every_call(
 /// A per-call timeout replaces the transport's budget for that call: the deadline
 /// the client receives is the call's 30 seconds, not the transport's 600.
 #[tokio::test]
-async fn test_bhv_transport_028_a_per_call_timeout_replaces_the_transport_timeout() {
+// bhv: transport028
+async fn a_per_call_timeout_replaces_the_transport_timeout() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(200, None)],
         0,
@@ -2654,7 +2769,8 @@ async fn test_bhv_transport_028_a_per_call_timeout_replaces_the_transport_timeou
 /// A `security: []` operation sends neither the query nor the header position of a configured
 /// api-key client authenticator.
 #[tokio::test]
-async fn test_bhv_authintegration_015_an_operation_with_empty_security_suppresses_a_configured_api_key_authenticator() {
+// bhv: authintegration015
+async fn an_operation_with_empty_security_suppresses_a_configured_api_key_authenticator() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let client_auth: Arc<dyn {{packageName}}::auth::Authenticator> = Arc::new(EverywhereAuthenticator);
@@ -2671,7 +2787,8 @@ async fn test_bhv_authintegration_015_an_operation_with_empty_security_suppresse
 /// A `security: []` operation sends no scheme credential, so neither the bearer header nor the
 /// auth cookie of a configured client authenticator reaches the wire.
 #[tokio::test]
-async fn test_bhv_authintegration_016_an_operation_with_empty_security_sends_no_scheme_credential() {
+// bhv: authintegration016
+async fn an_operation_with_empty_security_sends_no_scheme_credential() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let client_auth: Arc<dyn {{packageName}}::auth::Authenticator> = Arc::new(EverywhereAuthenticator);
@@ -2685,7 +2802,8 @@ async fn test_bhv_authintegration_016_an_operation_with_empty_security_sends_no_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_064_an_operation_that_declares_no_security_never_sends_the_clients_default_credential() {
+// bhv: misc064
+async fn an_operation_that_declares_no_security_never_sends_the_clients_default_credential() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let client_auth: Arc<dyn {{packageName}}::auth::Authenticator> = Arc::new(EverywhereAuthenticator);
@@ -2703,7 +2821,8 @@ async fn test_bhv_misc_064_an_operation_that_declares_no_security_never_sends_th
 
 // operations155: an operation sends its query parameters in the order the specification declares them.
 #[tokio::test]
-async fn test_bhv_operations_155_an_operation_sends_its_query_parameters_in_the_order_the_specification_declares_them() {
+// bhv: operations155
+async fn an_operation_sends_its_query_parameters_in_the_order_the_specification_declares_them() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -2722,7 +2841,8 @@ async fn test_bhv_operations_155_an_operation_sends_its_query_parameters_in_the_
 
 // operations156: an operation sends its form-encoded body fields in the order the specification declares them.
 #[tokio::test]
-async fn test_bhv_operations_156_an_operation_sends_its_form_encoded_body_fields_in_the_order_the_specification_declares_them() {
+// bhv: operations156
+async fn an_operation_sends_its_form_encoded_body_fields_in_the_order_the_specification_declares_them() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -2748,7 +2868,8 @@ async fn test_bhv_operations_156_an_operation_sends_its_form_encoded_body_fields
 
 // serialization040: a form-encoded body writes each date, date-time and boolean in its canonical wire text.
 #[tokio::test]
-async fn test_bhv_serialization_040_a_form_encoded_body_writes_date_times_durations_numbers_and_booleans_in_canonical_text() {
+// bhv: serialization040
+async fn a_form_encoded_body_writes_date_times_durations_numbers_and_booleans_in_canonical_text() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -2858,7 +2979,8 @@ mod caller_trace_context {
     }
 
     #[tokio::test]
-    async fn test_bhv_tracing_013_an_operation_sends_the_traceparent_of_the_span_active_in_the_callers_context() {
+    // bhv: tracing013
+    async fn an_operation_sends_the_traceparent_of_the_span_active_in_the_callers_context() {
         let (cx, traceparent) = start_span();
         let client = Arc::new(CapturingApiClient::new());
         let api = pet_api(&client, None);
@@ -2872,7 +2994,8 @@ mod caller_trace_context {
     }
 
     #[test]
-    fn test_bhv_tracing_014_the_span_still_reaches_the_traceparent_when_headers_are_built_before_credentials_are_waited_on() {
+    // bhv: tracing014
+    fn the_span_still_reaches_the_traceparent_when_headers_are_built_before_credentials_are_waited_on() {
         let (cx, traceparent) = start_span();
         let client = Arc::new(CapturingApiClient::new());
         let api = pet_api(&client, Some(Arc::new(SuspendingAuthenticator)));
@@ -2902,7 +3025,8 @@ mod caller_trace_context {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn test_bhv_tracing_015_concurrent_operations_each_send_the_traceparent_of_their_own_callers_span() {
+    // bhv: tracing015
+    async fn concurrent_operations_each_send_the_traceparent_of_their_own_callers_span() {
         let (first_cx, first_traceparent) = start_span();
         let (second_cx, second_traceparent) = start_span();
         let first_client = Arc::new(CapturingApiClient::new());
@@ -2927,7 +3051,8 @@ mod caller_trace_context {
     }
 
     #[tokio::test]
-    async fn test_bhv_tracing_016_an_operation_called_with_no_active_span_sends_no_traceparent_even_with_a_propagator_set() {
+    // bhv: tracing016
+    async fn an_operation_called_with_no_active_span_sends_no_traceparent_even_with_a_propagator_set() {
         let (cx, _) = start_span();
         let client = Arc::new(CapturingApiClient::new());
         let api = pet_api(&client, None);
@@ -3128,7 +3253,8 @@ fn hooked_pet_api(
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_006_a_header_set_by_a_hook_is_sent_on_every_attempt_of_the_call_including_retries_and_replays() {
+// bhv: hooks006
+async fn a_header_set_by_a_hook_is_sent_on_every_attempt_of_the_call_including_retries_and_replays() {
     let client = HookClient::new(vec![HookStep::Status(503, "{}"), HookStep::Status(200, "{}")], 2);
     let (hook, _log) = RecordingHook::setting("X-Hook", "set");
 
@@ -3143,7 +3269,8 @@ async fn test_bhv_hooks_006_a_header_set_by_a_hook_is_sent_on_every_attempt_of_t
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_007_fresh_authentication_headers_of_a_replay_replace_a_hook_header_of_the_same_name() {
+// bhv: hooks007
+async fn fresh_authentication_headers_of_a_replay_replace_a_hook_header_of_the_same_name() {
     let client = HookClient::new(vec![HookStep::Status(401, "{}"), HookStep::Status(200, "{}")], 0);
     let (hook, _log) = RecordingHook::setting("Authorization", "Bearer hook");
     let auth = Arc::new(RenewableAuthenticator::new());
@@ -3160,7 +3287,8 @@ async fn test_bhv_hooks_007_fresh_authentication_headers_of_a_replay_replace_a_h
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_008_a_call_that_is_retried_by_the_transport_calls_start_once_and_finish_once() {
+// bhv: hooks008
+async fn a_call_that_is_retried_by_the_transport_calls_start_once_and_finish_once() {
     let client = HookClient::new(
         vec![HookStep::Status(503, "{}"), HookStep::Status(503, "{}"), HookStep::Status(200, "{}")],
         2,
@@ -3178,7 +3306,8 @@ async fn test_bhv_hooks_008_a_call_that_is_retried_by_the_transport_calls_start_
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_009_the_plain_and_the_with_http_info_variant_of_an_operation_call_the_hook_once_each() {
+// bhv: hooks009
+async fn the_plain_and_the_with_http_info_variant_of_an_operation_call_the_hook_once_each() {
     let client = HookClient::new(vec![HookStep::Status(200, "{}"), HookStep::Status(200, "{}")], 0);
     let (hook, log) = RecordingHook::new();
     let api = hooked_pet_api(&client, hook, None);
@@ -3195,7 +3324,8 @@ async fn test_bhv_hooks_009_the_plain_and_the_with_http_info_variant_of_an_opera
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_010_a_hook_set_on_the_configuration_still_fires_when_the_caller_supplied_the_transport() {
+// bhv: hooks010
+async fn a_hook_set_on_the_configuration_still_fires_when_the_caller_supplied_the_transport() {
     let (hook, log) = RecordingHook::new();
     let supplied = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -3218,7 +3348,8 @@ async fn test_bhv_hooks_010_a_hook_set_on_the_configuration_still_fires_when_the
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_011_finish_gets_the_status_and_lower_cased_response_headers_with_no_error_on_a_2xx() {
+// bhv: hooks011
+async fn finish_gets_the_status_and_lower_cased_response_headers_with_no_error_on_a_2xx() {
     let client = HookClient::new(vec![HookStep::Status(200, "{}")], 0);
     let (hook, log) = RecordingHook::new();
 
@@ -3233,7 +3364,8 @@ async fn test_bhv_hooks_011_finish_gets_the_status_and_lower_cased_response_head
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_012_finish_gets_the_status_headers_and_the_same_typed_api_error_the_caller_receives() {
+// bhv: hooks012
+async fn finish_gets_the_status_headers_and_the_same_typed_api_error_the_caller_receives() {
     let client = HookClient::new(vec![HookStep::Status(404, "{}")], 0);
     let (hook, log) = RecordingHook::new();
 
@@ -3252,7 +3384,8 @@ async fn test_bhv_hooks_012_finish_gets_the_status_headers_and_the_same_typed_ap
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_013_finish_gets_status_0_null_headers_and_the_network_error_when_no_response_arrived() {
+// bhv: hooks013
+async fn finish_gets_status_0_null_headers_and_the_network_error_when_no_response_arrived() {
     let client = HookClient::new(vec![HookStep::Network], 0);
     let (hook, log) = RecordingHook::new();
 
@@ -3265,7 +3398,8 @@ async fn test_bhv_hooks_013_finish_gets_status_0_null_headers_and_the_network_er
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_014_finish_gets_the_timeout_error_when_the_end_to_end_budget_runs_out() {
+// bhv: hooks014
+async fn finish_gets_the_timeout_error_when_the_end_to_end_budget_runs_out() {
     let client = HookClient::new(vec![HookStep::Timeout], 0);
     let (hook, log) = RecordingHook::new();
 
@@ -3277,7 +3411,8 @@ async fn test_bhv_hooks_014_finish_gets_the_timeout_error_when_the_end_to_end_bu
 }
 
 #[test]
-fn test_bhv_hooks_015_finish_gets_the_cancellation_and_the_call_rethrows_it_never_as_the_timeout_error() {
+// bhv: hooks015
+fn finish_gets_the_cancellation_and_the_call_rethrows_it_never_as_the_timeout_error() {
     let client = HookClient::pending();
     let (hook, log) = RecordingHook::new();
     let api = hooked_pet_api(&client, hook, None);
@@ -3298,7 +3433,8 @@ fn test_bhv_hooks_015_finish_gets_the_cancellation_and_the_call_rethrows_it_neve
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_016_finish_gets_the_serialization_error_with_the_status_that_arrived_when_decoding_fails() {
+// bhv: hooks016
+async fn finish_gets_the_serialization_error_with_the_status_that_arrived_when_decoding_fails() {
     let client = HookClient::new(vec![HookStep::Status(200, "this is not json")], 0);
     let (hook, log) = RecordingHook::new();
 
@@ -3315,7 +3451,8 @@ async fn test_bhv_hooks_016_finish_gets_the_serialization_error_with_the_status_
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_018_an_error_thrown_by_start_reaches_the_caller_unchanged_with_nothing_sent() {
+// bhv: hooks018
+async fn an_error_thrown_by_start_reaches_the_caller_unchanged_with_nothing_sent() {
     let client = HookClient::new(vec![HookStep::Status(200, "{}")], 0);
     let (hook, log) = RecordingHook::with(Vec::new(), true, false);
     let api = hooked_pet_api(&client, hook, None);
@@ -3328,7 +3465,8 @@ async fn test_bhv_hooks_018_an_error_thrown_by_start_reaches_the_caller_unchange
 }
 
 #[tokio::test]
-async fn test_bhv_hooks_019_an_error_thrown_by_finish_is_swallowed_and_the_caller_still_gets_its_own_result_or_error() {
+// bhv: hooks019
+async fn an_error_thrown_by_finish_is_swallowed_and_the_caller_still_gets_its_own_result_or_error() {
     let client = HookClient::new(vec![HookStep::Status(200, "{}"), HookStep::Status(404, "{}")], 0);
     let (hook, log) = RecordingHook::with(Vec::new(), false, true);
     let api = hooked_pet_api(&client, hook, None);
@@ -3341,7 +3479,8 @@ async fn test_bhv_hooks_019_an_error_thrown_by_finish_is_swallowed_and_the_calle
 }
 
 #[tokio::test]
-async fn test_bhv_errors_092_every_request_error_including_network_and_timeout_failures_carries_method_and_path() {
+// bhv: errors092
+async fn every_request_error_including_network_and_timeout_failures_carries_method_and_path() {
     let client = ScriptedApiClient::new(vec![Scripted::Timeout, Scripted::Status(200, None)], 2, None);
     let err = retrying_api(&client)
         .delete_pet(1, None)
@@ -3353,7 +3492,8 @@ async fn test_bhv_errors_092_every_request_error_including_network_and_timeout_f
 }
 
 #[tokio::test]
-async fn test_bhv_misc_191_an_auth_cookie_with_a_character_rfc_6265_forbids_raises_an_argument_error_not_an_api_error() {
+// bhv: misc191
+async fn an_auth_cookie_with_a_character_rfc_6265_forbids_raises_an_argument_error_not_an_api_error() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, Some(Arc::new(InvalidCookieAuthenticator)));
@@ -3388,7 +3528,8 @@ impl {{packageName}}::auth::Authenticator for LegalCookieAuthenticator {
 }
 
 #[tokio::test]
-async fn test_bhv_misc_192_an_auth_cookie_made_only_of_legal_cookie_octets_is_sent_exactly_as_given() {
+// bhv: misc192
+async fn an_auth_cookie_made_only_of_legal_cookie_octets_is_sent_exactly_as_given() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, Some(Arc::new(LegalCookieAuthenticator)));
@@ -3402,7 +3543,8 @@ async fn test_bhv_misc_192_an_auth_cookie_made_only_of_legal_cookie_octets_is_se
 }
 
 #[tokio::test]
-async fn test_bhv_retries_047_all_attempts_and_their_waits_stay_within_the_callers_timeout_and_an_overrunning_wait_is_skipped() {
+// bhv: retries047
+async fn all_attempts_and_their_waits_stay_within_the_callers_timeout_and_an_overrunning_wait_is_skipped() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(503, Some("30")), Scripted::Status(200, None)],
         2,
@@ -3418,7 +3560,8 @@ async fn test_bhv_retries_047_all_attempts_and_their_waits_stay_within_the_calle
 }
 
 #[tokio::test]
-async fn test_bhv_retries_049_the_max_retries_setting_allows_that_many_retries_after_the_first_attempt_then_the_last_failure() {
+// bhv: retries049
+async fn the_max_retries_setting_allows_that_many_retries_after_the_first_attempt_then_the_last_failure() {
     let scripts: Vec<Scripted> = (0..5).map(|_| Scripted::Status(503, Some("0"))).collect();
     let client = ScriptedApiClient::new(scripts, 4, None);
 
@@ -3429,7 +3572,8 @@ async fn test_bhv_retries_049_the_max_retries_setting_allows_that_many_retries_a
 }
 
 #[tokio::test]
-async fn test_bhv_retries_050_a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date() {
+// bhv: retries050
+async fn a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date() {
     let when = (chrono::Utc::now() + chrono::TimeDelta::seconds(2))
         .format("%a, %d %b %Y %H:%M:%S GMT")
         .to_string();
@@ -3448,7 +3592,8 @@ async fn test_bhv_retries_050_a_retry_after_header_given_as_an_http_date_is_hono
 }
 
 #[tokio::test]
-async fn test_bhv_misc_159_a_401_is_replayed_once_even_with_retries_off_when_an_authenticator_can_refresh() {
+// bhv: misc159
+async fn a_401_is_replayed_once_even_with_retries_off_when_an_authenticator_can_refresh() {
     let client = ScriptedApiClient::new(vec![Scripted::Status(401, None), Scripted::Status(200, None)], 0, None);
     retrying_api_with(&client, Arc::new(RenewableAuthenticator::new()))
         .delete_pet(1, None)
@@ -3458,7 +3603,8 @@ async fn test_bhv_misc_159_a_401_is_replayed_once_even_with_retries_off_when_an_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_176_a_required_cookie_parameter_is_sent_in_the_cookie_header_with_its_value() {
+// bhv: misc176
+async fn a_required_cookie_parameter_is_sent_in_the_cookie_header_with_its_value() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3468,7 +3614,8 @@ async fn test_bhv_misc_176_a_required_cookie_parameter_is_sent_in_the_cookie_hea
 }
 
 #[tokio::test]
-async fn test_bhv_misc_189_the_api_key_query_wrapper_sends_its_key_as_the_api_key_query_parameter_on_the_wire() {
+// bhv: misc189
+async fn the_api_key_query_wrapper_sends_its_key_as_the_api_key_query_parameter_on_the_wire() {
     use {{packageName}}::auth::api_key_authenticator::ApiKeyAuthenticator;
     use {{packageName}}::auth::api_key_location::ApiKeyLocation;
     let client = Arc::new(QueryCapturingApiClient::new());
@@ -3481,7 +3628,8 @@ async fn test_bhv_misc_189_the_api_key_query_wrapper_sends_its_key_as_the_api_ke
 }
 
 #[tokio::test]
-async fn test_bhv_misc_212_a_404_or_500_response_raises_the_corresponding_error_through_the_api_layer() {
+// bhv: misc212
+async fn a_404_or_500_response_raises_the_corresponding_error_through_the_api_layer() {
     let client = ScriptedApiClient::new(vec![Scripted::Status(404, None)], 0, None);
     let err = retrying_api(&client).delete_pet(1, None).await.expect_err("a 404 fails the call");
     assert!(err.downcast_ref::<NotFoundError>().is_some(), "got: {}", err);
@@ -3492,7 +3640,8 @@ async fn test_bhv_misc_212_a_404_or_500_response_raises_the_corresponding_error_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_227_a_network_error_before_any_response_is_retried_so_a_dropped_connection_sends_again() {
+// bhv: misc227
+async fn a_network_error_before_any_response_is_retried_so_a_dropped_connection_sends_again() {
     let client = ScriptedApiClient::new(vec![Scripted::Network, Scripted::Status(200, None)], 1, None);
     retrying_api(&client)
         .delete_pet(1, None)
@@ -3502,7 +3651,8 @@ async fn test_bhv_misc_227_a_network_error_before_any_response_is_retried_so_a_d
 }
 
 #[tokio::test]
-async fn test_bhv_misc_162_after_a_dropped_connection_an_idempotent_request_is_sent_again_exactly_once() {
+// bhv: misc162
+async fn after_a_dropped_connection_an_idempotent_request_is_sent_again_exactly_once() {
     let client = ScriptedApiClient::new(vec![Scripted::Network, Scripted::Status(200, None)], 1, None);
     retrying_api(&client)
         .delete_pet(1, None)
@@ -3512,7 +3662,8 @@ async fn test_bhv_misc_162_after_a_dropped_connection_an_idempotent_request_is_s
 }
 
 #[tokio::test]
-async fn test_bhv_misc_228_an_unparseable_retry_after_header_is_ignored_and_the_retry_uses_the_normal_backoff_delay() {
+// bhv: misc228
+async fn an_unparseable_retry_after_header_is_ignored_and_the_retry_uses_the_normal_backoff_delay() {
     let client = ScriptedApiClient::new(vec![Scripted::Status(503, Some("soon")), Scripted::Status(200, None)], 1, None);
     retrying_api(&client)
         .delete_pet(1, None)
@@ -3522,7 +3673,8 @@ async fn test_bhv_misc_228_an_unparseable_retry_after_header_is_ignored_and_the_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_264_each_listed_error_status_from_the_server_raises_the_sdk_api_error_with_that_status() {
+// bhv: misc264
+async fn each_listed_error_status_from_the_server_raises_the_sdk_api_error_with_that_status() {
     let cases: [(u16, fn(&(dyn std::error::Error + Send + Sync + 'static)) -> bool); 3] = [
         (400, |e| e.downcast_ref::<BadRequestError>().is_some()),
         (401, |e| e.downcast_ref::<UnauthorizedError>().is_some()),
@@ -3537,7 +3689,8 @@ async fn test_bhv_misc_264_each_listed_error_status_from_the_server_raises_the_s
     }
 }
 #[tokio::test]
-async fn test_bhv_misc_254_an_unmarked_query_value_percent_encodes_reserved_characters_such_as_slash_and_colon() {
+// bhv: misc254
+async fn an_unmarked_query_value_percent_encodes_reserved_characters_such_as_slash_and_colon() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3548,7 +3701,8 @@ async fn test_bhv_misc_254_an_unmarked_query_value_percent_encodes_reserved_char
 }
 
 #[tokio::test]
-async fn test_bhv_misc_255_separate_query_parameters_encode_a_space_as_20() {
+// bhv: misc255
+async fn separate_query_parameters_encode_a_space_as_20() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3579,7 +3733,8 @@ impl {{packageName}}::api_client::ApiClient for StatusApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_misc_284_a_typed_error_status_such_as_400_404_409_422_or_500_raises_that_typed_error() {
+// bhv: misc284
+async fn a_typed_error_status_such_as_400_404_409_422_or_500_raises_that_typed_error() {
     let cases: [(u16, fn(&(dyn std::error::Error + Send + Sync + 'static)) -> bool); 8] = [
         (400, |e| e.downcast_ref::<BadRequestError>().is_some()),
         (403, |e| e.downcast_ref::<ForbiddenError>().is_some()),
@@ -3619,14 +3774,16 @@ impl {{packageName}}::api_client::ApiClient for EmptyBodyApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_misc_222_a_success_response_with_a_201_status_and_an_empty_body_returns_no_data_without_an_error() {
+// bhv: misc222
+async fn a_success_response_with_a_201_status_and_an_empty_body_returns_no_data_without_an_error() {
     let config = ConfigurationBuilder::new().base_url("https://example.test").build();
     let api = PetApi::new(Arc::new(EmptyBodyApiClient { status: 201 }), config, None);
     api.delete_pet(1, None).await.expect("an empty 201 body is not an error");
 }
 
 #[tokio::test]
-async fn test_bhv_misc_236_a_date_only_value_is_written_as_yyyy_mm_dd_with_no_time_in_any_location() {
+// bhv: misc236
+async fn a_date_only_value_is_written_as_yyyy_mm_dd_with_no_time_in_any_location() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3641,7 +3798,8 @@ async fn test_bhv_misc_236_a_date_only_value_is_written_as_yyyy_mm_dd_with_no_ti
 }
 
 #[tokio::test]
-async fn test_bhv_misc_239_an_operations_query_parameter_is_serialized_when_no_authenticator_is_configured() {
+// bhv: misc239
+async fn an_operations_query_parameter_is_serialized_when_no_authenticator_is_configured() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3652,7 +3810,8 @@ async fn test_bhv_misc_239_an_operations_query_parameter_is_serialized_when_no_a
 }
 
 #[tokio::test]
-async fn test_bhv_misc_197_an_operation_whose_schemes_the_client_does_not_hold_is_served_by_the_default_authenticator() {
+// bhv: misc197
+async fn an_operation_whose_schemes_the_client_does_not_hold_is_served_by_the_default_authenticator() {
     /* When `None` is passed for `auth`, the operation must fall back to the
      * authenticator that was wired into the BaseApi at construction time. */
     let client = Arc::new(CapturingApiClient::new());
@@ -3667,7 +3826,8 @@ async fn test_bhv_misc_197_an_operation_whose_schemes_the_client_does_not_hold_i
 }
 
 #[tokio::test]
-async fn test_bhv_misc_202_a_text_body_sent_with_no_declared_content_type_goes_out_as_json_with_no_parameters() {
+// bhv: misc202
+async fn a_text_body_sent_with_no_declared_content_type_goes_out_as_json_with_no_parameters() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3679,7 +3839,8 @@ async fn test_bhv_misc_202_a_text_body_sent_with_no_declared_content_type_goes_o
 }
 
 #[tokio::test]
-async fn test_bhv_misc_210_a_date_time_form_field_is_encoded_in_canonical_form_with_colons_and_plus_sign_escaped() {
+// bhv: misc210
+async fn a_date_time_form_field_is_encoded_in_canonical_form_with_colons_and_plus_sign_escaped() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3700,7 +3861,8 @@ async fn test_bhv_misc_210_a_date_time_form_field_is_encoded_in_canonical_form_w
 }
 
 #[tokio::test]
-async fn test_bhv_misc_213_an_optional_array_query_parameter_is_serialized_in_its_declared_style_never_bracketed() {
+// bhv: misc213
+async fn an_optional_array_query_parameter_is_serialized_in_its_declared_style_never_bracketed() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = StoreApi::new(client.clone(), config, None);
@@ -3712,7 +3874,8 @@ async fn test_bhv_misc_213_an_optional_array_query_parameter_is_serialized_in_it
 }
 
 #[tokio::test]
-async fn test_bhv_misc_218_a_per_call_header_is_sent_and_takes_precedence_over_a_configured_header_of_the_same_name() {
+// bhv: misc218
+async fn a_per_call_header_is_sent_and_takes_precedence_over_a_configured_header_of_the_same_name() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -3731,7 +3894,8 @@ async fn test_bhv_misc_218_a_per_call_header_is_sent_and_takes_precedence_over_a
 }
 
 #[tokio::test]
-async fn test_bhv_misc_209_a_void_operation_ignores_a_success_body_of_any_kind_and_returns_no_data() {
+// bhv: misc209
+async fn a_void_operation_ignores_a_success_body_of_any_kind_and_returns_no_data() {
     for body in ["plain text", "42"] {
         let client = ScriptedApiClient::new(vec![Scripted::Status(200, Some(body))], 0, None);
         let result = retrying_api(&client).delete_pet(1, None).await;
@@ -3748,7 +3912,8 @@ impl GetMultiServerPetInfoServer for FixedServerUrl {
 }
 
 #[tokio::test]
-async fn test_bhv_misc_219_an_operation_with_several_servers_sends_its_request_to_the_server_chosen_for_it() {
+// bhv: misc219
+async fn an_operation_with_several_servers_sends_its_request_to_the_server_chosen_for_it() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(client.clone(), config, None);
@@ -3860,7 +4025,8 @@ fn raw_server_api(server: &RawServer, retries: u32) -> PetApi {
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_008_a_non_2xx_streaming_call_raises_the_typed_error_with_the_status_and_body_never_a_stream() {
+// bhv: streaming008
+async fn a_non_2xx_streaming_call_raises_the_typed_error_with_the_status_and_body_never_a_stream() {
     let client = ScriptedStreamingClient::new("application/json", br#"{"message":"gone"}"#.to_vec(), vec![404]);
     let err = stream_api(&client, None)
         .get_pet_avatar(1, None)
@@ -3888,7 +4054,8 @@ async fn test_bhv_streaming_008_a_non_2xx_streaming_call_raises_the_typed_error_
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_012_a_connection_reset_in_the_middle_of_the_body_raises_a_network_error_and_is_not_retried() {
+// bhv: streaming012
+async fn a_connection_reset_in_the_middle_of_the_body_raises_a_network_error_and_is_not_retried() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Transfer-Encoding: chunked"]);
         let _ = conn.chunk("ab");
@@ -3904,7 +4071,8 @@ async fn test_bhv_streaming_012_a_connection_reset_in_the_middle_of_the_body_rai
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_014_a_streaming_call_retries_a_503_before_the_headers_and_then_streams_the_retried_response() {
+// bhv: streaming014
+async fn a_streaming_call_retries_a_503_before_the_headers_and_then_streams_the_retried_response() {
     let server = RawServer::serve(|conn| {
         if conn.hit == 1 {
             let _ = conn.head(503, &["Retry-After: 0", "Content-Length: 4"]);
@@ -3923,7 +4091,8 @@ async fn test_bhv_streaming_014_a_streaming_call_retries_a_503_before_the_header
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_015_a_streaming_call_never_retries_after_the_first_body_byte_was_delivered() {
+// bhv: streaming015
+async fn a_streaming_call_never_retries_after_the_first_body_byte_was_delivered() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Transfer-Encoding: chunked"]);
         let _ = conn.chunk("part");
@@ -3948,7 +4117,8 @@ fn header_names_of(head: &str) -> HashMap<String, String> {
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_017_a_streaming_call_sends_the_same_user_agent_request_id_trace_and_auth_headers_as_buffered() {
+// bhv: streaming017
+async fn a_streaming_call_sends_the_same_user_agent_request_id_trace_and_auth_headers_as_buffered() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Content-Type: application/json", "Content-Length: 34"]);
         let _ = conn.write(br#"{"id":1,"name":"x","photoUrls":[]}"#);
@@ -3980,7 +4150,8 @@ async fn test_bhv_streaming_017_a_streaming_call_sends_the_same_user_agent_reque
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_018_a_401_on_a_streaming_call_refreshes_the_oauth2_token_and_replays_once_before_the_stream_returns() {
+// bhv: streaming018
+async fn a_401_on_a_streaming_call_refreshes_the_oauth2_token_and_replays_once_before_the_stream_returns() {
     let client = ScriptedStreamingClient::new("application/octet-stream", b"ok".to_vec(), vec![401, 200]);
     let auth = Arc::new(RenewableAuthenticator::new());
 
@@ -4023,7 +4194,8 @@ impl {{packageName}}::api_client::ApiClient for BufferedOnlyApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_030_a_transport_without_a_streaming_method_fails_a_stream_call_as_unsupported_buffered_calls_work() {
+// bhv: streaming030
+async fn a_transport_without_a_streaming_method_fails_a_stream_call_as_unsupported_buffered_calls_work() {
     let transport = Arc::new(BufferedOnlyApiClient { sent: std::sync::atomic::AtomicUsize::new(0) });
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(transport.clone(), config, None);
@@ -4125,7 +4297,8 @@ async fn drain(mut stream: SseStream<String>) {
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_028_a_streaming_media_type_gets_a_stream_method_and_a_json_lines_only_operation_gets_no_buffered_one() {
+// bhv: streaming028
+async fn a_streaming_media_type_gets_a_stream_method_and_a_json_lines_only_operation_gets_no_buffered_one() {
     let source = std::fs::read_to_string("src/api/store_api.rs").expect("the group source");
     for operation in ["export_orders", "watch_orders", "watch_notices"] {
         assert!(source.contains(&format!("pub async fn {operation}_stream(")), "{operation}_stream");
@@ -4159,7 +4332,8 @@ async fn test_bhv_streaming_028_a_streaming_media_type_gets_a_stream_method_and_
 }
 
 #[tokio::test]
-async fn test_bhv_sse_006_an_sse_request_sends_the_event_stream_accept_header_no_cache_and_identity_encoding() {
+// bhv: sse006
+async fn an_sse_request_sends_the_event_stream_accept_header_no_cache_and_identity_encoding() {
     let client = EventsClient::new(vec!["data: a\n\n", ""]);
     let stream = notices_api(&client, local_config(), None)
         .watch_notices_stream(None, Some(&fast_reconnect()))
@@ -4188,7 +4362,8 @@ async fn test_bhv_sse_006_an_sse_request_sends_the_event_stream_accept_header_no
 }
 
 #[tokio::test]
-async fn test_bhv_sse_012_an_sse_stream_sends_the_initial_last_event_id_of_the_call_on_its_first_request() {
+// bhv: sse012
+async fn an_sse_stream_sends_the_initial_last_event_id_of_the_call_on_its_first_request() {
     let client = EventsClient::new(vec!["data: a\n\n", ""]);
     let options = fast_reconnect().last_event_id("42");
     let stream = notices_api(&client, local_config(), None)
@@ -4200,7 +4375,8 @@ async fn test_bhv_sse_012_an_sse_stream_sends_the_initial_last_event_id_of_the_c
 }
 
 #[tokio::test]
-async fn test_bhv_sse_020_an_sse_reconnect_sends_last_event_id_only_when_the_last_event_id_is_not_empty() {
+// bhv: sse020
+async fn an_sse_reconnect_sends_last_event_id_only_when_the_last_event_id_is_not_empty() {
     let client = EventsClient::new(vec!["data: a\n\n", "id: 5\ndata: b\n\n", ""]);
     let stream = notices_api(&client, local_config(), None)
         .watch_notices_stream(None, Some(&fast_reconnect()))
@@ -4233,7 +4409,8 @@ fn chunks_of(parts: &[&'static str]) -> impl futures_util::Stream<Item = std::io
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_023_a_streamed_upload_of_unknown_length_is_sent_chunked_and_arrives_intact() {
+// bhv: streaming023
+async fn a_streamed_upload_of_unknown_length_is_sent_chunked_and_arrives_intact() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let server = upload_server(200, &received);
     let body = BodySource::once(chunks_of(&["first ", "second ", "third"]));
@@ -4252,7 +4429,8 @@ async fn test_bhv_streaming_023_a_streamed_upload_of_unknown_length_is_sent_chun
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_024_a_streamed_upload_with_a_known_length_sends_content_length() {
+// bhv: streaming024
+async fn a_streamed_upload_with_a_known_length_sends_content_length() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let server = upload_server(200, &received);
     let api = raw_server_api(&server, 0);
@@ -4285,7 +4463,8 @@ struct CallerHandle {
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_025_a_caller_supplied_upload_stream_is_never_closed_by_the_sdk() {
+// bhv: streaming025
+async fn a_caller_supplied_upload_stream_is_never_closed_by_the_sdk() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let server = upload_server(200, &received);
     let handle = Arc::new(CallerHandle {
@@ -4312,7 +4491,8 @@ async fn test_bhv_streaming_025_a_caller_supplied_upload_stream_is_never_closed_
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_026_a_replayable_upload_is_rewound_and_retried_after_a_503_and_a_single_use_upload_is_not() {
+// bhv: streaming026
+async fn a_replayable_upload_is_rewound_and_retried_after_a_503_and_a_single_use_upload_is_not() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let flaky = {
         let received = received.clone();
@@ -4348,7 +4528,8 @@ async fn test_bhv_streaming_026_a_replayable_upload_is_rewound_and_retried_after
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_027_a_307_or_308_with_a_single_use_upload_is_refused_and_the_body_is_never_buffered() {
+// bhv: streaming027
+async fn a_307_or_308_with_a_single_use_upload_is_refused_and_the_body_is_never_buffered() {
     for status in [307u16, 308] {
         let received = Arc::new(std::sync::Mutex::new(Vec::new()));
         let server = {
@@ -4386,7 +4567,8 @@ async fn test_bhv_streaming_027_a_307_or_308_with_a_single_use_upload_is_refused
 }
 
 #[tokio::test]
-async fn test_bhv_misc_163_a_one_shot_stream_body_is_not_replayed_on_retry_while_text_bytes_and_absent_bodies_are() {
+// bhv: misc163
+async fn a_one_shot_stream_body_is_not_replayed_on_retry_while_text_bytes_and_absent_bodies_are() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let busy = upload_server(503, &received);
     let _ = raw_server_api(&busy, 2)
@@ -4408,7 +4590,8 @@ async fn test_bhv_misc_163_a_one_shot_stream_body_is_not_replayed_on_retry_while
 }
 
 #[tokio::test]
-async fn test_bhv_retries_032_a_stream_body_is_never_retried() {
+// bhv: retries032
+async fn a_stream_body_is_never_retried() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let server = upload_server(503, &received);
     let err = raw_server_api(&server, 2)
@@ -4423,7 +4606,8 @@ async fn test_bhv_retries_032_a_stream_body_is_never_retried() {
 
 /* retries045: a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed. */
 #[tokio::test]
-async fn test_bhv_retries_045_a_streamed_request_body_is_sent_once_so_after_a_401_that_invalidates_the_token_it_is_not_replayed() {
+// bhv: retries045
+async fn a_streamed_request_body_is_sent_once_so_after_a_401_that_invalidates_the_token_it_is_not_replayed() {
     let client = Arc::new(StatusSequenceApiClient {
         statuses: Mutex::new(vec![401, 200]),
         authorizations: Mutex::new(Vec::new()),
@@ -4443,7 +4627,8 @@ async fn test_bhv_retries_045_a_streamed_request_body_is_sent_once_so_after_a_40
 
 /* misc217: a binary upload accepts in-memory bytes and a stream as input without writing a temporary file. */
 #[tokio::test]
-async fn test_bhv_misc_217_a_binary_upload_accepts_in_memory_bytes_and_a_stream_without_writing_a_temporary_file() {
+// bhv: misc217
+async fn a_binary_upload_accepts_in_memory_bytes_and_a_stream_without_writing_a_temporary_file() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let server = upload_server(200, &received);
     let api = raw_server_api(&server, 0);
@@ -4464,7 +4649,8 @@ async fn test_bhv_misc_217_a_binary_upload_accepts_in_memory_bytes_and_a_stream_
 }
 
 #[tokio::test]
-async fn test_bhv_transport_061_a_caller_supplied_stream_is_left_open_after_the_request_body_is_sent() {
+// bhv: transport061
+async fn a_caller_supplied_stream_is_left_open_after_the_request_body_is_sent() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let server = upload_server(200, &received);
     let handle = Arc::new(CallerHandle {
@@ -4633,7 +4819,8 @@ fn next_url_server(pages: usize) -> RawServer {
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_001_a_paged_operation_reads_no_page_until_the_first_item_or_page_is_requested() {
+// bhv: pagination001
+async fn a_paged_operation_reads_no_page_until_the_first_item_or_page_is_requested() {
     let server = catalog_server(2, 2);
     let paginator = paged_api(&server, 0).list_pet_catalog_pages(None);
     assert_eq!(0, server.hits(), "the method sends nothing");
@@ -4648,7 +4835,8 @@ async fn test_bhv_pagination_001_a_paged_operation_reads_no_page_until_the_first
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_002_a_token_cursor_operation_yields_every_item_of_every_page_in_order_sending_each_next_cursor() {
+// bhv: pagination002
+async fn a_token_cursor_operation_yields_every_item_of_every_page_in_order_sending_each_next_cursor() {
     let server = catalog_server(3, 2);
 
     let names = names_of(paged_api(&server, 0).list_pet_catalog_pages(None).items()).await;
@@ -4658,7 +4846,8 @@ async fn test_bhv_pagination_002_a_token_cursor_operation_yields_every_item_of_e
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_003_the_next_request_is_sent_only_when_the_consumer_asks_for_more_items() {
+// bhv: pagination003
+async fn the_next_request_is_sent_only_when_the_consumer_asks_for_more_items() {
     let server = catalog_server(3, 2);
     let mut items = paged_api(&server, 0).list_pet_catalog_pages(None).items();
 
@@ -4671,7 +4860,8 @@ async fn test_bhv_pagination_003_the_next_request_is_sent_only_when_the_consumer
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_004_an_offset_and_limit_operation_advances_the_offset_by_the_items_received_and_ends_on_an_empty_page() {
+// bhv: pagination004
+async fn an_offset_and_limit_operation_advances_the_offset_by_the_items_received_and_ends_on_an_empty_page() {
     let server = offset_server();
 
     let names = names_of(paged_api(&server, 0).list_pet_offsets_pages(None).items()).await;
@@ -4683,7 +4873,8 @@ async fn test_bhv_pagination_004_an_offset_and_limit_operation_advances_the_offs
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_005_a_page_number_operation_starts_at_the_supplied_page_and_increments_it() {
+// bhv: pagination005
+async fn a_page_number_operation_starts_at_the_supplied_page_and_increments_it() {
     let server = page_number_server();
 
     let names = names_of(paged_api(&server, 0).list_pet_page_numbers_pages(None).items()).await;
@@ -4694,7 +4885,8 @@ async fn test_bhv_pagination_005_a_page_number_operation_starts_at_the_supplied_
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_006_an_id_cursor_operation_ends_when_has_more_is_false() {
+// bhv: pagination006
+async fn an_id_cursor_operation_ends_when_has_more_is_false() {
     let server = after_server();
 
     let names = names_of(paged_api(&server, 0).list_pets_after_pages(None).items()).await;
@@ -4706,7 +4898,8 @@ async fn test_bhv_pagination_006_an_id_cursor_operation_ends_when_has_more_is_fa
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_007_a_link_header_operation_follows_rel_next_and_ends_when_it_is_absent() {
+// bhv: pagination007
+async fn a_link_header_operation_follows_rel_next_and_ends_when_it_is_absent() {
     for absolute in [false, true] {
         let server = feed_server(3, absolute);
 
@@ -4721,7 +4914,8 @@ async fn test_bhv_pagination_007_a_link_header_operation_follows_rel_next_and_en
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_008_a_link_next_url_on_another_origin_is_refused_and_no_credentials_are_sent_to_it() {
+// bhv: pagination008
+async fn a_link_next_url_on_another_origin_is_refused_and_no_credentials_are_sent_to_it() {
     let elsewhere = RawServer::serve(|conn| reply(conn, 200, &format!("[{}]", pet_json("stolen")), &[]));
     let link = format!("Link: <{}>; rel=\"next\"", elsewhere.url("/pet/feed?page=1"));
     let origin = RawServer::serve(move |conn| reply(conn, 200, &format!("[{}]", pet_json("f0")), &[link.as_str()]));
@@ -4740,7 +4934,8 @@ async fn test_bhv_pagination_008_a_link_next_url_on_another_origin_is_refused_an
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_009_an_empty_page_with_a_next_cursor_continues_and_an_absent_null_or_empty_cursor_ends_iteration() {
+// bhv: pagination009
+async fn an_empty_page_with_a_next_cursor_continues_and_an_absent_null_or_empty_cursor_ends_iteration() {
     for end in ["", r#","next_cursor":null"#, r#","next_cursor":"""#] {
         let end_of_list = end.to_string();
         let server = RawServer::serve(move |conn| {
@@ -4760,7 +4955,8 @@ async fn test_bhv_pagination_009_an_empty_page_with_a_next_cursor_continues_and_
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_010_pages_yield_one_page_per_response_with_its_items_status_headers_body_and_next_cursor() {
+// bhv: pagination010
+async fn pages_yield_one_page_per_response_with_its_items_status_headers_body_and_next_cursor() {
     let server = RawServer::serve(|conn| {
         let page = page_of_cursor(&conn.head);
         let marker = format!("X-Page: {page}");
@@ -4787,7 +4983,8 @@ async fn test_bhv_pagination_010_pages_yield_one_page_per_response_with_its_item
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_011_the_cursor_passed_to_the_paged_method_is_the_starting_position_and_the_first_request_sends_it() {
+// bhv: pagination011
+async fn the_cursor_passed_to_the_paged_method_is_the_starting_position_and_the_first_request_sends_it() {
     let server = catalog_server(3, 1);
     let options = ListPetCatalogOptions::new().cursor("c1".to_string());
 
@@ -4798,7 +4995,8 @@ async fn test_bhv_pagination_011_the_cursor_passed_to_the_paged_method_is_the_st
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_012_resuming_with_the_next_cursor_of_a_page_continues_with_the_following_page() {
+// bhv: pagination012
+async fn resuming_with_the_next_cursor_of_a_page_continues_with_the_following_page() {
     let server = catalog_server(3, 1);
     let api = paged_api(&server, 0);
 
@@ -4811,7 +5009,8 @@ async fn test_bhv_pagination_012_resuming_with_the_next_cursor_of_a_page_continu
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_013_every_other_parameter_including_the_page_size_is_repeated_unchanged_on_each_page_request() {
+// bhv: pagination013
+async fn every_other_parameter_including_the_page_size_is_repeated_unchanged_on_each_page_request() {
     let server = catalog_server(3, 1);
     let options = ListPetCatalogOptions::new().limit(1).header("X-Keep", "yes");
 
@@ -4826,7 +5025,8 @@ async fn test_bhv_pagination_013_every_other_parameter_including_the_page_size_i
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_014_a_repeated_cursor_or_an_offset_that_does_not_advance_raises_a_pagination_error_not_a_loop() {
+// bhv: pagination014
+async fn a_repeated_cursor_or_an_offset_that_does_not_advance_raises_a_pagination_error_not_a_loop() {
     let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let counted = hits.clone();
     let server = RawServer::serve(move |conn| {
@@ -4846,7 +5046,8 @@ async fn test_bhv_pagination_014_a_repeated_cursor_or_an_offset_that_does_not_ad
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_015_an_error_on_a_later_page_is_raised_after_the_earlier_items_are_delivered_and_ends_iteration() {
+// bhv: pagination015
+async fn an_error_on_a_later_page_is_raised_after_the_earlier_items_are_delivered_and_ends_iteration() {
     let server = RawServer::serve(|conn| {
         if query_of(&conn.head).contains_key("cursor") {
             reply(conn, 404, "{}", &[]);
@@ -4867,7 +5068,8 @@ async fn test_bhv_pagination_015_an_error_on_a_later_page_is_raised_after_the_ea
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_016_a_503_on_the_second_page_is_retried_under_the_retry_rules_and_iteration_continues() {
+// bhv: pagination016
+async fn a_503_on_the_second_page_is_retried_under_the_retry_rules_and_iteration_continues() {
     let server = RawServer::serve(|conn| {
         if conn.hit == 2 {
             reply(conn, 503, "{}", &["Retry-After: 0"]);
@@ -4884,7 +5086,8 @@ async fn test_bhv_pagination_016_a_503_on_the_second_page_is_retried_under_the_r
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_017_the_per_call_timeout_headers_and_retry_count_apply_to_each_page_request() {
+// bhv: pagination017
+async fn the_per_call_timeout_headers_and_retry_count_apply_to_each_page_request() {
     let server = RawServer::serve(|conn| {
         if conn.hit % 2 == 1 {
             reply(conn, 503, "{}", &["Retry-After: 0"]);
@@ -4918,7 +5121,8 @@ async fn test_bhv_pagination_017_the_per_call_timeout_headers_and_retry_count_ap
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_018_stopping_early_sends_no_further_request_and_leaves_nothing_to_close() {
+// bhv: pagination018
+async fn stopping_early_sends_no_further_request_and_leaves_nothing_to_close() {
     let server = catalog_server(3, 2);
     let api = paged_api(&server, 0);
 
@@ -4935,7 +5139,8 @@ async fn test_bhv_pagination_018_stopping_early_sends_no_further_request_and_lea
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_019_cancelling_mid_iteration_aborts_the_in_flight_page_request_and_is_not_a_timeout() {
+// bhv: pagination019
+async fn cancelling_mid_iteration_aborts_the_in_flight_page_request_and_is_not_a_timeout() {
     let server = RawServer::serve(|conn| {
         if query_of(&conn.head).contains_key("cursor") {
             conn.watch_for_close();
@@ -4961,7 +5166,8 @@ async fn test_bhv_pagination_019_cancelling_mid_iteration_aborts_the_in_flight_p
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_020_iterating_a_second_time_starts_again_from_the_starting_position() {
+// bhv: pagination020
+async fn iterating_a_second_time_starts_again_from_the_starting_position() {
     let server = catalog_server(2, 2);
     let paginator = paged_api(&server, 0).list_pet_catalog_pages(None);
 
@@ -4974,7 +5180,8 @@ async fn test_bhv_pagination_020_iterating_a_second_time_starts_again_from_the_s
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_021_a_page_that_does_not_decode_fails_with_a_serialization_error_after_the_earlier_items() {
+// bhv: pagination021
+async fn a_page_that_does_not_decode_fails_with_a_serialization_error_after_the_earlier_items() {
     let server = RawServer::serve(|conn| {
         if query_of(&conn.head).contains_key("cursor") {
             reply(conn, 200, r#"{"items":[{"id":"not a number","name":"x","photoUrls":[]}]}"#, &[]);
@@ -5009,7 +5216,8 @@ impl {{packageName}}::auth::Authenticator for RotatingAuthenticator {
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_022_a_refreshed_credential_is_used_for_the_next_page() {
+// bhv: pagination022
+async fn a_refreshed_credential_is_used_for_the_next_page() {
     let server = catalog_server(3, 1);
     let config = ConfigurationBuilder::new().base_url(&server.url("")).build();
     let transport = TransportOptions::builder().max_retries(0).build().expect("valid transport options");
@@ -5031,7 +5239,8 @@ async fn test_bhv_pagination_022_a_refreshed_credential_is_used_for_the_next_pag
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_023_an_error_from_a_link_driven_page_request_carries_the_path_without_the_query() {
+// bhv: pagination023
+async fn an_error_from_a_link_driven_page_request_carries_the_path_without_the_query() {
     let server = RawServer::serve(|conn| {
         if query_of(&conn.head).contains_key("page") {
             reply(conn, 500, "{}", &[]);
@@ -5056,7 +5265,8 @@ async fn test_bhv_pagination_023_an_error_from_a_link_driven_page_request_carrie
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_024_an_operation_with_ambiguous_cursors_several_arrays_or_a_non_get_method_gets_no_paged_method() {
+// bhv: pagination024
+async fn an_operation_with_ambiguous_cursors_several_arrays_or_a_non_get_method_gets_no_paged_method() {
     let source = include_str!("../src/api/pet_api.rs");
 
     for paged in ["list_pet_catalog_pages", "list_pet_events_pages", "list_pet_feed_pages", "list_pet_notes_pages", "list_pet_offsets_pages", "list_pet_page_numbers_pages", "list_pets_after_pages", "list_pet_next_url_pages"] {
@@ -5067,7 +5277,8 @@ async fn test_bhv_pagination_024_an_operation_with_ambiguous_cursors_several_arr
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_025_a_paged_method_has_the_same_parameters_in_the_same_order_as_the_base_method() {
+// bhv: pagination025
+async fn a_paged_method_has_the_same_parameters_in_the_same_order_as_the_base_method() {
     let server = catalog_server(2, 1);
     let api = paged_api(&server, 0);
     let options = ListPetCatalogOptions::new().limit(1);
@@ -5082,7 +5293,8 @@ async fn test_bhv_pagination_025_a_paged_method_has_the_same_parameters_in_the_s
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_026_the_generator_option_overrides_inference_and_can_switch_an_operation_or_the_feature_off() {
+// bhv: pagination026
+async fn the_generator_option_overrides_inference_and_can_switch_an_operation_or_the_feature_off() {
     let source = include_str!("../src/api/pet_api.rs");
 
     assert!(source.contains("pub fn list_pet_events_pages("), "an operation the option names is paged");
@@ -5091,7 +5303,8 @@ async fn test_bhv_pagination_026_the_generator_option_overrides_inference_and_ca
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_027_headers_and_options_given_to_the_paged_method_are_sent_on_every_page_request() {
+// bhv: pagination027
+async fn headers_and_options_given_to_the_paged_method_are_sent_on_every_page_request() {
     let server = feed_server(3, false);
     let options = ListPetFeedOptions::new().limit(1).header("X-Keep", "yes");
 
@@ -5105,7 +5318,8 @@ async fn test_bhv_pagination_027_headers_and_options_given_to_the_paged_method_a
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_028_the_next_pages_cursor_comes_from_the_accepted_response_never_from_a_retried_attempt() {
+// bhv: pagination028
+async fn the_next_pages_cursor_comes_from_the_accepted_response_never_from_a_retried_attempt() {
     let server = RawServer::serve(|conn| {
         if conn.hit == 1 {
             reply(conn, 503, r#"{"items":[],"next_cursor":"WRONG"}"#, &["Retry-After: 0"]);
@@ -5122,7 +5336,8 @@ async fn test_bhv_pagination_028_the_next_pages_cursor_comes_from_the_accepted_r
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_029_a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_refused() {
+// bhv: pagination029
+async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_refused() {
     let server = next_url_server(3);
 
     let names = names_of(paged_api(&server, 0).list_pet_next_url_pages(None).items()).await;
@@ -5145,7 +5360,8 @@ async fn test_bhv_pagination_029_a_next_url_in_the_body_is_followed_and_a_next_u
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_030_a_vendor_extension_on_an_operation_is_read_as_a_hint_and_the_override_option_wins_over_it() {
+// bhv: pagination030
+async fn a_vendor_extension_on_an_operation_is_read_as_a_hint_and_the_override_option_wins_over_it() {
     let source = include_str!("../src/api/pet_api.rs");
 
     assert!(
@@ -5157,7 +5373,8 @@ async fn test_bhv_pagination_030_a_vendor_extension_on_an_operation_is_read_as_a
 fn is_root_error<E: {{errorPrefix}}Error>(_: &E) {}
 
 #[tokio::test]
-async fn test_bhv_pagination_031_a_repeated_cursor_failure_is_a_pagination_error_and_is_not_a_network_error_or_an_api_error() {
+// bhv: pagination031
+async fn a_repeated_cursor_failure_is_a_pagination_error_and_is_not_a_network_error_or_an_api_error() {
     let server = RawServer::serve(|conn| reply(conn, 200, r#"{"items":[],"next_cursor":"c1"}"#, &[]));
     let options = ListPetCatalogOptions::new().cursor("c1".to_string());
 
@@ -5176,7 +5393,8 @@ async fn test_bhv_pagination_031_a_repeated_cursor_failure_is_a_pagination_error
 }
 
 #[tokio::test]
-async fn test_bhv_pagination_032_an_operation_that_is_streamed_is_never_also_given_a_paged_method() {
+// bhv: pagination032
+async fn an_operation_that_is_streamed_is_never_also_given_a_paged_method() {
     let source = include_str!("../src/api/store_api.rs");
 
     assert!(!source.contains("_pages("), "no paged method in the group of the streamed operations");
@@ -5209,7 +5427,8 @@ fn assert_constraint_refused(client: &CapturingApiClient, result: Result<(), {{p
 }
 
 #[tokio::test]
-async fn test_bhv_models_706_constraint_validation_is_off_by_default_so_a_body_breaking_a_keyword_is_sent_unchanged() {
+// bhv: models706
+async fn constraint_validation_is_off_by_default_so_a_body_breaking_a_keyword_is_sent_unchanged() {
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = StoreApi::new(client.clone(), config, None);
@@ -5221,7 +5440,8 @@ async fn test_bhv_models_706_constraint_validation_is_off_by_default_so_a_body_b
 }
 
 #[tokio::test]
-async fn test_bhv_models_707_base_api_constraint_validation_refuses_each_broken_keyword() {
+// bhv: models707
+async fn base_api_constraint_validation_refuses_each_broken_keyword() {
     let rows: Vec<(&str, Allowance, &str)> = vec![
         ("minLength", Allowance::new().with_label("a".to_string()), "Invalid request body: label must be at least 2 characters long"),
         ("maxLength", Allowance::new().with_label("abcdef".to_string()), "Invalid request body: label must be at most 5 characters long"),
@@ -5245,7 +5465,8 @@ async fn test_bhv_models_707_base_api_constraint_validation_refuses_each_broken_
 }
 
 #[tokio::test]
-async fn test_bhv_models_708_base_api_constraint_validation_names_the_path_of_a_held_model() {
+// bhv: models708
+async fn base_api_constraint_validation_names_the_path_of_a_held_model() {
     let rows: Vec<(Allowance, &str)> = vec![
         (
             Allowance::new().with_tier(AllowanceTier::new().with_level(-1)),
@@ -5264,7 +5485,8 @@ async fn test_bhv_models_708_base_api_constraint_validation_names_the_path_of_a_
 }
 
 #[tokio::test]
-async fn test_bhv_models_709_base_api_constraint_validation_sends_a_valid_body_and_skips_absent_values() {
+// bhv: models709
+async fn base_api_constraint_validation_sends_a_valid_body_and_skips_absent_values() {
     let valid = Allowance::new()
         .with_label("abc".to_string())
         .with_count(5)

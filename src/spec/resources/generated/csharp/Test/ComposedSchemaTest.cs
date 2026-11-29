@@ -19,8 +19,9 @@ public class ComposedSchemaTest
 
     // -- oneOf with discriminator: PetFood --
 
-    [Fact]
-    public void BhvUnions012PetFoodDeserializeDryFood()
+    [Fact(DisplayName = "pet food deserialize dry food")]
+    [Trait("bhv", "unions012")]
+    public void PetFoodDeserializeDryFood()
     {
         var json = "{\"foodType\":\"dry\",\"weightKg\":2.5}";
         var result = _serializer.Deserialize<PetFood>(json);
@@ -29,8 +30,9 @@ public class ComposedSchemaTest
         Assert.Equal("dry", ((DryFood)result!).FoodType);
     }
 
-    [Fact]
-    public void BhvUnions013PetFoodDeserializeWetFood()
+    [Fact(DisplayName = "pet food deserialize wet food")]
+    [Trait("bhv", "unions013")]
+    public void PetFoodDeserializeWetFood()
     {
         var json = "{\"foodType\":\"wet\",\"volumeMl\":400}";
         var result = _serializer.Deserialize<PetFood>(json);
@@ -39,8 +41,9 @@ public class ComposedSchemaTest
         Assert.Equal("wet", ((WetFood)result!).FoodType);
     }
 
-    [Fact]
-    public void BhvUnions016RaisesSerializationErrorForUnknownDiscriminatorValue()
+    [Fact(DisplayName = "raises serialization error for unknown discriminator value")]
+    [Trait("bhv", "unions016")]
+    public void RaisesSerializationErrorForUnknownDiscriminatorValue()
     {
         /* Gap L: union with an unmapped discriminator value now throws
          * instead of silently returning null. Aligns C# with Python /
@@ -50,15 +53,17 @@ public class ComposedSchemaTest
         Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
     }
 
-    [Fact]
-    public void BhvUnions015RaisesSerializationErrorForMissingDiscriminator()
+    [Fact(DisplayName = "raises serialization error for missing discriminator")]
+    [Trait("bhv", "unions015")]
+    public void RaisesSerializationErrorForMissingDiscriminator()
     {
         var json = "{\"weightKg\":2.5}";
         Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
     }
 
-    [Fact]
-    public void BhvUnions024ThrowsWhenDiscriminatorValueIsEmpty()
+    [Fact(DisplayName = "throws when discriminator value is empty")]
+    [Trait("bhv", "unions024")]
+    public void ThrowsWhenDiscriminatorValueIsEmpty()
     {
         // An empty discriminator value matches no listed subtype and must be
         // rejected rather than silently routed.
@@ -66,26 +71,31 @@ public class ComposedSchemaTest
         Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
     }
 
-    [Theory]
+    [Theory(
+        DisplayName = "an unknown missing or empty discriminator fails with the SD ks serialization error"
+    )]
+    [Trait("bhv", "unions033")]
     [InlineData("{\"foodType\":\"raw\",\"calories\":300}")]
     [InlineData("{\"weightKg\":2.5}")]
     [InlineData("{\"foodType\":\"\",\"weightKg\":2.5}")]
-    public void BhvUnions033AnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSerializationError(
-        string json
-    )
+    public void AnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSerializationError(string json)
     {
         _ = Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
     }
 
-    [Fact]
-    public void BhvUnions035ADiscriminatorValueNotListedInTheMappingFailsToDeserialize()
+    [Fact(DisplayName = "a discriminator value not listed in the mapping fails to deserialize")]
+    [Trait("bhv", "unions035")]
+    public void ADiscriminatorValueNotListedInTheMappingFailsToDeserialize()
     {
         var json = "{\"foodType\":\"semi-moist\",\"weightKg\":2.5}";
         _ = Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
     }
 
-    [Fact]
-    public void BhvUnions043ADiscriminatorValueSetOnASubtypeIsWrittenAsGivenNotReplacedByTheDefault()
+    [Fact(
+        DisplayName = "a discriminator value set on a subtype is written as given not replaced by the default"
+    )]
+    [Trait("bhv", "unions043")]
+    public void ADiscriminatorValueSetOnASubtypeIsWrittenAsGivenNotReplacedByTheDefault()
     {
         PetFood food = new DryFood(1.0) { FoodType = "custom" };
 
@@ -94,8 +104,11 @@ public class ComposedSchemaTest
         Assert.Equal("custom", document.RootElement.GetProperty("foodType").GetString());
     }
 
-    [Fact]
-    public void BhvUnions030ASubtypeWhoseDiscriminatorKeyIsAbsentIsFilledWithTheMappingDefault()
+    [Fact(
+        DisplayName = "a subtype whose discriminator key is absent is filled with the mapping default"
+    )]
+    [Trait("bhv", "unions030")]
+    public void ASubtypeWhoseDiscriminatorKeyIsAbsentIsFilledWithTheMappingDefault()
     {
         var food = _serializer.Deserialize<DryFood>("{\"weightKg\":2.5}");
 
@@ -103,8 +116,11 @@ public class ComposedSchemaTest
         Assert.Equal("dry", food!.FoodType);
     }
 
-    [Fact]
-    public void BhvUnions032AOneOfWrapperBuiltFromAVariantHoldsItAndSerializesItWithItsDiscriminator()
+    [Fact(
+        DisplayName = "a one of wrapper built from a variant holds it and serializes it with its discriminator"
+    )]
+    [Trait("bhv", "unions032")]
+    public void AOneOfWrapperBuiltFromAVariantHoldsItAndSerializesItWithItsDiscriminator()
     {
         PetFood food = new DryFood(2.5);
 
@@ -114,8 +130,11 @@ public class ComposedSchemaTest
         Assert.Equal("dry", document.RootElement.GetProperty("foodType").GetString());
     }
 
-    [Fact]
-    public void BhvUnions034AOneOfWrappersTypedAccessorReturnsTheHeldVariantAndNothingForTheOther()
+    [Fact(
+        DisplayName = "a one of wrappers typed accessor returns the held variant and nothing for the other"
+    )]
+    [Trait("bhv", "unions034")]
+    public void AOneOfWrappersTypedAccessorReturnsTheHeldVariantAndNothingForTheOther()
     {
         PetFood food = new DryFood(2.5);
 
@@ -123,12 +142,15 @@ public class ComposedSchemaTest
         Assert.Null(food as WetFood);
     }
 
-    [Theory]
+    [Theory(
+        DisplayName = "a union body that cannot be decoded raises the serialization error such as a bad discriminator"
+    )]
+    [Trait("bhv", "unions038")]
     [InlineData("1", "Number")]
     [InlineData("true", "True")]
     [InlineData("{\"a\":1}", "Object")]
     [InlineData("[\"dry\"]", "Array")]
-    public void BhvUnions038AUnionBodyThatCannotBeDecodedRaisesTheSerializationErrorSuchAsABadDiscriminator(
+    public void AUnionBodyThatCannotBeDecodedRaisesTheSerializationErrorSuchAsABadDiscriminator(
         string value,
         string kind
     )
@@ -149,8 +171,9 @@ public class ComposedSchemaTest
         );
     }
 
-    [Fact]
-    public void BhvUnions026UnknownDiscriminatorErrorNamesTheOffendingValue()
+    [Fact(DisplayName = "unknown discriminator error names the offending value")]
+    [Trait("bhv", "unions026")]
+    public void UnknownDiscriminatorErrorNamesTheOffendingValue()
     {
         // The failure message must surface the offending discriminator value
         // so callers can diagnose server/spec drift. The native JsonException
@@ -164,8 +187,9 @@ public class ComposedSchemaTest
         Assert.Contains("raw", ex.InnerException!.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvUnions020SerializesDryFoodBackToJSON()
+    [Fact(DisplayName = "serializes dry food back to JSON")]
+    [Trait("bhv", "unions020")]
+    public void SerializesDryFoodBackToJSON()
     {
         var json = "{\"foodType\":\"dry\",\"weightKg\":2.5}";
         var result = _serializer.Deserialize<PetFood>(json);
@@ -177,8 +201,9 @@ public class ComposedSchemaTest
 
     // -- anyOf without discriminator: PetTreatment --
 
-    [Fact]
-    public void BhvUnions014PetTreatmentDeserializeMedication()
+    [Fact(DisplayName = "pet treatment deserialize medication")]
+    [Trait("bhv", "unions014")]
+    public void PetTreatmentDeserializeMedication()
     {
         var json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
         var result = _serializer.Deserialize<PetTreatment>(json);
@@ -188,8 +213,9 @@ public class ComposedSchemaTest
         Assert.Equal("Amoxicillin", ((Medication)result.ActualInstance!).DrugName);
     }
 
-    [Fact]
-    public void BhvUnions006AnyOfDeserializesSurgery()
+    [Fact(DisplayName = "any of deserializes surgery")]
+    [Trait("bhv", "unions006")]
+    public void AnyOfDeserializesSurgery()
     {
         var json = "{\"procedureName\":\"Spay\",\"durationMinutes\":45}";
         var result = _serializer.Deserialize<PetTreatment>(json);
@@ -198,8 +224,9 @@ public class ComposedSchemaTest
         Assert.IsType<Surgery>(result.ActualInstance);
     }
 
-    [Fact]
-    public void BhvUnions008AnyOfSerializeRoundTrip()
+    [Fact(DisplayName = "any of serialize round trip")]
+    [Trait("bhv", "unions008")]
+    public void AnyOfSerializeRoundTrip()
     {
         var json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
         var result = _serializer.Deserialize<PetTreatment>(json);
@@ -209,8 +236,9 @@ public class ComposedSchemaTest
         Assert.NotEmpty(serialized);
     }
 
-    [Fact]
-    public void BhvUnions009AnAnyOfKeepsAllMatchingVariantsMedicationAndSurgeryLosslessly()
+    [Fact(DisplayName = "an any of keeps all matching variants medication and surgery losslessly")]
+    [Trait("bhv", "unions009")]
+    public void AnAnyOfKeepsAllMatchingVariantsMedicationAndSurgeryLosslessly()
     {
         // PetTreatment is a non-discriminated anyOf of Medication and Surgery,
         // documented as matching a medication, a surgery, OR BOTH. A payload
@@ -237,8 +265,9 @@ public class ComposedSchemaTest
         Assert.Contains("\"durationMinutes\":45", serialized, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvUnions010AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOnce()
+    [Fact(DisplayName = "any of shared property collision keeps the last variant emitted once")]
+    [Trait("bhv", "unions010")]
+    public void AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOnce()
     {
         // anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
         // When a PetTreatment retains both members with DIFFERENT `notes` values,
@@ -265,8 +294,9 @@ public class ComposedSchemaTest
         Assert.Equal(2, serialized.Split("\"notes\"").Length);
     }
 
-    [Fact]
-    public void BhvUnions025TreatmentRecordTriesVariantsInDeclarationOrder()
+    [Fact(DisplayName = "treatment record tries variants in declaration order")]
+    [Trait("bhv", "unions025")]
+    public void TreatmentRecordTriesVariantsInDeclarationOrder()
     {
         // TreatmentRecord declares Surgery then Medication, the reverse of
         // PetTreatment, so the same payload retains the variants in the other order.
@@ -284,8 +314,9 @@ public class ComposedSchemaTest
         );
     }
 
-    [Fact]
-    public void BhvUnions003ASingleVariantAnyOfIsItsOwnActualAndMatchedInstance()
+    [Fact(DisplayName = "a single variant any of is its own actual and matched instance")]
+    [Trait("bhv", "unions003")]
+    public void ASingleVariantAnyOfIsItsOwnActualAndMatchedInstance()
     {
         // Only Medication is satisfied by this payload, so the one matched
         // variant is both the actual instance and the only matched instance.
@@ -297,8 +328,9 @@ public class ComposedSchemaTest
         Assert.Same(medication, matched);
     }
 
-    [Fact]
-    public void BhvUnions005AnAnyOfKeepsItsVariantsInDeclarationOrderNotAlphabeticalOrder()
+    [Fact(DisplayName = "an any of keeps its variants in declaration order not alphabetical order")]
+    [Trait("bhv", "unions005")]
+    public void AnAnyOfKeepsItsVariantsInDeclarationOrderNotAlphabeticalOrder()
     {
         // TreatmentRecord declares Surgery before Medication. Alphabetically
         // Medication would come first, so the order proves declaration order.
@@ -313,8 +345,11 @@ public class ComposedSchemaTest
         );
     }
 
-    [Fact]
-    public void BhvUnions002ASharedPropertyKeepsTheValueOfTheLaterDeclaredVariantEmittedOnce()
+    [Fact(
+        DisplayName = "a shared property keeps the value of the later declared variant emitted once"
+    )]
+    [Trait("bhv", "unions002")]
+    public void ASharedPropertyKeepsTheValueOfTheLaterDeclaredVariantEmittedOnce()
     {
         // In TreatmentRecord Medication is declared last, so its `notes` wins.
         var surgery = _serializer
@@ -337,8 +372,9 @@ public class ComposedSchemaTest
         Assert.DoesNotContain("from-surgery", serialized, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvUnions007AnyOfNoMatchingVariantThrows()
+    [Fact(DisplayName = "any of no matching variant throws")]
+    [Trait("bhv", "unions007")]
+    public void AnyOfNoMatchingVariantThrows()
     {
         // oneof-nondiscriminator-no-match-silent: a payload matching neither
         // Medication nor Surgery must surface as a deserialize error rather
@@ -348,8 +384,9 @@ public class ComposedSchemaTest
         Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetTreatment>(json));
     }
 
-    [Fact]
-    public void BhvUnions001AFactoryWrapsItsVariantAndOnlyItsIsAccessorAnswersTrue()
+    [Fact(DisplayName = "a factory wraps its variant and only its is accessor answers true")]
+    [Trait("bhv", "unions001")]
+    public void AFactoryWrapsItsVariantAndOnlyItsIsAccessorAnswersTrue()
     {
         byte[] bytes = [1, 2, 3];
 
@@ -361,14 +398,20 @@ public class ComposedSchemaTest
         Assert.Null(union.AsListByte());
     }
 
-    [Fact]
-    public void BhvUnions039BuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull()
+    [Fact(
+        DisplayName = "building a union wrapper from a value never validates it or throws even for null"
+    )]
+    [Trait("bhv", "unions039")]
+    public void BuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull()
     {
         Assert.Null(Record.Exception(() => SetPetAvatarThumbnailRequest.FromByte(null!)));
     }
 
-    [Fact]
-    public void BhvUnions040AUnionWrappersTypedAccessorReturnsTheVariantItHoldsAndNothingForTheOthers()
+    [Fact(
+        DisplayName = "a union wrappers typed accessor returns the variant it holds and nothing for the others"
+    )]
+    [Trait("bhv", "unions040")]
+    public void AUnionWrappersTypedAccessorReturnsTheVariantItHoldsAndNothingForTheOthers()
     {
         var medication = new Medication { DrugName = "Amoxicillin", Dosage = "500mg" };
 
@@ -380,8 +423,11 @@ public class ComposedSchemaTest
         Assert.Null(union.AsSurgery());
     }
 
-    [Fact]
-    public void BhvMisc293ResolvingAnAnyOfValueReturnsEveryMatchingVariantAndSkipsTheOthers()
+    [Fact(
+        DisplayName = "resolving an any of value returns every matching variant and skips the others"
+    )]
+    [Trait("bhv", "misc293")]
+    public void ResolvingAnAnyOfValueReturnsEveryMatchingVariantAndSkipsTheOthers()
     {
         var both = _serializer.Deserialize<PetTreatment>(
             "{\"drugName\":\"Amoxicillin\",\"procedureName\":\"Spay\"}"
@@ -393,8 +439,11 @@ public class ComposedSchemaTest
         Assert.IsType<Surgery>(matched);
     }
 
-    [Fact]
-    public void BhvMisc294ASubtypePayloadWithoutItsDiscriminatorDecodesAsTheVariantItsMappingNames()
+    [Fact(
+        DisplayName = "a subtype payload without its discriminator decodes as the variant its mapping names"
+    )]
+    [Trait("bhv", "misc294")]
+    public void ASubtypePayloadWithoutItsDiscriminatorDecodesAsTheVariantItsMappingNames()
     {
         var food = _serializer.Deserialize<WetFood>("{\"volumeMl\":400}");
 
@@ -402,8 +451,11 @@ public class ComposedSchemaTest
         Assert.Equal("wet", food!.FoodType);
     }
 
-    [Fact]
-    public void BhvMisc295AOneOfWithAByteStringVariantRoundTripsThroughBase64AndANonListIsRefused()
+    [Fact(
+        DisplayName = "a one of with a byte string variant round trips through base 64 and a non list is refused"
+    )]
+    [Trait("bhv", "misc295")]
+    public void AOneOfWithAByteStringVariantRoundTripsThroughBase64AndANonListIsRefused()
     {
         var bytes = new byte[] { 0x01, 0x02, 0x03, 0x04 };
         var json = _serializer.Serialize(new SetPetAvatarThumbnailRequest(bytes));
@@ -415,8 +467,11 @@ public class ComposedSchemaTest
         );
     }
 
-    [Fact]
-    public void BhvMisc291WhenAPayloadMatchesSeveralUnionVariantsDecodingPicksTheFirstDeclaredVariant()
+    [Fact(
+        DisplayName = "when a payload matches several union variants decoding picks the first declared variant"
+    )]
+    [Trait("bhv", "misc291")]
+    public void WhenAPayloadMatchesSeveralUnionVariantsDecodingPicksTheFirstDeclaredVariant()
     {
         var record = _serializer.Deserialize<TreatmentRecord>(
             "{\"drugName\":\"a\",\"procedureName\":\"b\"}"
@@ -425,8 +480,11 @@ public class ComposedSchemaTest
         Assert.IsType<Surgery>(record.ActualInstance);
     }
 
-    [Fact]
-    public void BhvMisc292AUnionWrapperSerializesToTheBareVariantPayloadAndReadingItBackRestoresTheValue()
+    [Fact(
+        DisplayName = "a union wrapper serializes to the bare variant payload and reading it back restores the value"
+    )]
+    [Trait("bhv", "misc292")]
+    public void AUnionWrapperSerializesToTheBareVariantPayloadAndReadingItBackRestoresTheValue()
     {
         var json = _serializer.Serialize(
             new PetTreatment(new Medication { DrugName = "Amoxicillin", Dosage = "500mg" })
@@ -441,8 +499,11 @@ public class ComposedSchemaTest
 
     // -- oneOf without discriminator: SetPetAvatarThumbnailRequest --
 
-    [Fact]
-    public void BhvUnions041AOneOfWithoutADiscriminatorDecodesEachJSONShapeToTheVariantThatDescribesIt()
+    [Fact(
+        DisplayName = "a one of without a discriminator decodes each JSON shape to the variant that describes it"
+    )]
+    [Trait("bhv", "unions041")]
+    public void AOneOfWithoutADiscriminatorDecodesEachJSONShapeToTheVariantThatDescribesIt()
     {
         // The byte/string variant of the oneOf.
         var json = "\"YmFzZTY0\"";
@@ -451,8 +512,9 @@ public class ComposedSchemaTest
         Assert.NotNull(result!.ActualInstance);
     }
 
-    [Fact]
-    public void BhvLangcsharp071AOneOfWithoutADiscriminatorThrowsWhenNoMemberMatches()
+    [Fact(DisplayName = "a one of without a discriminator throws when no member matches")]
+    [Trait("bhv", "langcsharp071")]
+    public void AOneOfWithoutADiscriminatorThrowsWhenNoMemberMatches()
     {
         // oneof-nondiscriminator-no-match-silent: the variants are a base64
         // string and an array of base64 strings. A JSON object matches
@@ -465,8 +527,9 @@ public class ComposedSchemaTest
         );
     }
 
-    [Fact]
-    public void BhvUnions023SetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64()
+    [Fact(DisplayName = "set pet avatar thumbnail byte one of round trips through base 64")]
+    [Trait("bhv", "unions023")]
+    public void SetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64()
     {
         // Canonical regression (findings C2/R1/H12): the format:byte marker must
         // survive inside the oneOf union wrapper. Both variants travel on the
@@ -510,8 +573,9 @@ public class ComposedSchemaTest
         Assert.Equal(payloads[1], decodedPayloads[1]);
     }
 
-    [Fact]
-    public void BhvUnions018ScalarBase64StringResolvesToTheScalarVariantNotAList()
+    [Fact(DisplayName = "scalar base 64 string resolves to the scalar variant not a list")]
+    [Trait("bhv", "unions018")]
+    public void ScalarBase64StringResolvesToTheScalarVariantNotAList()
     {
         var result = _serializer.Deserialize<SetPetAvatarThumbnailRequest>("\"AQIDBA==\"");
 
@@ -520,8 +584,11 @@ public class ComposedSchemaTest
         Assert.Equal(new byte[] { 0x01, 0x02, 0x03, 0x04 }, (byte[])result.ActualInstance!);
     }
 
-    [Fact]
-    public void BhvUnions019AScalarByteVariantSerializesToABase64StringNotRawBytesOrAnIntegerArray()
+    [Fact(
+        DisplayName = "a scalar byte variant serializes to a base 64 string not raw bytes or an integer array"
+    )]
+    [Trait("bhv", "unions019")]
+    public void AScalarByteVariantSerializesToABase64StringNotRawBytesOrAnIntegerArray()
     {
         var request = new SetPetAvatarThumbnailRequest(new byte[] { 0x01, 0x02, 0x03, 0x04 });
 
@@ -531,8 +598,9 @@ public class ComposedSchemaTest
         Assert.DoesNotContain("[", json, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvUnions022SetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64()
+    [Fact(DisplayName = "set pet avatar thumbnail array byte one of round trips through base 64")]
+    [Trait("bhv", "unions022")]
+    public void SetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64()
     {
         var payloads = new List<byte[]>
         {
@@ -549,8 +617,9 @@ public class ComposedSchemaTest
         Assert.Equal(payloads, Assert.IsType<List<byte[]>>(decoded!.ActualInstance));
     }
 
-    [Fact]
-    public void BhvUnions029OneOfWrappersHaveValueEquality()
+    [Fact(DisplayName = "one of wrappers have value equality")]
+    [Trait("bhv", "unions029")]
+    public void OneOfWrappersHaveValueEquality()
     {
         var left = _serializer.Deserialize<SetPetAvatarThumbnailRequest>("\"AQIDBA==\"")!;
         var right = _serializer.Deserialize<SetPetAvatarThumbnailRequest>("\"AQIDBA==\"")!;
@@ -560,8 +629,9 @@ public class ComposedSchemaTest
         Assert.NotEqual(left, other);
     }
 
-    [Fact]
-    public void BhvUnions011AnyOfWrappersHaveValueEqualityAndAMatchingHash()
+    [Fact(DisplayName = "any of wrappers have value equality and a matching hash")]
+    [Trait("bhv", "unions011")]
+    public void AnyOfWrappersHaveValueEqualityAndAMatchingHash()
     {
         var json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
         var left = _serializer.Deserialize<PetTreatment>(json)!;
@@ -574,8 +644,9 @@ public class ComposedSchemaTest
 
     // -- allOf: PetWithOwner --
 
-    [Fact]
-    public void BhvUnions004AnAllOfCompositeDeserializesAllOfItsProperties()
+    [Fact(DisplayName = "an all of composite deserializes all of its properties")]
+    [Trait("bhv", "unions004")]
+    public void AnAllOfCompositeDeserializesAllOfItsProperties()
     {
         var json =
             "{\"name\":\"doggie\",\"photoUrls\":[\"http://example.com/photo.jpg\"],\"ownerName\":\"John\",\"ownerEmail\":\"john@example.com\"}";
@@ -586,8 +657,9 @@ public class ComposedSchemaTest
         Assert.Equal("john@example.com", result.OwnerEmail);
     }
 
-    [Fact]
-    public void BhvUnions021SerializesPetWithOwnerToJSON()
+    [Fact(DisplayName = "serializes pet with owner to JSON")]
+    [Trait("bhv", "unions021")]
+    public void SerializesPetWithOwnerToJSON()
     {
         var json =
             "{\"name\":\"Fido\",\"photoUrls\":[\"http://example.com/fido.jpg\"],\"ownerName\":\"John Doe\"}";
@@ -598,8 +670,9 @@ public class ComposedSchemaTest
         Assert.Contains("John Doe", serialized, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvUnions017RoundTripPreservesAllFields()
+    [Fact(DisplayName = "round trip preserves all fields")]
+    [Trait("bhv", "unions017")]
+    public void RoundTripPreservesAllFields()
     {
         var json =
             "{\"name\":\"Buddy\",\"photoUrls\":[\"http://example.com/buddy.jpg\"],\"ownerName\":\"Jane Smith\"}";
@@ -614,8 +687,11 @@ public class ComposedSchemaTest
 
     // -- allOf with a discriminator: Vehicle and Shape --
 
-    [Fact]
-    public void BhvUnions301AnAllOfBaseDecodesToTheSubtypeItsExplicitDiscriminatorMappingNames()
+    [Fact(
+        DisplayName = "an all of base decodes to the subtype its explicit discriminator mapping names"
+    )]
+    [Trait("bhv", "unions301")]
+    public void AnAllOfBaseDecodesToTheSubtypeItsExplicitDiscriminatorMappingNames()
     {
         var json = "{\"vehicleType\":\"car\",\"plate\":\"AB-12\",\"doorCount\":4}";
         var result = _serializer.Deserialize<Vehicle>(json);
@@ -626,8 +702,11 @@ public class ComposedSchemaTest
         Assert.Equal(4, ((Car)result).DoorCount);
     }
 
-    [Fact]
-    public void BhvUnions302AnAllOfBaseDecodesToTheSubtypeItsImplicitSchemaNameMappingNames()
+    [Fact(
+        DisplayName = "an all of base decodes to the subtype its implicit schema name mapping names"
+    )]
+    [Trait("bhv", "unions302")]
+    public void AnAllOfBaseDecodesToTheSubtypeItsImplicitSchemaNameMappingNames()
     {
         var json = "{\"shapeType\":\"Circle\",\"radius\":1.5}";
         var result = _serializer.Deserialize<Shape>(json);
@@ -637,8 +716,11 @@ public class ComposedSchemaTest
         Assert.Equal(1.5, ((Circle)result!).Radius);
     }
 
-    [Fact]
-    public void BhvUnions303AnUnknownAllOfDiscriminatorValueFailsAndTheErrorNamesTheValue()
+    [Fact(
+        DisplayName = "an unknown all of discriminator value fails and the error names the value"
+    )]
+    [Trait("bhv", "unions303")]
+    public void AnUnknownAllOfDiscriminatorValueFailsAndTheErrorNamesTheValue()
     {
         var json = "{\"vehicleType\":\"boat\",\"plate\":\"B-1\"}";
         var ex = Assert.Throws<SerializationException>(() =>
@@ -648,15 +730,17 @@ public class ComposedSchemaTest
         Assert.Contains("boat", ex.InnerException!.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvUnions304AnAllOfBasePayloadWithoutItsDiscriminatorFails()
+    [Fact(DisplayName = "an all of base payload without its discriminator fails")]
+    [Trait("bhv", "unions304")]
+    public void AnAllOfBasePayloadWithoutItsDiscriminatorFails()
     {
         var json = "{\"plate\":\"AB-12\"}";
         Assert.Throws<SerializationException>(() => _serializer.Deserialize<Vehicle>(json));
     }
 
-    [Fact]
-    public void BhvSerializationObject301AnAllOfSubtypeWritesItsDiscriminatorValueWhenSerialized()
+    [Fact(DisplayName = "an all of subtype writes its discriminator value when serialized")]
+    [Trait("bhv", "serializationobject301")]
+    public void AnAllOfSubtypeWritesItsDiscriminatorValueWhenSerialized()
     {
         var car = new Car("AB-12", 4);
 
@@ -664,18 +748,22 @@ public class ComposedSchemaTest
         Assert.Contains("\"vehicleType\":\"car\"", serialized, StringComparison.Ordinal);
     }
 
-    [Theory]
+    [Theory(
+        DisplayName = "a payload that breaks a variants schema is not accepted as that variant and fails"
+    )]
+    [Trait("bhv", "misc045")]
     [InlineData("{\"foodType\":\"dry\"}")]
     [InlineData("{\"foodType\":\"dry\",\"weightKg\":\"heavy\"}")]
-    public void BhvMisc045APayloadThatBreaksAVariantsSchemaIsNotAcceptedAsThatVariantAndFails(
-        string json
-    )
+    public void APayloadThatBreaksAVariantsSchemaIsNotAcceptedAsThatVariantAndFails(string json)
     {
         Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
     }
 
-    [Fact]
-    public void BhvMisc046UnionsWithEqualContentCompareAndHashEquallyAndUnequalContentComparesUnequal()
+    [Fact(
+        DisplayName = "unions with equal content compare and hash equally and unequal content compares unequal"
+    )]
+    [Trait("bhv", "misc046")]
+    public void UnionsWithEqualContentCompareAndHashEquallyAndUnequalContentComparesUnequal()
     {
         var left = SetPetAvatarThumbnailRequest.FromByte(new byte[] { 0x01, 0x02, 0x03, 0x04 });
         var right = SetPetAvatarThumbnailRequest.FromByte(new byte[] { 0x01, 0x02, 0x03, 0x04 });
@@ -685,8 +773,11 @@ public class ComposedSchemaTest
         Assert.NotEqual(left, other);
     }
 
-    [Fact]
-    public void BhvMisc049ABinaryValueOrAListOfBinaryValuesIsWrittenAsAListOfBase64TextItems()
+    [Fact(
+        DisplayName = "a binary value or a list of binary values is written as a list of base 64 text items"
+    )]
+    [Trait("bhv", "misc049")]
+    public void ABinaryValueOrAListOfBinaryValuesIsWrittenAsAListOfBase64TextItems()
     {
         var request = SetPetAvatarThumbnailRequest.FromListByte(
             new System.Collections.Generic.List<byte[]>
@@ -704,8 +795,11 @@ public class ComposedSchemaTest
         Assert.Equal("AwQ=", document.RootElement[1].GetString());
     }
 
-    [Fact]
-    public void BhvUnions044EachUnionVariantHasATypedConstructorOrFactoryAndATypedAccessorThatIdentifyIt()
+    [Fact(
+        DisplayName = "each union variant has a typed constructor or factory and a typed accessor that identify it"
+    )]
+    [Trait("bhv", "unions044")]
+    public void EachUnionVariantHasATypedConstructorOrFactoryAndATypedAccessorThatIdentifyIt()
     {
         var medication = new Medication { DrugName = "Amoxicillin", Dosage = "500mg" };
         var wrapped = new PetTreatment(medication);
@@ -715,8 +809,11 @@ public class ComposedSchemaTest
         Assert.Same(medication, wrapped.AsMedication());
     }
 
-    [Fact]
-    public void BhvUnions045TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory()
+    [Fact(
+        DisplayName = "two union values built from the same data compare equal decoded or built by a factory"
+    )]
+    [Trait("bhv", "unions045")]
+    public void TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory()
     {
         var decoded = _serializer.Deserialize<PetTreatment>(
             "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}"
@@ -726,8 +823,11 @@ public class ComposedSchemaTest
         Assert.Equal(built, decoded);
     }
 
-    [Fact]
-    public void BhvUnions046WhenAPayloadMatchesSeveralAnyOfVariantsEachMatchingVariantReportsItself()
+    [Fact(
+        DisplayName = "when a payload matches several any of variants each matching variant reports itself"
+    )]
+    [Trait("bhv", "unions046")]
+    public void WhenAPayloadMatchesSeveralAnyOfVariantsEachMatchingVariantReportsItself()
     {
         var treatment = new PetTreatment(
             new List<object>
@@ -742,8 +842,11 @@ public class ComposedSchemaTest
         Assert.Equal(2, treatment.MatchedInstances.Count);
     }
 
-    [Fact]
-    public void BhvUnions047ADiscriminatorValueThatIsNotAListedMappingNameRaisesAClearErrorNotAFallThrough()
+    [Fact(
+        DisplayName = "a discriminator value that is not a listed mapping name raises a clear error not a fall through"
+    )]
+    [Trait("bhv", "unions047")]
+    public void ADiscriminatorValueThatIsNotAListedMappingNameRaisesAClearErrorNotAFallThrough()
     {
         foreach (var payload in new[] { "{\"shapeType\":\"triangle\"}", "{\"shapeType\":\"\"}" })
         {

@@ -12,7 +12,7 @@ function chainTestInfo(): CallInfo
     return new CallInfo('listThings', 'GET', '/things', 'https://api.example.com/things', 'api.example.com');
 }
 
-test('bhv hooks 020 chained hooks start in order finish their observers in reverse and skip a no op hook', function (): void {
+test('chained hooks start in order finish their observers in reverse and skip a no op hook', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $first = new RecordingCallHook(name: 'a', log: $log);
@@ -25,9 +25,9 @@ test('bhv hooks 020 chained hooks start in order finish their observers in rever
     $observer?->finish(new CallOutcome(200, [], null));
 
     expect($log->getArrayCopy())->toBe(['start:a', 'start:b', 'start:c', 'finish:c', 'finish:b', 'finish:a']);
-});
+})->group('hooks020');
 
-test('bhv langphp 068 a hook that returns no observer is skipped while the other hooks still finish', function (): void {
+test('a hook that returns no observer is skipped while the other hooks still finish', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $first = new RecordingCallHook(name: 'a', log: $log);
@@ -39,17 +39,17 @@ test('bhv langphp 068 a hook that returns no observer is skipped while the other
     $observer?->finish(new CallOutcome(200, [], null));
 
     expect($log->getArrayCopy())->toBe(['start:a', 'start:silent', 'start:z', 'finish:z', 'finish:a']);
-});
+})->group('langphp068');
 
-test('bhv langphp 069 the chain returns no observer when no hook returns one', function (): void {
+test('the chain returns no observer when no hook returns one', function (): void {
     $headers = [];
 
     $observer = CallHookChain::chain(new RecordingCallHook(observe: false))->start(chainTestInfo(), $headers);
 
     expect($observer)->toBeNull();
-});
+})->group('langphp069');
 
-test('bhv langphp 070 headers edited by one hook are handed on to the next hook', function (): void {
+test('headers edited by one hook are handed on to the next hook', function (): void {
     $addOne = new RecordingCallHook(edit: static fn (array $headers): array => $headers + ['X-One' => '1']);
     $addTwo = new RecordingCallHook(edit: static fn (array $headers): array => $headers + ['X-Two' => '2']);
     $headers = ['X-Base' => 'b'];
@@ -58,4 +58,4 @@ test('bhv langphp 070 headers edited by one hook are handed on to the next hook'
 
     expect($headers)->toBe(['X-Base' => 'b', 'X-One' => '1', 'X-Two' => '2']);
     expect($addTwo->headersSeen[0])->toBe(['X-Base' => 'b', 'X-One' => '1']);
-});
+})->group('langphp070');

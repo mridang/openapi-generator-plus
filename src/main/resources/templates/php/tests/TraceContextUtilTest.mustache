@@ -18,52 +18,52 @@ use OpenTelemetry\SDK\Trace\SpanExporter\InMemoryExporter;
 use OpenTelemetry\SDK\Trace\SpanProcessor\SimpleSpanProcessor;
 use OpenTelemetry\SDK\Trace\TracerProvider;
 
-test('bhv tracing 007 no op without tracer', function (): void {
+test('no op without tracer', function (): void {
     $headers = [];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers)->toBeEmpty();
-});
+})->group('tracing007');
 
-test('bhv tracing 003 empty headers do not cause exception', function (): void {
+test('empty headers do not cause exception', function (): void {
     $headers = [];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers)->toBeEmpty();
-});
+})->group('tracing003');
 
 /**
  * Test that injectTraceContext does not inject traceparent when OTel is not installed.
  */
-test('bhv tracing 001 does not inject traceparent without OTel', function (): void {
+test('does not inject traceparent without OTel', function (): void {
     $headers = [];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers)->not->toHaveKey('traceparent');
-});
+})->group('tracing001');
 
-test('bhv tracing 002 does not inject tracestate without OTel', function (): void {
+test('does not inject tracestate without OTel', function (): void {
     $headers = [];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers)->not->toHaveKey('tracestate');
-});
+})->group('tracing002');
 
-test('bhv tracing 010 preserves Authorization header', function (): void {
+test('preserves Authorization header', function (): void {
     $headers = ['Authorization' => 'Bearer token123'];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers['Authorization'])->toEqual('Bearer token123');
-});
+})->group('tracing010');
 
-test('bhv tracing 011 preserves Content Type header', function (): void {
+test('preserves Content Type header', function (): void {
     $headers = ['Content-Type' => 'application/json'];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers['Content-Type'])->toEqual('application/json');
-});
+})->group('tracing011');
 
-test('bhv tracing 012 preserves X Request ID header', function (): void {
+test('preserves X Request ID header', function (): void {
     $headers = ['X-Request-ID' => 'req-12345'];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers['X-Request-ID'])->toEqual('req-12345');
-});
+})->group('tracing012');
 
-test('bhv tracing 009 preserves all existing headers', function (): void {
+test('preserves all existing headers', function (): void {
     $headers = [
         'Authorization' => 'Bearer token',
         'Content-Type' => 'application/json',
@@ -74,7 +74,7 @@ test('bhv tracing 009 preserves all existing headers', function (): void {
     expect($headers['Authorization'])->toEqual('Bearer token');
     expect($headers['Content-Type'])->toEqual('application/json');
     expect($headers['X-Request-ID'])->toEqual('abc-123');
-});
+})->group('tracing009');
 
 /**
  * Registers an OpenTelemetry SDK with the W3C trace-context propagator and an
@@ -140,7 +140,7 @@ function remoteTraceParent(int $flags, ?TraceState $state): ContextInterface
     ))->storeInContext(Context::getRoot());
 }
 
-test('bhv tracing 006 injects traceparent when a span is active', function (): void {
+test('injects traceparent when a span is active', function (): void {
     withTestTracing(function (InMemoryExporter $exporter, TracerProvider $tracerProvider): void {
         $headers = injectTraceUnder($tracerProvider, Context::getRoot());
         expect($headers['traceparent'] ?? null)->toBe(
@@ -148,9 +148,9 @@ test('bhv tracing 006 injects traceparent when a span is active', function (): v
         );
         expect($exporter->getSpans())->toHaveCount(1);
     });
-});
+})->group('tracing006');
 
-test('bhv tracing 005 includes tracestate when present on the active span', function (): void {
+test('includes tracestate when present on the active span', function (): void {
     withTestTracing(function (InMemoryExporter $exporter, TracerProvider $tracerProvider): void {
         $headers = injectTraceUnder(
             $tracerProvider,
@@ -159,26 +159,26 @@ test('bhv tracing 005 includes tracestate when present on the active span', func
         expect($headers['traceparent'] ?? '')->toStartWith('00-0af7651916cd43dd8448eb211c80319c-');
         expect($headers['tracestate'] ?? null)->toBe('vendor=value');
     });
-});
+})->group('tracing005');
 
-test('bhv tracing 008 omits tracestate when empty on the active span', function (): void {
+test('omits tracestate when empty on the active span', function (): void {
     withTestTracing(function (InMemoryExporter $exporter, TracerProvider $tracerProvider): void {
         $headers = injectTraceUnder($tracerProvider, remoteTraceParent(TraceFlags::SAMPLED, null));
         expect($headers)->toHaveKey('traceparent');
         expect($headers)->not->toHaveKey('tracestate');
     });
-});
+})->group('tracing008');
 
-test('bhv tracing 004 formats trace flags correctly on the active span', function (): void {
+test('formats trace flags correctly on the active span', function (): void {
     withTestTracing(function (InMemoryExporter $exporter, TracerProvider $tracerProvider): void {
         $sampled = injectTraceUnder($tracerProvider, remoteTraceParent(TraceFlags::SAMPLED, null));
         $unsampled = injectTraceUnder($tracerProvider, remoteTraceParent(TraceFlags::DEFAULT, null));
         expect($sampled['traceparent'] ?? '')->toEndWith('-01');
         expect($unsampled['traceparent'] ?? '')->toEndWith('-00');
     });
-});
+})->group('tracing004');
 
-test('bhv misc 002 a trace propagator the caller registers injects trace context and keeps existing headers', function (): void {
+test('a trace propagator the caller registers injects trace context and keeps existing headers', function (): void {
     $propagator = new class implements TextMapPropagatorInterface {
         /** @param mixed $carrier */
         public function inject(&$carrier, ?PropagationSetterInterface $setter = null, ?ContextInterface $context = null): void
@@ -208,4 +208,4 @@ test('bhv misc 002 a trace propagator the caller registers injects trace context
     } finally {
         $scope->detach();
     }
-});
+})->group('misc002');

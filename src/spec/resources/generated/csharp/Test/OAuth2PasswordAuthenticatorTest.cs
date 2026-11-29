@@ -60,8 +60,9 @@ public class OAuth2PasswordAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword004InvalidateAccessTokenKeepsTheRefreshTokenAndRefreshesWithIt()
+    [Fact(DisplayName = "invalidate access token keeps the refresh token and refreshes with it")]
+    [Trait("bhv", "authoauthtwopassword004")]
+    public async Task InvalidateAccessTokenKeepsTheRefreshTokenAndRefreshesWithIt()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -83,8 +84,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("refresh_token=ref1", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword014SendsPasswordGrantType()
+    [Fact(DisplayName = "sends password grant type")]
+    [Trait("bhv", "authoauthtwopassword014")]
+    public async Task SendsPasswordGrantType()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -98,8 +100,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("grant_type=password", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword016SendsUsernameAndPassword()
+    [Fact(DisplayName = "sends username and password")]
+    [Trait("bhv", "authoauthtwopassword016")]
+    public async Task SendsUsernameAndPassword()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -113,8 +116,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("password=testpass", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword013SendsClientIdAndSecret()
+    [Fact(DisplayName = "sends client id and secret")]
+    [Trait("bhv", "authoauthtwopassword013")]
+    public async Task SendsClientIdAndSecret()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -132,8 +136,9 @@ public class OAuth2PasswordAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword011ReturnsAuthorizationBearerHeader()
+    [Fact(DisplayName = "returns authorization bearer header")]
+    [Trait("bhv", "authoauthtwopassword011")]
+    public async Task ReturnsAuthorizationBearerHeader()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok-pwd\",\"expires_in\":3600}");
@@ -148,8 +153,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Equal("Bearer tok-pwd", headers["Authorization"]);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword019UsesRefreshTokenOnSubsequentCalls()
+    [Fact(DisplayName = "uses refresh token on subsequent calls")]
+    [Trait("bhv", "authoauthtwopassword019")]
+    public async Task UsesRefreshTokenOnSubsequentCalls()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -167,8 +173,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("refresh_token=ref1", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword017TheFirstGrantGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
+    [Fact(DisplayName = "the first grant goes to token url and the refresh grant to refresh url")]
+    [Trait("bhv", "authoauthtwopassword017")]
+    public async Task TheFirstGrantGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -194,16 +201,18 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("grant_type=refresh_token", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvAuthoauthtwopassword003GetHostReturnsConfiguredHost()
+    [Fact(DisplayName = "get host returns configured host")]
+    [Trait("bhv", "authoauthtwopassword003")]
+    public void GetHostReturnsConfiguredHost()
     {
         var auth = CreateAuthenticator();
 
         Assert.Equal("https://api.example.com", auth.GetHost());
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword002BasicAuthUrlEncodesClientIdAndSecret()
+    [Fact(DisplayName = "basic auth url encodes client id and secret")]
+    [Trait("bhv", "authoauthtwopassword002")]
+    public async Task BasicAuthUrlEncodesClientIdAndSecret()
     {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         // client_id and client_secret MUST be application/x-www-form-
@@ -243,8 +252,9 @@ public class OAuth2PasswordAuthenticatorTest
     /// owner password): neither raw value may leak and the masked placeholder
     /// must be present.
     /// </summary>
-    [Fact]
-    public void BhvAuthoauthtwopassword007RedactsSecret()
+    [Fact(DisplayName = "redacts secret")]
+    [Trait("bhv", "authoauthtwopassword007")]
+    public void RedactsSecret()
     {
         var auth = CreateAuthenticator();
         string repr = auth.ToString();
@@ -253,8 +263,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("***", repr, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvAuthoauthtwopassword018TheRedactedReprShowsTheNonSecretFields()
+    [Fact(DisplayName = "the redacted repr shows the non secret fields")]
+    [Trait("bhv", "authoauthtwopassword018")]
+    public void TheRedactedReprShowsTheNonSecretFields()
     {
         string repr = CreateAuthenticator().ToString();
 
@@ -268,8 +279,9 @@ public class OAuth2PasswordAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword015SendsScopesWithSpacesAsPlusInTheTokenBody()
+    [Fact(DisplayName = "sends scopes with spaces as plus in the token body")]
+    [Trait("bhv", "authoauthtwopassword015")]
+    public async Task SendsScopesWithSpacesAsPlusInTheTokenBody()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -281,8 +293,11 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("scope=read+write", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword005ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
+    [Fact(
+        DisplayName = "the password token body keeps tilde literal and percent encodes reserved punctuation"
+    )]
+    [Trait("bhv", "authoauthtwopassword005")]
+    public async Task ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -307,8 +322,11 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("scope=a~b+c%2Ad", body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
+    [Fact(
+        DisplayName = "basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation"
+    )]
+    [Trait("bhv", "authoauthtwopassword001")]
+    public async Task BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"at\",\"expires_in\":3600}");
@@ -333,8 +351,11 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Equal("id~%2A%21%27%28%29:sec~%2A%21%27%28%29", decoded);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword006ThePasswordRefreshGrantGoesToTheRefreshURLAndFallsBackToTheTokenURL()
+    [Fact(
+        DisplayName = "the password refresh grant goes to the refresh URL and falls back to the token URL"
+    )]
+    [Trait("bhv", "authoauthtwopassword006")]
+    public async Task ThePasswordRefreshGrantGoesToTheRefreshURLAndFallsBackToTheTokenURL()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -349,8 +370,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("grant_type=refresh_token", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword009RefreshInBodyModeCarriesTheClientCredentials()
+    [Fact(DisplayName = "refresh in body mode carries the client credentials")]
+    [Trait("bhv", "authoauthtwopassword009")]
+    public async Task RefreshInBodyModeCarriesTheClientCredentials()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -377,8 +399,9 @@ public class OAuth2PasswordAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword008RefreshInBasicModeCarriesTheBasicHeaderAndNoClientId()
+    [Fact(DisplayName = "refresh in basic mode carries the basic header and no client id")]
+    [Trait("bhv", "authoauthtwopassword008")]
+    public async Task RefreshInBasicModeCarriesTheBasicHeaderAndNoClientId()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -409,8 +432,9 @@ public class OAuth2PasswordAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword010RejectedRefreshReRunsThePasswordGrant()
+    [Fact(DisplayName = "rejected refresh re runs the password grant")]
+    [Trait("bhv", "authoauthtwopassword010")]
+    public async Task RejectedRefreshReRunsThePasswordGrant()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -440,8 +464,9 @@ public class OAuth2PasswordAuthenticatorTest
         Assert.Contains("grant_type=password", client.Requests[2].Body!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword021ThePasswordGrantTokenRequestBodyUsesAFixedParameterOrder()
+    [Fact(DisplayName = "the password grant token request body uses a fixed parameter order")]
+    [Trait("bhv", "authoauthtwopassword021")]
+    public async Task ThePasswordGrantTokenRequestBodyUsesAFixedParameterOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -457,8 +482,11 @@ public class OAuth2PasswordAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword022ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL()
+    [Fact(
+        DisplayName = "the password wrapper sends the first grant to the token URL and refreshes at its URL"
+    )]
+    [Trait("bhv", "authoauthtwopassword022")]
+    public async Task ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");

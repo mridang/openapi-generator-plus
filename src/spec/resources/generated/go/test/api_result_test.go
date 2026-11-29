@@ -15,7 +15,8 @@ import (
 	petstore "petstore/pkg"
 )
 
-func TestBhvResults003_ApiResult_ExposesStatusCodeDataRawBodyAndHeaders(t *testing.T) {
+// bhv: results003
+func TestApiResult_ExposesStatusCodeDataRawBodyAndHeaders(t *testing.T) {
 	t.Parallel()
 	data := "payload"
 	headers := map[string]string{"Content-Type": "application/json"}
@@ -42,7 +43,8 @@ func TestBhvResults003_ApiResult_ExposesStatusCodeDataRawBodyAndHeaders(t *testi
 	}
 }
 
-func TestBhvResults001_ApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
+// bhv: results001
+func TestApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
 	t.Parallel()
 	// A 204 No Content response carries no deserialized body, so Data is nil
 	// while the status, raw body, and headers are still populated.
@@ -62,7 +64,8 @@ func TestBhvResults001_ApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
 	}
 }
 
-func TestBhvLanggo011_ApiResult_ResultHoldsStructData(t *testing.T) {
+// bhv: langgo011
+func TestApiResult_ResultHoldsStructData(t *testing.T) {
 	t.Parallel()
 	// ApiResult is generic over the deserialized body type, so it must carry
 	// arbitrary struct payloads, not just primitives.
@@ -88,7 +91,8 @@ func TestBhvLanggo011_ApiResult_ResultHoldsStructData(t *testing.T) {
 	}
 }
 
-func TestBhvResults004_ApiResult_AnAPIResultExposesTheDeserializedData(t *testing.T) {
+// bhv: results004
+func TestApiResult_AnAPIResultExposesTheDeserializedData(t *testing.T) {
 	t.Parallel()
 	data := "payload"
 
@@ -102,7 +106,8 @@ func TestBhvResults004_ApiResult_AnAPIResultExposesTheDeserializedData(t *testin
 	}
 }
 
-func TestBhvResults005_ApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
+// bhv: results005
+func TestApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
 	t.Parallel()
 	raw := `{"ok":true}`
 
@@ -113,7 +118,8 @@ func TestBhvResults005_ApiResult_AResultExposesTheRawResponseBody(t *testing.T) 
 	}
 }
 
-func TestBhvResults002_ApiResult_ExposesHeaders(t *testing.T) {
+// bhv: results002
+func TestApiResult_ExposesHeaders(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{"Content-Type": "application/json"}
 
@@ -131,7 +137,8 @@ func TestBhvResults002_ApiResult_ExposesHeaders(t *testing.T) {
 
 // The headers are a copy taken when the result is built, so a later removal from
 // the source map does not reach the result either.
-func TestBhvResults006_ApiResult_TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt(t *testing.T) {
+// bhv: results006
+func TestApiResult_TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{"Content-Type": "application/json", "X-Trace": "abc"}
 

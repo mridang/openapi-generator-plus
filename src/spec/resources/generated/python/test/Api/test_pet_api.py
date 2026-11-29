@@ -162,9 +162,8 @@ class TestPetApi:
         )
         self.api = PetApi(config=config)
 
-    async def test_bhv_operations_022_adding_a_pet_sends_the_pet_and_returns_the_stored_pet(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations022")
+    async def test_adding_a_pet_sends_the_pet_and_returns_the_stored_pet(self) -> None:
         pet = Pet(
             id=12345,
             name="TestDog",
@@ -177,9 +176,8 @@ class TestPetApi:
         assert result is not None
         assert result.name is not None
 
-    async def test_bhv_operations_039_finding_pets_by_status_returns_the_matching_pets(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations039")
+    async def test_finding_pets_by_status_returns_the_matching_pets(self) -> None:
         result = await self.api.find_pets_by_status(
             FindPetsByStatusOptions(status="available")
         )
@@ -188,7 +186,8 @@ class TestPetApi:
         assert len(result) > 0
         assert isinstance(result[0], Pet)
 
-    async def test_bhv_operations_041_find_pets_by_status_omitting_status_sends_no_status_key_in_query(
+    @pytest.mark.bhv("operations041")
+    async def test_find_pets_by_status_omitting_status_sends_no_status_key_in_query(
         self,
     ) -> None:
         # Regression: `status` is an optional query parameter declared
@@ -223,7 +222,8 @@ class TestPetApi:
 
         assert "status=" not in captured.get("path", "")
 
-    async def test_bhv_operations_040_find_pets_by_status_explicit_empty_status_sends_status_key_in_query(
+    @pytest.mark.bhv("operations040")
+    async def test_find_pets_by_status_explicit_empty_status_sends_status_key_in_query(
         self,
     ) -> None:
         # Counterpart to the omission case: when the caller explicitly provides
@@ -255,16 +255,16 @@ class TestPetApi:
 
         assert "status=" in captured.get("path", "")
 
-    async def test_bhv_operations_047_getting_a_pet_by_id_returns_that_pet(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations047")
+    async def test_getting_a_pet_by_id_returns_that_pet(self) -> None:
         result = await self.api.get_pet_by_id(1)
 
         assert result is not None
         assert result.id is not None
         assert result.name is not None
 
-    async def test_bhv_operations_087_updating_a_pet_sends_the_pet_and_returns_the_updated_pet(
+    @pytest.mark.bhv("operations087")
+    async def test_updating_a_pet_sends_the_pet_and_returns_the_updated_pet(
         self,
     ) -> None:
         pet = Pet(
@@ -278,21 +278,22 @@ class TestPetApi:
 
         assert result is not None
 
-    async def test_bhv_operations_027_deleting_a_pet_sends_the_delete_request_and_returns_nothing(
+    @pytest.mark.bhv("operations027")
+    async def test_deleting_a_pet_sends_the_delete_request_and_returns_nothing(
         self,
     ) -> None:
         await self.api.delete_pet(1, DeletePetOptions())
 
         assert True
 
-    async def test_bhv_operations_070_setting_a_pet_avatar_uploads_the_avatar_bytes(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations070")
+    async def test_setting_a_pet_avatar_uploads_the_avatar_bytes(self) -> None:
         await self.api.set_pet_avatar(1, BodySource.of(b"\xff\xd8\xff"))
 
         assert True
 
-    async def test_bhv_operations_076_set_pet_avatar_rejects_an_unrecognised_request_content_type(
+    @pytest.mark.bhv("operations076")
+    async def test_set_pet_avatar_rejects_an_unrecognised_request_content_type(
         self,
     ) -> None:
         # An unknown request_content_type must be rejected client-side (ValueError),
@@ -308,7 +309,8 @@ class TestPetApi:
             "set_pet_avatar; declared types are [image/jpeg, image/png, application/json]"
         )
 
-    async def test_bhv_operations_073_set_pet_avatar_streams_raw_bytes_with_declared_content_type(
+    @pytest.mark.bhv("operations073")
+    async def test_set_pet_avatar_streams_raw_bytes_with_declared_content_type(
         self,
     ) -> None:
         # Regression: setPetAvatar declares a request body of type:string
@@ -346,7 +348,8 @@ class TestPetApi:
         assert captured.get("body") == payload
         assert captured.get("content_type") == "image/jpeg"
 
-    async def test_bhv_operations_071_set_pet_avatar_honours_the_selected_request_content_type(
+    @pytest.mark.bhv("operations071")
+    async def test_set_pet_avatar_honours_the_selected_request_content_type(
         self,
     ) -> None:
         # setPetAvatar (PUT /pet/{petId}/avatar) declares request content types
@@ -401,7 +404,8 @@ class TestPetApi:
         assert captured[1]["body"] == payload
         assert captured[1]["content_type"] == "image/png"
 
-    async def test_bhv_operations_850_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media_range(
+    @pytest.mark.bhv("operations850")
+    async def test_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media_range(
         self,
     ) -> None:
         # upload_pet_scan declares its request body under image/* and its
@@ -469,15 +473,15 @@ class TestPetApi:
         assert [entry["accept"] for entry in captured] == ["*/*", "*/*"]
         assert captured[0]["body"] == payload
 
-    async def test_bhv_operations_045_getting_a_pet_avatar_returns_the_avatar_bytes(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations045")
+    async def test_getting_a_pet_avatar_returns_the_avatar_bytes(self) -> None:
         result = await self.api.get_pet_avatar(1)
 
         assert result is not None
         result.close()
 
-    async def test_bhv_streaming_009_a_stream_exposes_the_status_and_the_lower_cased_response_headers(
+    @pytest.mark.bhv("streaming009")
+    async def test_a_stream_exposes_the_status_and_the_lower_cased_response_headers(
         self,
     ) -> None:
         stream = await self.api.get_pet_avatar(1)
@@ -493,14 +497,16 @@ class TestPetApi:
             assert dict(info.headers) == dict(streamed.headers)
             assert info.raw_body == ""
 
-    async def test_bhv_operations_046_getting_a_pet_avatar_thumbnail_returns_the_thumbnail_bytes(
+    @pytest.mark.bhv("operations046")
+    async def test_getting_a_pet_avatar_thumbnail_returns_the_thumbnail_bytes(
         self,
     ) -> None:
         result = await self.api.get_pet_avatar_thumbnail(1)
 
         assert result is not None
 
-    async def test_bhv_operations_074_setting_a_pet_avatar_thumbnail_uploads_the_thumbnail_bytes(
+    @pytest.mark.bhv("operations074")
+    async def test_setting_a_pet_avatar_thumbnail_uploads_the_thumbnail_bytes(
         self,
     ) -> None:
         request = SetPetAvatarThumbnailRequest(actual_instance=b"\x89PNG")
@@ -509,7 +515,8 @@ class TestPetApi:
 
         assert True
 
-    async def test_bhv_operations_090_uploading_a_pet_certificate_sends_the_certificate_and_returns_the_result(
+    @pytest.mark.bhv("operations090")
+    async def test_uploading_a_pet_certificate_sends_the_certificate_and_returns_the_result(
         self,
     ) -> None:
         result = await self.api.upload_pet_certificate(
@@ -519,7 +526,8 @@ class TestPetApi:
         assert result is not None
         assert isinstance(result, ApiResponse)
 
-    async def test_bhv_operations_091_uploading_a_pet_document_sends_the_document_and_returns_the_result(
+    @pytest.mark.bhv("operations091")
+    async def test_uploading_a_pet_document_sends_the_document_and_returns_the_result(
         self,
     ) -> None:
         result = await self.api.upload_pet_document(
@@ -534,7 +542,8 @@ class TestPetApi:
         assert result is not None
         assert isinstance(result, ApiResponse)
 
-    async def test_bhv_operations_093_upload_pet_document_rejects_an_undeclared_request_content_type(
+    @pytest.mark.bhv("operations093")
+    async def test_upload_pet_document_rejects_an_undeclared_request_content_type(
         self,
     ) -> None:
         # uploadPetDocument (POST /pet/{petId}/documents) declares TWO request
@@ -613,7 +622,8 @@ class TestPetApi:
         assert b"Content-Disposition" in multipart["body"]
         assert multipart["body"] != file_bytes
 
-    async def test_bhv_operations_095_upload_pet_document_sends_primitive_fields_as_plain_text_parts(
+    @pytest.mark.bhv("operations095")
+    async def test_upload_pet_document_sends_primitive_fields_as_plain_text_parts(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -654,7 +664,8 @@ class TestPetApi:
             ),
         ],
     )
-    def test_bhv_operations_084_the_mirror_operation_server_resolves_reserved_characters_raw(
+    @pytest.mark.bhv("operations084")
+    def test_the_mirror_operation_server_resolves_reserved_characters_raw(
         self, channel: GetMultiServerPetInfoServerChannel, expected: str
     ) -> None:
         server = GetMultiServerPetInfoServerMirror(
@@ -662,19 +673,20 @@ class TestPetApi:
         )
         assert server.get_url() == expected
 
-    async def test_bhv_operations_060_get_pet_tag_uses_the_matrix_and_label_path_styles(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations060")
+    async def test_get_pet_tag_uses_the_matrix_and_label_path_styles(self) -> None:
         captured = await _capture_get(lambda api: api.get_pet_tag(7, "cute"))
         assert captured["path"].startswith("/pet/;petId=7/tag/.cute")
 
-    async def test_bhv_operations_165_a_path_parameter_is_written_using_the_serialization_style_the_operation_declares(
+    @pytest.mark.bhv("operations165")
+    async def test_a_path_parameter_is_written_using_the_serialization_style_the_operation_declares(
         self,
     ) -> None:
         captured = await _capture_get(lambda api: api.get_pet_tag(9, "nice"))
         assert captured["path"].startswith("/pet/;petId=9/tag/.nice")
 
-    async def test_bhv_operations_044_find_pets_by_status_sends_the_deep_object_filter_as_bracketed_pairs(
+    @pytest.mark.bhv("operations044")
+    async def test_find_pets_by_status_sends_the_deep_object_filter_as_bracketed_pairs(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -686,9 +698,8 @@ class TestPetApi:
         )
         assert "filter%5Bcolor%5D=red&filter%5Bsize%5D=xl" in captured["path"]
 
-    async def test_bhv_operations_021_a_digit_leading_query_parameter_keeps_its_wire_name(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations021")
+    async def test_a_digit_leading_query_parameter_keeps_its_wire_name(self) -> None:
         captured = await _capture_get(
             lambda api: api.find_pets_by_status(FindPetsByStatusOptions(n2nd_page=3)),
             "application/json",
@@ -697,7 +708,8 @@ class TestPetApi:
         assert "2ndPage=3" in captured["path"]
         assert "n2nd" not in captured["path"]
 
-    async def test_bhv_misc_083_a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exactly_as_written(
+    @pytest.mark.bhv("misc083")
+    async def test_a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exactly_as_written(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -713,7 +725,8 @@ class TestPetApi:
         assert client.url.partition("?")[2] == "status=sold&a=1&a=2&b=%20x%2B&c=%7E"
 
     @pytest.mark.parametrize("raw_query", ["a b", "a#b", "%zz", "caf\u00e9"])
-    async def test_bhv_options_800_a_raw_query_with_a_character_not_allowed_in_a_url_query_is_refused_before_any_request(
+    @pytest.mark.bhv("options800")
+    async def test_a_raw_query_with_a_character_not_allowed_in_a_url_query_is_refused_before_any_request(
         self, raw_query: str
     ) -> None:
         client = _RecordingApiClient()
@@ -730,7 +743,8 @@ class TestPetApi:
         )
         assert client.calls == 0
 
-    async def test_bhv_options_801_a_raw_query_on_a_call_with_no_query_parameters_starts_the_query_and_an_empty_one_adds_nothing(
+    @pytest.mark.bhv("options801")
+    async def test_a_raw_query_on_a_call_with_no_query_parameters_starts_the_query_and_an_empty_one_adds_nothing(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -747,9 +761,8 @@ class TestPetApi:
         )
         assert client.url.partition("?")[2] == "status=sold"
 
-    async def test_bhv_operations_023_adding_pet_photos_sends_the_photos_and_returns_the_pet(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations023")
+    async def test_adding_pet_photos_sends_the_photos_and_returns_the_pet(self) -> None:
         metadata = PhotoMetadata(caption="Test photo", isPrimary=True)
 
         result = await self.api.add_pet_photos(
@@ -759,13 +772,15 @@ class TestPetApi:
         assert result is not None
         assert isinstance(result, list)
 
-    def test_bhv_misc_004_calling_an_operation_with_required_fields_and_no_options_object_names_the_first_missing_field(
+    @pytest.mark.bhv("misc004")
+    def test_calling_an_operation_with_required_fields_and_no_options_object_names_the_first_missing_field(
         self,
     ) -> None:
         with pytest.raises(TypeError, match="options"):
             cast(Any, self.api).get_pet_summary(7, datetime.date(2024, 1, 5))
 
-    async def test_bhv_misc_007_a_missing_required_path_parameter_and_options_object_are_named_and_nothing_is_sent(
+    @pytest.mark.bhv("misc007")
+    async def test_a_missing_required_path_parameter_and_options_object_are_named_and_nothing_is_sent(
         self,
     ) -> None:
         class _Capturing(ApiClient):
@@ -797,13 +812,15 @@ class TestPetApi:
             )
         assert client.captured_url == ""
 
-    async def test_bhv_misc_009_an_operation_called_without_an_options_object_sends_none_of_the_per_call_headers(
+    @pytest.mark.bhv("misc009")
+    async def test_an_operation_called_without_an_options_object_sends_none_of_the_per_call_headers(
         self,
     ) -> None:
         captured = await _capture_get(lambda api: api.get_pet_by_id(1))
         assert not any(name.lower() == "x-per-call" for name in captured["headers"])
 
-    def test_bhv_misc_010_an_operation_whose_options_have_required_fields_refuses_a_call_that_omits_the_options(
+    @pytest.mark.bhv("misc010")
+    def test_an_operation_whose_options_have_required_fields_refuses_a_call_that_omits_the_options(
         self,
     ) -> None:
         # Parity with the other 11 SDKs: when an operation's Options object has
@@ -812,23 +829,22 @@ class TestPetApi:
         with pytest.raises(TypeError):
             cast(Any, self.api).add_pet_photos(1)
 
-    async def test_bhv_operations_035_downloading_a_pet_document_returns_the_document_stream(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations035")
+    async def test_downloading_a_pet_document_returns_the_document_stream(self) -> None:
         result = await self.api.download_pet_document(1, 1)
 
         assert result is not None
         result.close()
 
-    async def test_bhv_operations_055_getting_a_pet_photo_returns_the_photo_bytes(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations055")
+    async def test_getting_a_pet_photo_returns_the_photo_bytes(self) -> None:
         result = await self.api.get_pet_photo(1, 1)
 
         assert result is not None
         result.close()
 
-    async def test_bhv_operations_501_a_per_call_accept_header_replaces_the_declared_response_media_types_on_the_wire(
+    @pytest.mark.bhv("operations501")
+    async def test_a_per_call_accept_header_replaces_the_declared_response_media_types_on_the_wire(
         self,
     ) -> None:
         async def call(api: PetApi) -> None:
@@ -845,7 +861,8 @@ class TestPetApi:
             if name.lower() == "accept"
         ] == ["image/png"]
 
-    async def test_bhv_operations_053_getting_a_pet_passport_returns_the_passport_with_its_fields(
+    @pytest.mark.bhv("operations053")
+    async def test_getting_a_pet_passport_returns_the_passport_with_its_fields(
         self,
     ) -> None:
         result = await self.api.get_pet_passport(1)
@@ -853,14 +870,16 @@ class TestPetApi:
         assert result is not None
         assert isinstance(result, PetPassport)
 
-    async def test_bhv_operations_058_getting_a_pet_tag_returns_the_tag(self) -> None:
+    @pytest.mark.bhv("operations058")
+    async def test_getting_a_pet_tag_returns_the_tag(self) -> None:
         result = await self.api.get_pet_tag(
             5, "cute", GetPetTagOptions(colors=["blue", "black"], sizes=["S", "M"])
         )
 
         assert result is not None
 
-    async def test_bhv_operations_068_get_pet_tag_serializes_optional_array_query_params_as_styled_values(
+    @pytest.mark.bhv("operations068")
+    async def test_get_pet_tag_serializes_optional_array_query_params_as_styled_values(
         self,
     ) -> None:
         # WAVE D OPTIONAL-ARRAY-PARAM: getPetTag declares two OPTIONAL array query
@@ -927,7 +946,8 @@ class TestPetApi:
             ("v1.0/beta:rc1[x]'y", "revision=v1.0/beta:rc1%5Bx%5D'y"),
         ],
     )
-    async def test_bhv_operations_066_an_allow_reserved_tag_value_keeps_reserved_characters_and_percent_encodes_the_hash_sign(
+    @pytest.mark.bhv("operations066")
+    async def test_an_allow_reserved_tag_value_keeps_reserved_characters_and_percent_encodes_the_hash_sign(
         self, revision: str, expected: str
     ) -> None:
         captured = await _capture_get(
@@ -942,7 +962,8 @@ class TestPetApi:
             (b"\xfb\xff", "fingerprint=%2B%2F8%3D", "+/8="),
         ],
     )
-    async def test_bhv_operations_059_get_pet_tag_sends_byte_parameters_as_standard_padded_base64(
+    @pytest.mark.bhv("operations059")
+    async def test_get_pet_tag_sends_byte_parameters_as_standard_padded_base64(
         self, raw: bytes, query: str, header: str
     ) -> None:
         captured = await _capture_get(
@@ -954,7 +975,8 @@ class TestPetApi:
         sent = {name.lower(): value for name, value in captured["headers"].items()}
         assert sent["x-fingerprint"] == header
 
-    async def test_bhv_operations_057_a_call_sends_the_matrix_date_segment_the_session_cookie_and_the_date_array(
+    @pytest.mark.bhv("operations057")
+    async def test_a_call_sends_the_matrix_date_segment_the_session_cookie_and_the_date_array(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -976,7 +998,8 @@ class TestPetApi:
         assert sent["accept"] == "text/plain"
         assert captured["result"] == "done"
 
-    async def test_bhv_misc_008_a_supplied_required_cookie_parameter_is_sent_in_the_cookie_header(
+    @pytest.mark.bhv("misc008")
+    async def test_a_supplied_required_cookie_parameter_is_sent_in_the_cookie_header(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -989,7 +1012,8 @@ class TestPetApi:
         sent = {name.lower(): value for name, value in captured["headers"].items()}
         assert sent["cookie"] == "session=abc"
 
-    async def test_bhv_operations_056_get_pet_summary_refuses_an_empty_required_cookie_before_sending(
+    @pytest.mark.bhv("operations056")
+    async def test_get_pet_summary_refuses_an_empty_required_cookie_before_sending(
         self,
     ) -> None:
         api = PetApi(
@@ -1003,7 +1027,8 @@ class TestPetApi:
                 7, datetime.date(2024, 1, 5), GetPetSummaryOptions(session="")
             )
 
-    async def test_bhv_operations_050_get_pet_by_name_refuses_an_empty_required_header_before_sending(
+    @pytest.mark.bhv("operations050")
+    async def test_get_pet_by_name_refuses_an_empty_required_header_before_sending(
         self,
     ) -> None:
         api = PetApi(
@@ -1017,7 +1042,8 @@ class TestPetApi:
                 "Fido", GetPetByNameOptions(category="c", x_correlation_id="")
             )
 
-    async def test_bhv_operations_067_get_pet_tag_sends_object_valued_query_and_header_parameters_in_their_styles(
+    @pytest.mark.bhv("operations067")
+    async def test_get_pet_tag_sends_object_valued_query_and_header_parameters_in_their_styles(
         self,
     ) -> None:
         criteria = PetCriteria(breed="lab", min_age=3)
@@ -1040,7 +1066,8 @@ class TestPetApi:
         sent = {name.lower(): value for name, value in captured["headers"].items()}
         assert sent["x-criteria"] == "breed,lab,min_age,3"
 
-    async def test_bhv_operations_024_add_pet_treatment_sends_the_chosen_any_of_variant_as_the_body(
+    @pytest.mark.bhv("operations024")
+    async def test_add_pet_treatment_sends_the_chosen_any_of_variant_as_the_body(
         self,
     ) -> None:
         import json
@@ -1063,7 +1090,8 @@ class TestPetApi:
         assert isinstance(result.actual_instance, Medication)
 
     @pytest.mark.parametrize("name", [".", ".."])
-    async def test_bhv_operations_051_get_pet_by_name_rejects_a_dot_segment_before_dispatch(
+    @pytest.mark.bhv("operations051")
+    async def test_get_pet_by_name_rejects_a_dot_segment_before_dispatch(
         self, name: str
     ) -> None:
         client = _RecordingApiClient()
@@ -1079,9 +1107,8 @@ class TestPetApi:
             )
         assert client.calls == 0
 
-    async def test_bhv_operations_064_get_pet_by_name_keeps_a_name_that_only_contains_dots(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations064")
+    async def test_get_pet_by_name_keeps_a_name_that_only_contains_dots(self) -> None:
         captured = await _capture_get(
             lambda api: api.get_pet_by_name(
                 "a..b", GetPetByNameOptions(category="c", x_correlation_id="r")
@@ -1089,7 +1116,8 @@ class TestPetApi:
         )
         assert captured["path"].startswith("/pet/byName/a..b?")
 
-    async def test_bhv_operations_072_set_pet_avatar_sends_the_bytes_verbatim_under_the_json_selector(
+    @pytest.mark.bhv("operations072")
+    async def test_set_pet_avatar_sends_the_bytes_verbatim_under_the_json_selector(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1106,7 +1134,8 @@ class TestPetApi:
         assert b"".join(client.body.open()) == b"\xff\xd8\xff\xe0"
         assert client.headers.get("Content-Type") == "application/json"
 
-    async def test_bhv_operations_077_set_pet_avatar_thumbnail_still_sends_a_byte_body_as_a_base64_json_string(
+    @pytest.mark.bhv("operations077")
+    async def test_set_pet_avatar_thumbnail_still_sends_a_byte_body_as_a_base64_json_string(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1119,7 +1148,8 @@ class TestPetApi:
         )
         assert client.body == '"iVBORw=="'
 
-    async def test_bhv_operations_075_a_date_time_form_field_is_serialised_in_its_canonical_form(
+    @pytest.mark.bhv("operations075")
+    async def test_a_date_time_form_field_is_serialised_in_its_canonical_form(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1140,7 +1170,8 @@ class TestPetApi:
         assert "reminder=2024-01-15T10%3A30%3A00.000%2B00%3A00" in body
         assert "%20" not in body
 
-    async def test_bhv_operations_156_an_operation_sends_its_form_encoded_body_fields_in_the_order_the_specification_declares_them(
+    @pytest.mark.bhv("operations156")
+    async def test_an_operation_sends_its_form_encoded_body_fields_in_the_order_the_specification_declares_them(
         self,
     ) -> None:
         from urllib.parse import parse_qsl
@@ -1172,9 +1203,8 @@ class TestPetApi:
             "reminder",
         ]
 
-    async def test_bhv_serializationwire_055_a_space_in_a_form_value_encodes_as_plus(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("serializationwire055")
+    async def test_a_space_in_a_form_value_encodes_as_plus(self) -> None:
         client = _RecordingApiClient()
         api = PetApi(
             api_client=client,
@@ -1188,7 +1218,8 @@ class TestPetApi:
         assert "note=very+fast" in body
         assert "%20" not in body
 
-    async def test_bhv_operations_061_get_external_pet_info_uses_the_per_operation_server(
+    @pytest.mark.bhv("operations061")
+    async def test_get_external_pet_info_uses_the_per_operation_server(
         self, api_base_url: Any
     ) -> None:
         # The operation's own server wins over the client's base URL: the
@@ -1209,9 +1240,8 @@ class TestPetApi:
 
         assert result is not None
 
-    async def test_bhv_operations_019_a_date_only_form_field_serializes_as_yyyy_mm_dd(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations019")
+    async def test_a_date_only_form_field_serializes_as_yyyy_mm_dd(self) -> None:
         client = _RecordingApiClient()
         api = PetApi(
             api_client=client,
@@ -1228,7 +1258,8 @@ class TestPetApi:
         assert "T13" not in body
         assert "%3A" not in body
 
-    async def test_bhv_operations_028_delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_before_sending(
+    @pytest.mark.bhv("operations028")
+    async def test_delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_before_sending(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1240,9 +1271,8 @@ class TestPetApi:
             await api.delete_pet(1, DeletePetOptions(api_key="a b"))
         assert client.calls == 0
 
-    async def test_bhv_operations_029_delete_pet_cookie_param_with_crlf_fails_closed(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations029")
+    async def test_delete_pet_cookie_param_with_crlf_fails_closed(self) -> None:
         client = _RecordingApiClient()
         api = PetApi(
             api_client=client,
@@ -1252,9 +1282,8 @@ class TestPetApi:
             await api.delete_pet(1, DeletePetOptions(api_key="abc\r\nInjected: yes"))
         assert client.calls == 0
 
-    async def test_bhv_operations_030_delete_pet_sends_a_legal_cookie_value_raw(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations030")
+    async def test_delete_pet_sends_a_legal_cookie_value_raw(self) -> None:
         client = _RecordingApiClient()
         api = PetApi(
             api_client=client,
@@ -1263,7 +1292,8 @@ class TestPetApi:
         await api.delete_pet(1, DeletePetOptions(api_key="session-abc123"))
         assert client.headers.get("Cookie") == "api_key=session-abc123"
 
-    def test_bhv_operations_032_deprecated_operations_parameters_and_models_carry_the_deprecation_marker(
+    @pytest.mark.bhv("operations032")
+    def test_deprecated_operations_parameters_and_models_carry_the_deprecation_marker(
         self,
     ) -> None:
         import inspect
@@ -1273,7 +1303,8 @@ class TestPetApi:
         assert Pet.model_fields["status"].deprecated is not None
         assert "deprecated" in inspect.getsource(FindPetsByStatusOptions)
 
-    def test_bhv_operations_033_deprecation_markers_sit_on_every_variant_of_a_deprecated_operation(
+    @pytest.mark.bhv("operations033")
+    def test_deprecation_markers_sit_on_every_variant_of_a_deprecated_operation(
         self,
     ) -> None:
         import inspect
@@ -1284,9 +1315,8 @@ class TestPetApi:
         ):
             assert ".. deprecated::" in (inspect.getdoc(method) or ""), method.__name__
 
-    async def test_bhv_operations_043_a_date_format_path_parameter_serializes_as_yyyy_mm_dd(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations043")
+    async def test_a_date_format_path_parameter_serializes_as_yyyy_mm_dd(self) -> None:
         captured = await _capture_get(
             lambda api: api.find_pets_born_on(datetime.date(2024, 1, 5)),
             "application/json",
@@ -1295,7 +1325,8 @@ class TestPetApi:
         assert "/pet/born-on/2024-01-05" in captured["path"]
         assert "%3A" not in captured["path"]
 
-    async def test_bhv_operations_052_get_pet_by_name_throws_when_required_path_param_is_empty(
+    @pytest.mark.bhv("operations052")
+    async def test_get_pet_by_name_throws_when_required_path_param_is_empty(
         self,
     ) -> None:
         api = PetApi(
@@ -1309,7 +1340,8 @@ class TestPetApi:
                 "", GetPetByNameOptions(category="c", x_correlation_id="r")
             )
 
-    async def test_bhv_operations_062_get_pet_avatar_thumbnail_decodes_a_json_string_literal_as_base64_bytes(
+    @pytest.mark.bhv("operations062")
+    async def test_get_pet_avatar_thumbnail_decodes_a_json_string_literal_as_base64_bytes(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1319,7 +1351,8 @@ class TestPetApi:
         )
         assert captured["result"] == b"\x89PNG"
 
-    async def test_bhv_operations_063_get_pet_avatar_thumbnail_rejects_malformed_base64_with_a_serialization_error(
+    @pytest.mark.bhv("operations063")
+    async def test_get_pet_avatar_thumbnail_rejects_malformed_base64_with_a_serialization_error(
         self,
     ) -> None:
         with pytest.raises(SerializationException):
@@ -1329,7 +1362,8 @@ class TestPetApi:
                 b'"!!not*base64??"',
             )
 
-    async def test_bhv_operations_065_get_pet_by_name_sends_the_required_query_param_on_the_wire(
+    @pytest.mark.bhv("operations065")
+    async def test_get_pet_by_name_sends_the_required_query_param_on_the_wire(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1339,7 +1373,8 @@ class TestPetApi:
         )
         assert "category=c" in captured["path"]
 
-    async def test_bhv_operations_157_a_null_required_nullable_query_parameter_is_sent_as_the_key_with_an_empty_value(
+    @pytest.mark.bhv("operations157")
+    async def test_a_null_required_nullable_query_parameter_is_sent_as_the_key_with_an_empty_value(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1347,7 +1382,8 @@ class TestPetApi:
         )
         assert captured["path"].endswith("?note=&rank=3")
 
-    async def test_bhv_operations_158_every_null_required_nullable_query_parameter_is_sent_as_an_empty_value_in_declaration_order(
+    @pytest.mark.bhv("operations158")
+    async def test_every_null_required_nullable_query_parameter_is_sent_as_an_empty_value_in_declaration_order(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1355,7 +1391,8 @@ class TestPetApi:
         )
         assert captured["path"].endswith("?note=&rank=")
 
-    async def test_bhv_operations_159_a_non_null_required_nullable_query_parameter_is_sent_with_its_value(
+    @pytest.mark.bhv("operations159")
+    async def test_a_non_null_required_nullable_query_parameter_is_sent_with_its_value(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1363,7 +1400,8 @@ class TestPetApi:
         )
         assert captured["path"].endswith("?note=a%20b&rank=3")
 
-    async def test_bhv_operations_125_a_nil_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter(
+    @pytest.mark.bhv("operations125")
+    async def test_a_nil_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter(
         self,
     ) -> None:
         api = PetApi(
@@ -1378,7 +1416,8 @@ class TestPetApi:
                 GetPetByNameOptions(category=cast(Any, None), x_correlation_id="r"),
             )
 
-    async def test_bhv_operations_069_date_format_query_and_header_parameters_serialize_as_yyyy_mm_dd(
+    @pytest.mark.bhv("operations069")
+    async def test_date_format_query_and_header_parameters_serialize_as_yyyy_mm_dd(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1395,7 +1434,8 @@ class TestPetApi:
         sent = {name.lower(): value for name, value in captured["headers"].items()}
         assert sent["report-date"] == "2024-02-06"
 
-    async def test_bhv_operations_083_the_generated_staging_server_variant_resolves_its_variables_into_the_request_url(
+    @pytest.mark.bhv("operations083")
+    async def test_the_generated_staging_server_variant_resolves_its_variables_into_the_request_url(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1413,7 +1453,8 @@ class TestPetApi:
         )
         assert client.url == "https://staging.example.com/api/v2/pet/1/staging"
 
-    async def test_bhv_operations_085_the_multi_server_operation_offers_a_fixed_and_a_templated_server(
+    @pytest.mark.bhv("operations085")
+    async def test_the_multi_server_operation_offers_a_fixed_and_a_templated_server(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1432,7 +1473,8 @@ class TestPetApi:
         )
         assert client.url == "https://eu.example.com/v1/pet/1/multi"
 
-    async def test_bhv_operations_092_upload_pet_document_octet_stream_selection_sends_raw_bytes_not_multipart(
+    @pytest.mark.bhv("operations092")
+    async def test_upload_pet_document_octet_stream_selection_sends_raw_bytes_not_multipart(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1449,7 +1491,8 @@ class TestPetApi:
         assert client.body == file_bytes
         assert client.headers.get("Content-Type") == "application/octet-stream"
 
-    async def test_bhv_operations_094_upload_pet_document_default_selection_still_sends_a_multipart_body(
+    @pytest.mark.bhv("operations094")
+    async def test_upload_pet_document_default_selection_still_sends_a_multipart_body(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -1466,7 +1509,8 @@ class TestPetApi:
         assert isinstance(client.body, dict)
         assert "file" in client.body
 
-    async def test_bhv_misc_003_an_operation_whose_parameters_are_all_optional_runs_with_no_arguments_and_sends_none(
+    @pytest.mark.bhv("misc003")
+    async def test_an_operation_whose_parameters_are_all_optional_runs_with_no_arguments_and_sends_none(
         self,
     ) -> None:
         captured = await _capture_get(
@@ -1476,7 +1520,8 @@ class TestPetApi:
         assert isinstance(captured["result"], list)
         assert "status" not in captured["path"]
 
-    async def test_bhv_misc_012_a_call_whose_required_argument_is_nil_raises_an_argument_error_naming_it_and_nothing_is_sent(
+    @pytest.mark.bhv("misc012")
+    async def test_a_call_whose_required_argument_is_nil_raises_an_argument_error_naming_it_and_nothing_is_sent(
         self,
     ) -> None:
         with pytest.raises(ValueError, match="pet"):
@@ -1524,7 +1569,8 @@ def _create_mock_server(
 class TestPetApiErrorHandling:
     """Test suite for PetApi error handling."""
 
-    async def test_bhv_operations_037_error_handling_returns_a_not_found_error_for_a_missing_pet(
+    @pytest.mark.bhv("operations037")
+    async def test_error_handling_returns_a_not_found_error_for_a_missing_pet(
         self,
     ) -> None:
         api, server = _create_mock_server(
@@ -1533,7 +1579,8 @@ class TestPetApiErrorHandling:
         with pytest.raises(NotFoundException):
             await api.get_pet_by_id(99999)
 
-    async def test_bhv_operations_038_error_handling_raises_the_server_error_for_a_failing_pet_call(
+    @pytest.mark.bhv("operations038")
+    async def test_error_handling_raises_the_server_error_for_a_failing_pet_call(
         self,
     ) -> None:
         api, server = _create_mock_server(
@@ -1542,9 +1589,8 @@ class TestPetApiErrorHandling:
         with pytest.raises(InternalServerErrorException):
             await api.get_pet_by_id(1)
 
-    async def test_bhv_operations_036_empty_body_on_a_body_returning_op_throws_api_error(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations036")
+    async def test_empty_body_on_a_body_returning_op_throws_api_error(self) -> None:
         # A body-returning operation that gets a 200 with an empty/undecodable
         # body must raise the SDK's typed ApiException, not return None or
         # crash under -O (the convenience method contract).
@@ -1557,7 +1603,8 @@ class TestPetApiErrorHandling:
             exc_info.value.message or ""
         )
 
-    async def test_bhv_operations_049_get_pet_by_name_empty_required_string_query_param_throws(
+    @pytest.mark.bhv("operations049")
+    async def test_get_pet_by_name_empty_required_string_query_param_throws(
         self,
     ) -> None:
         # Parity with go/rust/swift/elixir: a required STRING parameter must
@@ -1574,7 +1621,8 @@ class TestPetApiErrorHandling:
                 "Fido", GetPetByNameOptions(category="", x_correlation_id="r")
             )
 
-    async def test_bhv_operations_164_a_call_with_a_missing_or_nil_required_parameter_raises_an_argument_error_and_sends_nothing(
+    @pytest.mark.bhv("operations164")
+    async def test_a_call_with_a_missing_or_nil_required_parameter_raises_an_argument_error_and_sends_nothing(
         self,
     ) -> None:
         class _Capturing(ApiClient):
@@ -1609,16 +1657,16 @@ class TestPetApiErrorHandling:
             )
         assert client.captured_url == ""
 
-    async def test_bhv_operations_034_downloading_a_binary_mock_returns_the_bytes(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations034")
+    async def test_downloading_a_binary_mock_returns_the_bytes(self) -> None:
         api, server = _create_mock_server(
             200, "application/octet-stream", "FAKE_BINARY_DATA"
         )
         result = await api.get_pet_avatar(1)
         assert await result.read_all() == b"FAKE_BINARY_DATA"
 
-    async def test_bhv_operations_089_uploading_a_multipart_mock_sends_the_parts_and_returns_the_result(
+    @pytest.mark.bhv("operations089")
+    async def test_uploading_a_multipart_mock_sends_the_parts_and_returns_the_result(
         self,
     ) -> None:
         api, server = _create_mock_server(
@@ -1629,7 +1677,8 @@ class TestPetApiErrorHandling:
         )
         assert result is not None
 
-    async def test_bhv_auth_045_an_operations_scheme_credential_replaces_the_default_authorization_header(
+    @pytest.mark.bhv("auth045")
+    async def test_an_operations_scheme_credential_replaces_the_default_authorization_header(
         self,
     ) -> None:
         # add_pet accepts the petStoreBearer scheme. The default header carries
@@ -1672,7 +1721,8 @@ class TestPetApiErrorHandling:
 
         assert captured.get("Authorization") == "Bearer scheme-token"
 
-    async def test_bhv_auth_043_each_operation_sends_only_the_credential_of_the_scheme_it_names(
+    @pytest.mark.bhv("auth043")
+    async def test_each_operation_sends_only_the_credential_of_the_scheme_it_names(
         self,
     ) -> None:
         # WAVE A1 AUTH-APPLIED: a configured apiKey authenticator must actually
@@ -1719,7 +1769,8 @@ class TestPetApiErrorHandling:
 
         assert captured.get("X-API-Key") == "secret-api-key"
 
-    async def test_bhv_operations_078_test_add_pet_uses_configured_credentials_when_no_scheme_credential_is_held(
+    @pytest.mark.bhv("operations078")
+    async def test_test_add_pet_uses_configured_credentials_when_no_scheme_credential_is_held(
         self,
     ) -> None:
         # Regression: when no authenticator is supplied, the base client falls
@@ -1758,7 +1809,8 @@ class TestPetApiErrorHandling:
 
         assert captured.get("Authorization") == "Bearer config-default-token"
 
-    async def test_bhv_operations_079_test_add_pet_uses_the_credential_of_the_scheme_the_spec_requires(
+    @pytest.mark.bhv("operations079")
+    async def test_test_add_pet_uses_the_credential_of_the_scheme_the_spec_requires(
         self,
     ) -> None:
         pet = Pet(id=1, name="BearerDog", photoUrls={"http://example.com/b.jpg"})
@@ -1771,7 +1823,8 @@ class TestPetApiErrorHandling:
         sent = {name.lower(): value for name, value in captured["headers"].items()}
         assert sent.get("authorization") == "Bearer bearer-token"
 
-    async def test_bhv_operations_080_test_add_pet_uses_the_first_declared_scheme_the_client_holds_a_credential_for(
+    @pytest.mark.bhv("operations080")
+    async def test_test_add_pet_uses_the_first_declared_scheme_the_client_holds_a_credential_for(
         self,
     ) -> None:
         pet = Pet(id=1, name="FirstSchemeDog", photoUrls={"http://example.com/f.jpg"})
@@ -1791,7 +1844,8 @@ class TestPetApiErrorHandling:
         assert sent.get("x-api-key") == "key-token"
         assert "authorization" not in sent
 
-    async def test_bhv_operations_020_a_credential_held_for_a_scheme_the_operation_does_not_name_is_never_sent(
+    @pytest.mark.bhv("operations020")
+    async def test_a_credential_held_for_a_scheme_the_operation_does_not_name_is_never_sent(
         self,
     ) -> None:
         pet = Pet(id=1, name="UnnamedSchemeDog", photoUrls={"http://example.com/u.jpg"})
@@ -1810,9 +1864,8 @@ class TestPetApiErrorHandling:
         assert "x-api-key" not in sent
         assert "authorization" not in sent
 
-    async def test_bhv_operations_081_test_add_pet_using_configured_credentials(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations081")
+    async def test_test_add_pet_using_configured_credentials(self) -> None:
         captured: Dict[str, str] = {}
 
         class Handler(BaseHTTPRequestHandler):
@@ -1856,7 +1909,8 @@ class TestPetApiErrorHandling:
             ("delete_pet_options", "DeletePetOptions"),
         ],
     )
-    def test_bhv_operations_086_unsecured_operation_options_has_no_auth_field(
+    @pytest.mark.bhv("operations086")
+    def test_unsecured_operation_options_has_no_auth_field(
         self, module: str, name: str
     ) -> None:
         # F857: the credential is set per security scheme on the client, so an
@@ -1872,9 +1926,8 @@ class TestPetApiErrorHandling:
         assert "auth" not in names
         assert {"timeout", "headers", "max_retries"} <= names
 
-    def test_bhv_operations_082_test_no_operation_options_offers_a_per_call_authenticator(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("operations082")
+    def test_test_no_operation_options_offers_a_per_call_authenticator(self) -> None:
         import inspect
 
         expected = (
@@ -1902,9 +1955,8 @@ class TestPetApiErrorHandling:
     @pytest.mark.parametrize(
         "method", [PetApi.get_pet_summary, PetApi.get_pet_summary_with_http_info]
     )
-    def test_bhv_lang_python_001_operation_prose_reaches_the_docstring_verbatim(
-        self, method: Any
-    ) -> None:
+    @pytest.mark.bhv("langpython001")
+    def test_operation_prose_reaches_the_docstring_verbatim(self, method: Any) -> None:
         import inspect
 
         doc = inspect.getdoc(method)
@@ -1918,9 +1970,8 @@ class TestPetApiErrorHandling:
     @pytest.mark.parametrize(
         "method", [PetApi.get_pet_summary, PetApi.get_pet_summary_with_http_info]
     )
-    def test_bhv_lang_python_002_path_parameter_doc_carries_the_required_label(
-        self, method: Any
-    ) -> None:
+    @pytest.mark.bhv("langpython002")
+    def test_path_parameter_doc_carries_the_required_label(self, method: Any) -> None:
         import inspect
 
         doc = inspect.getdoc(method)
@@ -1930,7 +1981,8 @@ class TestPetApiErrorHandling:
             ":param as_of: Summary date, sent as a matrix-style path segment (required)"
         ]
 
-    async def test_bhv_auth_046_an_operation_that_inherits_document_level_security_sends_the_clients_authenticator(
+    @pytest.mark.bhv("auth046")
+    async def test_an_operation_that_inherits_document_level_security_sends_the_clients_authenticator(
         self,
     ) -> None:
         # INHERITED GLOBAL SECURITY: get_pet_by_id declares no security of its
@@ -1982,7 +2034,8 @@ class TestPetApiErrorHandling:
             f"inherited-security op must apply the client api-key query param, got: {captured_path}"
         )
 
-    async def test_bhv_operations_026_an_operation_no_scheme_credential_matches_uses_the_client_level_authenticator(
+    @pytest.mark.bhv("operations026")
+    async def test_an_operation_no_scheme_credential_matches_uses_the_client_level_authenticator(
         self,
     ) -> None:
         # WAVE A1 GUARD (no over-suppression): add_pet IS secured. With a
@@ -2021,21 +2074,24 @@ class TestPetApiErrorHandling:
             f"secured op must still apply the client credential, got: {captured}"
         )
 
-    async def test_bhv_misc_005_a_list_operation_that_receives_a_bare_json_null_body_raises_an_api_error(
+    @pytest.mark.bhv("misc005")
+    async def test_a_list_operation_that_receives_a_bare_json_null_body_raises_an_api_error(
         self,
     ) -> None:
         api, server = _create_mock_server(200, "application/json", "null")
         with pytest.raises(ApiException):
             await api.find_pets_by_status(FindPetsByStatusOptions(status="available"))
 
-    async def test_bhv_misc_014_a_success_response_with_a_literal_null_body_for_an_operation_that_must_return_one_raises_an_error(
+    @pytest.mark.bhv("misc014")
+    async def test_a_success_response_with_a_literal_null_body_for_an_operation_that_must_return_one_raises_an_error(
         self,
     ) -> None:
         api, server = _create_mock_server(200, "application/json", "null")
         with pytest.raises(ApiException):
             await api.get_pet_by_id(1)
 
-    async def test_bhv_misc_019_a_request_target_shown_in_an_error_is_reduced_to_its_path_without_query_or_fragment(
+    @pytest.mark.bhv("misc019")
+    async def test_a_request_target_shown_in_an_error_is_reduced_to_its_path_without_query_or_fragment(
         self,
     ) -> None:
         api, server = _create_mock_server(
@@ -2045,7 +2101,8 @@ class TestPetApiErrorHandling:
             await api.get_pet_by_id(99999)
         assert exc_info.value.request_path == "/pet/99999"
 
-    async def test_bhv_misc_024_a_transport_failure_keeps_the_underlying_transport_error_reachable_as_its_cause(
+    @pytest.mark.bhv("misc024")
+    async def test_a_transport_failure_keeps_the_underlying_transport_error_reachable_as_its_cause(
         self,
     ) -> None:
         from petstore_client.errors.network_exception import NetworkException
@@ -2061,7 +2118,8 @@ class TestPetApiErrorHandling:
             await api.get_pet_by_id(1)
         assert exc_info.value.__cause__ is not None
 
-    async def test_bhv_misc_027_a_transport_failure_with_no_response_becomes_a_timeout_or_network_error_with_its_cause(
+    @pytest.mark.bhv("misc027")
+    async def test_a_transport_failure_with_no_response_becomes_a_timeout_or_network_error_with_its_cause(
         self,
     ) -> None:
         from petstore_client.errors.network_exception import NetworkException
@@ -2093,7 +2151,8 @@ class TestPetApiWithHttpInfo:
         )
         self.api = PetApi(config=config)
 
-    async def test_bhv_operations_048_get_pet_by_id_with_http_info(self) -> None:
+    @pytest.mark.bhv("operations048")
+    async def test_get_pet_by_id_with_http_info(self) -> None:
         result = await self.api.get_pet_by_id_with_http_info(1)
 
         assert result is not None
@@ -2101,7 +2160,8 @@ class TestPetApiWithHttpInfo:
         assert result.data is not None
         assert result.raw_body is not None
 
-    async def test_bhv_operations_025_add_pet_with_http_info(self) -> None:
+    @pytest.mark.bhv("operations025")
+    async def test_add_pet_with_http_info(self) -> None:
         pet = Pet(
             id=99,
             name="HttpInfoDog",
@@ -2115,7 +2175,8 @@ class TestPetApiWithHttpInfo:
         assert 200 <= result.status_code < 300
         assert result.data is not None
 
-    async def test_bhv_operations_088_update_pet_with_http_info(self) -> None:
+    @pytest.mark.bhv("operations088")
+    async def test_update_pet_with_http_info(self) -> None:
         pet = Pet(
             id=1,
             name="UpdatedDog",
@@ -2128,13 +2189,15 @@ class TestPetApiWithHttpInfo:
         assert result is not None
         assert 200 <= result.status_code < 300
 
-    async def test_bhv_operations_031_delete_pet_with_http_info(self) -> None:
+    @pytest.mark.bhv("operations031")
+    async def test_delete_pet_with_http_info(self) -> None:
         result = await self.api.delete_pet_with_http_info(1, DeletePetOptions())
 
         assert result is not None
         assert 200 <= result.status_code < 300
 
-    async def test_bhv_operations_042_find_pets_by_status_with_http_info(self) -> None:
+    @pytest.mark.bhv("operations042")
+    async def test_find_pets_by_status_with_http_info(self) -> None:
         result = await self.api.find_pets_by_status_with_http_info(
             FindPetsByStatusOptions(status="available")
         )
@@ -2142,7 +2205,8 @@ class TestPetApiWithHttpInfo:
         assert result is not None
         assert result.status_code == 200
 
-    async def test_bhv_operations_054_get_pet_passport_with_http_info(self) -> None:
+    @pytest.mark.bhv("operations054")
+    async def test_get_pet_passport_with_http_info(self) -> None:
         result = await self.api.get_pet_passport_with_http_info(1)
 
         assert result is not None
@@ -2202,7 +2266,8 @@ class TestPetApiMocking:
         )
         self.api = PetApi(config=config)
 
-    async def test_bhv_mocking_003_a_hand_written_fake_of_a_group_is_accepted_wherever_the_group_interface_is(
+    @pytest.mark.bhv("mocking003")
+    async def test_a_hand_written_fake_of_a_group_is_accepted_wherever_the_group_interface_is(
         self,
     ) -> None:
         fake = _FakePetApi()
@@ -2212,7 +2277,8 @@ class TestPetApiMocking:
         assert pet.name == "fake"
         assert [call[0] for call in fake.calls] == [42]
 
-    async def test_bhv_mocking_004_a_fake_raises_the_sdk_typed_error_from_an_operation_as_the_real_client_does(
+    @pytest.mark.bhv("mocking004")
+    async def test_a_fake_raises_the_sdk_typed_error_from_an_operation_as_the_real_client_does(
         self,
     ) -> None:
         fake = _FakePetApi(NotFoundException(message="missing"))
@@ -2228,7 +2294,8 @@ class TestPetApiMocking:
         with pytest.raises(ApiException):
             await _look_up(_as_protocol(fake), 1)
 
-    async def test_bhv_mocking_005_an_operation_called_through_the_interface_sends_the_same_request_and_returns_the_same_result(
+    @pytest.mark.bhv("mocking005")
+    async def test_an_operation_called_through_the_interface_sends_the_same_request_and_returns_the_same_result(
         self,
     ) -> None:
         via_protocol: PetApiProtocol = self.api
@@ -2240,7 +2307,8 @@ class TestPetApiMocking:
         assert through.raw_body == direct.raw_body
         assert through.data == direct.data
 
-    async def test_bhv_mocking_006_calling_an_operation_without_per_call_options_reaches_the_fake_with_the_options_absent(
+    @pytest.mark.bhv("mocking006")
+    async def test_calling_an_operation_without_per_call_options_reaches_the_fake_with_the_options_absent(
         self,
     ) -> None:
         fake = _FakePetApi()

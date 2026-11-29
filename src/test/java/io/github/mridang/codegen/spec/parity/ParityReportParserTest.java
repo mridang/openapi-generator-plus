@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -88,6 +89,53 @@ class ParityReportParserTest {
     assertThat(summary.total()).isZero();
     assertThat(summary.errors()).hasSize(1);
     assertThat(summary.errors().get(0)).contains("no reports directory");
+  }
+
+  @Test
+  void shouldRecordTheIdOfEachTestFromTheIndex() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.ConfigurationTest' tests='2'>"
+            + "<testcase classname='com.example.ConfigurationTest' name='builderIsFluent'/>"
+            + "<testcase classname='com.example.ConfigurationTest' name='helperRuns'/>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ConfigurationTest",
+                "class ConfigurationTest {\n  @Test\n  @Tag(\"config007\")\n"
+                    + "  void builderIsFluent() {}\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
+
+    assertThat(summary.ids()).containsExactly(Map.entry("builderIsFluent", "config007"));
+    assertThat(summary.errors()).isEmpty();
+  }
+
+  @Test
+  void shouldRecordATestThatTwoIdsMatchEquallyWellAsAnError() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.ConfigurationTest'>"
+            + "<testcase classname='com.example.ConfigurationTest' name='builderIsFluent'/>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ConfigurationTest",
+                "class ConfigurationTest {\n  @Tag(\"config007\")\n  void builderIsFluent() {}\n"
+                    + "  @Tag(\"config008\")\n  void builderIsFluent() {}\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
+
+    assertThat(summary.ids()).isEmpty();
+    assertThat(summary.errors())
+        .singleElement()
+        .asString()
+        .contains("builderIsFluent")
+        .contains("[config007, config008]");
   }
 
   @Test

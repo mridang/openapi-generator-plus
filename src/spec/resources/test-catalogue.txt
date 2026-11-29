@@ -1,4 +1,4 @@
-# Behaviour catalogue: every generated test suite names a test for each line below with the token bhv<id>
+# Behaviour catalogue: every generated test suite has a test for each line below, carrying the id in its test metadata
 authapikey001 | A Unicode space is not blank and is a valid query key
 authapikey002 | Crlf in cookie key throws at construction
 authapikey003 | Crlf in query key throws at construction

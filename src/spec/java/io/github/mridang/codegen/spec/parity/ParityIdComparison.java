@@ -3,6 +3,7 @@ package io.github.mridang.codegen.spec.parity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -12,7 +13,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Compares the test suites of the languages that ran against the behaviour catalogue, by id.
- * Every test name carries a behaviour id (see {@link BehaviourId}); each language must cover
+ * Every test carries a behaviour id in its metadata (see {@link TestIdIndex}); each language must cover
  * every catalogue behaviour exactly once (a {@code multi} behaviour any number of times), unless
  * the exceptions file excuses it. The comparison covers only the languages present, so a subset
  * run is judged against the same catalogue.
@@ -59,7 +60,7 @@ public final class ParityIdComparison {
       if (summary.total() == 0) {
         problems.add(language + ": the reports hold zero tests");
       }
-      check(language, summary.names(), catalogue, exceptions, problems, strict);
+      check(language, summary.names(), summary.ids(), catalogue, exceptions, problems, strict);
     }
     for (String language : TestCatalogueExceptions.LANGUAGES) {
       for (String id : exceptions.idsOf(language)) {
@@ -118,6 +119,7 @@ public final class ParityIdComparison {
   private static void check(
       String language,
       List<String> names,
+      Map<String, String> ids,
       TestCatalogue catalogue,
       TestCatalogueExceptions exceptions,
       List<String> problems,
@@ -125,7 +127,7 @@ public final class ParityIdComparison {
     SortedMap<String, List<String>> byId = new TreeMap<>();
     List<String> unnumbered = new ArrayList<>();
     for (String name : names) {
-      BehaviourId.extract(name)
+      Optional.ofNullable(ids.get(name))
           .ifPresentOrElse(
               id -> {
                 List<String> tests = byId.computeIfAbsent(id, k -> new ArrayList<>());
@@ -157,7 +159,7 @@ public final class ParityIdComparison {
                 + " test-catalogue-exceptions.txt");
       }
     }
-    softReport(strict, problems, language, "missing behaviours (add a test named from the id)", missing);
+    softReport(strict, problems, language, "missing behaviours (add a test carrying the id in its metadata)", missing);
 
     SortedSet<String> unknown = new TreeSet<>();
     List<String> duplicates = new ArrayList<>();

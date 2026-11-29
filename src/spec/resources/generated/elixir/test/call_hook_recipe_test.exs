@@ -300,7 +300,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     %{attributes: attributes, value: value, scope: scope, unit: unit}
   end
 
-  test "bhv telemetry 001 the span is named with the spec operation id and has kind client" do
+  @tag bhv: "telemetry001"
+  test "the span is named with the spec operation id and has kind client" do
     assert {:ok, _} = call(ok_client(), template("t001"))
 
     span = next_span()
@@ -308,7 +309,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert span.kind == :client
   end
 
-  test "bhv telemetry 002 a 2xx response sets the method URL template server address and status code span unset" do
+  @tag bhv: "telemetry002"
+  test "a 2xx response sets the method URL template server address and status code span unset" do
     assert {:ok, _} = call(ok_client(), template("t002"), [], [], [{"a", "1"}])
 
     span = next_span()
@@ -323,7 +325,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert span.status in [:undefined, nil]
   end
 
-  test "bhv telemetry 003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error" do
+  @tag bhv: "telemetry003"
+  test "a 4xx or 5xx response sets the error type to the status code and marks the span as an error" do
     for status <- [404, 500] do
       assert {:error, _} = call(ok_client(status), template("t003"), max_retries: 0)
 
@@ -334,7 +337,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     end
   end
 
-  test "bhv telemetry 004 the error type is timeout network error serialization error cancelled or OTHER as matched" do
+  @tag bhv: "telemetry004"
+  test "the error type is timeout network error serialization error cancelled or OTHER as matched" do
     timeout = transport_state_client([fn -> %Req.TransportError{reason: :timeout} end])
 
     assert {:error, %PetstoreClient.Errors.NetworkTimeoutError{}} =
@@ -391,14 +395,16 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert next_span().attributes["error.type"] == "_OTHER"
   end
 
-  test "bhv telemetry 005 a call with no response sets no status code on the span" do
+  @tag bhv: "telemetry005"
+  test "a call with no response sets no status code on the span" do
     refused = transport_state_client([fn -> %Req.TransportError{reason: :econnrefused} end])
     assert {:error, _} = call(refused, template("t005"), max_retries: 0)
 
     refute Map.has_key?(next_span().attributes, "http.response.status_code")
   end
 
-  test "bhv telemetry 006 the span is a child of the callers active span and the traceparent names it as parent" do
+  @tag bhv: "telemetry006"
+  test "the span is a child of the callers active span and the traceparent names it as parent" do
     client = ok_client()
 
     Tracer.with_span "caller" do
@@ -422,7 +428,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
   defp hex_span_id(span_id),
     do: span_id |> Integer.to_string(16) |> String.downcase() |> String.pad_leading(16, "0")
 
-  test "bhv telemetry 007 a call retried by the transport records one span and one count" do
+  @tag bhv: "telemetry007"
+  test "a call retried by the transport records one span and one count" do
     client =
       transport_state_client([
         response(503, [{"retry-after", "0"}]),
@@ -437,7 +444,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert point_for(:"http.client.request.count", template("t007")).value == 1
   end
 
-  test "bhv telemetry 008 the request count is incremented once per call with the same attributes as the span" do
+  @tag bhv: "telemetry008"
+  test "the request count is incremented once per call with the same attributes as the span" do
     assert {:ok, _} = call(ok_client(), template("t008"))
     span = next_span()
 
@@ -447,7 +455,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert point.unit == :"{request}"
   end
 
-  test "bhv telemetry 009 the duration histogram records one value in seconds per call with the spans attributes" do
+  @tag bhv: "telemetry009"
+  test "the duration histogram records one value in seconds per call with the spans attributes" do
     assert {:ok, _} = call(ok_client(), template("t009"))
     span = next_span()
 
@@ -458,7 +467,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert point.unit == :s
   end
 
-  test "bhv telemetry 010 the instrumentation scope is named after the published package and carries the SDK version" do
+  @tag bhv: "telemetry010"
+  test "the instrumentation scope is named after the published package and carries the SDK version" do
     assert {:ok, _} = call(ok_client(), template("t010"))
 
     assert {:instrumentation_scope, @scope_name, @scope_version, _schema} = next_span().scope
@@ -470,7 +480,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
              point_for(:"http.client.request.duration", template("t010")).scope
   end
 
-  test "bhv telemetry 011 a provider handed to the adapter is used instead of the global one" do
+  @tag bhv: "telemetry011"
+  test "a provider handed to the adapter is used instead of the global one" do
     tracer = :opentelemetry.get_tracer(:handed_scope, "9.9.9", :undefined)
 
     assert {:ok, _} =
@@ -489,7 +500,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert metrics_named(:"http.client.request.count", template("t011b")) == []
   end
 
-  test "bhv telemetry 012 with no provider configured the adapter does nothing and the call is unchanged" do
+  @tag bhv: "telemetry012"
+  test "with no provider configured the adapter does nothing and the call is unchanged" do
     silent = [tracer: {:otel_tracer_noop, []}, meter: {:otel_meter_noop, []}]
     hooked = ok_client(200, %{"X-A" => "1"})
     plain = ok_client(200, %{"X-A" => "1"})
@@ -519,7 +531,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
              AnsweringApiClient.requests(plain) |> Enum.map(&elem(&1, 1))
   end
 
-  test "bhv telemetry 013 the span ends exactly once also when the call throws" do
+  @tag bhv: "telemetry013"
+  test "the span ends exactly once also when the call throws" do
     assert catch_exit(call(ExitingApiClient, template("t013"))) == :shutdown
     next_span()
     refute_receive {:span, _another}, 100
@@ -530,7 +543,8 @@ defmodule PetstoreClient.CallHookRecipeTest do
     refute_receive {:span, _another}, 100
   end
 
-  test "bhv telemetry 014 no attribute carries a query string a header value or a credential" do
+  @tag bhv: "telemetry014"
+  test "no attribute carries a query string a header value or a credential" do
     client = ok_client()
     secret = "s3cret-value"
 

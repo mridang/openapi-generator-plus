@@ -47,7 +47,8 @@ import (
 // model that is dot-imported into the API package; a package-level `ApiResponse`
 // wrapper would collide with that dot-imported model. This test references the
 // public type and its fields directly.
-func TestBhvLanggo012_BaseApi_BaseHttpResponsePublicTypeNameAndFields(t *testing.T) {
+// bhv: langgo012
+func TestBaseApi_BaseHttpResponsePublicTypeNameAndFields(t *testing.T) {
 	t.Parallel()
 	resp := petstore.ApiHttpResponse{
 		StatusCode: 200,
@@ -97,7 +98,8 @@ func noRetryTransport(t *testing.T) *petstore.TransportOptions {
 
 // ── Exception dispatch ──
 
-func TestBhvLanggo013_BaseApi_BaseErrorDispatch(t *testing.T) {
+// bhv: langgo013
+func TestBaseApi_BaseErrorDispatch(t *testing.T) {
 	t.Parallel()
 	testCases := []struct {
 		status  int
@@ -134,7 +136,8 @@ func TestBhvLanggo013_BaseApi_BaseErrorDispatch(t *testing.T) {
 	}
 }
 
-func TestBhvLanggo014_BaseApi_BaseErrorDispatchVia(t *testing.T) {
+// bhv: langgo014
+func TestBaseApi_BaseErrorDispatchVia(t *testing.T) {
 	t.Parallel()
 	testCases := []struct {
 		status  int
@@ -165,7 +168,8 @@ func TestBhvLanggo014_BaseApi_BaseErrorDispatchVia(t *testing.T) {
 
 // ── Error body parsing ──
 
-func TestBhvErrors034_BaseApi_ParsesJSONErrorBody(t *testing.T) {
+// bhv: errors034
+func TestBaseApi_ParsesJSONErrorBody(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/400").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
@@ -186,7 +190,8 @@ func TestBhvErrors034_BaseApi_ParsesJSONErrorBody(t *testing.T) {
 
 // ── Exception hierarchy ──
 
-func TestBhvErrors033_BaseApi_NotFoundErrorIsClientErrorIsApiError(t *testing.T) {
+// bhv: errors033
+func TestBaseApi_NotFoundErrorIsClientErrorIsApiError(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/404").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
@@ -203,7 +208,8 @@ func TestBhvErrors033_BaseApi_NotFoundErrorIsClientErrorIsApiError(t *testing.T)
 	_ = nfe
 }
 
-func TestBhvErrors031_BaseApi_InternalServerErrorExceptionIsAServerException(t *testing.T) {
+// bhv: errors031
+func TestBaseApi_InternalServerErrorExceptionIsAServerException(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/500").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(noRetryTransport(t)), config, nil, petstore.Credentials{})
@@ -222,7 +228,8 @@ func TestBhvErrors031_BaseApi_InternalServerErrorExceptionIsAServerException(t *
 
 // ── Decode failure ──
 
-func TestBhvErrors205_BaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeadersAndTheRawBody(t *testing.T) {
+// bhv: errors205
+func TestBaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeadersAndTheRawBody(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -261,7 +268,8 @@ func TestBhvErrors205_BaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeader
 
 // ── JSON response deserialization ──
 
-func TestBhvSerializationwire004_BaseApi_DeserializesJSONResponse(t *testing.T) {
+// bhv: serializationwire004
+func TestBaseApi_DeserializesJSONResponse(t *testing.T) {
 	t.Parallel()
 	client := petstore.NewDefaultApiClient(nil)
 	resp, err := client.SendRequest("GET", chasmHTTPURL+"/test/echo", map[string]string{}, nil)
@@ -279,7 +287,8 @@ func TestBhvSerializationwire004_BaseApi_DeserializesJSONResponse(t *testing.T) 
 
 // ── Non-JSON response ──
 
-func TestBhvSerializationwire019_BaseApi_ReturnsRawStringForNonJSONResponse(t *testing.T) {
+// bhv: serializationwire019
+func TestBaseApi_ReturnsRawStringForNonJSONResponse(t *testing.T) {
 	t.Parallel()
 	client := petstore.NewDefaultApiClient(nil)
 	resp, err := client.SendRequest("GET", chasmHTTPURL+"/test/text-plain", map[string]string{}, nil)
@@ -293,7 +302,8 @@ func TestBhvSerializationwire019_BaseApi_ReturnsRawStringForNonJSONResponse(t *t
 
 // ── Returns nil when return type is void ──
 
-func TestBhvOperations015_BaseApi_ReturnsNilWhenTheReturnTypeIsNil(t *testing.T) {
+// bhv: operations015
+func TestBaseApi_ReturnsNilWhenTheReturnTypeIsNil(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -307,7 +317,8 @@ func TestBhvOperations015_BaseApi_ReturnsNilWhenTheReturnTypeIsNil(t *testing.T)
 
 // ── Auth header injection ──
 
-func TestBhvAuthintegration010_BaseApi_ForwardsAuthHeaders(t *testing.T) {
+// bhv: authintegration010
+func TestBaseApi_ForwardsAuthHeaders(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().
 		BaseURL(chasmHTTPURL).
@@ -334,7 +345,8 @@ func TestBhvAuthintegration010_BaseApi_ForwardsAuthHeaders(t *testing.T) {
 
 // ── Cookie injection via authenticator ──
 
-func TestBhvAuthintegration017_BaseApi_SetsCookieHeaderFromAuthCookies(t *testing.T) {
+// bhv: authintegration017
+func TestBaseApi_SetsCookieHeaderFromAuthCookies(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{responseBody: `{"name":"Test","photoUrls":[]}`}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -386,7 +398,8 @@ func newTraceTestApi(client *capturingApiClient) *petstore.PetApi {
 // An operation sends the traceparent of the span that is active in the context
 // passed to the call. The propagator is package state, so the trace tests do not
 // run in parallel.
-func TestBhvTracing013_BaseApi_AnOperationSendsTheTraceparentOfTheSpanActiveInTheCallersContext(t *testing.T) {
+// bhv: tracing013
+func TestBaseApi_AnOperationSendsTheTraceparentOfTheSpanActiveInTheCallersContext(t *testing.T) {
 	registerW3CTracePropagator(t)
 	client := &capturingApiClient{responseBody: `{"name":"Test","photoUrls":[]}`}
 	api := newTraceTestApi(client)
@@ -412,7 +425,8 @@ func (a *slowAuth) QueryParams() map[string]string  { return map[string]string{}
 func (a *slowAuth) CookieParams() map[string]string { return map[string]string{} }
 
 // The span still reaches traceparent when building the headers first waits on the credentials.
-func TestBhvTracing014_BaseApi_TheSpanStillReachesTheTraceparentWhenHeadersAreBuiltBeforeCredentialsAreWaitedOn(t *testing.T) {
+// bhv: tracing014
+func TestBaseApi_TheSpanStillReachesTheTraceparentWhenHeadersAreBuiltBeforeCredentialsAreWaitedOn(t *testing.T) {
 	registerW3CTracePropagator(t)
 	client := &capturingApiClient{responseBody: `{"name":"Test","photoUrls":[]}`}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -428,7 +442,8 @@ func TestBhvTracing014_BaseApi_TheSpanStillReachesTheTraceparentWhenHeadersAreBu
 }
 
 // Concurrent operations each send the traceparent of their own caller's span.
-func TestBhvTracing015_BaseApi_ConcurrentOperationsEachSendTheTraceparentOfTheirOwnCallersSpan(t *testing.T) {
+// bhv: tracing015
+func TestBaseApi_ConcurrentOperationsEachSendTheTraceparentOfTheirOwnCallersSpan(t *testing.T) {
 	registerW3CTracePropagator(t)
 	const callers = 8
 	var wg sync.WaitGroup
@@ -453,7 +468,8 @@ func TestBhvTracing015_BaseApi_ConcurrentOperationsEachSendTheTraceparentOfTheir
 
 // An operation called with a context that carries no span sends no traceparent
 // even when a propagator is registered, after an earlier call had a span.
-func TestBhvTracing016_BaseApi_AnOperationCalledWithNoActiveSpanSendsNoTraceparentEvenWithAPropagatorSet(t *testing.T) {
+// bhv: tracing016
+func TestBaseApi_AnOperationCalledWithNoActiveSpanSendsNoTraceparentEvenWithAPropagatorSet(t *testing.T) {
 	registerW3CTracePropagator(t)
 	first := &capturingApiClient{responseBody: `{"name":"Test","photoUrls":[]}`}
 	ctx, _ := startCallerSpan(t, context.Background())
@@ -472,7 +488,8 @@ func TestBhvTracing016_BaseApi_AnOperationCalledWithNoActiveSpanSendsNoTracepare
 
 // Several cookies from one authenticator go out in one fixed order, sorted by
 // name, whatever the map's iteration order.
-func TestBhvAuthintegration004_BaseApi_AppendsAuthCookiesToACookieHeaderTheOperationAlreadySet(t *testing.T) {
+// bhv: authintegration004
+func TestBaseApi_AppendsAuthCookiesToACookieHeaderTheOperationAlreadySet(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{responseBody: `{"name":"Test","photoUrls":[]}`}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -494,7 +511,8 @@ func TestBhvAuthintegration004_BaseApi_AppendsAuthCookiesToACookieHeaderTheOpera
 
 // An authenticator cookie containing characters RFC 6265 forbids is a caller
 // mistake: the request is refused with ErrInvalidCookie, never a panic.
-func TestBhvAuthintegration019_BaseApi_AnInvalidAuthCookieFailsTheCallBeforeAnyRequestIsSent(t *testing.T) {
+// bhv: authintegration019
+func TestBaseApi_AnInvalidAuthCookieFailsTheCallBeforeAnyRequestIsSent(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -522,7 +540,8 @@ func TestBhvAuthintegration019_BaseApi_AnInvalidAuthCookieFailsTheCallBeforeAnyR
 // client-level authenticator (3rd arg to NewPetApi) is the fallback, and the
 // outbound request must carry its Authorization header. We route through a
 // capturing client so we can assert on the exact headers BaseApi emitted.
-func TestBhvAuthintegration006_BaseApi_ConfiguredBearerAuthenticatorIsAppliedToASecuredOperation(t *testing.T) {
+// bhv: authintegration006
+func TestBaseApi_ConfiguredBearerAuthenticatorIsAppliedToASecuredOperation(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL).Build()
@@ -545,7 +564,8 @@ func TestBhvAuthintegration006_BaseApi_ConfiguredBearerAuthenticatorIsAppliedToA
 
 // A configured api-key authenticator is applied to a secured operation the same
 // way a bearer one is: its header reaches the outbound request.
-func TestBhvAuthintegration018_BaseApi_AConfiguredClientAuthenticatorIsAppliedToASecuredOperation(t *testing.T) {
+// bhv: authintegration018
+func TestBaseApi_AConfiguredClientAuthenticatorIsAppliedToASecuredOperation(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -574,7 +594,8 @@ func TestBhvAuthintegration018_BaseApi_AConfiguredClientAuthenticatorIsAppliedTo
 // the noAuth sentinel passed by the unauthenticated operation and does NOT fall
 // back to the client-level authenticator. A capturing client records the exact
 // outbound headers/URL so the suppression can be asserted directly.
-func TestBhvAuthintegration005_BaseApi_TheClientAuthenticatorIsSuppressedOnAnOperationWithEmptySecurity(t *testing.T) {
+// bhv: authintegration005
+func TestBaseApi_TheClientAuthenticatorIsSuppressedOnAnOperationWithEmptySecurity(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -619,7 +640,8 @@ func TestBhvAuthintegration005_BaseApi_TheClientAuthenticatorIsSuppressedOnAnOpe
 // the client-level authenticator. A configured client credential MUST reach the
 // wire — the regression that silently dropped auth on every inherited-security
 // operation.
-func TestBhvAuthintegration012_BaseApi_InheritedSecurityOperationAppliesTheConfiguredClientAuthenticator(t *testing.T) {
+// bhv: authintegration012
+func TestBaseApi_InheritedSecurityOperationAppliesTheConfiguredClientAuthenticator(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -640,7 +662,8 @@ func TestBhvAuthintegration012_BaseApi_InheritedSecurityOperationAppliesTheConfi
 
 // ── Nil body ──
 
-func TestBhvSerializationobject183_BaseApi_HandlesNull(t *testing.T) {
+// bhv: serializationobject183
+func TestBaseApi_HandlesNull(t *testing.T) {
 	t.Parallel()
 	client := petstore.NewDefaultApiClient(nil)
 	resp, err := client.SendRequest("GET", chasmHTTPURL+"/test/echo", map[string]string{}, nil)
@@ -691,7 +714,8 @@ func (c *capturingApiClient) Close() error { return nil }
 
 // ── Header flow-through ──
 
-func TestBhvSerializationwire007_BaseApi_AnEmptyContentTypeDefaultsToApplicationJson(t *testing.T) {
+// bhv: serializationwire007
+func TestBaseApi_AnEmptyContentTypeDefaultsToApplicationJson(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -707,7 +731,8 @@ func TestBhvSerializationwire007_BaseApi_AnEmptyContentTypeDefaultsToApplication
 	}
 }
 
-func TestBhvOperations002_BaseApi_AllHeadersFromSelectorFlowThrough(t *testing.T) {
+// bhv: operations002
+func TestBaseApi_AllHeadersFromSelectorFlowThrough(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -726,7 +751,8 @@ func TestBhvOperations002_BaseApi_AllHeadersFromSelectorFlowThrough(t *testing.T
 // The selector negotiates Accept: application/json for GetPetById; a caller who
 // sets a config default Accept: application/xml must see application/xml on the
 // wire (config defaults are merged OVER the selected headers, so config wins).
-func TestBhvOptions001_BaseApi_ConfigDefaultHeaderOverridesOperationNegotiatedAccept(t *testing.T) {
+// bhv: options001
+func TestBaseApi_ConfigDefaultHeaderOverridesOperationNegotiatedAccept(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().
@@ -769,7 +795,8 @@ func (c *contentTypeApiClient) SendRequestWithOptions(method, url string, header
 func (c *contentTypeApiClient) Close() error { return nil }
 
 // An unexpected content type error names the operation rather than the HTTP verb.
-func TestBhvErrors054_BaseApi_AnUnexpectedContentTypeErrorNamesTheOperationRatherThanTheHTTPVerb(t *testing.T) {
+// bhv: errors054
+func TestBaseApi_AnUnexpectedContentTypeErrorNamesTheOperationRatherThanTheHTTPVerb(t *testing.T) {
 	t.Parallel()
 	client := &contentTypeApiClient{
 		responseContentType: "text/plain",
@@ -791,7 +818,8 @@ func TestBhvErrors054_BaseApi_AnUnexpectedContentTypeErrorNamesTheOperationRathe
 	}
 }
 
-func TestBhvSerializationwire025_BaseApi_SkipsDeserializationForNonJsonContentType(t *testing.T) {
+// bhv: serializationwire025
+func TestBaseApi_SkipsDeserializationForNonJsonContentType(t *testing.T) {
 	t.Parallel()
 	client := &contentTypeApiClient{
 		responseContentType: "text/plain",
@@ -815,7 +843,8 @@ func TestBhvSerializationwire025_BaseApi_SkipsDeserializationForNonJsonContentTy
 	}
 }
 
-func TestBhvSerializationwire005_BaseApi_VendorJSONMediaTypesSuchAsApplicationProblemJsonAreParsedAsJSON(t *testing.T) {
+// bhv: serializationwire005
+func TestBaseApi_VendorJSONMediaTypesSuchAsApplicationProblemJsonAreParsedAsJSON(t *testing.T) {
 	t.Parallel()
 	client := &contentTypeApiClient{
 		responseContentType: "application/problem+json",
@@ -838,7 +867,8 @@ func TestBhvSerializationwire005_BaseApi_VendorJSONMediaTypesSuchAsApplicationPr
 	}
 }
 
-func TestBhvSerializationwire022_BaseApi_SerializesJSONBodyForPOST(t *testing.T) {
+// bhv: serializationwire022
+func TestBaseApi_SerializesJSONBodyForPOST(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -854,7 +884,8 @@ func TestBhvSerializationwire022_BaseApi_SerializesJSONBodyForPOST(t *testing.T)
 }
 
 // An array field of a form-urlencoded body is sent as one pair per element.
-func TestBhvSerializationwire053_BaseApi_AnArrayFormFieldEmitsRepeatedKeys(t *testing.T) {
+// bhv: serializationwire053
+func TestBaseApi_AnArrayFormFieldEmitsRepeatedKeys(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -880,7 +911,8 @@ func TestBhvSerializationwire053_BaseApi_AnArrayFormFieldEmitsRepeatedKeys(t *te
 // repeated keys (tags=x&tags=y, never a single bracketed/joined value), omit
 // absent optional fields entirely, and encode a space as '+' (HTML
 // form-encoding) rather than %20 — byte-identical to the other 11 SDKs.
-func TestBhvLanggo015_BaseApi_BaseFormUrlencodedWireFormat(t *testing.T) {
+// bhv: langgo015
+func TestBaseApi_BaseFormUrlencodedWireFormat(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -910,7 +942,8 @@ func TestBhvLanggo015_BaseApi_BaseFormUrlencodedWireFormat(t *testing.T) {
 	}
 }
 
-func TestBhvOperations075_BaseApi_ADateTimeFormFieldIsSerialisedInItsCanonicalForm(t *testing.T) {
+// bhv: operations075
+func TestBaseApi_ADateTimeFormFieldIsSerialisedInItsCanonicalForm(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -955,7 +988,8 @@ func (c *queryCapturingApiClient) SendRequestWithOptions(method, url string, hea
 // Close satisfies the ApiClient contract; this stub holds no resources.
 func (c *queryCapturingApiClient) Close() error { return nil }
 
-func TestBhvSerializationwire002_BaseApi_AppendsQueryParamsToURL(t *testing.T) {
+// bhv: serializationwire002
+func TestBaseApi_AppendsQueryParamsToURL(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -967,7 +1001,8 @@ func TestBhvSerializationwire002_BaseApi_AppendsQueryParamsToURL(t *testing.T) {
 	}
 }
 
-func TestBhvOperations007_BaseApi_CollapsesDoubleSlashWhenBaseUrlHasTrailingSlash(t *testing.T) {
+// bhv: operations007
+func TestBaseApi_CollapsesDoubleSlashWhenBaseUrlHasTrailingSlash(t *testing.T) {
 	t.Parallel()
 	// baseUrl='http://localhost/' + path='/pet/1' must produce
 	// 'http://localhost/pet/1', not 'http://localhost//pet/1' which most
@@ -984,7 +1019,8 @@ func TestBhvOperations007_BaseApi_CollapsesDoubleSlashWhenBaseUrlHasTrailingSlas
 	}
 }
 
-func TestBhvSerializationwire015_BaseApi_HandlesEmptyQueryParams(t *testing.T) {
+// bhv: serializationwire015
+func TestBaseApi_HandlesEmptyQueryParams(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -996,7 +1032,8 @@ func TestBhvSerializationwire015_BaseApi_HandlesEmptyQueryParams(t *testing.T) {
 	}
 }
 
-func TestBhvSerializationwire001_BaseApi_AllowEmptyValueParamOmittedWhenValueIsNullInOptions(t *testing.T) {
+// bhv: serializationwire001
+func TestBaseApi_AllowEmptyValueParamOmittedWhenValueIsNullInOptions(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1007,7 +1044,8 @@ func TestBhvSerializationwire001_BaseApi_AllowEmptyValueParamOmittedWhenValueIsN
 	}
 }
 
-func TestBhvOperations006_BaseApi_TheRawBodyIsANonNilStringEvenForAnEmptyBody(t *testing.T) {
+// bhv: operations006
+func TestBaseApi_TheRawBodyIsANonNilStringEvenForAnEmptyBody(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1020,7 +1058,8 @@ func TestBhvOperations006_BaseApi_TheRawBodyIsANonNilStringEvenForAnEmptyBody(t 
 	}
 }
 
-func TestBhvSerializationwire016_BaseApi_IncludesEmptyValueParamInQueryStringWhenValueIsEmptyString(t *testing.T) {
+// bhv: serializationwire016
+func TestBaseApi_IncludesEmptyValueParamInQueryStringWhenValueIsEmptyString(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1032,7 +1071,8 @@ func TestBhvSerializationwire016_BaseApi_IncludesEmptyValueParamInQueryStringWhe
 	}
 }
 
-func TestBhvSerializationwire009_BaseApi_ExpandsArrayQueryParams(t *testing.T) {
+// bhv: serializationwire009
+func TestBaseApi_ExpandsArrayQueryParams(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1058,7 +1098,8 @@ func TestBhvSerializationwire009_BaseApi_ExpandsArrayQueryParams(t *testing.T) {
 // pointer, so the optional array fell through to %v formatting. The decoded
 // query string is inspected so the assertions hold regardless of which
 // percent-encoding the transport applies to the structural separators.
-func TestBhvOperations068_BaseApi_GetPetTagSerializesOptionalArrayQueryParamsAsStyledValues(t *testing.T) {
+// bhv: operations068
+func TestBaseApi_GetPetTagSerializesOptionalArrayQueryParamsAsStyledValues(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1113,7 +1154,8 @@ func TestBhvOperations068_BaseApi_GetPetTagSerializesOptionalArrayQueryParamsAsS
 // any HTTP call, not silently send the zero value. The error is the single
 // per-operation nil-options guard, which reports that required options are
 // missing rather than naming one specific field.
-func TestBhvOptions002_BaseApi_NullOptionsOmitsAllowEmptyValueParam(t *testing.T) {
+// bhv: options002
+func TestBaseApi_NullOptionsOmitsAllowEmptyValueParam(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1132,7 +1174,8 @@ func TestBhvOptions002_BaseApi_NullOptionsOmitsAllowEmptyValueParam(t *testing.T
 
 // A missing required path parameter is a caller mistake: the sentinel is
 // returned before any HTTP call, never a panic and never an SDK error.
-func TestBhvOperations052_BaseApi_GetPetByNameThrowsWhenRequiredPathParamIsEmpty(t *testing.T) {
+// bhv: operations052
+func TestBaseApi_GetPetByNameThrowsWhenRequiredPathParamIsEmpty(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1152,7 +1195,8 @@ func TestBhvOperations052_BaseApi_GetPetByNameThrowsWhenRequiredPathParamIsEmpty
 
 // required-nested-param-validation: an empty-string required query param is also
 // treated as missing for string-typed params.
-func TestBhvOperations049_BaseApi_GetPetByNameEmptyRequiredStringQueryParamThrows(t *testing.T) {
+// bhv: operations049
+func TestBaseApi_GetPetByNameEmptyRequiredStringQueryParamThrows(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1171,7 +1215,8 @@ func TestBhvOperations049_BaseApi_GetPetByNameEmptyRequiredStringQueryParamThrow
 
 // required-nested-param-validation: a present required query param is serialized
 // into the request URL and the call proceeds.
-func TestBhvOperations065_BaseApi_GetPetByNameSendsTheRequiredQueryParamOnTheWire(t *testing.T) {
+// bhv: operations065
+func TestBaseApi_GetPetByNameSendsTheRequiredQueryParamOnTheWire(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1184,7 +1229,8 @@ func TestBhvOperations065_BaseApi_GetPetByNameSendsTheRequiredQueryParamOnTheWir
 
 // A path parameter of exactly "." or ".." would become a dot segment and
 // re-route the request, so it is rejected before any HTTP call.
-func TestBhvOperations051_BaseApi_GetPetByNameRejectsADotSegmentBeforeDispatch(t *testing.T) {
+// bhv: operations051
+func TestBaseApi_GetPetByNameRejectsADotSegmentBeforeDispatch(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{".", ".."} {
 		client := &queryCapturingApiClient{}
@@ -1212,7 +1258,8 @@ func TestBhvOperations051_BaseApi_GetPetByNameRejectsADotSegmentBeforeDispatch(t
 
 // ── 418 Teapot (unrecognized status) ──
 
-func TestBhvErrors048_BaseApi_A418ThrowsClientException(t *testing.T) {
+// bhv: errors048
+func TestBaseApi_A418ThrowsClientException(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/418").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
@@ -1230,7 +1277,8 @@ func TestBhvErrors048_BaseApi_A418ThrowsClientException(t *testing.T) {
 
 // ── Server variable overrides ──
 
-func TestBhvOptions003_BaseApi_ServerVariableOverridesResolveInBaseURL(t *testing.T) {
+// bhv: options003
+func TestBaseApi_ServerVariableOverridesResolveInBaseURL(t *testing.T) {
 	t.Parallel()
 	config, err := petstore.NewConfigurationBuilder().
 		Server(petstore.Server1, map[string]string{"environment": "staging"})
@@ -1244,7 +1292,8 @@ func TestBhvOptions003_BaseApi_ServerVariableOverridesResolveInBaseURL(t *testin
 	}
 }
 
-func TestBhvOperations009_BaseApi_DefaultServerVariablesProduceCorrectBaseURL(t *testing.T) {
+// bhv: operations009
+func TestBaseApi_DefaultServerVariablesProduceCorrectBaseURL(t *testing.T) {
 	t.Parallel()
 	config, err := petstore.NewConfigurationBuilder().
 		Server(petstore.Server1, nil)
@@ -1258,7 +1307,8 @@ func TestBhvOperations009_BaseApi_DefaultServerVariablesProduceCorrectBaseURL(t 
 	}
 }
 
-func TestBhvErrors032_BaseApi_InvalidEnumValueThrowsError(t *testing.T) {
+// bhv: errors032
+func TestBaseApi_InvalidEnumValueThrowsError(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.NewConfigurationBuilder().
 		Server(petstore.Server1, map[string]string{"environment": "invalid"})
@@ -1267,7 +1317,8 @@ func TestBhvErrors032_BaseApi_InvalidEnumValueThrowsError(t *testing.T) {
 	}
 }
 
-func TestBhvOperations005_BaseApi_APIRequestUsesResolvedServerURL(t *testing.T) {
+// bhv: operations005
+func TestBaseApi_APIRequestUsesResolvedServerURL(t *testing.T) {
 	t.Parallel()
 	config, err := petstore.NewConfigurationBuilder().
 		Server(petstore.Server1, map[string]string{"environment": "staging"})
@@ -1282,7 +1333,8 @@ func TestBhvOperations005_BaseApi_APIRequestUsesResolvedServerURL(t *testing.T) 
 
 // ── Query serialization ──
 
-func TestBhvSerializationwire020_BaseApi_SerializesBooleanQueryParams(t *testing.T) {
+// bhv: serializationwire020
+func TestBaseApi_SerializesBooleanQueryParams(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1294,7 +1346,8 @@ func TestBhvSerializationwire020_BaseApi_SerializesBooleanQueryParams(t *testing
 	}
 }
 
-func TestBhvSerializationwire023_BaseApi_SerializesNumberQueryParams(t *testing.T) {
+// bhv: serializationwire023
+func TestBaseApi_SerializesNumberQueryParams(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1331,7 +1384,8 @@ func (c *bodyCapturingApiClient) SendRequestWithOptions(method, url string, head
 // Close satisfies the ApiClient contract; this stub holds no resources.
 func (c *bodyCapturingApiClient) Close() error { return nil }
 
-func TestBhvSerializationwire024_BaseApi_ATextPlainBodyIsSerializedAsText(t *testing.T) {
+// bhv: serializationwire024
+func TestBaseApi_ATextPlainBodyIsSerializedAsText(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1344,7 +1398,8 @@ func TestBhvSerializationwire024_BaseApi_ATextPlainBodyIsSerializedAsText(t *tes
 	}
 }
 
-func TestBhvSerializationwire021_BaseApi_SerializesFormUrlencodedBody(t *testing.T) {
+// bhv: serializationwire021
+func TestBaseApi_SerializesFormUrlencodedBody(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1356,7 +1411,8 @@ func TestBhvSerializationwire021_BaseApi_SerializesFormUrlencodedBody(t *testing
 	}
 }
 
-func TestBhvSerializationwire012_BaseApi_AFormUrlencodedBodyEncodesASpaceAsPlusNot20(t *testing.T) {
+// bhv: serializationwire012
+func TestBaseApi_AFormUrlencodedBodyEncodesASpaceAsPlusNot20(t *testing.T) {
 	t.Parallel()
 	/* form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
 	 * mandates '+' for a space (WHATWG/HTML form-encoding), not %20. */
@@ -1373,7 +1429,8 @@ func TestBhvSerializationwire012_BaseApi_AFormUrlencodedBodyEncodesASpaceAsPlusN
 	}
 }
 
-func TestBhvSerializationwire055_BaseApi_ASpaceInAFormValueEncodesAsPlus(t *testing.T) {
+// bhv: serializationwire055
+func TestBaseApi_ASpaceInAFormValueEncodesAsPlus(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1392,7 +1449,8 @@ func TestBhvSerializationwire055_BaseApi_ASpaceInAFormValueEncodesAsPlus(t *test
 	}
 }
 
-func TestBhvOperations014_BaseApi_PassesBinaryBodyAsIs(t *testing.T) {
+// bhv: operations014
+func TestBaseApi_PassesBinaryBodyAsIs(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1428,7 +1486,8 @@ func (c *binaryResponseApiClient) SendRequestWithOptions(method, url string, hea
 // Close satisfies the ApiClient contract; this stub holds no resources.
 func (c *binaryResponseApiClient) Close() error { return nil }
 
-func TestBhvSerializationwire018_BaseApi_OctetStreamResponseDecodedAsBase64Bytes(t *testing.T) {
+// bhv: serializationwire018
+func TestBaseApi_OctetStreamResponseDecodedAsBase64Bytes(t *testing.T) {
 	t.Parallel()
 	/* End-to-end binary roundtrip: bytes including 0x00 and 0xFF must survive
 	 * transport base64-encoding and api.mustache base64-decoding without
@@ -1455,7 +1514,8 @@ func TestBhvSerializationwire018_BaseApi_OctetStreamResponseDecodedAsBase64Bytes
 }
 
 // A binary return type gets the raw bytes of a JSON body.
-func TestBhvSerializationwire060_BaseApi_ABinaryReturnTypeGetsTheRawBytesOfAJSONBody(t *testing.T) {
+// bhv: serializationwire060
+func TestBaseApi_ABinaryReturnTypeGetsTheRawBytesOfAJSONBody(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        `{"a":1}`,
@@ -1475,7 +1535,8 @@ func TestBhvSerializationwire060_BaseApi_ABinaryReturnTypeGetsTheRawBytesOfAJSON
 // encodeBase64 encodes bytes to a standard base64 string.
 // Query names and values percent-encode reserved characters, so a value cannot add
 // a parameter of its own.
-func TestBhvSerialization006_BaseApi_QueryNamesAndValuesPercentEncodeReservedAndSpaceCharactersSoAValueCannotAddAParameter(t *testing.T) {
+// bhv: serialization006
+func TestBaseApi_QueryNamesAndValuesPercentEncodeReservedAndSpaceCharactersSoAValueCannotAddAParameter(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1491,7 +1552,8 @@ func TestBhvSerialization006_BaseApi_QueryNamesAndValuesPercentEncodeReservedAnd
 }
 
 // A literal plus sign goes out as %2B, and non-ASCII text as percent-encoded UTF-8.
-func TestBhvSerialization007_BaseApi_ALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes(t *testing.T) {
+// bhv: serialization007
+func TestBaseApi_ALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1508,7 +1570,8 @@ func TestBhvSerialization007_BaseApi_ALiteralPlusSignIsSentAs2BAndNonASCIITextAs
 
 // Query parameters go out in the order the specification declares them, whatever
 // order the caller set them in.
-func TestBhvOperations155_BaseApi_AnOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem(t *testing.T) {
+// bhv: operations155
+func TestBaseApi_AnOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1529,7 +1592,8 @@ func TestBhvOperations155_BaseApi_AnOperationSendsItsQueryParametersInTheOrderTh
 }
 
 // A form-urlencoded body carries its fields in the order the specification declares them.
-func TestBhvOperations156_BaseApi_AnOperationSendsItsFormEncodedBodyFieldsInTheOrderTheSpecificationDeclaresThem(t *testing.T) {
+// bhv: operations156
+func TestBaseApi_AnOperationSendsItsFormEncodedBodyFieldsInTheOrderTheSpecificationDeclaresThem(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1547,7 +1611,8 @@ func TestBhvOperations156_BaseApi_AnOperationSendsItsFormEncodedBodyFieldsInTheO
 }
 
 // A form-urlencoded field whose encoding sets allowReserved keeps the reserved characters literal.
-func TestBhvSerializationwire501_BaseApi_AFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral(t *testing.T) {
+// bhv: serializationwire501
+func TestBaseApi_AFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1564,7 +1629,8 @@ func TestBhvSerializationwire501_BaseApi_AFormFieldWhoseEncodingSetsAllowReserve
 }
 
 // A form-urlencoded field whose encoding sets a style is styled as a query value and form-encoded.
-func TestBhvSerializationwire502_BaseApi_AFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator(t *testing.T) {
+// bhv: serializationwire502
+func TestBaseApi_AFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1581,7 +1647,8 @@ func TestBhvSerializationwire502_BaseApi_AFormFieldWhoseEncodingDeclaresAStyleIs
 }
 
 // A multipart part whose encoding declares a content type and headers carries them after its Content-Disposition.
-func TestBhvSerializationwire503_BaseApi_AMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition(t *testing.T) {
+// bhv: serializationwire503
+func TestBaseApi_AMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1602,7 +1669,8 @@ func TestBhvSerializationwire503_BaseApi_AMultipartPartWhoseEncodingDeclaresACon
 }
 
 // A form-urlencoded body declares its content type exactly, with no charset parameter.
-func TestBhvSerialization010_BaseApi_ABodyIsSentWithExactlyTheContentTypeTheCallerDeclaredWithNoCharsetAdded(t *testing.T) {
+// bhv: serialization010
+func TestBaseApi_ABodyIsSentWithExactlyTheContentTypeTheCallerDeclaredWithNoCharsetAdded(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1641,7 +1709,8 @@ func encodeBase64(data []byte) string {
 	return string(result)
 }
 
-func TestBhvOperations012_BaseApi_ImagePngResponseDecodedAsBytes(t *testing.T) {
+// bhv: operations012
+func TestBaseApi_ImagePngResponseDecodedAsBytes(t *testing.T) {
 	t.Parallel()
 	original := []byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D}
 	encoded := encodeBase64(original)
@@ -1663,7 +1732,8 @@ func TestBhvOperations012_BaseApi_ImagePngResponseDecodedAsBytes(t *testing.T) {
 	}
 }
 
-func TestBhvSerializationwire017_BaseApi_OctetStreamBinaryResponseRoundtripsExactlyViaBase64Decode(t *testing.T) {
+// bhv: serializationwire017
+func TestBaseApi_OctetStreamBinaryResponseRoundtripsExactlyViaBase64Decode(t *testing.T) {
 	t.Parallel()
 	/* A top-level `format: byte` value carried as application/json arrives as a
 	 * JSON string literal with its quotes included ("dGVzdC1pbWFnZQ=="). It must
@@ -1687,7 +1757,8 @@ func TestBhvSerializationwire017_BaseApi_OctetStreamBinaryResponseRoundtripsExac
 	}
 }
 
-func TestBhvSerializationwire003_BaseApi_AnApplicationJsonResponseIsParsedToAnObject(t *testing.T) {
+// bhv: serializationwire003
+func TestBaseApi_AnApplicationJsonResponseIsParsedToAnObject(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        `{"id":42,"name":"test","photoUrls":[]}`,
@@ -1707,7 +1778,8 @@ func TestBhvSerializationwire003_BaseApi_AnApplicationJsonResponseIsParsedToAnOb
 	}
 }
 
-func TestBhvErrors035_BaseApi_ATextPlainBodyForAModelReturnIsRejectedNamingTheContentType(t *testing.T) {
+// bhv: errors035
+func TestBaseApi_ATextPlainBodyForAModelReturnIsRejectedNamingTheContentType(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        "hello world",
@@ -1725,7 +1797,8 @@ func TestBhvErrors035_BaseApi_ATextPlainBodyForAModelReturnIsRejectedNamingTheCo
 	}
 }
 
-func TestBhvMisc081_BaseApi_AStringResultUnderABinaryContentTypeIsTheDecodedBodyNeverBase64Text(t *testing.T) {
+// bhv: misc081
+func TestBaseApi_AStringResultUnderABinaryContentTypeIsTheDecodedBodyNeverBase64Text(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        "aGVsbG8=",
@@ -1743,7 +1816,8 @@ func TestBhvMisc081_BaseApi_AStringResultUnderABinaryContentTypeIsTheDecodedBody
 }
 
 // A text/plain response is returned as the raw text and is never decoded, even when the text looks like base64.
-func TestBhvOperations161_BaseApi_ATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64(t *testing.T) {
+// bhv: operations161
+func TestBaseApi_ATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        "aGVsbG8=",
@@ -1760,7 +1834,8 @@ func TestBhvOperations161_BaseApi_ATextPlainResponseIsReturnedAsRawTextAndNeverD
 	}
 }
 
-func TestBhvOperations010_BaseApi_EmptyBodyYieldsNull(t *testing.T) {
+// bhv: operations010
+func TestBaseApi_EmptyBodyYieldsNull(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        "",
@@ -1775,7 +1850,8 @@ func TestBhvOperations010_BaseApi_EmptyBodyYieldsNull(t *testing.T) {
 
 // ── NullBodyContentTypeTests ──
 
-func TestBhvOperations013_BaseApi_NullBodyPOSTDoesNotSendContentType(t *testing.T) {
+// bhv: operations013
+func TestBaseApi_NullBodyPOSTDoesNotSendContentType(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1787,7 +1863,8 @@ func TestBhvOperations013_BaseApi_NullBodyPOSTDoesNotSendContentType(t *testing.
 	}
 }
 
-func TestBhvOperations011_BaseApi_EmptyStringBodyIncludesContentType(t *testing.T) {
+// bhv: operations011
+func TestBaseApi_EmptyStringBodyIncludesContentType(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1799,7 +1876,8 @@ func TestBhvOperations011_BaseApi_EmptyStringBodyIncludesContentType(t *testing.
 	}
 }
 
-func TestBhvOperations131_BaseApi_ARequestWithNoBodySendsNoContentTypeHeader(t *testing.T) {
+// bhv: operations131
+func TestBaseApi_ARequestWithNoBodySendsNoContentTypeHeader(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1813,7 +1891,8 @@ func TestBhvOperations131_BaseApi_ARequestWithNoBodySendsNoContentTypeHeader(t *
 
 // An omitted optional request body (a nil *Order) must put no entity and no
 // Content-Type on the wire, not a literal JSON null.
-func TestBhvOperations016_BaseApi_SendsNoBodyWhenNull(t *testing.T) {
+// bhv: operations016
+func TestBaseApi_SendsNoBodyWhenNull(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1828,7 +1907,8 @@ func TestBhvOperations016_BaseApi_SendsNoBodyWhenNull(t *testing.T) {
 }
 
 // A PlaceOrder call that omits the order sends no body.
-func TestBhvOperations126_BaseApi_PlaceOrderWithoutAnArgumentSendsNoBody(t *testing.T) {
+// bhv: operations126
+func TestBaseApi_PlaceOrderWithoutAnArgumentSendsNoBody(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1839,7 +1919,8 @@ func TestBhvOperations126_BaseApi_PlaceOrderWithoutAnArgumentSendsNoBody(t *test
 	}
 }
 
-func TestBhvLanggo016_BaseApi_BaseNullBodyPlaceOrderWithOrderStillSendsJsonbody(t *testing.T) {
+// bhv: langgo016
+func TestBaseApi_BaseNullBodyPlaceOrderWithOrderStillSendsJsonbody(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1857,7 +1938,8 @@ func TestBhvLanggo016_BaseApi_BaseNullBodyPlaceOrderWithOrderStillSendsJsonbody(
 // raises the uniform empty-body ApiError and WithHTTPInfo reports nil Data,
 // instead of fabricating a default-valued model or failing a required-field
 // check.
-func TestBhvOperations136_BaseApi_ABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation(t *testing.T) {
+// bhv: operations136
+func TestBaseApi_ABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        "null",
@@ -1880,7 +1962,8 @@ func TestBhvOperations136_BaseApi_ABareJSONNullBodyFromAModelOperationRaisesAnAP
 	}
 }
 
-func TestBhvMisc006_BaseApi_ABareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders(t *testing.T) {
+// bhv: misc006
+func TestBaseApi_ABareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        " null\n",
@@ -1901,7 +1984,8 @@ func TestBhvMisc006_BaseApi_ABareJSONNullResponseGivesNoDataThroughTheVariantTha
 
 // ── #2 WithHTTPInfo variant ──
 
-func TestBhvOperations018_BaseApi_TheWithHttpInfoVariantReturnsAResultWithStatusDataHeadersAndRawBody(t *testing.T) {
+// bhv: operations018
+func TestBaseApi_TheWithHttpInfoVariantReturnsAResultWithStatusDataHeadersAndRawBody(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        `{"id":7,"name":"WithInfoPet","photoUrls":[]}`,
@@ -1950,7 +2034,8 @@ func (c *authHeaderCapturingClient) SendRequestWithOptions(method, url string, h
 // Close satisfies the ApiClient contract; this stub holds no resources.
 func (c *authHeaderCapturingClient) Close() error { return nil }
 
-func TestBhvAuthintegration009_BaseApi_FallsBackToClientLevelAuthenticatorWhenNoPerCallAuthIsSupplied(t *testing.T) {
+// bhv: authintegration009
+func TestBaseApi_FallsBackToClientLevelAuthenticatorWhenNoPerCallAuthIsSupplied(t *testing.T) {
 	t.Parallel()
 	client := &authHeaderCapturingClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1969,7 +2054,8 @@ func TestBhvAuthintegration009_BaseApi_FallsBackToClientLevelAuthenticatorWhenNo
 
 // ── #6 Per-status error structs via errors.As ──
 
-func TestBhvErrors058_BaseApi_A400ResponseMapsToTheBadRequestError(t *testing.T) {
+// bhv: errors058
+func TestBaseApi_A400ResponseMapsToTheBadRequestError(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/400").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
@@ -1983,7 +2069,8 @@ func TestBhvErrors058_BaseApi_A400ResponseMapsToTheBadRequestError(t *testing.T)
 	}
 }
 
-func TestBhvErrors060_BaseApi_A404ResponseMapsToTheNotFoundError(t *testing.T) {
+// bhv: errors060
+func TestBaseApi_A404ResponseMapsToTheNotFoundError(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/404").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
@@ -1999,7 +2086,8 @@ func TestBhvErrors060_BaseApi_A404ResponseMapsToTheNotFoundError(t *testing.T) {
 
 // ── #7 Typed error-body accessor ──
 
-func TestBhvErrors030_BaseApi_GetTypedErrorBodyReturnsNullWhenThereIsNoResponseBody(t *testing.T) {
+// bhv: errors030
+func TestBaseApi_TheTypedErrorBodyAccessorReturnsNullWithoutAResponseBody(t *testing.T) {
 	t.Parallel()
 	/* Typed error-body accessor: a problem+json error payload must
 	 * deserialize into the caller's target. Constructed directly with a known
@@ -2025,7 +2113,8 @@ func TestBhvErrors030_BaseApi_GetTypedErrorBodyReturnsNullWhenThereIsNoResponseB
 // verify the Proxy URL accepts a userinfo segment and the transport
 // includes a Proxy-Authorization header when configured.
 
-func TestBhvTransport001_BaseApi_ProxyURLWithEmbeddedBasicAuthCredentialsRoutesThroughProxy(t *testing.T) {
+// bhv: transport001
+func TestBaseApi_ProxyURLWithEmbeddedBasicAuthCredentialsRoutesThroughProxy(t *testing.T) {
 	t.Parallel()
 	opts, buildErr := petstore.NewTransportOptionsBuilder().
 		Proxy("http://user:pass@proxy.example.com:3128").
@@ -2047,7 +2136,8 @@ func TestBhvTransport001_BaseApi_ProxyURLWithEmbeddedBasicAuthCredentialsRoutesT
 
 // A format:date PATH parameter is serialized as YYYY-MM-DD with no time
 // component and no second round of percent-encoding.
-func TestBhvOperations043_BaseApi_ADateFormatPathParameterSerializesAsYYYYMMDD(t *testing.T) {
+// bhv: operations043
+func TestBaseApi_ADateFormatPathParameterSerializesAsYYYYMMDD(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2061,7 +2151,8 @@ func TestBhvOperations043_BaseApi_ADateFormatPathParameterSerializesAsYYYYMMDD(t
 // An operation that declares its own servers sends the request to the server
 // variant the caller picked, with the variant's variables substituted; without
 // a variant it uses the configured base URL.
-func TestBhvOperations083_BaseApi_TheGeneratedStagingServerVariantResolvesItsVariablesIntoTheRequestURL(t *testing.T) {
+// bhv: operations083
+func TestBaseApi_TheGeneratedStagingServerVariantResolvesItsVariablesIntoTheRequestURL(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name string
@@ -2146,7 +2237,8 @@ func TestBhvOperations083_BaseApi_TheGeneratedStagingServerVariantResolvesItsVar
 
 // A config default Accept header wins over the Accept an operation negotiates
 // from its response content types.
-func TestBhvOperations008_BaseApi_ADefaultAcceptHeaderFromTheConfigurationWinsOverTheOperationNegotiatedAccept(t *testing.T) {
+// bhv: operations008
+func TestBaseApi_ADefaultAcceptHeaderFromTheConfigurationWinsOverTheOperationNegotiatedAccept(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().
@@ -2161,7 +2253,8 @@ func TestBhvOperations008_BaseApi_ADefaultAcceptHeaderFromTheConfigurationWinsOv
 }
 
 // A format:date form field is written as the plain YYYY-MM-DD date.
-func TestBhvOperations019_BaseApi_ADateOnlyFormFieldSerializesAsYYYYMMDD(t *testing.T) {
+// bhv: operations019
+func TestBaseApi_ADateOnlyFormFieldSerializesAsYYYYMMDD(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2178,7 +2271,8 @@ func TestBhvOperations019_BaseApi_ADateOnlyFormFieldSerializesAsYYYYMMDD(t *test
 }
 
 // format:date query and header parameters reach the wire as the plain YYYY-MM-DD date.
-func TestBhvOperations069_BaseApi_DateFormatQueryAndHeaderParametersSerializeAsYYYYMMDD(t *testing.T) {
+// bhv: operations069
+func TestBaseApi_DateFormatQueryAndHeaderParametersSerializeAsYYYYMMDD(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2201,7 +2295,8 @@ func TestBhvOperations069_BaseApi_DateFormatQueryAndHeaderParametersSerializeAsY
 
 // The Mirror server variant of a multi-server operation keeps the reserved
 // characters of its variable values raw in the request URL.
-func TestBhvOperations084_BaseApi_TheMirrorOperationServerResolvesReservedCharactersRaw(t *testing.T) {
+// bhv: operations084
+func TestBaseApi_TheMirrorOperationServerResolvesReservedCharactersRaw(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2217,7 +2312,8 @@ func TestBhvOperations084_BaseApi_TheMirrorOperationServerResolvesReservedCharac
 
 // A multi-server operation offers a fixed server and a templated server, and
 // each call goes to the server the caller picked.
-func TestBhvOperations085_BaseApi_TheMultiServerOperationOffersAFixedAndATemplatedServer(t *testing.T) {
+// bhv: operations085
+func TestBaseApi_TheMultiServerOperationOffersAFixedAndATemplatedServer(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2238,7 +2334,8 @@ type ctxKey struct{}
 
 // Every operation takes the caller's context first and hands it to the
 // transport, so cancelling it can abort the request.
-func TestBhvTransport069_BaseApi_CancellationAndContextValuesGivenToACallReachTheTransportAndCancellingCancelsIt(t *testing.T) {
+// bhv: transport069
+func TestBaseApi_CancellationAndContextValuesGivenToACallReachTheTransportAndCancellingCancelsIt(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2262,7 +2359,8 @@ func TestBhvTransport069_BaseApi_CancellationAndContextValuesGivenToACallReachTh
 
 // Query pairs, form pairs and multipart parts go on the wire in the spec
 // declaration order, never in map iteration order.
-func TestBhvRetries003_BaseApi_AMultipartBodyIsNotRetried(t *testing.T) {
+// bhv: retries003
+func TestBaseApi_AMultipartBodyIsNotRetried(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2314,7 +2412,8 @@ func TestBhvRetries003_BaseApi_AMultipartBodyIsNotRetried(t *testing.T) {
 
 // A header parameter declared with content (not schema) goes through the SDK's
 // own object serializer, like a request body.
-func TestBhvOperations121_BaseApi_SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON(t *testing.T) {
+// bhv: operations121
+func TestBaseApi_SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2380,7 +2479,8 @@ func replayClient(t *testing.T, srv *oauthReplayServer) *petstore.Client {
 	return client
 }
 
-func TestBhvRetries001_BaseApi_A401DropsTheTokenAndReplaysTheRequestOnceWithFreshHeaders(t *testing.T) {
+// bhv: retries001
+func TestBaseApi_A401DropsTheTokenAndReplaysTheRequestOnceWithFreshHeaders(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
@@ -2396,7 +2496,8 @@ func TestBhvRetries001_BaseApi_A401DropsTheTokenAndReplaysTheRequestOnceWithFres
 	}
 }
 
-func TestBhvRetries008_BaseApi_ReportsASecond401AsUnauthorizedAfterExactlyOneReplay(t *testing.T) {
+// bhv: retries008
+func TestBaseApi_ReportsASecond401AsUnauthorizedAfterExactlyOneReplay(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "never", 0)
 	client := replayClient(t, srv)
@@ -2414,7 +2515,8 @@ func TestBhvRetries008_BaseApi_ReportsASecond401AsUnauthorizedAfterExactlyOneRep
 	}
 }
 
-func TestBhvAuthintegration001_BaseApi_AFailedReAuthenticationLeavesThe401AsItIs(t *testing.T) {
+// bhv: authintegration001
+func TestBaseApi_AFailedReAuthenticationLeavesThe401AsItIs(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 2)
 	client := replayClient(t, srv)
@@ -2430,7 +2532,8 @@ func TestBhvAuthintegration001_BaseApi_AFailedReAuthenticationLeavesThe401AsItIs
 }
 
 // A streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed.
-func TestBhvRetries045_BaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed(t *testing.T) {
+// bhv: retries045
+func TestBaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
@@ -2446,7 +2549,8 @@ func TestBhvRetries045_BaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInva
 }
 
 // A call whose required argument is nil raises an argument error that names that argument, and nothing is sent.
-func TestBhvMisc012_BaseApi_ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent(t *testing.T) {
+// bhv: misc012
+func TestBaseApi_ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2464,7 +2568,8 @@ func TestBhvMisc012_BaseApi_ACallWhoseRequiredArgumentIsNilRaisesAnArgumentError
 	}
 }
 
-func TestBhvRetries002_BaseApi_ABearerAuthenticatorNeverReplays(t *testing.T) {
+// bhv: retries002
+func TestBaseApi_ABearerAuthenticatorNeverReplays(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "never", 0)
 	client := petstore.NewClient(mustBearer(t, srv.URL, "static"), noRetryTransport(t))
@@ -2531,7 +2636,8 @@ func digestAnswerFor(response, nc string) string {
 
 // A request goes without credentials, the 401 with a Digest challenge is
 // answered and the request replayed once, and a second 401 is returned as is.
-func TestBhvAuthdigest702_BaseApi_ADigest401IsAnsweredOnceAndASecond401IsReturnedAsIs(t *testing.T) {
+// bhv: authdigest702
+func TestBaseApi_ADigest401IsAnsweredOnceAndASecond401IsReturnedAsIs(t *testing.T) {
 	t.Parallel()
 	client := &digestScriptedClient{statuses: []int{401, 200}}
 	if _, err := digestApi(t, client).GetPetById(context.Background(), int64(7), nil); err != nil {
@@ -2554,7 +2660,8 @@ func TestBhvAuthdigest702_BaseApi_ADigest401IsAnsweredOnceAndASecond401IsReturne
 
 // A later request answers the remembered challenge up front, with the nonce
 // count incremented to 00000002.
-func TestBhvAuthdigest703_BaseApi_ALaterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCountIncremented(t *testing.T) {
+// bhv: authdigest703
+func TestBaseApi_ALaterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCountIncremented(t *testing.T) {
 	t.Parallel()
 	client := &digestScriptedClient{statuses: []int{401, 200}}
 	api := digestApi(t, client)
@@ -2640,7 +2747,8 @@ func getPetCall(api *petstore.PetApi) error {
 	return err
 }
 
-func TestBhvMisc296_BaseApi_ByDefaultAFailedRequestIsRetriedTwiceWithBackoffSoThreeRequestsReachTheWire(t *testing.T) {
+// bhv: misc296
+func TestBaseApi_ByDefaultAFailedRequestIsRetriedTwiceWithBackoffSoThreeRequestsReachTheWire(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 500}, scriptedReply{status: 503}, scriptedReply{status: 200})
 	api := retryApi(t, srv, nil, nil)
@@ -2658,7 +2766,8 @@ func TestBhvMisc296_BaseApi_ByDefaultAFailedRequestIsRetriedTwiceWithBackoffSoTh
 	}
 }
 
-func TestBhvRetries049_BaseApi_TheMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptThenTheLastFailure(t *testing.T) {
+// bhv: retries049
+func TestBaseApi_TheMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptThenTheLastFailure(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "0"})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(3) }, nil)
@@ -2673,7 +2782,8 @@ func TestBhvRetries049_BaseApi_TheMaxRetriesSettingAllowsThatManyRetriesAfterThe
 	}
 }
 
-func TestBhvRetries018_BaseApi_MaxRetries0SendsTheRequestOnce(t *testing.T) {
+// bhv: retries018
+func TestBaseApi_MaxRetries0SendsTheRequestOnce(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
@@ -2686,7 +2796,8 @@ func TestBhvRetries018_BaseApi_MaxRetries0SendsTheRequestOnce(t *testing.T) {
 	}
 }
 
-func TestBhvRetries007_BaseApi_DoesNotReplayOtherStatuses(t *testing.T) {
+// bhv: retries007
+func TestBaseApi_DoesNotReplayOtherStatuses(t *testing.T) {
 	t.Parallel()
 	for status, wantHits := range map[int]int32{
 		400: 1, 401: 1, 403: 1, 404: 1, 422: 1, 501: 1,
@@ -2704,7 +2815,8 @@ func TestBhvRetries007_BaseApi_DoesNotReplayOtherStatuses(t *testing.T) {
 	}
 }
 
-func TestBhvRetries026_BaseApi_WaitsForARetryAfterGivenInSeconds(t *testing.T) {
+// bhv: retries026
+func TestBaseApi_WaitsForARetryAfterGivenInSeconds(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 429, retryAfter: "1"}, scriptedReply{status: 200})
 	api := retryApi(t, srv, nil, nil)
@@ -2719,7 +2831,8 @@ func TestBhvRetries026_BaseApi_WaitsForARetryAfterGivenInSeconds(t *testing.T) {
 	}
 }
 
-func TestBhvRetries022_BaseApi_RetryAfterAsAnHTTPDateIsHonoured(t *testing.T) {
+// bhv: retries022
+func TestBaseApi_RetryAfterAsAnHTTPDateIsHonoured(t *testing.T) {
 	t.Parallel()
 	date := time.Now().Add(2 * time.Second).UTC().Format(http.TimeFormat)
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: date}, scriptedReply{status: 200})
@@ -2734,7 +2847,8 @@ func TestBhvRetries022_BaseApi_RetryAfterAsAnHTTPDateIsHonoured(t *testing.T) {
 	}
 }
 
-func TestBhvRetries025_BaseApi_TheRetriesNeverExtendTheEndToEndTimeout(t *testing.T) {
+// bhv: retries025
+func TestBaseApi_TheRetriesNeverExtendTheEndToEndTimeout(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503})
 	timeout := 1200
@@ -2756,7 +2870,8 @@ func TestBhvRetries025_BaseApi_TheRetriesNeverExtendTheEndToEndTimeout(t *testin
 	}
 }
 
-func TestBhvRetries009_BaseApi_TimeoutAndMaxRetriesReachTheTransport(t *testing.T) {
+// bhv: retries009
+func TestBaseApi_TimeoutAndMaxRetriesReachTheTransport(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 429, retryAfter: "3600"}, scriptedReply{status: 200})
 	timeout := 2000
@@ -2775,7 +2890,8 @@ func TestBhvRetries009_BaseApi_TimeoutAndMaxRetriesReachTheTransport(t *testing.
 	}
 }
 
-func TestBhvRetries028_BaseApi_CancellingTheCallerDuringTheWaitStopsTheRetrying(t *testing.T) {
+// bhv: retries028
+func TestBaseApi_CancellingTheCallerDuringTheWaitStopsTheRetrying(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "30"}, scriptedReply{status: 200})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.Timeout(nil) }, nil)
@@ -2805,7 +2921,8 @@ func (a *rotatingAuth) AuthHeaders() map[string]string {
 	return map[string]string{"Authorization": "Bearer t" + string(rune('0'+a.calls.Add(1)))}
 }
 
-func TestBhvRetries005_BaseApi_ARetryAsksTheAuthenticatorForTheHeadersAgain(t *testing.T) {
+// bhv: retries005
+func TestBaseApi_ARetryAsksTheAuthenticatorForTheHeadersAgain(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 500, retryAfter: "0"}, scriptedReply{status: 200})
 	authObj := &rotatingAuth{baseApiAuth: *newBaseApiAuth()}
@@ -2821,7 +2938,8 @@ func TestBhvRetries005_BaseApi_ARetryAsksTheAuthenticatorForTheHeadersAgain(t *t
 	}
 }
 
-func TestBhvLanggo017_BaseApi_BaseRetriesAnetworkErrorThatHappenedBeforeAresponse(t *testing.T) {
+// bhv: langgo017
+func TestBaseApi_BaseRetriesAnetworkErrorThatHappenedBeforeAresponse(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2874,7 +2992,8 @@ func (c *failingApiClient) SendRequestWithOptions(method, url string, headers ma
 
 func (c *failingApiClient) Close() error { return nil }
 
-func TestBhvErrors036_BaseApi_TheErrorCarriesTheMethodAndThePathWithoutTheQueryString(t *testing.T) {
+// bhv: errors036
+func TestBaseApi_TheErrorCarriesTheMethodAndThePathWithoutTheQueryString(t *testing.T) {
 	t.Parallel()
 	client := &failingApiClient{status: 404, body: `{"message":"gone"}`}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2898,7 +3017,8 @@ func TestBhvErrors036_BaseApi_TheErrorCarriesTheMethodAndThePathWithoutTheQueryS
 	}
 }
 
-func TestBhvErrors091_BaseApi_TheRenderedErrorMessageIncludesTheMethodAndPathWithPathParametersSubstituted(t *testing.T) {
+// bhv: errors091
+func TestBaseApi_TheRenderedErrorMessageIncludesTheMethodAndPathWithPathParametersSubstituted(t *testing.T) {
 	t.Parallel()
 	client := &failingApiClient{status: 500}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2915,7 +3035,8 @@ func TestBhvErrors091_BaseApi_TheRenderedErrorMessageIncludesTheMethodAndPathWit
 	}
 }
 
-func TestBhvErrors057_BaseApi_ANetworkFailureErrorCarriesTheRequestMethodAndPath(t *testing.T) {
+// bhv: errors057
+func TestBaseApi_ANetworkFailureErrorCarriesTheRequestMethodAndPath(t *testing.T) {
 	t.Parallel()
 	client := &failingApiClient{err: apierrors.NewNetworkError("connection refused", nil)}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2949,7 +3070,8 @@ func (a *contextAuth) AuthHeadersOrErrorContext(ctx context.Context) (map[string
 	return map[string]string{"Authorization": "Bearer from-context"}, nil
 }
 
-func TestBhvMisc061_BaseApi_AnAuthenticatorThatMakesARequestReceivesTheCallersCancellationAndContextValues(t *testing.T) {
+// bhv: misc061
+func TestBaseApi_AnAuthenticatorThatMakesARequestReceivesTheCallersCancellationAndContextValues(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2967,7 +3089,8 @@ func TestBhvMisc061_BaseApi_AnAuthenticatorThatMakesARequestReceivesTheCallersCa
 	}
 }
 
-func TestBhvAuth013_BaseApi_CancellingACallStopsTheTokenRequestItStarted(t *testing.T) {
+// bhv: auth013
+func TestBaseApi_CancellingACallStopsTheTokenRequestItStarted(t *testing.T) {
 	t.Parallel()
 	release := make(chan struct{})
 	tokenServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2997,7 +3120,8 @@ func TestBhvAuth013_BaseApi_CancellingACallStopsTheTokenRequestItStarted(t *test
 
 // ── Per-call options ──
 
-func TestBhvOperations001_BaseApi_APerCallHeaderReplacesADefaultHeaderOfTheSameName(t *testing.T) {
+// bhv: operations001
+func TestBaseApi_APerCallHeaderReplacesADefaultHeaderOfTheSameName(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").DefaultHeader("X-Default", "client").Build()
@@ -3013,7 +3137,8 @@ func TestBhvOperations001_BaseApi_APerCallHeaderReplacesADefaultHeaderOfTheSameN
 	}
 }
 
-func TestBhvTransport070_BaseApi_APerCallTimeoutIsPassedToTheTransportAndNeverExceededByTheRequestDeadline(t *testing.T) {
+// bhv: transport070
+func TestBaseApi_APerCallTimeoutIsPassedToTheTransportAndNeverExceededByTheRequestDeadline(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3029,7 +3154,8 @@ func TestBhvTransport070_BaseApi_APerCallTimeoutIsPassedToTheTransportAndNeverEx
 	}
 }
 
-func TestBhvTransport002_BaseApi_TheTimeoutReachesTheTransportForThisCallOnly(t *testing.T) {
+// bhv: transport002
+func TestBaseApi_TheTimeoutReachesTheTransportForThisCallOnly(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3042,7 +3168,8 @@ func TestBhvTransport002_BaseApi_TheTimeoutReachesTheTransportForThisCallOnly(t 
 	}
 }
 
-func TestBhvTransport086_BaseApi_ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget(t *testing.T) {
+// bhv: transport086
+func TestBaseApi_ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
@@ -3062,7 +3189,8 @@ func TestBhvTransport086_BaseApi_ARequestThatExceedsItsTimeoutFailsWithTheNetwor
 	}
 }
 
-func TestBhvLanggo018_BaseApi_BasePerCallTimeoutLongerThanTheClientsLetsAslowResponseThrough(t *testing.T) {
+// bhv: langgo018
+func TestBaseApi_BasePerCallTimeoutLongerThanTheClientsLetsAslowResponseThrough(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(250 * time.Millisecond)
@@ -3093,7 +3221,8 @@ func countingFailureServer(hits *atomic.Int32) *httptest.Server {
 	}))
 }
 
-func TestBhvRetries014_BaseApi_APerCallMaxRetriesOf0DisablesTheRetriesTheTransportAllows(t *testing.T) {
+// bhv: retries014
+func TestBaseApi_APerCallMaxRetriesOf0DisablesTheRetriesTheTransportAllows(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := countingFailureServer(&hits)
@@ -3116,7 +3245,8 @@ func TestBhvRetries014_BaseApi_APerCallMaxRetriesOf0DisablesTheRetriesTheTranspo
 	}
 }
 
-func TestBhvRetries004_BaseApi_APerCallMaxRetriesReplacesTheTransportSettingForThatCallOnly(t *testing.T) {
+// bhv: retries004
+func TestBaseApi_APerCallMaxRetriesReplacesTheTransportSettingForThatCallOnly(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := countingFailureServer(&hits)
@@ -3139,7 +3269,8 @@ func TestBhvRetries004_BaseApi_APerCallMaxRetriesReplacesTheTransportSettingForT
 	}
 }
 
-func TestBhvAuthintegration011_BaseApi_HasNoPerCallAuthenticatorOnAnyOptionsObject(t *testing.T) {
+// bhv: authintegration011
+func TestBaseApi_HasNoPerCallAuthenticatorOnAnyOptionsObject(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3167,7 +3298,8 @@ func headerCredential(name, value string) *baseApiAuth {
 
 // A scheme credential takes the place of the client-level authenticator: the
 // operation sends its scheme's header and not the client's.
-func TestBhvAuthintegration003_BaseApi_ASchemeCredentialWinsOverTheClientAuthenticatorWhichIsTheFallback(t *testing.T) {
+// bhv: authintegration003
+func TestBaseApi_ASchemeCredentialWinsOverTheClientAuthenticatorWhichIsTheFallback(t *testing.T) {
 	t.Parallel()
 	client := &authHeaderCapturingClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3187,7 +3319,8 @@ func TestBhvAuthintegration003_BaseApi_ASchemeCredentialWinsOverTheClientAuthent
 
 // Each operation sends the credential of one of its own schemes: AddPet takes
 // the bearer scheme and DeletePet the admin basic scheme.
-func TestBhvAuthintegration007_BaseApi_EachOperationSendsTheCredentialOfItsOwnScheme(t *testing.T) {
+// bhv: authintegration007
+func TestBaseApi_EachOperationSendsTheCredentialOfItsOwnScheme(t *testing.T) {
 	t.Parallel()
 	client := &authHeaderCapturingClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3211,7 +3344,8 @@ func TestBhvAuthintegration007_BaseApi_EachOperationSendsTheCredentialOfItsOwnSc
 // With no scheme credential matching the operation, the client-level
 // authenticator is used, and a credential of a scheme the operation does not
 // accept is never sent.
-func TestBhvAuthintegration008_BaseApi_ACallWithNoSchemeCredentialFallsBackToTheClientLevelAuthenticator(t *testing.T) {
+// bhv: authintegration008
+func TestBaseApi_ACallWithNoSchemeCredentialFallsBackToTheClientLevelAuthenticator(t *testing.T) {
 	t.Parallel()
 	client := &authHeaderCapturingClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3232,7 +3366,8 @@ func TestBhvAuthintegration008_BaseApi_ACallWithNoSchemeCredentialFallsBackToThe
 
 // When the client holds credentials for several schemes the operation accepts,
 // the one listed first in the spec is used.
-func TestBhvAuthintegration014_BaseApi_ResolvesTheCredentialOfTheFirstListedSchemeTheClientHolds(t *testing.T) {
+// bhv: authintegration014
+func TestBaseApi_ResolvesTheCredentialOfTheFirstListedSchemeTheClientHolds(t *testing.T) {
 	t.Parallel()
 	client := &authHeaderCapturingClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3254,7 +3389,8 @@ func TestBhvAuthintegration014_BaseApi_ResolvesTheCredentialOfTheFirstListedSche
 
 // An operation declared security:[] suppresses a configured api key on both the
 // header and the query, and so the key does not reach the wire.
-func TestBhvAuthintegration015_BaseApi_AnOperationWithEmptySecuritySuppressesAConfiguredAPIKeyAuthenticator(t *testing.T) {
+// bhv: authintegration015
+func TestBaseApi_AnOperationWithEmptySecuritySuppressesAConfiguredAPIKeyAuthenticator(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3276,7 +3412,8 @@ func TestBhvAuthintegration015_BaseApi_AnOperationWithEmptySecuritySuppressesACo
 
 // An operation declared security:[] sends no scheme credential, even when the
 // client holds one for a scheme that other operations use.
-func TestBhvAuthintegration016_BaseApi_AnOperationWithEmptySecuritySendsNoSchemeCredential(t *testing.T) {
+// bhv: authintegration016
+func TestBaseApi_AnOperationWithEmptySecuritySendsNoSchemeCredential(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3297,7 +3434,8 @@ func TestBhvAuthintegration016_BaseApi_AnOperationWithEmptySecuritySendsNoScheme
 
 // The WithHTTPInfo form reports no data for an empty binary body; the
 // convenience method turns that into the typed empty-body ApiError instead.
-func TestBhvSerializationwire006_BaseApi_EmptyBinaryBodyYieldsNull(t *testing.T) {
+// bhv: serializationwire006
+func TestBaseApi_EmptyBinaryBodyYieldsNull(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        "",
@@ -3314,7 +3452,8 @@ func TestBhvSerializationwire006_BaseApi_EmptyBinaryBodyYieldsNull(t *testing.T)
 	}
 }
 
-func TestBhvSerializationwire008_BaseApi_EmptyJsonObjectBodyIncludesContentType(t *testing.T) {
+// bhv: serializationwire008
+func TestBaseApi_EmptyJsonObjectBodyIncludesContentType(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3329,7 +3468,8 @@ func TestBhvSerializationwire008_BaseApi_EmptyJsonObjectBodyIncludesContentType(
 	}
 }
 
-func TestBhvSerializationwire010_BaseApi_OmittingAnOptionalStatusArraySendsNoStatusKeyInTheQuery(t *testing.T) {
+// bhv: serializationwire010
+func TestBaseApi_OmittingAnOptionalStatusArraySendsNoStatusKeyInTheQuery(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3340,7 +3480,8 @@ func TestBhvSerializationwire010_BaseApi_OmittingAnOptionalStatusArraySendsNoSta
 	}
 }
 
-func TestBhvSerializationwire011_BaseApi_FormOptionalNullFieldIsOmitted(t *testing.T) {
+// bhv: serializationwire011
+func TestBaseApi_FormOptionalNullFieldIsOmitted(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3357,7 +3498,8 @@ func TestBhvSerializationwire011_BaseApi_FormOptionalNullFieldIsOmitted(t *testi
 
 // Only the transient statuses are retried, and each is retried exactly once
 // when MaxRetries is 1.
-func TestBhvRetries021_BaseApi_RetriesExactlyTheRetryableStatuses(t *testing.T) {
+// bhv: retries021
+func TestBaseApi_RetriesExactlyTheRetryableStatuses(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{408, 429, 500, 502, 503, 504, 599} {
 		srv := newScriptedServer(t, scriptedReply{status: status, retryAfter: "0"})
@@ -3374,7 +3516,8 @@ func TestBhvRetries021_BaseApi_RetriesExactlyTheRetryableStatuses(t *testing.T) 
 
 // A 401 replays an OAuth2 request with a fresh token, but a multipart body is
 // never replayed: the first attempt may already have consumed its file part.
-func TestBhvRetries006_BaseApi_DoesNotReplayAMultipartBody(t *testing.T) {
+// bhv: retries006
+func TestBaseApi_DoesNotReplayAMultipartBody(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
@@ -3389,7 +3532,8 @@ func TestBhvRetries006_BaseApi_DoesNotReplayAMultipartBody(t *testing.T) {
 	}
 }
 
-func TestBhvOperations153_BaseApi_AnOperationWithNoChosenServerIsSentToTheClientBaseURL(t *testing.T) {
+// bhv: operations153
+func TestBaseApi_AnOperationWithNoChosenServerIsSentToTheClientBaseURL(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("https://base.example.com/api").Build()
@@ -3400,7 +3544,8 @@ func TestBhvOperations153_BaseApi_AnOperationWithNoChosenServerIsSentToTheClient
 	}
 }
 
-func TestBhvRetries044_BaseApi_WhenRequestIdsAreSuppliedEachRetryIsSentWithAnIdentifierThatDiffersFromEarlierOnes(t *testing.T) {
+// bhv: retries044
+func TestBaseApi_WhenRequestIdsAreSuppliedEachRetryIsSentWithAnIdentifierThatDiffersFromEarlierOnes(t *testing.T) {
 	t.Parallel()
 	ids := make(chan string, 10)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3435,7 +3580,8 @@ func TestBhvRetries044_BaseApi_WhenRequestIdsAreSuppliedEachRetryIsSentWithAnIde
 // ── The call hook ──
 
 // The default client retries a 503 response over a real connection and returns the later success.
-func TestBhvRetries048_Client_TheDefaultClientRetriesA503OverARealConnectionAndReturnsTheLaterSuccess(t *testing.T) {
+// bhv: retries048
+func TestClient_TheDefaultClientRetriesA503OverARealConnectionAndReturnsTheLaterSuccess(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3462,7 +3608,8 @@ func TestBhvRetries048_Client_TheDefaultClientRetriesA503OverARealConnectionAndR
 }
 
 // A Retry-After header given as an HTTP date is honoured: the request is retried no earlier than that date.
-func TestBhvRetries050_Client_ARetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate(t *testing.T) {
+// bhv: retries050
+func TestClient_ARetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate(t *testing.T) {
 	t.Parallel()
 	retryAt := time.Now().Add(2 * time.Second).UTC().Truncate(time.Second)
 	var hits atomic.Int32
@@ -3493,7 +3640,8 @@ func TestBhvRetries050_Client_ARetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheT
 }
 
 // All attempts and their waits stay within the caller's timeout, and a wait that would overrun it is not taken.
-func TestBhvRetries047_Client_AllAttemptsAndTheirWaitsStayWithinTheCallersTimeoutAndAnOverrunningWaitIsSkipped(t *testing.T) {
+// bhv: retries047
+func TestClient_AllAttemptsAndTheirWaitsStayWithinTheCallersTimeoutAndAnOverrunningWaitIsSkipped(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Retry-After", "30")
@@ -3622,7 +3770,8 @@ func hookedStubApi(baseURL string, hook petstore.CallHook) (*petstore.PetApi, *h
 	return petstore.NewPetApi(stub, config, nil, petstore.Credentials{}), stub
 }
 
-func TestBhvHooks001_BaseApi_WithoutAHookSetACallSendsTheSameHeadersAndReturnsTheSameResultAsBefore(t *testing.T) {
+// bhv: hooks001
+func TestBaseApi_WithoutAHookSetACallSendsTheSameHeadersAndReturnsTheSameResultAsBefore(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL("https://api.example.com").Build()
 	if config.CallHook() != nil {
@@ -3640,7 +3789,8 @@ func TestBhvHooks001_BaseApi_WithoutAHookSetACallSendsTheSameHeadersAndReturnsTh
 	}
 }
 
-func TestBhvHooks002_BaseApi_StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutItsQuery(t *testing.T) {
+// bhv: hooks002
+func TestBaseApi_StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutItsQuery(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3679,7 +3829,8 @@ func TestBhvHooks002_BaseApi_StartIsCalledOncePerCallWithTheOperationIdMethodAnd
 	}
 }
 
-func TestBhvHooks003_BaseApi_ServerAddressIsTheHostWithoutPortAndWithoutTheBracketsOfAnIPv6Literal(t *testing.T) {
+// bhv: hooks003
+func TestBaseApi_ServerAddressIsTheHostWithoutPortAndWithoutTheBracketsOfAnIPv6Literal(t *testing.T) {
 	t.Parallel()
 	for baseURL, want := range map[string]string{
 		"https://API.Example.COM:8443/v1": "api.example.com",
@@ -3698,7 +3849,8 @@ func TestBhvHooks003_BaseApi_ServerAddressIsTheHostWithoutPortAndWithoutTheBrack
 	}
 }
 
-func TestBhvHooks004_BaseApi_AHeaderTheHookSetsReachesTheServer(t *testing.T) {
+// bhv: hooks004
+func TestBaseApi_AHeaderTheHookSetsReachesTheServer(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 200})
 	hook := &hookRecorder{edit: func(headers map[string]string) { headers["X-Hook"] = "from-hook" }}
@@ -3714,7 +3866,8 @@ func TestBhvHooks004_BaseApi_AHeaderTheHookSetsReachesTheServer(t *testing.T) {
 	}
 }
 
-func TestBhvHooks005_BaseApi_StartSeesTheFinalHeaderSetAndCanReplaceOneOfItsHeaders(t *testing.T) {
+// bhv: hooks005
+func TestBaseApi_StartSeesTheFinalHeaderSetAndCanReplaceOneOfItsHeaders(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 200})
 	hook := &hookRecorder{edit: func(headers map[string]string) { headers["Authorization"] = "Bearer replaced" }}
@@ -3739,7 +3892,8 @@ func TestBhvHooks005_BaseApi_StartSeesTheFinalHeaderSetAndCanReplaceOneOfItsHead
 	}
 }
 
-func TestBhvHooks006_BaseApi_AHeaderSetByAHookIsSentOnEveryAttemptOfTheCallIncludingRetriesAndReplays(t *testing.T) {
+// bhv: hooks006
+func TestBaseApi_AHeaderSetByAHookIsSentOnEveryAttemptOfTheCallIncludingRetriesAndReplays(t *testing.T) {
 	t.Parallel()
 	retried := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "0"}, scriptedReply{status: 200})
 	hook := &hookRecorder{edit: func(headers map[string]string) { headers["X-Hook"] = "kept" }}
@@ -3767,7 +3921,8 @@ func TestBhvHooks006_BaseApi_AHeaderSetByAHookIsSentOnEveryAttemptOfTheCallInclu
 	}
 }
 
-func TestBhvHooks007_BaseApi_FreshAuthenticationHeadersOfAReplayReplaceAHookHeaderOfTheSameName(t *testing.T) {
+// bhv: hooks007
+func TestBaseApi_FreshAuthenticationHeadersOfAReplayReplaceAHookHeaderOfTheSameName(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	hook := &hookRecorder{edit: func(headers map[string]string) { headers["Authorization"] = "Bearer hooked" }}
@@ -3782,7 +3937,8 @@ func TestBhvHooks007_BaseApi_FreshAuthenticationHeadersOfAReplayReplaceAHookHead
 	}
 }
 
-func TestBhvHooks008_BaseApi_ACallThatIsRetriedByTheTransportCallsStartOnceAndFinishOnce(t *testing.T) {
+// bhv: hooks008
+func TestBaseApi_ACallThatIsRetriedByTheTransportCallsStartOnceAndFinishOnce(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "0"}, scriptedReply{status: 503, retryAfter: "0"}, scriptedReply{status: 200})
 	hook := &hookRecorder{}
@@ -3802,7 +3958,8 @@ func TestBhvHooks008_BaseApi_ACallThatIsRetriedByTheTransportCallsStartOnceAndFi
 	}
 }
 
-func TestBhvHooks009_BaseApi_ThePlainAndTheWithHttpInfoVariantOfAnOperationCallTheHookOnceEach(t *testing.T) {
+// bhv: hooks009
+func TestBaseApi_ThePlainAndTheWithHttpInfoVariantOfAnOperationCallTheHookOnceEach(t *testing.T) {
 	t.Parallel()
 	hook := &hookRecorder{}
 	api, _ := hookedStubApi("https://api.example.com", hook)
@@ -3821,7 +3978,8 @@ func TestBhvHooks009_BaseApi_ThePlainAndTheWithHttpInfoVariantOfAnOperationCallT
 	}
 }
 
-func TestBhvHooks011_BaseApi_FinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx(t *testing.T) {
+// bhv: hooks011
+func TestBaseApi_FinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3841,7 +3999,8 @@ func TestBhvHooks011_BaseApi_FinishGetsTheStatusAndLowerCasedResponseHeadersWith
 	}
 }
 
-func TestBhvHooks012_BaseApi_FinishGetsTheStatusHeadersAndTheSameTypedAPIErrorTheCallerReceives(t *testing.T) {
+// bhv: hooks012
+func TestBaseApi_FinishGetsTheStatusHeadersAndTheSameTypedAPIErrorTheCallerReceives(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 404})
 	hook := &hookRecorder{}
@@ -3862,7 +4021,8 @@ func TestBhvHooks012_BaseApi_FinishGetsTheStatusHeadersAndTheSameTypedAPIErrorTh
 	}
 }
 
-func TestBhvHooks013_BaseApi_FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived(t *testing.T) {
+// bhv: hooks013
+func TestBaseApi_FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived(t *testing.T) {
 	t.Parallel()
 	/* Port 1 refuses the connection; a closed test server's port can be taken by a
 	 * parallel test, which then answers this request. */
@@ -3882,7 +4042,8 @@ func TestBhvHooks013_BaseApi_FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenN
 	}
 }
 
-func TestBhvHooks014_BaseApi_FinishGetsTheTimeoutErrorWhenTheEndToEndBudgetRunsOut(t *testing.T) {
+// bhv: hooks014
+func TestBaseApi_FinishGetsTheTimeoutErrorWhenTheEndToEndBudgetRunsOut(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
@@ -3906,7 +4067,8 @@ func TestBhvHooks014_BaseApi_FinishGetsTheTimeoutErrorWhenTheEndToEndBudgetRunsO
 	}
 }
 
-func TestBhvHooks015_BaseApi_FinishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutError(t *testing.T) {
+// bhv: hooks015
+func TestBaseApi_FinishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutError(t *testing.T) {
 	t.Parallel()
 	arrived := make(chan struct{}, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3936,7 +4098,8 @@ func TestBhvHooks015_BaseApi_FinishGetsTheCancellationAndTheCallRethrowsItNeverA
 	}
 }
 
-func TestBhvHooks016_BaseApi_FinishGetsTheSerializationErrorWithTheStatusThatArrivedWhenDecodingFails(t *testing.T) {
+// bhv: hooks016
+func TestBaseApi_FinishGetsTheSerializationErrorWithTheStatusThatArrivedWhenDecodingFails(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3958,7 +4121,8 @@ func TestBhvHooks016_BaseApi_FinishGetsTheSerializationErrorWithTheStatusThatArr
 	}
 }
 
-func TestBhvHooks017_BaseApi_FinishIsCalledWhenTheRequestBodyCannotBeEncodedAndNothingIsSent(t *testing.T) {
+// bhv: hooks017
+func TestBaseApi_FinishIsCalledWhenTheRequestBodyCannotBeEncodedAndNothingIsSent(t *testing.T) {
 	t.Parallel()
 	hook := &hookRecorder{}
 	api, stub := hookedStubApi("https://api.example.com", hook)
@@ -3979,7 +4143,8 @@ func TestBhvHooks017_BaseApi_FinishIsCalledWhenTheRequestBodyCannotBeEncodedAndN
 	}
 }
 
-func TestBhvHooks018_BaseApi_AnErrorThrownByStartReachesTheCallerUnchangedWithNothingSent(t *testing.T) {
+// bhv: hooks018
+func TestBaseApi_AnErrorThrownByStartReachesTheCallerUnchangedWithNothingSent(t *testing.T) {
 	t.Parallel()
 	refusal := errors.New("refused by the hook")
 	hook := &hookRecorder{startErr: refusal}
@@ -3998,7 +4163,8 @@ func TestBhvHooks018_BaseApi_AnErrorThrownByStartReachesTheCallerUnchangedWithNo
 	}
 }
 
-func TestBhvHooks019_BaseApi_AnErrorThrownByFinishIsSwallowedAndTheCallerStillGetsItsOwnResultOrError(t *testing.T) {
+// bhv: hooks019
+func TestBaseApi_AnErrorThrownByFinishIsSwallowedAndTheCallerStillGetsItsOwnResultOrError(t *testing.T) {
 	t.Parallel()
 	hook := &hookRecorder{panicOnFinish: true}
 	api, stub := hookedStubApi("https://api.example.com", hook)
@@ -4016,7 +4182,8 @@ func TestBhvHooks019_BaseApi_AnErrorThrownByFinishIsSwallowedAndTheCallerStillGe
 	}
 }
 
-func TestBhvHooks021_BaseApi_TheUrlGivenToTheHookNeverCarriesTheQueryStringOrTheFragment(t *testing.T) {
+// bhv: hooks021
+func TestBaseApi_TheUrlGivenToTheHookNeverCarriesTheQueryStringOrTheFragment(t *testing.T) {
 	t.Parallel()
 	hook := &hookRecorder{}
 	api, stub := hookedStubApi("https://api.example.com/base", hook)
@@ -4035,7 +4202,8 @@ func TestBhvHooks021_BaseApi_TheUrlGivenToTheHookNeverCarriesTheQueryStringOrThe
 	}
 }
 
-func TestBhvMisc159_BaseApi_A401IsReplayedOnceEvenWithRetriesOffWhenAnAuthenticatorCanRefresh(t *testing.T) {
+// bhv: misc159
+func TestBaseApi_A401IsReplayedOnceEvenWithRetriesOffWhenAnAuthenticatorCanRefresh(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
@@ -4048,7 +4216,8 @@ func TestBhvMisc159_BaseApi_A401IsReplayedOnceEvenWithRetriesOffWhenAnAuthentica
 	}
 }
 
-func TestBhvMisc160_BaseApi_AnErrorThatIsNotANetworkFailureIsNeverRetried(t *testing.T) {
+// bhv: misc160
+func TestBaseApi_AnErrorThatIsNotANetworkFailureIsNeverRetried(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 400, retryAfter: "0"})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(3) }, nil)
@@ -4076,7 +4245,8 @@ func newDroppingServer(t *testing.T) *scriptedServer {
 	return srv
 }
 
-func TestBhvMisc162_BaseApi_AfterADroppedConnectionAnIdempotentRequestIsSentAgainExactlyOnce(t *testing.T) {
+// bhv: misc162
+func TestBaseApi_AfterADroppedConnectionAnIdempotentRequestIsSentAgainExactlyOnce(t *testing.T) {
 	t.Parallel()
 	srv := newDroppingServer(t)
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(1) }, nil)
@@ -4089,7 +4259,8 @@ func TestBhvMisc162_BaseApi_AfterADroppedConnectionAnIdempotentRequestIsSentAgai
 	}
 }
 
-func TestBhvMisc163_BaseApi_AOneShotStreamBodyIsNotReplayedOnRetryWhileTextBytesAndAbsentBodiesAre(t *testing.T) {
+// bhv: misc163
+func TestBaseApi_AOneShotStreamBodyIsNotReplayedOnRetryWhileTextBytesAndAbsentBodiesAre(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(2) }, nil)
@@ -4100,7 +4271,8 @@ func TestBhvMisc163_BaseApi_AOneShotStreamBodyIsNotReplayedOnRetryWhileTextBytes
 	}
 }
 
-func TestBhvMisc164_BaseApi_ARetryWhoseWaitFitsWithinTheRemainingTimeoutBudgetIsSent(t *testing.T) {
+// bhv: misc164
+func TestBaseApi_ARetryWhoseWaitFitsWithinTheRemainingTimeoutBudgetIsSent(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "0"}, scriptedReply{status: 200})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { ms := 5000; b.Timeout(&ms) }, nil)
@@ -4113,7 +4285,8 @@ func TestBhvMisc164_BaseApi_ARetryWhoseWaitFitsWithinTheRemainingTimeoutBudgetIs
 	}
 }
 
-func TestBhvMisc165_BaseApi_ARequestBodyIsReplayedAcrossARedirectThatKeepsTheSamePlainTextScheme(t *testing.T) {
+// bhv: misc165
+func TestBaseApi_ARequestBodyIsReplayedAcrossARedirectThatKeepsTheSamePlainTextScheme(t *testing.T) {
 	t.Parallel()
 	var received atomic.Value
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4137,7 +4310,8 @@ func TestBhvMisc165_BaseApi_ARequestBodyIsReplayedAcrossARedirectThatKeepsTheSam
 	}
 }
 
-func TestBhvMisc166_BaseApi_ACallThatDisablesItsDeadlineIsNotCutShortWhileItWaitsToRetry(t *testing.T) {
+// bhv: misc166
+func TestBaseApi_ACallThatDisablesItsDeadlineIsNotCutShortWhileItWaitsToRetry(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "1"}, scriptedReply{status: 200})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.Timeout(nil) }, nil)
@@ -4150,7 +4324,8 @@ func TestBhvMisc166_BaseApi_ACallThatDisablesItsDeadlineIsNotCutShortWhileItWait
 	}
 }
 
-func TestBhvMisc167_BaseApi_ARequestStillReceivingARetryableStatusIsAttemptedUpToTheLimitThenFails(t *testing.T) {
+// bhv: misc167
+func TestBaseApi_ARequestStillReceivingARetryableStatusIsAttemptedUpToTheLimitThenFails(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(2) }, nil)
@@ -4164,7 +4339,8 @@ func TestBhvMisc167_BaseApi_ARequestStillReceivingARetryableStatusIsAttemptedUpT
 	}
 }
 
-func TestBhvMisc168_BaseApi_WithNoRetrySettingAFailingRequestIsSentThreeTimesWithPausesBetween(t *testing.T) {
+// bhv: misc168
+func TestBaseApi_WithNoRetrySettingAFailingRequestIsSentThreeTimesWithPausesBetween(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 500})
 	api := retryApi(t, srv, nil, nil)
@@ -4179,7 +4355,8 @@ func TestBhvMisc168_BaseApi_WithNoRetrySettingAFailingRequestIsSentThreeTimesWit
 	}
 }
 
-func TestBhvMisc170_BaseApi_ATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried(t *testing.T) {
+// bhv: misc170
+func TestBaseApi_ATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried(t *testing.T) {
 	t.Parallel()
 	var connections atomic.Int32
 	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4203,7 +4380,8 @@ func TestBhvMisc170_BaseApi_ATLSOrCertificateFailureIsANetworkErrorOnTheFirstAtt
 	}
 }
 
-func TestBhvMisc171_BaseApi_APerCallRetryCountAboveTheTransportLimitAppliesToThatCallAndAllowsMore(t *testing.T) {
+// bhv: misc171
+func TestBaseApi_APerCallRetryCountAboveTheTransportLimitAppliesToThatCallAndAllowsMore(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 500})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(1) }, nil)
@@ -4214,7 +4392,8 @@ func TestBhvMisc171_BaseApi_APerCallRetryCountAboveTheTransportLimitAppliesToTha
 	}
 }
 
-func TestBhvMisc172_BaseApi_ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503(t *testing.T) {
+// bhv: misc172
+func TestBaseApi_ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503(t *testing.T) {
 	t.Parallel()
 	var tokenHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4242,7 +4421,8 @@ func TestBhvMisc172_BaseApi_ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhen
 }
 
 // A request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused.
-func TestBhvMisc173_BaseApi_ABodyIsReplayedAcrossA307Or308FromHTTPSToHTTPOnlyWhenItIsEmpty(t *testing.T) {
+// bhv: misc173
+func TestBaseApi_ABodyIsReplayedAcrossA307Or308FromHTTPSToHTTPOnlyWhenItIsEmpty(t *testing.T) {
 	t.Parallel()
 	for _, body := range [][]byte{{}, []byte("payload")} {
 		var hits atomic.Int32
@@ -4283,7 +4463,8 @@ func TestBhvMisc173_BaseApi_ABodyIsReplayedAcrossA307Or308FromHTTPSToHTTPOnlyWhe
 	}
 }
 
-func TestBhvMisc177_BaseApi_ADefaultContentTypeHeaderInAnyLetterCaseIsNotSentWhenTheRequestHasNoBody(t *testing.T) {
+// bhv: misc177
+func TestBaseApi_ADefaultContentTypeHeaderInAnyLetterCaseIsNotSentWhenTheRequestHasNoBody(t *testing.T) {
 	t.Parallel()
 	var contentType string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4308,7 +4489,8 @@ func TestBhvMisc177_BaseApi_ADefaultContentTypeHeaderInAnyLetterCaseIsNotSentWhe
 }
 
 // The headers of a received response are copied onto the error raised for that response.
-func TestBhvMisc281_BaseApi_HeadersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse(t *testing.T) {
+// bhv: misc281
+func TestBaseApi_HeadersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Trace", "trace-281")
@@ -4328,7 +4510,8 @@ func TestBhvMisc281_BaseApi_HeadersFromAReceivedResponseAreCopiedOntoTheErrorRai
 }
 
 // A network failure after the connection drops keeps the transport error as its cause.
-func TestBhvMisc282_BaseApi_ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause(t *testing.T) {
+// bhv: misc282
+func TestBaseApi_ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause(t *testing.T) {
 	t.Parallel()
 	srv := newDroppingServer(t)
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
@@ -4344,7 +4527,8 @@ func TestBhvMisc282_BaseApi_ANetworkFailureAfterTheConnectionDropsKeepsTheTransp
 }
 
 // A generated call raises the typed error that matches each status it receives.
-func TestBhvMisc284_BaseApi_ATypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError(t *testing.T) {
+// bhv: misc284
+func TestBaseApi_ATypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		status int
@@ -4368,7 +4552,8 @@ func TestBhvMisc284_BaseApi_ATypedErrorStatusSuchAs400404409422Or500RaisesThatTy
 	}
 }
 
-func TestBhvMisc179_BaseApi_AnOperationWithAFormUrlencodedBodySendsTheFormUrlencodedContentType(t *testing.T) {
+// bhv: misc179
+func TestBaseApi_AnOperationWithAFormUrlencodedBodySendsTheFormUrlencodedContentType(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -4387,7 +4572,8 @@ func TestBhvMisc179_BaseApi_AnOperationWithAFormUrlencodedBodySendsTheFormUrlenc
 	}
 }
 
-func TestBhvMisc180_BaseApi_TheInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive(t *testing.T) {
+// bhv: misc180
+func TestBaseApi_TheInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").
 		DefaultHeader("X-Visible", "shown-value").
@@ -4403,7 +4589,8 @@ func TestBhvMisc180_BaseApi_TheInspectFormShowsTheValuesOfDefaultHeadersWhoseNam
 	}
 }
 
-func TestBhvMisc181_BaseApi_ContentPlacedInAHeaderIsSentExactlyAsSerialisedWithNoPercentEncodingApplied(t *testing.T) {
+// bhv: misc181
+func TestBaseApi_ContentPlacedInAHeaderIsSentExactlyAsSerialisedWithNoPercentEncodingApplied(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var got string
@@ -4426,7 +4613,8 @@ func TestBhvMisc181_BaseApi_ContentPlacedInAHeaderIsSentExactlyAsSerialisedWithN
 	}
 }
 
-func TestBhvMisc189_BaseApi_TheAPIKeyQueryWrapperSendsItsKeyAsTheApiKeyQueryParameterOnTheWire(t *testing.T) {
+// bhv: misc189
+func TestBaseApi_TheAPIKeyQueryWrapperSendsItsKeyAsTheApiKeyQueryParameterOnTheWire(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var got string
@@ -4451,7 +4639,8 @@ func TestBhvMisc189_BaseApi_TheAPIKeyQueryWrapperSendsItsKeyAsTheApiKeyQueryPara
 	}
 }
 
-func TestBhvMisc190_BaseApi_PrintedOutputOfTheAuthenticatorHidesTheSecret(t *testing.T) {
+// bhv: misc190
+func TestBaseApi_PrintedOutputOfTheAuthenticatorHidesTheSecret(t *testing.T) {
 	t.Parallel()
 	authObj, err := auth.NewBearerAuthenticator("http://localhost", "super-secret-token")
 	if err != nil {
@@ -4462,7 +4651,8 @@ func TestBhvMisc190_BaseApi_PrintedOutputOfTheAuthenticatorHidesTheSecret(t *tes
 	}
 }
 
-func TestBhvMisc191_BaseApi_AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError(t *testing.T) {
+// bhv: misc191
+func TestBaseApi_AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError(t *testing.T) {
 	t.Parallel()
 	authObj := newBaseApiAuth()
 	authObj.cookies["bad;name"] = "value"
@@ -4479,7 +4669,8 @@ func TestBhvMisc191_BaseApi_AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgu
 	}
 }
 
-func TestBhvMisc192_BaseApi_AnAuthCookieMadeOnlyOfLegalCookieOctetsIsSentExactlyAsGiven(t *testing.T) {
+// bhv: misc192
+func TestBaseApi_AnAuthCookieMadeOnlyOfLegalCookieOctetsIsSentExactlyAsGiven(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var got string
@@ -4505,7 +4696,8 @@ func TestBhvMisc192_BaseApi_AnAuthCookieMadeOnlyOfLegalCookieOctetsIsSentExactly
 	}
 }
 
-func TestBhvMisc193_BaseApi_TheBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators(t *testing.T) {
+// bhv: misc193
+func TestBaseApi_TheBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators(t *testing.T) {
 	t.Parallel()
 	basic, err := auth.NewBasicAuthenticator("http://localhost", "user", "pass")
 	if err != nil {
@@ -4526,7 +4718,8 @@ func TestBhvMisc193_BaseApi_TheBasicAndBearerSchemeAuthenticatorsSendTheSameHead
 	}
 }
 
-func TestBhvMisc194_BaseApi_ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken(t *testing.T) {
+// bhv: misc194
+func TestBaseApi_ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var got string
@@ -4552,7 +4745,8 @@ func TestBhvMisc194_BaseApi_ATokenFromATokenProviderIsSentUnderTheSameBearerPref
 	}
 }
 
-func TestBhvMisc195_BaseApi_AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade(t *testing.T) {
+// bhv: misc195
+func TestBaseApi_AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 200})
 	provider := func(ctx context.Context) (string, error) { return "   ", nil }
@@ -4570,7 +4764,8 @@ func TestBhvMisc195_BaseApi_AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhen
 	}
 }
 
-func TestBhvMisc197_BaseApi_AnOperationWhoseSchemesTheClientDoesNotHoldIsServedByTheDefaultAuthenticator(t *testing.T) {
+// bhv: misc197
+func TestBaseApi_AnOperationWhoseSchemesTheClientDoesNotHoldIsServedByTheDefaultAuthenticator(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 200})
 	authObj, err := auth.NewBearerAuthenticator(srv.URL, "default-token")
@@ -4587,7 +4782,8 @@ func TestBhvMisc197_BaseApi_AnOperationWhoseSchemesTheClientDoesNotHoldIsServedB
 	}
 }
 
-func TestBhvMisc209_BaseApi_AVoidOperationIgnoresASuccessBodyOfAnyKindAndReturnsNoData(t *testing.T) {
+// bhv: misc209
+func TestBaseApi_AVoidOperationIgnoresASuccessBodyOfAnyKindAndReturnsNoData(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		contentType string
@@ -4611,7 +4807,8 @@ func TestBhvMisc209_BaseApi_AVoidOperationIgnoresASuccessBodyOfAnyKindAndReturns
 	}
 }
 
-func TestBhvMisc210_BaseApi_ADateTimeFormFieldIsEncodedInCanonicalFormWithColonsAndPlusSignEscaped(t *testing.T) {
+// bhv: misc210
+func TestBaseApi_ADateTimeFormFieldIsEncodedInCanonicalFormWithColonsAndPlusSignEscaped(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -4632,7 +4829,8 @@ func TestBhvMisc210_BaseApi_ADateTimeFormFieldIsEncodedInCanonicalFormWithColons
 	}
 }
 
-func TestBhvMisc212_BaseApi_A404Or500ResponseRaisesTheCorrespondingErrorThroughTheAPILayer(t *testing.T) {
+// bhv: misc212
+func TestBaseApi_A404Or500ResponseRaisesTheCorrespondingErrorThroughTheAPILayer(t *testing.T) {
 	t.Parallel()
 	notFound := newScriptedServer(t, scriptedReply{status: 404})
 	var nfe *apierrors.NotFoundError
@@ -4647,7 +4845,8 @@ func TestBhvMisc212_BaseApi_A404Or500ResponseRaisesTheCorrespondingErrorThroughT
 	}
 }
 
-func TestBhvMisc213_BaseApi_AnOptionalArrayQueryParameterIsSerializedInItsDeclaredStyleNeverBracketed(t *testing.T) {
+// bhv: misc213
+func TestBaseApi_AnOptionalArrayQueryParameterIsSerializedInItsDeclaredStyleNeverBracketed(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -4663,7 +4862,8 @@ func TestBhvMisc213_BaseApi_AnOptionalArrayQueryParameterIsSerializedInItsDeclar
 	}
 }
 
-func TestBhvMisc216_BaseApi_ABinaryResponseIsReturnedAsDecodedBytesWhileTheRawBodyKeepsTheEncodedText(t *testing.T) {
+// bhv: misc216
+func TestBaseApi_ABinaryResponseIsReturnedAsDecodedBytesWhileTheRawBodyKeepsTheEncodedText(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/png")
@@ -4689,7 +4889,8 @@ func TestBhvMisc216_BaseApi_ABinaryResponseIsReturnedAsDecodedBytesWhileTheRawBo
 	}
 }
 
-func TestBhvMisc217_BaseApi_ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATemporaryFile(t *testing.T) {
+// bhv: misc217
+func TestBaseApi_ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATemporaryFile(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var received [][]byte
@@ -4716,7 +4917,8 @@ func TestBhvMisc217_BaseApi_ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWr
 	}
 }
 
-func TestBhvMisc218_BaseApi_APerCallHeaderIsSentAndTakesPrecedenceOverAConfiguredHeaderOfTheSameName(t *testing.T) {
+// bhv: misc218
+func TestBaseApi_APerCallHeaderIsSentAndTakesPrecedenceOverAConfiguredHeaderOfTheSameName(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var values []string
@@ -4739,7 +4941,8 @@ func TestBhvMisc218_BaseApi_APerCallHeaderIsSentAndTakesPrecedenceOverAConfigure
 	}
 }
 
-func TestBhvMisc221_BaseApi_ACredentialIsSentWithTheSecuritySchemeTheOperationDeclaresSuchAsAnAPIKeyHeader(t *testing.T) {
+// bhv: misc221
+func TestBaseApi_ACredentialIsSentWithTheSecuritySchemeTheOperationDeclaresSuchAsAnAPIKeyHeader(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var apiKey, bearer string
@@ -4765,7 +4968,8 @@ func TestBhvMisc221_BaseApi_ACredentialIsSentWithTheSecuritySchemeTheOperationDe
 	}
 }
 
-func TestBhvMisc222_BaseApi_ASuccessResponseWithA201StatusAndAnEmptyBodyReturnsNoDataWithoutAnError(t *testing.T) {
+// bhv: misc222
+func TestBaseApi_ASuccessResponseWithA201StatusAndAnEmptyBodyReturnsNoDataWithoutAnError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusCreated)
@@ -4782,7 +4986,8 @@ func TestBhvMisc222_BaseApi_ASuccessResponseWithA201StatusAndAnEmptyBodyReturnsN
 	}
 }
 
-func TestBhvMisc223_BaseApi_ARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength(t *testing.T) {
+// bhv: misc223
+func TestBaseApi_ARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var method string
@@ -4809,7 +5014,8 @@ func TestBhvMisc223_BaseApi_ARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAnd
 	}
 }
 
-func TestBhvMisc225_BaseApi_A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse(t *testing.T) {
+// bhv: misc225
+func TestBaseApi_A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse(t *testing.T) {
 	t.Parallel()
 	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusFound)
@@ -4826,7 +5032,8 @@ func TestBhvMisc225_BaseApi_A3xxResponseWithNoLocationHeaderIsReturnedToTheCalle
 	}
 }
 
-func TestBhvMisc226_BaseApi_WithRedirectsFollowedA302IsFollowedToItsTargetAndTheFinal200IsReturned(t *testing.T) {
+// bhv: misc226
+func TestBaseApi_WithRedirectsFollowedA302IsFollowedToItsTargetAndTheFinal200IsReturned(t *testing.T) {
 	t.Parallel()
 	var targetHits atomic.Int32
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4846,7 +5053,8 @@ func TestBhvMisc226_BaseApi_WithRedirectsFollowedA302IsFollowedToItsTargetAndThe
 	}
 }
 
-func TestBhvMisc227_BaseApi_ANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain(t *testing.T) {
+// bhv: misc227
+func TestBaseApi_ANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4868,7 +5076,8 @@ func TestBhvMisc227_BaseApi_ANetworkErrorBeforeAnyResponseIsRetriedSoADroppedCon
 	}
 }
 
-func TestBhvMisc228_BaseApi_AnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay(t *testing.T) {
+// bhv: misc228
+func TestBaseApi_AnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "soon"}, scriptedReply{status: 200})
 	api := retryApi(t, srv, nil, nil)
@@ -4881,7 +5090,8 @@ func TestBhvMisc228_BaseApi_AnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUse
 	}
 }
 
-func TestBhvMisc229_BaseApi_APerCallMaxRetriesValueOverridesTheClientSettingForThatCall(t *testing.T) {
+// bhv: misc229
+func TestBaseApi_APerCallMaxRetriesValueOverridesTheClientSettingForThatCall(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 500}, scriptedReply{status: 500}, scriptedReply{status: 200})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
@@ -4894,7 +5104,8 @@ func TestBhvMisc229_BaseApi_APerCallMaxRetriesValueOverridesTheClientSettingForT
 	}
 }
 
-func TestBhvMisc230_BaseApi_AModelWithNoExtraPropertiesWritesExactlyItsDeclaredKeysWithNoNestedDataKey(t *testing.T) {
+// bhv: misc230
+func TestBaseApi_AModelWithNoExtraPropertiesWritesExactlyItsDeclaredKeysWithNoNestedDataKey(t *testing.T) {
 	t.Parallel()
 	data, err := json.Marshal(models.NewPet("Test", []string{}))
 	if err != nil {
@@ -4911,7 +5122,8 @@ func TestBhvMisc230_BaseApi_AModelWithNoExtraPropertiesWritesExactlyItsDeclaredK
 	}
 }
 
-func TestBhvMisc232_BaseApi_AStringPathParameterInExplicitSimpleStylePercentEncodesSlashes(t *testing.T) {
+// bhv: misc232
+func TestBaseApi_AStringPathParameterInExplicitSimpleStylePercentEncodesSlashes(t *testing.T) {
 	t.Parallel()
 	var mu sync.Mutex
 	var escaped string
@@ -4937,7 +5149,8 @@ type chosenServer struct{ url string }
 
 func (s chosenServer) GetUrl() string { return s.url }
 
-func TestBhvMisc219_BaseApi_AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt(t *testing.T) {
+// bhv: misc219
+func TestBaseApi_AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt(t *testing.T) {
 	t.Parallel()
 	base := newScriptedServer(t, scriptedReply{status: 200})
 	chosen := newScriptedServer(t, scriptedReply{status: 200})
@@ -4952,7 +5165,8 @@ func TestBhvMisc219_BaseApi_AnOperationWithSeveralServersSendsItsRequestToTheSer
 	}
 }
 
-func TestBhvMisc220_BaseApi_ACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBodysUnionType(t *testing.T) {
+// bhv: misc220
+func TestBaseApi_ACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBodysUnionType(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -4978,7 +5192,8 @@ func TestBhvMisc220_BaseApi_ACallReturningTheFullResponseKeepsTheStatusCodeAndDe
 }
 
 // Each listed error HTTP status from the server raises the SDK's API error carrying that status code.
-func TestBhvMisc264_BaseApi_EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatStatus(t *testing.T) {
+// bhv: misc264
+func TestBaseApi_EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatStatus(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{400, 401, 403, 404, 409, 422, 429, 500, 503} {
 		api := retryApi(t, newScriptedServer(t, scriptedReply{status: status}), func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
@@ -4993,7 +5208,8 @@ func TestBhvMisc264_BaseApi_EachListedErrorStatusFromTheServerRaisesTheSDKAPIErr
 }
 
 // A redirect to a non-HTTP scheme surfaces as an API error carrying the redirect status.
-func TestBhvMisc265_BaseApi_ARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus(t *testing.T) {
+// bhv: misc265
+func TestBaseApi_ARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus(t *testing.T) {
 	t.Parallel()
 	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "ftp://example.com/file", http.StatusFound)
@@ -5011,7 +5227,8 @@ func TestBhvMisc265_BaseApi_ARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryin
 }
 
 // An operation's query parameter is serialized when no authenticator is configured.
-func TestBhvMisc239_BaseApi_AnOperationsQueryParameterIsSerializedWhenNoAuthenticatorIsConfigured(t *testing.T) {
+// bhv: misc239
+func TestBaseApi_AnOperationsQueryParameterIsSerializedWhenNoAuthenticatorIsConfigured(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -5080,7 +5297,8 @@ func (c *bufferedOnlyClient) SendRequestWithOptions(method, url string, headers 
 
 func (c *bufferedOnlyClient) Close() error { return nil }
 
-func TestBhvStreaming008_BaseApi_ANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream(t *testing.T) {
+// bhv: streaming008
+func TestBaseApi_ANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	client := &scriptedStreamingClient{statuses: []int{404}, contentType: "application/json", body: []byte(`{"message":"gone"}`)}
@@ -5111,7 +5329,8 @@ func TestBhvStreaming008_BaseApi_ANon2xxStreamingCallRaisesTheTypedErrorWithTheS
 	}
 }
 
-func TestBhvStreaming014_BaseApi_AStreamingCallRetriesA503BeforeTheHeadersAndThenStreamsTheRetriedResponse(t *testing.T) {
+// bhv: streaming014
+func TestBaseApi_AStreamingCallRetriesA503BeforeTheHeadersAndThenStreamsTheRetriedResponse(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: "0"}, scriptedReply{status: 200})
 	api := retryApi(t, srv, nil, nil)
@@ -5132,7 +5351,8 @@ func TestBhvStreaming014_BaseApi_AStreamingCallRetriesA503BeforeTheHeadersAndThe
 	}
 }
 
-func TestBhvStreaming018_BaseApi_A401OnAStreamingCallRefreshesTheOAuth2TokenAndReplaysOnceBeforeTheStreamReturns(t *testing.T) {
+// bhv: streaming018
+func TestBaseApi_A401OnAStreamingCallRefreshesTheOAuth2TokenAndReplaysOnceBeforeTheStreamReturns(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
@@ -5162,7 +5382,8 @@ func TestBhvStreaming018_BaseApi_A401OnAStreamingCallRefreshesTheOAuth2TokenAndR
 	}
 }
 
-func TestBhvStreaming030_BaseApi_ATransportWithoutAStreamingMethodFailsAStreamCallAsUnsupportedBufferedCallsWork(t *testing.T) {
+// bhv: streaming030
+func TestBaseApi_ATransportWithoutAStreamingMethodFailsAStreamCallAsUnsupportedBufferedCallsWork(t *testing.T) {
 	t.Parallel()
 	transport := &bufferedOnlyClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -5215,7 +5436,8 @@ func assertConstraintRefused(t *testing.T, client *capturingApiClient, err error
 	}
 }
 
-func TestBhvModels706_BaseApi_ConstraintValidationIsOffByDefaultSoABodyBreakingAKeywordIsSentUnchanged(t *testing.T) {
+// bhv: models706
+func TestBaseApi_ConstraintValidationIsOffByDefaultSoABodyBreakingAKeywordIsSentUnchanged(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -5232,7 +5454,8 @@ func TestBhvModels706_BaseApi_ConstraintValidationIsOffByDefaultSoABodyBreakingA
 	}
 }
 
-func TestBhvModels707_BaseApi_ConstraintValidationRefusesEachBrokenKeyword(t *testing.T) {
+// bhv: models707
+func TestBaseApi_ConstraintValidationRefusesEachBrokenKeyword(t *testing.T) {
 	t.Parallel()
 	base := *models.NewAllowance()
 	rows := []struct {
@@ -5263,7 +5486,8 @@ func TestBhvModels707_BaseApi_ConstraintValidationRefusesEachBrokenKeyword(t *te
 	}
 }
 
-func TestBhvModels708_BaseApi_ConstraintValidationNamesThePathOfAHeldModel(t *testing.T) {
+// bhv: models708
+func TestBaseApi_ConstraintValidationNamesThePathOfAHeldModel(t *testing.T) {
 	t.Parallel()
 	base := *models.NewAllowance()
 	rows := []struct {
@@ -5284,7 +5508,8 @@ func TestBhvModels708_BaseApi_ConstraintValidationNamesThePathOfAHeldModel(t *te
 	}
 }
 
-func TestBhvModels709_BaseApi_ConstraintValidationSendsAValidBodyAndSkipsAbsentValues(t *testing.T) {
+// bhv: models709
+func TestBaseApi_ConstraintValidationSendsAValidBodyAndSkipsAbsentValues(t *testing.T) {
 	t.Parallel()
 	valid := models.NewAllowance().
 		WithLabel("abc").

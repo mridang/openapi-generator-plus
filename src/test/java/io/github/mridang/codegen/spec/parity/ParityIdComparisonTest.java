@@ -2,7 +2,7 @@ package io.github.mridang.codegen.spec.parity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -18,28 +18,41 @@ class ParityIdComparisonTest {
 
   private static final Map<String, String> STYLES =
       Map.of(
-          "java", "bhvTransport014RetriesOn503",
-          "kotlin", "bhvTransport014RetriesOn503",
-          "csharp", "BhvTransport014RetriesOn503",
-          "php", "test_bhv_transport_014_retries_on_503",
-          "python", "test_bhv_transport_014_retries_on_503",
-          "ruby", "test_0001_bhv transport 014 retries on 503",
-          "node", "bhv transport 014 retries on 503",
-          "dart", "bhv transport 014 retries on 503",
-          "go", "TestBhvTransport014_RetriesOn503",
-          "rust", "test_bhv_transport_014_retries_on_503");
+          "java", "RetriesOn503 | transport014",
+          "kotlin", "RetriesOn503 | transport014",
+          "csharp", "RetriesOn503 | transport014",
+          "php", "test_retries_on_503 | transport014",
+          "python", "test_retries_on_503 | transport014",
+          "ruby", "test_0001_retries on 503 | transport014",
+          "node", "retries on 503 | transport014",
+          "dart", "retries on 503 | transport014",
+          "go", "TestRetriesOn503 | transport014",
+          "rust", "test_retries_on_503 | transport014");
 
-  private static ParitySummary summary(String language, String... names) {
-    return new ParitySummary(
-        language, 1L, names.length, new TreeSet<>(), List.of(), Arrays.asList(names));
+  /**
+   * A summary of the reported tests, each written {@code "<reported name> | <id>"}, or just the
+   * name for a test whose metadata carries no id.
+   */
+  private static ParitySummary summary(String language, String... tests) {
+    List<String> names = new ArrayList<>();
+    Map<String, String> ids = new TreeMap<>();
+    for (String test : tests) {
+      int bar = test.lastIndexOf(" | ");
+      String name = bar < 0 ? test : test.substring(0, bar);
+      names.add(name);
+      if (bar >= 0) {
+        ids.put(name, test.substring(bar + 3));
+      }
+    }
+    return new ParitySummary(language, 1L, names.size(), new TreeSet<>(), List.of(), names, ids);
   }
 
   private static ParitySummary full(String language) {
     return summary(
         language,
-        STYLES.getOrDefault(language, "testBhvTransport014RetriesOn503()"),
-        "bhvRetries007BacksOff",
-        "bhvAuthoauth031Refreshes");
+        STYLES.getOrDefault(language, "testRetriesOn503() | transport014"),
+        "BacksOff | retries007",
+        "Refreshes | authoauth031");
   }
 
   private static Map<String, ParitySummary> present(String... languages) {
@@ -68,18 +81,18 @@ class ParityIdComparisonTest {
         "csharp",
         summary(
             "csharp",
-            "Test.Api.RetriesTest.BhvTransport014RetriesOn503(status: 502, expected: typeof(Foo))",
-            "Test.Api.RetriesTest.BhvTransport014RetriesOn503(status: 503, expected: typeof(Foo))",
-            "Test.Api.RetriesTest.BhvRetries007BacksOffBetweenAttempts()",
-            "Test.Api.AuthTest.BhvAuthoauth031RefreshesAnExpiredToken()"));
+            "Test.Api.RetriesTest.RetriesOn503(status: 502, expected: typeof(Foo)) | transport014",
+            "Test.Api.RetriesTest.RetriesOn503(status: 503, expected: typeof(Foo)) | transport014",
+            "Test.Api.RetriesTest.BacksOffBetweenAttempts() | retries007",
+            "Test.Api.AuthTest.RefreshesAnExpiredToken() | authoauth031"));
     present.put(
         "php",
         summary(
             "php",
-            "bhv transport 014 retries on 503 with data set \"(['abc'], 'abc') #1\"",
-            "bhv transport 014 retries on 503 with data set \"(['abc'], 'abc') #2\"",
-            "bhv retries 007 backs off between attempts",
-            "bhv authoauth 031 refreshes an expired token"));
+            "retries on 503 with data set \"(['abc'], 'abc') #1\" | transport014",
+            "retries on 503 with data set \"(['abc'], 'abc') #2\" | transport014",
+            "backs off between attempts | retries007",
+            "refreshes an expired token | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
   }
@@ -91,11 +104,11 @@ class ParityIdComparisonTest {
         "python",
         summary(
             "python",
-            "test_bhv_transport_014_retries_on_503[a-b-c]",
-            "test_bhv_transport_014_retries_on_503[d-e-f]",
-            "test_bhv_transport_014_retries_on_503[a[b]-a%5Bb%5D]",
-            "bhvRetries007BacksOff",
-            "bhvAuthoauth031Refreshes"));
+            "test_retries_on_503[a-b-c] | transport014",
+            "test_retries_on_503[d-e-f] | transport014",
+            "test_retries_on_503[a[b]-a%5Bb%5D] | transport014",
+            "BacksOff | retries007",
+            "Refreshes | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
   }
@@ -107,10 +120,10 @@ class ParityIdComparisonTest {
         "java",
         summary(
             "java",
-            "bhvTransport014RetriesOn503(String)[1]",
-            "bhvTransport014RetriesOn503(String)[2]",
-            "bhvRetries007BacksOff",
-            "bhvAuthoauth031Refreshes"));
+            "RetriesOn503(String)[1] | transport014",
+            "RetriesOn503(String)[2] | transport014",
+            "BacksOff | retries007",
+            "Refreshes | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
   }
@@ -122,10 +135,10 @@ class ParityIdComparisonTest {
         "go",
         summary(
             "go",
-            "TestBhvTransport014_RetriesOn503/sub_one",
-            "TestBhvTransport014_RetriesOn503/sub_two",
-            "bhvRetries007BacksOff",
-            "bhvAuthoauth031Refreshes"));
+            "TestRetriesOn503/sub_one | transport014",
+            "TestRetriesOn503/sub_two | transport014",
+            "BacksOff | retries007",
+            "Refreshes | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
   }
@@ -137,10 +150,10 @@ class ParityIdComparisonTest {
         "ruby",
         summary(
             "ruby",
-            "test_0005_bhv transport 014 retries on 503",
-            "test_0006_bhv transport 014 retries on 503",
-            "bhvRetries007BacksOff",
-            "bhvAuthoauth031Refreshes"));
+            "test_0005_retries on 503 | transport014",
+            "test_0006_retries on 503 | transport014",
+            "BacksOff | retries007",
+            "Refreshes | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
   }
@@ -152,10 +165,10 @@ class ParityIdComparisonTest {
         "csharp",
         summary(
             "csharp",
-            "Test.A.BhvTransport014RetriesOn503(character: \")\")",
-            "Test.A.BhvTransport014RetriesOn503(character: \"(\")",
-            "Test.A.BhvRetries007BacksOff()",
-            "Test.A.BhvAuthoauth031Refreshes()"));
+            "Test.A.RetriesOn503(character: \")\") | transport014",
+            "Test.A.RetriesOn503(character: \"(\") | transport014",
+            "Test.A.BacksOff() | retries007",
+            "Test.A.Refreshes() | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
   }
@@ -167,10 +180,10 @@ class ParityIdComparisonTest {
         "dart",
         summary(
             "dart",
-            "bhv transport 014 retries on 503",
-            "bhv transport 014 retries on 502",
-            "bhv retries 007 backs off",
-            "bhv authoauth 031 refreshes"));
+            "retries on 503 | transport014",
+            "retries on 502 | transport014",
+            "backs off | retries007",
+            "refreshes | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty()))
         .singleElement()
@@ -185,10 +198,10 @@ class ParityIdComparisonTest {
         "csharp",
         summary(
             "csharp",
-            "Test.Api.RetriesTest.BhvTransport014RetriesOn503()",
-            "Test.Api.OtherTest.BhvTransport014AlsoRetriesOn503()",
-            "Test.Api.RetriesTest.BhvRetries007BacksOffBetweenAttempts()",
-            "Test.Api.AuthTest.BhvAuthoauth031RefreshesAnExpiredToken()"));
+            "Test.Api.RetriesTest.RetriesOn503() | transport014",
+            "Test.Api.OtherTest.AlsoRetriesOn503() | transport014",
+            "Test.Api.RetriesTest.BacksOffBetweenAttempts() | retries007",
+            "Test.Api.AuthTest.RefreshesAnExpiredToken() | authoauth031"));
     present.put("java", full("java"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty()))
@@ -198,7 +211,7 @@ class ParityIdComparisonTest {
   @Test
   void shouldListAMissingIdWithItsPromise() {
     Map<String, ParitySummary> present = present("java");
-    present.put("go", summary("go", "TestBhvTransport014_Retries"));
+    present.put("go", summary("go", "TestRetries | transport014"));
 
     List<String> problems = compare(present, TestCatalogueExceptions.empty());
 
@@ -212,7 +225,7 @@ class ParityIdComparisonTest {
   @Test
   void shouldAcceptAMissingIdThatIsExcepted() {
     Map<String, ParitySummary> present = present("java");
-    present.put("go", summary("go", "TestBhvTransport014_Retries"));
+    present.put("go", summary("go", "TestRetries | transport014"));
     TestCatalogueExceptions exceptions =
         TestCatalogueExceptions.parse(
             "go | retries007 | no backoff hook\ngo | authoauth031 | no oauth in go");
@@ -250,16 +263,16 @@ class ParityIdComparisonTest {
         "python",
         summary(
             "python",
-            "test_bhv_transport_014_a",
-            "test_bhv_retries_007_b",
-            "test_bhv_authoauth_031_c",
-            "test_bhv_typo_999_d"));
+            "test_a | transport014",
+            "test_b | retries007",
+            "test_c | authoauth031",
+            "test_d | typo999"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty()))
         .singleElement()
         .asString()
         .contains("python: unknown ids")
-        .contains("typo999 (test_bhv_typo_999_d)");
+        .contains("typo999 (test_d)");
   }
 
   @Test
@@ -270,18 +283,37 @@ class ParityIdComparisonTest {
         "node",
         summary(
             "node",
-            "bhvTransport014A",
-            "bhvTransport014B",
-            "bhvRetries007C",
-            "bhvAuthoauth031D",
-            "bhvAuthoauth031E"));
+            "A | transport014",
+            "B | transport014",
+            "C | retries007",
+            "D | authoauth031",
+            "E | authoauth031"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty()))
         .singleElement()
         .asString()
         .contains("node: duplicate ids")
-        .contains("transport014 in bhvTransport014A, bhvTransport014B")
+        .contains("transport014 in A, B")
         .doesNotContain("authoauth031");
+  }
+
+  @Test
+  void shouldReadTheIdFromTheMetadataAndNeverFromTheName() {
+    Map<String, ParitySummary> present = present("java");
+    present.put(
+        "go",
+        summary(
+            "go",
+            "TestBhvTransport014_RetriesOn503",
+            "TestBacksOff | retries007",
+            "TestRefreshes | authoauth031"));
+
+    assertThat(compare(present, TestCatalogueExceptions.empty()))
+        .anySatisfy(
+            problem ->
+                assertThat(problem)
+                    .contains("go: tests without a behaviour id (1)")
+                    .contains("TestBhvTransport014_RetriesOn503"));
   }
 
   @Test
@@ -291,9 +323,9 @@ class ParityIdComparisonTest {
         "rust",
         summary(
             "rust",
-            "test_bhv_transport_014_a",
-            "test_bhv_retries_007_b",
-            "test_bhv_authoauth_031_c",
+            "test_a | transport014",
+            "test_b | retries007",
+            "test_c | authoauth031",
             "test_builder_is_fluent"));
 
     assertThat(compare(present, TestCatalogueExceptions.empty()))

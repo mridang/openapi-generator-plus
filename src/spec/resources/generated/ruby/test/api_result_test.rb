@@ -13,14 +13,16 @@ require 'petstore_client'
 describe Petstore::Client::ApiResult do
   parallelize_me!
 
-  it 'bhv_results_003 exposes status Code data raw Body and headers' do
+  # bhv: results003
+  it 'exposes status Code data raw Body and headers' do
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: {}
     )
     _(result.status_code).must_equal 200
   end
 
-  it 'bhv_results_004 an API result exposes the deserialized data' do
+  # bhv: results004
+  it 'an API result exposes the deserialized data' do
     data = { 'id' => 1, 'name' => 'Dogs' }
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: data, raw_body: '{"id":1,"name":"Dogs"}', headers: {}
@@ -28,21 +30,24 @@ describe Petstore::Client::ApiResult do
     _(result.data).must_equal data
   end
 
-  it 'bhv_results_001 allows nil data for empty responses' do
+  # bhv: results001
+  it 'allows nil data for empty responses' do
     result = Petstore::Client::ApiResult.new(
       status_code: 204, data: nil, raw_body: '', headers: {}
     )
     _(result.data).must_be_nil
   end
 
-  it 'bhv_results_005 a result exposes the raw response body' do
+  # bhv: results005
+  it 'a result exposes the raw response body' do
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '{"id":1}', headers: {}
     )
     _(result.raw_body).must_equal '{"id":1}'
   end
 
-  it 'bhv_results_002 exposes headers' do
+  # bhv: results002
+  it 'exposes headers' do
     headers = { 'Content-Type' => 'application/json', 'X-Request-Id' => 'abc123' }
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: headers
@@ -51,14 +56,16 @@ describe Petstore::Client::ApiResult do
     _(result.headers['Content-Type']).must_equal 'application/json'
   end
 
-  it 'bhv_results_006 the headers of an API result are a read only copy taken when the result is built' do
+  # bhv: results006
+  it 'the headers of an API result are a read only copy taken when the result is built' do
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: { 'Content-Type' => 'application/json' }
     )
     _(result.headers).must_be :frozen?
   end
 
-  it 'bhv_langruby_016 a result object does not freeze the hash the caller passed in' do
+  # bhv: langruby016
+  it 'a result object does not freeze the hash the caller passed in' do
     headers = { 'Content-Type' => 'application/json' }
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: headers

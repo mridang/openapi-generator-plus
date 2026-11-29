@@ -7,14 +7,16 @@ describe 'Composed Schema' do
   parallelize_me!
 
   describe 'oneOf with discriminator: PetFood' do
-    it 'bhv_unions_012 pet Food deserialize dry food' do
+    # bhv: unions012
+    it 'pet Food deserialize dry food' do
       json = '{"foodType":"dry","weightKg":2.5}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood')
 
       _(result).must_be_kind_of({{moduleName}}::Models::DryFood)
     end
 
-    it 'bhv_unions_001 a factory wraps its variant and only its is accessor answers true' do
+    # bhv: unions001
+    it 'a factory wraps its variant and only its is accessor answers true' do
       food = {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5}', 'PetFood')
 
       _({{moduleName}}::Models::PetFood.as_dry_food(food)).must_be_same_as(food)
@@ -23,7 +25,8 @@ describe 'Composed Schema' do
       _({{moduleName}}::Models::PetFood.wet_food_variant?(food)).must_equal(false)
     end
 
-    it 'bhv_langruby_026 a composed schema variant can be built through its typed factory and other types are rejected' do
+    # bhv: langruby026
+    it 'a composed schema variant can be built through its typed factory and other types are rejected' do
       dry = {{moduleName}}::Models::DryFood.new(weight_kg: 2.5)
 
       _({{moduleName}}::Models::PetFood.from_dry_food(dry)).must_be_same_as(dry)
@@ -31,14 +34,16 @@ describe 'Composed Schema' do
       _(error.message).must_equal("Expected a WetFood for PetFood, got #{dry.class}")
     end
 
-    it 'bhv_unions_013 pet Food deserialize wet food' do
+    # bhv: unions013
+    it 'pet Food deserialize wet food' do
       json = '{"foodType":"wet","volumeMl":400}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood')
 
       _(result).must_be_kind_of({{moduleName}}::Models::WetFood)
     end
 
-    it 'bhv_unions_016 raises Serialization Error for unknown discriminator value' do
+    # bhv: unions016
+    it 'raises Serialization Error for unknown discriminator value' do
       # Gap L / 4.7: union deserialise with an unmapped discriminator
       # raises SerializationError instead of falling through to the
       # base type. Aligns Ruby with Python / Swift / Dart / Go / Rust.
@@ -47,19 +52,22 @@ describe 'Composed Schema' do
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_serialization_082 a missing or null discriminator property makes decoding fail naming the missing key' do
+    # bhv: serialization082
+    it 'a missing or null discriminator property makes decoding fail naming the missing key' do
       json = '{"weightKg":2.5}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_unions_015 raises Serialization Error for missing discriminator' do
+    # bhv: unions015
+    it 'raises Serialization Error for missing discriminator' do
       json = '{"weightKg":2.5}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_unions_024 throws when discriminator value is empty' do
+    # bhv: unions024
+    it 'throws when discriminator value is empty' do
       # An empty discriminator value matches no listed mapping and must raise
       # rather than route to a structurally-fitting variant.
       json = '{"foodType":"","weightKg":2.5}'
@@ -67,7 +75,8 @@ describe 'Composed Schema' do
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_unions_026 unknown discriminator error names the offending value' do
+    # bhv: unions026
+    it 'unknown discriminator error names the offending value' do
       # CS4: the error message must surface the offending discriminator value
       # so callers can diagnose server/spec drift.
       json = '{"foodType":"raw","calories":300}'
@@ -76,18 +85,21 @@ describe 'Composed Schema' do
       _(err.message).must_include('raw')
     end
 
-    it 'bhv_serializationobject_128 resolve One Of returns first matching variant' do
+    # bhv: serializationobject128
+    it 'resolve One Of returns first matching variant' do
       result = {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5}', 'PetFood')
 
       _(result).must_be_kind_of({{moduleName}}::Models::DryFood)
     end
 
-    it 'bhv_serializationobject_129 resolve One Of throws when no variant matches' do
+    # bhv: serializationobject129
+    it 'resolve One Of throws when no variant matches' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"raw","calories":300}', 'PetFood') }
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_unions_020 serializes Dry Food back to JSON' do
+    # bhv: unions020
+    it 'serializes Dry Food back to JSON' do
       json = '{"foodType":"dry","weightKg":2.5}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood')
       serialized = {{moduleName}}::ObjectSerializer.serialize(result)
@@ -95,7 +107,8 @@ describe 'Composed Schema' do
       _(serialized).must_include('dry')
     end
 
-    it 'bhv_unions_045 two union values built from the same data compare equal decoded or built by a factory' do
+    # bhv: unions045
+    it 'two union values built from the same data compare equal decoded or built by a factory' do
       left = {{moduleName}}::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
       right = {{moduleName}}::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
       other = {{moduleName}}::ObjectSerializer.deserialize('"BQYHCA=="', 'SetPetAvatarThumbnailRequest')
@@ -109,7 +122,8 @@ describe 'Composed Schema' do
       _(food.hash).must_equal(same_food.hash)
     end
 
-    it 'bhv_unions_029 one Of wrappers have value equality' do
+    # bhv: unions029
+    it 'one Of wrappers have value equality' do
       left = {{moduleName}}::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
       right = {{moduleName}}::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
       other = {{moduleName}}::ObjectSerializer.deserialize('"BQYHCA=="', 'SetPetAvatarThumbnailRequest')
@@ -123,20 +137,23 @@ describe 'Composed Schema' do
       _(food.hash).must_equal(same_food.hash)
     end
 
-    it 'bhv_misc_294 a subtype payload without its discriminator decodes as the variant its mapping names' do
+    # bhv: misc294
+    it 'a subtype payload without its discriminator decodes as the variant its mapping names' do
       food = {{moduleName}}::ObjectSerializer.deserialize('{"weightKg":2.5}', 'DryFood')
 
       _(food).must_be_kind_of({{moduleName}}::Models::DryFood)
       _(food.food_type).must_equal('dry')
     end
 
-    it 'bhv_unions_030 a subtype whose discriminator key is absent is filled with the mapping default' do
+    # bhv: unions030
+    it 'a subtype whose discriminator key is absent is filled with the mapping default' do
       food = {{moduleName}}::ObjectSerializer.deserialize('{"weightKg":2.5}', 'DryFood')
 
       _(food.food_type).must_equal('dry')
     end
 
-    it 'bhv_unions_032 a one Of wrapper built from a variant holds it and serializes it with its discriminator' do
+    # bhv: unions032
+    it 'a one Of wrapper built from a variant holds it and serializes it with its discriminator' do
       dry = {{moduleName}}::Models::DryFood.new(weight_kg: 2.5)
       food = {{moduleName}}::Models::PetFood.from_dry_food(dry)
 
@@ -145,7 +162,8 @@ describe 'Composed Schema' do
       _(JSON.parse(serialized)).must_equal('foodType' => 'dry', 'weightKg' => 2.5)
     end
 
-    it 'bhv_misc_047 serializing a union holding a value outside its variants fails with an error naming it' do
+    # bhv: misc047
+    it 'serializing a union holding a value outside its variants fails with an error naming it' do
       [
         '{"foodType":"raw","calories":300}',
         '{"weightKg":2.5}',
@@ -156,7 +174,8 @@ describe 'Composed Schema' do
       end
     end
 
-    it 'bhv_unions_033 an unknown missing or empty discriminator fails with the SDKs serialization error' do
+    # bhv: unions033
+    it 'an unknown missing or empty discriminator fails with the SDKs serialization error' do
       [
         '{"foodType":"raw","calories":300}',
         '{"weightKg":2.5}',
@@ -167,7 +186,8 @@ describe 'Composed Schema' do
       end
     end
 
-    it 'bhv_unions_034 a one Of wrappers typed accessor returns the held variant and nothing for the other' do
+    # bhv: unions034
+    it 'a one Of wrappers typed accessor returns the held variant and nothing for the other' do
       wet = {{moduleName}}::Models::WetFood.new(volume_ml: 400)
       food = {{moduleName}}::Models::PetFood.from_wet_food(wet)
 
@@ -175,17 +195,20 @@ describe 'Composed Schema' do
       assert_nil({{moduleName}}::Models::PetFood.as_dry_food(food))
     end
 
-    it 'bhv_unions_047 a discriminator value that is not a listed mapping name raises a clear error not a fall through' do
+    # bhv: unions047
+    it 'a discriminator value that is not a listed mapping name raises a clear error not a fall through' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"frozen","weightKg":3.0}', 'PetFood') }
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_unions_035 a discriminator value not listed in the mapping fails to deserialize' do
+    # bhv: unions035
+    it 'a discriminator value not listed in the mapping fails to deserialize' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"frozen","weightKg":3.0}', 'PetFood') }
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_unions_037 a union wrapper built from a variant holds that exact value and cannot replace it' do
+    # bhv: unions037
+    it 'a union wrapper built from a variant holds that exact value and cannot replace it' do
       dry = {{moduleName}}::Models::DryFood.new(weight_kg: 2.5)
       food = {{moduleName}}::Models::PetFood.from_dry_food(dry)
 
@@ -194,7 +217,8 @@ describe 'Composed Schema' do
       _({{moduleName}}::Models::PetFood.singleton_methods.grep(/\Aset_|=\z/)).must_be_empty
     end
 
-    it 'bhv_misc_045 a payload that breaks a variants schema is not accepted as that variant and fails' do
+    # bhv: misc045
+    it 'a payload that breaks a variants schema is not accepted as that variant and fails' do
       [
         '{"foodType":3,"weightKg":2.5}',
         '{"FoodType":"dry","weightKg":2.5}',
@@ -206,7 +230,8 @@ describe 'Composed Schema' do
       end
     end
 
-    it 'bhv_unions_038 a union body that cannot be decoded raises the serialization error such as a bad discriminator' do
+    # bhv: unions038
+    it 'a union body that cannot be decoded raises the serialization error such as a bad discriminator' do
       [
         '{"foodType":3,"weightKg":2.5}',
         '{"FoodType":"dry","weightKg":2.5}',
@@ -218,7 +243,8 @@ describe 'Composed Schema' do
       end
     end
 
-    it 'bhv_unions_044 each union variant has a typed constructor or factory and a typed accessor that identify it' do
+    # bhv: unions044
+    it 'each union variant has a typed constructor or factory and a typed accessor that identify it' do
       food = {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5}', 'PetFood')
 
       _(food).must_be_kind_of({{moduleName}}::Models::DryFood)
@@ -227,7 +253,8 @@ describe 'Composed Schema' do
       _({{moduleName}}::Models::PetFood.wet_food_variant?(food)).must_equal(false)
     end
 
-    it 'bhv_unions_040 a union wrappers typed accessor returns the variant it holds and nothing for the others' do
+    # bhv: unions040
+    it 'a union wrappers typed accessor returns the variant it holds and nothing for the others' do
       food = {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5}', 'PetFood')
 
       _(food).must_be_kind_of({{moduleName}}::Models::DryFood)
@@ -236,14 +263,16 @@ describe 'Composed Schema' do
       _({{moduleName}}::Models::PetFood.wet_food_variant?(food)).must_equal(false)
     end
 
-    it 'bhv_unions_042 a union wrapper built with no variant holds no instance so every is accessor is false' do
+    # bhv: unions042
+    it 'a union wrapper built with no variant holds no instance so every is accessor is false' do
       _({{moduleName}}::Models::PetFood.dry_food_variant?(nil)).must_equal(false)
       _({{moduleName}}::Models::PetFood.wet_food_variant?(nil)).must_equal(false)
       assert_nil({{moduleName}}::Models::PetFood.as_dry_food(nil))
       assert_nil({{moduleName}}::Models::PetFood.as_wet_food(nil))
     end
 
-    it 'bhv_unions_043 a discriminator value set on a subtype is written as given not replaced by the default' do
+    # bhv: unions043
+    it 'a discriminator value set on a subtype is written as given not replaced by the default' do
       food = {{moduleName}}::Models::DryFood.new(food_type: 'custom', weight_kg: 2.5)
       serialized = {{moduleName}}::ObjectSerializer.serialize(food)
 
@@ -252,7 +281,8 @@ describe 'Composed Schema' do
   end
 
   describe 'anyOf without discriminator: PetTreatment' do
-    it 'bhv_unions_014 pet Treatment deserialize medication' do
+    # bhv: unions014
+    it 'pet Treatment deserialize medication' do
       # Single-variant match: exactly one variant decodes, so build returns
       # that bare instance (NOT a composite) — existing single-variant callers
       # are unaffected by the retain-all change.
@@ -263,7 +293,8 @@ describe 'Composed Schema' do
       _(result.drug_name).must_equal('Amoxicillin')
     end
 
-    it 'bhv_unions_006 any of deserializes surgery' do
+    # bhv: unions006
+    it 'any of deserializes surgery' do
       json = '{"procedureName":"Spay","durationMinutes":45}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetTreatment')
 
@@ -272,7 +303,8 @@ describe 'Composed Schema' do
       _(result.duration_minutes).must_equal(45)
     end
 
-    it 'bhv_unions_046 when a payload matches several any Of variants each matching variant reports itself' do
+    # bhv: unions046
+    it 'when a payload matches several any Of variants each matching variant reports itself' do
       # PetTreatment is documented as "a medication, a surgery, OR BOTH". A
       # payload satisfying BOTH variants at once must retain BOTH — the old
       # first-match build silently dropped the Surgery fields and lost them on
@@ -297,7 +329,8 @@ describe 'Composed Schema' do
       _(reparsed['durationMinutes']).must_equal(45)
     end
 
-    it 'bhv_unions_009 an any Of keeps all matching variants medication and surgery losslessly' do
+    # bhv: unions009
+    it 'an any Of keeps all matching variants medication and surgery losslessly' do
       # PetTreatment is documented as "a medication, a surgery, OR BOTH". A
       # payload satisfying BOTH variants at once must retain BOTH — the old
       # first-match build silently dropped the Surgery fields and lost them on
@@ -322,7 +355,8 @@ describe 'Composed Schema' do
       _(reparsed['durationMinutes']).must_equal(45)
     end
 
-    it 'bhv_unions_010 any Of shared property collision keeps the last variant emitted once' do
+    # bhv: unions010
+    it 'any Of shared property collision keeps the last variant emitted once' do
       # anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
       # When a PetTreatment retains both members with DIFFERENT `notes` values,
       # the merged encoding keeps the LAST-declared member's value (Surgery) and
@@ -340,7 +374,8 @@ describe 'Composed Schema' do
       _(serialized.scan('"notes"').length).must_equal(1)
     end
 
-    it 'bhv_misc_046 unions with equal content compare and hash equally and unequal content compares unequal' do
+    # bhv: misc046
+    it 'unions with equal content compare and hash equally and unequal content compares unequal' do
       build = lambda do
         medication = {{moduleName}}::Models::Medication.new(drug_name: 'Amoxicillin')
         surgery = {{moduleName}}::Models::Surgery.new(procedure_name: 'Spay')
@@ -356,7 +391,8 @@ describe 'Composed Schema' do
       _(first).wont_equal(other)
     end
 
-    it 'bhv_unions_011 any Of wrappers have value equality and a matching hash' do
+    # bhv: unions011
+    it 'any Of wrappers have value equality and a matching hash' do
       build = lambda do
         medication = {{moduleName}}::Models::Medication.new(drug_name: 'Amoxicillin')
         surgery = {{moduleName}}::Models::Surgery.new(procedure_name: 'Spay')
@@ -372,7 +408,8 @@ describe 'Composed Schema' do
       _(first).wont_equal(other)
     end
 
-    it 'bhv_misc_293 resolving an any Of value returns every matching variant and skips the others' do
+    # bhv: misc293
+    it 'resolving an any Of value returns every matching variant and skips the others' do
       both = {{moduleName}}::ObjectSerializer.deserialize(
         '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}', 'PetTreatment'
       )
@@ -386,7 +423,8 @@ describe 'Composed Schema' do
         .must_equal([{{moduleName}}::Models::Surgery])
     end
 
-    it 'bhv_unions_003 a single variant any Of is its own actual and matched instance' do
+    # bhv: unions003
+    it 'a single variant any Of is its own actual and matched instance' do
       both = {{moduleName}}::ObjectSerializer.deserialize(
         '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}', 'PetTreatment'
       )
@@ -401,7 +439,8 @@ describe 'Composed Schema' do
       _({{moduleName}}::Models::PetTreatment.matched_instances(nil)).must_equal([])
     end
 
-    it 'bhv_unions_008 any of serialize round trip' do
+    # bhv: unions008
+    it 'any of serialize round trip' do
       json = '{"drugName":"Amoxicillin","dosage":"500mg"}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetTreatment')
       serialized = {{moduleName}}::ObjectSerializer.serialize(result)
@@ -410,12 +449,14 @@ describe 'Composed Schema' do
       _(serialized).must_include('Amoxicillin')
     end
 
-    it 'bhv_serializationobject_127 resolve Any Of throws when no variant matches' do
+    # bhv: serializationobject127
+    it 'resolve Any Of throws when no variant matches' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{}', 'PetTreatment') }
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_serialization_076 decoding a union value that matches none of its candidates raises a serialization error' do
+    # bhv: serialization076
+    it 'decoding a union value that matches none of its candidates raises a serialization error' do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
       # union. The anyOf build raises on union no-match, and deserialize wraps
@@ -426,7 +467,8 @@ describe 'Composed Schema' do
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_unions_007 any of no matching variant throws' do
+    # bhv: unions007
+    it 'any of no matching variant throws' do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
       # union. The anyOf build raises on union no-match, and deserialize wraps
@@ -442,17 +484,20 @@ describe 'Composed Schema' do
   # variants are tried in declaration order, so Surgery comes first and the
   # later declared Medication wins a collision on a shared property.
   describe 'anyOf variants are tried in declaration order: TreatmentRecord' do
-    it 'bhv_unions_005 an any Of keeps its variants in declaration order not alphabetical order' do
+    # bhv: unions005
+    it 'an any Of keeps its variants in declaration order not alphabetical order' do
       _({{moduleName}}::Models::TreatmentRecord.openapi_any_of).must_equal(%i[Surgery Medication])
     end
 
-    it 'bhv_misc_291 when a payload matches several union variants decoding picks the first declared variant' do
+    # bhv: misc291
+    it 'when a payload matches several union variants decoding picks the first declared variant' do
       both = {{moduleName}}::ObjectSerializer.deserialize('{"drugName":"a","procedureName":"b"}', 'TreatmentRecord')
 
       _({{moduleName}}::Models::TreatmentRecord.actual_instance(both)).must_be_kind_of({{moduleName}}::Models::Surgery)
     end
 
-    it 'bhv_misc_292 a union wrapper serializes to the bare variant payload and reading it back restores the value' do
+    # bhv: misc292
+    it 'a union wrapper serializes to the bare variant payload and reading it back restores the value' do
       medication = {{moduleName}}::Models::Medication.new(drug_name: 'Amoxicillin', notes: 'from-medication')
       composite = {{moduleName}}::Models::PetTreatment::Composite.new([medication])
 
@@ -462,14 +507,16 @@ describe 'Composed Schema' do
       _({{moduleName}}::ObjectSerializer.deserialize(serialized, 'PetTreatment').drug_name).must_equal('Amoxicillin')
     end
 
-    it 'bhv_unions_025 treatment Record tries variants in declaration order' do
+    # bhv: unions025
+    it 'treatment Record tries variants in declaration order' do
       both = {{moduleName}}::ObjectSerializer.deserialize('{"drugName":"a","procedureName":"b"}', 'TreatmentRecord')
       _({{moduleName}}::Models::TreatmentRecord.matched_instances(both).map(&:class))
         .must_equal([{{moduleName}}::Models::Surgery, {{moduleName}}::Models::Medication])
       _({{moduleName}}::Models::TreatmentRecord.actual_instance(both)).must_be_kind_of({{moduleName}}::Models::Surgery)
     end
 
-    it 'bhv_unions_002 a shared property keeps the value of the later declared variant emitted once' do
+    # bhv: unions002
+    it 'a shared property keeps the value of the later declared variant emitted once' do
       surgery = {{moduleName}}::Models::Surgery.new(procedure_name: 'Spay', notes: 'from-surgery')
       medication = {{moduleName}}::Models::Medication.new(drug_name: 'Amoxicillin', notes: 'from-medication')
       composite = {{moduleName}}::Models::TreatmentRecord::Composite.new([surgery, medication])
@@ -497,7 +544,8 @@ describe 'Composed Schema' do
     # as raw text). The deserialize side goes through the normal #deserialize
     # entry point, which dispatches to the union's #build.
 
-    it 'bhv_serialization_088 byte values are written as base64 strings including each element of a list of bytes' do
+    # bhv: serialization088
+    it 'byte values are written as base64 strings including each element of a list of bytes' do
       raw = [0x01, 0x02, 0x03, 0x04].pack('C*')
       encoded = {{moduleName}}::ObjectSerializer.encode_oneof_body(raw, 'SetPetAvatarThumbnailRequest')
       json = {{moduleName}}::ObjectSerializer.serialize(encoded)
@@ -507,7 +555,8 @@ describe 'Composed Schema' do
       _(json).wont_include('[')
     end
 
-    it 'bhv_misc_049 a binary value or a list of binary values is written as a list of base64 text items' do
+    # bhv: misc049
+    it 'a binary value or a list of binary values is written as a list of base64 text items' do
       raw = [0x01, 0x02, 0x03, 0x04].pack('C*')
       encoded = {{moduleName}}::ObjectSerializer.encode_oneof_body(raw, 'SetPetAvatarThumbnailRequest')
       json = {{moduleName}}::ObjectSerializer.serialize(encoded)
@@ -517,7 +566,8 @@ describe 'Composed Schema' do
       _(json).wont_include('[')
     end
 
-    it 'bhv_unions_019 a scalar byte variant serializes to a base64 string not raw bytes or an integer array' do
+    # bhv: unions019
+    it 'a scalar byte variant serializes to a base64 string not raw bytes or an integer array' do
       raw = [0x01, 0x02, 0x03, 0x04].pack('C*')
       encoded = {{moduleName}}::ObjectSerializer.encode_oneof_body(raw, 'SetPetAvatarThumbnailRequest')
       json = {{moduleName}}::ObjectSerializer.serialize(encoded)
@@ -527,7 +577,8 @@ describe 'Composed Schema' do
       _(json).wont_include('[')
     end
 
-    it 'bhv_serialization_089 a base64 string on the wire decodes into a byte value' do
+    # bhv: serialization089
+    it 'a base64 string on the wire decodes into a byte value' do
       raw = [0x01, 0x02, 0x03, 0x04].pack('C*')
       result = {{moduleName}}::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
 
@@ -536,7 +587,8 @@ describe 'Composed Schema' do
       _(result.b).must_equal(raw.b)
     end
 
-    it 'bhv_unions_023 set Pet Avatar Thumbnail byte one Of round trips through base64' do
+    # bhv: unions023
+    it 'set Pet Avatar Thumbnail byte one Of round trips through base64' do
       raw = [0x01, 0x02, 0x03, 0x04].pack('C*')
       result = {{moduleName}}::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
 
@@ -545,7 +597,8 @@ describe 'Composed Schema' do
       _(result.b).must_equal(raw.b)
     end
 
-    it 'bhv_unions_018 scalar base64 string resolves to the scalar variant not a list' do
+    # bhv: unions018
+    it 'scalar base64 string resolves to the scalar variant not a list' do
       # Ordering guard: the scalar candidate is trialled before the array
       # candidate, so a lone base64 string decodes to one byte String — it is
       # NOT mis-parsed character/element by element into an Array.
@@ -555,7 +608,8 @@ describe 'Composed Schema' do
       _(result).wont_be_kind_of(Array)
     end
 
-    it 'bhv_misc_295 a one Of with a byte string variant round trips through base64 and a non list is refused' do
+    # bhv: misc295
+    it 'a one Of with a byte string variant round trips through base64 and a non list is refused' do
       encoded = {{moduleName}}::ObjectSerializer.encode_oneof_body([[0x01, 0x02].pack('C*')], 'SetPetAvatarThumbnailRequest')
       json = {{moduleName}}::ObjectSerializer.serialize(encoded)
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'SetPetAvatarThumbnailRequest')
@@ -566,7 +620,8 @@ describe 'Composed Schema' do
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_langruby_027 an array of byte variants serializes as an array of base64 strings' do
+    # bhv: langruby027
+    it 'an array of byte variants serializes as an array of base64 strings' do
       payload_a = [0x01, 0x02, 0x03, 0x04].pack('C*')
       payload_b = [0x05, 0x06, 0x07, 0x08].pack('C*')
       encoded = {{moduleName}}::ObjectSerializer.encode_oneof_body([payload_a, payload_b], 'SetPetAvatarThumbnailRequest')
@@ -578,7 +633,8 @@ describe 'Composed Schema' do
   end
 
   describe 'allOf: PetWithOwner' do
-    it 'bhv_unions_004 an all Of composite deserializes all of its properties' do
+    # bhv: unions004
+    it 'an all Of composite deserializes all of its properties' do
       json = '{"name":"doggie","photoUrls":["http://example.com/photo.jpg"],"ownerName":"John","ownerEmail":"john@example.com"}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetWithOwner')
 
@@ -588,7 +644,8 @@ describe 'Composed Schema' do
       _(result.owner_email).must_equal('john@example.com')
     end
 
-    it 'bhv_unions_021 serializes Pet With Owner to JSON' do
+    # bhv: unions021
+    it 'serializes Pet With Owner to JSON' do
       json = '{"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"ownerName":"John Doe"}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetWithOwner')
       serialized = {{moduleName}}::ObjectSerializer.serialize(result)
@@ -597,7 +654,8 @@ describe 'Composed Schema' do
       _(serialized).must_include('John Doe')
     end
 
-    it 'bhv_unions_017 round trip preserves all fields' do
+    # bhv: unions017
+    it 'round trip preserves all fields' do
       json = '{"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"}'
       original = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetWithOwner')
       serialized = {{moduleName}}::ObjectSerializer.serialize(original)
@@ -609,7 +667,8 @@ describe 'Composed Schema' do
   end
 
   describe 'allOf with a discriminator: Vehicle and Shape' do
-    it 'bhv_unions_301 an all Of base decodes to the subtype its explicit discriminator mapping names' do
+    # bhv: unions301
+    it 'an all Of base decodes to the subtype its explicit discriminator mapping names' do
       json = '{"vehicleType":"car","plate":"AB-12","doorCount":4}'
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'Vehicle')
 
@@ -621,7 +680,8 @@ describe 'Composed Schema' do
         .must_be_kind_of({{moduleName}}::Models::Truck)
     end
 
-    it 'bhv_unions_302 an all Of base decodes to the subtype its implicit schema name mapping names' do
+    # bhv: unions302
+    it 'an all Of base decodes to the subtype its implicit schema name mapping names' do
       result = {{moduleName}}::ObjectSerializer.deserialize('{"shapeType":"Circle","radius":1.5}', 'Shape')
 
       _(result).must_be_kind_of({{moduleName}}::Models::Circle)
@@ -629,19 +689,22 @@ describe 'Composed Schema' do
       _(result.radius).must_equal(1.5)
     end
 
-    it 'bhv_unions_303 an unknown all Of discriminator value fails and the error names the value' do
+    # bhv: unions303
+    it 'an unknown all Of discriminator value fails and the error names the value' do
       json = '{"vehicleType":"boat","plate":"B-1"}'
       err = _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'Vehicle') }
             .must_raise {{moduleName}}::Errors::SerializationError
       _(err.message).must_include('boat')
     end
 
-    it 'bhv_unions_304 an all Of base payload without its discriminator fails' do
+    # bhv: unions304
+    it 'an all Of base payload without its discriminator fails' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"plate":"AB-12"}', 'Vehicle') }
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
-    it 'bhv_serializationobject_301 an all Of subtype writes its discriminator value when serialized' do
+    # bhv: serializationobject301
+    it 'an all Of subtype writes its discriminator value when serialized' do
       car = {{moduleName}}::Models::Car.new(plate: 'AB-12', door_count: 4)
       serialized = {{moduleName}}::ObjectSerializer.serialize(car)
 
@@ -649,7 +712,8 @@ describe 'Composed Schema' do
     end
   end
 
-  it 'bhv_unions_022 set Pet Avatar Thumbnail array byte one Of round trips through base64' do
+  # bhv: unions022
+  it 'set Pet Avatar Thumbnail array byte one Of round trips through base64' do
     raws = [[0x01, 0x02].pack('C*'), [0x03, 0x04].pack('C*')]
     encoded = {{moduleName}}::ObjectSerializer.encode_oneof_body(raws, 'SetPetAvatarThumbnailRequest')
     json = {{moduleName}}::ObjectSerializer.serialize(encoded)
@@ -659,7 +723,8 @@ describe 'Composed Schema' do
     _(result.map(&:bytes)).must_equal([[0x01, 0x02], [0x03, 0x04]])
   end
 
-  it 'bhv_unions_041 a one Of without a discriminator decodes each JSON shape to the variant that describes it' do
+  # bhv: unions041
+  it 'a one Of without a discriminator decodes each JSON shape to the variant that describes it' do
     single = {{moduleName}}::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
     many = {{moduleName}}::ObjectSerializer.deserialize('["AQIDBA==","BQYHCA=="]', 'SetPetAvatarThumbnailRequest')
 

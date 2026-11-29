@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -31,7 +32,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit003BuildsAuthorizationUrlWithResponseTypeToken() {
+  @Tag("authoauthtwoimplicit003")
+  @DisplayName("builds authorization url with response type token")
+  void buildsAuthorizationUrlWithResponseTypeToken() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl(null);
@@ -41,7 +44,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit002BuildsAuthorizationUrlWithClientId() {
+  @Tag("authoauthtwoimplicit002")
+  @DisplayName("builds authorization url with client id")
+  void buildsAuthorizationUrlWithClientId() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl(null);
@@ -50,7 +55,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit004BuildsAuthorizationUrlWithScopes() {
+  @Tag("authoauthtwoimplicit004")
+  @DisplayName("builds authorization url with scopes")
+  void buildsAuthorizationUrlWithScopes() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl(null);
@@ -60,7 +67,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit005BuildsAuthorizationUrlWithState() {
+  @Tag("authoauthtwoimplicit005")
+  @DisplayName("builds authorization url with state")
+  void buildsAuthorizationUrlWithState() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl("my-state");
@@ -69,8 +78,10 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoImplicit001TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde() {
+  @Tag("authoauthtwoimplicit001")
+  @DisplayName(
+      "the implicit authorization URL percent encodes reserved punctuation and keeps tilde")
+  void theImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl("s-._~*!'() x");
@@ -80,7 +91,9 @@ class OAuth2ImplicitAuthenticatorTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"abc\r\nInjected: yes", "abc\u0000def", "abc\u007Fdef", "tökén"})
-  void bhvAuthOauthTwoImplicit014RejectsANonASCIIAccessTokenWithTheRFC7230Message(String token) {
+  @Tag("authoauthtwoimplicit014")
+  @DisplayName("rejects a non ASCII access token with the RFC 7230 message")
+  void rejectsANonASCIIAccessTokenWithTheRFC7230Message(String token) {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     IllegalArgumentException ex =
@@ -93,7 +106,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit006GeneratedSchemeWrapperUsesItsSpecUrlAndScopes() {
+  @Tag("authoauthtwoimplicit006")
+  @DisplayName("generated scheme wrapper uses its spec url and scopes")
+  void generatedSchemeWrapperUsesItsSpecUrlAndScopes() {
     BrowserAuthImplicitAuthenticator auth =
         new BrowserAuthImplicitAuthenticator("https://api.example.com", "my-client-id");
 
@@ -104,7 +119,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit016AnImplicitAccessTokenMayContainATab() {
+  @Tag("authoauthtwoimplicit016")
+  @DisplayName("an implicit access token may contain a tab")
+  void anImplicitAccessTokenMayContainATab() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("a b\tc~");
 
@@ -112,7 +129,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit007GetAuthHeadersReturnsBearerAfterSetAccessToken() {
+  @Tag("authoauthtwoimplicit007")
+  @DisplayName("get auth headers returns bearer after set access token")
+  void getAuthHeadersReturnsBearerAfterSetAccessToken() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("implicit-tok");
 
@@ -122,7 +141,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit012ThrowsWhenAccessTokenNotSet() {
+  @Tag("authoauthtwoimplicit012")
+  @DisplayName("throws when access token not set")
+  void throwsWhenAccessTokenNotSet() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     IllegalStateException ex =
@@ -133,7 +154,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit013ThrowsWhenAccessTokenSetToEmpty() {
+  @Tag("authoauthtwoimplicit013")
+  @DisplayName("throws when access token set to empty")
+  void throwsWhenAccessTokenSetToEmpty() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("");
 
@@ -143,7 +166,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit009OmitsAnEmptyStateFromTheAuthorizationUrl() {
+  @Tag("authoauthtwoimplicit009")
+  @DisplayName("omits an empty state from the authorization url")
+  void omitsAnEmptyStateFromTheAuthorizationUrl() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl("");
@@ -153,7 +178,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit008GetHostReturnsConfiguredHost() {
+  @Tag("authoauthtwoimplicit008")
+  @DisplayName("get host returns configured host")
+  void getHostReturnsConfiguredHost() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     assertEquals("https://api.example.com", auth.getHost());
@@ -164,8 +191,9 @@ class OAuth2ImplicitAuthenticatorTest {
    * set, its value must be absent from the string and a {@code ***} redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthOauthTwoImplicit010 redacts secret")
-  void bhvAuthOauthTwoImplicit010RedactsSecret() {
+  @Tag("authoauthtwoimplicit010")
+  @DisplayName("redacts secret")
+  void redactsSecret() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("implicit-tok");
     String repr = auth.toString();
@@ -174,8 +202,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  @DisplayName("bhvAuthOauthTwoImplicit011 the redacted repr shows the non secret fields")
-  void bhvAuthOauthTwoImplicit011TheRedactedReprShowsTheNonSecretFields() {
+  @Tag("authoauthtwoimplicit011")
+  @DisplayName("the redacted repr shows the non secret fields")
+  void theRedactedReprShowsTheNonSecretFields() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("implicit-tok");
     String repr = auth.toString();
@@ -190,9 +219,10 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
+  @Tag("auth030")
   @DisplayName(
       "the access token is volatile so a callback-thread write is visible to request threads")
-  void bhvAuth030TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet()
+  void tokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet()
       throws NoSuchFieldException {
     assertTrue(
         java.lang.reflect.Modifier.isVolatile(
@@ -200,7 +230,9 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthScheme016AnEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
+  @Tag("authscheme016")
+  @DisplayName("an empty implicit scheme environment variable counts as unset and fails naming it")
+  void anEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
     Map<String, String> environment =
         Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID", "");
     IllegalArgumentException ex =
@@ -215,7 +247,10 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth049TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes() {
+  @Tag("auth049")
+  @DisplayName(
+      "the implicit flow builds an exact authorize URL with response type token and 20 scopes")
+  void theImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes() {
     String url = createAuthenticator().buildAuthorizationUrl(null);
     assertTrue(url.startsWith("https://auth.example.com/authorize?"), url);
     assertTrue(url.contains("response_type=token"), url);

@@ -59,11 +59,9 @@ final class PetApiTests {
      directly above its first token, and only from the last contiguous block.
      A blank line inside the comment, or an attribute placed before the
      remaining doc lines, silently drops everything above or below it. */
-  @Test
-  func
-    testBhvLangswift074EachDocumentationCommentInTheGeneratedSourcesIsOneBlockAboveItsAttributes()
-    throws
-  {
+  // bhv: langswift074
+  @Test("each documentation comment in the generated sources is one block above its attributes")
+  func testEachDocumentationCommentInTheGeneratedSourcesIsOneBlockAboveItsAttributes() throws {
     let files = try FileManager.default.contentsOfDirectory(
       at: apiSourceDirectory(), includingPropertiesForKeys: nil
     ).filter { $0.pathExtension == "swift" }
@@ -87,17 +85,18 @@ final class PetApiTests {
     }
   }
 
-  @Test func testBhvOperations033DeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() throws
-  {
+  // bhv: operations033
+  @Test("deprecation markers sit on every variant of a deprecated operation")
+  func testDeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() throws {
     let block = try leadingDocBlock(before: "public func getPetById(", in: "PetApi.swift")
     #expect(block.contains("///   - petId: ID of pet to return"))
     #expect(block.contains("///   - server: Optional per-operation server override."))
     #expect(block.last == "@available(*, deprecated, message: \"This operation is deprecated.\")")
   }
 
-  @Test func testBhvOperations032DeprecatedOperationsParametersAndModelsCarryTheDeprecationMarker()
-    throws
-  {
+  // bhv: operations032
+  @Test("deprecated operations parameters and models carry the deprecation marker")
+  func testDeprecatedOperationsParametersAndModelsCarryTheDeprecationMarker() throws {
     let block = try leadingDocBlock(before: "public func getPetById(", in: "PetApi.swift")
     #expect(block.last == "@available(*, deprecated, message: \"This operation is deprecated.\")")
     let modelDirectory = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
@@ -111,9 +110,8 @@ final class PetApiTests {
   }
 
   @Test(arguments: ["addPet", "getPetById"])
-  func testBhvOperations082TestNoOperationOptionsOffersAPerCallAuthenticator(operation: String)
-    throws
-  {
+  // bhv: operations082
+  func testTestNoOperationOptionsOffersAPerCallAuthenticator(operation: String) throws {
     let block = try leadingDocBlock(before: "public func \(operation)(", in: "PetApi.swift")
     #expect(
       block.contains(
@@ -125,9 +123,9 @@ final class PetApiTests {
 
   /* A request that gets no HTTP response (connection refused) is a
      NetworkError: an ApiError with status 0 in the OpenAPIError hierarchy. */
-  @Test func testBhvTransport087AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError()
-    async throws
-  {
+  // bhv: transport087
+  @Test("a connection that cannot be established raises the SD ks network error")
+  func testAConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() async throws {
     let client = DefaultApiClient()
     let error = await #expect(throws: NetworkError.self) {
       _ = try await client.sendRequest(
@@ -144,9 +142,11 @@ final class PetApiTests {
 
   /* A request that exceeds the configured timeout is a NetworkTimeoutError,
      which is a NetworkError with status 0. */
-  @Test
-  func
-    testBhvTransport072ADeadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError()
+  // bhv: transport072
+  @Test(
+    "a deadline that expires during connection or body send raises the timeout error not a connection error"
+  )
+  func testADeadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError()
     async throws
   {
     let transport = try TransportOptionsBuilder().timeout(1000).build()
@@ -163,7 +163,9 @@ final class PetApiTests {
 
   // MARK: - Integration Tests
 
-  @Test func testBhvOperations022AddingAPetSendsThePetAndReturnsTheStoredPet() async throws {
+  // bhv: operations022
+  @Test("adding a pet sends the pet and returns the stored pet")
+  func testAddingAPetSendsThePetAndReturnsTheStoredPet() async throws {
     let api = petApiForIntegration(schemes: ["petStoreBearer": TestAuthenticator()])
 
     let pet = Pet(name: "Fido", photoUrls: ["http://example.com/fido.jpg"])
@@ -172,7 +174,9 @@ final class PetApiTests {
     _ = result
   }
 
-  @Test func testBhvOperations025AddPetWithHttpInfo() async throws {
+  // bhv: operations025
+  @Test("add pet with http info")
+  func testAddPetWithHttpInfo() async throws {
     let api = petApiForIntegration(schemes: ["petStoreBearer": TestAuthenticator()])
 
     let pet = Pet(name: "Buddy", photoUrls: ["http://example.com/buddy.jpg"])
@@ -183,14 +187,18 @@ final class PetApiTests {
     #expect(!result.rawBody.isEmpty)
   }
 
-  @Test func testBhvOperations047GettingAPetByIdReturnsThatPet() async throws {
+  // bhv: operations047
+  @Test("getting a pet by id returns that pet")
+  func testGettingAPetByIdReturnsThatPet() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.getPetById(petId: 1)
     _ = result
   }
 
-  @Test func testBhvOperations048GetPetByIdWithHttpInfo() async throws {
+  // bhv: operations048
+  @Test("get pet by id with http info")
+  func testGetPetByIdWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.getPetByIdWithHTTPInfo(petId: 1)
@@ -198,7 +206,9 @@ final class PetApiTests {
     #expect(!result.rawBody.isEmpty)
   }
 
-  @Test func testBhvOperations087UpdatingAPetSendsThePetAndReturnsTheUpdatedPet() async throws {
+  // bhv: operations087
+  @Test("updating a pet sends the pet and returns the updated pet")
+  func testUpdatingAPetSendsThePetAndReturnsTheUpdatedPet() async throws {
     let api = petApiForIntegration()
 
     let pet = Pet(name: "UpdatedFido", photoUrls: ["http://example.com/fido-updated.jpg"])
@@ -207,7 +217,9 @@ final class PetApiTests {
     _ = result
   }
 
-  @Test func testBhvOperations088UpdatePetWithHttpInfo() async throws {
+  // bhv: operations088
+  @Test("update pet with http info")
+  func testUpdatePetWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
     let pet = Pet(name: "UpdatedFido", photoUrls: ["http://example.com/fido-updated.jpg"])
@@ -217,13 +229,17 @@ final class PetApiTests {
     #expect(result.statusCode < 300)
   }
 
-  @Test func testBhvOperations027DeletingAPetSendsTheDeleteRequestAndReturnsNothing() async throws {
+  // bhv: operations027
+  @Test("deleting a pet sends the delete request and returns nothing")
+  func testDeletingAPetSendsTheDeleteRequestAndReturnsNothing() async throws {
     let api = petApiForIntegration(schemes: ["adminBasic": TestAuthenticator()])
 
     try await api.deletePet(petId: 1)
   }
 
-  @Test func testBhvOperations031DeletePetWithHttpInfo() async throws {
+  // bhv: operations031
+  @Test("delete pet with http info")
+  func testDeletePetWithHttpInfo() async throws {
     let api = petApiForIntegration(schemes: ["adminBasic": TestAuthenticator()])
 
     let result = try await api.deletePetWithHTTPInfo(petId: 1)
@@ -231,7 +247,9 @@ final class PetApiTests {
     #expect(result.statusCode < 300)
   }
 
-  @Test func testBhvOperations039FindingPetsByStatusReturnsTheMatchingPets() async throws {
+  // bhv: operations039
+  @Test("finding pets by status returns the matching pets")
+  func testFindingPetsByStatusReturnsTheMatchingPets() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.findPetsByStatus(
@@ -239,7 +257,9 @@ final class PetApiTests {
     _ = result
   }
 
-  @Test func testBhvOperations042FindPetsByStatusWithHttpInfo() async throws {
+  // bhv: operations042
+  @Test("find pets by status with http info")
+  func testFindPetsByStatusWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.findPetsByStatusWithHTTPInfo(
@@ -247,29 +267,36 @@ final class PetApiTests {
     #expect(result.statusCode == 200)
   }
 
-  @Test func testBhvOperations053GettingAPetPassportReturnsThePassportWithItsFields() async throws {
+  // bhv: operations053
+  @Test("getting a pet passport returns the passport with its fields")
+  func testGettingAPetPassportReturnsThePassportWithItsFields() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.getPetPassport(petId: 1)
     _ = result
   }
 
-  @Test func testBhvOperations054GetPetPassportWithHttpInfo() async throws {
+  // bhv: operations054
+  @Test("get pet passport with http info")
+  func testGetPetPassportWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.getPetPassportWithHTTPInfo(petId: 1)
     #expect(result.statusCode == 200)
   }
 
-  @Test func testBhvOperations070SettingAPetAvatarUploadsTheAvatarBytes() async throws {
+  // bhv: operations070
+  @Test("setting a pet avatar uploads the avatar bytes")
+  func testSettingAPetAvatarUploadsTheAvatarBytes() async throws {
     let api = petApiForIntegration()
     let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
 
     try await api.setPetAvatar(petId: 1, body: BodySource.of(imageData))
   }
 
-  @Test func testBhvOperations076SetPetAvatarRejectsAnUnrecognisedRequestContentType() async throws
-  {
+  // bhv: operations076
+  @Test("set pet avatar rejects an unrecognised request content type")
+  func testSetPetAvatarRejectsAnUnrecognisedRequestContentType() async throws {
     let api = petApiForIntegration()
     let imageData = Data([0xFF, 0xD8, 0xFF])
     // An unknown requestContentType must be rejected client-side, not passed
@@ -281,9 +308,9 @@ final class PetApiTests {
   }
 
   /* D20: the refusal names the value, the operation and the declared types. */
-  @Test func testBhvOperations093UploadPetDocumentRejectsAnUndeclaredRequestContentType()
-    async throws
-  {
+  // bhv: operations093
+  @Test("upload pet document rejects an undeclared request content type")
+  func testUploadPetDocumentRejectsAnUndeclaredRequestContentType() async throws {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
@@ -310,7 +337,9 @@ final class PetApiTests {
   // and the Content-Type must never be overridden to application/octet-stream
   // or application/json. Captures the outgoing request and asserts both the
   // raw body bytes and the Content-Type header.
-  @Test func testBhvOperations073SetPetAvatarStreamsRawBytesWithDeclaredContentType() async throws {
+  // bhv: operations073
+  @Test("set pet avatar streams raw bytes with declared content type")
+  func testSetPetAvatarStreamsRawBytesWithDeclaredContentType() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = ""
@@ -341,7 +370,9 @@ final class PetApiTests {
    *   (1) default to the first declared type (image/jpeg) when omitted, and
    *   (2) override the Content-Type header to the selected declared type
    *       (image/png) when supplied, for the same raw bytes. */
-  @Test func testBhvOperations071SetPetAvatarHonoursTheSelectedRequestContentType() async throws {
+  // bhv: operations071
+  @Test("set pet avatar honours the selected request content type")
+  func testSetPetAvatarHonoursTheSelectedRequestContentType() async throws {
     let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
 
     /* Case (1): no selector — backward compatible, first declared type. */
@@ -385,9 +416,9 @@ final class PetApiTests {
   // application/octet-stream is sent when it picks none, the Accept header is
   // the declared */*, the bytes go out and come back verbatim, and a type
   // outside the range or a range itself is refused.
-  @Test func testBhvOperations850UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange()
-    async throws
-  {
+  // bhv: operations850
+  @Test("upload pet scan sends the chosen type inside the declared media range")
+  func testUploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange() async throws {
     let payload = Data([0x52, 0x49, 0x46, 0x46])
     var contentTypes: [String] = []
     var accepts: [String] = []
@@ -432,9 +463,9 @@ final class PetApiTests {
 
   /* A format: binary body is sent verbatim under the JSON selector too:
    * the selector only changes the header, never the bytes. */
-  @Test func testBhvOperations072SetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector()
-    async throws
-  {
+  // bhv: operations072
+  @Test("set pet avatar sends the bytes verbatim under the json selector")
+  func testSetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector() async throws {
     let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
     let client = MockApiClient()
     client.responseStatusCode = 200
@@ -451,9 +482,9 @@ final class PetApiTests {
 
   /* A format: byte JSON body is still base64 encoded: the raw-body rule
    * applies to format: binary only. */
-  @Test func testBhvOperations077SetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString()
-    async throws
-  {
+  // bhv: operations077
+  @Test("set pet avatar thumbnail still sends a byte body as a base 64 json string")
+  func testSetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString() async throws {
     let client = MockApiClient()
     client.responseStatusCode = 200
     client.responseBody = ""
@@ -468,9 +499,9 @@ final class PetApiTests {
 
   /* The typed multipart fields of uploadPetDocument are plain text parts
    * in their canonical stringify form, with no part Content-Type. */
-  @Test func testBhvOperations095UploadPetDocumentSendsPrimitiveFieldsAsPlainTextParts()
-    async throws
-  {
+  // bhv: operations095
+  @Test("upload pet document sends primitive fields as plain text parts")
+  func testUploadPetDocumentSendsPrimitiveFieldsAsPlainTextParts() async throws {
     let client = MockApiClient()
     client.responseStatusCode = 200
     client.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"success\"}"
@@ -500,9 +531,9 @@ final class PetApiTests {
    * envelope (no boundary), never a JSON-serialised form map, never base64.
    * The multipart case (no selector) is asserted alongside to guard against
    * over-correction. */
-  @Test func testBhvOperations092UploadPetDocumentOctetStreamSelectionSendsRawBytesNotMultipart()
-    async throws
-  {
+  // bhv: operations092
+  @Test("upload pet document octet stream selection sends raw bytes not multipart")
+  func testUploadPetDocumentOctetStreamSelectionSendsRawBytesNotMultipart() async throws {
     // A non-trivial binary payload including bytes that are not valid UTF-8.
     let docData = Data([0x25, 0x50, 0x44, 0x46, 0x00, 0xFF, 0xFE])
 
@@ -571,7 +602,9 @@ final class PetApiTests {
       "multipart body must be an envelope, not the raw file bytes")
   }
 
-  @Test func testBhvOperations045GettingAPetAvatarReturnsTheAvatarBytes() async throws {
+  // bhv: operations045
+  @Test("getting a pet avatar returns the avatar bytes")
+  func testGettingAPetAvatarReturnsTheAvatarBytes() async throws {
     let api = petApiForIntegration()
 
     let r = try await api.getPetAvatarWithHTTPInfo(petId: 1)
@@ -582,14 +615,18 @@ final class PetApiTests {
     #expect(r.rawBody.isEmpty)
   }
 
-  @Test func testBhvOperations046GettingAPetAvatarThumbnailReturnsTheThumbnailBytes() async throws {
+  // bhv: operations046
+  @Test("getting a pet avatar thumbnail returns the thumbnail bytes")
+  func testGettingAPetAvatarThumbnailReturnsTheThumbnailBytes() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.getPetAvatarThumbnail(petId: 1)
     _ = result
   }
 
-  @Test func testBhvOperations074SettingAPetAvatarThumbnailUploadsTheThumbnailBytes() async throws {
+  // bhv: operations074
+  @Test("setting a pet avatar thumbnail uploads the thumbnail bytes")
+  func testSettingAPetAvatarThumbnailUploadsTheThumbnailBytes() async throws {
     let api = petApiForIntegration()
 
     let thumbnail = SetPetAvatarThumbnailRequest(Data([0xFF, 0xD8, 0xFF, 0xE0]))
@@ -597,9 +634,9 @@ final class PetApiTests {
     try await api.setPetAvatarThumbnail(petId: 1, setPetAvatarThumbnailRequest: thumbnail)
   }
 
-  @Test func testBhvOperations090UploadingAPetCertificateSendsTheCertificateAndReturnsTheResult()
-    async throws
-  {
+  // bhv: operations090
+  @Test("uploading a pet certificate sends the certificate and returns the result")
+  func testUploadingAPetCertificateSendsTheCertificateAndReturnsTheResult() async throws {
     let api = petApiForIntegration()
     let fakeCert = Data("fake-pdf-data".utf8)
 
@@ -608,9 +645,9 @@ final class PetApiTests {
     _ = result
   }
 
-  @Test func testBhvOperations091UploadingAPetDocumentSendsTheDocumentAndReturnsTheResult()
-    async throws
-  {
+  // bhv: operations091
+  @Test("uploading a pet document sends the document and returns the result")
+  func testUploadingAPetDocumentSendsTheDocumentAndReturnsTheResult() async throws {
     let api = petApiForIntegration()
     let fakeDoc = Data("fake-doc-data".utf8)
 
@@ -622,7 +659,9 @@ final class PetApiTests {
     _ = result
   }
 
-  @Test func testBhvOperations023AddingPetPhotosSendsThePhotosAndReturnsThePet() async throws {
+  // bhv: operations023
+  @Test("adding pet photos sends the photos and returns the pet")
+  func testAddingPetPhotosSendsThePhotosAndReturnsThePet() async throws {
     let api = petApiForIntegration()
     let photoData = Data("fake-photo-bytes".utf8)
     let metadata = PhotoMetadata(caption: "test")
@@ -630,23 +669,26 @@ final class PetApiTests {
     _ = try await api.addPetPhotos(petId: 1, options: options)
   }
 
-  @Test func testBhvOperations035DownloadingAPetDocumentReturnsTheDocumentStream() async throws {
+  // bhv: operations035
+  @Test("downloading a pet document returns the document stream")
+  func testDownloadingAPetDocumentReturnsTheDocumentStream() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.downloadPetDocument(petId: 1, documentId: 1)
     _ = try await result.readAll()
   }
 
-  @Test func testBhvOperations055GettingAPetPhotoReturnsThePhotoBytes() async throws {
+  // bhv: operations055
+  @Test("getting a pet photo returns the photo bytes")
+  func testGettingAPetPhotoReturnsThePhotoBytes() async throws {
     let api = petApiForIntegration()
     _ = try await api.getPetPhoto(petId: 1, photoId: 1).readAll()
   }
 
   /* A per-call Accept header replaces the media types the operation declares, so exactly one Accept header is sent. */
-  @Test
-  func testBhvOperations501APerCallAcceptHeaderReplacesTheDeclaredResponseMediaTypesOnTheWire()
-    async throws
-  {
+  // bhv: operations501
+  @Test("a per call accept header replaces the declared response media types on the wire")
+  func testAPerCallAcceptHeaderReplacesTheDeclaredResponseMediaTypesOnTheWire() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "png"
@@ -665,13 +707,17 @@ final class PetApiTests {
     #expect(accept.first?.value == "image/png")
   }
 
-  @Test func testBhvOperations058GettingAPetTagReturnsTheTag() async throws {
+  // bhv: operations058
+  @Test("getting a pet tag returns the tag")
+  func testGettingAPetTagReturnsTheTag() async throws {
     let api = petApiForIntegration()
     let options = GetPetTagOptions(colors: ["blue", "black"], sizes: ["S", "M"])
     _ = try await api.getPetTag(petId: 5, tagName: "cute", options: options)
   }
 
-  @Test func testBhvOperations059GetPetTagSendsByteParametersAsStandardPaddedBase64() async throws {
+  // bhv: operations059
+  @Test("get pet tag sends byte parameters as standard padded base 64")
+  func testGetPetTagSendsByteParametersAsStandardPaddedBase64() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -688,7 +734,9 @@ final class PetApiTests {
     #expect(mockClient.lastHeaders["X-Fingerprint"] == "+/8=")
   }
 
-  @Test func testBhvOperations060GetPetTagUsesTheMatrixAndLabelPathStyles() async throws {
+  // bhv: operations060
+  @Test("get pet tag uses the matrix and label path styles")
+  func testGetPetTagUsesTheMatrixAndLabelPathStyles() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -699,10 +747,9 @@ final class PetApiTests {
     #expect(mockClient.lastURL == "https://example.com/pet/;petId=5/tag/.cute")
   }
 
-  @Test
-  func
-    testBhvOperations066AnAllowReservedTagValueKeepsReservedCharactersAndPercentEncodesTheHashSign()
-    async throws
+  // bhv: operations066
+  @Test("an allow reserved tag value keeps reserved characters and percent encodes the hash sign")
+  func testAnAllowReservedTagValueKeepsReservedCharactersAndPercentEncodesTheHashSign() async throws
   {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -720,7 +767,9 @@ final class PetApiTests {
   /* The operation's own server points at an external host, so the test
      supplies a server of its own that points at the mock server, which
      serves every path in the spec. */
-  @Test func testBhvOperations061GetExternalPetInfoUsesThePerOperationServer() async throws {
+  // bhv: operations061
+  @Test("get external pet info uses the per operation server")
+  func testGetExternalPetInfoUsesThePerOperationServer() async throws {
     let api = petApiForIntegration()
 
     let result = try await api.getExternalPetInfo(petId: 1, server: MockExternalPetInfoServer())
@@ -742,10 +791,9 @@ final class PetApiTests {
   /* An operation that declares its own servers sends the request to the
    * server it was given, with the variables substituted, instead of the
    * configured base URL. */
-  @Test
-  func testBhvOperations083TheGeneratedStagingServerVariantResolvesItsVariablesIntoTheRequestURL()
-    async throws
-  {
+  // bhv: operations083
+  @Test("the generated staging server variant resolves its variables into the request URL")
+  func testTheGeneratedStagingServerVariantResolvesItsVariablesIntoTheRequestURL() async throws {
     #expect(
       try await operationServerUrl {
         try await $0.getExternalPetInfo(petId: 1, server: GetExternalPetInfoServerServer0())
@@ -766,9 +814,9 @@ final class PetApiTests {
   }
 
   /* An operation with several servers offers one type per server. */
-  @Test func testBhvOperations085TheMultiServerOperationOffersAFixedAndATemplatedServer()
-    async throws
-  {
+  // bhv: operations085
+  @Test("the multi server operation offers a fixed and a templated server")
+  func testTheMultiServerOperationOffersAFixedAndATemplatedServer() async throws {
     #expect(
       try await operationServerUrl {
         try await $0.getMultiServerPetInfo(petId: 3, server: GetMultiServerPetInfoServerPrimary())
@@ -798,9 +846,9 @@ final class PetApiTests {
       } == "https://us.mirror.example.com/it's/v1/pet/3/multi")
   }
 
-  @Test func testBhvOperations084TheMirrorOperationServerResolvesReservedCharactersRaw()
-    async throws
-  {
+  // bhv: operations084
+  @Test("the mirror operation server resolves reserved characters raw")
+  func testTheMirrorOperationServerResolvesReservedCharactersRaw() async throws {
     #expect(
       try await operationServerUrl {
         try await $0.getMultiServerPetInfo(
@@ -809,9 +857,9 @@ final class PetApiTests {
   }
 
   /* Without a server of its own the call uses the configured base URL. */
-  @Test func testBhvOperations153AnOperationWithNoChosenServerIsSentToTheClientBaseURL()
-    async throws
-  {
+  // bhv: operations153
+  @Test("an operation with no chosen server is sent to the client base URL")
+  func testAnOperationWithNoChosenServerIsSentToTheClientBaseURL() async throws {
     #expect(
       try await operationServerUrl { try await $0.getStagingPetInfo(petId: 4) }
         == "https://example.com/pet/4/staging")
@@ -834,7 +882,9 @@ final class PetApiTests {
 
   // MARK: - Mock Tests
 
-  @Test func testBhvOperations034DownloadingABinaryMockReturnsTheBytes() async throws {
+  // bhv: operations034
+  @Test("downloading a binary mock returns the bytes")
+  func testDownloadingABinaryMockReturnsTheBytes() async throws {
     let mockApi = petApiForMock(
       statusCode: 200, body: "FAKE_BINARY_DATA", contentType: "application/octet-stream")
     let result = try await mockApi.getPetAvatar(petId: 1)
@@ -842,9 +892,9 @@ final class PetApiTests {
   }
 
   /* A binary stream exposes the status and the lower-cased response headers, and its info result carries the same with an empty raw body. */
-  @Test func testBhvStreaming009AStreamExposesTheStatusAndTheLowerCasedResponseHeaders()
-    async throws
-  {
+  // bhv: streaming009
+  @Test("a stream exposes the status and the lower cased response headers")
+  func testAStreamExposesTheStatusAndTheLowerCasedResponseHeaders() async throws {
     let api = petApiForIntegration()
     let stream = try await api.getPetAvatar(petId: 1)
     defer { stream.close() }
@@ -864,18 +914,18 @@ final class PetApiTests {
   // string literal ("dGVzdC1pbWFnZQ=="). It must be JSON-parsed and then
   // base64-decoded into the raw bytes — not handed back as the utf8 bytes of the
   // quoted base64 text.
-  @Test func testBhvOperations062GetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes()
-    async throws
-  {
+  // bhv: operations062
+  @Test("get pet avatar thumbnail decodes AJSON string literal as base 64 bytes")
+  func testGetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes() async throws {
     let mockApi = petApiForMock(
       statusCode: 200, body: "\"dGVzdC1pbWFnZQ==\"", contentType: "application/json")
     let result = try await mockApi.getPetAvatarThumbnail(petId: 1)
     #expect(result == Data("test-image".utf8))
   }
 
-  @Test func testBhvOperations089UploadingAMultipartMockSendsThePartsAndReturnsTheResult()
-    async throws
-  {
+  // bhv: operations089
+  @Test("uploading a multipart mock sends the parts and returns the result")
+  func testUploadingAMultipartMockSendsThePartsAndReturnsTheResult() async throws {
     let mockApi = petApiForMock(
       statusCode: 200, body: "{\"code\":200,\"type\":\"\",\"message\":\"success\"}")
     let fakeCert = Data("fake-cert".utf8)
@@ -884,7 +934,9 @@ final class PetApiTests {
     _ = result
   }
 
-  @Test func testBhvOperations017ATextPlainResponseReturnsAString() async throws {
+  // bhv: operations017
+  @Test("a text plain response returns a string")
+  func testATextPlainResponseReturnsAString() async throws {
     let mockApi = petApiForMock(statusCode: 200, body: "all quiet", contentType: "text/plain")
     let summary = try await mockApi.getPetSummary(
       petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
@@ -893,10 +945,9 @@ final class PetApiTests {
     #expect(summary == "all quiet")
   }
 
-  @Test
-  func testBhvOperations063GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError()
-    async throws
-  {
+  // bhv: operations063
+  @Test("get pet avatar thumbnail rejects malformed base 64 with a serialization error")
+  func testGetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError() async throws {
     let mockApi = petApiForMock(
       statusCode: 200, body: "\"!!not-base64!!\"", contentType: "application/json")
     await #expect(throws: SerializationError.self) {
@@ -904,9 +955,9 @@ final class PetApiTests {
     }
   }
 
-  @Test func testBhvOperations094UploadPetDocumentDefaultSelectionStillSendsAMultipartBody()
-    async throws
-  {
+  // bhv: operations094
+  @Test("upload pet document default selection still sends a multipart body")
+  func testUploadPetDocumentDefaultSelectionStillSendsAMultipartBody() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -920,7 +971,9 @@ final class PetApiTests {
     #expect(mockClient.lastHeaders["Content-Type"]?.hasPrefix("multipart/form-data") == true)
   }
 
-  @Test func testBhvOperations037ErrorHandlingReturnsANotFoundErrorForAMissingPet() async throws {
+  // bhv: operations037
+  @Test("error handling returns a not found error for a missing pet")
+  func testErrorHandlingReturnsANotFoundErrorForAMissingPet() async throws {
     let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Pet not found\"}")
     let error = await #expect(throws: NotFoundError.self) {
       _ = try await mockApi.getPetById(petId: 99999)
@@ -928,8 +981,9 @@ final class PetApiTests {
     #expect(error?.statusCode == 404)
   }
 
-  @Test func testBhvOperations038ErrorHandlingRaisesTheServerErrorForAFailingPetCall() async throws
-  {
+  // bhv: operations038
+  @Test("error handling raises the server error for a failing pet call")
+  func testErrorHandlingRaisesTheServerErrorForAFailingPetCall() async throws {
     let mockApi = petApiForMock(statusCode: 500, body: "{\"message\":\"Internal server error\"}")
     let error = await #expect(throws: InternalServerError.self) {
       _ = try await mockApi.getPetById(petId: 1)
@@ -941,9 +995,9 @@ final class PetApiTests {
      is applied to the outgoing request, on the base operation method as on
      WithHTTPInfo. The default header carries one token; the scheme credential
      carries a different one and must win on the wire. */
-  @Test func testBhvOperations079TestAddPetUsesTheCredentialOfTheSchemeTheSpecRequires()
-    async throws
-  {
+  // bhv: operations079
+  @Test("test add pet uses the credential of the scheme the spec requires")
+  func testTestAddPetUsesTheCredentialOfTheSchemeTheSpecRequires() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -967,10 +1021,9 @@ final class PetApiTests {
   // instead of raw "\(value)" substitution. This regression-guards that the
   // simple-style integer path param is still substituted + encoded
   // correctly into the URL after the routing change.
-  @Test
-  func testBhvOperations165APathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares()
-    async throws
-  {
+  // bhv: operations165
+  @Test("a path parameter is written using the serialization style the operation declares")
+  func testAPathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":7,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -982,9 +1035,10 @@ final class PetApiTests {
   }
 
   /* A header supplied on one call is sent with that call only. */
-  @Test
-  func
-    testBhvOperations158EveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDeclarationOrder()
+  // bhv: operations158
+  @Test(
+    "every null required nullable query parameter is sent as an empty value in declaration order")
+  func testEveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDeclarationOrder()
     async throws
   {
     do {
@@ -1012,9 +1066,9 @@ final class PetApiTests {
   }
 
   /* A call that returns a value raises a typed API error when a success response has an empty body. */
-  @Test func testBhvOperations159ANonNullRequiredNullableQueryParameterIsSentWithItsValue()
-    async throws
-  {
+  // bhv: operations159
+  @Test("a non null required nullable query parameter is sent with its value")
+  func testANonNullRequiredNullableQueryParameterIsSentWithItsValue() async throws {
     do {
       let mockClient = MockApiClient()
       mockClient.responseStatusCode = 200
@@ -1040,10 +1094,10 @@ final class PetApiTests {
   }
 
   /* A call to an operation with a per-operation server variant is sent to that variant's URL. */
-  @Test
-  func
-    testBhvOperations160ACallToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedServerVariant()
-    async throws
+  // bhv: operations160
+  @Test(
+    "a call to an external variant operation is sent to the URL of the generated server variant")
+  func testACallToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedServerVariant() async throws
   {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1061,7 +1115,9 @@ final class PetApiTests {
   // ApiError from the plain (non-WithHTTPInfo) convenience method rather
   // than returning a silent nil or crashing — Swift is the canonical
   // throwing side and this pins that contract.
-  @Test func testBhvOperations036EmptyBodyOnABodyReturningOpThrowsApiError() async {
+  // bhv: operations036
+  @Test("empty body on a body returning op throws api error")
+  func testEmptyBodyOnABodyReturningOpThrowsApiError() async {
     let mockApi = petApiForMock(statusCode: 200, body: "")
     var caught: ApiError? = nil
     do {
@@ -1078,9 +1134,10 @@ final class PetApiTests {
   }
 
   /* A malformed 2xx body fails loud with a serialization error, never as the raw string. */
-  @Test
-  func
-    testBhvOperations127AMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
+  // bhv: operations127
+  @Test(
+    "a malformed 2 xx body fails with a serialization error instead of returning the raw string")
+  func testAMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
     async throws
   {
     let mockApi = petApiForMock(statusCode: 200, body: "{not valid json")
@@ -1090,10 +1147,9 @@ final class PetApiTests {
   }
 
   /* A bare JSON null body from a model operation is an ApiError that names the operation. */
-  @Test
-  func testBhvOperations136ABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation()
-    async throws
-  {
+  // bhv: operations136
+  @Test("a bare JSON null body from a model operation raises an API error naming the operation")
+  func testABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation() async throws {
     let mockApi = petApiForMock(statusCode: 200, body: "null")
     let error = await #expect(throws: ApiError.self) {
       _ = try await mockApi.getPetById(petId: 1)
@@ -1102,9 +1158,10 @@ final class PetApiTests {
   }
 
   /* An error status is thrown as the class for that status, through the typed routes. */
-  @Test
-  func
-    testBhvOperations138AnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes()
+  // bhv: operations138
+  @Test(
+    "an error response is thrown as the exception class for its status through the typed routes")
+  func testAnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes()
     async throws
   {
     let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Item not found\"}")
@@ -1115,9 +1172,9 @@ final class PetApiTests {
   }
 
   /* The options struct's required fields are checked in declaration order, so the first missing one is named. */
-  @Test func testBhvOperations132AMissingRequiredOptionsObjectOrBodyNamesTheFirstRequiredField()
-    async throws
-  {
+  // bhv: operations132
+  @Test("a missing required options object or body names the first required field")
+  func testAMissingRequiredOptionsObjectOrBodyNamesTheFirstRequiredField() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -1139,7 +1196,9 @@ final class PetApiTests {
   }
 
   /* Multipart parts go on the wire in the order the operation declares them. */
-  @Test func testBhvOperations147MultipartPartsAreSentInDeclarationOrder() async throws {
+  // bhv: operations147
+  @Test("multipart parts are sent in declaration order")
+  func testMultipartPartsAreSentInDeclarationOrder() async throws {
     let client = MockApiClient()
     client.responseStatusCode = 200
     client.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"success\"}"
@@ -1163,9 +1222,9 @@ final class PetApiTests {
      when the client holds both, the api key is the credential and the bearer
      one is not sent; a credential held only for a scheme the operation does
      not name never reaches it. */
-  @Test func testBhvOperations080TestAddPetUsesTheFirstDeclaredSchemeTheClientHoldsACredentialFor()
-    async throws
-  {
+  // bhv: operations080
+  @Test("test add pet uses the first declared scheme the client holds a credential for")
+  func testTestAddPetUsesTheFirstDeclaredSchemeTheClientHoldsACredentialFor() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -1193,9 +1252,9 @@ final class PetApiTests {
   // auth-omitted-falls-back: when the client holds no scheme credential, the
   // call falls back to the credentials configured on the Configuration (the
   // default Authorization header).
-  @Test func testBhvOperations078TestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld()
-    async throws
-  {
+  // bhv: operations078
+  @Test("test add pet uses configured credentials when no scheme credential is held")
+  func testTestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -1218,7 +1277,9 @@ final class PetApiTests {
   // an unsecured op's Options object and must NOT expose an auth field. This
   // is a no-op at runtime; it fails to compile if a regression reintroduces
   // auth on unsecured operations.
-  @Test func testBhvOperations086UnsecuredOperationOptionsHasNoAuthField() async throws {
+  // bhv: operations086
+  @Test("unsecured operation options has no auth field")
+  func testUnsecuredOperationOptionsHasNoAuthField() async throws {
     let opts = FindPetsByStatusOptions(status: "available")
     #expect(opts.status == "available")
     let mockApi = petApiForMock(statusCode: 200, body: "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}")
@@ -1230,7 +1291,9 @@ final class PetApiTests {
   // encoded as repeated keys (tags=a&tags=b), never bracketed ("[a, b]") or
   // comma-joined. Decodes the captured request body and asserts both tag
   // values appear as separate `tags=` pairs.
-  @Test func testBhvSerializationwire053AnArrayFormFieldEmitsRepeatedKeys() async throws {
+  // bhv: serializationwire053
+  @Test("an array form field emits repeated keys")
+  func testAnArrayFormFieldEmitsRepeatedKeys() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
@@ -1253,9 +1316,9 @@ final class PetApiTests {
 
   // form-optional-omitted: an optional form field left nil must be omitted
   // from the body entirely — never sent as an empty `note=` pair.
-  @Test func testBhvSerialization098AnUnsetOptionalFieldIsLeftOutOfTheSerializedOutputAtAnyDepth()
-    async throws
-  {
+  // bhv: serialization098
+  @Test("an unset optional field is left out of the serialized output at any depth")
+  func testAnUnsetOptionalFieldIsLeftOutOfTheSerializedOutputAtAnyDepth() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
@@ -1274,7 +1337,9 @@ final class PetApiTests {
 
   // form-space-encoding-plus: a space in an x-www-form-urlencoded value must be
   // encoded as `+`, not `%20`, per the WHATWG form-encoding standard.
-  @Test func testBhvSerializationwire055ASpaceInAFormValueEncodesAsPlus() async throws {
+  // bhv: serializationwire055
+  @Test("a space in a form value encodes as plus")
+  func testASpaceInAFormValueEncodesAsPlus() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
@@ -1292,11 +1357,9 @@ final class PetApiTests {
   }
 
   /* A form field whose encoding sets allowReserved keeps the reserved characters literal and writes a space as %20. */
-  @Test
-  func
-    testBhvSerializationwire501AFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral()
-    async throws
-  {
+  // bhv: serializationwire501
+  @Test("a form field whose encoding sets allow reserved keeps reserved characters literal")
+  func testAFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
@@ -1312,11 +1375,9 @@ final class PetApiTests {
   }
 
   /* A form field whose encoding sets a style is joined by that style and then form-encoded as one field. */
-  @Test
-  func
-    testBhvSerializationwire502AFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator()
-    async throws
-  {
+  // bhv: serializationwire502
+  @Test("a form field whose encoding declares a style is written with that styles separator")
+  func testAFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
@@ -1332,10 +1393,9 @@ final class PetApiTests {
   }
 
   /* A multipart field whose encoding declares a Content-Type and headers sends them after its Content-Disposition; the file part is unchanged. */
-  @Test
-  func
-    testBhvSerializationwire503AMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition()
-    async throws
+  // bhv: serializationwire503
+  @Test("a multipart part whose encoding declares a content type sends it after its disposition")
+  func testAMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition() async throws
   {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1360,9 +1420,10 @@ final class PetApiTests {
 
   /* A date-time form field is sent in the canonical stringify form. */
   /* An operation sends its form-encoded body fields in the order the specification declares them. */
-  @Test
-  func
-    testBhvOperations156AnOperationSendsItsFormEncodedBodyFieldsInTheOrderTheSpecificationDeclaresThem()
+  // bhv: operations156
+  @Test(
+    "an operation sends its form encoded body fields in the order the specification declares them")
+  func testAnOperationSendsItsFormEncodedBodyFieldsInTheOrderTheSpecificationDeclaresThem()
     async throws
   {
     let mockClient = MockApiClient()
@@ -1387,7 +1448,9 @@ final class PetApiTests {
     #expect(keys == ["nickname", "tags", "note", "renewalDate", "reminder"])
   }
 
-  @Test func testBhvOperations075ADateTimeFormFieldIsSerialisedInItsCanonicalForm() async throws {
+  // bhv: operations075
+  @Test("a date time form field is serialised in its canonical form")
+  func testADateTimeFormFieldIsSerialisedInItsCanonicalForm() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -1410,9 +1473,10 @@ final class PetApiTests {
   // query param; an empty value for either must throw and never reach the
   // transport.
   @Test(arguments: [("Fido", ""), ("", "dog")])
-  func testBhvOperations049GetPetByNameEmptyRequiredStringQueryParamThrows(
-    name: String, category: String
-  ) async throws {
+  // bhv: operations049
+  func testGetPetByNameEmptyRequiredStringQueryParamThrows(name: String, category: String)
+    async throws
+  {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -1441,8 +1505,10 @@ final class PetApiTests {
   // like an empty string path param, never sent as `/pet/born-on/`.
   /* A call with a missing required argument raises an argument error that names it and sends nothing; the
      argument cannot be left out or nil, so the empty value that stands for it is refused. */
-  @Test
-  func testBhvMisc012ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent()
+  // bhv: misc012
+  @Test(
+    "a call whose required argument is nil raises an argument error naming it and nothing is sent")
+  func testACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent()
     async throws
   {
     let mockClient = MockApiClient()
@@ -1459,9 +1525,10 @@ final class PetApiTests {
     #expect(mockClient.lastURL.isEmpty)
   }
 
-  @Test
-  func
-    testBhvOperations164ACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing()
+  // bhv: operations164
+  @Test(
+    "a call with a missing or nil required parameter raises an argument error and sends nothing")
+  func testACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing()
     async throws
   {
     let mockClient = MockApiClient()
@@ -1474,9 +1541,10 @@ final class PetApiTests {
   }
 
   /* An options object with an empty required field is refused naming the first missing field. */
-  @Test
-  func
-    testBhvMisc004CallingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField()
+  // bhv: misc004
+  @Test(
+    "calling an operation with required fields and no options object names the first missing field")
+  func testCallingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField()
     async throws
   {
     let mockClient = MockApiClient()
@@ -1493,10 +1561,9 @@ final class PetApiTests {
     #expect(message.contains("'xCorrelationId'"))
   }
 
-  @Test
-  func testBhvMisc010AnOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions()
-    async throws
-  {
+  // bhv: misc010
+  @Test("an operation whose options have required fields refuses a call that omits the options")
+  func testAnOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions() async throws {
     let mockClient = MockApiClient()
     let api = PetApi(
       apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
@@ -1507,7 +1574,9 @@ final class PetApiTests {
     #expect(mockClient.lastURL.isEmpty)
   }
 
-  @Test func testBhvOperations052GetPetByNameThrowsWhenRequiredPathParamIsEmpty() async throws {
+  // bhv: operations052
+  @Test("get pet by name throws when required path param is empty")
+  func testGetPetByNameThrowsWhenRequiredPathParamIsEmpty() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -1532,9 +1601,9 @@ final class PetApiTests {
   // required-query-validation: a required query param with no value (an empty
   // string, the swift stand-in for nil) fails before dispatch, and the message
   // names the parameter.
-  @Test
-  func
-    testBhvOperations125ANilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
+  // bhv: operations125
+  @Test("a nil required query parameter raises the languages argument error naming the parameter")
+  func testANilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
     async throws
   {
     let mockClient = MockApiClient()
@@ -1559,7 +1628,9 @@ final class PetApiTests {
 
   // required-nested-param-validation (happy path): a present required query
   // param passes the guard and the request is dispatched normally.
-  @Test func testBhvOperations065GetPetByNameSendsTheRequiredQueryParamOnTheWire() async throws {
+  // bhv: operations065
+  @Test("get pet by name sends the required query param on the wire")
+  func testGetPetByNameSendsTheRequiredQueryParamOnTheWire() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -1573,9 +1644,9 @@ final class PetApiTests {
     #expect(mockClient.lastURL.contains("category=dog"))
   }
 
-  @Test func testBhvOperations157ANullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValue()
-    async throws
-  {
+  // bhv: operations157
+  @Test("a null required nullable query parameter is sent as the key with an empty value")
+  func testANullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValue() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -1590,7 +1661,8 @@ final class PetApiTests {
   /* A simple-style path value of exactly "." or ".." would be resolved as a
      dot segment and reroute the request, so it is rejected before dispatch. */
   @Test(arguments: [".", ".."])
-  func testBhvOperations051GetPetByNameRejectsADotSegmentBeforeDispatch(name: String) async throws {
+  // bhv: operations051
+  func testGetPetByNameRejectsADotSegmentBeforeDispatch(name: String) async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -1611,7 +1683,9 @@ final class PetApiTests {
   }
 
   /* Dots inside a longer value are not a dot segment and are sent as is. */
-  @Test func testBhvOperations064GetPetByNameKeepsANameThatOnlyContainsDots() async throws {
+  // bhv: operations064
+  @Test("get pet by name keeps a name that only contains dots")
+  func testGetPetByNameKeepsANameThatOnlyContainsDots() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -1629,9 +1703,9 @@ final class PetApiTests {
      form exploded is one pair per field, form not exploded is one comma
      separated value, deepObject is bracketed, and a simple header is comma
      separated. The matrix and label path styles prefix their values. */
-  @Test func testBhvOperations067GetPetTagSendsObjectValuedQueryAndHeaderParametersInTheirStyles()
-    async throws
-  {
+  // bhv: operations067
+  @Test("get pet tag sends object valued query and header parameters in their styles")
+  func testGetPetTagSendsObjectValuedQueryAndHeaderParametersInTheirStyles() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":5,\"name\":\"cute\",\"photoUrls\":[]}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -1653,9 +1727,9 @@ final class PetApiTests {
   }
 
   /* findPetsByStatus.filter is a deepObject map. */
-  @Test func testBhvOperations044FindPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs()
-    async throws
-  {
+  // bhv: operations044
+  @Test("find pets by status sends the deep object filter as bracketed pairs")
+  func testFindPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "[]"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -1667,7 +1741,9 @@ final class PetApiTests {
   }
 
   /* The digit-leading query parameter keeps its wire name. */
-  @Test func testBhvOperations021ADigitLeadingQueryParameterKeepsItsWireName() async throws {
+  // bhv: operations021
+  @Test("a digit leading query parameter keeps its wire name")
+  func testADigitLeadingQueryParameterKeepsItsWireName() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "[]"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -1680,9 +1756,9 @@ final class PetApiTests {
 
   /* getPetSummary: a matrix-style date path segment, a required cookie, and
      a repeated date query parameter, answered with text/plain. */
-  @Test func testBhvOperations057ACallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray()
-    async throws
-  {
+  // bhv: operations057
+  @Test("a call sends the matrix date segment the session cookie and the date array")
+  func testACallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "all quiet"
     mockClient.responseHeaders = ["Content-Type": "text/plain"]
@@ -1706,9 +1782,9 @@ final class PetApiTests {
   }
 
   /* A missing required header or cookie is refused before anything is sent. */
-  @Test func testBhvOperations050GetPetByNameRefusesAnEmptyRequiredHeaderBeforeSending()
-    async throws
-  {
+  // bhv: operations050
+  @Test("get pet by name refuses an empty required header before sending")
+  func testGetPetByNameRefusesAnEmptyRequiredHeaderBeforeSending() async throws {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
@@ -1726,9 +1802,9 @@ final class PetApiTests {
     #expect(mockClient.lastURL.isEmpty)
   }
 
-  @Test func testBhvOperations056GetPetSummaryRefusesAnEmptyRequiredCookieBeforeSending()
-    async throws
-  {
+  // bhv: operations056
+  @Test("get pet summary refuses an empty required cookie before sending")
+  func testGetPetSummaryRefusesAnEmptyRequiredCookieBeforeSending() async throws {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
@@ -1748,7 +1824,9 @@ final class PetApiTests {
 
   /* F840: a cookie parameter made only of RFC 6265 cookie-octets goes out as
      it is, never encoded by the SDK (a percent sign is one such octet). */
-  @Test func testBhvOperations030DeletePetSendsALegalCookieValueRaw() async throws {
+  // bhv: operations030
+  @Test("delete pet sends a legal cookie value raw")
+  func testDeletePetSendsALegalCookieValueRaw() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "all quiet"
     mockClient.responseHeaders = ["Content-Type": "text/plain"]
@@ -1765,9 +1843,10 @@ final class PetApiTests {
   /* Any other character fails on the client, before a request is sent: the
      caller pre-encodes the value. */
   @Test(arguments: ["a b", "a;b", "a,b", "a\"b", "a\\b", "caf\u{00E9}", "a\tb"])
-  func testBhvOperations028DeletePetCookieParamWithACharacterOutsideCookieOctetFailsBeforeSending(
-    value: String
-  ) async throws {
+  // bhv: operations028
+  func testDeletePetCookieParamWithACharacterOutsideCookieOctetFailsBeforeSending(value: String)
+    async throws
+  {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
@@ -1790,7 +1869,9 @@ final class PetApiTests {
 
   /* A request body that is an anyOf wrapper goes out as the variant the
      caller chose, on the operation's own path. */
-  @Test func testBhvOperations024AddPetTreatmentSendsTheChosenAnyOfVariantAsTheBody() async throws {
+  // bhv: operations024
+  @Test("add pet treatment sends the chosen any of variant as the body")
+  func testAddPetTreatmentSendsTheChosenAnyOfVariantAsTheBody() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"drugName\":\"Amoxicillin\"}"
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -1813,9 +1894,9 @@ final class PetApiTests {
 
   /* A response header repeated by the server keeps every value, and header
      names are lower-cased. */
-  @Test func testBhvTransport090ResponseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent()
-    async throws
-  {
+  // bhv: transport090
+  @Test("response headers repeated on the wire are returned with every value present")
+  func testResponseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent() async throws {
     let client = DefaultApiClient()
     let response = try await client.sendRequest(
       method: "GET", url: "\(chasmHttpUrl)/test/response-headers", headers: [:], body: nil)
@@ -1827,9 +1908,9 @@ final class PetApiTests {
   }
 
   /* A 200 with no body comes back with an empty body, not an error. */
-  @Test func testBhvTransport067ASuccessfulResponseWithNoBodyIsReturnedAsASuccessWithAnEmptyBody()
-    async throws
-  {
+  // bhv: transport067
+  @Test("a successful response with no body is returned as a success with an empty body")
+  func testASuccessfulResponseWithNoBodyIsReturnedAsASuccessWithAnEmptyBody() async throws {
     let client = DefaultApiClient()
     let response = try await client.sendRequest(
       method: "GET", url: "\(chasmHttpUrl)/test/empty", headers: [:], body: nil)
@@ -1848,7 +1929,8 @@ final class PetApiTests {
     ("store/order/1", 404, "NotFoundError"), ("store/order/1", 422, "UnprocessableEntityError"),
     ("store/order/1", 500, "InternalServerError"), ("store/order/1", 502, "BadGatewayError"),
   ])
-  func testBhvOperations110GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute(
+  // bhv: operations110
+  func testGetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute(
     route: String, status: Int, typeName: String
   ) async throws {
     let client = DefaultApiClient()
@@ -1864,10 +1946,9 @@ final class PetApiTests {
   // MARK: - Redirects through the mock server
 
   /* A 3xx without a Location header is returned as the response. */
-  @Test
-  func testBhvRedirects031A3xxResponseWithoutALocationHeaderIsReturnedUnchangedInsteadOfFailing()
-    async throws
-  {
+  // bhv: redirects031
+  @Test("a 3 xx response without a location header is returned unchanged instead of failing")
+  func testA3xxResponseWithoutALocationHeaderIsReturnedUnchangedInsteadOfFailing() async throws {
     let client = DefaultApiClient()
     let response = try await client.sendRequest(
       method: "GET", url: "\(chasmHttpUrl)/test/redirect/no-location", headers: [:], body: nil)
@@ -1880,9 +1961,10 @@ final class PetApiTests {
 
   /* One timeout is the budget of the whole redirect chain (three hops of
      500 ms each): too small a budget fails, a sufficient one completes. */
-  @Test
-  func
-    testBhvRedirects054ARedirectChainPastTheTimeoutBudgetFailsWithATimeoutErrorSharedAcrossAllHops()
+  // bhv: redirects054
+  @Test(
+    "a redirect chain past the timeout budget fails with a timeout error shared across all hops")
+  func testARedirectChainPastTheTimeoutBudgetFailsWithATimeoutErrorSharedAcrossAllHops()
     async throws
   {
     let transport = try TransportOptionsBuilder().timeout(1200).build()
@@ -1894,9 +1976,10 @@ final class PetApiTests {
     #expect(error?.statusCode == 0)
   }
 
-  @Test
-  func
-    testBhvLangswift075ARedirectChainThatFinishesInsideTheTimeoutBudgetCompletesWithItsFinalResponse()
+  // bhv: langswift075
+  @Test(
+    "a redirect chain that finishes inside the timeout budget completes with its final response")
+  func testARedirectChainThatFinishesInsideTheTimeoutBudgetCompletesWithItsFinalResponse()
     async throws
   {
     let transport = try TransportOptionsBuilder().timeout(5000).build()
@@ -1912,9 +1995,9 @@ final class PetApiTests {
   // the SDK must always send the key. When the caller omits status (nil), the
   // key must be omitted entirely from the query string, never emitted as a
   // spurious empty `status=` pair.
-  @Test func testBhvOperations041FindPetsByStatusOmittingStatusSendsNoStatusKeyInQuery()
-    async throws
-  {
+  // bhv: operations041
+  @Test("find pets by status omitting status sends no status key in query")
+  func testFindPetsByStatusOmittingStatusSendsNoStatusKeyInQuery() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -1933,9 +2016,9 @@ final class PetApiTests {
   // string for the allowEmptyValue status param, the key must be present with
   // an empty value (`status=`). This is the one case allowEmptyValue exists
   // for and is the complement of the omitted case above.
-  @Test func testBhvOperations040FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery()
-    async throws
-  {
+  // bhv: operations040
+  @Test("find pets by status explicit empty status sends status key in query")
+  func testFindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -1954,9 +2037,9 @@ final class PetApiTests {
   // String in Swift (only date-time maps to Date), so the caller's value is sent
   // as-is: query `bornAfter` and header `Report-Date` must be the date-only
   // string 2024-01-01 with no time component.
-  @Test func testBhvOperations069DateFormatQueryAndHeaderParametersSerializeAsYYYYMMDD()
-    async throws
-  {
+  // bhv: operations069
+  @Test("date format query and header parameters serialize as YYYYMMDD")
+  func testDateFormatQueryAndHeaderParametersSerializeAsYYYYMMDD() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -1980,10 +2063,9 @@ final class PetApiTests {
 
   /* A date-only parameter goes out as a bare date, with no time component, in the form, query, header and path
      positions. */
-  @Test
-  func testBhvOperations162ADateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions()
-    async throws
-  {
+  // bhv: operations162
+  @Test("a date only parameter is sent as a bare date in form query header and path positions")
+  func testADateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -2013,7 +2095,9 @@ final class PetApiTests {
   }
 
   /* A date value is written as YYYY-MM-DD, in the matrix path segment and in a query value. */
-  @Test func testBhvSerializationparam110ADateValueIsWrittenAsYYYYMMDD() async throws {
+  // bhv: serializationparam110
+  @Test("a date value is written as YYYYMMDD")
+  func testADateValueIsWrittenAsYYYYMMDD() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "all quiet"
     mockClient.responseHeaders = ["Content-Type": "text/plain"]
@@ -2029,9 +2113,9 @@ final class PetApiTests {
   }
 
   /* An array of date values is written with each element as YYYY-MM-DD. */
-  @Test func testBhvSerializationparam120AnArrayOfDateValuesIsWrittenWithEachElementAsYYYYMMDD()
-    async throws
-  {
+  // bhv: serializationparam120
+  @Test("an array of date values is written with each element as YYYYMMDD")
+  func testAnArrayOfDateValuesIsWrittenWithEachElementAsYYYYMMDD() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "all quiet"
     mockClient.responseHeaders = ["Content-Type": "text/plain"]
@@ -2052,7 +2136,9 @@ final class PetApiTests {
 
   // format-date-path: a `format: date` path param `bornOn` must appear as the
   // date-only string 2024-01-01 in the URL path, with no time component.
-  @Test func testBhvOperations043ADateFormatPathParameterSerializesAsYYYYMMDD() async throws {
+  // bhv: operations043
+  @Test("a date format path parameter serializes as YYYYMMDD")
+  func testADateFormatPathParameterSerializesAsYYYYMMDD() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -2072,7 +2158,9 @@ final class PetApiTests {
 
   // format-date-form: a `format: date` form field `renewalDate` must be sent as
   // the date-only string 2024-01-01 in the urlencoded body, with no time part.
-  @Test func testBhvOperations019ADateOnlyFormFieldSerializesAsYYYYMMDD() async throws {
+  // bhv: operations019
+  @Test("a date only form field serializes as YYYYMMDD")
+  func testADateOnlyFormFieldSerializesAsYYYYMMDD() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
@@ -2095,9 +2183,10 @@ final class PetApiTests {
   // remain readable after construction. A param-bearing Options round-trips
   // its parameters. This pins the immutable shape: the properties are readable
   // but cannot be reassigned after construction.
-  @Test
-  func
-    testBhvOptions062AnOptionsObjectReportsTheValuesItWasBuiltWithAndUnsetFieldsReadBackAsAbsent()
+  // bhv: options062
+  @Test(
+    "an options object reports the values it was built with and unset fields read back as absent")
+  func testAnOptionsObjectReportsTheValuesItWasBuiltWithAndUnsetFieldsReadBackAsAbsent()
     async throws
   {
     let paramOpts = GetPetTagOptions(colors: ["blue", "black"], sizes: ["S"])
@@ -2119,9 +2208,9 @@ final class PetApiTests {
   // and sizes (style spaceDelimited → S M). Capture the outbound URL and
   // assert the styled forms are present and that no debug/bracketed blob
   // leaked through.
-  @Test func testBhvOperations068GetPetTagSerializesOptionalArrayQueryParamsAsStyledValues()
-    async throws
-  {
+  // bhv: operations068
+  @Test("get pet tag serializes optional array query params as styled values")
+  func testGetPetTagSerializesOptionalArrayQueryParamsAsStyledValues() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":5,\"name\":\"cute\",\"photoUrls\":[]}"
@@ -2159,9 +2248,9 @@ final class PetApiTests {
 
   // MARK: - Mocking
 
-  @Test func testBhvMocking003AHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs()
-    async throws
-  {
+  // bhv: mocking003
+  @Test("a hand written fake of a group is accepted wherever the group interface is")
+  func testAHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs() async throws {
     let fake = FakePetApi()
 
     _ = try? await lookUp(fake, petId: 42)
@@ -2170,9 +2259,9 @@ final class PetApiTests {
     #expect(fake.calls.first?.hasPrefix("getPetById(42") == true)
   }
 
-  @Test func testBhvMocking004AFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes()
-    async throws
-  {
+  // bhv: mocking004
+  @Test("a fake raises the SDK typed error from an operation as the real client does")
+  func testAFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes() async throws {
     let fake = FakePetApi()
     let real = petApiForMock(statusCode: 404, body: "{\"message\":\"Pet not found\"}")
 
@@ -2183,9 +2272,10 @@ final class PetApiTests {
     #expect(fromReal == fromFake)
   }
 
-  @Test
-  func
-    testBhvMocking005AnOperationCalledThroughTheInterfaceSendsTheSameRequestAndReturnsTheSameResult()
+  // bhv: mocking005
+  @Test(
+    "an operation called through the interface sends the same request and returns the same result")
+  func testAnOperationCalledThroughTheInterfaceSendsTheSameRequestAndReturnsTheSameResult()
     async throws
   {
     let api = petApiForIntegration()
@@ -2198,9 +2288,9 @@ final class PetApiTests {
     #expect(through.rawBody == direct.rawBody)
   }
 
-  @Test
-  func testBhvMocking006CallingAnOperationWithoutPerCallOptionsReachesTheFakeWithTheOptionsAbsent()
-    async throws
+  // bhv: mocking006
+  @Test("calling an operation without per call options reaches the fake with the options absent")
+  func testCallingAnOperationWithoutPerCallOptionsReachesTheFakeWithTheOptionsAbsent() async throws
   {
     let fake = FakePetApi()
 
@@ -2211,9 +2301,9 @@ final class PetApiTests {
   }
 
   /* An operation whose parameters are all optional runs with no arguments and sends no omitted parameter. */
-  @Test func testBhvMisc003AnOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndSendsNone()
-    async throws
-  {
+  // bhv: misc003
+  @Test("an operation whose parameters are all optional runs with no arguments and sends none")
+  func testAnOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndSendsNone() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"
@@ -2225,9 +2315,9 @@ final class PetApiTests {
   }
 
   /* A bare JSON null list body is an API error. */
-  @Test func testBhvMisc005AListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError()
-    async throws
-  {
+  // bhv: misc005
+  @Test("a list operation that receives a bare JSON null body raises an API error")
+  func testAListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() async throws {
     let mockApi = petApiForMock(statusCode: 200, body: "null")
     await #expect(throws: ApiError.self) {
       _ = try await mockApi.findPetsByStatus()
@@ -2235,9 +2325,9 @@ final class PetApiTests {
   }
 
   /* A bare JSON null response through the WithHTTPInfo variant gives no data and keeps the raw body. */
-  @Test func testBhvMisc006ABareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders()
-    async throws
-  {
+  // bhv: misc006
+  @Test("a bare JSON null response gives no data through the variant that also returns headers")
+  func testABareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders() async throws {
     let mockApi = petApiForMock(statusCode: 200, body: "null")
     let result = try await mockApi.getPetByIdWithHTTPInfo(petId: 1)
     #expect(result.data == nil)
@@ -2245,9 +2335,9 @@ final class PetApiTests {
   }
 
   /* A missing required path parameter is named and no request is sent. */
-  @Test func testBhvMisc007AMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent()
-    async throws
-  {
+  // bhv: misc007
+  @Test("a missing required path parameter and options object are named and nothing is sent")
+  func testAMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "\"all quiet\""
@@ -2267,7 +2357,9 @@ final class PetApiTests {
   }
 
   /* A supplied required cookie parameter is sent in the Cookie header. */
-  @Test func testBhvMisc008ASuppliedRequiredCookieParameterIsSentInTheCookieHeader() async throws {
+  // bhv: misc008
+  @Test("a supplied required cookie parameter is sent in the cookie header")
+  func testASuppliedRequiredCookieParameterIsSentInTheCookieHeader() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "\"all quiet\""
@@ -2281,9 +2373,9 @@ final class PetApiTests {
   }
 
   /* A call without an options object sends none of the per-call headers. */
-  @Test func testBhvMisc009AnOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHeaders()
-    async throws
-  {
+  // bhv: misc009
+  @Test("an operation called without an options object sends none of the per call headers")
+  func testAnOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHeaders() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -2295,9 +2387,11 @@ final class PetApiTests {
   }
 
   /* A call to an operation whose success body is the literal null, and which must return a body, is an ApiError. */
-  @Test
-  func
-    testBhvMisc014ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
+  // bhv: misc014
+  @Test(
+    "a success response with a literal null body for an operation that must return one raises an error"
+  )
+  func testASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
     async throws
   {
     let mockApi = petApiForMock(statusCode: 200, body: "null")
@@ -2307,9 +2401,9 @@ final class PetApiTests {
   }
 
   /* A typed operation call throws when the server answers with a client error status. */
-  @Test func testBhvMisc025ATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus()
-    async throws
-  {
+  // bhv: misc025
+  @Test("a typed operation call fails when the server answers with a client error status")
+  func testATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus() async throws {
     let mockApi = petApiForMock(statusCode: 404, body: "{}")
     await #expect(throws: ApiError.self) {
       _ = try await mockApi.getPetById(petId: 1)
@@ -2317,9 +2411,9 @@ final class PetApiTests {
   }
 
   /* The request path an error reports keeps the base URL's path prefix. */
-  @Test func testBhvMisc021TheRequestPathAnErrorReportsKeepsTheBaseURLPathPrefixAndDropsTheQuery()
-    async throws
-  {
+  // bhv: misc021
+  @Test("the request path an error reports keeps the base URL path prefix and drops the query")
+  func testTheRequestPathAnErrorReportsKeepsTheBaseURLPathPrefixAndDropsTheQuery() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 404
     mockClient.responseBody = "{}"
@@ -2333,9 +2427,9 @@ final class PetApiTests {
   }
 
   /* An optional array query parameter is serialized in its declared style, with no bracket or comma-joined rendering. */
-  @Test
-  func testBhvMisc213AnOptionalArrayQueryParameterIsSerializedInItsDeclaredStyleNeverBracketed()
-    async throws
+  // bhv: misc213
+  @Test("an optional array query parameter is serialized in its declared style never bracketed")
+  func testAnOptionalArrayQueryParameterIsSerializedInItsDeclaredStyleNeverBracketed() async throws
   {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -2349,9 +2443,9 @@ final class PetApiTests {
   }
 
   /* A binary response is returned as a stream of its decoded bytes, while the raw body of the result stays empty. */
-  @Test
-  func testBhvMisc216ABinaryResponseIsReturnedAsDecodedBytesWhileTheRawBodyKeepsTheEncodedText()
-    async throws
+  // bhv: misc216
+  @Test("a binary response is returned as decoded bytes while the raw body keeps the encoded text")
+  func testABinaryResponseIsReturnedAsDecodedBytesWhileTheRawBodyKeepsTheEncodedText() async throws
   {
     let mockApi = petApiForMock(statusCode: 200, body: "aGVsbG8=", contentType: "image/png")
     let result = try await mockApi.getPetAvatarWithHTTPInfo(petId: 1)
@@ -2360,9 +2454,9 @@ final class PetApiTests {
   }
 
   /* A binary upload accepts in-memory bytes and a stream as input without writing a temporary file. */
-  @Test func testBhvMisc217ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATemporaryFile()
-    async throws
-  {
+  // bhv: misc217
+  @Test("a binary upload accepts in memory bytes and a stream without writing a temporary file")
+  func testABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATemporaryFile() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = ""
@@ -2377,7 +2471,9 @@ final class PetApiTests {
   }
 
   /* A stream body is never retried. */
-  @Test func testBhvRetries032AStreamBodyIsNeverRetried() async throws {
+  // bhv: retries032
+  @Test("a stream body is never retried")
+  func testAStreamBodyIsNeverRetried() async throws {
     let server = try scriptedServer { _ in (Data(), 503, ["Retry-After": "0"]) }
     defer { server.stop() }
     let transport = try TransportOptionsBuilder().maxRetries(2).build()
@@ -2393,9 +2489,11 @@ final class PetApiTests {
   }
 
   /* A streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed. */
-  @Test
-  func
-    testBhvRetries045AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed()
+  // bhv: retries045
+  @Test(
+    "a streamed request body is sent once so after a 401 that invalidates the token it is not replayed"
+  )
+  func testAStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed()
     async throws
   {
     let server = try scriptedServer { _ in (Data(), 401, [:]) }
@@ -2428,10 +2526,9 @@ final class PetApiTests {
   }
 
   /* A raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written. */
-  @Test
-  func testBhvMisc083ARawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten()
-    async throws
-  {
+  // bhv: misc083
+  @Test("a raw query given per call is appended after the encoded parameters exactly as written")
+  func testARawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten() async throws {
     let (api, mockClient) = rawQueryApi()
     _ = try await api.findPetsByStatus(
       options: FindPetsByStatusOptions(status: "sold", rawQuery: "a=1&a=2&b=%20x%2B&c=%7E"))
@@ -2440,9 +2537,10 @@ final class PetApiTests {
 
   /* A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
   @Test(arguments: ["a b", "a#b", "%zz", "caf\u{00E9}"])
-  func testBhvOptions800ARawQueryWithACharacterNotAllowedInAQueryIsRefusedBeforeAnyRequest(
-    rawQuery: String
-  ) async throws {
+  // bhv: options800
+  func testARawQueryWithACharacterNotAllowedInAQueryIsRefusedBeforeAnyRequest(rawQuery: String)
+    async throws
+  {
     let (api, mockClient) = rawQueryApi()
     let error = await #expect(throws: ConfigurationError.self) {
       _ = try await api.findPetsByStatus(
@@ -2455,9 +2553,10 @@ final class PetApiTests {
   }
 
   /* A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing. */
-  @Test
-  func
-    testBhvOptions801ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing()
+  // bhv: options801
+  @Test(
+    "a raw query on a call with no query parameters starts the query and an empty one adds nothing")
+  func testARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing()
     async throws
   {
     let (api, mockClient) = rawQueryApi()
@@ -2469,9 +2568,9 @@ final class PetApiTests {
   }
 
   /* An operation with several servers sends its request to the server chosen for that operation. */
-  @Test func testBhvMisc219AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt()
-    async throws
-  {
+  // bhv: misc219
+  @Test("an operation with several servers sends its request to the server chosen for it")
+  func testAnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -2484,9 +2583,9 @@ final class PetApiTests {
   }
 
   /* A call returning the full response keeps the status code and decodes the union type of the body. */
-  @Test
-  func testBhvMisc220ACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBodysUnionType()
-    async throws
+  // bhv: misc220
+  @Test("a call returning the full response keeps the status code and decodes the bodys union type")
+  func testACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBodysUnionType() async throws
   {
     let mockApi = petApiForMock(
       statusCode: 201, body: "{\"drugName\":\"Amoxicillin\",\"dosage\":\"250mg\"}")
@@ -2499,9 +2598,9 @@ final class PetApiTests {
   }
 
   /* A success response with a 201 status and an empty body returns no data, without an error. */
-  @Test func testBhvMisc222ASuccessResponseWithA201StatusAndAnEmptyBodyReturnsNoDataWithoutAnError()
-    async throws
-  {
+  // bhv: misc222
+  @Test("a success response with a 201 status and an empty body returns no data without an error")
+  func testASuccessResponseWithA201StatusAndAnEmptyBodyReturnsNoDataWithoutAnError() async throws {
     let mockApi = petApiForMock(statusCode: 201, body: "")
     let result = try await mockApi.addPetWithHTTPInfo(pet: Pet(name: "Fido", photoUrls: []))
     #expect(result.statusCode == 201)
@@ -2509,9 +2608,9 @@ final class PetApiTests {
   }
 
   /* An operation's query parameter is serialized when no authenticator is configured. */
-  @Test func testBhvMisc239AnOperationsQueryParameterIsSerializedWhenNoAuthenticatorIsConfigured()
-    async throws
-  {
+  // bhv: misc239
+  @Test("an operations query parameter is serialized when no authenticator is configured")
+  func testAnOperationsQueryParameterIsSerializedWhenNoAuthenticatorIsConfigured() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}"
@@ -2524,9 +2623,9 @@ final class PetApiTests {
   }
 
   /* A multipart form upload sends its file part with the file content echoed back in the request. */
-  @Test func testBhvMisc240AMultipartFormUploadSendsItsFilePartWithTheFileContentInTheRequest()
-    async throws
-  {
+  // bhv: misc240
+  @Test("a multipart form upload sends its file part with the file content in the request")
+  func testAMultipartFormUploadSendsItsFilePartWithTheFileContentInTheRequest() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "{}"
@@ -2540,8 +2639,11 @@ final class PetApiTests {
   }
 
   /* Each listed error HTTP status from the server raises the SDK's API error carrying that status code. */
-  @Test(arguments: [400, 404, 500])
-  func testBhvMisc264EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatStatus(
+  // bhv: misc264
+  @Test(
+    "each listed error status from the server raises the SDKAPI error with that status",
+    arguments: [400, 404, 500])
+  func testEachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatStatus(
     status: Int
   ) async throws {
     let mockApi = petApiForMock(statusCode: status, body: "{}")
@@ -2552,9 +2654,9 @@ final class PetApiTests {
   }
 
   /* Headers from a received response are copied onto the error raised for that response. */
-  @Test func testBhvMisc281HeadersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse()
-    async throws
-  {
+  // bhv: misc281
+  @Test("headers from a received response are copied onto the error raised for that response")
+  func testHeadersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 404
     mockClient.responseBody = "{}"
@@ -2568,8 +2670,11 @@ final class PetApiTests {
   }
 
   /* A generated call raises the typed error for each listed error status. */
-  @Test(arguments: [400, 403, 404, 409, 422, 429, 500, 502])
-  func testBhvMisc284ATypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError(
+  // bhv: misc284
+  @Test(
+    "a typed error status such as 400404409422 or 500 raises that typed error",
+    arguments: [400, 403, 404, 409, 422, 429, 500, 502])
+  func testATypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError(
     status: Int
   ) async throws {
     let mockApi = petApiForMock(statusCode: status, body: "{}")

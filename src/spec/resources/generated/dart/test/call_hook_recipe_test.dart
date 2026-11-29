@@ -136,7 +136,8 @@ void main() {
 
   group('OpenTelemetryCallHook recipe', () {
     test(
-      'bhv telemetry 001 the span is named with the spec operation id and has kind client',
+      'the span is named with the spec operation id and has kind client',
+      tags: ['telemetry001'],
       () async {
         final setup = _Setup();
 
@@ -149,7 +150,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 002 a 2xx response sets the method URL template server address and status code span unset',
+      'a 2xx response sets the method URL template server address and status code span unset',
+      tags: ['telemetry002'],
       () async {
         final setup = _Setup();
 
@@ -169,7 +171,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error',
+      'a 4xx or 5xx response sets the error type to the status code and marks the span as an error',
+      tags: ['telemetry003'],
       () async {
         final setup = _Setup(status: 404);
 
@@ -183,7 +186,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 004 the error type is timeout network error serialization error cancelled or OTHER as matched',
+      'the error type is timeout network error serialization error cancelled or OTHER as matched',
+      tags: ['telemetry004'],
       () {
         final setup = _Setup();
         final errors = <Object, String>{
@@ -207,7 +211,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 005 a call with no response sets no status code on the span',
+      'a call with no response sets no status code on the span',
+      tags: ['telemetry005'],
       () {
         final setup = _Setup();
 
@@ -226,7 +231,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 006 the span is a child of the callers active span and the traceparent names it as parent',
+      'the span is a child of the callers active span and the traceparent names it as parent',
+      tags: ['telemetry006'],
       () async {
         final setup = _Setup();
         final parent = setup.tracer.startSpan('caller');
@@ -261,7 +267,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 007 a call retried by the transport records one span and one count',
+      'a call retried by the transport records one span and one count',
+      tags: ['telemetry007'],
       () async {
         final setup = _Setup(statuses: [503, 503, 200]);
 
@@ -274,7 +281,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 008 the request count is incremented once per call with the same attributes as the span',
+      'the request count is incremented once per call with the same attributes as the span',
+      tags: ['telemetry008'],
       () async {
         final setup = _Setup();
 
@@ -305,7 +313,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 009 the duration histogram records one value in seconds per call with the spans attributes',
+      'the duration histogram records one value in seconds per call with the spans attributes',
+      tags: ['telemetry009'],
       () async {
         final setup = _Setup();
 
@@ -322,7 +331,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 010 the instrumentation scope is named after the published package and carries the SDK version',
+      'the instrumentation scope is named after the published package and carries the SDK version',
+      tags: ['telemetry010'],
       () async {
         final setup = _Setup();
 
@@ -335,7 +345,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 011 a provider handed to the adapter is used instead of the global one',
+      'a provider handed to the adapter is used instead of the global one',
+      tags: ['telemetry011'],
       () async {
         final setup = _Setup();
 
@@ -349,7 +360,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 012 with no provider configured the adapter does nothing and the call is unchanged',
+      'with no provider configured the adapter does nothing and the call is unchanged',
+      tags: ['telemetry012'],
       () async {
         final sent = <Map<String, String>>[];
         final api = _Api(
@@ -373,7 +385,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 013 the span ends exactly once also when the call throws',
+      'the span ends exactly once also when the call throws',
+      tags: ['telemetry013'],
       () async {
         final setup = _Setup(status: 500, maxRetries: 0);
 
@@ -388,7 +401,8 @@ void main() {
     );
 
     test(
-      'bhv telemetry 014 no attribute carries a query string a header value or a credential',
+      'no attribute carries a query string a header value or a credential',
+      tags: ['telemetry014'],
       () async {
         final setup = _Setup();
 

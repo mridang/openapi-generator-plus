@@ -12,7 +12,8 @@ use std::collections::HashMap;
 use petstore::*;
 
 #[test]
-fn test_bhv_config_014_default_configuration_is_stateless() {
+// bhv: config014
+fn default_configuration_is_stateless() {
     let config = Configuration::default();
 
     assert_eq!(config.base_url(), "/api/v3");
@@ -20,7 +21,8 @@ fn test_bhv_config_014_default_configuration_is_stateless() {
 }
 
 #[test]
-fn test_bhv_config_024_there_is_no_process_wide_default_configuration_to_set() {
+// bhv: config024
+fn there_is_no_process_wide_default_configuration_to_set() {
     let _ = ConfigurationBuilder::new()
         .base_url("https://elsewhere.example.com")
         .build();
@@ -29,14 +31,15 @@ fn test_bhv_config_024_there_is_no_process_wide_default_configuration_to_set() {
 }
 
 #[test]
-fn test_bhv_config_018_a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec(
-) {
+// bhv: config018
+fn a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec() {
     assert_eq!(Configuration::default().base_url(), "/api/v3");
     assert_eq!(ConfigurationBuilder::new().build().base_url(), "/api/v3");
 }
 
 #[test]
-fn test_bhv_config_019_the_default_configuration_factory_returns_the_spec_base_url() {
+// bhv: config019
+fn the_default_configuration_factory_returns_the_spec_base_url() {
     let config = Configuration::builder().build();
 
     assert_eq!(config.base_url(), "/api/v3");
@@ -44,8 +47,8 @@ fn test_bhv_config_019_the_default_configuration_factory_returns_the_spec_base_u
 }
 
 #[test]
-fn test_bhv_config_020_a_configuration_builder_chain_sets_the_base_url_and_default_headers_in_one_configuration(
-) {
+// bhv: config020
+fn a_configuration_builder_chain_sets_the_base_url_and_default_headers_in_one_configuration() {
     let config = ConfigurationBuilder::new()
         .base_url("https://chain.example.com")
         .default_header("X-One", "1")
@@ -57,8 +60,8 @@ fn test_bhv_config_020_a_configuration_builder_chain_sets_the_base_url_and_defau
 }
 
 #[test]
-fn test_bhv_config_023_repeated_calls_to_the_default_configuration_factory_return_the_same_base_url(
-) {
+// bhv: config023
+fn repeated_calls_to_the_default_configuration_factory_return_the_same_base_url() {
     let first = Configuration::default();
     let second = Configuration::default();
 
@@ -67,7 +70,8 @@ fn test_bhv_config_023_repeated_calls_to_the_default_configuration_factory_retur
 }
 
 #[test]
-fn test_bhv_config_022_mutating_the_returned_default_headers_does_not_change_the_configuration() {
+// bhv: config022
+fn mutating_the_returned_default_headers_does_not_change_the_configuration() {
     let config = ConfigurationBuilder::new()
         .default_header("X-Test", "value")
         .build();
@@ -85,7 +89,8 @@ fn test_bhv_config_022_mutating_the_returned_default_headers_does_not_change_the
 }
 
 #[test]
-fn test_bhv_config_005_builder_produces_correct_defaults() {
+// bhv: config005
+fn builder_produces_correct_defaults() {
     let config = ConfigurationBuilder::new().build();
 
     assert_eq!(config.base_url(), "/api/v3");
@@ -93,15 +98,16 @@ fn test_bhv_config_005_builder_produces_correct_defaults() {
 }
 
 #[test]
-fn test_bhv_config_007_builder_returns_configuration_builder_instance() {
+// bhv: config007
+fn builder_returns_configuration_builder_instance() {
     let config = ConfigurationBuilder::new().build();
     assert_eq!(config.base_url(), "/api/v3");
 }
 
 /// `Configuration::builder()` is the static entry point every SDK exposes.
 #[test]
-fn test_bhv_config_026_a_configuration_built_through_the_builder_returns_the_base_url_set_on_the_builder(
-) {
+// bhv: config026
+fn a_configuration_built_through_the_builder_returns_the_base_url_set_on_the_builder() {
     let config = Configuration::builder()
         .base_url("https://entry.example.com")
         .build();
@@ -109,7 +115,8 @@ fn test_bhv_config_026_a_configuration_built_through_the_builder_returns_the_bas
 }
 
 #[test]
-fn test_bhv_config_011_builder_sets_base_url() {
+// bhv: config011
+fn builder_sets_base_url() {
     let config = ConfigurationBuilder::new()
         .base_url("https://custom.example.com")
         .build();
@@ -118,7 +125,8 @@ fn test_bhv_config_011_builder_sets_base_url() {
 }
 
 #[test]
-fn test_bhv_config_013_builder_sets_single_default_header() {
+// bhv: config013
+fn builder_sets_single_default_header() {
     let config = ConfigurationBuilder::new()
         .default_header("X-Custom", "value")
         .build();
@@ -128,7 +136,8 @@ fn test_bhv_config_013_builder_sets_single_default_header() {
 }
 
 #[test]
-fn test_bhv_config_012_builder_sets_multiple_default_headers() {
+// bhv: config012
+fn builder_sets_multiple_default_headers() {
     let mut headers = HashMap::new();
     headers.insert("X-First".to_string(), "one".to_string());
     headers.insert("X-Second".to_string(), "two".to_string());
@@ -141,7 +150,8 @@ fn test_bhv_config_012_builder_sets_multiple_default_headers() {
 }
 
 #[test]
-fn test_bhv_config_003_builder_is_fluent() {
+// bhv: config003
+fn builder_is_fluent() {
     let config = ConfigurationBuilder::new()
         .base_url("https://api.example.com")
         .default_header("Authorization", "Bearer token")
@@ -155,7 +165,8 @@ fn test_bhv_config_003_builder_is_fluent() {
 }
 
 #[test]
-fn test_bhv_config_008_builder_server_resolves_url() {
+// bhv: config008
+fn builder_server_resolves_url() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -192,7 +203,8 @@ fn test_bhv_config_008_builder_server_resolves_url() {
 }
 
 #[test]
-fn test_bhv_config_021_a_server_url_template_resolves_its_variables_to_their_defaults() {
+// bhv: config021
+fn a_server_url_template_resolves_its_variables_to_their_defaults() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -226,7 +238,8 @@ fn test_bhv_config_021_a_server_url_template_resolves_its_variables_to_their_def
 }
 
 #[test]
-fn test_bhv_config_001_base_url_overrides_server() {
+// bhv: config001
+fn base_url_overrides_server() {
     let config = ConfigurationBuilder::new()
         .base_url("https://original.example.com")
         .base_url("https://override.example.com")
@@ -236,7 +249,8 @@ fn test_bhv_config_001_base_url_overrides_server() {
 }
 
 #[test]
-fn test_bhv_config_017_configuration_is_immutable() {
+// bhv: config017
+fn configuration_is_immutable() {
     let config = ConfigurationBuilder::new()
         .default_header("X-Test", "value")
         .build();
@@ -255,7 +269,8 @@ fn test_bhv_config_017_configuration_is_immutable() {
 }
 
 #[test]
-fn test_bhv_config_002_builder_accumulates_headers() {
+// bhv: config002
+fn builder_accumulates_headers() {
     let config = ConfigurationBuilder::new()
         .default_header("X-First", "one")
         .default_header("X-Second", "two")
@@ -268,7 +283,8 @@ fn test_bhv_config_002_builder_accumulates_headers() {
 }
 
 #[test]
-fn test_bhv_config_004_builder_merges_single_and_bulk_headers() {
+// bhv: config004
+fn builder_merges_single_and_bulk_headers() {
     let mut extra = HashMap::new();
     extra.insert("X-Second".to_string(), "two".to_string());
 
@@ -286,7 +302,8 @@ fn test_bhv_config_004_builder_merges_single_and_bulk_headers() {
 }
 
 #[test]
-fn test_bhv_config_016_invalid_server_variable_enum_value_throws() {
+// bhv: config016
+fn invalid_server_variable_enum_value_throws() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -315,7 +332,8 @@ fn test_bhv_config_016_invalid_server_variable_enum_value_throws() {
 }
 
 #[test]
-fn test_bhv_config_006_builder_produces_independent_instances() {
+// bhv: config006
+fn builder_produces_independent_instances() {
     let first = ConfigurationBuilder::new()
         .base_url("https://first.example.com")
         .build();
@@ -331,7 +349,8 @@ fn test_bhv_config_006_builder_produces_independent_instances() {
 // hand out shared values, private fields prevent a caller from mutating a
 // server's url_template / variables and corrupting every other consumer.
 #[test]
-fn test_bhv_config_009_builder_server_with_variable_overrides() {
+// bhv: config009
+fn builder_server_with_variable_overrides() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -359,7 +378,8 @@ fn test_bhv_config_009_builder_server_with_variable_overrides() {
 }
 
 #[test]
-fn test_bhv_config_015_inspect_masks_sensitive_default_headers() {
+// bhv: config015
+fn inspect_masks_sensitive_default_headers() {
     let config = ConfigurationBuilder::new()
         .default_header("Authorization", "Bearer s3cr3t")
         .default_header("Cookie", "sid=s3cr3t")
@@ -377,7 +397,8 @@ fn test_bhv_config_015_inspect_masks_sensitive_default_headers() {
 /// The builder sets the base URL, a single default header and a bulk of default
 /// headers on one configuration.
 #[test]
-fn test_bhv_config_010_builder_sets_all_fields() {
+// bhv: config010
+fn builder_sets_all_fields() {
     let mut bulk = HashMap::new();
     bulk.insert("X-Trace".to_string(), "abc".to_string());
 
@@ -399,7 +420,8 @@ fn test_bhv_config_010_builder_sets_all_fields() {
 /// A hook set on the builder is read back, and the debug form names no hook
 /// internals.
 #[test]
-fn test_bhv_langrust_087_configuration_carries_its_call_hook_and_its_debug_output_omits_it() {
+// bhv: langrust087
+fn configuration_carries_its_call_hook_and_its_debug_output_omits_it() {
     use std::sync::Arc;
 
     struct SecretHook;
@@ -427,8 +449,8 @@ fn test_bhv_langrust_087_configuration_carries_its_call_hook_and_its_debug_outpu
 }
 
 #[test]
-fn test_bhv_misc_136_the_configurations_debug_text_shows_the_base_url_and_the_non_sensitive_default_headers(
-) {
+// bhv: misc136
+fn the_configurations_debug_text_shows_the_base_url_and_the_non_sensitive_default_headers() {
     use petstore::Configuration;
     let config = Configuration::builder()
         .base_url("https://api.example.com")
@@ -439,8 +461,8 @@ fn test_bhv_misc_136_the_configurations_debug_text_shows_the_base_url_and_the_no
     assert!(shown.contains("text/plain"), "{shown}");
 }
 #[test]
-fn test_bhv_misc_277_each_call_to_the_default_configuration_returns_a_distinct_configuration_object(
-) {
+// bhv: misc277
+fn each_call_to_the_default_configuration_returns_a_distinct_configuration_object() {
     let first = Configuration::default();
     let second = Configuration::default();
     assert!(
@@ -450,8 +472,8 @@ fn test_bhv_misc_277_each_call_to_the_default_configuration_returns_a_distinct_c
 }
 
 #[test]
-fn test_bhv_misc_279_changing_the_headers_returned_from_a_configuration_does_not_change_the_headers_it_holds(
-) {
+// bhv: misc279
+fn changing_the_headers_returned_from_a_configuration_does_not_change_the_headers_it_holds() {
     let config = Configuration::builder()
         .default_header("X-Keep", "yes")
         .build();

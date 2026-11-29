@@ -11,7 +11,8 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('BearerAuthenticator', () {
     test(
-      'bhv authscheme 009 a credential passed explicitly wins over its environment variable',
+      'a credential passed explicitly wins over its environment variable',
+      tags: ['authscheme009'],
       () {
         final auth = BearerAuthenticator(
           host: '/api/v3',
@@ -24,20 +25,25 @@ void main() {
       },
     );
 
-    test('bhv authbearer 018 an explicit token wins over the environment', () {
-      final auth = BearerAuthenticator(
-        host: '/api/v3',
-        token: 'explicit',
-        environment: {
-          BearerAuthenticator.defaultEnvironmentVariable: 'fromenv',
-        },
-      );
+    test(
+      'an explicit token wins over the environment',
+      tags: ['authbearer018'],
+      () {
+        final auth = BearerAuthenticator(
+          host: '/api/v3',
+          token: 'explicit',
+          environment: {
+            BearerAuthenticator.defaultEnvironmentVariable: 'fromenv',
+          },
+        );
 
-      expect(auth.authHeaders()['Authorization'], equals('Bearer explicit'));
-    });
+        expect(auth.authHeaders()['Authorization'], equals('Bearer explicit'));
+      },
+    );
 
     test(
-      'bhv authbearer 025 the environment variable is read once at construction',
+      'the environment variable is read once at construction',
+      tags: ['authbearer025'],
       () {
         final environment = {
           BearerAuthenticator.defaultEnvironmentVariable: 'fromenv',
@@ -54,7 +60,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 028 an explicit host and token win over the environment',
+      'an explicit host and token win over the environment',
+      tags: ['lifecycle028'],
       () {
         final auth = BearerAuthenticator(
           host: 'https://explicit.example.com',
@@ -70,7 +77,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 032 a token passed to the client is preferred to the one in the environment',
+      'a token passed to the client is preferred to the one in the environment',
+      tags: ['lifecycle032'],
       () {
         final auth = BearerAuthenticator(
           host: '/api/v3',
@@ -85,7 +93,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 028 a bearer token containing CRLF is rejected at construction',
+      'a bearer token containing CRLF is rejected at construction',
+      tags: ['authbearer028'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -98,7 +107,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 025 reads the environment once when the authenticator is built',
+      'reads the environment once when the authenticator is built',
+      tags: ['lifecycle025'],
       () {
         final environment = {
           BearerAuthenticator.defaultEnvironmentVariable: 'fromenv',
@@ -115,7 +125,8 @@ void main() {
     );
 
     test(
-      'bhv auth 007 an authenticator reads only the environment variables it is told to read',
+      'an authenticator reads only the environment variables it is told to read',
+      tags: ['auth007'],
       () {
         final auth = BearerAuthenticator(
           host: '/api/v3',
@@ -128,7 +139,8 @@ void main() {
     );
 
     test(
-      'bhv auth 040 an environment variable that is set but empty is treated as unset',
+      'an environment variable that is set but empty is treated as unset',
+      tags: ['auth040'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -147,7 +159,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 019 an empty environment token counts as unset and construction fails naming the variable',
+      'an empty environment token counts as unset and construction fails naming the variable',
+      tags: ['authbearer019'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -166,7 +179,8 @@ void main() {
     );
 
     test(
-      'bhv authscheme 010 an empty bearer scheme environment variable counts as unset and fails naming it',
+      'an empty bearer scheme environment variable counts as unset and fails naming it',
+      tags: ['authscheme010'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -185,7 +199,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 022 an authenticator built with no token from any source fails at construction',
+      'an authenticator built with no token from any source fails at construction',
+      tags: ['langdart022'],
       () {
         expect(
           () => BearerAuthenticator(host: '/api/v3', environment: const {}),
@@ -195,7 +210,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 026 a token and a token provider passed together are refused',
+      'a token and a token provider passed together are refused',
+      tags: ['authbearer026'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -209,7 +225,8 @@ void main() {
     );
 
     test(
-      'bhv auth 039 passing both a token and a token provider is rejected with an error',
+      'passing both a token and a token provider is rejected with an error',
+      tags: ['auth039'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -223,7 +240,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 014 token provider is called for every request',
+      'token provider is called for every request',
+      tags: ['authbearer014'],
       () async {
         var calls = 0;
         final auth = BearerAuthenticator(
@@ -240,7 +258,8 @@ void main() {
     );
 
     test(
-      'bhv auth 001 a synchronous header call on a credential that needs an async step raises an error',
+      'a synchronous header call on a credential that needs an async step raises an error',
+      tags: ['auth001'],
       () async {
         final auth = BearerAuthenticator(
           host: '/api/v3',
@@ -256,7 +275,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 002 a provider result is validated like a fixed token',
+      'a provider result is validated like a fixed token',
+      tags: ['authbearer002'],
       () async {
         final auth = BearerAuthenticator(
           host: '/api/v3',
@@ -267,14 +287,15 @@ void main() {
       },
     );
 
-    test('bhv authbearer 009 raw token is prefixed with bearer', () {
+    test('raw token is prefixed with bearer', tags: ['authbearer009'], () {
       final auth = BearerAuthenticator(host: '/api/v3', token: 'xyz');
       final headers = auth.authHeaders();
       expect(headers['Authorization'], equals('Bearer xyz'));
     });
 
     test(
-      'bhv authbearer 012 rejects CR LF and non ASCII characters per RFC 7230',
+      'rejects CR LF and non ASCII characters per RFC 7230',
+      tags: ['authbearer012'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -291,7 +312,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 022 a bearer authenticator rejects a non ASCII token at construction',
+      'a bearer authenticator rejects a non ASCII token at construction',
+      tags: ['authbearer022'],
       () {
         expect(
           () => BearerAuthenticator(host: '/api/v3', token: 'ñoño'),
@@ -301,7 +323,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 027 a bearer authenticator rejects a whitespace only token',
+      'a bearer authenticator rejects a whitespace only token',
+      tags: ['authbearer027'],
       () {
         expect(
           () => BearerAuthenticator(host: '/api/v3', token: '   '),
@@ -311,7 +334,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 017 whitespace only token is rejected at construction',
+      'whitespace only token is rejected at construction',
+      tags: ['authbearer017'],
       () {
         // bearer-no-empty-token-guard: an empty / whitespace-only token would
         // emit a bare "Authorization: Bearer " header and send the request
@@ -344,7 +368,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 016 unicode space is not blank so the printable ascii check rejects it',
+      'unicode space is not blank so the printable ascii check rejects it',
+      tags: ['authbearer016'],
       () {
         expect(
           () => BearerAuthenticator(host: '/api/v3', token: '\u00A0'),
@@ -359,7 +384,7 @@ void main() {
       },
     );
 
-    test('bhv authbearer 011 redacts the token in to String', () {
+    test('redacts the token in to String', tags: ['authbearer011'], () {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored token.
       final auth = BearerAuthenticator(host: '/api/v3', token: 'xyz');
@@ -369,20 +394,21 @@ void main() {
   });
 
   group('BearerAuthenticator', () {
-    test('bhv authbearer 003 already prefixed token is not doubled', () {
+    test('already prefixed token is not doubled', tags: ['authbearer003'], () {
       final auth = BearerAuthenticator(host: '/api/v3', token: 'Bearer xyz');
 
       expect(auth.authHeaders(), equals({'Authorization': 'Bearer xyz'}));
     });
 
-    test('bhv authbearer 007 lowercase bearer prefix is stripped', () {
+    test('lowercase bearer prefix is stripped', tags: ['authbearer007'], () {
       final auth = BearerAuthenticator(host: '/api/v3', token: 'bearer xyz');
 
       expect(auth.authHeaders(), equals({'Authorization': 'Bearer xyz'}));
     });
 
     test(
-      'bhv misc 194 a token from a token provider is sent under the same Bearer prefix rule as a static token',
+      'a token from a token provider is sent under the same Bearer prefix rule as a static token',
+      tags: ['misc194'],
       () {
         final auth = BearerAuthenticator(host: '/api/v3', token: 'BEARER xyz');
 
@@ -390,14 +416,15 @@ void main() {
       },
     );
 
-    test('bhv authbearer 008 mixed case bearer prefix is stripped', () {
+    test('mixed case bearer prefix is stripped', tags: ['authbearer008'], () {
       final auth = BearerAuthenticator(host: '/api/v3', token: 'BeArEr xyz');
 
       expect(auth.authHeaders(), equals({'Authorization': 'Bearer xyz'}));
     });
 
     test(
-      'bhv authbearer 015 token that merely begins with the word bearer is kept whole',
+      'token that merely begins with the word bearer is kept whole',
+      tags: ['authbearer015'],
       () {
         final auth = BearerAuthenticator(host: '/api/v3', token: 'bearerxyz');
 
@@ -408,19 +435,23 @@ void main() {
       },
     );
 
-    test('bhv authbearer 004 doubled bearer prefix is stripped only once', () {
-      final auth = BearerAuthenticator(
-        host: '/api/v3',
-        token: 'Bearer Bearer xyz',
-      );
+    test(
+      'doubled bearer prefix is stripped only once',
+      tags: ['authbearer004'],
+      () {
+        final auth = BearerAuthenticator(
+          host: '/api/v3',
+          token: 'Bearer Bearer xyz',
+        );
 
-      expect(
-        auth.authHeaders(),
-        equals({'Authorization': 'Bearer Bearer xyz'}),
-      );
-    });
+        expect(
+          auth.authHeaders(),
+          equals({'Authorization': 'Bearer Bearer xyz'}),
+        );
+      },
+    );
 
-    test('bhv authscheme 002 explicit arguments need no environment', () {
+    test('explicit arguments need no environment', tags: ['authscheme002'], () {
       final auth = BearerAuthenticator(
         host: '/api/v3',
         token: 'xyz',
@@ -431,7 +462,8 @@ void main() {
     });
 
     test(
-      'bhv authbearer 013 the redacted repr shows the host and masks the token',
+      'the redacted repr shows the host and masks the token',
+      tags: ['authbearer013'],
       () {
         expect(
           BearerAuthenticator(host: '/api/v3', token: 'xyz').toString(),
@@ -450,7 +482,8 @@ void main() {
     };
 
     test(
-      'bhv authbearer 006 generated scheme wrapper emits a bearer header and masks the token',
+      'generated scheme wrapper emits a bearer header and masks the token',
+      tags: ['authbearer006'],
       () {
         builders.forEach((name, build) {
           expect(
@@ -462,14 +495,19 @@ void main() {
       },
     );
 
-    test('bhv authbearer 005 empty token is rejected at construction', () {
-      builders.forEach((name, build) {
-        expect(() => build(''), throwsArgumentError, reason: name);
-      });
-    });
+    test(
+      'empty token is rejected at construction',
+      tags: ['authbearer005'],
+      () {
+        builders.forEach((name, build) {
+          expect(() => build(''), throwsArgumentError, reason: name);
+        });
+      },
+    );
 
     test(
-      'bhv authbearer 001 the bearer authenticator names itself with the token masked',
+      'the bearer authenticator names itself with the token masked',
+      tags: ['authbearer001'],
       () {
         builders.forEach((name, build) {
           expect(
@@ -482,7 +520,8 @@ void main() {
     );
 
     test(
-      'bhv authscheme 011 an empty bearer scheme environment variable counts as unset and fails naming it',
+      'an empty environment variable of a second bearer scheme counts as unset and fails naming it',
+      tags: ['authscheme011'],
       () {
         expect(
           () => ServiceTokenAuthenticator(
@@ -503,7 +542,8 @@ void main() {
     );
 
     test(
-      'bhv authbearer 023 generated bearer scheme wrappers emit a Bearer header and keep their own name',
+      'generated bearer scheme wrappers emit a Bearer header and keep their own name',
+      tags: ['authbearer023'],
       () {
         builders.forEach((name, build) {
           expect(
@@ -518,7 +558,8 @@ void main() {
 
   group('per-scheme authenticators', () {
     test(
-      'bhv authbearer 010 reads the token from the environment when none is passed',
+      'reads the token from the environment when none is passed',
+      tags: ['authbearer010'],
       () {
         expect(
           () => AdminBasicAuthenticator(
@@ -686,7 +727,8 @@ void main() {
     );
 
     test(
-      'bhv authscheme 001 a scheme reads its own credential variables from the environment',
+      'a scheme reads its own credential variables from the environment',
+      tags: ['authscheme001'],
       () {
         expect(
           () => AdminBasicAuthenticator(
@@ -906,7 +948,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 023 a bearer authenticator with no token names the environment variable it was missing',
+      'a bearer authenticator with no token names the environment variable it was missing',
+      tags: ['langdart023'],
       () {
         expect(
           () => AdminBasicAuthenticator(host: '/api/v3', environment: const {}),
@@ -1112,7 +1155,8 @@ void main() {
     );
 
     test(
-      'bhv authscheme 003 a scheme authenticator fails at construction naming its variable when it is empty',
+      'a scheme authenticator fails at construction naming its variable when it is empty',
+      tags: ['authscheme003'],
       () {
         expect(
           () => AdminBasicAuthenticator(
@@ -1360,7 +1404,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 024 the scheme name in each generated bearer authenticator test identifies the scheme',
+      'the scheme name in each generated bearer authenticator test identifies the scheme',
+      tags: ['langdart024'],
       () {
         expect(
           AdminBasicAuthenticator(
@@ -1528,7 +1573,8 @@ void main() {
     );
 
     test(
-      'bhv authscheme 016 an empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable',
+      'an empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme016'],
       () {
         expect(
           () => BrowserAuthImplicitAuthenticator(
@@ -1548,7 +1594,8 @@ void main() {
       },
     );
     test(
-      'bhv authscheme 014 an empty environment variable for the password scheme credential is treated as unset and fails naming the variable',
+      'an empty environment variable for the password scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme014'],
       () {
         expect(
           () => LegacyAuthPasswordAuthenticator(
@@ -1572,7 +1619,8 @@ void main() {
       },
     );
     test(
-      'bhv authscheme 013 an empty environment variable for the client credentials scheme credential is treated as unset and fails naming the variable',
+      'an empty environment variable for the client credentials scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme013'],
       () {
         expect(
           () => MachineAuthClientCredentialsAuthenticator(
@@ -1595,7 +1643,8 @@ void main() {
       },
     );
     test(
-      'bhv authscheme 008 the SsoAuthAuthenticator treats an empty environment variable as unset and names it',
+      'the SsoAuthAuthenticator treats an empty environment variable as unset and names it',
+      tags: ['authscheme008'],
       () {
         expect(
           () => SsoAuthAuthenticator(
@@ -1617,7 +1666,8 @@ void main() {
       },
     );
     test(
-      'bhv authscheme 015 an empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable',
+      'an empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme015'],
       () {
         expect(
           () => UserAuthAuthorizationCodeAuthenticator(
@@ -1642,7 +1692,8 @@ void main() {
 
   group('per-scheme metadata url', () {
     test(
-      'bhv authscheme 700 a scheme that declares a metadata URL exposes it as a constant on its wrapper',
+      'a scheme that declares a metadata URL exposes it as a constant on its wrapper',
+      tags: ['authscheme700'],
       () {
         expect(
           MachineAuthClientCredentialsAuthenticator.metadataUrl,
@@ -1655,7 +1706,8 @@ void main() {
   });
 
   test(
-    'bhv auth 003 an empty or unset environment variable counts as no value',
+    'an empty or unset environment variable counts as no value',
+    tags: ['auth003'],
     () {
       final auth = BearerAuthenticator(
         host: '/api/v3',
@@ -1668,7 +1720,8 @@ void main() {
   );
 
   test(
-    'bhv langdart 025 an unset environment variable with no other source fails at construction',
+    'an unset environment variable with no other source fails at construction',
+    tags: ['langdart025'],
     () {
       expect(
         () => BearerAuthenticator(host: '/api/v3', environment: const {}),
@@ -1678,7 +1731,8 @@ void main() {
   );
 
   test(
-    'bhv auth 012 each rejected credential raises a message that states why it was refused',
+    'each rejected credential raises a message that states why it was refused',
+    tags: ['auth012'],
     () {
       expect(
         () => BearerAuthenticator(host: '/api/v3', token: ''),
@@ -1694,7 +1748,8 @@ void main() {
   );
 
   test(
-    'bhv auth 016 every debug or repr form of an authenticator masks its secrets and names its own type',
+    'every debug or repr form of an authenticator masks its secrets and names its own type',
+    tags: ['auth016'],
     () {
       final auth = BearerAuthenticator(host: '/api/v3', token: 'secretvalue');
 
@@ -1704,7 +1759,8 @@ void main() {
   );
 
   test(
-    'bhv auth 022 an explicit argument wins over the token provider which wins over the environment',
+    'an explicit argument wins over the token provider which wins over the environment',
+    tags: ['auth022'],
     () {
       final explicit = BearerAuthenticator(
         host: '/api/v3',
@@ -1740,7 +1796,8 @@ void main() {
   );
 
   test(
-    'bhv auth 038 a passed token provider is used even when the environment holds a token',
+    'a passed token provider is used even when the environment holds a token',
+    tags: ['auth038'],
     () {
       final auth = BearerAuthenticator(
         host: '/api/v3',
@@ -1758,7 +1815,8 @@ void main() {
   );
 
   test(
-    'bhv auth 023 an explicitly passed empty credential is refused and not replaced by the environment value',
+    'an explicitly passed empty credential is refused and not replaced by the environment value',
+    tags: ['auth023'],
     () {
       expect(
         () => BearerAuthenticator(
@@ -1774,7 +1832,8 @@ void main() {
   );
 
   test(
-    'bhv auth 030 token state set and read from several threads never shows a value that was not set',
+    'token state set and read from several threads never shows a value that was not set',
+    tags: ['auth030'],
     () async {
       final auth = BearerAuthenticator(
         host: '/api/v3',
@@ -1791,7 +1850,8 @@ void main() {
   );
 
   test(
-    'bhv misc 001 replacing the access token while others read headers is race free and each read sees one token',
+    'replacing the access token while others read headers is race free and each read sees one token',
+    tags: ['misc001'],
     () async {
       var turn = 0;
       final auth = BearerAuthenticator(
@@ -1812,7 +1872,8 @@ void main() {
   );
 
   test(
-    'bhv misc 066 a token providers value is sent as the bearer credential on the authenticated request',
+    'a token providers value is sent as the bearer credential on the authenticated request',
+    tags: ['misc066'],
     () async {
       final auth = BearerAuthenticator(
         host: '/api/v3',
@@ -1825,7 +1886,8 @@ void main() {
   );
 
   test(
-    'bhv misc 067 when a token provider raises an error the request fails with that same error',
+    'when a token provider raises an error the request fails with that same error',
+    tags: ['misc067'],
     () async {
       final cause = StateError('provider boom');
       final auth = BearerAuthenticator(
@@ -1838,7 +1900,8 @@ void main() {
   );
 
   test(
-    'bhv config 025 an empty base URL or token environment value counts as unset and fails naming it',
+    'an empty base URL or token environment value counts as unset and fails naming it',
+    tags: ['config025'],
     () {
       expect(
         () => BearerAuthenticator(

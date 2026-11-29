@@ -37,7 +37,8 @@ import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 
 describe("SchemeAuthenticators", () => {
-  it("bhv langnode 100 a scheme class is exported from the package entry point and extends its base", () => {
+  // bhv: langnode100
+  it("a scheme class is exported from the package entry point and extends its base", () => {
     for (const [, cls, base] of [
       [
         "PetStoreBasicAuthenticator",
@@ -121,13 +122,15 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 700 a scheme that declares a metadata URL exposes it as a constant on its wrapper", () => {
+  // bhv: authscheme700
+  it("a scheme that declares a metadata URL exposes it as a constant on its wrapper", () => {
     expect(MachineAuthClientCredentialsAuthenticator.METADATA_URL).toBe(
       "https://auth.example.com/.well-known/oauth-authorization-server",
     );
   });
 
-  it("bhv misc 073 the client provides a generated wrapper class for every security scheme the spec declares", () => {
+  // bhv: misc073
+  it("the client provides a generated wrapper class for every security scheme the spec declares", () => {
     const wrappers: unknown[] = [
       PetStoreBasicAuthenticator,
       AdminBasicAuthenticator,
@@ -289,7 +292,8 @@ describe("SchemeAuthenticators", () => {
     }
   };
 
-  test("bhv authscheme 010 an empty bearer scheme environment variable counts as unset and fails naming it", () => {
+  // bhv: authscheme010
+  test("an empty bearer scheme environment variable counts as unset and fails naming it", () => {
     const bearer = environmentSchemes.find(([name]) =>
       name.endsWith("BearerAuthenticator"),
     );
@@ -304,7 +308,8 @@ describe("SchemeAuthenticators", () => {
     );
   });
 
-  it("bhv authscheme 001 a scheme reads its own credential variables from the environment", () => {
+  // bhv: authscheme001
+  it("a scheme reads its own credential variables from the environment", () => {
     for (const [, cls, variables] of environmentSchemes) {
       withVariables(
         variables,
@@ -316,7 +321,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv langnode 099 a scheme wrapper fails when built with a variable unset", () => {
+  // bhv: langnode099
+  it("a scheme wrapper fails when built with a variable unset", () => {
     for (const [, cls, variables] of environmentSchemes) {
       withVariables(
         variables,
@@ -330,7 +336,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv auth 041 a value passed to a constructor takes precedence over the same environment variable", () => {
+  // bhv: auth041
+  it("a value passed to a constructor takes precedence over the same environment variable", () => {
     for (const [, cls, variables] of environmentSchemes) {
       const invalid = "bad\r\nvalue";
       withVariables(
@@ -350,7 +357,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 002 explicit arguments need no environment", () => {
+  // bhv: authscheme002
+  it("explicit arguments need no environment", () => {
     for (const [, cls, variables] of environmentSchemes) {
       withVariables(
         variables,
@@ -487,7 +495,8 @@ describe("SchemeAuthenticators", () => {
       .filter(([, , baseClass]) => baseClass.name === base)
       .map(([name]) => name);
 
-  it("bhv authscheme 003 a scheme authenticator fails at construction naming its variable when it is empty", () => {
+  // bhv: authscheme003
+  it("a scheme authenticator fails at construction naming its variable when it is empty", () => {
     for (const [, cls, variables] of environmentSchemes) {
       withVariables(
         variables,
@@ -501,23 +510,28 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 004 an empty environment variable for the Admin Basic scheme counts as unset", () => {
+  // bhv: authscheme004
+  it("an empty environment variable for the Admin Basic scheme counts as unset", () => {
     expectEmptyVariableNamed("AdminBasicAuthenticator");
   });
 
-  it("bhv authscheme 005 an empty environment variable for the Api Key Header scheme counts as unset", () => {
+  // bhv: authscheme005
+  it("an empty environment variable for the Api Key Header scheme counts as unset", () => {
     expectEmptyVariableNamed("ApiKeyHeaderAuthenticator");
   });
 
-  it("bhv authscheme 006 an empty environment variable for the Api Key Query scheme counts as unset", () => {
+  // bhv: authscheme006
+  it("an empty environment variable for the Api Key Query scheme counts as unset", () => {
     expectEmptyVariableNamed("ApiKeyQueryAuthenticator");
   });
 
-  it("bhv authscheme 007 an empty environment variable for the Session Cookie scheme counts as unset", () => {
+  // bhv: authscheme007
+  it("an empty environment variable for the Session Cookie scheme counts as unset", () => {
     expectEmptyVariableNamed("SessionCookieAuthenticator");
   });
 
-  it("bhv authscheme 008 an empty environment variable for the Sso Auth scheme counts as unset", () => {
+  // bhv: authscheme008
+  it("an empty environment variable for the Sso Auth scheme counts as unset", () => {
     const names = schemeClassesOf("OpenIdConnectAuthenticator").filter((name) =>
       environmentSchemes.some(([known]) => known === name),
     );
@@ -527,7 +541,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 011 an empty bearer scheme environment variable counts as unset and fails naming it", () => {
+  // bhv: authscheme011
+  it("an empty environment variable of a second bearer scheme counts as unset and fails naming it", () => {
     const names = schemeClassesOf("BearerAuthenticator").filter((name) =>
       environmentSchemes.some(([known]) => known === name),
     );
@@ -537,7 +552,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 012 an empty API key scheme environment variable counts as unset and fails naming it", () => {
+  // bhv: authscheme012
+  it("an empty API key scheme environment variable counts as unset and fails naming it", () => {
     const names = schemeClassesOf("ApiKeyAuthenticator").filter((name) =>
       environmentSchemes.some(([known]) => known === name),
     );
@@ -547,7 +563,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 013 an empty client credentials environment variable counts as unset and fails naming it", () => {
+  // bhv: authscheme013
+  it("an empty client credentials environment variable counts as unset and fails naming it", () => {
     const names = schemeClassesOf(
       "OAuth2ClientCredentialsAuthenticator",
     ).filter((name) => environmentSchemes.some(([known]) => known === name));
@@ -557,7 +574,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 014 an empty password scheme environment variable counts as unset and fails naming it", () => {
+  // bhv: authscheme014
+  it("an empty password scheme environment variable counts as unset and fails naming it", () => {
     const names = schemeClassesOf("OAuth2PasswordAuthenticator").filter(
       (name) => environmentSchemes.some(([known]) => known === name),
     );
@@ -567,7 +585,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 015 an empty authorization code environment variable counts as unset and fails naming it", () => {
+  // bhv: authscheme015
+  it("an empty authorization code environment variable counts as unset and fails naming it", () => {
     const names = schemeClassesOf(
       "OAuth2AuthorizationCodeAuthenticator",
     ).filter((name) => environmentSchemes.some(([known]) => known === name));
@@ -577,7 +596,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authscheme 016 an empty implicit scheme environment variable counts as unset and fails naming it", () => {
+  // bhv: authscheme016
+  it("an empty implicit scheme environment variable counts as unset and fails naming it", () => {
     const names = schemeClassesOf("OAuth2ImplicitAuthenticator").filter(
       (name) => environmentSchemes.some(([known]) => known === name),
     );
@@ -587,7 +607,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv misc 193 the Basic and Bearer scheme authenticators send the same header as their base authenticators", () => {
+  // bhv: misc193
+  it("the Basic and Bearer scheme authenticators send the same header as their base authenticators", () => {
     for (const [, cls, base] of schemeWrappers.filter(
       ([, , base]) => base.name === "BasicAuthenticator",
     )) {
@@ -626,7 +647,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv misc 208 an environment variable set to an empty value is treated as unset by the implicit authenticator", () => {
+  // bhv: misc208
+  it("an environment variable set to an empty value is treated as unset by the implicit authenticator", () => {
     const names = schemeClassesOf("OAuth2ImplicitAuthenticator").filter(
       (name) => environmentSchemes.some(([known]) => known === name),
     );
@@ -635,7 +657,8 @@ describe("SchemeAuthenticators", () => {
       expectEmptyVariableNamed(name);
     }
   });
-  it("bhv authbasic 002 generated scheme wrapper emits a basic header and masks the password", () => {
+  // bhv: authbasic002
+  it("generated scheme wrapper emits a basic header and masks the password", () => {
     for (const [, cls] of schemeWrappers.filter(
       ([, , base]) => base.name === "BasicAuthenticator",
     )) {
@@ -649,7 +672,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authbearer 006 generated scheme wrapper emits a bearer header and masks the token", () => {
+  // bhv: authbearer006
+  it("generated scheme wrapper emits a bearer header and masks the token", () => {
     for (const [, cls] of schemeWrappers.filter(
       ([, , base]) => base.name === "BearerAuthenticator",
     )) {
@@ -663,7 +687,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authoauthtwoclientcred 009 scheme wrapper sends the spec scopes to the spec token url", async () => {
+  // bhv: authoauthtwoclientcred009
+  it("scheme wrapper sends the spec scopes to the spec token url", async () => {
     for (const [, cls] of schemeWrappers.filter(
       ([, , base]) => base.name === "OAuth2ClientCredentialsAuthenticator",
     )) {
@@ -688,7 +713,8 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  it("bhv authoauthtwopassword 012 scheme wrapper sends the spec scopes and urls", async () => {
+  // bhv: authoauthtwopassword012
+  it("the password scheme wrapper sends the spec scopes and urls", async () => {
     for (const [, cls] of schemeWrappers.filter(
       ([, , base]) => base.name === "OAuth2PasswordAuthenticator",
     )) {

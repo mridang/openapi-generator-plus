@@ -9,11 +9,13 @@ package com.example.petstore
 
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class ServerVariableTest {
     @Test
-    @DisplayName("bhvServers017 exposes the default value description and enum values")
+    @Tag("servers017")
+    @DisplayName("exposes the default value description and enum values")
     fun exposesFields() {
         val variable = ServerVariable("v3", "API version", listOf("v2", "v3"))
         assertEquals("v3", variable.defaultValue)
@@ -22,7 +24,8 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvServers016 empty enum values means any value allowed")
+    @Tag("servers016")
+    @DisplayName("empty enum values means any value allowed")
     fun emptyEnumValuesMeansAnyValueAllowed() {
         val variable = ServerVariable("prod")
         assertTrue(variable.enumValues.isEmpty())
@@ -36,7 +39,8 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvServers015 allows a null description")
+    @Tag("servers015")
+    @DisplayName("allows a null description")
     fun allowsNullDescription() {
         val variable = ServerVariable("api", null, emptyList())
         assertNull(variable.description)
@@ -44,7 +48,8 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvServers027 two server variables built with the same default description and allowed values are equal")
+    @Tag("servers027")
+    @DisplayName("two server variables built with the same default description and allowed values are equal")
     fun valueEquality() {
         val a = ServerVariable("v3", null, listOf("v2", "v3"))
         val b = ServerVariable("v3", null, listOf("v2", "v3"))
@@ -53,8 +58,9 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin047 a variable default value drives the substituted server URL")
-    fun bhvLangkotlin047AVariableDefaultValueDrivesTheSubstitutedServerURL() {
+    @Tag("langkotlin047")
+    @DisplayName("a variable default value drives the substituted server URL")
+    fun aVariableDefaultValueDrivesTheSubstitutedServerURL() {
         val server =
             ServerConfiguration(
                 "https://example.com/{version}",
@@ -65,7 +71,8 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvServers018 enum Values are exposed for validation")
+    @Tag("servers018")
+    @DisplayName("enum Values are exposed for validation")
     fun enumValuesAreExposedForValidation() {
         val variable = ServerVariable("prod", "deployment environment", listOf("prod", "staging"))
         assertEquals(listOf("prod", "staging"), variable.enumValues)
@@ -74,7 +81,8 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvServers019 enum does not contain a value outside the allowed set")
+    @Tag("servers019")
+    @DisplayName("enum does not contain a value outside the allowed set")
     fun enumDoesNotContainAValueOutsideTheAllowedSet() {
         val variable = ServerVariable("prod", null, listOf("prod", "staging"))
         assertFalse(variable.enumValues.contains("dev"))

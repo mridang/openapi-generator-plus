@@ -17,25 +17,33 @@ import Testing
  * redaction guarantee. */
 @Suite final class BearerAuthenticatorTests {
 
-  @Test func testBhvAuthbearer009RawTokenIsPrefixedWithBearer() async throws {
+  // bhv: authbearer009
+  @Test("raw token is prefixed with bearer")
+  func testRawTokenIsPrefixedWithBearer() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "xyz")
     let headers = try await auth.authHeaders()
     #expect(headers["Authorization"] == "Bearer xyz")
   }
 
-  @Test func testBhvAuthbearer003AlreadyPrefixedTokenIsNotDoubled() async throws {
+  // bhv: authbearer003
+  @Test("already prefixed token is not doubled")
+  func testAlreadyPrefixedTokenIsNotDoubled() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "Bearer xyz")
     let headers = try await auth.authHeaders()
     #expect(headers["Authorization"] == "Bearer xyz")
   }
 
-  @Test func testBhvAuthbearer007LowercaseBearerPrefixIsStripped() async throws {
+  // bhv: authbearer007
+  @Test("lowercase bearer prefix is stripped")
+  func testLowercaseBearerPrefixIsStripped() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "bearer xyz")
     let headers = try await auth.authHeaders()
     #expect(headers["Authorization"] == "Bearer xyz")
   }
 
-  @Test func testBhvAuthbearer008MixedCaseBearerPrefixIsStripped() async throws {
+  // bhv: authbearer008
+  @Test("mixed case bearer prefix is stripped")
+  func testMixedCaseBearerPrefixIsStripped() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "BeArEr xyz")
     let headers = try await auth.authHeaders()
     #expect(headers["Authorization"] == "Bearer xyz")
@@ -44,7 +52,9 @@ import Testing
   /* authenticator-secret-in-default-string-repr: the default string
    * representation must never expose the stored token and must show the
    * `***` redaction marker. */
-  @Test func testBhvAuthbearer011RedactsTheTokenInToString() async throws {
+  // bhv: authbearer011
+  @Test("redacts the token in to string")
+  func testRedactsTheTokenInToString() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "xyz")
     let description = String(describing: auth)
     #expect(!description.contains("token=xyz"))
@@ -57,9 +67,9 @@ import Testing
   /* dump(_:) and Mirror(reflecting:) walk the stored properties, private ones
    * included, so the redacted description is not enough: the reflection
    * must hide the secret too. */
-  @Test func testBhvAuth016EveryDebugOrReprFormOfAnAuthenticatorMasksItsSecretsAndNamesItsOwnType()
-    async throws
-  {
+  // bhv: auth016
+  @Test("every debug or repr form of an authenticator masks its secrets and names its own type")
+  func testEveryDebugOrReprFormOfAnAuthenticatorMasksItsSecretsAndNamesItsOwnType() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "dump-secret-token")
     var dumped = ""
     dump(auth, to: &dumped)
@@ -72,7 +82,8 @@ import Testing
    * inject or mangle it: each is rejected at construction with
    * ConfigurationError.invalidArgument, never a trap. */
   @Test(arguments: ["", "   ", "tok\r\nInjected: yes", "ñoño"])
-  func testBhvAuthbearer005EmptyTokenIsRejectedAtConstruction(token: String) {
+  // bhv: authbearer005
+  func testEmptyTokenIsRejectedAtConstruction(token: String) {
     let error = #expect(throws: ConfigurationError.self) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: token)
     }
@@ -86,7 +97,9 @@ import Testing
   }
 
   /* A token with a NUL byte is refused at construction, like a line break. */
-  @Test func testBhvAuth009AnEmptyOrControlCharacterKeyOrTokenIsRefusedHoweverItIsSupplied() {
+  // bhv: auth009
+  @Test("an empty or control character key or token is refused however it is supplied")
+  func testAnEmptyOrControlCharacterKeyOrTokenIsRefusedHoweverItIsSupplied() {
     #expect(throws: ConfigurationError.self) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "tok\u{0}en")
     }
@@ -108,9 +121,8 @@ import Testing
       "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)"
     ),
   ])
-  func testBhvAuthbearer001TheBearerAuthenticatorNamesItselfWithTheTokenMasked(
-    token: String, message: String
-  ) {
+  // bhv: authbearer001
+  func testTheBearerAuthenticatorNamesItselfWithTheTokenMasked(token: String, message: String) {
     #expect(throws: ConfigurationError.invalidArgument(message)) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: token)
     }
@@ -118,7 +130,9 @@ import Testing
 
   /* The prefix is removed once and only as a whole word: a token that
    * merely starts with the letters is left alone. */
-  @Test func testBhvAuthbearer004DoubledBearerPrefixIsStrippedOnlyOnce() async throws {
+  // bhv: authbearer004
+  @Test("doubled bearer prefix is stripped only once")
+  func testDoubledBearerPrefixIsStrippedOnlyOnce() async throws {
     let twice = try BearerAuthenticator(host: "https://api.example.com", token: "Bearer Bearer xyz")
     #expect(try await twice.authHeaders()["Authorization"] == "Bearer Bearer xyz")
     let lookalike = try BearerAuthenticator(host: "https://api.example.com", token: "bearerxyz")
@@ -130,9 +144,8 @@ import Testing
   /* Each HTTP bearer securityScheme generates a wrapper that sends the same
    * Bearer header, validates eagerly and masks the token in its repr. */
   @Test(arguments: ["PetStoreBearer", "ServiceToken"])
-  func testBhvAuthbearer006GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken(scheme: String)
-    async throws
-  {
+  // bhv: authbearer006
+  func testGeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken(scheme: String) async throws {
     let auth = try Self.schemeWrapper(scheme, token: "xyz")
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer xyz"])
     #expect(auth.queryParams().isEmpty)
@@ -147,9 +160,10 @@ import Testing
 
   /* Each HTTP bearer wrapper emits a Bearer header and keeps its own name in its description. */
   @Test(arguments: ["PetStoreBearer", "ServiceToken"])
-  func testBhvAuthbearer023GeneratedBearerSchemeWrappersEmitABearerHeaderAndKeepTheirOwnName(
-    scheme: String
-  ) async throws {
+  // bhv: authbearer023
+  func testGeneratedBearerSchemeWrappersEmitABearerHeaderAndKeepTheirOwnName(scheme: String)
+    async throws
+  {
     let auth = try Self.schemeWrapper(scheme, token: "wrapper-token-value")
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer wrapper-token-value"])
     #expect(String(describing: auth).hasPrefix("\(scheme)Authenticator("))
@@ -173,14 +187,18 @@ import Testing
 
   /* The callback runs before every request, so a token refreshed elsewhere is
    * picked up. */
-  @Test func testBhvAuthbearer014TokenProviderIsCalledForEveryRequest() async throws {
+  // bhv: authbearer014
+  @Test("token provider is called for every request")
+  func testTokenProviderIsCalledForEveryRequest() async throws {
     let box = TokenBox()
     let auth = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { box.next() })
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-1"])
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-2"])
   }
 
-  @Test func testBhvAuthbearer002AProviderResultIsValidatedLikeAFixedToken() async throws {
+  // bhv: authbearer002
+  @Test("a provider result is validated like a fixed token")
+  func testAProviderResultIsValidatedLikeAFixedToken() async throws {
     let empty = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { "  " })
     await #expect(throws: ConfigurationError.invalidArgument("Bearer token must not be empty")) {
       _ = try await empty.authHeaders()
@@ -191,10 +209,9 @@ import Testing
     }
   }
 
-  @Test
-  func testBhvLangswift013AFailingTokenProviderFailsTheRequestWithItsOwnErrorNotAnEmptyCredential()
-    async throws
-  {
+  // bhv: langswift013
+  @Test("a failing token provider fails the request with its own error not an empty credential")
+  func testAFailingTokenProviderFailsTheRequestWithItsOwnErrorNotAnEmptyCredential() async throws {
     let auth = BearerAuthenticator(
       host: "https://api.example.com", tokenProvider: { throw ProviderFailure() })
     await #expect(throws: ProviderFailure.self) {
@@ -202,16 +219,18 @@ import Testing
     }
   }
 
-  @Test
-  func
-    testBhvLangswift014ABearerAuthenticatorBuiltFromATokenProviderDoesNotShowTheTokenInItsDescription()
-  {
+  // bhv: langswift014
+  @Test(
+    "a bearer authenticator built from a token provider does not show the token in its description")
+  func testABearerAuthenticatorBuiltFromATokenProviderDoesNotShowTheTokenInItsDescription() {
     let auth = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { "provided-1" })
     #expect(!String(describing: auth).contains("provided-1"))
   }
 
   /* The credentials provider is asked again for each request, so the value it returns now is the one sent. */
-  @Test func testBhvAuth037ATokenOrCredentialsProviderIsAskedAgainForEachRequest() async throws {
+  // bhv: auth037
+  @Test("a token or credentials provider is asked again for each request")
+  func testATokenOrCredentialsProviderIsAskedAgainForEachRequest() async throws {
     let box = TokenBox()
     let auth = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { box.next() })
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-1"])
@@ -220,7 +239,9 @@ import Testing
   }
 
   /* Each bearer authenticator reads its token from the environment when none is passed, and an explicit token wins over the environment. */
-  @Test func testBhvAuthbearer010ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() async throws {
+  // bhv: authbearer010
+  @Test("reads the token from the environment when none is passed")
+  func testReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() async throws {
     do {
       let fromEnvironment = try PetStoreBearerAuthenticator(
         host: "https://api.example.com", token: nil,
@@ -244,7 +265,9 @@ import Testing
   }
 
   /* An explicit token wins over the environment, whatever the variable holds. */
-  @Test func testBhvAuthbearer018AnExplicitTokenWinsOverTheEnvironment() async throws {
+  // bhv: authbearer018
+  @Test("an explicit token wins over the environment")
+  func testAnExplicitTokenWinsOverTheEnvironment() async throws {
     do {
       let auth = try PetStoreBearerAuthenticator(
         host: "https://api.example.com", token: "explicit-token",
@@ -262,9 +285,9 @@ import Testing
   /* The variable is read once, when the authenticator is built: a later change to
      the environment does not reach a token that is already held. */
   /* A token provider that is passed is used even when the environment variable holds a token. */
-  @Test func testBhvAuth038APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken()
-    async throws
-  {
+  // bhv: auth038
+  @Test("a passed token provider is used even when the environment holds a token")
+  func testAPassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() async throws {
     let name = "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN"
     setenv(name, "from-env", 1)
     defer { unsetenv(name) }
@@ -273,7 +296,9 @@ import Testing
     #expect(try await auth.authHeaders()["Authorization"] == "Bearer from-provider")
   }
 
-  @Test func testBhvLifecycle025ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt() async throws {
+  // bhv: lifecycle025
+  @Test("reads the environment once when the authenticator is built")
+  func testReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt() async throws {
     do {
       var environment = ["SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN": "first"]
       let auth = try PetStoreBearerAuthenticator(
@@ -291,10 +316,9 @@ import Testing
   }
 
   /* The variable is read once at construction, under the behaviour id of the first bearer scheme. */
-  @Test
-  func
-    testBhvAuthbearer025PetStoreBearerAuthenticatorTheEnvironmentVariableIsReadOnceAtConstruction()
-    async throws
+  // bhv: authbearer025
+  @Test("PetStoreBearerAuthenticator the environment variable is read once at construction")
+  func testPetStoreBearerAuthenticatorTheEnvironmentVariableIsReadOnceAtConstruction() async throws
   {
     var environment = ["SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN": "first"]
     let auth = try PetStoreBearerAuthenticator(
@@ -310,7 +334,9 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthbearer028ABearerTokenContainingCRLFIsRejectedAtConstruction() {
+  // bhv: authbearer028
+  @Test("a bearer token containing CRLF is rejected at construction")
+  func testABearerTokenContainingCRLFIsRejectedAtConstruction() {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
@@ -319,7 +345,9 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthbearer012RejectsCRLFAndNonASCIICharactersPerRFC7230() {
+  // bhv: authbearer012
+  @Test("rejects CRLF and non ASCII characters per RFC 7230")
+  func testRejectsCRLFAndNonASCIICharactersPerRFC7230() {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
@@ -328,18 +356,24 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthbearer013TheRedactedReprShowsTheHostAndMasksTheToken() throws {
+  // bhv: authbearer013
+  @Test("the redacted repr shows the host and masks the token")
+  func testTheRedactedReprShowsTheHostAndMasksTheToken() throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "masked-token-value")
     #expect(auth.description.contains("host: https://api.example.com"))
     #expect(!auth.description.contains("masked-token-value"))
   }
 
-  @Test func testBhvAuthbearer015TokenThatMerelyBeginsWithTheWordBearerIsKeptWhole() async throws {
+  // bhv: authbearer015
+  @Test("token that merely begins with the word bearer is kept whole")
+  func testTokenThatMerelyBeginsWithTheWordBearerIsKeptWhole() async throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "bearerxyz")
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer bearerxyz"])
   }
 
-  @Test func testBhvAuthbearer016UnicodeSpaceIsNotBlankSoThePrintableAsciiCheckRejectsIt() {
+  // bhv: authbearer016
+  @Test("unicode space is not blank so the printable ascii check rejects it")
+  func testUnicodeSpaceIsNotBlankSoThePrintableAsciiCheckRejectsIt() {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
@@ -348,14 +382,18 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthbearer017WhitespaceOnlyTokenIsRejectedAtConstruction() {
+  // bhv: authbearer017
+  @Test("whitespace only token is rejected at construction")
+  func testWhitespaceOnlyTokenIsRejectedAtConstruction() {
     #expect(throws: ConfigurationError.invalidArgument("Bearer token must not be empty")) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "   ")
     }
   }
 
   /* A non-ASCII token is refused at construction, before any request is sent. */
-  @Test func testBhvAuthbearer022ABearerAuthenticatorRejectsANonASCIITokenAtConstruction() {
+  // bhv: authbearer022
+  @Test("a bearer authenticator rejects a non ASCII token at construction")
+  func testABearerAuthenticatorRejectsANonASCIITokenAtConstruction() {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
@@ -365,13 +403,17 @@ import Testing
   }
 
   /* A whitespace-only token is refused at construction as an empty token. */
-  @Test func testBhvAuthbearer027ABearerAuthenticatorRejectsAWhitespaceOnlyToken() {
+  // bhv: authbearer027
+  @Test("a bearer authenticator rejects a whitespace only token")
+  func testABearerAuthenticatorRejectsAWhitespaceOnlyToken() {
     #expect(throws: ConfigurationError.invalidArgument("Bearer token must not be empty")) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: " \t\n ")
     }
   }
 
-  @Test func testBhvLifecycle006TheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230() {
+  // bhv: lifecycle006
+  @Test("the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230")
+  func testTheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230() {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
@@ -381,7 +423,9 @@ import Testing
   }
 
   /* A rejected token is refused with a message that never repeats the value. */
-  @Test func testBhvMisc017AConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue() {
+  // bhv: misc017
+  @Test("a construction error for rejected credentials never includes the rejected value")
+  func testAConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue() {
     let secret = "bad-token-value-42"
     let error = #expect(throws: ConfigurationError.self) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "bad\n" + secret)
@@ -394,16 +438,19 @@ import Testing
   }
 
   /* Printed output of the authenticator hides the secret. */
-  @Test func testBhvMisc190PrintedOutputOfTheAuthenticatorHidesTheSecret() throws {
+  // bhv: misc190
+  @Test("printed output of the authenticator hides the secret")
+  func testPrintedOutputOfTheAuthenticatorHidesTheSecret() throws {
     let auth = try BearerAuthenticator(host: "https://api.example.com", token: "secret-token-value")
     #expect(!"\(auth)".contains("secret-token-value"))
     #expect(!auth.description.contains("secret-token-value"))
   }
 
   /* A required credential that is neither passed nor in the environment fails immediately with a missing-credential error. */
-  @Test
-  func testBhvMisc204AClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError()
-  {
+  // bhv: misc204
+  @Test(
+    "a client built without a required host or token fails at once with a missing credential error")
+  func testAClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
     #expect(throws: ConfigurationError.self) {
       _ = try BaseAuthenticator.credential(
         nil, name: "host", variable: "EXAMPLE_HOST", environment: [:])
@@ -411,8 +458,9 @@ import Testing
   }
 
   /* When a credential is found nowhere, the missing-credential error names the variable that should have supplied it. */
-  @Test func testBhvMisc205WhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt()
-  {
+  // bhv: misc205
+  @Test("when a credential is found nowhere the error names the variable that should supply it")
+  func testWhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt() {
     do {
       _ = try BaseAuthenticator.credential(
         nil, name: "token", variable: "EXAMPLE_TOKEN", environment: [:])
@@ -423,20 +471,20 @@ import Testing
   }
 
   /* A credential that is not passed is read from the matching environment variable. */
-  @Test
-  func testBhvMisc207ACredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable()
-    throws
-  {
+  // bhv: misc207
+  @Test("a credential not passed to the constructor is read from the matching environment variable")
+  func testACredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable() throws {
     let value = try BaseAuthenticator.credential(
       nil, name: "token", variable: "EXAMPLE_TOKEN", environment: ["EXAMPLE_TOKEN": "t1"])
     #expect(value == "t1")
   }
 
   /* An environment variable set to an empty value is treated the same as an unset one. */
-  @Test
-  func
-    testBhvMisc208AnEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator()
-  {
+  // bhv: misc208
+  @Test(
+    "an environment variable set to an empty value is treated as unset by the implicit authenticator"
+  )
+  func testAnEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator() {
     #expect(throws: ConfigurationError.self) {
       _ = try BaseAuthenticator.credential(
         nil, name: "token", variable: "EXAMPLE_TOKEN", environment: ["EXAMPLE_TOKEN": ""])
@@ -444,18 +492,17 @@ import Testing
   }
 
   /* A token returned by a token provider is sent under the same Bearer prefix rule as a static token. */
-  @Test
-  func testBhvMisc194ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken()
-    async throws
-  {
+  // bhv: misc194
+  @Test("a token from a token provider is sent under the same bearer prefix rule as a static token")
+  func testATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken() async throws {
     let auth = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { "Bearer xyz" })
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer xyz"])
   }
 
   /* A whitespace-only token returned by a token provider is rejected when the request is made. */
-  @Test func testBhvMisc195AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade()
-    async throws
-  {
+  // bhv: misc195
+  @Test("a whitespace only token from a token provider is rejected when the request is made")
+  func testAWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade() async throws {
     let auth = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { "   " })
     let error = await #expect(throws: ConfigurationError.self) {
       _ = try await auth.authHeaders()
@@ -464,7 +511,9 @@ import Testing
   }
 
   /* A scheme wrapper with no token from its argument or environment fails with an error. */
-  @Test func testBhvMisc196ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
+  // bhv: misc196
+  @Test("a scheme wrapper with no token from its argument or environment fails with an error")
+  func testASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
     #expect(throws: ConfigurationError.self) {
       _ = try PetStoreBearerAuthenticator(
         host: "https://api.example.com", token: nil, environment: [:])

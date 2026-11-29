@@ -15,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -34,7 +36,10 @@ class SchemeAuthenticatorTest {
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD";
 
     @Test
-    void bhvAuthBasic019GeneratedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator() {
+    @Tag("authbasic019")
+    @DisplayName(
+        "generated basic scheme wrappers emit the same basic header as the base authenticator")
+    void generatedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator() {
       AdminBasicAuthenticator admin =
           new AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret");
       PetStoreBasicAuthenticator store =
@@ -54,14 +59,18 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuth036ABasicAuthenticatorRejectsAUsernameContainingAColonWithAnError() {
+    @Tag("auth036")
+    @DisplayName("a basic authenticator rejects a username containing a colon with an error")
+    void aBasicAuthenticatorRejectsAUsernameContainingAColonWithAnError() {
       assertThrows(
           IllegalArgumentException.class,
           () -> new AdminBasicAuthenticator("https://api.example.com", "ali:ce", "s3cret"));
     }
 
     @Test
-    void bhvAuthbasic001BasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed() {
+    @Tag("authbasic001")
+    @DisplayName("basic credentials are read from the environment when none are passed")
+    void basicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed() {
       {
         AdminBasicAuthenticator auth =
             new AdminBasicAuthenticator(
@@ -85,7 +94,10 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuth024EachCredentialFieldTakesItsPassedValueOrElseItsOwnEnvironmentVariable() {
+    @Tag("auth024")
+    @DisplayName(
+        "each credential field takes its passed value or else its own environment variable")
+    void eachCredentialFieldTakesItsPassedValueOrElseItsOwnEnvironmentVariable() {
       AdminBasicAuthenticator auth =
           new AdminBasicAuthenticator(
               "https://api.example.com", "alice", null, Map.of(SECRET_VARIABLE, "from-env"));
@@ -93,7 +105,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBasic013ExplicitCredentialsWinOverTheEnvironment() {
+    @Tag("authbasic013")
+    @DisplayName("explicit credentials win over the environment")
+    void explicitCredentialsWinOverTheEnvironment() {
       AdminBasicAuthenticator auth =
           new AdminBasicAuthenticator(
               "https://api.example.com",
@@ -104,7 +118,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBasic012AnEmptyVariableCountsAsUnset() {
+    @Tag("authbasic012")
+    @DisplayName("an empty variable counts as unset")
+    void anEmptyVariableCountsAsUnset() {
       assertThrows(
           IllegalArgumentException.class,
           () ->
@@ -126,7 +142,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuth003AnEmptyOrUnsetEnvironmentVariableCountsAsNoValue() {
+    @Tag("auth003")
+    @DisplayName("an empty or unset environment variable counts as no value")
+    void anEmptyOrUnsetEnvironmentVariableCountsAsNoValue() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -142,14 +160,18 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBasic003MissingOrEmptyCredentialsFailAtConstruction() {
+    @Tag("authbasic003")
+    @DisplayName("missing or empty credentials fail at construction")
+    void missingOrEmptyCredentialsFailAtConstruction() {
       assertThrows(
           IllegalArgumentException.class,
           () -> new PetStoreBasicAuthenticator("https://api.example.com", null, null, Map.of()));
     }
 
     @Test
-    void bhvAuthBasic020ABasicAuthenticatorMasksThePasswordInItsDebugOutput() {
+    @Tag("authbasic020")
+    @DisplayName("a basic authenticator masks the password in its debug output")
+    void aBasicAuthenticatorMasksThePasswordInItsDebugOutput() {
       String repr =
           new PetStoreBasicAuthenticator("https://api.example.com", "alice", "s3cret").toString();
       assertEquals(
@@ -158,7 +180,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthScheme004AnEmptyEnvironmentVariableForTheAdminBasicSchemeCountsAsUnset() {
+    @Tag("authscheme004")
+    @DisplayName("an empty environment variable for the admin basic scheme counts as unset")
+    void anEmptyEnvironmentVariableForTheAdminBasicSchemeCountsAsUnset() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -174,7 +198,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBasic002GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword() {
+    @Tag("authbasic002")
+    @DisplayName("generated scheme wrapper emits a basic header and masks the password")
+    void generatedSchemeWrapperEmitsABasicHeaderAndMasksThePassword() {
       PetStoreBasicAuthenticator auth =
           new PetStoreBasicAuthenticator("https://api.example.com", "alice", "s3cret");
       assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders().get("Authorization"));
@@ -190,7 +216,9 @@ class SchemeAuthenticatorTest {
         "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN";
 
     @Test
-    void bhvAuthBearer023GeneratedBearerSchemeWrappersEmitABearerHeaderAndKeepTheirOwnName() {
+    @Tag("authbearer023")
+    @DisplayName("generated bearer scheme wrappers emit a bearer header and keep their own name")
+    void generatedBearerSchemeWrappersEmitABearerHeaderAndKeepTheirOwnName() {
       PetStoreBearerAuthenticator store =
           new PetStoreBearerAuthenticator("https://api.example.com", "xyz");
       ServiceTokenAuthenticator service =
@@ -206,21 +234,30 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvLangjava014AnEmptyServiceTokenIsRejectedWhenTheAuthenticatorIsBuiltBeforeAnyRequest() {
+    @Tag("langjava014")
+    @DisplayName(
+        "an empty service token is rejected when the authenticator is built before any request")
+    void anEmptyServiceTokenIsRejectedWhenTheAuthenticatorIsBuiltBeforeAnyRequest() {
       assertThrows(
           IllegalArgumentException.class,
           () -> new ServiceTokenAuthenticator("https://api.example.com", ""));
     }
 
     @Test
-    void bhvMisc196ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
+    @Tag("misc196")
+    @DisplayName(
+        "a scheme wrapper with no token from its argument or environment fails with an error")
+    void aSchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
       assertThrows(
           IllegalArgumentException.class,
           () -> new PetStoreBearerAuthenticator(HOST, null, Map.of()));
     }
 
     @Test
-    void bhvMisc205WhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt() {
+    @Tag("misc205")
+    @DisplayName(
+        "when a credential is found nowhere the error names the variable that should supply it")
+    void whenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -231,43 +268,58 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvMisc207ACredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable() {
+    @Tag("misc207")
+    @DisplayName(
+        "a credential not passed to the constructor is read from the matching environment variable")
+    void aCredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer env-token", auth.getAuthHeaders().get("Authorization"));
     }
 
     @Test
-    void
-        bhvMisc208AnEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator() {
+    @Tag("misc208")
+    @DisplayName(
+        "an environment variable set to an empty value is treated as unset by the implicit"
+            + " authenticator")
+    void anEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator() {
       assertThrows(
           IllegalArgumentException.class,
           () -> new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "")));
     }
 
     @Test
-    void bhvAuthBearer010ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() {
+    @Tag("authbearer010")
+    @DisplayName("reads the token from the environment when none is passed")
+    void readsTheTokenFromTheEnvironmentWhenNoneIsPassed() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer env-token", auth.getAuthHeaders().get("Authorization"));
     }
 
     @Test
-    void bhvLifecycle014ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() {
+    @Tag("lifecycle014")
+    @DisplayName("a client built without a token reads it from the environment")
+    void aClientBuiltWithoutATokenReadsItFromTheEnvironment() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer env-token", auth.getAuthHeaders().get("Authorization"));
     }
 
     @Test
-    void bhvMisc187AClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() {
+    @Tag("misc187")
+    @DisplayName(
+        "a client built without a host or token takes each from the environment when not passed")
+    void aClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "from-env"));
       assertEquals("Bearer from-env", auth.getAuthHeaders().get("Authorization"));
     }
 
     @Test
-    void bhvLifecycle025ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt() {
+    @Tag("lifecycle025")
+    @DisplayName("reads the environment once when the authenticator is built")
+    void readsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt() {
       java.util.Map<String, String> environment =
           new java.util.HashMap<>(Map.of(TOKEN_VARIABLE, "first"));
       PetStoreBearerAuthenticator auth = new PetStoreBearerAuthenticator(HOST, null, environment);
@@ -276,21 +328,28 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBearer018AnExplicitTokenWinsOverTheEnvironment() {
+    @Tag("authbearer018")
+    @DisplayName("an explicit token wins over the environment")
+    void anExplicitTokenWinsOverTheEnvironment() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, "explicit", Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer explicit", auth.getAuthHeaders().get("Authorization"));
     }
 
     @Test
-    void bhvAuthScheme009ACredentialPassedExplicitlyWinsOverItsEnvironmentVariable() {
+    @Tag("authscheme009")
+    @DisplayName("a credential passed explicitly wins over its environment variable")
+    void aCredentialPassedExplicitlyWinsOverItsEnvironmentVariable() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, "explicit", Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer explicit", auth.getAuthHeaders().get("Authorization"));
     }
 
     @Test
-    void bhvAuth041AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable() {
+    @Tag("auth041")
+    @DisplayName(
+        "a value passed to a constructor takes precedence over the same environment variable")
+    void aValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(
               HOST, "from-argument", Map.of(TOKEN_VARIABLE, "from-environment"));
@@ -298,7 +357,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuth040AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset() {
+    @Tag("auth040")
+    @DisplayName("an environment variable that is set but empty is treated as unset")
+    void anEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -309,12 +370,17 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuth042AnExplicitlyPassedEmptyValueIsRejectedByItsOwnValidationNotTheEnvironment() {
+    @Tag("auth042")
+    @DisplayName(
+        "an explicitly passed empty value is rejected by its own validation not the environment")
+    void anExplicitlyPassedEmptyValueIsRejectedByItsOwnValidationNotTheEnvironment() {
       assertThrows(IllegalArgumentException.class, () -> new BearerAuthenticator(HOST, ""));
     }
 
     @Test
-    void bhvLifecycle028AnExplicitHostAndTokenWinOverTheEnvironment() {
+    @Tag("lifecycle028")
+    @DisplayName("an explicit host and token win over the environment")
+    void anExplicitHostAndTokenWinOverTheEnvironment() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(
               "https://explicit.example.com", "explicit", Map.of(TOKEN_VARIABLE, "env-token"));
@@ -323,7 +389,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvLifecycle032ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment() {
+    @Tag("lifecycle032")
+    @DisplayName("a token passed to the client is preferred to the one in the environment")
+    void aTokenPassedToTheClientIsPreferredToTheOneInTheEnvironment() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(
               HOST, "passed-token", Map.of(TOKEN_VARIABLE, "env-token"));
@@ -331,7 +399,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthScheme010AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
+    @Tag("authscheme010")
+    @DisplayName("an empty bearer scheme environment variable counts as unset and fails naming it")
+    void anEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -342,7 +412,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvConfig025AnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
+    @Tag("config025")
+    @DisplayName("an empty base URL or token environment value counts as unset and fails naming it")
+    void anEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -353,8 +425,10 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void
-        bhvAuthBearer019AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
+    @Tag("authbearer019")
+    @DisplayName(
+        "an empty environment token counts as unset and construction fails naming the variable")
+    void anEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -365,7 +439,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBearer025TheEnvironmentVariableIsReadOnceAtConstruction() {
+    @Tag("authbearer025")
+    @DisplayName("the environment variable is read once at construction")
+    void theEnvironmentVariableIsReadOnceAtConstruction() {
       java.util.Map<String, String> environment =
           new java.util.HashMap<>(Map.of(TOKEN_VARIABLE, "first"));
       PetStoreBearerAuthenticator auth = new PetStoreBearerAuthenticator(HOST, null, environment);
@@ -374,7 +450,11 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthScheme011AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
+    @Tag("authscheme011")
+    @DisplayName(
+        "an empty environment variable of a second bearer scheme counts as unset and fails naming"
+            + " it")
+    void anEmptyEnvironmentVariableOfASecondBearerSchemeCountsAsUnsetAndFailsNamingIt() {
       Map<String, String> environment =
           Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN", "");
       IllegalArgumentException ex =
@@ -388,7 +468,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBearer006GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken() {
+    @Tag("authbearer006")
+    @DisplayName("generated scheme wrapper emits a bearer header and masks the token")
+    void generatedSchemeWrapperEmitsABearerHeaderAndMasksTheToken() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator("https://api.example.com", "tok-123");
       assertEquals("Bearer tok-123", auth.getAuthHeaders().get("Authorization"));
@@ -396,7 +478,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthBearer001TheBearerAuthenticatorNamesItselfWithTheTokenMasked() {
+    @Tag("authbearer001")
+    @DisplayName("the bearer authenticator names itself with the token masked")
+    void theBearerAuthenticatorNamesItselfWithTheTokenMasked() {
       String repr =
           new PetStoreBearerAuthenticator("https://api.example.com", "tok-123").toString();
       assertTrue(repr.startsWith("PetStoreBearerAuthenticator(host=https://api.example.com"));
@@ -411,7 +495,10 @@ class SchemeAuthenticatorTest {
         "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY";
 
     @Test
-    void bhvLangjava017EachWrapperAuthenticatorEmitsItsKeyAtTheLocationItsSecuritySchemeDeclares() {
+    @Tag("langjava017")
+    @DisplayName(
+        "each wrapper authenticator emits its key at the location its security scheme declares")
+    void eachWrapperAuthenticatorEmitsItsKeyAtTheLocationItsSecuritySchemeDeclares() {
       String host = "https://api.example.com";
       ApiKeyHeaderAuthenticator header = new ApiKeyHeaderAuthenticator(host, "k1");
       InternalApiKeyAuthenticator internal = new InternalApiKeyAuthenticator(host, "k2");
@@ -430,7 +517,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthApiKey020EveryAPIKeyWrapperValidatesEagerlyAndRedactsTheKey() {
+    @Tag("authapikey020")
+    @DisplayName("every API key wrapper validates eagerly and redacts the key")
+    void everyAPIKeyWrapperValidatesEagerlyAndRedactsTheKey() {
       String host = "https://api.example.com";
       assertEquals(
           "ApiKeyHeaderAuthenticator(host="
@@ -455,7 +544,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthApiKey019WrappersRejectAnEmptyKeyAtConstruction() {
+    @Tag("authapikey019")
+    @DisplayName("wrappers reject an empty key at construction")
+    void wrappersRejectAnEmptyKeyAtConstruction() {
       String host = "https://api.example.com";
       /* An explicit empty key is refused and never replaced by the environment (auth023). */
       for (String message :
@@ -486,7 +577,10 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvLangjava062AnAPIKeyBuiltFromTheEnvironmentAloneReadsItsVariableWhenNoneIsPassed() {
+    @Tag("langjava062")
+    @DisplayName(
+        "an API key built from the environment alone reads its variable when none is passed")
+    void anAPIKeyBuiltFromTheEnvironmentAloneReadsItsVariableWhenNoneIsPassed() {
       ApiKeyHeaderAuthenticator auth =
           new ApiKeyHeaderAuthenticator(
               "https://api.example.com", null, Map.of(API_KEY_VARIABLE, "env-key"));
@@ -494,7 +588,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvSerializationObject187AnExplicitKeyWinsOverTheEnvironment() {
+    @Tag("serializationobject187")
+    @DisplayName("an explicit key wins over the environment")
+    void anExplicitKeyWinsOverTheEnvironment() {
       ApiKeyHeaderAuthenticator auth =
           new ApiKeyHeaderAuthenticator(
               "https://api.example.com", "explicit", Map.of(API_KEY_VARIABLE, "env-key"));
@@ -502,7 +598,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthScheme012AnEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
+    @Tag("authscheme012")
+    @DisplayName("an empty API key scheme environment variable counts as unset and fails naming it")
+    void anEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
       Map<String, String> environment =
           Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY", "");
       IllegalArgumentException ex =
@@ -516,7 +614,10 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvLangjava018EachWrapperKindReadsOnlyItsOwnEnvironmentVariableNeverAnotherKindsValue() {
+    @Tag("langjava018")
+    @DisplayName(
+        "each wrapper kind reads only its own environment variable never another kinds value")
+    void eachWrapperKindReadsOnlyItsOwnEnvironmentVariableNeverAnotherKindsValue() {
       Map<String, String> environment = Map.of(API_KEY_VARIABLE, "header-key");
       assertThrows(
           IllegalArgumentException.class,
@@ -527,7 +628,10 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthApiKey021AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins() {
+    @Tag("authapikey021")
+    @DisplayName(
+        "an API key is read from the environment when none is passed and a passed key wins")
+    void anAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins() {
       ApiKeyHeaderAuthenticator fromEnvironment =
           new ApiKeyHeaderAuthenticator(
               "https://api.example.com", null, Map.of(API_KEY_VARIABLE, "from-env"));
@@ -539,7 +643,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthApiKey025GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput() {
+    @Tag("authapikey025")
+    @DisplayName("generated API key scheme wrappers mask the key in their debug output")
+    void generatedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput() {
       String host = "https://api.example.com";
       String[] reprs = {
         new ApiKeyHeaderAuthenticator(host, "header-secret").toString(),
@@ -554,7 +660,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthScheme005AnEmptyEnvironmentVariableForTheApiKeyHeaderSchemeCountsAsUnset() {
+    @Tag("authscheme005")
+    @DisplayName("an empty environment variable for the api key header scheme counts as unset")
+    void anEmptyEnvironmentVariableForTheApiKeyHeaderSchemeCountsAsUnset() {
       IllegalArgumentException ex =
           assertThrows(
               IllegalArgumentException.class,
@@ -567,7 +675,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthScheme006AnEmptyEnvironmentVariableForTheApiKeyQuerySchemeCountsAsUnset() {
+    @Tag("authscheme006")
+    @DisplayName("an empty environment variable for the api key query scheme counts as unset")
+    void anEmptyEnvironmentVariableForTheApiKeyQuerySchemeCountsAsUnset() {
       String variable = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY";
       IllegalArgumentException ex =
           assertThrows(
@@ -580,7 +690,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthScheme007AnEmptyEnvironmentVariableForTheSessionCookieSchemeCountsAsUnset() {
+    @Tag("authscheme007")
+    @DisplayName("an empty environment variable for the session cookie scheme counts as unset")
+    void anEmptyEnvironmentVariableForTheSessionCookieSchemeCountsAsUnset() {
       String variable = "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY";
       IllegalArgumentException ex =
           assertThrows(
@@ -593,7 +705,9 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    void bhvAuthApiKey007GeneratedSchemeWrappersEmitTheirKeyAtTheirSpecLocation() {
+    @Tag("authapikey007")
+    @DisplayName("generated scheme wrappers emit their key at their spec location")
+    void generatedSchemeWrappersEmitTheirKeyAtTheirSpecLocation() {
       ApiKeyHeaderAuthenticator header =
           new ApiKeyHeaderAuthenticator("https://api.example.com", "k1", Map.of());
       ApiKeyQueryAuthenticator query =
@@ -605,7 +719,11 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc193TheBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators() {
+  @Tag("misc193")
+  @DisplayName(
+      "the basic and bearer scheme authenticators send the same header as their base"
+          + " authenticators")
+  void theBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators() {
     assertEquals(
         new BasicAuthenticator("https://api.example.com", "alice", "s3cret").getAuthHeaders(),
         new AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret").getAuthHeaders());
@@ -621,7 +739,9 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthscheme002ExplicitArgumentsNeedNoEnvironment() {
+  @Tag("authscheme002")
+  @DisplayName("explicit arguments need no environment")
+  void explicitArgumentsNeedNoEnvironment() {
     {
       AdminBasicAuthenticator auth =
           new AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret", Map.of());
@@ -640,7 +760,9 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthscheme003ASchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty() {
+  @Tag("authscheme003")
+  @DisplayName("a scheme authenticator fails at construction naming its variable when it is empty")
+  void aSchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty() {
     {
       IllegalArgumentException ex =
           assertThrows(
@@ -707,14 +829,18 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthScheme700ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
+  @Tag("authscheme700")
+  @DisplayName("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
+  void aSchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
     assertEquals(
         "https://auth.example.com/.well-known/oauth-authorization-server",
         com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator.METADATA_URL);
   }
 
   @Test
-  void bhvAuthScheme001ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment() {
+  @Tag("authscheme001")
+  @DisplayName("a scheme reads its own credential variables from the environment")
+  void aSchemeReadsItsOwnCredentialVariablesFromTheEnvironment() {
     {
       Map<String, String> environment =
           Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN", "service-token");
@@ -728,7 +854,9 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth038APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() {
+  @Tag("auth038")
+  @DisplayName("a passed token provider is used even when the environment holds a token")
+  void aPassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() {
     {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator("https://api.example.com", () -> "from-provider");
@@ -737,7 +865,9 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth022AnExplicitArgumentWinsOverTheTokenProviderWhichWinsOverTheEnvironment() {
+  @Tag("auth022")
+  @DisplayName("an explicit argument wins over the token provider which wins over the environment")
+  void anExplicitArgumentWinsOverTheTokenProviderWhichWinsOverTheEnvironment() {
     {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator("https://api.example.com", () -> "from-provider");
@@ -746,7 +876,10 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth023AnExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue() {
+  @Tag("auth023")
+  @DisplayName(
+      "an explicitly passed empty credential is refused and not replaced by the environment value")
+  void anExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue() {
     {
       assertThrows(
           IllegalArgumentException.class,
@@ -768,7 +901,11 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc068AnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused() {
+  @Tag("misc068")
+  @DisplayName(
+      "an environment credential that is set but empty counts as unset and an empty value is"
+          + " refused")
+  void anEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused() {
     {
       IllegalArgumentException ex =
           assertThrows(
@@ -795,8 +932,10 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvLangjava016AControlCharacterInACredentialReadFromTheEnvironmentIsRejectedAtConstruction() {
+  @Tag("langjava016")
+  @DisplayName(
+      "a control character in a credential read from the environment is rejected at construction")
+  void aControlCharacterInACredentialReadFromTheEnvironmentIsRejectedAtConstruction() {
     {
       assertThrows(
           IllegalArgumentException.class,

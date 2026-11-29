@@ -23,7 +23,8 @@ const info: CallInfo = {
 const outcome: CallOutcome = { statusCode: 200, headers: {}, error: null };
 
 describe("chain", () => {
-  test("bhv hooks 020 chained hooks start in order finish their observers in reverse and skip a no op hook", () => {
+  // bhv: hooks020
+  test("chained hooks start in order finish their observers in reverse and skip a no op hook", () => {
     const order: string[] = [];
     const named = (name: string): CallHook => ({
       start: () => {
@@ -50,7 +51,8 @@ describe("chain", () => {
     ]);
   });
 
-  test("bhv langnode 034 every hook sees the same headers so a later hook sees an earlier hooks edit", () => {
+  // bhv: langnode034
+  test("every hook sees the same headers so a later hook sees an earlier hooks edit", () => {
     const first: CallHook = {
       start: (_info, headers) => void (headers["X-Step"] = "one"),
     };
@@ -64,7 +66,8 @@ describe("chain", () => {
     expect(seen).toBe("one");
   });
 
-  test("bhv langnode 035 a failing observer does not stop the other observers", () => {
+  // bhv: langnode035
+  test("a failing observer does not stop the other observers", () => {
     const finished: string[] = [];
     const failing: CallHook = {
       start: () => ({
@@ -84,7 +87,8 @@ describe("chain", () => {
     expect(finished).toEqual(["recorded"]);
   });
 
-  test("bhv langnode 036 an error thrown by start propagates unchanged", () => {
+  // bhv: langnode036
+  test("an error thrown by start propagates unchanged", () => {
     const failure = new Error("refused");
     const refusing: CallHook = {
       start: () => {

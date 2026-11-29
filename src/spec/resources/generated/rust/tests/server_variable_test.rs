@@ -10,7 +10,8 @@
 use petstore::ServerVariable;
 
 #[test]
-fn test_bhv_servers_017_exposes_the_default_value_description_and_enum_values() {
+// bhv: servers017
+fn exposes_the_default_value_description_and_enum_values() {
     // The default value is what ServerConfiguration falls back to when a
     // variable is left unset, so it must be carried through verbatim.
     let variable = ServerVariable::new("v1".to_string(), "API version".to_string(), vec![]);
@@ -20,7 +21,8 @@ fn test_bhv_servers_017_exposes_the_default_value_description_and_enum_values() 
 }
 
 #[test]
-fn test_bhv_servers_016_empty_enum_values_means_any_value_allowed() {
+// bhv: servers016
+fn empty_enum_values_means_any_value_allowed() {
     // enum_values is non-null by contract (empty slice = any value allowed);
     // an empty description is permitted.
     let variable = ServerVariable::new("prod".to_string(), String::new(), vec![]);
@@ -30,7 +32,8 @@ fn test_bhv_servers_016_empty_enum_values_means_any_value_allowed() {
 }
 
 #[test]
-fn test_bhv_servers_018_enum_values_are_exposed_for_validation() {
+// bhv: servers018
+fn enum_values_are_exposed_for_validation() {
     // ServerConfiguration validates overrides against this set, so the enum
     // slice must surface exactly the allowed values.
     let variable = ServerVariable::new(
@@ -48,7 +51,8 @@ fn test_bhv_servers_018_enum_values_are_exposed_for_validation() {
 }
 
 #[test]
-fn test_bhv_servers_024_a_server_variable_freezes_its_enum_values_so_they_cannot_be_mutated() {
+// bhv: servers024
+fn a_server_variable_freezes_its_enum_values_so_they_cannot_be_mutated() {
     // The accessor hands out a shared view, so a caller that edits its own copy
     // of the allowed values must not change what the variable enforces.
     let variable = ServerVariable::new(
@@ -68,7 +72,8 @@ fn test_bhv_servers_024_a_server_variable_freezes_its_enum_values_so_they_cannot
 }
 
 #[test]
-fn test_bhv_servers_019_enum_does_not_contain_a_value_outside_the_allowed_set() {
+// bhv: servers019
+fn enum_does_not_contain_a_value_outside_the_allowed_set() {
     // An out-of-set value (e.g. "dev") is absent from the enum, which is what
     // drives ServerConfiguration to reject it.
     let variable = ServerVariable::new(
@@ -81,7 +86,8 @@ fn test_bhv_servers_019_enum_does_not_contain_a_value_outside_the_allowed_set() 
 }
 
 #[test]
-fn test_bhv_langrust_048_accessors_return_the_state_the_value_was_constructed_with() {
+// bhv: langrust048
+fn accessors_return_the_state_the_value_was_constructed_with() {
     // Two variables constructed from the same inputs must expose identical
     // state through their accessors (value equality via accessor output).
     let a = ServerVariable::new(

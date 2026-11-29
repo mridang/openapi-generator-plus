@@ -62,7 +62,8 @@ OAuth2PasswordAuthenticator _createAuthenticator() {
 void main() {
   group('OAuth2PasswordAuthenticator', () {
     test(
-      'bhv langdart 062 the synchronous header accessor raises instead of returning no credentials',
+      'the synchronous header accessor raises instead of returning no credentials',
+      tags: ['langdart062'],
       () {
         expect(
           () => _createAuthenticator().authHeaders(),
@@ -78,7 +79,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 021 the password grant token request body uses a fixed parameter order',
+      'the password grant token request body uses a fixed parameter order',
+      tags: ['authoauthtwopassword021'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -97,47 +99,60 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwopassword 014 sends password grant type', () async {
-      final client = _FakeApiClient();
-      client.enqueue('{"access_token":"tok1","expires_in":3600}');
+    test(
+      'sends password grant type',
+      tags: ['authoauthtwopassword014'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('{"access_token":"tok1","expires_in":3600}');
 
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
 
-      await auth.authHeadersAsync();
+        await auth.authHeadersAsync();
 
-      expect(client.lastBody, isNotNull);
-      expect(client.lastBody!, contains('grant_type=password'));
-    });
-
-    test('bhv authoauthtwopassword 016 sends username and password', () async {
-      final client = _FakeApiClient();
-      client.enqueue('{"access_token":"tok1","expires_in":3600}');
-
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
-
-      await auth.authHeadersAsync();
-
-      expect(client.lastBody!, contains('username=testuser'));
-      expect(client.lastBody!, contains('password=testpass'));
-    });
-
-    test('bhv authoauthtwopassword 013 sends client id and secret', () async {
-      final client = _FakeApiClient();
-      client.enqueue('{"access_token":"tok1","expires_in":3600}');
-
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
-
-      await auth.authHeadersAsync();
-
-      expect(client.lastBody!, contains('client_id=my-client-id'));
-      expect(client.lastBody!, contains('client_secret=my-client-secret'));
-    });
+        expect(client.lastBody, isNotNull);
+        expect(client.lastBody!, contains('grant_type=password'));
+      },
+    );
 
     test(
-      'bhv authoauthtwopassword 011 returns authorization bearer header',
+      'sends username and password',
+      tags: ['authoauthtwopassword016'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('{"access_token":"tok1","expires_in":3600}');
+
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
+
+        await auth.authHeadersAsync();
+
+        expect(client.lastBody!, contains('username=testuser'));
+        expect(client.lastBody!, contains('password=testpass'));
+      },
+    );
+
+    test(
+      'sends client id and secret',
+      tags: ['authoauthtwopassword013'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('{"access_token":"tok1","expires_in":3600}');
+
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
+
+        await auth.authHeadersAsync();
+
+        expect(client.lastBody!, contains('client_id=my-client-id'));
+        expect(client.lastBody!, contains('client_secret=my-client-secret'));
+      },
+    );
+
+    test(
+      'returns authorization bearer header',
+      tags: ['authoauthtwopassword011'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok-pwd","expires_in":3600}');
@@ -152,7 +167,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 019 uses refresh token on subsequent calls',
+      'uses refresh token on subsequent calls',
+      tags: ['authoauthtwopassword019'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -171,14 +187,19 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwopassword 003 get host returns configured host', () {
-      final auth = _createAuthenticator();
+    test(
+      'get host returns configured host',
+      tags: ['authoauthtwopassword003'],
+      () {
+        final auth = _createAuthenticator();
 
-      expect(auth.host(), equals('https://api.example.com'));
-    });
+        expect(auth.host(), equals('https://api.example.com'));
+      },
+    );
 
     test(
-      'bhv authoauthtwopassword 002 basic auth url encodes client id and secret',
+      'basic auth url encodes client id and secret',
+      tags: ['authoauthtwopassword002'],
       () async {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         // client_id and client_secret MUST be application/x-www-form-
@@ -211,7 +232,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 004 invalidate Access Token keeps the refresh token and refreshes with it',
+      'invalidate Access Token keeps the refresh token and refreshes with it',
+      tags: ['authoauthtwopassword004'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -231,7 +253,7 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwopassword 007 redacts secret', () {
+    test('redacts secret', tags: ['authoauthtwopassword007'], () {
       final auth = OAuth2PasswordAuthenticator(
         host: 'https://api.example.com',
         clientId: 'my-client-id',
@@ -261,7 +283,8 @@ void main() {
         );
 
     test(
-      'bhv authoauthtwopassword 017 the first grant goes to token Url and the refresh grant to refresh Url',
+      'the first grant goes to token Url and the refresh grant to refresh Url',
+      tags: ['authoauthtwopassword017'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -289,7 +312,8 @@ void main() {
     );
 
     test(
-      'bhv auth 051 the password grant posts to the token URL and refreshes at the refresh URL',
+      'the password grant posts to the token URL and refreshes at the refresh URL',
+      tags: ['auth051'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -316,7 +340,8 @@ void main() {
     );
 
     test(
-      'bhv auth 057 a rejected unreachable or malformed refresh falls back to the original grant',
+      'a rejected unreachable or malformed refresh falls back to the original grant',
+      tags: ['auth057'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -338,7 +363,8 @@ void main() {
     );
 
     test(
-      'bhv auth 058 a request that needs a new token uses the refresh grant first when a refresh token is held',
+      'a request that needs a new token uses the refresh grant first when a refresh token is held',
+      tags: ['auth058'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -362,7 +388,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 009 refresh in body mode carries the client credentials',
+      'refresh in body mode carries the client credentials',
+      tags: ['authoauthtwopassword009'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -392,7 +419,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 008 refresh in basic mode carries the basic header and no client id',
+      'refresh in basic mode carries the basic header and no client id',
+      tags: ['authoauthtwopassword008'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -422,7 +450,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 010 rejected refresh re runs the password grant',
+      'rejected refresh re runs the password grant',
+      tags: ['authoauthtwopassword010'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -443,7 +472,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 006 the password refresh grant goes to the refresh URL and falls back to the token URL',
+      'the password refresh grant goes to the refresh URL and falls back to the token URL',
+      tags: ['authoauthtwopassword006'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -467,7 +497,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 015 sends scopes with spaces as plus in the token body',
+      'sends scopes with spaces as plus in the token body',
+      tags: ['authoauthtwopassword015'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -486,7 +517,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 005 the password token body keeps tilde literal and percent encodes reserved punctuation',
+      'the password token body keeps tilde literal and percent encodes reserved punctuation',
+      tags: ['authoauthtwopassword005'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -512,7 +544,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 001 basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation',
+      'basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation',
+      tags: ['authoauthtwopassword001'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -538,7 +571,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 018 the redacted repr shows the non secret fields',
+      'the redacted repr shows the non secret fields',
+      tags: ['authoauthtwopassword018'],
       () {
         expect(
           build().toString(),
@@ -552,7 +586,8 @@ void main() {
 
   group('OAuth2PasswordAuthenticator scheme wrapper', () {
     test(
-      'bhv authoauthtwopassword 022 the password wrapper sends the first grant to the token URL and refreshes at its URL',
+      'the password wrapper sends the first grant to the token URL and refreshes at its URL',
+      tags: ['authoauthtwopassword022'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -582,7 +617,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwopassword 012 scheme wrapper sends the spec scopes and urls',
+      'the password scheme wrapper sends the spec scopes and urls',
+      tags: ['authoauthtwopassword012'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(

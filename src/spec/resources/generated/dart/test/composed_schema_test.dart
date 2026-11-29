@@ -15,7 +15,7 @@ void main() {
   group('Composed schemas', () {
     // oneOf with discriminator: PetFood
 
-    test('bhv unions 012 pet Food deserialize dry food', () {
+    test('pet Food deserialize dry food', tags: ['unions012'], () {
       final json = <String, dynamic>{'foodType': 'dry', 'weightKg': 2.5};
 
       final food = PetFood.fromJson(json);
@@ -23,7 +23,7 @@ void main() {
       expect(food.actualInstance, isA<DryFood>());
     });
 
-    test('bhv unions 013 pet Food deserialize wet food', () {
+    test('pet Food deserialize wet food', tags: ['unions013'], () {
       final json = <String, dynamic>{'foodType': 'wet', 'volumeMl': 400};
 
       final food = PetFood.fromJson(json);
@@ -32,7 +32,8 @@ void main() {
     });
 
     test(
-      'bhv unions 016 raises Serialization Error for unknown discriminator value',
+      'raises Serialization Error for unknown discriminator value',
+      tags: ['unions016'],
       () {
         // 4.7 — discriminator value not in the listed $ref mappings must
         // surface as a SerializationException, not silently fall through nor
@@ -47,7 +48,8 @@ void main() {
     );
 
     test(
-      'bhv unions 015 raises Serialization Error for missing discriminator',
+      'raises Serialization Error for missing discriminator',
+      tags: ['unions015'],
       () {
         // No foodType key at all — disc is null, still not a listed value.
         final json = <String, dynamic>{'calories': 300};
@@ -59,7 +61,7 @@ void main() {
       },
     );
 
-    test('bhv unions 024 throws when discriminator value is empty', () {
+    test('throws when discriminator value is empty', tags: ['unions024'], () {
       // An empty discriminator value matches no listed mapping and must
       // surface as a SerializationException, not route to a fitting variant.
       final json = <String, dynamic>{'foodType': '', 'weightKg': 2.5};
@@ -71,7 +73,8 @@ void main() {
     });
 
     test(
-      'bhv unions 026 unknown discriminator error names the offending value',
+      'unknown discriminator error names the offending value',
+      tags: ['unions026'],
       () {
         // CS4: the error message must surface the offending discriminator value
         // so callers can diagnose server/spec drift.
@@ -90,7 +93,7 @@ void main() {
       },
     );
 
-    test('bhv unions 020 serializes Dry Food back to JSON', () {
+    test('serializes Dry Food back to JSON', tags: ['unions020'], () {
       final json = <String, dynamic>{'foodType': 'dry', 'weightKg': 2.5};
       final food = PetFood.fromJson(json);
 
@@ -100,7 +103,8 @@ void main() {
     });
 
     test(
-      'bhv unions 030 a subtype whose discriminator key is absent is filled with the mapping default',
+      'a subtype whose discriminator key is absent is filled with the mapping default',
+      tags: ['unions030'],
       () {
         final food = DryFood.fromJson(<String, dynamic>{'weightKg': 2.5});
 
@@ -109,7 +113,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 029 a discriminator set to null in a variant payload is refused',
+      'a discriminator set to null in a variant payload is refused',
+      tags: ['langdart029'],
       () {
         expect(
           () => DryFood.fromJson(<String, dynamic>{
@@ -121,7 +126,7 @@ void main() {
       },
     );
 
-    test('bhv unions 029 one Of wrappers have value equality', () {
+    test('one Of wrappers have value equality', tags: ['unions029'], () {
       final json = <String, dynamic>{'foodType': 'dry', 'weightKg': 2.5};
       final a = PetFood.fromJson(json);
       final b = PetFood.fromJson(json);
@@ -131,7 +136,8 @@ void main() {
     });
 
     test(
-      'bhv unions 033 an unknown missing or empty discriminator fails with the SDKs serialization error',
+      'an unknown missing or empty discriminator fails with the SDKs serialization error',
+      tags: ['unions033'],
       () {
         for (final json in <Map<String, dynamic>>[
           {'foodType': 'raw', 'calories': 300},
@@ -147,7 +153,8 @@ void main() {
     );
 
     test(
-      'bhv unions 034 a one Of wrappers typed accessor returns the held variant and nothing for the other',
+      'a one Of wrappers typed accessor returns the held variant and nothing for the other',
+      tags: ['unions034'],
       () {
         final dry = PetFood.dryFood(DryFood(weightKg: 2.5));
 
@@ -157,7 +164,8 @@ void main() {
     );
 
     test(
-      'bhv unions 035 a discriminator value not listed in the mapping fails to deserialize',
+      'a discriminator value not listed in the mapping fails to deserialize',
+      tags: ['unions035'],
       () {
         expect(
           () => PetFood.fromJson(<String, dynamic>{
@@ -170,7 +178,8 @@ void main() {
     );
 
     test(
-      'bhv unions 001 a factory wraps its variant and only its is accessor answers true',
+      'a factory wraps its variant and only its is accessor answers true',
+      tags: ['unions001'],
       () {
         final food = PetFood(DryFood(weightKg: 2.5));
 
@@ -183,7 +192,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 030 a composed variant round trips through its JSON constructor',
+      'a composed variant round trips through its JSON constructor',
+      tags: ['langdart030'],
       () {
         final wire =
             jsonDecode(jsonEncode(PetFood(WetFood(volumeMl: 400)).toJson()))
@@ -194,7 +204,8 @@ void main() {
     );
 
     test(
-      'bhv unions 032 a one Of wrapper built from a variant holds it and serializes it with its discriminator',
+      'a one Of wrapper built from a variant holds it and serializes it with its discriminator',
+      tags: ['unions032'],
       () {
         final dry = PetFood.dryFood(DryFood(weightKg: 2.5));
         final wet = PetFood.wetFood(WetFood(volumeMl: 400));
@@ -213,7 +224,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 031 a status keyed result exposes its variant through typed accessors',
+      'a status keyed result exposes its variant through typed accessors',
+      tags: ['langdart031'],
       () {
         final reservation = ReserveStockResponse.reservation(
           const Reservation(reservationId: 1, quantity: 2),
@@ -225,7 +237,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 032 typed constructors and accessors of a composed type name the variant',
+      'typed constructors and accessors of a composed type name the variant',
+      tags: ['langdart032'],
       () {
         final surgery = PetTreatment.surgery(
           Surgery(procedureName: 'Spay', durationMinutes: 45),
@@ -241,7 +254,7 @@ void main() {
 
     // anyOf without discriminator: PetTreatment
 
-    test('bhv unions 014 pet Treatment deserialize medication', () {
+    test('pet Treatment deserialize medication', tags: ['unions014'], () {
       final json = <String, dynamic>{
         'drugName': 'Amoxicillin',
         'dosage': '250mg',
@@ -253,7 +266,8 @@ void main() {
     });
 
     test(
-      'bhv unions 003 a single variant any Of is its own actual and matched instance',
+      'a single variant any Of is its own actual and matched instance',
+      tags: ['unions003'],
       () {
         final treatment = PetTreatment.fromJson(<String, dynamic>{
           'drugName': 'Amoxicillin',
@@ -269,7 +283,7 @@ void main() {
       },
     );
 
-    test('bhv unions 006 any of deserializes surgery', () {
+    test('any of deserializes surgery', tags: ['unions006'], () {
       final json = <String, dynamic>{
         'procedureName': 'Spay',
         'durationMinutes': 45,
@@ -280,7 +294,7 @@ void main() {
       expect(treatment.actualInstance, isA<Surgery>());
     });
 
-    test('bhv unions 007 any of no matching variant throws', () {
+    test('any of no matching variant throws', tags: ['unions007'], () {
       // Cross-cutting `oneof-nondiscriminator-no-match-silent`: a body
       // that matches none of the anyOf variants must surface a
       // SerializationException, not a silently-empty union (data loss).
@@ -292,7 +306,7 @@ void main() {
       );
     });
 
-    test('bhv unions 008 any of serialize round trip', () {
+    test('any of serialize round trip', tags: ['unions008'], () {
       final json = <String, dynamic>{
         'drugName': 'Amoxicillin',
         'dosage': '250mg',
@@ -304,8 +318,9 @@ void main() {
     });
 
     test(
-      'bhv unions 009 an any Of keeps all matching variants medication and surgery losslessly'
+      'an any Of keeps all matching variants medication and surgery losslessly'
       'losslessly',
+      tags: ['unions009'],
       () {
         // anyOf is documented as matching a medication, a surgery, OR BOTH. A
         // payload satisfying both variants at once must retain BOTH — keeping
@@ -343,28 +358,33 @@ void main() {
       },
     );
 
-    test('bhv unions 010 any Of shared property collision keeps the last variant emitted once'
-        'emitted once', () {
-      // anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
-      // Retaining both members with DIFFERENT `notes` values must encode the
-      // LAST-declared member's value (Surgery) and emit `notes` exactly once —
-      // never a duplicate JSON key.
-      final treatment = PetTreatment.ofValues(<Object?>[
-        Medication(drugName: 'Amoxicillin', notes: 'from-medication'),
-        Surgery(procedureName: 'Spay', notes: 'from-surgery'),
-      ]);
+    test(
+      'any Of shared property collision keeps the last variant emitted once'
+      'emitted once',
+      tags: ['unions010'],
+      () {
+        // anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
+        // Retaining both members with DIFFERENT `notes` values must encode the
+        // LAST-declared member's value (Surgery) and emit `notes` exactly once —
+        // never a duplicate JSON key.
+        final treatment = PetTreatment.ofValues(<Object?>[
+          Medication(drugName: 'Amoxicillin', notes: 'from-medication'),
+          Surgery(procedureName: 'Spay', notes: 'from-surgery'),
+        ]);
 
-      final serialized = jsonEncode(treatment.toJson());
-      final restored = jsonDecode(serialized) as Map<String, dynamic>;
+        final serialized = jsonEncode(treatment.toJson());
+        final restored = jsonDecode(serialized) as Map<String, dynamic>;
 
-      // Surgery is the later-declared member, so its `notes` wins the collision.
-      expect(restored['notes'], equals('from-surgery'));
-      // `notes` appears exactly once — no duplicate key.
-      expect('"notes"'.allMatches(serialized).length, equals(1));
-    });
+        // Surgery is the later-declared member, so its `notes` wins the collision.
+        expect(restored['notes'], equals('from-surgery'));
+        // `notes` appears exactly once — no duplicate key.
+        expect('"notes"'.allMatches(serialized).length, equals(1));
+      },
+    );
 
     test(
-      'bhv unions 002 a shared property keeps the value of the later declared variant emitted once',
+      'a shared property keeps the value of the later declared variant emitted once',
+      tags: ['unions002'],
       () {
         final treatment = PetTreatment.ofValues(<Object?>[
           Surgery(procedureName: 'Spay', notes: 'from-surgery'),
@@ -380,7 +400,8 @@ void main() {
     );
 
     test(
-      'bhv unions 025 treatment Record tries variants in declaration order',
+      'treatment Record tries variants in declaration order',
+      tags: ['unions025'],
       () {
         final record = TreatmentRecord.fromJson(<String, dynamic>{
           'drugName': 'Amoxicillin',
@@ -392,7 +413,8 @@ void main() {
     );
 
     test(
-      'bhv unions 005 an any Of keeps its variants in declaration order not alphabetical order',
+      'an any Of keeps its variants in declaration order not alphabetical order',
+      tags: ['unions005'],
       () {
         // TreatmentRecord declares Surgery before Medication, the reverse of
         // alphabetical order. The first declared match is the actual instance.
@@ -407,7 +429,8 @@ void main() {
     );
 
     test(
-      'bhv unions 011 any Of wrappers have value equality and a matching hash',
+      'any Of wrappers have value equality and a matching hash',
+      tags: ['unions011'],
       () {
         final json = <String, dynamic>{
           'drugName': 'Amoxicillin',
@@ -429,7 +452,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 033 composed unions decoded from identical JSON compare equal',
+      'composed unions decoded from identical JSON compare equal',
+      tags: ['langdart033'],
       () {
         final json = <String, dynamic>{'foodType': 'dry', 'weightKg': 2.5};
 
@@ -455,7 +479,8 @@ void main() {
     // allOf with a discriminator: the base decodes to its subtype
 
     test(
-      'bhv unions 301 an all Of base decodes to the subtype its explicit discriminator mapping names',
+      'an all Of base decodes to the subtype its explicit discriminator mapping names',
+      tags: ['unions301'],
       () {
         final vehicle = Vehicle.fromJson(<String, dynamic>{
           'vehicleType': 'car',
@@ -477,7 +502,8 @@ void main() {
     );
 
     test(
-      'bhv unions 302 an all Of base decodes to the subtype its implicit schema name mapping names',
+      'an all Of base decodes to the subtype its implicit schema name mapping names',
+      tags: ['unions302'],
       () {
         final shape = Shape.fromJson(<String, dynamic>{
           'shapeType': 'Circle',
@@ -490,7 +516,8 @@ void main() {
     );
 
     test(
-      'bhv unions 303 an unknown all Of discriminator value fails and the error names the value',
+      'an unknown all Of discriminator value fails and the error names the value',
+      tags: ['unions303'],
       () {
         expect(
           () => Vehicle.fromJson(<String, dynamic>{
@@ -509,7 +536,8 @@ void main() {
     );
 
     test(
-      'bhv unions 304 an all Of base payload without its discriminator fails',
+      'an all Of base payload without its discriminator fails',
+      tags: ['unions304'],
       () {
         expect(
           () => Vehicle.fromJson(<String, dynamic>{'plate': 'AB-12'}),
@@ -519,7 +547,8 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 301 an all Of subtype writes its discriminator value when serialized',
+      'an all Of subtype writes its discriminator value when serialized',
+      tags: ['serializationobject301'],
       () {
         final car = Car(plate: 'AB-12', doorCount: 4);
 
@@ -530,7 +559,8 @@ void main() {
     // allOf: PetWithOwner extends Pet fields
 
     test(
-      'bhv unions 004 an all Of composite deserializes all of its properties',
+      'an all Of composite deserializes all of its properties',
+      tags: ['unions004'],
       () {
         final json = <String, dynamic>{
           'name': 'Fido',
@@ -544,7 +574,7 @@ void main() {
       },
     );
 
-    test('bhv unions 021 serializes Pet With Owner to JSON', () {
+    test('serializes Pet With Owner to JSON', tags: ['unions021'], () {
       final json = <String, dynamic>{
         'name': 'Fido',
         'photoUrls': ['http://example.com/fido.jpg'],
@@ -560,7 +590,7 @@ void main() {
       expect(restored['ownerName'], equals('John Doe'));
     });
 
-    test('bhv unions 017 round trip preserves all fields', () {
+    test('round trip preserves all fields', tags: ['unions017'], () {
       final json = <String, dynamic>{
         'name': 'Buddy',
         'photoUrls': ['http://example.com/buddy.jpg'],
@@ -581,7 +611,8 @@ void main() {
     // value-less empty-stub that silently dropped the payload.
 
     test(
-      'bhv unions 023 set Pet Avatar Thumbnail byte one Of round trips through base64',
+      'set Pet Avatar Thumbnail byte one Of round trips through base64',
+      tags: ['unions023'],
       () {
         final bytes = Uint8List.fromList(<int>[0x01, 0x02, 0x03, 0x04]);
 
@@ -604,8 +635,9 @@ void main() {
     );
 
     test(
-      'bhv unions 018 scalar base64 string resolves to the scalar variant not a list'
+      'scalar base64 string resolves to the scalar variant not a list'
       'decode',
+      tags: ['unions018'],
       () {
         // A scalar base64 string must deserialize to the SCALAR variant (one
         // Uint8List), NOT be mis-parsed element-by-element into a List. The
@@ -624,7 +656,8 @@ void main() {
     );
 
     test(
-      'bhv misc 049 a binary value or a list of binary values is written as a list of base64 text items',
+      'a binary value or a list of binary values is written as a list of base64 text items',
+      tags: ['misc049'],
       () {
         final a = Uint8List.fromList(<int>[1, 2]);
         final b = Uint8List.fromList(<int>[3, 4]);
@@ -639,7 +672,8 @@ void main() {
     );
 
     test(
-      'bhv unions 019 a scalar byte variant serializes to a base64 string not raw bytes or an integer array',
+      'a scalar byte variant serializes to a base64 string not raw bytes or an integer array',
+      tags: ['unions019'],
       () {
         final bytes = Uint8List.fromList(<int>[10, 20, 30]);
         final wire = base64Encode(bytes);
@@ -652,7 +686,8 @@ void main() {
     );
 
     test(
-      'bhv unions 022 set Pet Avatar Thumbnail array byte one Of round trips through base64',
+      'set Pet Avatar Thumbnail array byte one Of round trips through base64',
+      tags: ['unions022'],
       () {
         final a = Uint8List.fromList(<int>[1, 2]);
         final b = Uint8List.fromList(<int>[3, 4]);
@@ -668,8 +703,9 @@ void main() {
     );
 
     test(
-      'bhv langdart 083 a byte valued union decoded from identical wire JSON compares equal to its twin'
+      'a byte valued union decoded from identical wire JSON compares equal to its twin'
       'bytes are value-equal and hash equally',
+      tags: ['langdart083'],
       () {
         // M5 regression: the scalar `byte` variant decodes to a fresh Uint8List
         // per call, whose built-in `==` is identity. Two unions built from the
@@ -692,8 +728,9 @@ void main() {
     );
 
     test(
-      'bhv langdart 084 an array valued union decoded from identical wire JSON compares equal to its twin'
+      'an array valued union decoded from identical wire JSON compares equal to its twin'
       'bytes are value-equal and hash equally',
+      tags: ['langdart084'],
       () {
         // M5 regression for the ARRAY variant (List<Uint8List>): nested byte
         // lists are still identity-compared by Dart's built-in `==`, so the
@@ -713,7 +750,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 085 two unions with differing byte values compare unequal',
+      'two unions with differing byte values compare unequal',
+      tags: ['langdart085'],
       () {
         // Sanity: deep-equality must still distinguish genuinely different
         // payloads — the fix must not collapse all unions to "equal".
@@ -729,7 +767,8 @@ void main() {
     );
 
     test(
-      'bhv unions 037 a union wrapper built from a variant holds that exact value and cannot replace it',
+      'a union wrapper built from a variant holds that exact value and cannot replace it',
+      tags: ['unions037'],
       () {
         final dry = DryFood(weightKg: 2);
         final food = PetFood.dryFood(dry);
@@ -739,7 +778,8 @@ void main() {
     );
 
     test(
-      'bhv unions 038 a union body that cannot be decoded raises the serialization error such as a bad discriminator',
+      'a union body that cannot be decoded raises the serialization error such as a bad discriminator',
+      tags: ['unions038'],
       () {
         expect(
           () => PetFood.fromJson({'foodType': 'fish'}),
@@ -757,7 +797,8 @@ void main() {
     );
 
     test(
-      'bhv unions 039 building a union wrapper from a value never validates it or throws even for null',
+      'building a union wrapper from a value never validates it or throws even for null',
+      tags: ['unions039'],
       () {
         expect(() => PetFood(null), returnsNormally);
         expect(() => PetFood('not a food'), returnsNormally);
@@ -766,7 +807,8 @@ void main() {
     );
 
     test(
-      'bhv unions 040 a union wrappers typed accessor returns the variant it holds and nothing for the others',
+      'a union wrappers typed accessor returns the variant it holds and nothing for the others',
+      tags: ['unions040'],
       () {
         final dry = DryFood(weightKg: 2);
         final food = PetFood.dryFood(dry);
@@ -779,7 +821,8 @@ void main() {
     );
 
     test(
-      'bhv unions 041 a one Of without a discriminator decodes each JSON shape to the variant that describes it',
+      'a one Of without a discriminator decodes each JSON shape to the variant that describes it',
+      tags: ['unions041'],
       () {
         final byString = SetPetAvatarThumbnailRequest.fromJson(
           base64Encode(<int>[104, 105]),
@@ -803,7 +846,8 @@ void main() {
     );
 
     test(
-      'bhv unions 042 a union wrapper built with no variant holds no instance so every is accessor is false',
+      'a union wrapper built with no variant holds no instance so every is accessor is false',
+      tags: ['unions042'],
       () {
         const food = PetFood(null);
 
@@ -816,7 +860,8 @@ void main() {
     );
 
     test(
-      'bhv unions 043 a discriminator value set on a subtype is written as given not replaced by the default',
+      'a discriminator value set on a subtype is written as given not replaced by the default',
+      tags: ['unions043'],
       () {
         final dry = DryFood(foodType: 'custom', weightKg: 1);
 
@@ -826,7 +871,8 @@ void main() {
   });
   group('Union schema and equality', () {
     test(
-      'bhv misc 045 a payload that breaks a variants schema is not accepted as that variant and fails',
+      'a payload that breaks a variants schema is not accepted as that variant and fails',
+      tags: ['misc045'],
       () {
         for (final json in <Map<String, dynamic>>[
           <String, dynamic>{'foodType': 'dry'},
@@ -843,7 +889,8 @@ void main() {
     );
 
     test(
-      'bhv misc 046 unions with equal content compare and hash equally and unequal content compares unequal',
+      'unions with equal content compare and hash equally and unequal content compares unequal',
+      tags: ['misc046'],
       () {
         final first = PetFood(Uint8List.fromList([1, 2, 3]));
         final second = PetFood(Uint8List.fromList([1, 2, 3]));
@@ -854,7 +901,8 @@ void main() {
       },
     );
     test(
-      'bhv misc 291 when a payload matches several union variants decoding picks the first declared variant',
+      'when a payload matches several union variants decoding picks the first declared variant',
+      tags: ['misc291'],
       () {
         final treatment = PetTreatment.fromJson(<String, dynamic>{
           'drugName': 'Amoxicillin',
@@ -868,7 +916,8 @@ void main() {
     );
 
     test(
-      'bhv misc 292 a union wrapper serializes to the bare variant payload and reading it back restores the value',
+      'a union wrapper serializes to the bare variant payload and reading it back restores the value',
+      tags: ['misc292'],
       () {
         final req = SetPetAvatarThumbnailRequest(
           Uint8List.fromList(<int>[0x68, 0x69]),
@@ -887,7 +936,8 @@ void main() {
     );
 
     test(
-      'bhv misc 293 resolving an any Of value returns every matching variant and skips the others',
+      'resolving an any Of value returns every matching variant and skips the others',
+      tags: ['misc293'],
       () {
         final treatment = PetTreatment.fromJson(<String, dynamic>{
           'procedureName': 'Spay',
@@ -900,7 +950,8 @@ void main() {
     );
 
     test(
-      'bhv misc 294 a subtype payload without its discriminator decodes as the variant its mapping names',
+      'a subtype payload without its discriminator decodes as the variant its mapping names',
+      tags: ['misc294'],
       () {
         final food = DryFood.fromJson(<String, dynamic>{'weightKg': 2.5});
 
@@ -910,7 +961,8 @@ void main() {
     );
 
     test(
-      'bhv misc 295 a one Of with a byte string variant round trips through base64 and a non list is refused',
+      'a one Of with a byte string variant round trips through base64 and a non list is refused',
+      tags: ['misc295'],
       () {
         expect(
           () =>
@@ -921,7 +973,8 @@ void main() {
     );
 
     test(
-      'bhv unions 044 each union variant has a typed constructor or factory and a typed accessor that identify it',
+      'each union variant has a typed constructor or factory and a typed accessor that identify it',
+      tags: ['unions044'],
       () {
         final food = PetFood.dryFood(
           DryFood.fromJson(<String, dynamic>{
@@ -938,7 +991,8 @@ void main() {
     );
 
     test(
-      'bhv unions 045 two union values built from the same data compare equal decoded or built by a factory',
+      'two union values built from the same data compare equal decoded or built by a factory',
+      tags: ['unions045'],
       () {
         final decoded = PetFood.fromJson(<String, dynamic>{
           'foodType': 'dry',
@@ -956,7 +1010,8 @@ void main() {
     );
 
     test(
-      'bhv unions 046 when a payload matches several any Of variants each matching variant reports itself',
+      'when a payload matches several any Of variants each matching variant reports itself',
+      tags: ['unions046'],
       () {
         final treatment = PetTreatment.fromJson(<String, dynamic>{
           'drugName': 'Amoxicillin',
@@ -979,7 +1034,8 @@ void main() {
       },
     );
     test(
-      'bhv serialization 076 decoding a union value that matches none of its candidates raises a serialization error',
+      'decoding a union value that matches none of its candidates raises a serialization error',
+      tags: ['serialization076'],
       () {
         expect(
           () =>
@@ -990,7 +1046,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 082 a missing or null discriminator property makes decoding fail naming the missing key',
+      'a missing or null discriminator property makes decoding fail naming the missing key',
+      tags: ['serialization082'],
       () {
         expect(
           () => PetFood.fromJson(<String, dynamic>{'weightKg': 2.5}),
@@ -1006,7 +1063,8 @@ void main() {
     );
 
     test(
-      'bhv unions 047 a discriminator value that is not a listed mapping name raises a clear error not a fall through',
+      'a discriminator value that is not a listed mapping name raises a clear error not a fall through',
+      tags: ['unions047'],
       () {
         expect(
           () => PetFood.fromJson(<String, dynamic>{'foodType': ''}),

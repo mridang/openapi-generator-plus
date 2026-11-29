@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class OAuth2AuthorizationCodeAuthenticatorTest {
@@ -44,7 +45,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode006BuildsAuthorizationUrlWithRequiredParams() {
+  @Tag("authoauthtwoauthcode006")
+  @DisplayName("builds authorization url with required params")
+  void buildsAuthorizationUrlWithRequiredParams() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl(null);
@@ -58,7 +61,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode007BuildsAuthorizationUrlWithState() {
+  @Tag("authoauthtwoauthcode007")
+  @DisplayName("builds authorization url with state")
+  void buildsAuthorizationUrlWithState() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl("csrf-state-123");
@@ -67,7 +72,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode018OmitsAnEmptyStateFromTheAuthorizationUrl() {
+  @Tag("authoauthtwoauthcode018")
+  @DisplayName("omits an empty state from the authorization url")
+  void omitsAnEmptyStateFromTheAuthorizationUrl() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl("");
@@ -77,8 +84,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoAuthCode004TheAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTildeLiteral() {
+  @Tag("authoauthtwoauthcode004")
+  @DisplayName("the authorization URL percent encodes reserved punctuation and keeps tilde literal")
+  void theAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTildeLiteral() {
     // RFC 3986 unreserved '-._~' stays literal; '*!'()' and a space are
     // percent-encoded (the space as %20, never '+').
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -89,8 +97,10 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoAuthCode017TheCodeExchangeBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
+  @Tag("authoauthtwoauthcode017")
+  @DisplayName(
+      "the code exchange body keeps tilde literal and percent encodes reserved punctuation")
+  void theCodeExchangeBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -108,7 +118,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode024TheCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl() {
+  @Tag("authoauthtwoauthcode024")
+  @DisplayName("the code exchange goes to token url and the refresh grant to refresh url")
+  void theCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl() {
     List<String> urls = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -142,7 +154,10 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc058TheConfiguredAuthorizationEndpointAndRedirectURIReachTheURLExactlyAsConfigured() {
+  @Tag("misc058")
+  @DisplayName(
+      "the configured authorization endpoint and redirect URI reach the URL exactly as configured")
+  void theConfiguredAuthorizationEndpointAndRedirectURIReachTheURLExactlyAsConfigured() {
     String url = createAuthenticator().buildAuthorizationUrl(null);
 
     assertTrue(url.startsWith("https://auth.example.com/authorize?"), url);
@@ -151,7 +166,10 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc062TheAuthorizationURLFromAPerSchemeWrapperCarriesThatSchemesDeclaredScopes() {
+  @Tag("misc062")
+  @DisplayName(
+      "the authorization URL from a per scheme wrapper carries that schemes declared scopes")
+  void theAuthorizationURLFromAPerSchemeWrapperCarriesThatSchemesDeclaredScopes() {
     UserAuthAuthorizationCodeAuthenticator auth =
         new UserAuthAuthorizationCodeAuthenticator(
             "https://api.example.com",
@@ -163,7 +181,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode020SchemeWrapperSendsTheSpecScopesAndUrls() {
+  @Tag("authoauthtwoauthcode020")
+  @DisplayName("the authorization code scheme wrapper sends the spec scopes and urls")
+  void theAuthorizationCodeSchemeWrapperSendsTheSpecScopesAndUrls() {
     List<String> urls = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -198,7 +218,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoPassword020WithoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl() {
+  @Tag("authoauthtwopassword020")
+  @DisplayName("without a refresh url the refresh grant also goes to token url")
+  void withoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl() {
     List<String> urls = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -222,7 +244,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode012ExchangesCodeWithCorrectGrantType() {
+  @Tag("authoauthtwoauthcode012")
+  @DisplayName("exchanges code with correct grant type")
+  void exchangesCodeWithCorrectGrantType() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -247,7 +271,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode015IncludesRefreshTokenOnRefresh() {
+  @Tag("authoauthtwoauthcode015")
+  @DisplayName("includes refresh token on refresh")
+  void includesRefreshTokenOnRefresh() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     var calls =
         new Object() {
@@ -281,7 +307,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode002ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST() {
+  @Tag("authoauthtwoauthcode002")
+  @DisplayName("a rejected refresh surfaces OAuth2 server exception after one POST")
+  void aRejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     var calls =
         new Object() {
@@ -310,21 +338,27 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode027ThrowsBeforeExchangeCodeCalled() {
+  @Tag("authoauthtwoauthcode027")
+  @DisplayName("throws before exchange code called")
+  void throwsBeforeExchangeCodeCalled() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
     assertThrowsExactly(IllegalStateException.class, () -> auth.getAuthHeaders());
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode014GetHostReturnsConfiguredHost() {
+  @Tag("authoauthtwoauthcode014")
+  @DisplayName("get host returns configured host")
+  void getHostReturnsConfiguredHost() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
     assertEquals("https://api.example.com", auth.getHost());
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode010ExchangeCodeRejectsEmptyCode() {
+  @Tag("authoauthtwoauthcode010")
+  @DisplayName("exchange code rejects empty code")
+  void exchangeCodeRejectsEmptyCode() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(
         (method, url, headers, body) ->
@@ -340,7 +374,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode011ExchangeCodeRejectsWhitespaceOnlyCode() {
+  @Tag("authoauthtwoauthcode011")
+  @DisplayName("exchange code rejects whitespace only code")
+  void exchangeCodeRejectsWhitespaceOnlyCode() {
     // oauth-exchangecode-no-empty-code-guard: a whitespace-only code is
     // distinct from the empty-string case and must also be rejected before
     // any token POST is issued (trim().isEmpty() guard).
@@ -353,8 +389,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoAuthCode030AuthHeadersBeforeTheCodeExchangeFailNamingTheExchangeCallToMakeFirst() {
+  @Tag("authoauthtwoauthcode030")
+  @DisplayName("auth headers before the code exchange fail naming the exchange call to make first")
+  void authHeadersBeforeTheCodeExchangeFailNamingTheExchangeCallToMakeFirst() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     IllegalStateException caught =
         assertThrowsExactly(IllegalStateException.class, () -> auth.getAuthHeaders());
@@ -364,7 +401,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode003AuthHeadersBeforeExchangeReturnsRecoverableError() {
+  @Tag("authoauthtwoauthcode003")
+  @DisplayName("auth headers before exchange returns recoverable error")
+  void authHeadersBeforeExchangeReturnsRecoverableError() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
     // Calling getAuthHeaders before exchangeCode is a precondition
@@ -383,7 +422,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode005AuthorizeUrlWithExistingQueryStringUsesAmpSeparator() {
+  @Tag("authoauthtwoauthcode005")
+  @DisplayName("authorize url with existing query string uses amp separator")
+  void authorizeUrlWithExistingQueryStringUsesAmpSeparator() {
     // RFC 6749 §3.1: the authorization endpoint URI MAY already include a
     // query component (e.g. tenant-scoped Auth0 URLs that bake `audience`
     // into the configured authorization_url). The builder must use '&' as
@@ -413,8 +454,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
    * absent and a {@code ***} redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthOauthTwoAuthCode025 the redacted repr shows the non secret fields")
-  void bhvAuthOauthTwoAuthCode025TheRedactedReprShowsTheNonSecretFields() {
+  @Tag("authoauthtwoauthcode025")
+  @DisplayName("the redacted repr shows the non secret fields")
+  void theRedactedReprShowsTheNonSecretFields() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
     assertTrue(repr.contains("clientId=my-client-id"), repr);
@@ -424,8 +466,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  @DisplayName("bhvAuthOauthTwoAuthCode019 redacts secret")
-  void bhvAuthOauthTwoAuthCode019RedactsSecret() {
+  @Tag("authoauthtwoauthcode019")
+  @DisplayName("redacts secret")
+  void redactsSecret() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
     assertFalse(repr.contains("my-client-secret"));
@@ -442,7 +485,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode032TheAuthorizationCodeExchangeBodyUsesAFixedParameterOrder() {
+  @Tag("authoauthtwoauthcode032")
+  @DisplayName("the authorization code exchange body uses a fixed parameter order")
+  void theAuthorizationCodeExchangeBodyUsesAFixedParameterOrder() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -463,7 +508,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode026TheRefreshGrantCarriesTheClientCredentials() {
+  @Tag("authoauthtwoauthcode026")
+  @DisplayName("the refresh grant carries the client credentials")
+  void theRefreshGrantCarriesTheClientCredentials() {
     List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -492,7 +539,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode021SecondExchangeCodeSendsTheNewCode() {
+  @Tag("authoauthtwoauthcode021")
+  @DisplayName("second exchange code sends the new code")
+  void secondExchangeCodeSendsTheNewCode() {
     List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -515,7 +564,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode022SecondExchangeWithoutRefreshTokenDropsTheOldRefreshToken() {
+  @Tag("authoauthtwoauthcode022")
+  @DisplayName("second exchange without refresh token drops the old refresh token")
+  void secondExchangeWithoutRefreshTokenDropsTheOldRefreshToken() {
     List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -543,7 +594,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth014TheAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign() {
+  @Tag("auth014")
+  @DisplayName("the authorization URL encodes spaces between scopes as 20 never as a plus sign")
+  void theAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign() {
     String url = createAuthenticator().buildAuthorizationUrl(null);
 
     assertTrue(withoutPkce(url).endsWith("&scope=read%20write"), url);
@@ -551,7 +604,10 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth019TheAuthorizationURLAndTokenRequestBodiesKeepOneFixedParameterOrderAndEncoding() {
+  @Tag("auth019")
+  @DisplayName(
+      "the authorization URL and token request bodies keep one fixed parameter order and encoding")
+  void theAuthorizationURLAndTokenRequestBodiesKeepOneFixedParameterOrderAndEncoding() {
     String url = createAuthenticator().buildAuthorizationUrl(null);
 
     assertEquals(
@@ -563,7 +619,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth028WhenTheFirstCodeExchangeFailsNoSessionIsRecorded() {
+  @Tag("auth028")
+  @DisplayName("when the first code exchange fails no session is recorded")
+  void whenTheFirstCodeExchangeFailsNoSessionIsRecorded() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
@@ -578,7 +636,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode013FailedExchangeKeepsThePreviousSession() {
+  @Tag("authoauthtwoauthcode013")
+  @DisplayName("failed exchange keeps the previous session")
+  void failedExchangeKeepsThePreviousSession() {
     ApiClient client =
         (method, url, headers, body) -> {
           String sent = body != null ? body.toString() : "";
@@ -614,7 +674,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth008ThePKCES256ChallengeMatchesTheRFC7636AppendixBValue() {
+  @Tag("auth008")
+  @DisplayName("the PKCES 256 challenge matches the RFC 7636 appendix b value")
+  void thePKCES256ChallengeMatchesTheRFC7636AppendixBValue() {
     assertEquals(
         "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
         OAuth2AuthorizationCodeAuthenticator.pkceChallenge(
@@ -622,7 +684,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvLangjava060AGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEachCall() {
+  @Tag("langjava060")
+  @DisplayName("a generated PKCE verifier is 43 unreserved characters and differs on each call")
+  void aGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEachCall() {
     String first = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
     String second = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
 
@@ -632,8 +696,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoAuthCode023TheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves() {
+  @Tag("authoauthtwoauthcode023")
+  @DisplayName("the authorization url carries APKCES 256 challenge that the code exchange proves")
+  void theAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl("s");
@@ -647,7 +712,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode008CodeExchangeProvesTheChallengeOfTheAuthorizationUrl() {
+  @Tag("authoauthtwoauthcode008")
+  @DisplayName("code exchange proves the challenge of the authorization url")
+  void codeExchangeProvesTheChallengeOfTheAuthorizationUrl() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -671,7 +738,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode001ACodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier() {
+  @Tag("authoauthtwoauthcode001")
+  @DisplayName("a code exchange without a built authorization url sends no code verifier")
+  void aCodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -688,7 +757,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode009EveryAuthorizationURLStartsANewVerifier() {
+  @Tag("authoauthtwoauthcode009")
+  @DisplayName("every authorization URL starts a new verifier")
+  void everyAuthorizationURLStartsANewVerifier() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -708,7 +779,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth020APKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh() {
+  @Tag("auth020")
+  @DisplayName("APKCE code verifier is sent only with the first code exchange never with a refresh")
+  void apkceCodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -730,7 +803,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoAuthCode016InvalidateAccessTokenDropsTheAccessTokenAndKeepsTheRefreshToken() {
+  @Tag("authoauthtwoauthcode016")
+  @DisplayName("invalidate access token drops the access token and keeps the refresh token")
+  void invalidateAccessTokenDropsTheAccessTokenAndKeepsTheRefreshToken() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -756,7 +831,10 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthScheme015AnEmptyAuthorizationCodeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
+  @Tag("authscheme015")
+  @DisplayName(
+      "an empty authorization code environment variable counts as unset and fails naming it")
+  void anEmptyAuthorizationCodeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
     Map<String, String> environment =
         Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET", "");
     IllegalArgumentException ex =
@@ -776,7 +854,10 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth048TheAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes() {
+  @Tag("auth048")
+  @DisplayName(
+      "the authorization code flow builds the exact authorize URL with the declared scopes")
+  void theAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes() {
     java.util.concurrent.atomic.AtomicReference<String> calledUrl =
         new java.util.concurrent.atomic.AtomicReference<>();
     ApiClient client =
@@ -805,7 +886,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth052AnOAuthAuthenticatorWithNoTokenRefusesToProduceHeaders() {
+  @Tag("auth052")
+  @DisplayName("an OAuth authenticator with no token refuses to produce headers")
+  void anOAuthAuthenticatorWithNoTokenRefusesToProduceHeaders() {
     com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator auth =
         new com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator(
             "https://api.example.com",
@@ -821,7 +904,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth053ExchangingACodeDiscardsAnyRefreshTokenPreviouslyHeld() {
+  @Tag("auth053")
+  @DisplayName("exchanging a code discards any refresh token previously held")
+  void exchangingACodeDiscardsAnyRefreshTokenPreviouslyHeld() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -860,7 +945,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc028ATransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError() {
+  @Tag("misc028")
+  @DisplayName("a transport failure during the code exchange reaches the caller as the same error")
+  void aTransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError() {
     RuntimeException cause = new IllegalStateException("connection reset");
     OAuth2AuthorizationCodeAuthenticator auth =
         new OAuth2AuthorizationCodeAuthenticator(
@@ -883,7 +970,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc077AGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall() {
+  @Tag("misc077")
+  @DisplayName("a generated PKCE verifier is 43 unreserved characters and differs on every call")
+  void aGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall() {
     String first = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
     String second = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
 

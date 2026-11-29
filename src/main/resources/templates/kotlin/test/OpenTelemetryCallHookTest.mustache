@@ -29,6 +29,7 @@ import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.coroutines.cancellation.CancellationException
@@ -104,7 +105,8 @@ class OpenTelemetryCallHookTest {
         span.attributes.asMap().entries.firstOrNull { it.key.key == key }?.value
 
     @Test
-    @DisplayName("bhvTelemetry001 the span is named with the spec operation id and has kind client")
+    @Tag("telemetry001")
+    @DisplayName("the span is named with the spec operation id and has kind client")
     fun theSpanIsNamedAfterTheOperation() {
         val telemetry = Telemetry()
         runCall(Replying(200), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -114,7 +116,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry002 a 2xx response sets the method URL template server address and status code span unset")
+    @Tag("telemetry002")
+    @DisplayName("a 2xx response sets the method URL template server address and status code span unset")
     fun aSuccessSetsTheAttributes() {
         val telemetry = Telemetry()
         runCall(Replying(200), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -132,7 +135,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error")
+    @Tag("telemetry003")
+    @DisplayName("a 4xx or 5xx response sets the error type to the status code and marks the span as an error")
     fun anErrorStatusMarksTheSpan() {
         for (status in listOf(404, 503)) {
             val telemetry = Telemetry()
@@ -145,7 +149,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry004 the error type is timeout network error serialization error cancelled or OTHER as matched")
+    @Tag("telemetry004")
+    @DisplayName("the error type is timeout network error serialization error cancelled or OTHER as matched")
     fun errorTypeNamesTheKindOfError() {
         val cause = java.io.IOException("x")
         val cases =
@@ -166,7 +171,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry005 a call with no response sets no status code on the span")
+    @Tag("telemetry005")
+    @DisplayName("a call with no response sets no status code on the span")
     fun noResponseNoStatusCode() {
         val telemetry = Telemetry()
         runCall(Failing(NetworkException("n", java.io.IOException("x"))), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -174,7 +180,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry006 the span is a child of the callers active span and the traceparent names it as parent")
+    @Tag("telemetry006")
+    @DisplayName("the span is a child of the callers active span and the traceparent names it as parent")
     fun theClientSpanIsAChildAndNamedInTraceparent() {
         GlobalOpenTelemetry.resetForTest()
         val telemetry = Telemetry()
@@ -202,7 +209,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry007 a call retried by the transport records one span and one count")
+    @Tag("telemetry007")
+    @DisplayName("a call retried by the transport records one span and one count")
     fun aRetriedCallRecordsOnce() {
         val telemetry = Telemetry()
         var sends = 0
@@ -223,7 +231,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry008 the request count is incremented once per call with the same attributes as the span")
+    @Tag("telemetry008")
+    @DisplayName("the request count is incremented once per call with the same attributes as the span")
     fun theCountMatchesTheSpan() {
         val telemetry = Telemetry()
         runCall(Replying(404), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -235,7 +244,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry009 the duration histogram records one value in seconds per call with the spans attributes")
+    @Tag("telemetry009")
+    @DisplayName("the duration histogram records one value in seconds per call with the spans attributes")
     fun theDurationIsRecordedInSeconds() {
         val telemetry = Telemetry()
         val slow = object : BaseApiTest.CapturingApiClient() {
@@ -260,7 +270,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry010 the instrumentation scope is named after the published package and carries the SDK version")
+    @Tag("telemetry010")
+    @DisplayName("the instrumentation scope is named after the published package and carries the SDK version")
     fun theScopeNamesThePackage() {
         val telemetry = Telemetry()
         runCall(Replying(200), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -274,7 +285,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry011 a provider handed to the adapter is used instead of the global one")
+    @Tag("telemetry011")
+    @DisplayName("a provider handed to the adapter is used instead of the global one")
     fun aGivenProviderBeatsTheGlobalOne() {
         GlobalOpenTelemetry.resetForTest()
         val globalTelemetry = Telemetry()
@@ -292,7 +304,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry012 with no provider configured the adapter does nothing and the call is unchanged")
+    @Tag("telemetry012")
+    @DisplayName("with no provider configured the adapter does nothing and the call is unchanged")
     fun withoutAProviderNothingHappens() {
         GlobalOpenTelemetry.resetForTest()
         try {
@@ -309,7 +322,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry013 the span ends exactly once also when the call throws")
+    @Tag("telemetry013")
+    @DisplayName("the span ends exactly once also when the call throws")
     fun theSpanEndsOnceEvenOnAThrow() {
         val telemetry = Telemetry()
         val result = runCall(Failing(IllegalStateException("boom")), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -321,7 +335,8 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry014 no attribute carries a query string a header value or a credential")
+    @Tag("telemetry014")
+    @DisplayName("no attribute carries a query string a header value or a credential")
     fun noAttributeLeaksTheRequest() {
         val telemetry = Telemetry()
         val secret = BaseApiTest.TestAuthenticator(mapOf("Authorization" to "Bearer s3cr3t"), emptyMap(), emptyMap())

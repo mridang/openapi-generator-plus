@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class CallHookTest {
@@ -27,7 +29,9 @@ class CallHookTest {
     }
 
     @Test
-    void bhvHooks020ChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook() {
+    @Tag("hooks020")
+    @DisplayName("chained hooks start in order finish their observers in reverse and skip a no op hook")
+    void chainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook() {
         {
             List<String> events = new ArrayList<>();
             CallHook chained = CallHook.chain(recording("a", events), recording("b", events));

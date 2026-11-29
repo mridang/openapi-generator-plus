@@ -6,7 +6,8 @@ require '{{gemName}}'
 describe {{moduleName}}::TransportOptions do
   parallelize_me!
 
-  it 'bhv_misc_180 the inspect form shows the values of default headers whose names are not sensitive' do
+  # bhv: misc180
+  it 'the inspect form shows the values of default headers whose names are not sensitive' do
     options = {{moduleName}}::TransportOptions.builder
                                            .default_header('X-Visible', 'shown-value')
                                            .default_header('Authorization', 'Bearer hidden-secret')
@@ -16,58 +17,69 @@ describe {{moduleName}}::TransportOptions do
     _(options.inspect).wont_include 'hidden-secret'
   end
 
-  it 'bhv_misc_051 an operation refuses an option it cannot apply rather than ignoring it' do
+  # bhv: misc051
+  it 'an operation refuses an option it cannot apply rather than ignoring it' do
     _ { {{moduleName}}::TransportOptions.builder.no_such_option(1) }.must_raise NoMethodError
   end
 
-  it 'bhv_options_043 verify Ssl defaults to true' do
+  # bhv: options043
+  it 'verify Ssl defaults to true' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.verify_ssl).must_equal true
   end
 
-  it 'bhv_options_018 ca Cert Path defaults to null' do
+  # bhv: options018
+  it 'ca Cert Path defaults to null' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.ca_cert_path).must_be_nil
   end
 
-  it 'bhv_options_032 proxy defaults to null' do
+  # bhv: options032
+  it 'proxy defaults to null' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.proxy).must_be_nil
   end
 
-  it 'bhv_options_038 the timeout defaults to 60 seconds' do
+  # bhv: options038
+  it 'the timeout defaults to 60 seconds' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.timeout).must_equal 60_000
   end
 
-  it 'bhv_options_020 follow Redirects defaults to true' do
+  # bhv: options020
+  it 'follow Redirects defaults to true' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.follow_redirects).must_equal true
   end
 
-  it 'bhv_options_025 max Redirects defaults to null' do
+  # bhv: options025
+  it 'max Redirects defaults to null' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.max_redirects).must_be_nil
   end
 
-  it 'bhv_options_041 user Agent defaults to non empty string' do
+  # bhv: options041
+  it 'user Agent defaults to non empty string' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.user_agent).wont_be_nil
     _(opts.user_agent).wont_be_empty
   end
 
-  it 'bhv_options_042 user Agent defaults to the published artifact name version and language' do
+  # bhv: options042
+  it 'user Agent defaults to the published artifact name version and language' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.user_agent).must_equal '{{userAgentDefault}}'
     _(opts.user_agent).must_match(%r{\A[A-Za-z0-9_.-]+/\d+\.\d+\.\d+\S* \(ruby\)\z})
   end
 
-  it 'bhv_options_019 default Headers defaults to empty map' do
+  # bhv: options019
+  it 'default Headers defaults to empty map' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.default_headers).must_be_empty
   end
 
-  it 'bhv_options_068 a SOCKS proxy scheme fails at construction with the documented error message' do
+  # bhv: options068
+  it 'a SOCKS proxy scheme fails at construction with the documented error message' do
     err = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.builder.proxy('socks5://proxy.example.com:1080')
     end
@@ -75,31 +87,37 @@ describe {{moduleName}}::TransportOptions do
     _(err.message).must_equal 'Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080'
   end
 
-  it 'bhv_options_022 inject Request Id defaults to false' do
+  # bhv: options022
+  it 'inject Request Id defaults to false' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.inject_request_id).must_equal false
   end
 
-  it 'bhv_options_026 max Retries defaults to 2' do
+  # bhv: options026
+  it 'max Retries defaults to 2' do
     _({{moduleName}}::TransportOptions.builder.build.max_retries).must_equal 2
   end
 
-  it 'bhv_options_007 a negative max Retries is rejected' do
+  # bhv: options007
+  it 'a negative max Retries is rejected' do
     _({{moduleName}}::TransportOptions.builder.max_retries(0).build.max_retries).must_equal 0
   end
 
-  it 'bhv_options_027 max Retries is set by the builder and by the constructor 0 disabling retries' do
+  # bhv: options027
+  it 'max Retries is set by the builder and by the constructor 0 disabling retries' do
     [-1, 1.5, '2', nil].each_case do |bad|
       err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.max_retries(bad) }
       _(err.message).must_include 'Invalid max_retries'
     end
   end
 
-  it 'bhv_options_064 the printable form of transport options shows the configured maximum number of retries' do
+  # bhv: options064
+  it 'the printable form of transport options shows the configured maximum number of retries' do
     _({{moduleName}}::TransportOptions.builder.max_retries(4).build.inspect).must_include 'max_retries=4'
   end
 
-  it 'bhv_options_017 builder sets all fields' do
+  # bhv: options017
+  it 'builder sets all fields' do
     opts = {{moduleName}}::TransportOptions.builder
       .verify_ssl(false)
       .ca_cert_path('/path/to/ca.pem')
@@ -125,7 +143,8 @@ describe {{moduleName}}::TransportOptions do
     _(opts.inject_request_id).must_equal true
   end
 
-  it 'bhv_options_021 follow Redirects defaults to true with null max Redirects' do
+  # bhv: options021
+  it 'follow Redirects defaults to true with null max Redirects' do
     opts = {{moduleName}}::TransportOptions.builder
       .follow_redirects(true)
       .build
@@ -134,14 +153,16 @@ describe {{moduleName}}::TransportOptions do
     _(opts.max_redirects).must_be_nil
   end
 
-  it 'bhv_transport_057 sensitive header names includes static triple' do
+  # bhv: transport057
+  it 'sensitive header names includes static triple' do
     _({{moduleName}}::TransportOptions.sensitive_header?('Authorization')).must_equal true
     _({{moduleName}}::TransportOptions.sensitive_header?('Proxy-Authorization')).must_equal true
     _({{moduleName}}::TransportOptions.sensitive_header?('Cookie')).must_equal true
     _({{moduleName}}::TransportOptions.sensitive_header?('Accept')).must_equal false
   end
 
-  it 'bhv_options_033 rejects a non positive timeout with the canonical message' do
+  # bhv: options033
+  it 'rejects a non positive timeout with the canonical message' do
     assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(-1) }
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(-5) }
     _(err.message).must_equal 'Invalid timeout: must be at least one millisecond (got -5)'
@@ -151,24 +172,28 @@ describe {{moduleName}}::TransportOptions do
     _(err.message).must_equal 'Invalid timeout: must be at least one millisecond (got 0.5)'
   end
 
-  it 'bhv_options_045 a negative max Redirects is rejected at configuration' do
+  # bhv: options045
+  it 'a negative max Redirects is rejected at configuration' do
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.max_redirects(-1) }
     _(err.message).must_equal 'Invalid maxRedirects: must not be negative (got -1)'
     _({{moduleName}}::TransportOptions.builder.max_redirects(0).build.max_redirects).must_equal 0
   end
 
-  it 'bhv_options_047 a negative timeout is rejected at configuration' do
+  # bhv: options047
+  it 'a negative timeout is rejected at configuration' do
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(-1) }
     _(err.message).must_equal 'Invalid timeout: must be at least one millisecond (got -1)'
   end
 
-  it 'bhv_options_051 a proxy URL with a scheme other than http or https is rejected' do
+  # bhv: options051
+  it 'a proxy URL with a scheme other than http or https is rejected' do
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.proxy('ftp://proxy.example.com') }
     _(err.message).must_equal 'Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com'
   end
 
   # An invalid proxy URL is the caller's mistake, so it raises ArgumentError, never an SDK error.
-  it 'bhv_options_024 invalid proxy URL throws error' do
+  # bhv: options024
+  it 'invalid proxy URL throws error' do
     error = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.builder.proxy('not-a-url').build
     end
@@ -176,33 +201,38 @@ describe {{moduleName}}::TransportOptions do
     _(error).wont_be_kind_of {{apiErrorParent}}
   end
 
-  it 'bhv_misc_298 a malformed proxy URL fails construction with an invalid proxy URL error' do
+  # bhv: misc298
+  it 'a malformed proxy URL fails construction with an invalid proxy URL error' do
     error = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.builder.proxy('not-a-url').build
     end
     _(error.message).must_match(/\AInvalid proxy URL/)
   end
 
-  it 'bhv_options_013 an invalid proxy URL is rejected at build not in the setter' do
+  # bhv: options013
+  it 'an invalid proxy URL is rejected at build not in the setter' do
     error = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.builder.proxy('http://[bad').build
     end
     _(error).must_be_instance_of ArgumentError
   end
 
-  it 'bhv_options_009 a proxy URL with an IPv6 literal host is accepted and kept verbatim' do
+  # bhv: options009
+  it 'a proxy URL with an IPv6 literal host is accepted and kept verbatim' do
     opts = {{moduleName}}::TransportOptions.builder.proxy('http://[::1]:3128').build
     _(opts.proxy).must_equal 'http://[::1]:3128'
   end
 
-  it 'bhv_options_010 a proxy URL with an unterminated IPv6 literal is rejected' do
+  # bhv: options010
+  it 'a proxy URL with an unterminated IPv6 literal is rejected' do
     error = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.builder.proxy('http://[::1:3128').build
     end
     _(error.message).must_match(/\AInvalid proxy URL \(.*\): http:\/\/\[::1:3128\z/m)
   end
 
-  it 'bhv_options_046 constructing transport options directly with a non http proxy scheme is rejected' do
+  # bhv: options046
+  it 'constructing transport options directly with a non http proxy scheme is rejected' do
     error = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.new(
         verify_ssl: true, ca_cert_path: nil, proxy: 'ftp://x', timeout: nil, follow_redirects: true,
@@ -212,7 +242,8 @@ describe {{moduleName}}::TransportOptions do
     _(error.message).must_equal 'Invalid proxy URL (must use http or https scheme): ftp://x'
   end
 
-  it 'bhv_options_011 a proxy URL with no host is rejected' do
+  # bhv: options011
+  it 'a proxy URL with no host is rejected' do
     error = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.new(
         verify_ssl: true, ca_cert_path: nil, proxy: 'http:///path', timeout: nil, follow_redirects: true,
@@ -222,7 +253,8 @@ describe {{moduleName}}::TransportOptions do
     _(error.message).must_equal 'Invalid proxy URL (missing host): http:///path'
   end
 
-  it 'bhv_misc_056 clearing the proxy with no value removes a proxy set earlier and an empty string is refused' do
+  # bhv: misc056
+  it 'clearing the proxy with no value removes a proxy set earlier and an empty string is refused' do
     set = {{moduleName}}::TransportOptions.builder.proxy('http://proxy.example.com:8080')
     _(set.proxy(nil).build.proxy).must_be_nil
     assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.proxy('').build }
@@ -230,12 +262,14 @@ describe {{moduleName}}::TransportOptions do
     _(opts.proxy).must_be_nil
   end
 
-  it 'bhv_options_030 null proxy url is accepted' do
+  # bhv: options030
+  it 'null proxy url is accepted' do
     opts = {{moduleName}}::TransportOptions.builder.proxy(nil).build
     _(opts.proxy).must_be_nil
   end
 
-  it 'bhv_options_015 builder methods return same instance' do
+  # bhv: options015
+  it 'builder methods return same instance' do
     builder = {{moduleName}}::TransportOptions.builder
 
     _(builder.verify_ssl(true)).must_be_same_as builder
@@ -250,7 +284,8 @@ describe {{moduleName}}::TransportOptions do
     _(builder.inject_request_id(false)).must_be_same_as builder
   end
 
-  it 'bhv_options_012 accumulates headers from default Header calls' do
+  # bhv: options012
+  it 'accumulates headers from default Header calls' do
     opts = {{moduleName}}::TransportOptions.builder
       .default_header('X-First', 'one')
       .default_header('X-Second', 'two')
@@ -261,7 +296,8 @@ describe {{moduleName}}::TransportOptions do
     _(opts.default_headers['X-Second']).must_equal 'two'
   end
 
-  it 'bhv_options_028 merges headers from default Headers call' do
+  # bhv: options028
+  it 'merges headers from default Headers call' do
     opts = {{moduleName}}::TransportOptions.builder
       .default_header('X-First', 'one')
       .default_headers({ 'X-Second' => 'two', 'X-Third' => 'three' })
@@ -273,7 +309,8 @@ describe {{moduleName}}::TransportOptions do
     _(opts.default_headers['X-Third']).must_equal 'three'
   end
 
-  it 'bhv_options_029 modifying source map does not affect built options' do
+  # bhv: options029
+  it 'modifying source map does not affect built options' do
     headers = { 'X-Original' => 'original' }
 
     opts = {{moduleName}}::TransportOptions.builder
@@ -288,7 +325,8 @@ describe {{moduleName}}::TransportOptions do
     _(opts.default_headers).must_be :frozen?
   end
 
-  it 'bhv_options_016 builder produces independent instances' do
+  # bhv: options016
+  it 'builder produces independent instances' do
     builder = {{moduleName}}::TransportOptions.builder.verify_ssl(false)
     first = builder.build
     second = builder.build
@@ -299,23 +337,27 @@ describe {{moduleName}}::TransportOptions do
 
   # TimeoutConfigTests
 
-  it 'bhv_options_039 the timeout defaults to 60000 ms which is 60 seconds' do
+  # bhv: options039
+  it 'the timeout defaults to 60000 ms which is 60 seconds' do
     # Default TransportOptions applies a 60-second timeout.
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.timeout).must_equal 60_000
   end
 
-  it 'bhv_options_037 timeout can be explicitly disabled' do
+  # bhv: options037
+  it 'timeout can be explicitly disabled' do
     opts = {{moduleName}}::TransportOptions.builder.timeout(nil).build
     _(opts.timeout).must_be_nil
   end
 
-  it 'bhv_options_036 setting timeout to 5000 is accessible' do
+  # bhv: options036
+  it 'setting timeout to 5000 is accessible' do
     opts = {{moduleName}}::TransportOptions.builder.timeout(5000).build
     _(opts.timeout).must_equal 5000
   end
 
-  it 'bhv_options_040 timeout field is named exactly timeout' do
+  # bhv: options040
+  it 'timeout field is named exactly timeout' do
     # Verify via the reader that the field is named :timeout (not :open_timeout or :connection_timeout).
     opts = {{moduleName}}::TransportOptions.builder.timeout(1000).build
     _(opts.timeout).wont_be_nil
@@ -324,14 +366,16 @@ describe {{moduleName}}::TransportOptions do
 
   # ProxyConfigTests
 
-  it 'bhv_options_035 setting proxy URL is preserved on read back' do
+  # bhv: options035
+  it 'setting proxy URL is preserved on read back' do
     opts = {{moduleName}}::TransportOptions.builder
       .proxy('http://proxy.example.com:8080')
       .build
     _(opts.proxy).must_equal 'http://proxy.example.com:8080'
   end
 
-  it 'bhv_options_034 setting proxy is supported on all platforms' do
+  # bhv: options034
+  it 'setting proxy is supported on all platforms' do
     # Proxy configuration must not raise on any platform.
     opts = {{moduleName}}::TransportOptions.builder
       .proxy('http://proxy.example.com:8080')
@@ -339,7 +383,8 @@ describe {{moduleName}}::TransportOptions do
     _(opts.proxy).must_equal 'http://proxy.example.com:8080'
   end
 
-  it 'bhv_options_031 a proxy URL is rejected with the canonical message' do
+  # bhv: options031
+  it 'a proxy URL is rejected with the canonical message' do
     {
       'socks5://proxy.example.com:1080' => 'Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080',
       'ftp://proxy.example.com:21' => 'Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21',
@@ -356,24 +401,28 @@ describe {{moduleName}}::TransportOptions do
     'socks5://user:secret@proxy.example.com:1080' =>
       'Invalid proxy URL (must use http or https scheme): socks5://***@proxy.example.com:1080'
   }.each do |proxy, message|
-    it "bhv_options_008 a proxy URL error never carries the user info" do
+    # bhv: options008
+    it "a proxy URL error never carries the user info" do
       error = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.proxy(proxy) }
       _(error.message).must_equal message
       _(error.message).wont_include 'secret'
     end
   end
 
-  it 'bhv_options_014 an upper case proxy scheme is accepted' do
+  # bhv: options014
+  it 'an upper case proxy scheme is accepted' do
     opts = {{moduleName}}::TransportOptions.builder.proxy('HTTPS://proxy.example.com:8443').build
     _(opts.proxy).must_equal 'HTTPS://proxy.example.com:8443'
   end
 
-  it 'bhv_options_052 a proxy URL carrying credentials is accepted' do
+  # bhv: options052
+  it 'a proxy URL carrying credentials is accepted' do
     opts = {{moduleName}}::TransportOptions.builder.proxy('http://user:pass@proxy.example.com:8080').build
     _(opts.proxy).must_equal 'http://user:pass@proxy.example.com:8080'
   end
 
-  it 'bhv_options_023 inspect masks the proxy password and sensitive default headers' do
+  # bhv: options023
+  it 'inspect masks the proxy password and sensitive default headers' do
     opts = {{moduleName}}::TransportOptions.builder
                                            .proxy('http://user:hunter2@proxy.example.com:8080')
                                            .default_header('Authorization', 'Bearer abc')
@@ -392,19 +441,22 @@ describe {{moduleName}}::TransportOptions do
   end
 
   describe 'client-level cancellation' do
-    it 'bhv_misc_135 a cancellation handle given to the builder is stored on the built configuration' do
+    # bhv: misc135
+    it 'a cancellation handle given to the builder is stored on the built configuration' do
       token = {{moduleName}}::CancellationToken.new
       _({{moduleName}}::TransportOptions.builder.cancellation_token(token).build.cancellation_token).must_be_same_as token
     end
   end
 
   describe 'custom connection' do
-    it 'bhv_langruby_087 a supplied connection is kept as the transport connection' do
+    # bhv: langruby087
+    it 'a supplied connection is kept as the transport connection' do
       conn = Faraday.new('http://localhost')
       _({{moduleName}}::TransportOptions.builder.connection(conn).build.connection).must_be_same_as conn
     end
 
-    it 'bhv_options_059 a caller supplied transport hook is unset unless given and a supplied one is kept unchanged' do
+    # bhv: options059
+    it 'a caller supplied transport hook is unset unless given and a supplied one is kept unchanged' do
       conn = Faraday.new('http://localhost')
       built = {{moduleName}}::TransportOptions.builder.connection(conn).build
       _(built.connection).must_be_same_as conn
@@ -412,67 +464,77 @@ describe {{moduleName}}::TransportOptions do
       _({{moduleName}}::TransportOptions.builder.build.connection).must_be_nil
     end
 
-    it 'bhv_langruby_088 transport options default to no connection' do
+    # bhv: langruby088
+    it 'transport options default to no connection' do
       _({{moduleName}}::TransportOptions.builder.build.connection).must_be_nil
     end
 
-    it 'bhv_misc_034 supplying both a caller HTTP client and a caller transport is refused at construction' do
+    # bhv: misc034
+    it 'supplying both a caller HTTP client and a caller transport is refused at construction' do
       error = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.connection(Faraday.new('http://localhost')).proxy('http://proxy:3128').build
       end
       _(error.message).must_include 'proxy'
     end
 
-    it 'bhv_transport_078 a caller HTTP client or connection is refused at construction when a proxy is also configured' do
+    # bhv: transport078
+    it 'a caller HTTP client or connection is refused at construction when a proxy is also configured' do
       error = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.connection(Faraday.new('http://localhost')).proxy('http://proxy:3128').build
       end
       _(error.message).must_include 'proxy'
     end
 
-    it 'bhv_transport_080 a proxy setting the client cannot apply fails construction rather than being dropped' do
+    # bhv: transport080
+    it 'a proxy setting the client cannot apply fails construction rather than being dropped' do
       error = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.proxy('socks5://proxy.example.com:1080').build
       end
       _(error.message).must_include 'scheme'
     end
 
-    it 'bhv_misc_042 a custom HTTP connection with TLS verification disabled is refused when options are built' do
+    # bhv: misc042
+    it 'a custom HTTP connection with TLS verification disabled is refused when options are built' do
       error = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.connection(Faraday.new('http://localhost')).verify_ssl(false).build
       end
       _(error.message).must_include 'verify_ssl'
     end
 
-    it 'bhv_transport_079 turning off certificate verification fails at construction on a client that cannot honour it' do
+    # bhv: transport079
+    it 'turning off certificate verification fails at construction on a client that cannot honour it' do
       error = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.connection(Faraday.new('http://localhost')).verify_ssl(false).build
       end
       _(error.message).must_include 'verify_ssl'
     end
 
-    it 'bhv_misc_186 a non connection HTTP connection value or one with a CA bundle is refused when built' do
+    # bhv: misc186
+    it 'a non connection HTTP connection value or one with a CA bundle is refused when built' do
       error = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.connection(Faraday.new('http://localhost')).ca_cert_path('/tmp/ca.pem').build
       end
       _(error.message).must_include 'ca_cert_path'
     end
 
-    it 'bhv_lifecycle_041 supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict' do
+    # bhv: lifecycle041
+    it 'supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict' do
       conn = Faraday.new('http://localhost')
       _(-> { {{moduleName}}::TransportOptions.builder.connection(conn).proxy('http://proxy:3128').build }).must_raise ArgumentError
       _(-> { {{moduleName}}::TransportOptions.builder.connection(conn).verify_ssl(false).build }).must_raise ArgumentError
       _(-> { {{moduleName}}::TransportOptions.builder.connection(conn).ca_cert_path('/tmp/ca.pem').build }).must_raise ArgumentError
     end
 
-    it 'bhv_lifecycle_024 a supplied HTTP client conflicts with sdk proxy and tls settings' do
+    # bhv: lifecycle024
+    it 'a supplied HTTP client conflicts with sdk proxy and tls settings' do
       conn = Faraday.new('http://localhost')
       _(-> { {{moduleName}}::TransportOptions.builder.connection(conn).proxy('http://proxy:3128').build }).must_raise ArgumentError
       _(-> { {{moduleName}}::TransportOptions.builder.connection(conn).verify_ssl(false).build }).must_raise ArgumentError
       _(-> { {{moduleName}}::TransportOptions.builder.connection(conn).ca_cert_path('/tmp/ca.pem').build }).must_raise ArgumentError
     end
 
-    it 'bhv_redirects_045 a transport that follows redirects on its own is refused since the SDK manages redirects' do
+    # bhv: redirects045
+    it 'a transport that follows redirects on its own is refused since the SDK manages redirects' do
       # A named stand-in for the redirect-following middleware: its class
       # name is what the SDK checks, as the real gem's class name is.
       namespace = Module.new
@@ -482,7 +544,8 @@ describe {{moduleName}}::TransportOptions do
       _(error.message).must_include 'follow redirects'
     end
 
-    it 'bhv_langruby_089 a value that is not a connection object is rejected as a connection' do
+    # bhv: langruby089
+    it 'a value that is not a connection object is rejected as a connection' do
       error = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.connection(Object.new).build }
       _(error.message).must_include 'Faraday::Connection'
     end
@@ -492,25 +555,29 @@ end
 describe {{moduleName}}::TransportOptions, 'builder entry point and printable form' do
   parallelize_me!
 
-  it 'bhv_options_058 an injected HTTP client is none unless supplied and a supplied one is kept as the same instance' do
+  # bhv: options058
+  it 'an injected HTTP client is none unless supplied and a supplied one is kept as the same instance' do
     conn = Faraday.new('http://localhost')
 
     _({{moduleName}}::TransportOptions.builder.build.connection).must_be_nil
     _({{moduleName}}::TransportOptions.builder.connection(conn).build.connection).must_be_same_as conn
   end
 
-  it 'bhv_options_060 the transport options builder entry point carries the values set on it and the same defaults' do
+  # bhv: options060
+  it 'the transport options builder entry point carries the values set on it and the same defaults' do
     opts = {{moduleName}}::TransportOptions.builder.timeout(5_000).max_retries(4).build
 
     _(opts.timeout).must_equal 5_000
     _(opts.max_retries).must_equal 4
   end
 
-  it 'bhv_options_061 a user agent set on transport options is kept as given and none sends no User Agent header' do
+  # bhv: options061
+  it 'a user agent set on transport options is kept as given and none sends no User Agent header' do
     _({{moduleName}}::TransportOptions.builder.user_agent('acme-client/1.0').build.user_agent).must_equal 'acme-client/1.0'
   end
 
-  it 'bhv_options_062 an options object reports the values it was built with and unset fields read back as absent' do
+  # bhv: options062
+  it 'an options object reports the values it was built with and unset fields read back as absent' do
     opts = {{moduleName}}::TransportOptions.builder.proxy('http://proxy.example.com:8080').build
 
     _(opts.proxy).must_equal 'http://proxy.example.com:8080'
@@ -518,7 +585,8 @@ describe {{moduleName}}::TransportOptions, 'builder entry point and printable fo
     _(opts.connection).must_be_nil
   end
 
-  it 'bhv_options_065 the printable transport options never show a proxy password or caller supplied hook values' do
+  # bhv: options065
+  it 'the printable transport options never show a proxy password or caller supplied hook values' do
     opts = {{moduleName}}::TransportOptions.builder
                                            .proxy('http://user:hunter2@proxy.example.com:8080')
                                            .build
@@ -527,18 +595,21 @@ describe {{moduleName}}::TransportOptions, 'builder entry point and printable fo
     _(opts.to_s).wont_include 'hunter2'
   end
 
-  it 'bhv_options_066 the printable transport options show a proxy URL with no credentials exactly as configured' do
+  # bhv: options066
+  it 'the printable transport options show a proxy URL with no credentials exactly as configured' do
     opts = {{moduleName}}::TransportOptions.builder.proxy('http://proxy.example.com:8080').build
 
     _(opts.inspect).must_include 'proxy="http://proxy.example.com:8080"'
   end
 
-  it 'bhv_options_067 transport options built with a valid proxy URL keep it and with no proxy it is unset' do
+  # bhv: options067
+  it 'transport options built with a valid proxy URL keep it and with no proxy it is unset' do
     _({{moduleName}}::TransportOptions.builder.proxy('http://proxy.example.com:8080').build.proxy).must_equal 'http://proxy.example.com:8080'
     _({{moduleName}}::TransportOptions.builder.build.proxy).must_be_nil
   end
 
-  it 'bhv_options_069 the maximum response size is off by default and refuses zero or a negative value' do
+  # bhv: options069
+  it 'the maximum response size is off by default and refuses zero or a negative value' do
     _({{moduleName}}::TransportOptions.builder.build.max_response_bytes).must_be_nil
     opts = {{moduleName}}::TransportOptions.builder.max_response_bytes(1024).build
 
@@ -557,7 +628,8 @@ describe {{moduleName}}::TransportOptions, 'builder entry point and printable fo
     _(err.message).must_equal 'Invalid maxResponseBytes: must be a positive number of bytes (got 0)'
   end
 
-  it 'bhv_transport_802 a decoder registered under a non token name or under identity is refused naming the name' do
+  # bhv: transport802
+  it 'a decoder registered under a non token name or under identity is refused naming the name' do
     ['', 'x reverse', 'x,reverse', 'identity', 'Identity'].each do |name|
       err = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.content_decoder(name, ->(encoded) { encoded })
@@ -566,7 +638,8 @@ describe {{moduleName}}::TransportOptions, 'builder entry point and printable fo
     end
   end
 
-  it 'bhv_misc_134 a zero timeout is refused when the configuration is built with an argument error' do
+  # bhv: misc134
+  it 'a zero timeout is refused when the configuration is built with an argument error' do
     _(proc {
       {{moduleName}}::TransportOptions.builder.timeout(0).build
     }).must_raise ArgumentError

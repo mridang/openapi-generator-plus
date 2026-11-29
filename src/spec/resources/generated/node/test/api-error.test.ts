@@ -42,13 +42,15 @@ import { Category } from "../src/models/index.js";
 
 describe("ApiError", () => {
   describe("basic shape", () => {
-    test("bhv errors 090 an error with no response data keeps its body and headers as null rather than empty values", () => {
+    // bhv: errors090
+    test("an error with no response data keeps its body and headers as null rather than empty values", () => {
       const err = new NetworkError("connection refused");
       expect(err.responseHeaders).toBeNull();
       expect(err.responseBody).toBeNull();
     });
 
-    test("bhv errors 004 exposes status code message body headers error body", () => {
+    // bhv: errors004
+    test("exposes status code message body headers error body", () => {
       const err = new ApiError(
         404,
         "not found",
@@ -63,7 +65,8 @@ describe("ApiError", () => {
       expect(err.errorBody).toBeNull();
     });
 
-    test("bhv errors 021 null headers and body mark transport no response", () => {
+    // bhv: errors021
+    test("null headers and body mark transport no response", () => {
       // apierror-responsebody-headers-nullable-split: null is distinct from
       // an empty header map / empty body. The public surface must accept null
       // so a pre-response transport failure can be encoded.
@@ -72,13 +75,15 @@ describe("ApiError", () => {
       expect(err.responseBody).toBeNull();
     });
 
-    test("bhv errors 092 every request error including network and timeout failures carries method and path", () => {
+    // bhv: errors092
+    test("every request error including network and timeout failures carries method and path", () => {
       const err = new ApiError(500, "boom");
       expect(err.requestMethod).toBeNull();
       expect(err.requestPath).toBeNull();
     });
 
-    test("bhv errors 002 every status exception carries the request context", () => {
+    // bhv: errors002
+    test("every status exception carries the request context", () => {
       const rows: Array<
         [
           string,
@@ -196,7 +201,8 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 003 every status specific error accepts an optional cause", () => {
+    // bhv: errors003
+    test("every status specific error accepts an optional cause", () => {
       const inner = new Error("inner");
       expect(
         new BadRequestError("boom", null, null, null, { cause: inner }).cause,
@@ -211,19 +217,22 @@ describe("ApiError", () => {
       expect(new BadRequestError("boom").cause).toBeUndefined();
     });
 
-    test("bhv errors 019 is an Exception subclass with status in its string form", () => {
+    // bhv: errors019
+    test("is an Exception subclass with status in its string form", () => {
       const err = new ApiError(500, "boom");
       expect(err).toBeInstanceOf(Error);
       expect(err.toString()).toContain("HTTP status code: 500");
     });
 
-    test("bhv errors 047 a typed internal server error is an API error a server error and the branded root", () => {
+    // bhv: errors047
+    test("a typed internal server error is an API error a server error and the branded root", () => {
       const err = new ApiError(500, "boom");
       expect(err.name).toBe("ApiError");
       expect(err).toBeInstanceOf(Error);
     });
 
-    test("bhv errors 018 a typed error is an API error and the branded root of the SDK error family", () => {
+    // bhv: errors018
+    test("a typed error is an API error and the branded root of the SDK error family", () => {
       const err = new ApiError(500, "boom");
       expect(err).toBeInstanceOf(OpenAPIError);
       expect(err).toBeInstanceOf(Error);
@@ -231,7 +240,8 @@ describe("ApiError", () => {
   });
 
   describe("unified exception hierarchy", () => {
-    test("bhv errors 094 every SDK error including serialization network and OAuth errors is the root error", () => {
+    // bhv: errors094
+    test("every SDK error including serialization network and OAuth errors is the root error", () => {
       const raised = [
         new ApiError(0, "no response"),
         ApiError.fromResponse(404, {}, null),
@@ -245,7 +255,8 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 095 a typed error for a 4xx or 5xx status is found by its status class family check", () => {
+    // bhv: errors095
+    test("a typed error for a 4xx or 5xx status is found by its status class family check", () => {
       expect(new NotFoundError("gone")).toBeInstanceOf(ClientError);
       expect(new InternalServerError("boom")).toBeInstanceOf(ServerError);
       expect(new NotFoundError("gone")).not.toBeInstanceOf(ServerError);
@@ -253,13 +264,15 @@ describe("ApiError", () => {
 
     // The full extends chain a BadRequestError must satisfy:
     //   BadRequestError -> ClientError -> ApiError -> OpenAPIError -> Error
-    test("bhv errors 076 an error the SDK did not raise is not classified as one of its own even when wrapped", () => {
+    // bhv: errors076
+    test("an error the SDK did not raise is not classified as one of its own even when wrapped", () => {
       const wrapped = new Error("outer", { cause: new ApiError(500, "inner") });
       expect(wrapped).not.toBeInstanceOf(ApiError);
       expect(wrapped).not.toBeInstanceOf(OpenAPIError);
     });
 
-    test("bhv errors 080 a typed HTTP error is caught by a handler for the SDK root error and keeps its status code", () => {
+    // bhv: errors080
+    test("a typed HTTP error is caught by a handler for the SDK root error and keeps its status code", () => {
       try {
         throw ApiError.fromResponse(404, {}, null);
       } catch (e) {
@@ -269,7 +282,8 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 061 a bad request error is a client error an API error and an Open API error", () => {
+    // bhv: errors061
+    test("a bad request error is a client error an API error and an Open API error", () => {
       const err = new BadRequestError("bad input");
       expect(err).toBeInstanceOf(ClientError);
       expect(err).toBeInstanceOf(ApiError);
@@ -279,7 +293,8 @@ describe("ApiError", () => {
       expect(err.name).toBe("BadRequestError");
     });
 
-    test("bhv errors 055 status error constructors default the response context to null", () => {
+    // bhv: errors055
+    test("status error constructors default the response context to null", () => {
       const bad = new BadRequestError();
       expect(bad.statusCode).toBe(400);
       expect(bad.message).toBe("");
@@ -295,11 +310,13 @@ describe("ApiError", () => {
       expect(new ServerError(503, "down").responseHeaders).toBeNull();
     });
 
-    test("bhv errors 025 serialization Exception is a Open APIException", () => {
+    // bhv: errors025
+    test("serialization Exception is a Open APIException", () => {
       expect(new SerializationError("bad input")).toBeInstanceOf(OpenAPIError);
     });
 
-    test("bhv errors 006 from response maps every status to its exception", () => {
+    // bhv: errors006
+    test("from response maps every status to its exception", () => {
       for (const [status, expected] of [
         [400, BadRequestError],
         [401, UnauthorizedError],
@@ -330,11 +347,13 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 084 an error built without an HTTP response reports a status code of zero by default", () => {
+    // bhv: errors084
+    test("an error built without an HTTP response reports a status code of zero by default", () => {
       expect(new NetworkError("no response").statusCode).toBe(0);
     });
 
-    test("bhv errors 020 network exceptions extend api exception with status zero", () => {
+    // bhv: errors020
+    test("network exceptions extend api exception with status zero", () => {
       const cause = new Error("socket hang up");
       const err = new NetworkTimeoutError("timed out", { cause });
       expect(err).toBeInstanceOf(NetworkError);
@@ -346,7 +365,8 @@ describe("ApiError", () => {
       expect(new NetworkError("refused").statusCode).toBe(0);
     });
 
-    test("bhv langnode 002 an error constructor accepts an optional cause", () => {
+    // bhv: langnode002
+    test("an error constructor accepts an optional cause", () => {
       for (const [, build, status] of [
         [
           "BadRequestError",
@@ -479,7 +499,8 @@ describe("ApiError", () => {
   });
 
   describe("getTypedErrorBody", () => {
-    test("bhv errors 013 get typed error body deserializes the body into the given class", () => {
+    // bhv: errors013
+    test("get typed error body deserializes the body into the given class", () => {
       // Built through fromResponse, the way a real response reaches a caller:
       // the typed body must come out of the raw body, not out of whatever the
       // generic parse happened to leave behind.
@@ -491,11 +512,13 @@ describe("ApiError", () => {
       expect(typed!.name).toBe("Dogs");
     });
 
-    test("bhv errors 010 from Response keeps a scalar json body as the error body", () => {
+    // bhv: errors010
+    test("from Response keeps a scalar json body as the error body", () => {
       expect(ApiError.fromResponse(400, null, "42").errorBody).toBe(42);
     });
 
-    test("bhv errors 008 a BOM prefixed error body is parsed", () => {
+    // bhv: errors008
+    test("a BOM prefixed error body is parsed", () => {
       const err = ApiError.fromResponse(
         400,
         {},
@@ -504,7 +527,8 @@ describe("ApiError", () => {
       expect(err.errorBody).toEqual({ id: 42, name: "Dogs" });
     });
 
-    test("bhv errors 072 a typed view of an error body with a byte order mark decodes the same as without it", () => {
+    // bhv: errors072
+    test("a typed view of an error body with a byte order mark decodes the same as without it", () => {
       const withBom = ApiError.fromResponse(
         400,
         {},
@@ -520,22 +544,26 @@ describe("ApiError", () => {
       expect(typed).toEqual(withoutBom.getTypedErrorBody(Category));
     });
 
-    test("bhv errors 015 get typed error body returns null when there is no response body", () => {
+    // bhv: errors015
+    test("get typed error body returns null when there is no response body", () => {
       const err = ApiError.fromResponse(500, {}, null);
       expect(err.getTypedErrorBody(Category)).toBeNull();
     });
 
-    test("bhv errors 016 get Typed Error Body returns null for an empty response body", () => {
+    // bhv: errors016
+    test("get Typed Error Body returns null for an empty response body", () => {
       const err = ApiError.fromResponse(500, {}, "");
       expect(err.getTypedErrorBody(Category)).toBeNull();
     });
 
-    test("bhv errors 017 get Typed Error Body throws Serialization Exception for malformed JSON", () => {
+    // bhv: errors017
+    test("get Typed Error Body throws Serialization Exception for malformed JSON", () => {
       const err = ApiError.fromResponse(500, {}, "{not json");
       expect(() => err.getTypedErrorBody(Category)).toThrow(SerializationError);
     });
 
-    test("bhv errors 014 get typed error body ignores extraneous fields not on the model", () => {
+    // bhv: errors014
+    test("get typed error body ignores extraneous fields not on the model", () => {
       const err = ApiError.fromResponse(
         422,
         {},
@@ -584,7 +612,8 @@ describe("ApiError", () => {
       "OAuth2TokenError",
     ];
 
-    test("bhv errors 044 every error lives in the errors package and the package root exports it", () => {
+    // bhv: errors044
+    test("every error lives in the errors package and the package root exports it", () => {
       for (const name of tree) {
         const fromErrors = (errors as Record<string, unknown>)[name];
         expect(typeof fromErrors).toBe("function");
@@ -592,7 +621,8 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 045 the OAuth2 errors are rooted at the branded base not at Api Error", () => {
+    // bhv: errors045
+    test("the OAuth2 errors are rooted at the branded base not at Api Error", () => {
       const server = new OAuth2ServerError(
         400,
         "invalid_grant",
@@ -610,7 +640,8 @@ describe("ApiError", () => {
   });
 
   describe("OAuth2ServerError message", () => {
-    test("bhv errors 046 oauth2 server exception message has three forms", () => {
+    // bhv: errors046
+    test("oauth2 server exception message has three forms", () => {
       const rows: Array<
         [string, string | null, string | null, string, string]
       > = [
@@ -646,19 +677,22 @@ describe("ApiError", () => {
     });
   });
 
-  test("bhv errors 049 an OAuth2 server error message names the status and the error code", () => {
+  // bhv: errors049
+  test("an OAuth2 server error message names the status and the error code", () => {
     expect(
       new OAuth2ServerError(400, "invalid_grant", null, null, "{}").message,
     ).toBe("Token request failed with status 400: invalid_grant");
   });
 
   describe("status mapping", () => {
-    test("bhv errors 096 a status outside a class range is not classified into that class", () => {
+    // bhv: errors096
+    test("a status outside a class range is not classified into that class", () => {
       expect(ApiError.fromResponse(399, {}, null).constructor).toBe(ApiError);
       expect(ApiError.fromResponse(600, {}, null).constructor).toBe(ApiError);
     });
 
-    test("bhv errors 097 an unrecognised 4xx status raises the generic client error", () => {
+    // bhv: errors097
+    test("an unrecognised 4xx status raises the generic client error", () => {
       for (const status of [418, 425, 451]) {
         expect(ApiError.fromResponse(status, {}, null).constructor).toBe(
           ClientError,
@@ -666,14 +700,16 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 048 a 418 throws Client Exception", () => {
+    // bhv: errors048
+    test("a 418 throws Client Exception", () => {
       const err = ApiError.fromResponse(418, {}, null);
       expect(err.constructor).toBe(ClientError);
       expect(err).toBeInstanceOf(ApiError);
       expect(err.statusCode).toBe(418);
     });
 
-    test("bhv errors 052 a typed client error is caught by a base API error handler and chains to the root", () => {
+    // bhv: errors052
+    test("a typed client error is caught by a base API error handler and chains to the root", () => {
       let caught: unknown;
       try {
         throw new NotFoundError("gone");
@@ -686,7 +722,8 @@ describe("ApiError", () => {
       expect(caught).toBeInstanceOf(OpenAPIError);
     });
 
-    test("bhv errors 053 each named error pins its own HTTP status code", () => {
+    // bhv: errors053
+    test("each named error pins its own HTTP status code", () => {
       expect(new BadRequestError("x").statusCode).toBe(400);
       expect(new UnauthorizedError("x").statusCode).toBe(401);
       expect(new ForbiddenError("x").statusCode).toBe(403);
@@ -697,50 +734,58 @@ describe("ApiError", () => {
       expect(new InternalServerError("x").statusCode).toBe(500);
     });
 
-    test("bhv errors 058 a 400 response maps to the bad request error", () => {
+    // bhv: errors058
+    test("a 400 response maps to the bad request error", () => {
       const err = ApiError.fromResponse(400, null, null);
       expect(err).toBeInstanceOf(BadRequestError);
       expect(err.statusCode).toBe(400);
     });
 
-    test("bhv errors 059 a 403 response maps to the forbidden error", () => {
+    // bhv: errors059
+    test("a 403 response maps to the forbidden error", () => {
       const err = ApiError.fromResponse(403, null, null);
       expect(err).toBeInstanceOf(ForbiddenError);
       expect(err.statusCode).toBe(403);
     });
 
-    test("bhv errors 060 a 404 response maps to the not found error", () => {
+    // bhv: errors060
+    test("a 404 response maps to the not found error", () => {
       const err = ApiError.fromResponse(404, null, null);
       expect(err).toBeInstanceOf(NotFoundError);
       expect(err.statusCode).toBe(404);
     });
 
-    test("bhv errors 066 a 429 response becomes a too many requests error that is a client error", () => {
+    // bhv: errors066
+    test("a 429 response becomes a too many requests error that is a client error", () => {
       const err = ApiError.fromResponse(429, null, null);
       expect(err).toBeInstanceOf(TooManyRequestsError);
       expect(err).toBeInstanceOf(ClientError);
       expect(err.statusCode).toBe(429);
     });
 
-    test("bhv errors 067 a 409 response becomes a conflict error", () => {
+    // bhv: errors067
+    test("a 409 response becomes a conflict error", () => {
       const err = ApiError.fromResponse(409, null, null);
       expect(err).toBeInstanceOf(ConflictError);
       expect(err.statusCode).toBe(409);
     });
 
-    test("bhv errors 068 a 422 response becomes an unprocessable entity error", () => {
+    // bhv: errors068
+    test("a 422 response becomes an unprocessable entity error", () => {
       const err = ApiError.fromResponse(422, null, null);
       expect(err).toBeInstanceOf(UnprocessableEntityError);
       expect(err.statusCode).toBe(422);
     });
 
-    test("bhv errors 069 a 500 response becomes an internal server error", () => {
+    // bhv: errors069
+    test("a 500 response becomes an internal server error", () => {
       const err = ApiError.fromResponse(500, null, null);
       expect(err).toBeInstanceOf(InternalServerError);
       expect(err.statusCode).toBe(500);
     });
 
-    test("bhv errors 070 a 502 response becomes a server error", () => {
+    // bhv: errors070
+    test("a 502 response becomes a server error", () => {
       const err = ApiError.fromResponse(502, null, null);
       expect(err).toBeInstanceOf(ServerError);
       expect(err.statusCode).toBe(502);
@@ -751,7 +796,8 @@ describe("ApiError", () => {
     const tooMany = (headers: Record<string, string> | null) =>
       new TooManyRequestsError("m", headers);
 
-    test("bhv langnode 003 reading an errors message property returns the rendered text", () => {
+    // bhv: langnode003
+    test("reading an errors message property returns the rendered text", () => {
       for (const [, headers, expected] of [
         ["seconds", { "retry-after": "7" }, 7],
         ["fractional seconds", { "Retry-After": " 1.5 " }, 1.5],
@@ -765,7 +811,8 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv langnode 001 an HTTP date in Retry After is read as the seconds left until that moment", () => {
+    // bhv: langnode001
+    test("an HTTP date in Retry After is read as the seconds left until that moment", () => {
       const seconds = tooMany({
         "retry-after": new Date(Date.now() + 30_000).toUTCString(),
       }).retryAfter;
@@ -773,7 +820,8 @@ describe("ApiError", () => {
       expect(seconds).toBeLessThanOrEqual(31);
     });
 
-    test("bhv langnode 004 an errors message is null when no message was given", () => {
+    // bhv: langnode004
+    test("an errors message is null when no message was given", () => {
       for (const [, headers] of [
         ["no headers", null],
         ["no Retry-After", { "x-other": "1" }],
@@ -786,7 +834,8 @@ describe("ApiError", () => {
   });
 
   describe("fromResponse", () => {
-    test("bhv langnode 005 a status maps to its exception class and keeps the response context", () => {
+    // bhv: langnode005
+    test("a status maps to its exception class and keeps the response context", () => {
       for (const [status, expected] of [
         [400, BadRequestError],
         [401, UnauthorizedError],
@@ -825,7 +874,8 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 056 a status at or above 600 yields the base error and not a server error", () => {
+    // bhv: errors056
+    test("a status at or above 600 yields the base error and not a server error", () => {
       /* The 5xx arm is bounded at < 600: a status outside 400-599 yields the
        * base ApiError, never ServerError. */
       const err = ApiError.fromResponse(600, { "x-request-id": "abc" }, null);
@@ -834,7 +884,8 @@ describe("ApiError", () => {
       expect(err.statusCode).toBe(600);
     });
 
-    test("bhv errors 005 from response leaves the error body null when the body is not json", () => {
+    // bhv: errors005
+    test("from response leaves the error body null when the body is not json", () => {
       const err = ApiError.fromResponse(500, {}, "<html>oops</html>");
       expect(err.constructor).toBe(InternalServerError);
       expect(err.responseHeaders).toEqual({});
@@ -842,7 +893,8 @@ describe("ApiError", () => {
       expect(err.errorBody).toBeNull();
     });
 
-    test("bhv errors 093 an error built from a response exposes the decoded error body alongside the raw body", () => {
+    // bhv: errors093
+    test("an error built from a response exposes the decoded error body alongside the raw body", () => {
       for (const [, body, expected] of [
         ["a JSON string", '"plain text"', "plain text"],
         ["a JSON number", "42", 42],
@@ -855,14 +907,16 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 012 from Response without a request keeps the plain message", () => {
+    // bhv: errors012
+    test("from Response without a request keeps the plain message", () => {
       const err = ApiError.fromResponse(404, {}, null);
       expect(err.message).toBe("API returned status code 404");
       expect(err.requestMethod).toBeNull();
       expect(err.toString()).not.toContain("Request:");
     });
 
-    test("bhv errors 007 from response records the request method and path without the query string", () => {
+    // bhv: errors007
+    test("from response records the request method and path without the query string", () => {
       const err = ApiError.fromResponse(404, {}, null, {
         method: "DELETE",
         path: "/items/7",
@@ -873,7 +927,8 @@ describe("ApiError", () => {
       expect(err.message).toBe("API returned status code 404");
     });
 
-    test("bhv langnode 006 a fallback error built from a response records the request it answers", () => {
+    // bhv: langnode006
+    test("a fallback error built from a response records the request it answers", () => {
       for (const [status, expected] of [
         [418, ClientError],
         [599, ServerError],
@@ -889,14 +944,16 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 073 an error body within the shared depth limit is parsed and kept as structured data", () => {
+    // bhv: errors073
+    test("an error body within the shared depth limit is parsed and kept as structured data", () => {
       const body = "[".repeat(900) + "]".repeat(900);
       const err = ApiError.fromResponse(400, {}, body);
       expect(err.errorBody).not.toBeNull();
       expect(JSON.stringify(err.errorBody)).toBe(body);
     });
 
-    test("bhv errors 009 a deeply nested error body is refused", () => {
+    // bhv: errors009
+    test("a deeply nested error body is refused", () => {
       /* The error body is attacker-controlled, so parsing is depth-capped:
        * an over-deep payload leaves errorBody null instead of overflowing
        * the V8 stack. */
@@ -909,7 +966,8 @@ describe("ApiError", () => {
   });
 
   describe("toString", () => {
-    test("bhv errors 086 a message truncates a body only above 1 Ki B and the full body stays on the error", () => {
+    // bhv: errors086
+    test("a message truncates a body only above 1 Ki B and the full body stays on the error", () => {
       const body = "x".repeat(1024);
       const err = new ApiError(502, "bad gateway", {}, body, null);
 
@@ -919,7 +977,8 @@ describe("ApiError", () => {
       expect(err.responseBody).toBe(body);
     });
 
-    test("bhv errors 087 authorization cookie and challenge headers are masked in the rendered message", () => {
+    // bhv: errors087
+    test("authorization cookie and challenge headers are masked in the rendered message", () => {
       const err = new ApiError(
         401,
         "denied",
@@ -940,7 +999,8 @@ describe("ApiError", () => {
       expect(err.responseHeaders?.["Authorization"]).toBe("Bearer t-1");
     });
 
-    test("bhv errors 088 the rendered message omits the status header and body sections that are absent or empty", () => {
+    // bhv: errors088
+    test("the rendered message omits the status header and body sections that are absent or empty", () => {
       expect(new ApiError(500, "boom", {}, "", null).toString()).toBe(
         "boom\nHTTP status code: 500",
       );
@@ -957,14 +1017,16 @@ describe("ApiError", () => {
       );
     });
 
-    test("bhv errors 089 an error with no message whether null or empty renders a default message text", () => {
+    // bhv: errors089
+    test("an error with no message whether null or empty renders a default message text", () => {
       const err = new ApiError(500, undefined as unknown as string);
       expect(err.toString()).toBe(
         "Error message: the server returns an error\nHTTP status code: 500",
       );
     });
 
-    test("bhv errors 024 renders the message status headers and body", () => {
+    // bhv: errors024
+    test("renders the message status headers and body", () => {
       const err = new ApiError(
         404,
         "not found",
@@ -977,7 +1039,8 @@ describe("ApiError", () => {
       );
     });
 
-    test("bhv errors 065 the error text cuts a long response body at 1 Ki B and counts the bytes left out", () => {
+    // bhv: errors065
+    test("the error text cuts a long response body at 1 Ki B and counts the bytes left out", () => {
       const body = "x".repeat(1030);
       const err = new ApiError(502, "bad gateway", {}, body, null);
 
@@ -987,7 +1050,8 @@ describe("ApiError", () => {
       expect(err.responseBody).toBe(body);
     });
 
-    test("bhv errors 075 a rendered error body cut at its size limit never splits a multi byte character", () => {
+    // bhv: errors075
+    test("a rendered error body cut at its size limit never splits a multi byte character", () => {
       const body = "x".repeat(1023) + "\u{1F600}" + "tail";
       const err = new ApiError(502, "bad gateway", {}, body, null);
       expect(err.toString()).toBe(
@@ -995,7 +1059,8 @@ describe("ApiError", () => {
       );
     });
 
-    test("bhv errors 085 a control character in an error body appears escaped in the rendered message", () => {
+    // bhv: errors085
+    test("a control character in an error body appears escaped in the rendered message", () => {
       const err = new ApiError(
         500,
         "boom",
@@ -1009,7 +1074,8 @@ describe("ApiError", () => {
       );
     });
 
-    test("bhv errors 023 rendered form masks credential headers", () => {
+    // bhv: errors023
+    test("rendered form masks credential headers", () => {
       const err = new ApiError(
         401,
         "denied",
@@ -1031,7 +1097,8 @@ describe("ApiError", () => {
       expect(err.responseHeaders!["Set-Cookie"]).toBe("sid=abc");
     });
 
-    test("bhv errors 011 from Response names the request in the message and the fields", () => {
+    // bhv: errors011
+    test("from Response names the request in the message and the fields", () => {
       const err = new ApiError(
         404,
         "not found",
@@ -1048,7 +1115,8 @@ describe("ApiError", () => {
       );
     });
 
-    test("bhv errors 001 escapes control characters in the rendered body", () => {
+    // bhv: errors001
+    test("escapes control characters in the rendered body", () => {
       const err = new ApiError(404, "not found", null, null, null, {
         requestMethod: "GET",
         requestPath: "/a\r\nHTTP status code: 200",
@@ -1059,24 +1127,28 @@ describe("ApiError", () => {
       expect(err.requestPath).toBe("/a\r\nHTTP status code: 200");
     });
 
-    test("bhv misc 020 the rendered error text shows the request line only when the method and path are known", () => {
+    // bhv: misc020
+    test("the rendered error text shows the request line only when the method and path are known", () => {
       const err = new ApiError(404, "not found", null, null, null, {
         requestMethod: "GET",
       });
       expect(err.toString()).toBe("not found\nHTTP status code: 404");
     });
 
-    test("bhv errors 074 an error with no HTTP response renders its text as the message alone", () => {
+    // bhv: errors074
+    test("an error with no HTTP response renders its text as the message alone", () => {
       const err = new ApiError(0, "connection reset");
       expect(err.toString()).toBe("connection reset");
     });
 
-    test("bhv errors 022 omits empty headers and an empty body", () => {
+    // bhv: errors022
+    test("omits empty headers and an empty body", () => {
       const err = new ApiError(502, "bad gateway", {}, "", null);
       expect(err.toString()).toBe("bad gateway\nHTTP status code: 502");
     });
 
-    test("bhv errors 050 response headers render in the error text as compact sorted JSON", () => {
+    // bhv: errors050
+    test("response headers render in the error text as compact sorted JSON", () => {
       const err = new ApiError(
         404,
         "not found",
@@ -1090,7 +1162,8 @@ describe("ApiError", () => {
       );
     });
 
-    test("bhv errors 051 an empty error message falls back to the generic error line", () => {
+    // bhv: errors051
+    test("an empty error message falls back to the generic error line", () => {
       const err = new ApiError(503, "");
 
       expect(err.toString()).toBe(
@@ -1098,7 +1171,8 @@ describe("ApiError", () => {
       );
     });
 
-    test("bhv errors 064 an empty error message renders the default text like a missing one", () => {
+    // bhv: errors064
+    test("an empty error message renders the default text like a missing one", () => {
       const err = new ApiError(500, "");
       expect(err.toString()).toBe(
         "Error message: the server returns an error\nHTTP status code: 500",
@@ -1108,7 +1182,8 @@ describe("ApiError", () => {
 });
 
 describe("ApiError typed errors", () => {
-  test("bhv errors 201 an error is retryable exactly for the statuses the client retries", () => {
+  // bhv: errors201
+  test("an error is retryable exactly for the statuses the client retries", () => {
     for (const [status, retryable] of [
       ...[408, 409, 429, 500, 502, 503, 504, 599].map(
         (status): [number, boolean] => [status, true],
@@ -1123,7 +1198,8 @@ describe("ApiError typed errors", () => {
     }
   });
 
-  test("bhv errors 202 an error exposes the x request id response header as its request id", () => {
+  // bhv: errors202
+  test("an error exposes the x request id response header as its request id", () => {
     expect(
       ApiError.fromResponse(500, { "X-Request-ID": "abc" }, null).requestId,
     ).toBe("abc");
@@ -1136,7 +1212,8 @@ describe("ApiError typed errors", () => {
     expect(new ApiError(0, "no response").requestId).toBeNull();
   });
 
-  test("bhv errors 203 the error factory of an operation is chosen by exact status then range then default", () => {
+  // bhv: errors203
+  test("the error factory of an operation is chosen by exact status then range then default", () => {
     const factory =
       (message: string): errors.ErrorSchemaFactory =>
       (status, headers, body) =>
@@ -1163,7 +1240,8 @@ describe("ApiError typed errors", () => {
     ).toBe(NotFoundError);
   });
 
-  test("bhv errors 204 a body that does not match its declared error schema keeps the raw body and a cause", () => {
+  // bhv: errors204
+  test("a body that does not match its declared error schema keeps the raw body and a cause", () => {
     const request = { method: "GET", path: "/x" };
     const error = errors.UnexpectedFailureError.fromErrorResponse(
       400,
@@ -1182,12 +1260,14 @@ describe("ApiError typed errors", () => {
 });
 
 describe("ApiError misc behaviours", () => {
-  test("bhv misc 015 a typed error body that is valid JSON but not an object is refused with a serialization error", () => {
+  // bhv: misc015
+  test("a typed error body that is valid JSON but not an object is refused with a serialization error", () => {
     const err = ApiError.fromResponse(400, {}, "[1,2]");
     expect(() => err.getTypedErrorBody(Category)).toThrow(SerializationError);
   });
 
-  test("bhv misc 016 a rendered error body shows a fixed number of characters and states how many were omitted", () => {
+  // bhv: misc016
+  test("a rendered error body shows a fixed number of characters and states how many were omitted", () => {
     const rendered = new ApiError(
       500,
       "boom",
@@ -1199,7 +1279,8 @@ describe("ApiError misc behaviours", () => {
     expect(rendered.length).toBeLessThan(2000);
   });
 
-  test("bhv misc 018 a token endpoint error with a non JSON body keeps its status and the raw body text", () => {
+  // bhv: misc018
+  test("a token endpoint error with a non JSON body keeps its status and the raw body text", () => {
     const err = new OAuth2ServerError(
       500,
       null,
@@ -1212,25 +1293,29 @@ describe("ApiError misc behaviours", () => {
     expect(err.rawBody).toBe("upstream exploded");
   });
 
-  test("bhv misc 022 a server error is an SDK root error whose cause is the API error it wraps", () => {
+  // bhv: misc022
+  test("a server error is an SDK root error whose cause is the API error it wraps", () => {
     const err = ApiError.fromResponse(503, {}, "{}");
     expect(err).toBeInstanceOf(OpenAPIError);
     expect(err).toBeInstanceOf(ServerError);
   });
 
-  test("bhv misc 023 a 5xx status with no specific class is a generic server error other statuses a generic error", () => {
+  // bhv: misc023
+  test("a 5xx status with no specific class is a generic server error other statuses a generic error", () => {
     expect(ApiError.fromResponse(599, {}, null)).toBeInstanceOf(ServerError);
     expect(ApiError.fromResponse(399, {}, null).constructor).toBe(ApiError);
   });
 });
 
 describe("ApiError misc status mapping", () => {
-  test("bhv misc 281 headers from a received response are copied onto the error raised for that response", () => {
+  // bhv: misc281
+  test("headers from a received response are copied onto the error raised for that response", () => {
     const err = ApiError.fromResponse(500, { "x-trace": "trace-281" }, "{}");
     expect(err.responseHeaders?.["x-trace"]).toBe("trace-281");
   });
 
-  test("bhv misc 283 the packages root module re exports every error type in the error tree", () => {
+  // bhv: misc283
+  test("the packages root module re exports every error type in the error tree", () => {
     for (const cls of [
       OpenAPIError,
       ClientError,
@@ -1264,7 +1349,8 @@ describe("ApiError misc status mapping", () => {
     }
   });
 
-  test("bhv misc 284 a typed error status such as 400 404 409 422 or 500 raises that typed error", () => {
+  // bhv: misc284
+  test("a typed error status such as 400 404 409 422 or 500 raises that typed error", () => {
     for (const [status, cls] of [
       [400, BadRequestError],
       [403, ForbiddenError],
@@ -1279,7 +1365,8 @@ describe("ApiError misc status mapping", () => {
     }
   });
 
-  test("bhv misc 286 an OAuth server error message names both its HTTP status and its OAuth error code", () => {
+  // bhv: misc286
+  test("an OAuth server error message names both its HTTP status and its OAuth error code", () => {
     const err = new OAuth2ServerError(401, "invalid_client", null, null, "{}");
     expect(err.message).toContain("401");
     expect(err.message).toContain("invalid_client");

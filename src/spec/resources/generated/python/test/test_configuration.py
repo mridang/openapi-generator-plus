@@ -10,7 +10,8 @@ from petstore_client.server_configuration import ServerConfiguration, ServerVari
 
 
 class TestConfigurationDefaults:
-    def test_bhv_config_018_a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec(
+    @pytest.mark.bhv("config018")
+    def test_a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec(
         self,
     ) -> None:
         config = Configuration()
@@ -18,30 +19,33 @@ class TestConfigurationDefaults:
         assert config.base_url == "/api/v3"
         assert len(config.default_headers) == 0
 
-    def test_bhv_config_005_builder_produces_correct_defaults(self) -> None:
+    @pytest.mark.bhv("config005")
+    def test_builder_produces_correct_defaults(self) -> None:
         config = Configuration.builder().build()
 
         assert config.base_url == "/api/v3"
         assert len(config.default_headers) == 0
 
-    def test_bhv_config_007_builder_returns_configuration_builder_instance(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("config007")
+    def test_builder_returns_configuration_builder_instance(self) -> None:
         builder = Configuration.builder()
 
         assert isinstance(builder, ConfigurationBuilder)
 
-    def test_bhv_misc_276_the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification(
+    @pytest.mark.bhv("misc276")
+    def test_the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification(
         self,
     ) -> None:
         assert Configuration.builder().build().base_url == "/api/v3"
 
-    def test_bhv_misc_277_each_call_to_the_default_configuration_returns_a_distinct_configuration_object(
+    @pytest.mark.bhv("misc277")
+    def test_each_call_to_the_default_configuration_returns_a_distinct_configuration_object(
         self,
     ) -> None:
         assert Configuration() is not Configuration()
 
-    def test_bhv_misc_279_changing_the_headers_returned_from_a_configuration_does_not_change_the_headers_it_holds(
+    @pytest.mark.bhv("misc279")
+    def test_changing_the_headers_returned_from_a_configuration_does_not_change_the_headers_it_holds(
         self,
     ) -> None:
         config = Configuration(
@@ -56,12 +60,14 @@ class TestConfigurationDefaults:
 
 
 class TestConfigurationBuilder:
-    def test_bhv_config_011_builder_sets_base_url(self) -> None:
+    @pytest.mark.bhv("config011")
+    def test_builder_sets_base_url(self) -> None:
         config = Configuration.builder().base_url("https://custom.example.com").build()
 
         assert config.base_url == "https://custom.example.com"
 
-    def test_bhv_config_013_builder_sets_single_default_header(self) -> None:
+    @pytest.mark.bhv("config013")
+    def test_builder_sets_single_default_header(self) -> None:
         config = (
             Configuration.builder()
             .default_header("Authorization", "Bearer token123")
@@ -70,7 +76,8 @@ class TestConfigurationBuilder:
 
         assert config.default_headers["Authorization"] == "Bearer token123"
 
-    def test_bhv_config_012_builder_sets_multiple_default_headers(self) -> None:
+    @pytest.mark.bhv("config012")
+    def test_builder_sets_multiple_default_headers(self) -> None:
         config = (
             Configuration.builder()
             .default_headers(
@@ -85,7 +92,8 @@ class TestConfigurationBuilder:
         assert config.default_headers["Authorization"] == "Bearer token123"
         assert config.default_headers["X-Custom"] == "value"
 
-    def test_bhv_config_002_builder_accumulates_headers(self) -> None:
+    @pytest.mark.bhv("config002")
+    def test_builder_accumulates_headers(self) -> None:
         config = (
             Configuration.builder()
             .default_header("X-First", "one")
@@ -99,7 +107,8 @@ class TestConfigurationBuilder:
         assert config.default_headers["X-Second"] == "two"
         assert config.default_headers["X-Third"] == "three"
 
-    def test_bhv_config_004_builder_merges_single_and_bulk_headers(self) -> None:
+    @pytest.mark.bhv("config004")
+    def test_builder_merges_single_and_bulk_headers(self) -> None:
         config = (
             Configuration.builder()
             .default_header("X-First", "one")
@@ -113,7 +122,8 @@ class TestConfigurationBuilder:
         assert config.default_headers["X-Second"] == "two"
         assert config.default_headers["X-Third"] == "three"
 
-    def test_bhv_config_020_a_configuration_builder_chain_sets_the_base_url_and_default_headers_in_one_configuration(
+    @pytest.mark.bhv("config020")
+    def test_a_configuration_builder_chain_sets_the_base_url_and_default_headers_in_one_configuration(
         self,
     ) -> None:
         config = (
@@ -126,7 +136,8 @@ class TestConfigurationBuilder:
         assert config.base_url == "https://api.example.com"
         assert config.default_headers["Authorization"] == "Bearer token"
 
-    def test_bhv_config_006_builder_produces_independent_instances(self) -> None:
+    @pytest.mark.bhv("config006")
+    def test_builder_produces_independent_instances(self) -> None:
         builder = Configuration.builder().base_url("https://example.com")
         first = builder.build()
         second = builder.build()
@@ -134,7 +145,8 @@ class TestConfigurationBuilder:
         assert first is not second
         assert first.base_url == second.base_url
 
-    def test_bhv_config_010_builder_sets_all_fields(self) -> None:
+    @pytest.mark.bhv("config010")
+    def test_builder_sets_all_fields(self) -> None:
         config = (
             Configuration.builder()
             .base_url("https://api.example.com")
@@ -147,7 +159,8 @@ class TestConfigurationBuilder:
         assert config.default_headers["Authorization"] == "Bearer token"
         assert config.default_headers["X-Custom"] == "value"
 
-    def test_bhv_config_003_builder_is_fluent(self) -> None:
+    @pytest.mark.bhv("config003")
+    def test_builder_is_fluent(self) -> None:
         builder = Configuration.builder()
 
         assert builder is builder.base_url("https://example.com")
@@ -159,7 +172,8 @@ class TestConfigurationBuilder:
 
 
 class TestConfigurationServerResolution:
-    def test_bhv_config_008_builder_server_resolves_url(self) -> None:
+    @pytest.mark.bhv("config008")
+    def test_builder_server_resolves_url(self) -> None:
         server = ServerConfiguration(
             url_template="https://{env}.example.com/api/{version}",
             description="Test server",
@@ -179,7 +193,8 @@ class TestConfigurationServerResolution:
 
         assert config.base_url == "https://api.example.com/api/v3"
 
-    def test_bhv_config_009_builder_server_with_variable_overrides(self) -> None:
+    @pytest.mark.bhv("config009")
+    def test_builder_server_with_variable_overrides(self) -> None:
         server = ServerConfiguration(
             url_template="https://{env}.example.com/api/{version}",
             variables={
@@ -202,7 +217,8 @@ class TestConfigurationServerResolution:
 
         assert config.base_url == "https://staging.example.com/api/v2"
 
-    def test_bhv_config_016_invalid_server_variable_enum_value_throws(self) -> None:
+    @pytest.mark.bhv("config016")
+    def test_invalid_server_variable_enum_value_throws(self) -> None:
         server = ServerConfiguration(
             url_template="https://{env}.example.com/api",
             variables={
@@ -218,7 +234,8 @@ class TestConfigurationServerResolution:
 
         assert type(exc_info.value) is ValueError
 
-    def test_bhv_config_021_a_server_url_template_resolves_its_variables_to_their_defaults(
+    @pytest.mark.bhv("config021")
+    def test_a_server_url_template_resolves_its_variables_to_their_defaults(
         self,
     ) -> None:
         server = ServerConfiguration(
@@ -239,7 +256,8 @@ class TestConfigurationServerResolution:
 
         assert config.base_url == "https://api.example.com/api/v3"
 
-    def test_bhv_config_001_base_url_overrides_server(self) -> None:
+    @pytest.mark.bhv("config001")
+    def test_base_url_overrides_server(self) -> None:
         server = ServerConfiguration(url_template="https://api.example.com")
 
         config = (
@@ -253,21 +271,22 @@ class TestConfigurationServerResolution:
 
 
 class TestDefaultConfiguration:
-    def test_bhv_config_014_default_configuration_is_stateless(self) -> None:
+    @pytest.mark.bhv("config014")
+    def test_default_configuration_is_stateless(self) -> None:
         config = Configuration.default_configuration()
 
         assert isinstance(config, Configuration)
         assert config.base_url == "/api/v3"
 
-    def test_bhv_config_019_the_default_configuration_factory_returns_the_spec_base_url(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("config019")
+    def test_the_default_configuration_factory_returns_the_spec_base_url(self) -> None:
         config = Configuration.default_configuration()
 
         assert config.base_url == "/api/v3"
         assert len(config.default_headers) == 0
 
-    def test_bhv_config_023_repeated_calls_to_the_default_configuration_factory_return_the_same_base_url(
+    @pytest.mark.bhv("config023")
+    def test_repeated_calls_to_the_default_configuration_factory_return_the_same_base_url(
         self,
     ) -> None:
         # There is no settable process-wide default: every call builds a new
@@ -279,7 +298,8 @@ class TestDefaultConfiguration:
         assert first is not second
         assert first.base_url == second.base_url
 
-    def test_bhv_config_024_no_process_wide_default_configuration_exists_so_each_lookup_returns_a_fresh_configuration(
+    @pytest.mark.bhv("config024")
+    def test_no_process_wide_default_configuration_exists_so_each_lookup_returns_a_fresh_configuration(
         self,
     ) -> None:
         assert not hasattr(Configuration, "set_default")
@@ -287,7 +307,8 @@ class TestDefaultConfiguration:
 
 
 class TestConfigurationImmutability:
-    def test_bhv_config_022_mutating_the_returned_default_headers_does_not_change_the_configuration(
+    @pytest.mark.bhv("config022")
+    def test_mutating_the_returned_default_headers_does_not_change_the_configuration(
         self,
     ) -> None:
         config = Configuration.builder().default_header("X-Test", "value").build()
@@ -298,7 +319,8 @@ class TestConfigurationImmutability:
 
         assert "X-Mutated" not in config.default_headers
 
-    def test_bhv_config_017_configuration_is_immutable(self) -> None:
+    @pytest.mark.bhv("config017")
+    def test_configuration_is_immutable(self) -> None:
         config = Configuration.builder().default_header("X-Key", "value").build()
 
         assert isinstance(config.default_headers, MappingProxyType)
@@ -306,7 +328,8 @@ class TestConfigurationImmutability:
 
 
 class TestConfigurationRepr:
-    def test_bhv_config_026_a_configuration_built_through_the_builder_returns_the_base_url_set_on_the_builder(
+    @pytest.mark.bhv("config026")
+    def test_a_configuration_built_through_the_builder_returns_the_base_url_set_on_the_builder(
         self,
     ) -> None:
         config = Configuration.builder().base_url("https://builder.example.com").build()
@@ -324,18 +347,16 @@ class TestConfigurationRepr:
             "x-client-SECRET",
         ],
     )
-    def test_bhv_config_015_inspect_masks_sensitive_default_headers(
-        self, name: str
-    ) -> None:
+    @pytest.mark.bhv("config015")
+    def test_inspect_masks_sensitive_default_headers(self, name: str) -> None:
         config = Configuration.builder().default_header(name, "hunter2").build()
 
         assert "hunter2" not in repr(config)
         assert "hunter2" not in str(config)
         assert f"{name!r}: '***'" in repr(config)
 
-    def test_bhv_lang_python_055_repr_keeps_the_base_url_and_other_header_values(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("langpython055")
+    def test_repr_keeps_the_base_url_and_other_header_values(self) -> None:
         config = (
             Configuration.builder()
             .base_url("https://api.example.com")
@@ -346,7 +367,8 @@ class TestConfigurationRepr:
         assert "base_url='https://api.example.com'" in repr(config)
         assert "'Accept': 'text/plain'" in repr(config)
 
-    def test_bhv_misc_136_the_configurations_debug_text_shows_the_base_url_and_the_non_sensitive_default_headers(
+    @pytest.mark.bhv("misc136")
+    def test_the_configurations_debug_text_shows_the_base_url_and_the_non_sensitive_default_headers(
         self,
     ) -> None:
         config = (
@@ -367,11 +389,13 @@ class _Hook:
 
 
 class TestConfigurationCallHook:
-    def test_bhv_lang_python_056_there_is_no_call_hook_by_default(self) -> None:
+    @pytest.mark.bhv("langpython056")
+    def test_there_is_no_call_hook_by_default(self) -> None:
         assert Configuration().call_hook is None
         assert Configuration.builder().build().call_hook is None
 
-    def test_bhv_lang_python_057_the_builder_sets_the_call_hook_and_the_configuration_reads_it_back(
+    @pytest.mark.bhv("langpython057")
+    def test_the_builder_sets_the_call_hook_and_the_configuration_reads_it_back(
         self,
     ) -> None:
         hook = _Hook()
@@ -380,9 +404,8 @@ class TestConfigurationCallHook:
 
         assert config.call_hook is hook
 
-    def test_bhv_lang_python_058_the_string_form_does_not_print_the_call_hook(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("langpython058")
+    def test_the_string_form_does_not_print_the_call_hook(self) -> None:
         config = Configuration.builder().call_hook(_Hook()).build()
 
         assert "_Hook" not in repr(config)

@@ -16,25 +16,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class BasicAuthenticatorTest {
 
   @Test
-  void bhvAuthBasic018ABasicPasswordMayContainAColon() {
+  @Tag("authbasic018")
+  @DisplayName("a basic password may contain a colon")
+  void aBasicPasswordMayContainAColon() {
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "p:ss");
     assertEquals("Basic YWxpY2U6cDpzcw==", auth.getAuthHeaders().get("Authorization"));
   }
 
   @Test
-  void bhvAuthBasic011ValidCredentialsProduceBasicHeader() {
+  @Tag("authbasic011")
+  @DisplayName("valid credentials produce basic header")
+  void validCredentialsProduceBasicHeader() {
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
     Map<String, String> headers = auth.getAuthHeaders();
     assertEquals("Basic YWxpY2U6czNjcmV0", headers.get("Authorization"));
   }
 
   @Test
-  void bhvAuthBasic004NonAsciiCredentialsAreEncodedAsUtf8() {
+  @Tag("authbasic004")
+  @DisplayName("non ascii credentials are encoded as utf 8")
+  void nonAsciiCredentialsAreEncodedAsUtf8() {
     BasicAuthenticator auth =
         new BasicAuthenticator("https://api.example.com", "ünïcødé", "pässwörd");
     assertEquals(
@@ -42,28 +49,36 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthBasic009RejectsUsernameWithCrlfAtConstruction() {
+  @Tag("authbasic009")
+  @DisplayName("rejects username with crlf at construction")
+  void rejectsUsernameWithCrlfAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
         () -> new BasicAuthenticator("https://api.example.com", "alice\r\n", "s3cret"));
   }
 
   @Test
-  void bhvAuthBasic007RejectsPasswordWithNulAtConstruction() {
+  @Tag("authbasic007")
+  @DisplayName("rejects password with nul at construction")
+  void rejectsPasswordWithNulAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
         () -> new BasicAuthenticator("https://api.example.com", "alice", "s3c\0ret"));
   }
 
   @Test
-  void bhvAuthBasic008RejectsUsernameWithColonAtConstruction() {
+  @Tag("authbasic008")
+  @DisplayName("rejects username with colon at construction")
+  void rejectsUsernameWithColonAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
         () -> new BasicAuthenticator("https://api.example.com", "ali:ce", "s3cret"));
   }
 
   @Test
-  void bhvAuthBasic005PasswordIsNotLeakedInDefaultToString() {
+  @Tag("authbasic005")
+  @DisplayName("password is not leaked in default to string")
+  void passwordIsNotLeakedInDefaultToString() {
     // authenticator-secret-in-default-string-repr: the default toString()
     // must never expose the stored password.
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
@@ -75,8 +90,9 @@ class BasicAuthenticatorTest {
    * and a redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthBasic006 redacts secret")
-  void bhvAuthBasic006RedactsSecret() {
+  @Tag("authbasic006")
+  @DisplayName("redacts secret")
+  void redactsSecret() {
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
     String repr = auth.toString();
     assertFalse(repr.contains("s3cret"));
@@ -86,14 +102,19 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthBasic010TheRedactedReprShowsHostAndUsernameAndMasksThePassword() {
+  @Tag("authbasic010")
+  @DisplayName("the redacted repr shows host and username and masks the password")
+  void theRedactedReprShowsHostAndUsernameAndMasksThePassword() {
     String repr = new BasicAuthenticator("https://api.example.com", "alice", "s3cret").toString();
     assertEquals(
         "BasicAuthenticator(host=https://api.example.com, username=alice, password=***)", repr);
   }
 
   @Test
-  void bhvErrors081ACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong() {
+  @Tag("errors081")
+  @DisplayName(
+      "a credential refused at construction names whether the username or password is wrong")
+  void aCredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong() {
     IllegalArgumentException badUser =
         assertThrows(
             IllegalArgumentException.class,
@@ -149,8 +170,10 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthDigest700TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() {
+  @Tag("authdigest700")
+  @DisplayName(
+      "the MD 5 answer to the RFC 7616 example challenge has the expected response and field order")
+  void theMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() {
     DigestAuthenticator auth = rfcDigest();
     assertNull(auth.authorization("GET", "/dir/index.html"));
     assertTrue(auth.acceptChallenge(rfcChallenge("MD5")));
@@ -161,7 +184,10 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest701TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse() {
+  @Tag("authdigest701")
+  @DisplayName(
+      "the SHA 256 digest answer to the RFC 7616 example challenge has the expected response")
+  void theSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse() {
     DigestAuthenticator sha256 = rfcDigest();
     assertTrue(sha256.acceptChallenge(rfcChallenge("SHA-256")));
     assertEquals(
@@ -181,7 +207,9 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest704AChallengeWithoutQopIsAnsweredInTheRFC2069Form() {
+  @Tag("authdigest704")
+  @DisplayName("a challenge without qop is answered in the RFC 2069 form")
+  void aChallengeWithoutQopIsAnsweredInTheRFC2069Form() {
     DigestAuthenticator plain = rfcDigest();
     assertTrue(
         plain.acceptChallenge(
@@ -220,7 +248,9 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest705AChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered() {
+  @Tag("authdigest705")
+  @DisplayName("a challenge offering only qop auth int or an unknown algorithm is not answered")
+  void aChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered() {
     DigestAuthenticator authInt = rfcDigest();
     assertFalse(
         authInt.acceptChallenge(
@@ -236,7 +266,9 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest706RefusesBadCredentialsAtConstructionAndMasksThePassword() {
+  @Tag("authdigest706")
+  @DisplayName("refuses bad credentials at construction and masks the password")
+  void refusesBadCredentialsAtConstructionAndMasksThePassword() {
     String secret = String.join("", "s3", "cret");
     IllegalArgumentException empty =
         assertThrows(

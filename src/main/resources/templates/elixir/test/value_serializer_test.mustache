@@ -3,99 +3,121 @@ defmodule {{moduleName}}.ValueSerializerTest do
   use ExUnit.Case, async: true
 
   describe "path location" do
-    test "bhv serializationparam 062 null returns empty string" do
+    @tag bhv: "serializationparam062"
+    test "null returns empty string for a path value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 
-    test "bhv serialization 108 a parameter with no declared style uses the default style for its location" do
+    @tag bhv: "serialization108"
+    test "a parameter with no declared style uses the default style for its location" do
       assert {{moduleName}}.ValueSerializer.serialize_styled("id", ["a", "b"], :path, "array", nil, nil, false) ==
                {{moduleName}}.ValueSerializer.serialize_styled("id", ["a", "b"], :path, "array", nil, "simple", false)
     end
 
-    test "bhv serialization 110 an absent or nil value is sent as null in the query and as an empty value elsewhere" do
+    @tag bhv: "serialization110"
+    test "an absent or nil value is sent as null in the query and as an empty value elsewhere" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :query, "string") == nil
       assert {{moduleName}}.ValueSerializer.serialize(nil, :header, "string") == ""
       assert {{moduleName}}.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 
-    test "bhv serializationparam 100 string returns URL encoded value" do
+    @tag bhv: "serializationparam100"
+    test "string returns URL encoded value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :path, "string") == "hello"
     end
 
-    test "bhv serializationparam 102 string with spaces is URL encoded" do
+    @tag bhv: "serializationparam102"
+    test "string with spaces is URL encoded" do
       assert {{moduleName}}.ValueSerializer.serialize("hello world", :path, "string") == "hello%20world"
     end
 
-    test "bhv serializationparam 101 string with slash is URL encoded" do
+    @tag bhv: "serializationparam101"
+    test "string with slash is URL encoded" do
       assert {{moduleName}}.ValueSerializer.serialize("a/b", :path, "string") == "a%2Fb"
     end
 
-    test "bhv serializationparam 044 integer returns string" do
+    @tag bhv: "serializationparam044"
+    test "integer returns string for a path value" do
       assert {{moduleName}}.ValueSerializer.serialize(42, :path, "integer") == "42"
     end
 
-    test "bhv serializationparam 021 boolean true returns true" do
+    @tag bhv: "serializationparam021"
+    test "boolean true returns true for a path value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :path, "boolean") == "true"
     end
 
-    test "bhv serializationparam 018 boolean false returns false" do
+    @tag bhv: "serializationparam018"
+    test "boolean false returns false for a path value" do
       assert {{moduleName}}.ValueSerializer.serialize(false, :path, "boolean") == "false"
     end
   end
 
   describe "query location" do
-    test "bhv serializationparam 067 null returns nil" do
+    @tag bhv: "serializationparam067"
+    test "null returns nil" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :query, "string") == nil
     end
 
-    test "bhv serializationparam 096 string returns as is" do
+    @tag bhv: "serializationparam096"
+    test "string returns as is for a query value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :query, "string") == "hello"
     end
 
-    test "bhv serializationparam 045 integer returns string" do
+    @tag bhv: "serializationparam045"
+    test "integer returns string for a query value" do
       assert {{moduleName}}.ValueSerializer.serialize(42, :query, "integer") == "42"
     end
 
-    test "bhv serializationparam 022 boolean true returns true" do
+    @tag bhv: "serializationparam022"
+    test "boolean true returns true for a query value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :query, "boolean") == "true"
     end
 
-    test "bhv serializationparam 019 boolean false returns false" do
+    @tag bhv: "serializationparam019"
+    test "boolean false returns false for a query value" do
       assert {{moduleName}}.ValueSerializer.serialize(false, :query, "boolean") == "false"
     end
 
-    test "bhv serializationparam 006 array joins with comma by default" do
+    @tag bhv: "serializationparam006"
+    test "array joins with comma by default" do
       assert {{moduleName}}.ValueSerializer.serialize(["a", "b", "c"], :query, "array") == "a,b,c"
     end
 
-    test "bhv misc 250 array items containing a comma keep the literal comma across path styles" do
+    @tag bhv: "misc250"
+    test "array items containing a comma keep the literal comma across path styles" do
       assert {{moduleName}}.ValueSerializer.serialize(["a,b", "c"], :path, "array") == "a,b,c"
       assert {{moduleName}}.ValueSerializer.serialize(["a,b", "c"], :query, "array") == "a,b,c"
     end
 
-    test "bhv serializationparam 009 array joins with space for ssv" do
+    @tag bhv: "serializationparam009"
+    test "array joins with space for ssv" do
       assert {{moduleName}}.ValueSerializer.serialize(["a", "b", "c"], :query, "array", collection_format: :ssv) == "a b c"
     end
 
-    test "bhv serializationparam 010 array joins with tab for tsv" do
+    @tag bhv: "serializationparam010"
+    test "array joins with tab for tsv" do
       assert {{moduleName}}.ValueSerializer.serialize(["a", "b", "c"], :query, "array", collection_format: :tsv) == "a\tb\tc"
     end
 
-    test "bhv serializationparam 008 array joins with pipe for pipes" do
+    @tag bhv: "serializationparam008"
+    test "array joins with pipe for pipes" do
       assert {{moduleName}}.ValueSerializer.serialize(["a", "b", "c"], :query, "array", collection_format: :pipes) == "a|b|c"
     end
 
-    test "bhv serializationparam 015 array returns list for multi" do
+    @tag bhv: "serializationparam015"
+    test "array returns list for multi" do
       assert {{moduleName}}.ValueSerializer.serialize(["a", "b", "c"], :query, "array", collection_format: :multi) == ["a", "b", "c"]
     end
 
-    test "bhv serializationparam 007 array joins with comma for csv" do
+    @tag bhv: "serializationparam007"
+    test "array joins with comma for csv" do
       assert {{moduleName}}.ValueSerializer.serialize(["a", "b", "c"], :query, "array", collection_format: :csv) == "a,b,c"
     end
 
     # A nil element is an empty slot: it is neither skipped nor rendered as the
     # word nil.
-    test "bhv serializationparam 001 a null array element keeps its empty slot" do
+    @tag bhv: "serializationparam001"
+    test "a null array element keeps its empty slot" do
       for {format, expected} <- [
             {:csv, "1,,3"},
             {:ssv, "1  3"},
@@ -109,218 +131,263 @@ defmodule {{moduleName}}.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 011 array keeps an empty slot for a null element with multi" do
+    @tag bhv: "serializationparam011"
+    test "array keeps an empty slot for a null element with multi" do
       assert {{moduleName}}.ValueSerializer.serialize([nil, "x", nil], :query, "array",
                collection_format: :csv
              ) == ",x,"
     end
 
-    test "bhv serializationparam 115 a csv query array keeps an empty slot for a null element" do
+    @tag bhv: "serializationparam115"
+    test "a csv query array keeps an empty slot for a null element" do
       assert {{moduleName}}.ValueSerializer.serialize([1, nil, 3], :query, "array", collection_format: :csv) == "1,,3"
     end
 
-    test "bhv serializationparam 032 empty array returns empty string for csv" do
+    @tag bhv: "serializationparam032"
+    test "empty array returns empty string for csv" do
       assert {{moduleName}}.ValueSerializer.serialize([], :query, "array") == ""
     end
 
-    test "bhv serializationparam 031 empty array returns empty list for multi" do
+    @tag bhv: "serializationparam031"
+    test "empty array returns empty list for multi" do
       assert {{moduleName}}.ValueSerializer.serialize([], :query, "array", collection_format: :multi) == []
     end
 
-    test "bhv serializationparam 090 single element array returns single value" do
+    @tag bhv: "serializationparam090"
+    test "single element array returns single value" do
       assert {{moduleName}}.ValueSerializer.serialize(["a"], :query, "array") == "a"
     end
 
-    test "bhv serializationparam 014 array of integers stringifies elements" do
+    @tag bhv: "serializationparam014"
+    test "array of integers stringifies elements" do
       assert {{moduleName}}.ValueSerializer.serialize([1, 2, 3], :query, "array") == "1,2,3"
     end
 
-    test "bhv serializationparam 012 array of booleans stringifies elements" do
+    @tag bhv: "serializationparam012"
+    test "array of booleans stringifies elements" do
       assert {{moduleName}}.ValueSerializer.serialize([true, false], :query, "array") == "true,false"
     end
   end
 
   describe "header location" do
-    test "bhv serializationparam 063 null returns empty string" do
+    @tag bhv: "serializationparam063"
+    test "null returns empty string for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :header, "string") == ""
     end
 
-    test "bhv serializationparam 097 string returns as is" do
+    @tag bhv: "serializationparam097"
+    test "string returns as is for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :header, "string") == "hello"
     end
 
-    test "bhv serializationparam 046 integer returns string" do
+    @tag bhv: "serializationparam046"
+    test "integer returns string for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize(42, :header, "integer") == "42"
     end
 
-    test "bhv serializationparam 023 boolean true returns true" do
+    @tag bhv: "serializationparam023"
+    test "boolean true returns true for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :header, "boolean") == "true"
     end
 
-    test "bhv serializationparam 005 array joins with comma" do
+    @tag bhv: "serializationparam005"
+    test "array joins with comma" do
       assert {{moduleName}}.ValueSerializer.serialize(["a", "b", "c"], :header, "array") == "a,b,c"
     end
 
-    test "bhv serializationparam 030 empty array joins to empty string" do
+    @tag bhv: "serializationparam030"
+    test "empty array joins to empty string" do
       assert {{moduleName}}.ValueSerializer.serialize([], :header, "array") == ""
     end
 
-    test "bhv serializationparam 013 array of integers stringifies and joins" do
+    @tag bhv: "serializationparam013"
+    test "array of integers stringifies and joins" do
       assert {{moduleName}}.ValueSerializer.serialize([1, 2, 3], :header, "array") == "1,2,3"
     end
   end
 
   describe "cookie location" do
-    test "bhv serializationparam 099 string returns as is" do
+    @tag bhv: "serializationparam099"
+    test "string returns as is for a cookie value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :cookie, "string") == "hello"
     end
 
-    test "bhv serializationparam 065 null returns empty string" do
+    @tag bhv: "serializationparam065"
+    test "null returns empty string for a cookie value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :cookie, "string") == ""
     end
   end
 
   describe "form location" do
-    test "bhv serializationparam 064 null returns empty string" do
+    @tag bhv: "serializationparam064"
+    test "null returns empty string for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :form, "string") == ""
     end
 
-    test "bhv serializationparam 098 string returns as is" do
+    @tag bhv: "serializationparam098"
+    test "string returns as is for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :form, "string") == "hello"
     end
 
-    test "bhv serializationparam 047 integer returns string" do
+    @tag bhv: "serializationparam047"
+    test "integer returns string for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(42, :form, "integer") == "42"
     end
 
-    test "bhv serializationparam 024 boolean true returns true" do
+    @tag bhv: "serializationparam024"
+    test "boolean true returns true for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :form, "boolean") == "true"
     end
 
-    test "bhv serializationparam 020 boolean false returns false" do
+    @tag bhv: "serializationparam020"
+    test "boolean false returns false for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(false, :form, "boolean") == "false"
     end
   end
 
   describe "serialize_styled/7" do
-    test "bhv serializationparam 058 matrix scalar returns semicolon prefixed name value" do
+    @tag bhv: "serializationparam058"
+    test "matrix scalar returns semicolon prefixed name value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "blue", :path, "string", nil, "matrix", true)
       assert result == ";color=blue"
     end
 
-    test "bhv serializationparam 055 matrix array with explode false joins with comma" do
+    @tag bhv: "serializationparam055"
+    test "matrix array with explode false joins with comma" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :path, "array", nil, "matrix", false)
       assert result == ";color=blue,black"
     end
 
-    test "bhv serializationparam 056 matrix array with explode true repeats name" do
+    @tag bhv: "serializationparam056"
+    test "matrix array with explode true repeats name" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :path, "array", nil, "matrix", true)
       assert result == ";color=blue;color=black"
     end
 
-    test "bhv serializationparam 057 matrix null returns empty string" do
+    @tag bhv: "serializationparam057"
+    test "matrix null returns empty string" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", nil, :path, "string", nil, "matrix", true)
       assert result == ""
     end
 
-    test "bhv serializationparam 052 label scalar returns dot prefixed value" do
+    @tag bhv: "serializationparam052"
+    test "label scalar returns dot prefixed value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "blue", :path, "string", nil, "label", true)
       assert result == ".blue"
     end
 
-    test "bhv serializationparam 049 label array with explode false joins with comma" do
+    @tag bhv: "serializationparam049"
+    test "label array with explode false joins with comma" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :path, "array", nil, "label", false)
       assert result == ".blue,black"
     end
 
-    test "bhv serializationparam 050 label array with explode true joins with dot separator" do
+    @tag bhv: "serializationparam050"
+    test "label array with explode true joins with dot separator" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :path, "array", nil, "label", true)
       assert result == ".blue.black"
     end
 
-    test "bhv serializationparam 051 label null returns empty string" do
+    @tag bhv: "serializationparam051"
+    test "label null returns empty string" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", nil, :path, "string", nil, "label", true)
       assert result == ""
     end
 
-    test "bhv serializationparam 093 space Delimited array joins with space" do
+    @tag bhv: "serializationparam093"
+    test "space Delimited array joins with space" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :query, "array", nil, "spaceDelimited", false)
       assert result == "blue black"
     end
 
-    test "bhv serializationparam 094 space Delimited array with explode true returns list" do
+    @tag bhv: "serializationparam094"
+    test "space Delimited array with explode true returns list" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :query, "array", nil, "spaceDelimited", true)
       assert result == ["blue", "black"]
     end
 
-    test "bhv serializationparam 095 space Delimited scalar returns stringified value" do
+    @tag bhv: "serializationparam095"
+    test "space Delimited scalar returns stringified value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "blue", :query, "string", nil, "spaceDelimited", false)
       assert result == "blue"
     end
 
-    test "bhv serializationparam 074 pipe Delimited array joins with pipe" do
+    @tag bhv: "serializationparam074"
+    test "pipe Delimited array joins with pipe" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :query, "array", nil, "pipeDelimited", false)
       assert result == "blue|black"
     end
 
-    test "bhv serializationparam 075 pipe Delimited array with explode true returns list" do
+    @tag bhv: "serializationparam075"
+    test "pipe Delimited array with explode true returns list" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :query, "array", nil, "pipeDelimited", true)
       assert result == ["blue", "black"]
     end
 
-    test "bhv serializationparam 076 pipe Delimited scalar returns stringified value" do
+    @tag bhv: "serializationparam076"
+    test "pipe Delimited scalar returns stringified value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "blue", :query, "string", nil, "pipeDelimited", false)
       assert result == "blue"
     end
 
-    test "bhv serializationparam 037 form array with explode false joins with comma" do
+    @tag bhv: "serializationparam037"
+    test "form array with explode false joins with comma" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :query, "array", nil, "form", false)
       assert result == "blue,black"
     end
 
-    test "bhv serializationparam 038 form array with explode true returns list" do
+    @tag bhv: "serializationparam038"
+    test "form array with explode true returns list" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue", "black"], :query, "array", nil, "form", true)
       assert result == ["blue", "black"]
     end
 
-    test "bhv serializationparam 041 form scalar with explode true returns string not list" do
+    @tag bhv: "serializationparam041"
+    test "form scalar with explode true returns string not list" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "blue", :query, "string", nil, "form", true)
       assert is_binary(result)
       assert result == "blue"
     end
 
-    test "bhv serializationparam 042 form single element array with explode true returns list" do
+    @tag bhv: "serializationparam042"
+    test "form single element array with explode true returns list" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["blue"], :query, "array", nil, "form", true)
       assert is_list(result)
       assert result == ["blue"]
     end
 
-    test "bhv serializationparam 040 form null returns nil for query location" do
+    @tag bhv: "serializationparam040"
+    test "form null returns nil for query location" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", nil, :query, "string", nil, "form", true)
       assert result == nil
     end
 
-    test "bhv serializationparam 085 simple null returns empty string" do
+    @tag bhv: "serializationparam085"
+    test "simple null returns empty string" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("id", nil, :path, "string", nil, "simple", true)
       assert result == ""
     end
 
-    test "bhv serializationparam 086 simple scalar returns stringified value" do
+    @tag bhv: "serializationparam086"
+    test "simple scalar returns stringified value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("id", "5", :path, "string", nil, "simple", false)
       assert result == "5"
     end
 
-    test "bhv serializationparam 084 simple array joins with comma" do
+    @tag bhv: "serializationparam084"
+    test "simple array joins with comma" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("id", ["3", "4", "5"], :path, "array", nil, "simple", false)
       assert result == "3,4,5"
     end
 
-    test "bhv serializationparam 087 simple scalar URL encodes path value" do
+    @tag bhv: "serializationparam087"
+    test "simple scalar URL encodes path value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("id", "hello world", :path, "string", nil, "simple", false)
       assert result == "hello%20world"
     end
 
-    test "bhv serializationparam 105 an ipv4 or ipv6 parameter is written in the same canonical text as a body field" do
+    @tag bhv: "serializationparam105"
+    test "an ipv4 or ipv6 parameter is written in the same canonical text as a body field" do
       for explode <- [true, false] do
         result = {{moduleName}}.ValueSerializer.serialize_styled("color", "blue", :query, "string", nil, "form", explode)
         assert result == "blue"
@@ -330,7 +397,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
       assert {{moduleName}}.ObjectSerializer.stringify({0x2001, 0xDB8, 0, 0, 0, 0, 0, 1}) == "2001:db8::1"
     end
 
-    test "bhv serializationparam 106 a null style path parameter behaves like the simple style" do
+    @tag bhv: "serializationparam106"
+    test "a null style path parameter behaves like the simple style" do
       null_style = {{moduleName}}.ValueSerializer.serialize_styled("id", "hello world", :path, "string", nil, nil, false)
       simple = {{moduleName}}.ValueSerializer.serialize_styled("id", "hello world", :path, "string", nil, "simple", false)
 
@@ -343,24 +411,28 @@ defmodule {{moduleName}}.ValueSerializerTest do
       end
     end
 
-    test "bhv langelixir 013 a parameter with a null style falls back to the default style for its location" do
+    @tag bhv: "langelixir013"
+    test "a parameter with a null style falls back to the default style for its location" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("id", "5", :path, "string", nil, nil, false)
       assert result == "5"
     end
 
-    test "bhv serializationparam 109 an unknown parameter style falls back to plain value serialization" do
+    @tag bhv: "serializationparam109"
+    test "an unknown parameter style falls back to plain value serialization" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("id", "5", :query, "string", nil, "unknownStyle", false)
       assert result == "5"
     end
 
-    test "bhv serializationparam 035 empty style falls back to location default" do
+    @tag bhv: "serializationparam035"
+    test "empty style falls back to location default" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("id", "5", :path, "string", nil, "", false)
       assert result == "5"
     end
   end
 
   describe "uniqueItems (MapSet) parameters" do
-    test "bhv serializationparam 083 serialize Value expands a Set like a List" do
+    @tag bhv: "serializationparam083"
+    test "serialize Value expands a Set like a List" do
       set = MapSet.new(["red", "blue"])
 
       assert {{moduleName}}.ValueSerializer.serialize_styled("labels", set, :query, "array", nil, "form", false) ==
@@ -370,12 +442,14 @@ defmodule {{moduleName}}.ValueSerializerTest do
                ["blue", "red"]
     end
 
-    test "bhv serializationparam 117 a set in form style without explode joins its elements with commas like an array" do
+    @tag bhv: "serializationparam117"
+    test "a set in form style without explode joins its elements with commas like an array" do
       set = MapSet.new(["red", "blue"])
       assert {{moduleName}}.ValueSerializer.serialize_styled("labels", set, :query, "array", nil, "form", false) == "blue,red"
     end
 
-    test "bhv serialization 013 a set or array parameter in unstyled header or simple style is written as its items" do
+    @tag bhv: "serialization013"
+    test "a set or array parameter in unstyled header or simple style is written as its items" do
       set = MapSet.new(["red", "blue"])
       assert {{moduleName}}.ValueSerializer.serialize(set, :query, "array", collection_format: :multi) == ["blue", "red"]
       assert {{moduleName}}.ValueSerializer.serialize(set, :header, "array") == "blue,red"
@@ -383,7 +457,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
   describe "object-valued parameters (D47)" do
-    test "bhv serialization 017 an object valued parameter built from a model is written under each wire name in every style" do
+    @tag bhv: "serialization017"
+    test "an object valued parameter built from a model is written under each wire name in every style" do
       criteria = %{{moduleName}}.Models.PetCriteria{breed: "lab", min_age: 3}
 
       assert {{moduleName}}.ValueSerializer.serialize_styled("criteria", criteria, :query, "PetCriteria", nil, "form", true) ==
@@ -399,12 +474,14 @@ defmodule {{moduleName}}.ValueSerializerTest do
                %{"criteria[breed]" => "lab", "criteria[min_age]" => "3"}
     end
 
-    test "bhv serialization 019 an unset optional property or a null map entry is left out of the serialized output" do
+    @tag bhv: "serialization019"
+    test "an unset optional property or a null map entry is left out of the serialized output" do
       assert {{moduleName}}.ValueSerializer.object_pairs(%{{moduleName}}.Models.PetCriteria{breed: "lab"}) == [{"breed", "lab"}]
       assert {{moduleName}}.ValueSerializer.object_pairs(%{"b" => 2, "a" => 1}) == [{"a", "1"}, {"b", "2"}]
     end
 
-    test "bhv serializationparam 108 a nested object leaf in a styled parameter is rejected with a serialization error" do
+    @tag bhv: "serializationparam108"
+    test "a nested object leaf in a styled parameter is rejected with a serialization error" do
       for leaf <- [%{"x" => 1}, [1, 2]] do
         assert_raise {{moduleName}}.Errors.SerializationError, fn ->
           {{moduleName}}.ValueSerializer.serialize_styled("criteria", %{"a" => leaf}, :query, "map()", nil, "form", false)
@@ -414,31 +491,36 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
   describe "form and simple object expansion" do
-    test "bhv serializationparam 036 expands an exploded form query value to one entry per property" do
+    @tag bhv: "serializationparam036"
+    test "expands an exploded form query value to one entry per property" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("filter", %{"a" => "1", "b" => "2"}, :query, "object", nil, "form", true)
       assert result == {:exploded_object, [{"a", "1"}, {"b", "2"}]}
     end
 
-    test "bhv serializationparam 039 form not exploded is one comma separated key and value list" do
+    @tag bhv: "serializationparam039"
+    test "form not exploded is one comma separated key and value list" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("filter", %{"a" => "1", "b" => "2"}, :query, "object", nil, "form", false)
       assert result == "a,1,b,2"
     end
 
-    test "bhv serializationparam 082 serialize Styled writes a simple style object as a header list" do
+    @tag bhv: "serializationparam082"
+    test "serialize Styled writes a simple style object as a header list" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("X-Filter", %{"a" => "1", "b" => "2"}, :header, "object", nil, "simple", false)
       assert result == "a,1,b,2"
     end
   end
 
   describe "date-time parameter" do
-    test "bhv serializationparam 048 the time of a date time parameter that is not a date format is kept" do
+    @tag bhv: "serializationparam048"
+    test "the time of a date time parameter that is not a date format is kept" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("since", ~U[2024-01-15 10:30:00Z], :path, "string", nil, "simple", false)
       assert String.starts_with?(result, "2024-01-15T10:30:00")
     end
   end
 
   describe "object-valued parameters refuse nested values" do
-    test "bhv serialization 018 a nested object or array inside an object valued parameter is refused with a serialization error" do
+    @tag bhv: "serialization018"
+    test "a nested object or array inside an object valued parameter is refused with a serialization error" do
       for nested <- [%{"c" => 1}, [1, 2]] do
         assert_raise {{moduleName}}.Errors.SerializationError, fn ->
           {{moduleName}}.ValueSerializer.object_pairs(%{"a" => nested})
@@ -448,42 +530,49 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
   describe "format:date parameter given a date-time" do
-    test "bhv misc 232 a string path parameter in explicit simple style percent encodes slashes" do
+    @tag bhv: "misc232"
+    test "a string path parameter in explicit simple style percent encodes slashes" do
       assert {{moduleName}}.ValueSerializer.serialize("a/b", :path, "string") == "a%2Fb"
     end
 
-    test "bhv misc 233 a cookie parameter carrying a JSON model is fully percent encoded colons and dots included" do
+    @tag bhv: "misc233"
+    test "a cookie parameter carrying a JSON model is fully percent encoded colons and dots included" do
       result = {{moduleName}}.ValueSerializer.encode_content_cookie(~s({"a":1.5}))
 
       assert result == "%7B%22a%22%3A1%2E5%7D"
     end
 
-    test "bhv misc 236 a date only value is written as yyyy mm dd with no time in any location" do
+    @tag bhv: "misc236"
+    test "a date only value is written as yyyy mm dd with no time in any location" do
       date = ~D[2024-01-15]
       assert {{moduleName}}.ValueSerializer.serialize(date, :query, "string") == "2024-01-15"
       assert {{moduleName}}.ValueSerializer.serialize(date, :header, "string") == "2024-01-15"
       assert {{moduleName}}.ValueSerializer.serialize(date, :cookie, "string") == "2024-01-15"
     end
 
-    test "bhv serialization 044 a date time given for a date format parameter is written as its calendar date only" do
+    @tag bhv: "serialization044"
+    test "a date time given for a date format parameter is written as its calendar date only" do
       assert {{moduleName}}.ValueSerializer.serialize(~U[2024-01-02 23:30:00Z], :query, "Date.t()") == "2024-01-02"
       assert {{moduleName}}.ValueSerializer.serialize(~N[2024-01-02 10:30:00], :query, "Date.t()") == "2024-01-02"
     end
   end
 
   describe "serialize_deep_object/2" do
-    test "bhv serializationparam 111 a deep Object parameter writes each property as name key" do
+    @tag bhv: "serializationparam111"
+    test "a deep Object parameter writes each property as name key" do
       result = {{moduleName}}.ValueSerializer.serialize_deep_object("filter", %{"status" => "active", "type" => "dog"})
       assert result == %{"filter[status]" => "active", "filter[type]" => "dog"}
     end
 
-    test "bhv serializationparam 017 basic map returns bracketed keys" do
+    @tag bhv: "serializationparam017"
+    test "basic map returns bracketed keys" do
       result = {{moduleName}}.ValueSerializer.serialize_deep_object("filter", %{"color" => "blue", "size" => "large"})
       assert result["filter[color]"] == "blue"
       assert result["filter[size]"] == "large"
     end
 
-    test "bhv serializationparam 061 null returns empty map" do
+    @tag bhv: "serializationparam061"
+    test "null returns empty map" do
       result = {{moduleName}}.ValueSerializer.serialize_deep_object("filter", nil)
       assert result == %{}
     end
@@ -492,52 +581,63 @@ defmodule {{moduleName}}.ValueSerializerTest do
   # Cross-language parity tests for path-segment percent-encoding.
   # Every SDK must produce identical encoded strings for these inputs.
   describe "path encoding parity" do
-    test "bhv serializationparam 070 path encoding parity null returns empty" do
+    @tag bhv: "serializationparam070"
+    test "path encoding parity null returns empty" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 
-    test "bhv serializationparam 016 ASCII safe pass through" do
+    @tag bhv: "serializationparam016"
+    test "ASCII safe pass through" do
       assert {{moduleName}}.ValueSerializer.serialize("abc123", :path, "string") == "abc123"
     end
 
-    test "bhv serializationparam 092 a space is encoded as 20" do
+    @tag bhv: "serializationparam092"
+    test "a space is encoded as 20" do
       assert {{moduleName}}.ValueSerializer.serialize("a b", :path, "string") == "a%20b"
     end
 
-    test "bhv serializationparam 091 slash encoded" do
+    @tag bhv: "serializationparam091"
+    test "slash encoded" do
       assert {{moduleName}}.ValueSerializer.serialize("a/b", :path, "string") == "a%2Fb"
     end
 
-    test "bhv serializationparam 079 question mark encoded" do
+    @tag bhv: "serializationparam079"
+    test "question mark encoded" do
       assert {{moduleName}}.ValueSerializer.serialize("a?b", :path, "string") == "a%3Fb"
     end
 
-    test "bhv serializationparam 043 hash encoded" do
+    @tag bhv: "serializationparam043"
+    test "hash encoded" do
       assert {{moduleName}}.ValueSerializer.serialize("a#b", :path, "string") == "a%23b"
     end
 
-    test "bhv serializationparam 026 a comma is preserved as a sub delimiter" do
+    @tag bhv: "serializationparam026"
+    test "a comma is preserved as a sub delimiter" do
       assert {{moduleName}}.ValueSerializer.serialize("a,b", :path, "string") == "a,b"
     end
 
-    test "bhv serializationparam 025 a colon is preserved as a sub delimiter" do
+    @tag bhv: "serializationparam025"
+    test "a colon is preserved as a sub delimiter" do
       assert {{moduleName}}.ValueSerializer.serialize("a:b", :path, "string") == "a:b"
     end
 
-    test "bhv serializationparam 077 a plus sign is preserved as a sub delimiter" do
+    @tag bhv: "serializationparam077"
+    test "a plus sign is preserved as a sub delimiter" do
       assert {{moduleName}}.ValueSerializer.serialize("a+b", :path, "string") == "a+b"
     end
 
     # Every sub-delimiter and unreserved character OAS styles use as a
     # separator stays literal in a path segment.
-    test "bhv serializationparam 081 a semicolon is preserved as a sub delimiter" do
+    @tag bhv: "serializationparam081"
+    test "a semicolon is preserved as a sub delimiter" do
       for char <- String.graphemes(";=,:@!$&'()*+~-._") do
         assert {{moduleName}}.ValueSerializer.serialize("a" <> char <> "b", :path, "string") ==
                  "a" <> char <> "b"
       end
     end
 
-    test "bhv serializationparam 071 path is segment encoded once" do
+    @tag bhv: "serializationparam071"
+    test "path is segment encoded once" do
       for {char, encoded} <- [
             {" ", "%20"},
             {"/", "%2F"},
@@ -561,7 +661,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
       end
     end
 
-    test "bhv serialization 005 a path value keeps unreserved and sub delimiter characters literal and encodes the rest" do
+    @tag bhv: "serialization005"
+    test "a path value keeps unreserved and sub delimiter characters literal and encodes the rest" do
       literal = "-._~!$&'()*+,;=:@"
 
       for code <- 0x20..0x7E do
@@ -573,38 +674,46 @@ defmodule {{moduleName}}.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 119 a tilde is kept literal in a path parameter value" do
+    @tag bhv: "serializationparam119"
+    test "a tilde is kept literal in a path parameter value" do
       assert {{moduleName}}.ValueSerializer.serialize("a~b", :path, "string") == "a~b"
       assert {{moduleName}}.ValueSerializer.serialize("~", :path, "string") == "~"
     end
 
-    test "bhv serializationparam 004 an already percent encoded value is encoded again" do
+    @tag bhv: "serializationparam004"
+    test "an already percent encoded value is encoded again" do
       assert {{moduleName}}.ValueSerializer.serialize("a%20b", :path, "string") == "a%2520b"
     end
 
-    test "bhv serializationparam 103 unicode encoded as UTF 8 percent" do
+    @tag bhv: "serializationparam103"
+    test "unicode encoded as UTF 8 percent" do
       assert {{moduleName}}.ValueSerializer.serialize("日本", :path, "string") == "%E6%97%A5%E6%9C%AC"
     end
 
-    test "bhv serializationparam 034 empty string preserved" do
+    @tag bhv: "serializationparam034"
+    test "empty string preserved" do
       assert {{moduleName}}.ValueSerializer.serialize("", :path, "string") == ""
     end
 
-    test "bhv serializationparam 066 null returns empty string in path location" do
+    @tag bhv: "serializationparam066"
+    test "null returns empty string in path location" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 
-    test "bhv serializationparam 089 simple style encodes value" do
+    @tag bhv: "serializationparam089"
+    test "simple style encodes value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "a b", :path, "string", nil, "simple", false)
       assert result == "a%20b"
     end
 
-    test "bhv serializationparam 088 simple style array encodes each item" do
+    @tag bhv: "serializationparam088"
+    test "simple style array encodes each item" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", ["a b", "c?d"], :path, "array", nil, "simple", false)
       assert result == "a%20b,c%3Fd"
     end
 
-    test "bhv serializationparam 069 path array item with reserved char is percent encoded" do
+    @tag bhv: "serializationparam069"
+    test "path array item with reserved char is percent encoded" do
       # Gap W1 regression: every per-item path value in a styled array
       # must be percent-encoded BEFORE being joined with the structural
       # separator. Otherwise '/', '?', '#', space leak into the URL.
@@ -614,22 +723,26 @@ defmodule {{moduleName}}.ValueSerializerTest do
       assert {{moduleName}}.ValueSerializer.serialize_styled("name", items, :path, "array", nil, "matrix", false) == ";name=a%2Fb,c"
     end
 
-    test "bhv serializationparam 059 matrix style encodes value" do
+    @tag bhv: "serializationparam059"
+    test "matrix style encodes value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "a b", :path, "string", nil, "matrix", false)
       assert result == ";color=a%20b"
     end
 
-    test "bhv serializationparam 053 label style encodes value" do
+    @tag bhv: "serializationparam053"
+    test "label style encodes value" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "a b", :path, "string", nil, "label", false)
       assert result == ".a%20b"
     end
 
-    test "bhv serializationparam 078 query location is not path encoded" do
+    @tag bhv: "serializationparam078"
+    test "query location is not path encoded" do
       result = {{moduleName}}.ValueSerializer.serialize_styled("color", "a b", :query, "string", nil, "form", false)
       assert result == "a b"
     end
 
-    test "bhv serializationparam 033 empty string path param throws" do
+    @tag bhv: "serializationparam033"
+    test "empty string path param throws" do
       # Gap W — empty-string path values silently produce malformed
       # URLs like `/resource//details`; reject at serialization time so
       # callers see the real error rather than a downstream 404.
@@ -638,7 +751,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 029 dot segment path values raise Argument Error" do
+    @tag bhv: "serializationparam029"
+    test "dot segment path values raise Argument Error" do
       for value <- [".", ".."], style <- [nil, "", "simple"] do
         error =
           assert_raise ArgumentError, fn ->
@@ -649,7 +763,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 072 path styled simple keeps dots inside a value" do
+    @tag bhv: "serializationparam072"
+    test "path styled simple keeps dots inside a value" do
       assert {{moduleName}}.ValueSerializer.serialize_styled("name", "a..b", :path, "string", nil, "simple", false) ==
                "a..b"
 
@@ -661,7 +776,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
              "label style prefixes the value so it can never be a dot segment"
     end
 
-    test "bhv serializationparam 073 a path value is percent encoded exactly once never twice" do
+    @tag bhv: "serializationparam073"
+    test "a path value is percent encoded exactly once never twice" do
       # path-double-encoding: serialize_styled already percent-encodes the path
       # segment, so the api template must NOT wrap it again. A space must become
       # %20 (never %2520) and a slash %2F (never %252F).
@@ -679,31 +795,36 @@ defmodule {{moduleName}}.ValueSerializerTest do
   # `format: date` as `Date`, whose `Date.to_iso8601/1` already produces
   # YYYY-MM-DD.
   describe "format:date path parameter emits YYYY-MM-DD" do
-    test "bhv serializationparam 110 a date value is written as YYYY MM DD" do
+    @tag bhv: "serializationparam110"
+    test "a date value is written as YYYY MM DD" do
       date = ~D[2024-01-15]
       assert {{moduleName}}.ValueSerializer.serialize(date, :query, "string") == "2024-01-15"
       assert {{moduleName}}.ValueSerializer.serialize(date, :header, "string") == "2024-01-15"
       assert {{moduleName}}.ValueSerializer.serialize(date, :path, "string") == "2024-01-15"
     end
 
-    test "bhv serializationparam 120 an array of date values is written with each element as YYYY MM DD" do
+    @tag bhv: "serializationparam120"
+    test "an array of date values is written with each element as YYYY MM DD" do
       dates = [~D[2024-01-15], ~D[2024-02-01]]
       assert {{moduleName}}.ValueSerializer.serialize(dates, :header, "array") == "2024-01-15,2024-02-01"
       assert {{moduleName}}.ValueSerializer.serialize(dates, :query, "array") == "2024-01-15,2024-02-01"
     end
 
-    test "bhv serializationparam 028 date in path returns YYYY MM DD" do
+    @tag bhv: "serializationparam028"
+    test "date in path returns YYYY MM DD" do
       date = ~D[2024-01-15]
       assert {{moduleName}}.ValueSerializer.serialize(date, :path, "string") == "2024-01-15"
     end
 
-    test "bhv serializationparam 054 local Date via serialize Styled simple path returns YYYY MM DD" do
+    @tag bhv: "serializationparam054"
+    test "local Date via serialize Styled simple path returns YYYY MM DD" do
       date = ~D[2024-01-15]
       result = {{moduleName}}.ValueSerializer.serialize_styled("since", date, :path, "string", nil, "simple", false)
       assert result == "2024-01-15"
     end
 
-    test "bhv serializationparam 027 a date at a day or year boundary still emits a date only value" do
+    @tag bhv: "serializationparam027"
+    test "a date at a day or year boundary still emits a date only value" do
       # UTC/midnight edge: a date on the year boundary must serialize as a bare
       # YYYY-MM-DD with no time/offset suffix, matching the stringifyDate UTC
       # behaviour of Go/Node/Swift/Dart.
@@ -713,16 +834,19 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
   describe "allowReserved query encoding" do
-    test "bhv serializationparam 003 allow reserved still percent encodes non ascii" do
+    @tag bhv: "serializationparam003"
+    test "allow reserved still percent encodes non ascii" do
       assert {{moduleName}}.ValueSerializer.encode_query_allowing_reserved("ñ/é a") == "%C3%B1/%C3%A9%20a"
     end
 
-    test "bhv serializationparam 068 only the RFC 3986 query legal reserved set stays literal" do
+    @tag bhv: "serializationparam068"
+    test "only the RFC 3986 query legal reserved set stays literal" do
       assert {{moduleName}}.ValueSerializer.encode_query_allowing_reserved("a:b/c?d[e]f@g!h$i&j'k(l)m*n+o,p;q=r~s#t u") ==
                "a:b/c?d%5Be%5Df@g!h$i&j'k(l)m*n+o,p;q=r~s%23t%20u"
     end
 
-    test "bhv serializationparam 080 reserved characters left literal other characters still encoded" do
+    @tag bhv: "serializationparam080"
+    test "reserved characters left literal other characters still encoded" do
       assert {{moduleName}}.ValueSerializer.encode_query_allowing_reserved("v1.0/beta:rc1") ==
                "v1.0/beta:rc1"
 
@@ -731,7 +855,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
       assert {{moduleName}}.ValueSerializer.encode_query_allowing_reserved("a b:c") == "a%20b:c"
     end
 
-    test "bhv serializationparam 060 maybe Allow Reserved wraps only when allow Reserved is true" do
+    @tag bhv: "serializationparam060"
+    test "maybe Allow Reserved wraps only when allow Reserved is true" do
       assert {{moduleName}}.ValueSerializer.maybe_allow_reserved("plain", false) == "plain"
 
       assert {{moduleName}}.ValueSerializer.maybe_allow_reserved("v1/beta", true) ==
@@ -741,7 +866,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
     end
   end
 
-  test "bhv serialization 015 an object valued path or query parameter is written with the prefix separators and explode of its style" do
+  @tag bhv: "serialization015"
+  test "an object valued path or query parameter is written with the prefix separators and explode of its style" do
     object = %{"role" => "admin", "firstName" => "Alex"}
 
     assert {{moduleName}}.ValueSerializer.serialize_styled("filter", object, :path, "object", nil, "label", false) ==
@@ -760,7 +886,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
              "firstName,Alex,role,admin"
   end
 
-  test "bhv serialization 016 an object valued parameter in a delimited style alternates keys and values joined by the delimiter" do
+  @tag bhv: "serialization016"
+  test "an object valued parameter in a delimited style alternates keys and values joined by the delimiter" do
     object = %{"role" => "admin", "firstName" => "Alex"}
 
     assert {{moduleName}}.ValueSerializer.serialize_styled("filter", object, :query, "object", nil, "pipeDelimited", false) ==
@@ -770,7 +897,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
              "firstName Alex role admin"
   end
 
-  test "bhv serializationparam 002 allow reserved leaves reserved chars literal but still encodes others" do
+  @tag bhv: "serializationparam002"
+  test "allow reserved leaves reserved chars literal but still encodes others" do
     items = ["a/b", "c"]
 
     assert {{moduleName}}.ValueSerializer.serialize_styled("name", items, :path, "array", nil, "simple", false) ==
@@ -784,14 +912,16 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
   describe "content cookie bytes" do
-    test "bhv serializationparam 104 a content cookie keeps only unreserved characters literal and encodes the dot too" do
+    @tag bhv: "serializationparam104"
+    test "a content cookie keeps only unreserved characters literal and encodes the dot too" do
       json = {{moduleName}}.ObjectSerializer.serialize(%{"k" => "a b~*é"})
 
       assert {{moduleName}}.ValueSerializer.encode_content_cookie(json) == "%7B%22k%22%3A%22a%20b~%2A%C3%A9%22%7D"
       assert {{moduleName}}.ObjectSerializer.stringify(Duration.new!(second: 3600, microsecond: {0, 6})) == "3600s"
     end
 
-    test "bhv serializationparam 118 a content cookie value is encoded to the shared percent encoded bytes" do
+    @tag bhv: "serializationparam118"
+    test "a content cookie value is encoded to the shared percent encoded bytes" do
       encoded = {{moduleName}}.ValueSerializer.encode_content_cookie(~s({"k":"a b~*\u00E9"}))
 
       assert encoded == "%7B%22k%22%3A%22a%20b~%2A%C3%A9%22%7D"
@@ -799,34 +929,40 @@ defmodule {{moduleName}}.ValueSerializerTest do
     end
   end
   describe "query and path encoding rules" do
-    test "bhv serialization 107 an exploded array or set query parameter repeats its key once for each element" do
+    @tag bhv: "serialization107"
+    test "an exploded array or set query parameter repeats its key once for each element" do
       assert {{moduleName}}.ValueSerializer.serialize(["1", "2"], :query, "array", collection_format: :multi) ==
                ["1", "2"]
     end
 
-    test "bhv serialization 111 only RFC 3986 unreserved characters stay literal and every other character is encoded" do
+    @tag bhv: "serialization111"
+    test "only RFC 3986 unreserved characters stay literal and every other character is encoded" do
       assert {{moduleName}}.ValueSerializer.encode_path_segment("a~b c/é") == "a~b%20c%2F%C3%A9"
     end
 
-    test "bhv serialization 113 a string value passes through unchanged without normalising its form" do
+    @tag bhv: "serialization113"
+    test "a string value passes through unchanged without normalising its form" do
       decomposed = "é"
 
       assert {{moduleName}}.ValueSerializer.serialize(decomposed, :path, "string") == "e%CC%81"
     end
 
-    test "bhv serialization 109 a string path parameter is percent encoded exactly once in the final request URL" do
+    @tag bhv: "serialization109"
+    test "a string path parameter is percent encoded exactly once in the final request URL" do
       assert {{moduleName}}.ValueSerializer.encode_path_segment("a b/c") == "a%20b%2Fc"
     end
   end
 
   describe "misc wire behaviours" do
-    test "bhv misc 082 an enum value given in a path query or header parameter is sent as its wire value" do
+    @tag bhv: "misc082"
+    test "an enum value given in a path query or header parameter is sent as its wire value" do
       for location <- [:path, :query, :header] do
         assert {{moduleName}}.ValueSerializer.serialize(:pending, location, "string") == "pending"
       end
     end
 
-    test "bhv misc 084 a set optional scalar parameter sends its value in every location and style" do
+    @tag bhv: "misc084"
+    test "a set optional scalar parameter sends its value in every location and style" do
       for location <- [:path, :query, :header] do
         assert {{moduleName}}.ValueSerializer.serialize(5, location, "integer") == "5"
       end
@@ -835,14 +971,16 @@ defmodule {{moduleName}}.ValueSerializerTest do
 
 
   describe "misc parity deep object" do
-    test "bhv misc 120 an object parameter becomes name and value pairs keyed by wire name sorted" do
+    @tag bhv: "misc120"
+    test "an object parameter becomes name and value pairs keyed by wire name sorted" do
       assert {{moduleName}}.ValueSerializer.serialize_deep_object("filter", %{"b" => "2", "c" => nil, "a" => "1"}) ==
                %{"filter[a]" => "1", "filter[b]" => "2"}
     end
   end
 
   describe "cookie style and allowReserved in a path" do
-    test "bhv serializationparam 501 a cookie style value is written as RFC 6265 pairs and never percent encoded" do
+    @tag bhv: "serializationparam501"
+    test "a cookie style value is written as RFC 6265 pairs and never percent encoded" do
       vs = {{moduleName}}.ValueSerializer
       assert vs.cookie_pairs("region", "eu", true) == "region=eu"
       assert vs.cookie_pairs("region", ["a", "b"], false) == "region=a,b"
@@ -853,7 +991,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
       assert vs.cookie_pairs("region", nil, true) == ""
     end
 
-    test "bhv serializationparam 502 a cookie value holding a character outside the cookie octet set is refused naming it" do
+    @tag bhv: "serializationparam502"
+    test "a cookie value holding a character outside the cookie octet set is refused naming it" do
       vs = {{moduleName}}.ValueSerializer
 
       for {value, explode} <- [{["a b"], false}, {"a;b", true}, {["a,b"], true}] do
@@ -862,7 +1001,8 @@ defmodule {{moduleName}}.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 503 a path value with allow Reserved keeps path legal reserved characters literal" do
+    @tag bhv: "serializationparam503"
+    test "a path value with allow Reserved keeps path legal reserved characters literal" do
       vs = {{moduleName}}.ValueSerializer
       assert vs.allow_reserved_in_path(vs.encode_path_segment("v1.0/beta:rc1@x")) == "v1.0/beta:rc1@x"
       assert vs.allow_reserved_in_path(vs.encode_path_segment("a?b#c[d]e%f g")) == "a%3Fb%23c%5Bd%5De%25f%20g"

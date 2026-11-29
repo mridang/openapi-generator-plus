@@ -40,7 +40,7 @@ CallInfo _info() => CallInfo.of(
 
 void main() {
   group('chainCallHooks', () {
-    test('bhv hooks 020 chained hooks start in order finish their observers in reverse and skip a no op hook', () {
+    test('chained hooks start in order finish their observers in reverse and skip a no op hook', tags: ['hooks020'], () {
       final log = <String>[];
       final hook = chainCallHooks([_Step('a', log), _Step('b', log), _Step('c', log)]);
 
@@ -71,7 +71,7 @@ void main() {
       );
     });
 
-    test('bhv langdart 026 a failing observer does not stop the others and its error is rethrown afterwards', () {
+    test('a failing observer does not stop the others and its error is rethrown afterwards', tags: ['langdart026'], () {
       final log = <String>[];
       final hook = chainCallHooks([_Step('a', log), _ThrowingStep(), _Step('b', log)]);
       final observer = hook.start(_info(), <String, String>{})!;
@@ -80,7 +80,7 @@ void main() {
       expect(log, equals(['start a', 'start b', 'finish b', 'finish a']));
     });
 
-    test('bhv langdart 027 each observer receives a header map that carries the edits made by the observers before it', () {
+    test('each observer receives a header map that carries the edits made by the observers before it', tags: ['langdart027'], () {
       final headers = <String, String>{};
       final hook = chainCallHooks([_Setter('X-One', '1'), _Setter('X-Two', '2')]);
 

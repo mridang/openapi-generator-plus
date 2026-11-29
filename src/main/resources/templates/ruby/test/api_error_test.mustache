@@ -5,7 +5,8 @@ require 'test_helper'
 describe {{moduleName}}::Errors::ApiError do
   parallelize_me!
 
-  it 'bhv_errors_004 exposes status code message body headers error body' do
+  # bhv: errors004
+  it 'exposes status code message body headers error body' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 404,
       message: 'not found',
@@ -20,7 +21,8 @@ describe {{moduleName}}::Errors::ApiError do
     assert_nil(err.error_body)
   end
 
-  it 'bhv_errors_090 an error with no response data keeps its body and headers as null rather than empty values' do
+  # bhv: errors090
+  it 'an error with no response data keeps its body and headers as null rather than empty values' do
     # apierror-responsebody-headers-nullable-split: nil is distinct from an
     # empty header map / empty body so a pre-response transport failure can
     # be encoded.
@@ -35,7 +37,8 @@ describe {{moduleName}}::Errors::ApiError do
     assert_nil(err.response_body)
   end
 
-  it 'bhv_errors_021 null headers and body mark transport no response' do
+  # bhv: errors021
+  it 'null headers and body mark transport no response' do
     # apierror-responsebody-headers-nullable-split: nil is distinct from an
     # empty header map / empty body so a pre-response transport failure can
     # be encoded.
@@ -50,14 +53,16 @@ describe {{moduleName}}::Errors::ApiError do
     assert_nil(err.response_body)
   end
 
-  it 'bhv_errors_019 is an Exception subclass with status in its string form' do
+  # bhv: errors019
+  it 'is an Exception subclass with status in its string form' do
     err = {{moduleName}}::Errors::ApiError.new(status_code: 500, message: 'boom')
 
     _(err).must_be_kind_of(StandardError)
     _(err.message).wont_be_empty
   end
 
-  it 'bhv_errors_022 omits empty headers and an empty body' do
+  # bhv: errors022
+  it 'omits empty headers and an empty body' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 404, message: 'missing', response_headers: {}, response_body: ''
     )
@@ -65,7 +70,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal("missing\nHTTP status code: 404")
   end
 
-  it 'bhv_errors_088 the rendered message omits the status header and body sections that are absent or empty' do
+  # bhv: errors088
+  it 'the rendered message omits the status header and body sections that are absent or empty' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 0, message: 'connection reset', response_headers: nil, response_body: nil
     )
@@ -73,7 +79,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal('connection reset')
   end
 
-  it 'bhv_errors_074 an error with no HTTP response renders its text as the message alone' do
+  # bhv: errors074
+  it 'an error with no HTTP response renders its text as the message alone' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 0, message: 'connection reset', response_headers: nil, response_body: nil
     )
@@ -81,7 +88,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal('connection reset')
   end
 
-  it 'bhv_errors_024 renders the message status headers and body' do
+  # bhv: errors024
+  it 'renders the message status headers and body' do
     headers = { 'x-id' => '1' }
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 500, message: 'boom', response_headers: headers, response_body: 'oops'
@@ -90,7 +98,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal("boom\nHTTP status code: 500\nResponse headers: {\"x-id\":\"1\"}\nResponse body: oops")
   end
 
-  it 'bhv_errors_086 a message truncates a body only above 1 Ki B and the full body stays on the error' do
+  # bhv: errors086
+  it 'a message truncates a body only above 1 Ki B and the full body stays on the error' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 502, message: 'bad gateway', response_headers: nil, response_body: 'a' * 3000
     )
@@ -99,7 +108,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.response_body.bytesize).must_equal 3000
   end
 
-  it 'bhv_misc_016 a rendered error body shows a fixed number of characters and states how many were omitted' do
+  # bhv: misc016
+  it 'a rendered error body shows a fixed number of characters and states how many were omitted' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 502, message: 'bad gateway', response_headers: nil, response_body: 'a' * 3000
     )
@@ -108,7 +118,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.response_body.bytesize).must_equal 3000
   end
 
-  it 'bhv_errors_065 the error text cuts a long response body at 1 Ki B and counts the bytes left out' do
+  # bhv: errors065
+  it 'the error text cuts a long response body at 1 Ki B and counts the bytes left out' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 502, message: 'bad gateway', response_headers: nil, response_body: 'a' * 3000
     )
@@ -117,7 +128,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.response_body.bytesize).must_equal 3000
   end
 
-  it 'bhv_errors_085 a control character in an error body appears escaped in the rendered message' do
+  # bhv: errors085
+  it 'a control character in an error body appears escaped in the rendered message' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 500, message: 'boom', response_headers: nil, response_body: "a\r\nb\tc\u0001"
     )
@@ -125,7 +137,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal("boom\nHTTP status code: 500\nResponse body: a\\r\\nb\\tc\\x01")
   end
 
-  it 'bhv_errors_001 escapes control characters in the rendered body' do
+  # bhv: errors001
+  it 'escapes control characters in the rendered body' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 500, message: 'boom', response_headers: nil, response_body: "a\r\nb\tc\u0001"
     )
@@ -133,7 +146,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal("boom\nHTTP status code: 500\nResponse body: a\\r\\nb\\tc\\x01")
   end
 
-  it 'bhv_errors_023 rendered form masks credential headers' do
+  # bhv: errors023
+  it 'rendered form masks credential headers' do
     headers = { 'set-cookie' => 'sid=abc', 'x-api-key' => 'k', 'x-id' => '1' }
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 500, message: 'boom', response_headers: headers, response_body: nil
@@ -143,7 +157,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.response_headers['set-cookie']).must_equal 'sid=abc'
   end
 
-  it 'bhv_errors_087 authorization cookie and challenge headers are masked in the rendered message' do
+  # bhv: errors087
+  it 'authorization cookie and challenge headers are masked in the rendered message' do
     headers = { 'WWW-Authenticate' => 'Bearer realm="x"', 'Proxy-Authenticate' => 'Basic', 'x-id' => '1' }
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 401, message: 'denied', response_headers: headers, response_body: nil
@@ -153,13 +168,15 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.response_headers['WWW-Authenticate']).must_equal 'Bearer realm="x"'
   end
 
-  it 'bhv_errors_064 an empty error message renders the default text like a missing one' do
+  # bhv: errors064
+  it 'an empty error message renders the default text like a missing one' do
     _({{moduleName}}::Errors::ApiError.new('').message).must_equal('Error message: the server returns an error')
     _({{moduleName}}::Errors::ApiError.new(message: '').message).must_equal('Error message: the server returns an error')
     _({{moduleName}}::Errors::ApiError.new.message).must_equal('Error message: the server returns an error')
   end
 
-  it 'bhv_errors_012 from Response without a request keeps the plain message' do
+  # bhv: errors012
+  it 'from Response without a request keeps the plain message' do
     err = {{moduleName}}::Errors::ApiError.from_response(404, { 'x-id' => '1' }, 'gone')
 
     _(err.detail_message).must_equal('API returned status code 404')
@@ -167,26 +184,30 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.to_s).must_equal(err.message)
   end
 
-  it 'bhv_errors_089 an error with no message whether null or empty renders a default message text' do
+  # bhv: errors089
+  it 'an error with no message whether null or empty renders a default message text' do
     _({{moduleName}}::Errors::ApiError.new(status_code: 500).detail_message).must_equal('Error message: the server returns an error')
     _({{moduleName}}::Errors::ApiError.new('').detail_message).must_equal('Error message: the server returns an error')
   end
 
   # Unified exception hierarchy: every SDK-thrown error must reach the
   # branded root ({{apiErrorParent}}) so a single rescue catches them all.
-  it 'bhv_errors_094 every SDK error including serialization network and OAuth errors is the root error' do
+  # bhv: errors094
+  it 'every SDK error including serialization network and OAuth errors is the root error' do
     err = {{moduleName}}::Errors::ApiError.new(status_code: 500, message: 'boom')
 
     _(err).must_be_kind_of({{apiErrorParent}})
   end
 
-  it 'bhv_errors_018 a typed error is an API error and the branded root of the SDK error family' do
+  # bhv: errors018
+  it 'a typed error is an API error and the branded root of the SDK error family' do
     err = {{moduleName}}::Errors::ApiError.new(status_code: 500, message: 'boom')
 
     _(err).must_be_kind_of({{apiErrorParent}})
   end
 
-  it 'bhv_errors_095 a typed error for a 4xx or 5xx status is found by its status class family check' do
+  # bhv: errors095
+  it 'a typed error for a 4xx or 5xx status is found by its status class family check' do
     err = {{moduleName}}::Errors::BadRequestError.new(message: 'bad input')
 
     _(err).must_be_kind_of({{moduleName}}::Errors::ClientError)
@@ -194,7 +215,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err).must_be_kind_of({{apiErrorParent}})
   end
 
-  it 'bhv_errors_080 a typed HTTP error is caught by a handler for the SDK root error and keeps its status code' do
+  # bhv: errors080
+  it 'a typed HTTP error is caught by a handler for the SDK root error and keeps its status code' do
     err = {{moduleName}}::Errors::BadRequestError.new(message: 'bad input')
 
     _(err).must_be_kind_of({{moduleName}}::Errors::ClientError)
@@ -202,7 +224,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err).must_be_kind_of({{apiErrorParent}})
   end
 
-  it 'bhv_misc_280 when a rendered message truncates a response body it states how many bytes were left out' do
+  # bhv: misc280
+  it 'when a rendered message truncates a response body it states how many bytes were left out' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 500, message: 'boom', response_headers: nil, response_body: 'c' * 1100
     )
@@ -210,19 +233,22 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_include '(76 more bytes)'
   end
 
-  it 'bhv_misc_281 headers from a received response are copied onto the error raised for that response' do
+  # bhv: misc281
+  it 'headers from a received response are copied onto the error raised for that response' do
     err = {{moduleName}}::Errors::ApiError.from_response(404, { 'x-request-id' => 'req-7' }, 'no such thing')
 
     _(err.response_headers).must_equal('x-request-id' => 'req-7')
   end
 
-  it 'bhv_misc_283 the packages root module re exports every error type in the error tree' do
+  # bhv: misc283
+  it 'the packages root module re exports every error type in the error tree' do
     %i[ApiError NetworkError NetworkTimeoutError SerializationError BadRequestError NotFoundError InternalServerError].each do |name|
       _({{moduleName}}::Errors.const_get(name)).must_be_kind_of Class
     end
   end
 
-  it 'bhv_misc_284 a typed error status such as 400 404 409 422 or 500 raises that typed error' do
+  # bhv: misc284
+  it 'a typed error status such as 400 404 409 422 or 500 raises that typed error' do
     {
       400 => {{moduleName}}::Errors::BadRequestError,
       403 => {{moduleName}}::Errors::ForbiddenError,
@@ -237,7 +263,8 @@ describe {{moduleName}}::Errors::ApiError do
     end
   end
 
-  it 'bhv_misc_024 a transport failure keeps the underlying transport error reachable as its cause' do
+  # bhv: misc024
+  it 'a transport failure keeps the underlying transport error reachable as its cause' do
     err = {{moduleName}}::Errors::NetworkTimeoutError.new(message: 'timed out')
 
     _(err).must_be_kind_of({{moduleName}}::Errors::NetworkError)
@@ -247,7 +274,8 @@ describe {{moduleName}}::Errors::ApiError do
     _({{moduleName}}::Errors::NetworkError.new(message: 'refused').status_code).must_equal(0)
   end
 
-  it 'bhv_errors_020 network exceptions extend api exception with status zero' do
+  # bhv: errors020
+  it 'network exceptions extend api exception with status zero' do
     err = {{moduleName}}::Errors::NetworkTimeoutError.new(message: 'timed out')
 
     _(err).must_be_kind_of({{moduleName}}::Errors::NetworkError)
@@ -257,17 +285,20 @@ describe {{moduleName}}::Errors::ApiError do
     _({{moduleName}}::Errors::NetworkError.new(message: 'refused').status_code).must_equal(0)
   end
 
-  it 'bhv_errors_084 an error built without an HTTP response reports a status code of zero by default' do
+  # bhv: errors084
+  it 'an error built without an HTTP response reports a status code of zero by default' do
     _({{moduleName}}::Errors::ApiError.new('connection reset').status_code).must_equal(0)
   end
 
-  it 'bhv_errors_025 serialization Exception is a Open APIException' do
+  # bhv: errors025
+  it 'serialization Exception is a Open APIException' do
     err = {{moduleName}}::Errors::SerializationError.new('boom')
 
     _(err).must_be_kind_of({{apiErrorParent}})
   end
 
-  it 'bhv_errors_046 oauth2 server exception message has three forms' do
+  # bhv: errors046
+  it 'oauth2 server exception message has three forms' do
     raw = {{moduleName}}::Errors::OAuth2ServerError.new(502, nil, nil, nil, '<html>bad gateway</html>')
     code = {{moduleName}}::Errors::OAuth2ServerError.new(400, 'invalid_grant', nil, nil, '{}')
     described = {{moduleName}}::Errors::OAuth2ServerError.new(400, 'invalid_grant', 'refresh token expired', nil, '{}')
@@ -277,7 +308,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(described.message).must_equal('Token request failed with status 400: invalid_grant -- refresh token expired')
   end
 
-  it 'bhv_errors_047 a typed internal server error is an API error a server error and the branded root' do
+  # bhv: errors047
+  it 'a typed internal server error is an API error a server error and the branded root' do
     err = {{moduleName}}::Errors::ApiError.from_response(500, {}, '{}')
 
     _(err).must_be_kind_of({{moduleName}}::Errors::InternalServerError)
@@ -285,7 +317,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err).must_be_kind_of({{apiErrorParent}})
   end
 
-  it 'bhv_errors_050 response headers render in the error text as compact sorted JSON' do
+  # bhv: errors050
+  it 'response headers render in the error text as compact sorted JSON' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 502, message: 'bad', response_headers: { 'b' => 'x/y', 'a' => '1' }
     )
@@ -293,13 +326,15 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal("bad\nHTTP status code: 502\nResponse headers: {\"a\":\"1\",\"b\":\"x/y\"}")
   end
 
-  it 'bhv_errors_051 an empty error message falls back to the generic error line' do
+  # bhv: errors051
+  it 'an empty error message falls back to the generic error line' do
     err = {{moduleName}}::Errors::ApiError.new(status_code: 0, message: '')
 
     _(err.message).must_equal('Error message: the server returns an error')
   end
 
-  it 'bhv_errors_052 a typed client error is caught by a base API error handler and chains to the root' do
+  # bhv: errors052
+  it 'a typed client error is caught by a base API error handler and chains to the root' do
     error = {{moduleName}}::Errors::BadRequestError.new(message: 'bad request')
     caught = _(-> { raise error }).must_raise({{moduleName}}::Errors::ApiError)
 
@@ -308,7 +343,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(caught).must_be_kind_of({{apiErrorParent}})
   end
 
-  it 'bhv_misc_023 a 5xx status with no specific class is a generic server error other statuses a generic error' do
+  # bhv: misc023
+  it 'a 5xx status with no specific class is a generic server error other statuses a generic error' do
     pinned = {
       {{moduleName}}::Errors::BadRequestError => 400,
       {{moduleName}}::Errors::UnauthorizedError => 401,
@@ -323,7 +359,8 @@ describe {{moduleName}}::Errors::ApiError do
     pinned.each { |klass, status| _(klass.new(message: 'x').status_code).must_equal(status, klass.name) }
   end
 
-  it 'bhv_errors_053 each named error pins its own HTTP status code' do
+  # bhv: errors053
+  it 'each named error pins its own HTTP status code' do
     pinned = {
       {{moduleName}}::Errors::BadRequestError => 400,
       {{moduleName}}::Errors::UnauthorizedError => 401,
@@ -338,7 +375,8 @@ describe {{moduleName}}::Errors::ApiError do
     pinned.each { |klass, status| _(klass.new(message: 'x').status_code).must_equal(status, klass.name) }
   end
 
-  it 'bhv_errors_055 status error constructors default the response context to null' do
+  # bhv: errors055
+  it 'status error constructors default the response context to null' do
     err = {{moduleName}}::Errors::BadRequestError.new
 
     _(err.status_code).must_equal(400)
@@ -347,7 +385,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.error_body).must_be_nil
   end
 
-  it 'bhv_errors_045 the OAuth2 errors are rooted at the branded base not at Api Error' do
+  # bhv: errors045
+  it 'the OAuth2 errors are rooted at the branded base not at Api Error' do
     token_err = {{moduleName}}::Errors::OAuth2TokenError.new('missing access_token')
     server_err = {{moduleName}}::Errors::OAuth2ServerError.new(400, 'invalid_grant', nil, nil, '{}')
 
@@ -359,7 +398,8 @@ describe {{moduleName}}::Errors::ApiError do
 
   # Requiring the gem loads the whole error tree, every class in Errors,
   # whatever security schemes the spec declares.
-  it 'bhv_errors_002 every status exception carries the request context' do
+  # bhv: errors002
+  it 'every status exception carries the request context' do
     %w[
       {{apiErrorParentSimpleName}} ApiError ClientError ServerError BadRequestError UnauthorizedError
       ForbiddenError NotFoundError ConflictError UnprocessableEntityError TooManyRequestsError
@@ -374,7 +414,8 @@ describe {{moduleName}}::Errors::ApiError do
     end
   end
 
-  it 'bhv_errors_006 from response maps every status to its exception' do
+  # bhv: errors006
+  it 'from response maps every status to its exception' do
     {
       400 => {{moduleName}}::Errors::BadRequestError,
       401 => {{moduleName}}::Errors::UnauthorizedError,
@@ -410,21 +451,24 @@ describe {{moduleName}}::Errors::ApiError do
     end
   end
 
-  it 'bhv_misc_025 a typed operation call fails when the server answers with a client error status' do
+  # bhv: misc025
+  it 'a typed operation call fails when the server answers with a client error status' do
     err = {{moduleName}}::Errors::ApiError.from_response(401, { 'x-request-id' => 'abc' }, '{"code":7}')
 
     _(err).must_be_instance_of({{moduleName}}::Errors::UnauthorizedError)
     _(err.status_code).must_equal(401)
   end
 
-  it 'bhv_errors_071 a 401 response surfaces as an unauthorized error' do
+  # bhv: errors071
+  it 'a 401 response surfaces as an unauthorized error' do
     err = {{moduleName}}::Errors::ApiError.from_response(401, { 'x-request-id' => 'abc' }, '{"code":7}')
 
     _(err).must_be_instance_of({{moduleName}}::Errors::UnauthorizedError)
     _(err.status_code).must_equal(401)
   end
 
-  it 'bhv_errors_096 a status outside a class range is not classified into that class' do
+  # bhv: errors096
+  it 'a status outside a class range is not classified into that class' do
     # The 5xx arm is bounded at < 600: a status outside 400-599 yields the
     # base ApiError, never ServerError.
     err = {{moduleName}}::Errors::ApiError.from_response(600, { 'x-request-id' => 'abc' }, nil)
@@ -434,7 +478,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.status_code).must_equal(600)
   end
 
-  it 'bhv_errors_056 a status at or above 600 yields the base error and not a server error' do
+  # bhv: errors056
+  it 'a status at or above 600 yields the base error and not a server error' do
     # The 5xx arm is bounded at < 600: a status outside 400-599 yields the
     # base ApiError, never ServerError.
     err = {{moduleName}}::Errors::ApiError.from_response(600, { 'x-request-id' => 'abc' }, nil)
@@ -444,7 +489,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.status_code).must_equal(600)
   end
 
-  it 'bhv_errors_009 a deeply nested error body is refused' do
+  # bhv: errors009
+  it 'a deeply nested error body is refused' do
     # The error body is attacker-controlled, so parsing is depth-capped: an
     # over-deep payload leaves error_body nil instead of exhausting the stack.
     body = ('[' * 2000) + (']' * 2000)
@@ -456,13 +502,15 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.error_body).must_be_nil
   end
 
-  it 'bhv_errors_008 a BOM prefixed error body is parsed' do
+  # bhv: errors008
+  it 'a BOM prefixed error body is parsed' do
     err = {{moduleName}}::Errors::ApiError.from_response(400, {}, "\uFEFF{\"code\":7}")
 
     _(err.error_body).must_equal('code' => 7)
   end
 
-  it 'bhv_errors_005 from response leaves the error body null when the body is not json' do
+  # bhv: errors005
+  it 'from response leaves the error body null when the body is not json' do
     err = {{moduleName}}::Errors::ApiError.from_response(500, {}, '<html>oops</html>')
 
     _(err).must_be_instance_of({{moduleName}}::Errors::InternalServerError)
@@ -471,7 +519,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.error_body).must_be_nil
   end
 
-  it 'bhv_errors_013 get typed error body deserializes the body into the given class' do
+  # bhv: errors013
+  it 'get typed error body deserializes the body into the given class' do
     # Built through from_response, the way a real response reaches a caller:
     # the typed body must come out of the raw body, not out of whatever the
     # generic parse happened to leave behind.
@@ -483,19 +532,22 @@ describe {{moduleName}}::Errors::ApiError do
     _(body.name).must_equal('Dogs')
   end
 
-  it 'bhv_errors_015 get typed error body returns null when there is no response body' do
+  # bhv: errors015
+  it 'get typed error body returns null when there is no response body' do
     err = {{moduleName}}::Errors::ApiError.from_response(500, {}, '')
 
     assert_nil(err.typed_error_body('Category'))
   end
 
-  it 'bhv_errors_016 get Typed Error Body returns null for an empty response body' do
+  # bhv: errors016
+  it 'get Typed Error Body returns null for an empty response body' do
     err = {{moduleName}}::Errors::ApiError.from_response(0, nil, nil)
 
     assert_nil(err.typed_error_body('Category'))
   end
 
-  it 'bhv_errors_014 get typed error body ignores extraneous fields not on the model' do
+  # bhv: errors014
+  it 'get typed error body ignores extraneous fields not on the model' do
     err = {{moduleName}}::Errors::ApiError.from_response(422, {}, '{"id":1,"name":"Cat","extra":"drop-me"}')
 
     body = err.typed_error_body('Category')
@@ -504,38 +556,44 @@ describe {{moduleName}}::Errors::ApiError do
     _(body.name).must_equal('Cat')
   end
 
-  it 'bhv_misc_018 a token endpoint error with a non JSON body keeps its status and the raw body text' do
+  # bhv: misc018
+  it 'a token endpoint error with a non JSON body keeps its status and the raw body text' do
     err = {{moduleName}}::Errors::OAuth2ServerError.new(502, nil, nil, nil, '<html>bad gateway</html>')
 
     _(err.message).must_equal('Token request failed with status 502: <html>bad gateway</html>')
   end
 
-  it 'bhv_authoauthtwotokenmgr_047 an OAuth2 server error without an error code names the status and the raw body' do
+  # bhv: authoauthtwotokenmgr047
+  it 'an OAuth2 server error without an error code names the status and the raw body' do
     err = {{moduleName}}::Errors::OAuth2ServerError.new(502, nil, nil, nil, '<html>bad gateway</html>')
 
     _(err.message).must_equal('Token request failed with status 502: <html>bad gateway</html>')
   end
 
-  it 'bhv_errors_049 an OAuth2 server error message names the status and the error code' do
+  # bhv: errors049
+  it 'an OAuth2 server error message names the status and the error code' do
     err = {{moduleName}}::Errors::OAuth2ServerError.new(400, 'invalid_grant', nil, nil, '{}')
 
     _(err.message).must_equal('Token request failed with status 400: invalid_grant')
   end
 
-  it 'bhv_misc_286 an OAuth server error message names both its HTTP status and its OAuth error code' do
+  # bhv: misc286
+  it 'an OAuth server error message names both its HTTP status and its OAuth error code' do
     err = {{moduleName}}::Errors::OAuth2ServerError.new(400, 'invalid_grant', 'refresh token expired', nil, '{}')
 
     _(err.message).must_equal('Token request failed with status 400: invalid_grant -- refresh token expired')
   end
 
-  it 'bhv_errors_044 every error lives in the errors package and the package root exports it' do
+  # bhv: errors044
+  it 'every error lives in the errors package and the package root exports it' do
     klasses = {{moduleName}}::Errors.constants.map { |name| {{moduleName}}::Errors.const_get(name) }
                                     .grep(Class)
     _(klasses).wont_be_empty
     klasses.each { |klass| _(klass.name.start_with?('{{moduleName}}::Errors::')).must_equal true }
   end
 
-  it 'bhv_errors_010 from Response keeps a scalar json body as the error body' do
+  # bhv: errors010
+  it 'from Response keeps a scalar json body as the error body' do
     err = {{moduleName}}::Errors::ApiError.from_response(500, {}, '"upstream unavailable"')
 
     _(err.response_body).must_equal('"upstream unavailable"')
@@ -554,7 +612,8 @@ describe {{moduleName}}::Errors::ApiError do
     end
   end
 
-  it 'bhv_errors_003 every status specific error accepts an optional cause' do
+  # bhv: errors003
+  it 'every status specific error accepts an optional cause' do
     inner = StandardError.new('transport')
     [
       {{moduleName}}::Errors::BadRequestError, {{moduleName}}::Errors::UnauthorizedError,
@@ -565,7 +624,8 @@ describe {{moduleName}}::Errors::ApiError do
     end
   end
 
-  it 'bhv_misc_019 a request target shown in an error is reduced to its path without query or fragment' do
+  # bhv: misc019
+  it 'a request target shown in an error is reduced to its path without query or fragment' do
     err = {{moduleName}}::Errors::ApiError.from_response(404, {}, nil,
                                                          request_method: 'get', request_path: '/items/1?token=abc')
 
@@ -573,7 +633,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.request_path).must_equal '/items/1'
   end
 
-  it 'bhv_errors_007 from response records the request method and path without the query string' do
+  # bhv: errors007
+  it 'from response records the request method and path without the query string' do
     err = {{moduleName}}::Errors::ApiError.from_response(404, {}, nil,
                                                          request_method: 'get', request_path: '/items/1?token=abc')
 
@@ -581,7 +642,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.request_path).must_equal '/items/1'
   end
 
-  it 'bhv_misc_021 the request path an error reports keeps the base URL path prefix and drops the query' do
+  # bhv: misc021
+  it 'the request path an error reports keeps the base URL path prefix and drops the query' do
     err = {{moduleName}}::Errors::ApiError.from_response(404, {}, nil,
                                                          request_method: 'delete', request_path: '/items/1')
 
@@ -590,7 +652,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal "API returned status code 404\nHTTP status code: 404\nRequest: DELETE /items/1"
   end
 
-  it 'bhv_errors_011 from Response names the request in the message and the fields' do
+  # bhv: errors011
+  it 'from Response names the request in the message and the fields' do
     err = {{moduleName}}::Errors::ApiError.from_response(404, {}, nil,
                                                          request_method: 'delete', request_path: '/items/1')
 
@@ -599,7 +662,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_equal "API returned status code 404\nHTTP status code: 404\nRequest: DELETE /items/1"
   end
 
-  it 'bhv_misc_020 the rendered error text shows the request line only when the method and path are known' do
+  # bhv: misc020
+  it 'the rendered error text shows the request line only when the method and path are known' do
     err = {{moduleName}}::Errors::ApiError.from_response(500, {}, nil,
                                                          request_method: 'get', request_path: '/items?api_key=secret')
 
@@ -607,7 +671,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).wont_include 'secret'
   end
 
-  it 'bhv_errors_026 the request method and path appear on their own line and never carry the query string' do
+  # bhv: errors026
+  it 'the request method and path appear on their own line and never carry the query string' do
     err = {{moduleName}}::Errors::ApiError.from_response(500, {}, nil,
                                                          request_method: 'get', request_path: '/items?api_key=secret')
 
@@ -615,41 +680,47 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).wont_include 'secret'
   end
 
-  it 'bhv_errors_030 get Typed Error Body returns null when there is no response body' do
+  # bhv: errors030
+  it 'the typed error body accessor returns null without a response body' do
     err = {{moduleName}}::Errors::ApiError.from_response(500, {}, nil)
 
     assert_nil(err.typed_error_body('Category'))
   end
 
-  it 'bhv_misc_015 a typed error body that is valid JSON but not an object is refused with a serialization error' do
+  # bhv: misc015
+  it 'a typed error body that is valid JSON but not an object is refused with a serialization error' do
     err = {{moduleName}}::Errors::ApiError.from_response(400, {}, '<html>oops</html>')
 
     raised = assert_raises({{moduleName}}::Errors::SerializationError) { err.typed_error_body('Category') }
     _(raised).must_be_instance_of({{moduleName}}::Errors::SerializationError)
   end
 
-  it 'bhv_errors_017 get Typed Error Body throws Serialization Exception for malformed JSON' do
+  # bhv: errors017
+  it 'get Typed Error Body throws Serialization Exception for malformed JSON' do
     err = {{moduleName}}::Errors::ApiError.from_response(400, {}, '<html>oops</html>')
 
     raised = assert_raises({{moduleName}}::Errors::SerializationError) { err.typed_error_body('Category') }
     _(raised).must_be_instance_of({{moduleName}}::Errors::SerializationError)
   end
 
-  it 'bhv_errors_093 an error built from a response exposes the decoded error body alongside the raw body' do
+  # bhv: errors093
+  it 'an error built from a response exposes the decoded error body alongside the raw body' do
     with_bom = {{moduleName}}::Errors::ApiError.from_response(400, {}, "﻿{\"id\":42,\"name\":\"Dogs\"}")
     without_bom = {{moduleName}}::Errors::ApiError.from_response(400, {}, '{"id":42,"name":"Dogs"}')
 
     _(with_bom.typed_error_body('Category').to_h).must_equal(without_bom.typed_error_body('Category').to_h)
   end
 
-  it 'bhv_errors_072 a typed view of an error body with a byte order mark decodes the same as without it' do
+  # bhv: errors072
+  it 'a typed view of an error body with a byte order mark decodes the same as without it' do
     with_bom = {{moduleName}}::Errors::ApiError.from_response(400, {}, "﻿{\"id\":42,\"name\":\"Dogs\"}")
     without_bom = {{moduleName}}::Errors::ApiError.from_response(400, {}, '{"id":42,"name":"Dogs"}')
 
     _(with_bom.typed_error_body('Category').to_h).must_equal(without_bom.typed_error_body('Category').to_h)
   end
 
-  it 'bhv_errors_073 an error body within the shared depth limit is parsed and kept as structured data' do
+  # bhv: errors073
+  it 'an error body within the shared depth limit is parsed and kept as structured data' do
     depth = 150
     err = {{moduleName}}::Errors::ApiError.from_response(400, {}, ('[' * depth) + (']' * depth))
 
@@ -662,7 +733,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(nesting).must_equal depth
   end
 
-  it 'bhv_errors_075 a rendered error body cut at its size limit never splits a multi byte character' do
+  # bhv: errors075
+  it 'a rendered error body cut at its size limit never splits a multi byte character' do
     err = {{moduleName}}::Errors::ApiError.new(
       status_code: 500, message: 'boom', response_headers: nil, response_body: "a#{'é' * 600}"
     )
@@ -671,7 +743,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(err.message).must_include '... (178 more bytes)'
   end
 
-  it 'bhv_misc_026 configuration mistakes and wrong call order produce errors that are not API errors' do
+  # bhv: misc026
+  it 'configuration mistakes and wrong call order produce errors that are not API errors' do
     inner = nil
     wrapped = begin
       begin
@@ -689,7 +762,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(wrapped.cause).wont_be_kind_of {{apiErrorParent}}
   end
 
-  it 'bhv_errors_076 an error the SDK did not raise is not classified as one of its own even when wrapped' do
+  # bhv: errors076
+  it 'an error the SDK did not raise is not classified as one of its own even when wrapped' do
     inner = nil
     wrapped = begin
       begin
@@ -707,7 +781,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(wrapped.cause).wont_be_kind_of {{apiErrorParent}}
   end
 
-  it 'bhv_errors_201 an error is retryable exactly for the statuses the client retries' do
+  # bhv: errors201
+  it 'an error is retryable exactly for the statuses the client retries' do
     [408, 409, 429, 500, 502, 503, 504, 599].each do |status|
       assert {{moduleName}}::Errors::ApiError.from_response(status, {}, nil).retryable?, "status #{status}"
     end
@@ -716,7 +791,8 @@ describe {{moduleName}}::Errors::ApiError do
     end
   end
 
-  it 'bhv_errors_202 an error exposes the x request id response header as its request id' do
+  # bhv: errors202
+  it 'an error exposes the x request id response header as its request id' do
     errors = {{moduleName}}::Errors
 
     _(errors::ApiError.from_response(500, { 'X-Request-ID' => 'abc' }, nil).request_id).must_equal 'abc'
@@ -725,7 +801,8 @@ describe {{moduleName}}::Errors::ApiError do
     assert_nil(errors::ApiError.new('no response').request_id)
   end
 
-  it 'bhv_misc_080 a response body is decoded with the schema of its own status code so other bodies are refused' do
+  # bhv: misc080
+  it 'a response body is decoded with the schema of its own status code so other bodies are refused' do
     errors = {{moduleName}}::Errors
     tagged = lambda do |tag|
       Class.new do
@@ -744,7 +821,8 @@ describe {{moduleName}}::Errors::ApiError do
     _(from.call(404, nil)).must_be_instance_of errors::NotFoundError
   end
 
-  it 'bhv_errors_203 the error factory of an operation is chosen by exact status then range then default' do
+  # bhv: errors203
+  it 'the error factory of an operation is chosen by exact status then range then default' do
     errors = {{moduleName}}::Errors
     tagged = lambda do |tag|
       Class.new do
@@ -766,7 +844,8 @@ describe {{moduleName}}::Errors::ApiError do
 {{#errorSchemas}}
 {{#-first}}
 
-  it 'bhv_errors_204 a body that does not match its declared error schema keeps the raw body and a cause' do
+  # bhv: errors204
+  it 'a body that does not match its declared error schema keeps the raw body and a cause' do
     err = {{moduleName}}::Errors::{{{className}}}.from_error_response({{sampleStatus}}, {}, '[1, 2')
     status = {{moduleName}}::Errors::ApiError.from_response({{sampleStatus}}, {}, '[1, 2')
 

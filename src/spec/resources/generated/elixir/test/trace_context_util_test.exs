@@ -32,49 +32,57 @@ defmodule PetstoreClient.TraceContextUtilTest do
   end
 
   describe "inject_trace_context/1" do
-    test "bhv tracing 007 no op without tracer" do
+    @tag bhv: "tracing007"
+    test "no op without tracer" do
       headers = %{}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result == %{}
     end
 
-    test "bhv tracing 003 empty headers do not cause exception" do
+    @tag bhv: "tracing003"
+    test "empty headers do not cause exception" do
       headers = %{}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result == %{}
     end
 
-    test "bhv tracing 001 does not inject traceparent without OTel" do
+    @tag bhv: "tracing001"
+    test "does not inject traceparent without OTel" do
       headers = %{}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       refute Map.has_key?(result, "traceparent")
     end
 
-    test "bhv tracing 002 does not inject tracestate without OTel" do
+    @tag bhv: "tracing002"
+    test "does not inject tracestate without OTel" do
       headers = %{}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       refute Map.has_key?(result, "tracestate")
     end
 
-    test "bhv tracing 010 preserves Authorization header" do
+    @tag bhv: "tracing010"
+    test "preserves Authorization header" do
       headers = %{"Authorization" => "Bearer token123"}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result["Authorization"] == "Bearer token123"
     end
 
-    test "bhv tracing 011 preserves Content Type header" do
+    @tag bhv: "tracing011"
+    test "preserves Content Type header" do
       headers = %{"Content-Type" => "application/json"}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result["Content-Type"] == "application/json"
     end
 
-    test "bhv tracing 012 preserves X Request ID header" do
+    @tag bhv: "tracing012"
+    test "preserves X Request ID header" do
       headers = %{"X-Request-ID" => "req-12345"}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result["X-Request-ID"] == "req-12345"
     end
 
-    test "bhv tracing 009 preserves all existing headers" do
+    @tag bhv: "tracing009"
+    test "preserves all existing headers" do
       headers = %{
         "Authorization" => "Bearer token",
         "Content-Type" => "application/json",
@@ -89,7 +97,8 @@ defmodule PetstoreClient.TraceContextUtilTest do
     end
   end
 
-  test "bhv misc 002 a trace propagator the caller registers injects trace context and keeps existing headers" do
+  @tag bhv: "misc002"
+  test "a trace propagator the caller registers injects trace context and keeps existing headers" do
     previous = :opentelemetry.get_text_map_injector()
     :opentelemetry.set_text_map_injector(MarkedPropagator)
     on_exit(fn -> :opentelemetry.set_text_map_injector(previous) end)
@@ -117,7 +126,8 @@ defmodule PetstoreClient.TraceContextUtilTest do
       :ok
     end
 
-    test "bhv tracing 006 injects traceparent when a span is active" do
+    @tag bhv: "tracing006"
+    test "injects traceparent when a span is active" do
       Tracer.with_span "request" do
         headers = PetstoreClient.TraceContextUtil.inject_trace_context(%{})
         assert headers["traceparent"] == traceparent(Tracer.current_span_ctx(), "01")
@@ -126,7 +136,8 @@ defmodule PetstoreClient.TraceContextUtilTest do
       assert_receive {:span, _span}
     end
 
-    test "bhv tracing 005 includes tracestate when present on the active span" do
+    @tag bhv: "tracing005"
+    test "includes tracestate when present on the active span" do
       remote_parent("01", "vendor=value")
 
       Tracer.with_span "request" do
@@ -135,7 +146,8 @@ defmodule PetstoreClient.TraceContextUtilTest do
       end
     end
 
-    test "bhv tracing 008 omits tracestate when empty on the active span" do
+    @tag bhv: "tracing008"
+    test "omits tracestate when empty on the active span" do
       Tracer.with_span "request" do
         headers = PetstoreClient.TraceContextUtil.inject_trace_context(%{})
         assert Map.has_key?(headers, "traceparent")
@@ -143,7 +155,8 @@ defmodule PetstoreClient.TraceContextUtilTest do
       end
     end
 
-    test "bhv tracing 004 formats trace flags correctly on the active span" do
+    @tag bhv: "tracing004"
+    test "formats trace flags correctly on the active span" do
       Tracer.with_span "sampled" do
         headers = PetstoreClient.TraceContextUtil.inject_trace_context(%{})
         assert headers["traceparent"] == traceparent(Tracer.current_span_ctx(), "01")

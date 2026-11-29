@@ -28,7 +28,8 @@ func createImplicitAuthenticator() *oauth.OAuth2ImplicitAuthenticator {
 	)
 }
 
-func TestBhvAuthoauthtwoimplicit003_OAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithResponseTypeToken(t *testing.T) {
+// bhv: authoauthtwoimplicit003
+func TestOAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithResponseTypeToken(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -42,7 +43,8 @@ func TestBhvAuthoauthtwoimplicit003_OAuth2ImplicitAuthenticator_BuildsAuthorizat
 	}
 }
 
-func TestBhvAuthoauthtwoimplicit002_OAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithClientId(t *testing.T) {
+// bhv: authoauthtwoimplicit002
+func TestOAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithClientId(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -53,7 +55,8 @@ func TestBhvAuthoauthtwoimplicit002_OAuth2ImplicitAuthenticator_BuildsAuthorizat
 	}
 }
 
-func TestBhvAuthoauthtwoimplicit004_OAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithScopes(t *testing.T) {
+// bhv: authoauthtwoimplicit004
+func TestOAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithScopes(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -67,7 +70,8 @@ func TestBhvAuthoauthtwoimplicit004_OAuth2ImplicitAuthenticator_BuildsAuthorizat
 // SetAccessToken runs on a callback goroutine while requests read the token on
 // others. Run under the race detector (make test), this fails when the token is
 // an unguarded field.
-func TestBhvMisc001_OAuth2ImplicitAuthenticator_ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken(t *testing.T) {
+// bhv: misc001
+func TestOAuth2ImplicitAuthenticator_ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -94,7 +98,8 @@ func TestBhvMisc001_OAuth2ImplicitAuthenticator_ReplacingTheAccessTokenWhileOthe
 }
 
 // The per-scheme wrapper requests the scopes its security scheme declares.
-func TestBhvAuthoauthtwoimplicit006_OAuth2ImplicitAuthenticator_GeneratedSchemeWrapperUsesItsSpecUrlAndScopes(t *testing.T) {
+// bhv: authoauthtwoimplicit006
+func TestOAuth2ImplicitAuthenticator_GeneratedSchemeWrapperUsesItsSpecUrlAndScopes(t *testing.T) {
 	t.Parallel()
 	auth, err := oauth.NewBrowserAuthImplicitAuthenticator("https://api.example.com", "my-client-id")
 	if err != nil {
@@ -108,7 +113,8 @@ func TestBhvAuthoauthtwoimplicit006_OAuth2ImplicitAuthenticator_GeneratedSchemeW
 	}
 }
 
-func TestBhvAuthoauthtwoimplicit005_OAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithState(t *testing.T) {
+// bhv: authoauthtwoimplicit005
+func TestOAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithState(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -119,7 +125,8 @@ func TestBhvAuthoauthtwoimplicit005_OAuth2ImplicitAuthenticator_BuildsAuthorizat
 	}
 }
 
-func TestBhvAuthoauthtwoimplicit007_OAuth2ImplicitAuthenticator_GetAuthHeadersReturnsBearerAfterSetAccessToken(t *testing.T) {
+// bhv: authoauthtwoimplicit007
+func TestOAuth2ImplicitAuthenticator_GetAuthHeadersReturnsBearerAfterSetAccessToken(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 	if err := auth.SetAccessToken("implicit-tok"); err != nil {
@@ -135,7 +142,8 @@ func TestBhvAuthoauthtwoimplicit007_OAuth2ImplicitAuthenticator_GetAuthHeadersRe
 
 // A request made before SetAccessToken is a wrong call order: the sentinel is
 // returned, never a panic, and AuthHeaders degrades to an empty map.
-func TestBhvAuthoauthtwoimplicit012_OAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenNotSet(t *testing.T) {
+// bhv: authoauthtwoimplicit012
+func TestOAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenNotSet(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -157,7 +165,8 @@ func TestBhvAuthoauthtwoimplicit012_OAuth2ImplicitAuthenticator_ThrowsWhenAccess
 // A non-ASCII access token is refused with the RFC 7230 message.
 // An access token may contain a horizontal tab (RFC 7230 §3.2.6 allows it in a
 // field value), and the Bearer header carries it unchanged.
-func TestBhvAuthoauthtwoimplicit016_OAuth2ImplicitAuthenticator_AnImplicitAccessTokenMayContainATab(t *testing.T) {
+// bhv: authoauthtwoimplicit016
+func TestOAuth2ImplicitAuthenticator_AnImplicitAccessTokenMayContainATab(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 	if err := auth.SetAccessToken("tok\tvalue"); err != nil {
@@ -168,7 +177,8 @@ func TestBhvAuthoauthtwoimplicit016_OAuth2ImplicitAuthenticator_AnImplicitAccess
 	}
 }
 
-func TestBhvAuthoauthtwoimplicit014_OAuth2ImplicitAuthenticator_RejectsANonASCIIAccessTokenWithTheRFC7230Message(t *testing.T) {
+// bhv: authoauthtwoimplicit014
+func TestOAuth2ImplicitAuthenticator_RejectsANonASCIIAccessTokenWithTheRFC7230Message(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 	if err := auth.SetAccessToken("caf\u00e9"); !errors.Is(err, oauth.ErrInvalidAccessToken) {
@@ -180,7 +190,8 @@ func TestBhvAuthoauthtwoimplicit014_OAuth2ImplicitAuthenticator_RejectsANonASCII
 
 // F-A5-04: a token that would inject a header is rejected with
 // ErrInvalidAccessToken, never a panic, and the previous token is kept.
-func TestBhvAuthoauthtwoimplicit013_OAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenSetToEmpty(t *testing.T) {
+// bhv: authoauthtwoimplicit013
+func TestOAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenSetToEmpty(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 	for _, bad := range []string{"tok\r\nInjected: yes", "ñoño", "tok\x00"} {
@@ -195,7 +206,8 @@ func TestBhvAuthoauthtwoimplicit013_OAuth2ImplicitAuthenticator_ThrowsWhenAccess
 	}
 }
 
-func TestBhvAuthoauthtwoimplicit010_OAuth2ImplicitAuthenticator_RedactsSecret(t *testing.T) {
+// bhv: authoauthtwoimplicit010
+func TestOAuth2ImplicitAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 	if err := auth.SetAccessToken("implicit-tok"); err != nil {
@@ -211,7 +223,8 @@ func TestBhvAuthoauthtwoimplicit010_OAuth2ImplicitAuthenticator_RedactsSecret(t 
 	}
 }
 
-func TestBhvAuthoauthtwoimplicit008_OAuth2ImplicitAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
+// bhv: authoauthtwoimplicit008
+func TestOAuth2ImplicitAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -222,7 +235,8 @@ func TestBhvAuthoauthtwoimplicit008_OAuth2ImplicitAuthenticator_GetHostReturnsCo
 
 // The authorize URL is a URL, not a form body: a space between scopes is %20,
 // never a plus, which a strict server reads as a literal plus.
-func TestBhvLanggo061_OAuth2ImplicitAuthenticator_Oauth2ImplicitAuthenticatorAuthorizeUrlEncodesScopeSpacesAsPercent20(t *testing.T) {
+// bhv: langgo061
+func TestOAuth2ImplicitAuthenticator_Oauth2ImplicitAuthenticatorAuthorizeUrlEncodesScopeSpacesAsPercent20(t *testing.T) {
 	t.Parallel()
 	url := createImplicitAuthenticator().BuildAuthorizationURL("")
 
@@ -236,7 +250,8 @@ func TestBhvLanggo061_OAuth2ImplicitAuthenticator_Oauth2ImplicitAuthenticatorAut
 
 // Exactly `-._~` stays literal in the authorize URL's client_id, scope and
 // state, and `*`, `!`, `'`, `(` and `)` are percent-encoded.
-func TestBhvAuthoauthtwoimplicit001_OAuth2ImplicitAuthenticator_TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde(t *testing.T) {
+// bhv: authoauthtwoimplicit001
+func TestOAuth2ImplicitAuthenticator_TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde(t *testing.T) {
 	t.Parallel()
 	authObj := oauth.NewOAuth2ImplicitAuthenticator(
 		"https://api.example.com",
@@ -259,7 +274,8 @@ func TestBhvAuthoauthtwoimplicit001_OAuth2ImplicitAuthenticator_TheImplicitAutho
 }
 
 // An empty state is left out of the authorization URL.
-func TestBhvAuthoauthtwoimplicit009_OAuth2ImplicitAuthenticator_OmitsAnEmptyStateFromTheAuthorizationUrl(t *testing.T) {
+// bhv: authoauthtwoimplicit009
+func TestOAuth2ImplicitAuthenticator_OmitsAnEmptyStateFromTheAuthorizationUrl(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
 
@@ -269,7 +285,8 @@ func TestBhvAuthoauthtwoimplicit009_OAuth2ImplicitAuthenticator_OmitsAnEmptyStat
 }
 
 // The printed form names the non-secret fields.
-func TestBhvAuthoauthtwoimplicit011_OAuth2ImplicitAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
+// bhv: authoauthtwoimplicit011
+func TestOAuth2ImplicitAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
 	t.Parallel()
 	repr := createImplicitAuthenticator().String()
 	for _, want := range []string{
@@ -285,7 +302,8 @@ func TestBhvAuthoauthtwoimplicit011_OAuth2ImplicitAuthenticator_TheRedactedReprS
 }
 
 // The authorize URL carries its parameters in the one order every SDK shares.
-func TestBhvAuth019_OAuth2ImplicitAuthenticator_TheAuthorizationURLAndTokenRequestBodiesKeepOneFixedParameterOrderAndEncoding(t *testing.T) {
+// bhv: auth019
+func TestOAuth2ImplicitAuthenticator_TheAuthorizationURLAndTokenRequestBodiesKeepOneFixedParameterOrderAndEncoding(t *testing.T) {
 	t.Parallel()
 	url := createImplicitAuthenticator().BuildAuthorizationURL("s")
 
@@ -296,7 +314,8 @@ func TestBhvAuth019_OAuth2ImplicitAuthenticator_TheAuthorizationURLAndTokenReque
 }
 
 // The implicit flow builds an exact authorize URL with response_type token and the scopes percent-encoded as %20.
-func TestBhvAuth049_OAuth2ImplicitAuthenticator_TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes(t *testing.T) {
+// bhv: auth049
+func TestOAuth2ImplicitAuthenticator_TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes(t *testing.T) {
 	t.Parallel()
 	a := createImplicitAuthenticator()
 

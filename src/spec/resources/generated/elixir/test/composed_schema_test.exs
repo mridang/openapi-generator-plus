@@ -6,21 +6,24 @@ defmodule PetstoreClient.ComposedSchemaTest do
   # -- oneOf with discriminator: PetFood --
 
   describe "oneOf with discriminator PetFood" do
-    test "bhv unions 012 pet Food deserialize dry food" do
+    @tag bhv: "unions012"
+    test "pet Food deserialize dry food" do
       json = ~s({"foodType":"dry","weightKg":2.5})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
 
       assert %PetstoreClient.Models.DryFood{} = result
     end
 
-    test "bhv unions 013 pet Food deserialize wet food" do
+    @tag bhv: "unions013"
+    test "pet Food deserialize wet food" do
       json = ~s({"foodType":"wet","volumeMl":400})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
 
       assert %PetstoreClient.Models.WetFood{} = result
     end
 
-    test "bhv unions 016 raises Serialization Error for unknown discriminator value" do
+    @tag bhv: "unions016"
+    test "raises Serialization Error for unknown discriminator value" do
       # Gap L: union deserialise with an unmapped discriminator now
       # raises instead of silently returning nil. Aligns Elixir with
       # Python / Swift / Dart / Go / Rust.
@@ -31,7 +34,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv unions 015 raises Serialization Error for missing discriminator" do
+    @tag bhv: "unions015"
+    test "raises Serialization Error for missing discriminator" do
       # A payload omitting the discriminator field entirely cannot route to
       # any variant; the union build raises instead of silently returning nil.
       # Aligns Elixir with Python / Swift / PHP / Ruby / Dart / Rust.
@@ -42,7 +46,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv langelixir 003 an array body where an object is expected raises a serialization error not an access error" do
+    @tag bhv: "langelixir003"
+    test "an array body where an object is expected raises a serialization error not an access error" do
       err =
         assert_raise PetstoreClient.Errors.SerializationError, fn ->
           PetstoreClient.ObjectSerializer.deserialize("[1,2]", "PetFood")
@@ -51,7 +56,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert err.message == "Expected a JSON object for PetFood, got [1, 2]"
     end
 
-    test "bhv unions 024 throws when discriminator value is empty" do
+    @tag bhv: "unions024"
+    test "throws when discriminator value is empty" do
       # An empty discriminator value matches no listed mapping and must raise
       # rather than route to a structurally-fitting variant.
       json = ~s({"foodType":"","weightKg":2.5})
@@ -61,7 +67,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv unions 026 unknown discriminator error names the offending value" do
+    @tag bhv: "unions026"
+    test "unknown discriminator error names the offending value" do
       # CS4: the error message must surface the offending discriminator value
       # so callers can diagnose server/spec drift.
       json = ~s({"foodType":"raw","calories":300})
@@ -74,7 +81,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert err.message =~ "raw"
     end
 
-    test "bhv unions 020 serializes Dry Food back to JSON" do
+    @tag bhv: "unions020"
+    test "serializes Dry Food back to JSON" do
       json = ~s({"foodType":"dry","weightKg":2.5})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
       serialized = PetstoreClient.ObjectSerializer.serialize(result)
@@ -82,7 +90,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert serialized =~ "dry"
     end
 
-    test "bhv unions 029 one Of wrappers have value equality" do
+    @tag bhv: "unions029"
+    test "one Of wrappers have value equality" do
       json = ~s({"foodType":"dry","weightKg":2.5})
       first = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
       second = PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
@@ -98,14 +107,16 @@ defmodule PetstoreClient.ComposedSchemaTest do
       refute first == other
     end
 
-    test "bhv unions 030 a subtype whose discriminator key is absent is filled with the mapping default" do
+    @tag bhv: "unions030"
+    test "a subtype whose discriminator key is absent is filled with the mapping default" do
       result = PetstoreClient.ObjectSerializer.deserialize(~s({"weightKg":2.5}), "DryFood")
 
       assert %PetstoreClient.Models.DryFood{} = result
       assert result.food_type == "dry"
     end
 
-    test "bhv unions 032 a one Of wrapper built from a variant holds it and serializes it with its discriminator" do
+    @tag bhv: "unions032"
+    test "a one Of wrapper built from a variant holds it and serializes it with its discriminator" do
       dry = %PetstoreClient.Models.DryFood{weight_kg: 2.5, food_type: "dry"}
 
       wrapped = PetstoreClient.Models.PetFood.from_dry_food(dry)
@@ -117,7 +128,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
                "dry"
     end
 
-    test "bhv unions 047 a discriminator value that is not a listed mapping name raises a clear error not a fall through" do
+    @tag bhv: "unions047"
+    test "a discriminator value that is not a listed mapping name raises a clear error not a fall through" do
       err =
         assert_raise PetstoreClient.Errors.SerializationError, fn ->
           PetstoreClient.ObjectSerializer.deserialize(
@@ -129,7 +141,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert err.message != ""
     end
 
-    test "bhv unions 044 each union variant has a typed constructor or factory and a typed accessor that identify it" do
+    @tag bhv: "unions044"
+    test "each union variant has a typed constructor or factory and a typed accessor that identify it" do
       dry = %PetstoreClient.Models.DryFood{weight_kg: 2.5, food_type: "dry"}
       wet = %PetstoreClient.Models.WetFood{volume_ml: 400, food_type: "wet"}
 
@@ -150,7 +163,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
              )
     end
 
-    test "bhv unions 045 two union values built from the same data compare equal decoded or built by a factory" do
+    @tag bhv: "unions045"
+    test "two union values built from the same data compare equal decoded or built by a factory" do
       json = ~s({"foodType":"dry","weightKg":2.5})
 
       built =
@@ -165,7 +179,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert built == PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
     end
 
-    test "bhv misc 292 a union wrapper serializes to the bare variant payload and reading it back restores the value" do
+    @tag bhv: "misc292"
+    test "a union wrapper serializes to the bare variant payload and reading it back restores the value" do
       dry = %PetstoreClient.Models.DryFood{weight_kg: 2.5, food_type: "dry"}
       wrapped = PetstoreClient.Models.PetFood.from_dry_food(dry)
       json = PetstoreClient.ObjectSerializer.serialize(wrapped)
@@ -174,7 +189,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert PetstoreClient.ObjectSerializer.deserialize(json, "PetFood") == wrapped
     end
 
-    test "bhv unions 033 an unknown missing or empty discriminator fails with the SDKs serialization error" do
+    @tag bhv: "unions033"
+    test "an unknown missing or empty discriminator fails with the SDKs serialization error" do
       for json <- [
             ~s({"foodType":"raw","calories":300}),
             ~s({"weightKg":2.5}),
@@ -186,7 +202,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv unions 034 a one Of wrappers typed accessor returns the held variant and nothing for the other" do
+    @tag bhv: "unions034"
+    test "a one Of wrappers typed accessor returns the held variant and nothing for the other" do
       dry = %PetstoreClient.Models.DryFood{weight_kg: 2.5, food_type: "dry"}
       wrapped = PetstoreClient.Models.PetFood.from_dry_food(dry)
 
@@ -194,14 +211,16 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert PetstoreClient.Models.PetFood.as_wet_food(wrapped) == nil
     end
 
-    test "bhv misc 294 a subtype payload without its discriminator decodes as the variant its mapping names" do
+    @tag bhv: "misc294"
+    test "a subtype payload without its discriminator decodes as the variant its mapping names" do
       result = PetstoreClient.ObjectSerializer.deserialize(~s({"volumeMl":400}), "WetFood")
 
       assert %PetstoreClient.Models.WetFood{} = result
       assert result.food_type == "wet"
     end
 
-    test "bhv unions 035 a discriminator value not listed in the mapping fails to deserialize" do
+    @tag bhv: "unions035"
+    test "a discriminator value not listed in the mapping fails to deserialize" do
       # Mapping keys are matched exactly, so a case-different value is unlisted.
       json = ~s({"foodType":"DRY","weightKg":2.5})
 
@@ -210,13 +229,15 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv unions 037 a union wrapper built from a variant holds that exact value and cannot replace it" do
+    @tag bhv: "unions037"
+    test "a union wrapper built from a variant holds that exact value and cannot replace it" do
       dry = %PetstoreClient.Models.DryFood{weight_kg: 2.5, food_type: "dry"}
 
       assert PetstoreClient.Models.PetFood.from_dry_food(dry) === dry
     end
 
-    test "bhv unions 038 a union body that cannot be decoded raises the serialization error such as a bad discriminator" do
+    @tag bhv: "unions038"
+    test "a union body that cannot be decoded raises the serialization error such as a bad discriminator" do
       # A non-string discriminator, a discriminator key that differs in case
       # (so it is missing), and a null discriminator each fail to decode.
       for json <- [
@@ -230,7 +251,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv unions 040 a union wrappers typed accessor returns the variant it holds and nothing for the others" do
+    @tag bhv: "unions040"
+    test "a union wrappers typed accessor returns the variant it holds and nothing for the others" do
       wet = %PetstoreClient.Models.WetFood{volume_ml: 400, food_type: "wet"}
       wrapped = PetstoreClient.Models.PetFood.from_wet_food(wet)
 
@@ -238,14 +260,16 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert PetstoreClient.Models.PetFood.as_dry_food(wrapped) == nil
     end
 
-    test "bhv unions 042 a union wrapper built with no variant holds no instance so every is accessor is false" do
+    @tag bhv: "unions042"
+    test "a union wrapper built with no variant holds no instance so every is accessor is false" do
       refute PetstoreClient.Models.PetFood.dry_food?(nil)
       refute PetstoreClient.Models.PetFood.wet_food?(nil)
       assert PetstoreClient.Models.PetFood.as_dry_food(nil) == nil
       assert PetstoreClient.Models.PetFood.as_wet_food(nil) == nil
     end
 
-    test "bhv unions 043 a discriminator value set on a subtype is written as given not replaced by the default" do
+    @tag bhv: "unions043"
+    test "a discriminator value set on a subtype is written as given not replaced by the default" do
       food = %PetstoreClient.Models.DryFood{weight_kg: 2.5, food_type: "custom"}
 
       assert Jason.decode!(PetstoreClient.ObjectSerializer.serialize(food))["foodType"] ==
@@ -256,7 +280,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
   # -- anyOf without discriminator: PetTreatment --
 
   describe "anyOf PetTreatment" do
-    test "bhv unions 014 pet Treatment deserialize medication" do
+    @tag bhv: "unions014"
+    test "pet Treatment deserialize medication" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -264,14 +289,16 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert result.drug_name == "Amoxicillin"
     end
 
-    test "bhv unions 006 any of deserializes surgery" do
+    @tag bhv: "unions006"
+    test "any of deserializes surgery" do
       json = ~s({"procedureName":"Spay","durationMinutes":45})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
       assert %PetstoreClient.Models.Surgery{} = result
     end
 
-    test "bhv unions 001 a factory wraps its variant and only its is accessor answers true" do
+    @tag bhv: "unions001"
+    test "a factory wraps its variant and only its is accessor answers true" do
       medication = %PetstoreClient.Models.Medication{drug_name: "Amoxicillin", dosage: "500mg"}
 
       wrapped = PetstoreClient.Models.PetTreatment.from_medication(medication)
@@ -282,7 +309,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert PetstoreClient.Models.PetTreatment.as_medication(wrapped) == medication
     end
 
-    test "bhv unions 011 any Of wrappers have value equality and a matching hash" do
+    @tag bhv: "unions011"
+    test "any Of wrappers have value equality and a matching hash" do
       json =
         ~s({"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45})
 
@@ -300,7 +328,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       refute first == other
     end
 
-    test "bhv unions 003 a single variant any Of is its own actual and matched instance" do
+    @tag bhv: "unions003"
+    test "a single variant any Of is its own actual and matched instance" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -308,7 +337,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert PetstoreClient.Models.PetTreatment.actual_instance(result) == result
     end
 
-    test "bhv unions 008 any of serialize round trip" do
+    @tag bhv: "unions008"
+    test "any of serialize round trip" do
       json = ~s({"drugName":"Amoxicillin","dosage":"500mg"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
       serialized = PetstoreClient.ObjectSerializer.serialize(result)
@@ -316,7 +346,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert byte_size(serialized) > 0
     end
 
-    test "bhv unions 009 an any Of keeps all matching variants medication and surgery losslessly" do
+    @tag bhv: "unions009"
+    test "an any Of keeps all matching variants medication and surgery losslessly" do
       # PetTreatment is documented as matching a medication, a surgery, OR
       # BOTH. A payload satisfying both variants at once must retain the
       # data of BOTH — not silently drop the second variant's fields on the
@@ -372,7 +403,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert serialized =~ "45"
     end
 
-    test "bhv unions 010 any Of shared property collision keeps the last variant emitted once" do
+    @tag bhv: "unions010"
+    test "any Of shared property collision keeps the last variant emitted once" do
       # anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
       # When a PetTreatment retains both members with DIFFERENT `notes` values,
       # the merged encoding keeps the LAST-declared member's value (Surgery) and
@@ -393,7 +425,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert length(String.split(serialized, ~s("notes"))) == 2
     end
 
-    test "bhv unions 005 an any Of keeps its variants in declaration order not alphabetical order" do
+    @tag bhv: "unions005"
+    test "an any Of keeps its variants in declaration order not alphabetical order" do
       # TreatmentRecord declares Surgery before Medication, the reverse of
       # alphabetical order: the first declared match is the actual instance.
       json = ~s({"drugName":"a","procedureName":"b"})
@@ -406,7 +439,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
                PetstoreClient.Models.TreatmentRecord.actual_instance(result)
     end
 
-    test "bhv unions 002 a shared property keeps the value of the later declared variant emitted once" do
+    @tag bhv: "unions002"
+    test "a shared property keeps the value of the later declared variant emitted once" do
       json = ~s({"drugName":"a","procedureName":"b","notes":"shared"})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "TreatmentRecord")
       serialized = PetstoreClient.ObjectSerializer.serialize(result)
@@ -415,7 +449,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert length(String.split(serialized, ~s("notes"))) == 2
     end
 
-    test "bhv unions 007 any of no matching variant throws" do
+    @tag bhv: "unions007"
+    test "any of no matching variant throws" do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
       # union. resolve_any_of raises SerializationError on union no-match.
@@ -426,7 +461,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv misc 045 a payload that breaks a variants schema is not accepted as that variant and fails" do
+    @tag bhv: "misc045"
+    test "a payload that breaks a variants schema is not accepted as that variant and fails" do
       for json <- [
             ~s({"foodType":3,"weightKg":2.5}),
             ~s({"FoodType":"dry","weightKg":2.5}),
@@ -439,7 +475,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv misc 046 unions with equal content compare and hash equally and unequal content compares unequal" do
+    @tag bhv: "misc046"
+    test "unions with equal content compare and hash equally and unequal content compares unequal" do
       medication = %PetstoreClient.Models.Medication{drug_name: "Amoxicillin", dosage: "500mg"}
       first = PetstoreClient.Models.PetTreatment.from_medication(medication)
 
@@ -460,7 +497,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert first != other
     end
 
-    test "bhv misc 047 serializing a union holding a value outside its variants fails with an error naming it" do
+    @tag bhv: "misc047"
+    test "serializing a union holding a value outside its variants fails with an error naming it" do
       assert_raise PetstoreClient.Errors.SerializationError,
                    ~r/SetPetAvatarThumbnailRequest/,
                    fn ->
@@ -468,7 +506,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
                    end
     end
 
-    test "bhv misc 049 a binary value or a list of binary values is written as a list of base64 text items" do
+    @tag bhv: "misc049"
+    test "a binary value or a list of binary values is written as a list of base64 text items" do
       payloads = [<<0x01, 0x02, 0x03, 0x04>>, <<0x05, 0x06, 0x07, 0x08>>]
 
       assert PetstoreClient.Models.SetPetAvatarThumbnailRequest.serialize(payloads) == [
@@ -477,7 +516,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
              ]
     end
 
-    test "bhv misc 293 resolving an any Of value returns every matching variant and skips the others" do
+    @tag bhv: "misc293"
+    test "resolving an any Of value returns every matching variant and skips the others" do
       json = ~s({"procedureName":"Spay","durationMinutes":45})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
 
@@ -499,11 +539,13 @@ defmodule PetstoreClient.ComposedSchemaTest do
   # the generic serializer), and a scalar base64 string mis-parsed element-by-
   # element into a list because the codegen lists the array variant first.
   describe "setPetAvatarThumbnail byte oneOf round-trips through base64" do
-    test "bhv unions 025 treatment Record tries variants in declaration order" do
+    @tag bhv: "unions025"
+    test "treatment Record tries variants in declaration order" do
       assert SetPetAvatarThumbnailRequest.openapi_one_of() == [:"binary()", :"[binary()]"]
     end
 
-    test "bhv unions 019 a scalar byte variant serializes to a base64 string not raw bytes or an integer array" do
+    @tag bhv: "unions019"
+    test "a scalar byte variant serializes to a base64 string not raw bytes or an integer array" do
       raw = <<0x01, 0x02, 0x03, 0x04>>
 
       wire = SetPetAvatarThumbnailRequest.serialize(raw)
@@ -520,7 +562,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert Jason.encode!(wire) == ~s("AQIDBA==")
     end
 
-    test "bhv misc 295 a one Of with a byte string variant round trips through base64 and a non list is refused" do
+    @tag bhv: "misc295"
+    test "a one Of with a byte string variant round trips through base64 and a non list is refused" do
       raw = <<0x01, 0x02, 0x03, 0x04>>
 
       assert SetPetAvatarThumbnailRequest.build(SetPetAvatarThumbnailRequest.serialize(raw)) ==
@@ -531,7 +574,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv unions 023 set Pet Avatar Thumbnail byte one Of round trips through base64" do
+    @tag bhv: "unions023"
+    test "set Pet Avatar Thumbnail byte one Of round trips through base64" do
       # A scalar base64 string must resolve to the SCALAR variant (one
       # `binary()`), NOT be mis-parsed element-by-element into a list. The
       # array variant "[binary()]" is listed first, so this also pins the
@@ -546,7 +590,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert byte_size(restored) == 4
     end
 
-    test "bhv unions 018 scalar base64 string resolves to the scalar variant not a list" do
+    @tag bhv: "unions018"
+    test "scalar base64 string resolves to the scalar variant not a list" do
       raw = <<0x01, 0x02, 0x03, 0x04>>
 
       wire = SetPetAvatarThumbnailRequest.serialize(raw)
@@ -555,7 +600,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert restored == raw
     end
 
-    test "bhv unions 022 set Pet Avatar Thumbnail array byte one Of round trips through base64" do
+    @tag bhv: "unions022"
+    test "set Pet Avatar Thumbnail array byte one Of round trips through base64" do
       first = <<0x01, 0x02, 0x03, 0x04>>
       second = <<0x05, 0x06>>
 
@@ -570,7 +616,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert restored == [first, second]
     end
 
-    test "bhv unions 041 a one Of without a discriminator decodes each JSON shape to the variant that describes it" do
+    @tag bhv: "unions041"
+    test "a one Of without a discriminator decodes each JSON shape to the variant that describes it" do
       raw = <<0x01, 0x02, 0x03, 0x04>>
 
       scalar = SetPetAvatarThumbnailRequest.build("AQIDBA==")
@@ -585,7 +632,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
   # -- allOf: PetWithOwner --
 
   describe "allOf PetWithOwner" do
-    test "bhv unions 004 an all Of composite deserializes all of its properties" do
+    @tag bhv: "unions004"
+    test "an all Of composite deserializes all of its properties" do
       json =
         ~s({"name":"doggie","photoUrls":["http://example.com/photo.jpg"],"ownerName":"John","ownerEmail":"john@example.com"})
 
@@ -597,7 +645,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert result.owner_email == "john@example.com"
     end
 
-    test "bhv unions 021 serializes Pet With Owner to JSON" do
+    @tag bhv: "unions021"
+    test "serializes Pet With Owner to JSON" do
       json =
         ~s({"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"ownerName":"John Doe"})
 
@@ -608,7 +657,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert serialized =~ "John Doe"
     end
 
-    test "bhv unions 017 round trip preserves all fields" do
+    @tag bhv: "unions017"
+    test "round trip preserves all fields" do
       json =
         ~s({"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"})
 
@@ -624,7 +674,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
   # -- allOf with a discriminator: Vehicle (explicit mapping) and Shape (schema name) --
 
   describe "allOf with a discriminator Vehicle and Shape" do
-    test "bhv unions 301 an all Of base decodes to the subtype its explicit discriminator mapping names" do
+    @tag bhv: "unions301"
+    test "an all Of base decodes to the subtype its explicit discriminator mapping names" do
       json = ~s({"vehicleType":"car","plate":"AB-12","doorCount":4})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "Vehicle")
 
@@ -641,7 +692,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert %PetstoreClient.Models.Truck{} = truck
     end
 
-    test "bhv unions 302 an all Of base decodes to the subtype its implicit schema name mapping names" do
+    @tag bhv: "unions302"
+    test "an all Of base decodes to the subtype its implicit schema name mapping names" do
       json = ~s({"shapeType":"Circle","radius":1.5})
       result = PetstoreClient.ObjectSerializer.deserialize(json, "Shape")
 
@@ -649,7 +701,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert result.radius == 1.5
     end
 
-    test "bhv unions 303 an unknown all Of discriminator value fails and the error names the value" do
+    @tag bhv: "unions303"
+    test "an unknown all Of discriminator value fails and the error names the value" do
       json = ~s({"vehicleType":"boat","plate":"B-1"})
 
       err =
@@ -660,7 +713,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert err.message =~ "boat"
     end
 
-    test "bhv unions 304 an all Of base payload without its discriminator fails" do
+    @tag bhv: "unions304"
+    test "an all Of base payload without its discriminator fails" do
       json = ~s({"plate":"AB-12"})
 
       assert_raise PetstoreClient.Errors.SerializationError, fn ->
@@ -668,7 +722,8 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
-    test "bhv serializationobject 301 an all Of subtype writes its discriminator value when serialized" do
+    @tag bhv: "serializationobject301"
+    test "an all Of subtype writes its discriminator value when serialized" do
       json = ~s({"plate":"AB-12","doorCount":4})
       car = PetstoreClient.ObjectSerializer.deserialize(json, "Car")
       serialized = PetstoreClient.ObjectSerializer.serialize(car)

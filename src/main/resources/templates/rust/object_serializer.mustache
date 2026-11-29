@@ -1278,7 +1278,8 @@ mod tests {
     /* D47: an object-valued parameter is expanded per property, in declaration
      * order for a model and in key order for a map; a nested value is refused. */
     #[test]
-    fn test_bhv_serializationparam_036_expands_an_exploded_form_query_value_to_one_entry_per_property() {
+    // bhv: serializationparam036
+    fn expands_an_exploded_form_query_value_to_one_entry_per_property() {
         let map = sample_object();
 
         assert_eq!(
@@ -1291,7 +1292,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_039_form_not_exploded_is_one_comma_separated_key_and_value_list() {
+    // bhv: serializationparam039
+    fn form_not_exploded_is_one_comma_separated_key_and_value_list() {
         let map = sample_object();
 
         assert_eq!(None, object_serializer::object_query_pairs(&map, "form", false).unwrap());
@@ -1302,7 +1304,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_082_serialize_styled_writes_a_simple_style_object_as_a_header_list() {
+    // bhv: serializationparam082
+    fn serialize_styled_writes_a_simple_style_object_as_a_header_list() {
         let map = sample_object();
 
         assert_eq!(
@@ -1316,7 +1319,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_016_an_object_valued_parameter_in_a_delimited_style_alternates_keys_and_values_joined_by_the_delimiter() {
+    // bhv: serialization016
+    fn an_object_valued_parameter_in_a_delimited_style_alternates_keys_and_values_joined_by_the_delimiter() {
         let mut map = sample_object();
 
         assert_eq!(
@@ -1334,7 +1338,8 @@ mod tests {
      * non-ASCII literally; only the quote, the backslash and controls below
      * U+0020 are escaped. */
     #[test]
-    fn test_bhv_serializationobject_124_request_json_writes_u_2028_u_2029_and_del_literally_and_escapes_only_quote_and_backslash() {
+    // bhv: serializationobject124
+    fn request_json_writes_u_2028_u_2029_and_del_literally_and_escapes_only_quote_and_backslash() {
         let value = serde_json::json!({"k": "a\u{2028}b\u{2029}c\u{7f}/<>&\u{e9}\"\\\n"});
         let json = object_serializer::serialize(&value).expect("serializes");
         assert_eq!(
@@ -1347,7 +1352,8 @@ mod tests {
      * caller (and the other SDKs' tests) can tell a request that could not be
      * written from a response that could not be read. */
     #[test]
-    fn test_bhv_serializationobject_200_a_serialize_failure_carries_the_canonical_prefix_and_names_the_detail() {
+    // bhv: serializationobject200
+    fn a_serialize_failure_carries_the_canonical_prefix_and_names_the_detail() {
         let non_finite = object_serializer::serialize(&f64::NAN).expect_err("NaN is refused");
         assert_eq!(
             "Failed to serialize object to JSON: non-finite float (NaN or Infinity) is not permitted by RFC 8259",
@@ -1365,7 +1371,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_130_a_failed_serialize_reports_its_detail_under_the_canonical_serialize_message_prefix() {
+    // bhv: serialization130
+    fn a_failed_serialize_reports_its_detail_under_the_canonical_serialize_message_prefix() {
         let non_finite = object_serializer::serialize(&f64::NAN).expect_err("NaN is refused");
         assert!(
             non_finite.message().starts_with("Failed to serialize object to JSON: "),
@@ -1375,7 +1382,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_004_a_deserialize_failure_carries_the_canonical_message_with_the_parser_detail() {
+    // bhv: serializationobject004
+    fn a_deserialize_failure_carries_the_canonical_message_with_the_parser_detail() {
         let wrong_type = object_serializer::deserialize::<i32>(b"\"text\"").expect_err("a string is not an i32");
         assert!(
             wrong_type.message().starts_with("failed to deserialize JSON: "),
@@ -1394,7 +1402,8 @@ mod tests {
     /* F1090: additional properties are written in ascending key order, so a body
      * with several extras has the same bytes in every process. */
     #[test]
-    fn test_bhv_serialization_012_keys_of_maps_and_additional_properties_are_written_in_ascending_order_so_output_is_stable() {
+    // bhv: serialization012
+    fn keys_of_maps_and_additional_properties_are_written_in_ascending_order_so_output_is_stable() {
         use serde::Serialize;
         struct Extras(std::collections::HashMap<String, i32>);
         impl Serialize for Extras {
@@ -1416,7 +1425,8 @@ mod tests {
     /* F1091: a deepObject parameter lists a model's properties in declaration
      * order and a map's keys sorted, leaving out nulls. */
     #[test]
-    fn test_bhv_langrust_014_deep_object_query_pairs_follow_model_declaration_order_and_map_keys_sort_ascending() {
+    // bhv: langrust014
+    fn deep_object_query_pairs_follow_model_declaration_order_and_map_keys_sort_ascending() {
         use serde::Serialize;
         #[derive(Serialize)]
         struct Filter {
@@ -1458,7 +1468,8 @@ mod tests {
      * A-Z a-z 0-9 - _ ~ literal, so the bytes match the other eleven SDKs
      * and the value passes the RFC 6265 cookie-octet check. */
     #[test]
-    fn test_bhv_serializationparam_118_a_content_cookie_value_is_encoded_to_the_shared_percent_encoded_bytes() {
+    // bhv: serializationparam118
+    fn a_content_cookie_value_is_encoded_to_the_shared_percent_encoded_bytes() {
         let value = serde_json::json!({"k": "a b~*\u{e9}"});
         let json = object_serializer::serialize(&value).expect("serializes");
         let cookie = urlencoding::encode(&json).into_owned();
@@ -1471,7 +1482,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_108_a_nested_object_leaf_in_a_styled_parameter_is_rejected_with_a_serialization_error() {
+    // bhv: serializationparam108
+    fn a_nested_object_leaf_in_a_styled_parameter_is_rejected_with_a_serialization_error() {
         let value = serde_json::json!({"breed": "lab", "nested": {"inner": 1}});
         let err = object_query_pairs(&value, "form", true)
             .expect_err("a nested leaf must be rejected");
@@ -1482,7 +1494,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_110_a_date_value_is_written_as_yyyy_mm_dd() {
+    // bhv: serializationparam110
+    fn a_date_value_is_written_as_yyyy_mm_dd() {
         let date = chrono::NaiveDate::from_ymd_opt(2024, 1, 15).unwrap();
         match to_query_value(&date, "") {
             QueryValue::Single(s) => assert_eq!(s, "2024-01-15"),
@@ -1491,7 +1504,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_115_a_csv_query_array_keeps_an_empty_slot_for_a_null_element() {
+    // bhv: serializationparam115
+    fn a_csv_query_array_keeps_an_empty_slot_for_a_null_element() {
         let items: Vec<Option<i32>> = vec![Some(1), None, Some(3)];
         match to_query_value(&items, "csv") {
             QueryValue::Single(s) => assert_eq!(s, "1,,3"),
@@ -1501,7 +1515,8 @@ mod tests {
 
 
     #[test]
-    fn test_bhv_serializationparam_117_a_set_in_form_style_without_explode_joins_its_elements_with_commas_like_an_array() {
+    // bhv: serializationparam117
+    fn a_set_in_form_style_without_explode_joins_its_elements_with_commas_like_an_array() {
         let set: std::collections::BTreeSet<String> =
             ["red".to_string(), "blue".to_string()].into_iter().collect();
         match to_query_value(&set, "") {
@@ -1511,7 +1526,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_120_an_array_of_date_values_is_written_with_each_element_as_yyyy_mm_dd() {
+    // bhv: serializationparam120
+    fn an_array_of_date_values_is_written_with_each_element_as_yyyy_mm_dd() {
         let dates = vec![
             chrono::NaiveDate::from_ymd_opt(2024, 1, 15).unwrap(),
             chrono::NaiveDate::from_ymd_opt(2024, 2, 1).unwrap(),
@@ -1523,7 +1539,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_230_a_time_value_survives_a_stringify_and_parse_round_trip() {
+    // bhv: serializationobject230
+    fn a_time_value_survives_a_stringify_and_parse_round_trip() {
         let time = chrono::NaiveTime::from_hms_opt(10, 30, 0).unwrap();
         let text = serialize(&time).expect("serializes");
         let back: Option<chrono::NaiveTime> = deserialize(text.as_bytes()).expect("parses");
@@ -1540,7 +1557,8 @@ mod tests {
 {{/generateTests}}
 
     #[test]
-    fn test_bhv_serializationobject_147_serialize_map_to_json() {
+    // bhv: serializationobject147
+    fn serialize_map_to_json() {
         let mut input = serde_json::Map::new();
         input.insert("name".to_string(), serde_json::Value::String("example".to_string()));
         input.insert("age".to_string(), serde_json::json!(3));
@@ -1558,7 +1576,8 @@ mod tests {
      * range or with a fractional part as a SerializationError, instead of
      * truncating it, and an int64 keeps every digit of a value above 2^53. */
     #[test]
-    fn test_bhv_serializationobject_030_builds_a_model_with_an_out_of_range_integer_and_rejects_it_when_decoded() {
+    // bhv: serializationobject030
+    fn builds_a_model_with_an_out_of_range_integer_and_rejects_it_when_decoded() {
         let overflow: Result<Option<i32>, SerializationError> =
             object_serializer::deserialize(b"3000000000");
         assert!(overflow.is_err(), "3000000000 does not fit an int32");
@@ -1577,7 +1596,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_191_an_int64_above_2_53_keeps_every_digit_when_decoded() {
+    // bhv: serializationobject191
+    fn an_int64_above_2_53_keeps_every_digit_when_decoded() {
         let wide: Option<i64> = object_serializer::deserialize(b"9007199254740993")
             .expect("an int64 above the double range must deserialize");
         assert_eq!(Some(9007199254740993), wide);
@@ -1587,7 +1607,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_langrust_015_a_json_object_decodes_into_a_map_of_its_values() {
+    // bhv: langrust015
+    fn a_json_object_decodes_into_a_map_of_its_values() {
         let input = br#"{"name":"example","age":3}"#;
 
         let result: serde_json::Value = object_serializer::deserialize(input)
@@ -1597,7 +1618,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_067_deserializes_a_literal_null_body_to_nil() {
+    // bhv: serializationobject067
+    fn deserializes_a_literal_null_body_to_nil() {
         let model: Option<std::collections::HashMap<String, String>> =
             object_serializer::deserialize(b"null").expect("null must not be an error");
         assert!(model.is_none());
@@ -1611,26 +1633,30 @@ mod tests {
 
 
     #[test]
-    fn test_bhv_serializationobject_130_returns_empty_string_for_nil() {
+    // bhv: serializationobject130
+    fn deserializing_empty_data_returns_nothing() {
         let result: Result<Option<serde_json::Value>, _> = object_serializer::deserialize(b"");
         assert!(result.is_ok(), "expected Ok for empty data");
         assert!(result.unwrap().is_none(), "expected None for empty data");
     }
 
     #[test]
-    fn test_bhv_serializationobject_066_deserialize_raw_invalid_json() {
+    // bhv: serializationobject066
+    fn deserialize_raw_invalid_json() {
         let result: Result<Option<serde_json::Value>, _> = object_serializer::deserialize(b"not json");
         assert!(result.is_err(), "expected error for invalid JSON");
     }
 
     #[test]
-    fn test_bhv_serializationobject_141_returns_the_string_for_a_string_value() {
+    // bhv: serializationobject141
+    fn returns_the_string_for_a_string_value_for_a_path_value() {
         let result = object_serializer::to_path_value(&"hello".to_string());
         assert_eq!(result, "hello");
     }
 
     #[test]
-    fn test_bhv_serializationobject_002_a_bare_number_type_is_exact_and_written_in_plain_notation() {
+    // bhv: serializationobject002
+    fn a_bare_number_type_is_exact_and_written_in_plain_notation() {
         /* Already in YYYY-MM-DD form -- emitted verbatim. */
         let result = object_serializer::to_path_value(&"2024-01-15".to_string());
         assert_eq!(result, "2024-01-15");
@@ -1638,14 +1664,16 @@ mod tests {
 
 
     #[test]
-    fn test_bhv_serializationparam_001_a_null_array_element_keeps_its_empty_slot() {
+    // bhv: serializationparam001
+    fn a_null_array_element_keeps_its_empty_slot() {
         let items: Vec<Option<String>> = vec![Some("a".to_string()), None, Some("c".to_string())];
         let texts: Vec<String> = items.iter().map(object_serializer::stringify).collect();
         assert_eq!(texts, ["a", "", "c"]);
     }
 
     #[test]
-    fn test_bhv_serializationparam_011_array_keeps_an_empty_slot_for_a_null_element_with_multi() {
+    // bhv: serializationparam011
+    fn array_keeps_an_empty_slot_for_a_null_element_with_multi() {
         let items: Vec<Option<String>> = vec![Some("a".to_string()), None, Some("c".to_string())];
         let texts: Vec<String> = items.iter().map(object_serializer::stringify).collect();
         match crate::value_serializer::serialize_array_value(&texts, "query", "multi") {
@@ -1657,19 +1685,22 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_027_a_date_at_a_day_or_year_boundary_still_emits_a_date_only_value() {
+    // bhv: serializationparam027
+    fn a_date_at_a_day_or_year_boundary_still_emits_a_date_only_value() {
         let date = chrono::NaiveDate::from_ymd_opt(2024, 12, 31).expect("a valid date");
         assert_eq!(object_serializer::to_path_value(&date), "2024-12-31");
     }
 
     #[test]
-    fn test_bhv_serializationobject_149_serialized_datetime_string_contains_offset() {
+    // bhv: serializationobject149
+    fn serialized_datetime_string_contains_offset() {
         let result = object_serializer::to_path_value(&"2024-01-15T10:30:00+01:00".to_string());
         assert_eq!(result, "2024-01-15T10:30:00+01:00");
     }
 
     #[test]
-    fn test_bhv_serializationobject_114_passes_through_plain_string_unchanged() {
+    // bhv: serializationobject114
+    fn passes_through_plain_string_unchanged() {
         let result = object_serializer::to_path_value(&"not-a-date".to_string());
         assert_eq!(result, "not-a-date");
     }
@@ -1678,7 +1709,8 @@ mod tests {
     /* -- skip_serializing_if = "Option::is_none" on all optional model fields -- */
 
     #[test]
-    fn test_bhv_serializationobject_202_a_null_field_is_omitted_on_serialize_while_non_null_fields_are_kept() {
+    // bhv: serializationobject202
+    fn a_null_field_is_omitted_on_serialize_while_non_null_fields_are_kept() {
         /* Category has an optional `name` and an optional `id`. A None `name` is
          * left out of the wire form, and the `id` that is set is kept. */
         let cat = crate::models::Category { id: Some(3), ..Default::default() };
@@ -1687,26 +1719,30 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_210_a_header_value_for_a_list_of_strings_is_joined_with_commas() {
+    // bhv: serializationobject210
+    fn a_header_value_for_a_list_of_strings_is_joined_with_commas() {
         let items = vec!["alpha".to_string(), "beta".to_string(), "gamma".to_string()];
         assert_eq!("alpha,beta,gamma", to_header_value(&items));
     }
 
     #[test]
-    fn test_bhv_serializationobject_211_an_int64_is_stringified_to_its_decimal_digits() {
+    // bhv: serializationobject211
+    fn an_int64_is_stringified_to_its_decimal_digits() {
         let value: i64 = 1 << 40;
         assert_eq!("1099511627776", object_serializer::stringify(&value));
         assert_eq!("-1", object_serializer::stringify(&-1_i64));
     }
 
     #[test]
-    fn test_bhv_serializationobject_219_a_time_value_keeps_its_milliseconds_when_it_is_written() {
+    // bhv: serializationobject219
+    fn a_time_value_keeps_its_milliseconds_when_it_is_written() {
         let time = chrono::NaiveTime::from_hms_milli_opt(12, 34, 56, 789).unwrap();
         assert_eq!(r#""12:34:56.789""#, object_serializer::serialize(&time).expect("serializes"));
     }
 
     #[test]
-    fn test_bhv_unions_033_an_unknown_missing_or_empty_discriminator_fails_with_the_sdks_serialization_error() {
+    // bhv: unions033
+    fn an_unknown_missing_or_empty_discriminator_fails_with_the_sdks_serialization_error() {
         /* The discriminated oneOf wrappers dispatch on `foodType`; this internally
          * tagged enum has the same three failure shapes, decoded through the SDK's
          * deserializer that returns the SerializationError. */
@@ -1739,7 +1775,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_104_a_content_cookie_keeps_only_unreserved_characters_literal_and_encodes_the_dot_too() {
+    // bhv: serializationparam104
+    fn a_content_cookie_keeps_only_unreserved_characters_literal_and_encodes_the_dot_too() {
         /* Every ASCII byte: A-Z a-z 0-9 - _ ~ stays literal and every other byte,
          * the dot included, is written as %XX, the encoding a content cookie uses. */
         for byte in 0u8..=0x7f {
@@ -1757,7 +1794,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_224_a_content_cookie_value_is_json_percent_encoded_keeping_only_unreserved_characters_literal() {
+    // bhv: serializationobject224
+    fn a_content_cookie_value_is_json_percent_encoded_keeping_only_unreserved_characters_literal() {
         let value = serde_json::json!({"q": "x/y?z=1&w"});
         let json = object_serializer::serialize(&value).expect("serializes");
         assert_eq!(
@@ -1769,7 +1807,8 @@ mod tests {
     /* -- Unknown fields tolerated on deserialize (no deny_unknown_fields) -- */
 
     #[test]
-    fn test_bhv_serializationobject_082_from_json_silently_ignores_unknown_extra_fields() {
+    // bhv: serializationobject082
+    fn from_json_silently_ignores_unknown_extra_fields() {
         /* By default the SDK accepts and ignores additional fields the server
          * includes that are not declared in the schema. Without this,
          * server-side additions break clients. */
@@ -1783,7 +1822,8 @@ mod tests {
     /* -- BOM tolerance: a leading UTF-8 BOM must be stripped before parse -- */
 
     #[test]
-    fn test_bhv_serializationobject_060_deserialize_strips_a_leading_utf_8_bom_before_parsing_into_a_model() {
+    // bhv: serializationobject060
+    fn deserialize_strips_a_leading_utf_8_bom_before_parsing_into_a_model() {
         /* Cross-language parity: Windows-generated payloads often prepend a
          * UTF-8 BOM (U+FEFF) that RFC 8259 forbids and serde_json rejects.
          * `deserialize` strips it transparently, so a BOM-prefixed Category
@@ -1805,7 +1845,8 @@ mod tests {
      * is never silently constructed. Pet requires `name` and `photoUrls`. */
 
     #[test]
-    fn test_bhv_serializationobject_063_deserialize_throws_when_a_required_field_is_missing() {
+    // bhv: serializationobject063
+    fn deserialize_throws_when_a_required_field_is_missing() {
         /* `photoUrls` is present but the required `name` is absent. serde must
          * report the missing field rather than build a partial Pet. */
         let payload = br#"{"id":7,"photoUrls":["http://example.com/a.jpg"]}"#;
@@ -1818,7 +1859,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_084_from_json_throws_when_a_required_field_is_explicitly_null() {
+    // bhv: serializationobject084
+    fn from_json_throws_when_a_required_field_is_explicitly_null() {
         /* The required `name` is present on the wire but explicitly null.
          * Because the field is a plain `String` (not `Option<String>`), serde
          * rejects the null value instead of treating it as absent. */
@@ -1832,7 +1874,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_061_deserialize_succeeds_when_all_required_fields_are_present() {
+    // bhv: serializationobject061
+    fn deserialize_succeeds_when_all_required_fields_are_present() {
         /* Control: a Pet with all required fields present and non-null still
          * deserializes cleanly — strictness must not break valid payloads. */
         let payload = br#"{"name":"Fido","photoUrls":["http://example.com/fido.jpg"]}"#;
@@ -1846,7 +1889,8 @@ mod tests {
     /* The Order.status property declares `default: placed`: a payload that omits
      * the key deserializes to the declared default, not to `None`. */
     #[test]
-    fn test_bhv_serializationobject_053_deserialize_applies_schema_default_for_absent_field() {
+    // bhv: serializationobject053
+    fn deserialize_applies_schema_default_for_absent_field() {
         let payload = br#"{"id":10,"petId":198772}"#;
         let order: Option<crate::models::Order> = object_serializer::deserialize(payload)
             .expect("deserializing an Order without a status must succeed");
@@ -1859,7 +1903,8 @@ mod tests {
     /// unknown enum value, a missing required field, and a malformed
     /// date-time or duration.
     #[test]
-    fn test_bhv_serializationobject_077_every_wire_shape_failure_is_a_serialization_error() {
+    // bhv: serializationobject077
+    fn every_wire_shape_failure_is_a_serialization_error() {
         fn assert_serialization_error<T: serde::de::DeserializeOwned + std::fmt::Debug>(
             case: &str,
             payload: &[u8],
@@ -1888,13 +1933,15 @@ mod tests {
 {{/generateTests}}
 
     #[test]
-    fn test_bhv_serializationobject_036_converts_integer_to_string() {
+    // bhv: serializationobject036
+    fn converts_integer_to_string_for_a_path_value() {
         let result = object_serializer::to_path_value(&42.to_string());
         assert_eq!(result, "42");
     }
 
     #[test]
-    fn test_bhv_serializationobject_166_to_path_value_bool() {
+    // bhv: serializationobject166
+    fn to_path_value_bool() {
         let result = object_serializer::to_path_value(&true.to_string());
         assert_eq!(result, "true");
 
@@ -1903,7 +1950,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_167_to_query_value_string() {
+    // bhv: serializationobject167
+    fn to_query_value_string() {
         let result = object_serializer::to_query_value(&"hello".to_string(), "");
         match result {
             QueryValue::Single(s) => assert_eq!(s, "hello"),
@@ -1912,7 +1960,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_028_boolean_true_is_written_as_the_text_true() {
+    // bhv: serializationobject028
+    fn boolean_true_is_written_as_the_text_true() {
         let result = object_serializer::to_query_value(&true.to_string(), "");
         match result {
             QueryValue::Single(s) => assert_eq!(s, "true"),
@@ -1921,7 +1970,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_027_boolean_false_is_written_as_the_text_false() {
+    // bhv: serializationobject027
+    fn boolean_false_is_written_as_the_text_false() {
         let result = object_serializer::to_query_value(&false.to_string(), "");
         match result {
             QueryValue::Single(s) => assert_eq!(s, "false"),
@@ -1930,7 +1980,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_168_to_query_value_string_slice_csv() {
+    // bhv: serializationobject168
+    fn to_query_value_string_slice_csv() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_query_value(&items, "csv");
         match result {
@@ -1940,7 +1991,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_169_to_query_value_string_slice_ssv() {
+    // bhv: serializationobject169
+    fn to_query_value_string_slice_ssv() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_query_value(&items, "ssv");
         match result {
@@ -1950,7 +2002,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_101_joins_array_with_tab_for_tsv() {
+    // bhv: serializationobject101
+    fn joins_array_with_tab_for_tsv() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_query_value(&items, "tsv");
         match result {
@@ -1960,7 +2013,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_099_joins_array_with_pipe_for_pipes() {
+    // bhv: serializationobject099
+    fn joins_array_with_pipe_for_pipes() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_query_value(&items, "pipes");
         match result {
@@ -1970,7 +2024,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_097_joins_array_with_comma_by_default() {
+    // bhv: serializationobject097
+    fn joins_array_with_comma_by_default() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         match object_serializer::to_query_value(&items, "") {
             QueryValue::Single(s) => assert_eq!(s, "a,b,c"),
@@ -1979,7 +2034,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_098_joins_array_with_comma_for_csv() {
+    // bhv: serializationobject098
+    fn joins_array_with_comma_for_csv() {
         let items = vec![1, 2, 3];
         match object_serializer::to_query_value(&items, "csv") {
             QueryValue::Single(s) => assert_eq!(s, "1,2,3"),
@@ -1988,7 +2044,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_100_joins_array_with_space_for_ssv() {
+    // bhv: serializationobject100
+    fn joins_array_with_space_for_ssv() {
         let items = vec![1, 2, 3];
         match object_serializer::to_query_value(&items, "ssv") {
             QueryValue::Single(s) => assert_eq!(s, "1 2 3"),
@@ -1997,7 +2054,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_083_serialize_value_expands_a_set_like_a_list() {
+    // bhv: serializationparam083
+    fn serialize_value_expands_a_set_like_a_list() {
         use std::collections::BTreeSet;
 
         let set: BTreeSet<String> = ["a".to_string(), "b".to_string()].into_iter().collect();
@@ -2012,7 +2070,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_135_returns_list_as_is_for_multi() {
+    // bhv: serializationobject135
+    fn returns_list_as_is_for_multi() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_query_value(&items, "multi");
         match result {
@@ -2022,88 +2081,103 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_142_returns_the_string_for_a_string_value() {
+    // bhv: serializationobject142
+    fn returns_the_string_for_a_string_value_for_a_header_value() {
         let result = object_serializer::to_header_value(&"hello".to_string());
         assert_eq!(result, "hello");
     }
 
     #[test]
-    fn test_bhv_serializationobject_096_joins_array_with_comma() {
+    // bhv: serializationobject096
+    fn joins_array_with_comma() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_header_value(&items);
         assert_eq!(result, "a,b,c");
     }
 
     #[test]
-    fn test_bhv_serializationobject_140_returns_the_string_for_a_string_value() {
+    // bhv: serializationobject140
+    fn returns_the_string_for_a_string_value_for_a_form_value() {
         let result = object_serializer::to_form_value(&"hello".to_string());
         assert_eq!(result, "hello");
     }
 
     #[test]
-    fn test_bhv_serializationobject_037_converts_integer_to_string() {
+    // bhv: serializationobject037
+    fn converts_integer_to_string_for_a_form_value() {
         let result = object_serializer::to_form_value(&123.to_string());
         assert_eq!(result, "123");
     }
 
     #[test]
-    fn test_bhv_serializationobject_042_converts_true_to_the_text_true() {
+    // bhv: serializationobject042
+    fn converts_true_to_the_text_true_for_a_form_value() {
         let result = object_serializer::to_form_value(&true.to_string());
         assert_eq!(result, "true");
     }
 
     #[test]
-    fn test_bhv_serializationobject_035_converts_false_to_the_text_false() {
+    // bhv: serializationobject035
+    fn converts_false_to_the_text_false_for_a_form_value() {
         let result = object_serializer::to_form_value(&false.to_string());
         assert_eq!(result, "false");
     }
 
     #[test]
-    fn test_bhv_serializationobject_165_to_form_value_null() {
+    // bhv: serializationobject165
+    fn to_form_value_null() {
         let result = object_serializer::to_form_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
 
     #[test]
-    fn test_bhv_serializationobject_033_converts_false_to_the_text_false() {
+    // bhv: serializationobject033
+    fn converts_false_to_the_text_false_for_a_header_value() {
         assert_eq!(object_serializer::to_header_value(&false), "false");
     }
 
     #[test]
-    fn test_bhv_serializationobject_034_converts_false_to_the_text_false() {
+    // bhv: serializationobject034
+    fn converts_false_to_the_text_false_for_a_cookie_value() {
         assert_eq!(object_serializer::to_cookie_value(&false), "false");
     }
 
     #[test]
-    fn test_bhv_serializationobject_041_converts_true_to_the_text_true() {
+    // bhv: serializationobject041
+    fn converts_true_to_the_text_true_for_a_header_value() {
         assert_eq!(object_serializer::to_header_value(&true), "true");
     }
 
     #[test]
-    fn test_bhv_serializationobject_043_converts_true_to_the_text_true() {
+    // bhv: serializationobject043
+    fn converts_true_to_the_text_true_for_a_cookie_value() {
         assert_eq!(object_serializer::to_cookie_value(&true), "true");
     }
 
     #[test]
-    fn test_bhv_serializationobject_038_converts_integer_to_string() {
+    // bhv: serializationobject038
+    fn converts_integer_to_string_for_a_header_value() {
         let result = object_serializer::to_header_value(&42.to_string());
         assert_eq!(result, "42");
     }
 
     #[test]
-    fn test_bhv_serializationobject_132_returns_empty_string_for_nil() {
+    // bhv: serializationobject132
+    fn returns_empty_string_for_nil_for_a_header_value() {
         let result = object_serializer::to_header_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
 
     #[test]
-    fn test_bhv_serializationobject_131_returns_empty_string_for_nil() {
+    // bhv: serializationobject131
+    fn returns_empty_string_for_nil_for_a_path_value() {
         let result = object_serializer::to_path_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
 
     #[test]
-    fn test_bhv_serializationobject_137_returns_nil_for_nil() {
+    // bhv: serializationobject137
+    fn returns_nil_for_nil() {
         let result = object_serializer::to_query_value(&Option::<String>::None, "");
         match result {
             QueryValue::Single(s) => assert_eq!(s, ""),
@@ -2112,75 +2186,87 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_143_returns_the_string_for_a_string_value() {
+    // bhv: serializationobject143
+    fn returns_the_string_for_a_string_value_for_a_cookie_value() {
         let result = object_serializer::to_cookie_value(&"hello".to_string());
         assert_eq!(result, "hello");
     }
 
     #[test]
-    fn test_bhv_serializationobject_133_returns_empty_string_for_nil() {
+    // bhv: serializationobject133
+    fn returns_empty_string_for_nil_for_a_cookie_value() {
         let result = object_serializer::to_cookie_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
 
     #[test]
-    fn test_bhv_serializationobject_040_converts_integer_to_string() {
+    // bhv: serializationobject040
+    fn converts_integer_to_string_for_a_cookie_value() {
         let result = object_serializer::to_cookie_value(&42.to_string());
         assert_eq!(result, "42");
     }
 
     #[test]
-    fn test_bhv_serializationobject_159_stringify_string() {
+    // bhv: serializationobject159
+    fn stringify_string() {
         let result = object_serializer::stringify(&"hello".to_string());
         assert_eq!(result, "hello");
     }
 
     #[test]
-    fn test_bhv_serializationobject_078_float_returns_string_representation() {
+    // bhv: serializationobject078
+    fn float_returns_string_representation() {
         assert_eq!(object_serializer::stringify(&1.5_f64), "1.5");
         assert_eq!(object_serializer::stringify(&-2.25_f64), "-2.25");
     }
 
     #[test]
-    fn test_bhv_serializationobject_091_integer_returns_string_representation() {
+    // bhv: serializationobject091
+    fn integer_returns_string_representation() {
         assert_eq!(object_serializer::stringify(&42_i32), "42");
         assert_eq!(object_serializer::stringify(&-7_i64), "-7");
     }
 
     #[test]
-    fn test_bhv_serializationobject_190_a_long_is_stringified_to_its_exact_decimal_digits() {
+    // bhv: serializationobject190
+    fn a_long_is_stringified_to_its_exact_decimal_digits() {
         assert_eq!(object_serializer::stringify(&9007199254740993_i64), "9007199254740993");
         assert_eq!(object_serializer::stringify(&i64::MAX), "9223372036854775807");
         assert_eq!(object_serializer::stringify(&i64::MIN), "-9223372036854775808");
     }
 
     #[test]
-    fn test_bhv_serializationobject_039_converts_integer_to_string() {
+    // bhv: serializationobject039
+    fn converts_integer_to_string_when_stringified() {
         let result = object_serializer::stringify(&42.to_string());
         assert_eq!(result, "42");
     }
 
     #[test]
-    fn test_bhv_serializationobject_155_stringify_bool() {
+    // bhv: serializationobject155
+    fn stringify_bool() {
         assert_eq!(object_serializer::stringify(&true.to_string()), "true");
         assert_eq!(object_serializer::stringify(&false.to_string()), "false");
     }
 
     #[test]
-    fn test_bhv_serializationobject_110_null_returns_empty_string() {
+    // bhv: serializationobject110
+    fn null_returns_empty_string_when_stringified() {
         let result = object_serializer::stringify(&"".to_string());
         assert_eq!(result, "");
     }
 
     #[test]
-    fn test_bhv_serializationobject_156_stringify_bytes_is_padded_standard_base64() {
+    // bhv: serializationobject156
+    fn stringify_bytes_is_padded_standard_base64() {
         assert_eq!(object_serializer::stringify(&b"hi".to_vec()), "aGk=");
         assert_eq!(object_serializer::stringify(&vec![0xFBu8, 0xFF]), "+/8=");
         assert_eq!(object_serializer::to_header_value(&b"hi".to_vec()), "aGk=");
     }
 
     #[test]
-    fn test_bhv_serializationobject_164_a_time_stringifies_as_hh_mm_ss_with_milliseconds_only_when_they_are_non_zero() {
+    // bhv: serializationobject164
+    fn a_time_stringifies_as_hh_mm_ss_with_milliseconds_only_when_they_are_non_zero() {
         let whole = chrono::NaiveTime::from_hms_opt(10, 30, 0).unwrap();
         assert_eq!(object_serializer::stringify(&whole), "10:30:00");
         let nanos = chrono::NaiveTime::from_hms_nano_opt(10, 30, 0, 123_456_789).unwrap();
@@ -2190,7 +2276,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_134_returns_iso_8601_date_string_for_date() {
+    // bhv: serializationobject134
+    fn returns_iso_8601_date_string_for_date() {
         let json_value = serde_json::json!("2024-01-01");
         let serialized = object_serializer::serialize(&json_value).expect("serialize failed");
         assert!(serialized.contains("2024-01-01"), "date should be preserved: {serialized}");
@@ -2199,28 +2286,32 @@ mod tests {
     /* NonAsciiSerializationTests */
 
     #[test]
-    fn test_bhv_serializationobject_019_accented_character_serializes_without_unicode_escape() {
+    // bhv: serializationobject019
+    fn accented_character_serializes_without_unicode_escape() {
         let json_value = serde_json::json!({"key": "café"});
         let serialized = object_serializer::serialize(&json_value).expect("serialize failed");
         assert!(serialized.contains('é'), "should contain literal é: {serialized}");
     }
 
     #[test]
-    fn test_bhv_serializationobject_031_cjk_characters_serialize_without_unicode_escape() {
+    // bhv: serializationobject031
+    fn cjk_characters_serialize_without_unicode_escape() {
         let json_value = serde_json::json!({"key": "日本"});
         let serialized = object_serializer::serialize(&json_value).expect("serialize failed");
         assert!(serialized.contains("日本"), "should contain literal CJK chars: {serialized}");
     }
 
     #[test]
-    fn test_bhv_serializationobject_186_request_json_escapes_only_the_quote_the_backslash_and_controls() {
+    // bhv: serializationobject186
+    fn request_json_escapes_only_the_quote_the_backslash_and_controls() {
         let value = serde_json::json!("\"\\\u{1}\u{7f}/");
         let serialized = object_serializer::serialize(&value).expect("serialize failed");
         assert_eq!("\"\\\"\\\\\\u0001\u{7f}/\"", serialized);
     }
 
     #[test]
-    fn test_bhv_serializationobject_160_tab_character_escaped_properly_in_json() {
+    // bhv: serializationobject160
+    fn tab_character_escaped_properly_in_json() {
         let json_value = serde_json::json!({"key": "a\tb"});
         let serialized = object_serializer::serialize(&json_value).expect("serialize failed");
         assert!(serialized.contains("\\t"), "tab should be escaped as \\t: {serialized}");
@@ -2229,7 +2320,8 @@ mod tests {
     /* DeserializationErrorWrappingTests */
 
     #[test]
-    fn test_bhv_serializationobject_170_truncated_json_raises_serialization_error() {
+    // bhv: serializationobject170
+    fn truncated_json_raises_serialization_error() {
         let result: Result<Option<serde_json::Value>, SerializationError> =
             object_serializer::deserialize(b"{");
         assert!(result.is_err(), "expected error for truncated JSON");
@@ -2238,14 +2330,16 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_095_invalid_json_structure_throws_serialization_exception() {
+    // bhv: serializationobject095
+    fn invalid_json_structure_throws_serialization_exception() {
         let result: Result<Option<serde_json::Value>, SerializationError> =
             object_serializer::deserialize(b"not valid json {{{");
         assert!(result.is_err(), "expected error for invalid JSON");
     }
 
     #[test]
-    fn test_bhv_serializationobject_162_thrown_serialization_error_has_a_cause_referencing_original_error() {
+    // bhv: serializationobject162
+    fn thrown_serialization_error_has_a_cause_referencing_original_error() {
         let result: Result<Option<serde_json::Value>, SerializationError> =
             object_serializer::deserialize(b"{");
         let err = result.unwrap_err();
@@ -2259,7 +2353,8 @@ mod tests {
      * impls on generated models containing a Uuid field "just work". */
 
     #[test]
-    fn test_bhv_serializationobject_175_uuid_returns_string_representation() {
+    // bhv: serializationobject175
+    fn uuid_returns_string_representation() {
         let id: uuid::Uuid = "550e8400-e29b-41d4-a716-446655440000"
             .parse()
             .expect("valid UUID literal");
@@ -2270,7 +2365,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_065_deserialize_uuid_from_string() {
+    // bhv: serializationobject065
+    fn deserialize_uuid_from_string() {
         let payload = br#""550e8400-e29b-41d4-a716-446655440000""#;
         let result: Option<uuid::Uuid> = object_serializer::deserialize(payload)
             .expect("deserialize must succeed");
@@ -2279,7 +2375,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_176_uuid_round_trip_preserves_identity() {
+    // bhv: serializationobject176
+    fn uuid_round_trip_preserves_identity() {
         let original: uuid::Uuid = "f47ac10b-58cc-4372-a567-0e02b2c3d479"
             .parse()
             .expect("valid UUID literal");
@@ -2290,7 +2387,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_103_malformed_uuid_string_raises_serialization_exception_on_decode() {
+    // bhv: serializationobject103
+    fn malformed_uuid_string_raises_serialization_exception_on_decode() {
         /* The `uuid` crate validates the input via serde, so a non-UUID
          * string must surface as a SerializationError rather than silently
          * producing a placeholder value. */
@@ -2301,7 +2399,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_148_serialize_writes_a_uuid_field_in_lowercase() {
+    // bhv: serializationobject148
+    fn serialize_writes_a_uuid_field_in_lowercase() {
         /* Verifies a Uuid embedded as a field in a JSON object survives a
          * round-trip — this is the shape generated model structs take when
          * the schema declares `type: string, format: uuid`. */
@@ -2331,7 +2430,8 @@ mod tests {
      * `null` (RFC 8259 §6 has no NaN/Infinity token); the FiniteFloatCheck
      * pre-flight walk surfaces it, at the top level and nested in a struct. */
     #[test]
-    fn test_bhv_serializationobject_153_serializing_a_non_finite_double_throws_serialization_exception() {
+    // bhv: serializationobject153
+    fn serializing_a_non_finite_double_throws_serialization_exception() {
         #[derive(serde::Serialize)]
         struct Holder {
             weight: f64,
@@ -2348,21 +2448,24 @@ mod tests {
      * and encoding always writes the key, as null when the value is None. */
     {{#generateTests}}
     #[test]
-    fn test_bhv_serializationobject_049_decodes_an_explicit_null_to_nil() {
+    // bhv: serializationobject049
+    fn decodes_an_explicit_null_to_nil() {
         let decoded: Option<RequiredNullable> =
             object_serializer::deserialize(br#"{"note":null}"#).expect("null is a legal value");
         assert_eq!(decoded, Some(RequiredNullable::new(None)));
     }
 
     #[test]
-    fn test_bhv_serializationobject_126_required_nullable_property_rejects_a_missing_key() {
+    // bhv: serializationobject126
+    fn required_nullable_property_rejects_a_missing_key() {
         let result: Result<Option<RequiredNullable>, SerializationError> =
             object_serializer::deserialize(br#"{}"#);
         assert!(result.is_err(), "a missing required nullable key must be rejected");
     }
 
     #[test]
-    fn test_bhv_serializationobject_125_required_nullable_property_keeps_an_explicit_null_and_writes_the_key() {
+    // bhv: serializationobject125
+    fn required_nullable_property_keeps_an_explicit_null_and_writes_the_key() {
         let json = object_serializer::serialize(&RequiredNullable::new(None))
             .expect("serialize must succeed");
         assert_eq!(json, r#"{"note":null}"#);
@@ -2374,7 +2477,8 @@ mod tests {
     {{/generateTests}}
     /* serialize of a None option emits the literal JSON null. */
     #[test]
-    fn test_bhv_serializationobject_087_handles_nil() {
+    // bhv: serializationobject087
+    fn handles_nil() {
         let json = object_serializer::serialize(&Option::<i32>::None)
             .expect("serialize must succeed");
         assert_eq!(json, "null");
@@ -2389,7 +2493,8 @@ mod tests {
      * and the cap (e.g. 500) must now DECODE (it was rejected before the cap was
      * added), while one deeper than the cap is rejected as a SerializationError. */
     #[test]
-    fn test_bhv_serializationobject_051_deep_json_within_the_depth_cap_decodes_but_past_it_is_rejected() {
+    // bhv: serializationobject051
+    fn deep_json_within_the_depth_cap_decodes_but_past_it_is_rejected() {
         let shallow = format!("{}{}", "[".repeat(50), "]".repeat(50));
         let ok: Result<Option<serde_json::Value>, _> =
             object_serializer::deserialize(shallow.as_bytes());
@@ -2410,7 +2515,8 @@ mod tests {
 
 {{#generateTests}}
     #[test]
-    fn test_bhv_serializationobject_088_includes_fields_explicitly_set_to_default_values() {
+    // bhv: serializationobject088
+    fn includes_fields_explicitly_set_to_default_values() {
         let category = Category {
             id: Some(0),
             name: Some("".to_string()),
@@ -2433,7 +2539,8 @@ mod tests {
      * to its oneOf mapping value ("dry"/"wet"). */
 
     #[test]
-    fn test_bhv_serializationobject_072_dry_subtype_serialize_auto_emits_discriminator() {
+    // bhv: serializationobject072
+    fn dry_subtype_serialize_auto_emits_discriminator() {
         let dry = DryFood::new(2.5);
         let json = object_serializer::serialize(&dry).expect("serialize must succeed");
         assert!(
@@ -2444,7 +2551,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_178_wet_subtype_serialize_auto_emits_discriminator() {
+    // bhv: serializationobject178
+    fn wet_subtype_serialize_auto_emits_discriminator() {
         let wet = WetFood::new(350);
         let json = object_serializer::serialize(&wet).expect("serialize must succeed");
         assert!(
@@ -2456,7 +2564,8 @@ mod tests {
     /* A repeated key resolves to its last value, as in the other SDKs, rather
      * than failing with serde's "duplicate field" error. */
     #[test]
-    fn test_bhv_serializationobject_006_a_duplicate_object_key_resolves_to_the_last_value() {
+    // bhv: serializationobject006
+    fn a_duplicate_object_key_resolves_to_the_last_value() {
         let payload = br#"{"id":1,"name":"first","id":2}"#;
         let category: Option<Category> =
             object_serializer::deserialize(payload).expect("deserialize must succeed");
@@ -2467,7 +2576,8 @@ mod tests {
 
     /* misc119: keys that differ only by an escape sequence are one key, last wins. */
     #[test]
-    fn test_bhv_misc_119_object_keys_that_differ_only_by_an_escape_sequence_are_one_key_and_the_last_value_wins() {
+    // bhv: misc119
+    fn object_keys_that_differ_only_by_an_escape_sequence_are_one_key_and_the_last_value_wins() {
         let payload = br#"{"name":"First","\u006eame":"Last"}"#;
         let category: Option<Category> =
             object_serializer::deserialize(payload).expect("deserialize must succeed");
@@ -2476,7 +2586,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_023_a_payload_that_is_not_well_formed_json_including_trailing_content_fails_with_a_serialization_error() {
+    // bhv: serialization023
+    fn a_payload_that_is_not_well_formed_json_including_trailing_content_fails_with_a_serialization_error() {
         let payload = br#"{"id":1,"id":2} trailing"#;
         let result: Result<Option<Category>, _> = object_serializer::deserialize(payload);
         assert!(result.is_err(), "trailing content must still be rejected");
@@ -2487,7 +2598,8 @@ mod tests {
      * custom Deserialize routing on foodType="dry", not fall through to a
      * silent untagged match. */
     #[test]
-    fn test_bhv_serializationobject_055_deserialize_parent_routes_to_subtype_by_discriminator() {
+    // bhv: serializationobject055
+    fn deserialize_parent_routes_to_subtype_by_discriminator() {
         let payload = br#"{"foodType":"dry","weightKg":2.5}"#;
         let result: Option<PetFood> =
             object_serializer::deserialize(payload).expect("deserialize must succeed");
@@ -2504,7 +2616,8 @@ mod tests {
      * non-Option, surfacing the SDK's SerializationError rather than silently
      * constructing a Pet with an empty/partial `name`. */
     #[test]
-    fn test_bhv_serializationobject_062_deserialize_throws_when_a_required_container_field_is_explicitly_null() {
+    // bhv: serializationobject062
+    fn deserialize_throws_when_a_required_container_field_is_explicitly_null() {
         let payload = br#"{"name":null,"photoUrls":["u"]}"#;
         let result: Result<Option<Pet>, SerializationError> =
             object_serializer::deserialize(payload);
@@ -2524,7 +2637,8 @@ mod tests {
      * reads the discriminator field and returns an Err when it is absent
      * (rather than serde-untagged's "try every variant" fall-through). */
     #[test]
-    fn test_bhv_serializationobject_085_from_json_throws_when_the_discriminator_property_is_missing() {
+    // bhv: serializationobject085
+    fn from_json_throws_when_the_discriminator_property_is_missing() {
         let payload = br#"{"weightKg":5.0}"#;
         let result: Result<Option<PetFood>, SerializationError> =
             object_serializer::deserialize(payload);
@@ -2535,7 +2649,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_008_a_uri_format_model_field_rejects_a_relative_reference() {
+    // bhv: serializationobject008
+    fn a_uri_format_model_field_rejects_a_relative_reference() {
         for uri in [
             "urn:isbn:0451450523",
             "mailto:a@b.com",
@@ -2565,7 +2680,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_021_an_absolute_uri_is_accepted_verbatim() {
+    // bhv: serializationobject021
+    fn an_absolute_uri_is_accepted_verbatim() {
         let uri = "https://example.com/a/b?x=1&y=two#frag";
         let payload = String::from(r#"{"name":"n","photoUrls":[],"homepageUrl":""#) + uri + r#""}"#;
         let pet: Pet = object_serializer::deserialize(payload.as_bytes())
@@ -2575,7 +2691,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_015_a_unique_items_array_of_strings_is_written_in_sorted_order_as_sets_are() {
+    // bhv: serializationobject015
+    fn a_unique_items_array_of_strings_is_written_in_sorted_order_as_sets_are() {
         for _ in 0..2 {
             let urls: std::collections::HashSet<String> =
                 ["c", "a", "b"].iter().map(|u| u.to_string()).collect();
@@ -2586,7 +2703,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_163_time_body_property_uses_the_partial_time_form_and_round_trips() {
+    // bhv: serializationobject163
+    fn time_body_property_uses_the_partial_time_form_and_round_trips() {
         let mut edge = EdgeCases {
             cutoff: chrono::NaiveTime::from_hms_nano_opt(10, 30, 0, 123_456_789),
             ..Default::default()
@@ -2605,7 +2723,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_118_raises_serialization_error_for_a_scalar_where_a_nested_model_is_expected() {
+    // bhv: serializationobject118
+    fn raises_serialization_error_for_a_scalar_where_a_nested_model_is_expected() {
         assert!(
             object_serializer::deserialize::<crate::models::PetPassport>(br#"{"pet":5}"#).is_err(),
             "a scalar where a Pet object is expected must be refused"
@@ -2613,7 +2732,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_120_rejects_a_fractional_number_for_an_int32_field() {
+    // bhv: serializationobject120
+    fn rejects_a_fractional_number_for_an_int32_field() {
         assert!(
             object_serializer::deserialize::<crate::models::Order>(br#"{"quantity":1.5}"#).is_err(),
             "a fractional quantity must not be truncated to an int32"
@@ -2621,7 +2741,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_121_rejects_a_null_element_in_an_array_of_models() {
+    // bhv: serializationobject121
+    fn rejects_a_null_element_in_an_array_of_models() {
         assert!(
             object_serializer::deserialize::<Vec<crate::models::Tag>>(br#"[{"id":1},null]"#)
                 .is_err(),
@@ -2630,7 +2751,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_122_a_null_element_of_a_map_of_int32_or_of_a_nested_int32_array_is_rejected() {
+    // bhv: serializationobject122
+    fn a_null_element_of_a_map_of_int32_or_of_a_nested_int32_array_is_rejected() {
         assert!(
             object_serializer::deserialize::<std::collections::HashMap<String, i32>>(
                 br#"{"a":1,"b":null}"#
@@ -2645,7 +2767,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_123_rejects_a_null_value_in_a_map_of_models() {
+    // bhv: serializationobject123
+    fn rejects_a_null_value_in_a_map_of_models() {
         assert!(
             object_serializer::deserialize::<std::collections::HashMap<String, crate::models::Tag>>(
                 br#"{"a":null}"#
@@ -2656,7 +2779,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_128_resolve_one_of_returns_first_matching_variant() {
+    // bhv: serializationobject128
+    fn resolve_one_of_returns_first_matching_variant() {
         let decoded: Option<crate::models::SetPetAvatarThumbnailRequest> =
             object_serializer::deserialize(br#""AQID""#).expect("a base64 string decodes");
         assert_eq!(
@@ -2666,7 +2790,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_129_resolve_one_of_throws_when_no_variant_matches() {
+    // bhv: serializationobject129
+    fn resolve_one_of_throws_when_no_variant_matches() {
         assert!(
             object_serializer::deserialize::<crate::models::SetPetAvatarThumbnailRequest>(b"42")
                 .is_err(),
@@ -2675,26 +2800,30 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_136_returns_nil_for_empty_input() {
+    // bhv: serializationobject136
+    fn returns_nil_for_empty_input() {
         let decoded: Option<crate::models::Tag> =
             object_serializer::deserialize(b"").expect("empty input is not an error");
         assert!(decoded.is_none());
     }
 
     #[test]
-    fn test_bhv_serializationobject_138_returns_nil_for_nil_input() {
+    // bhv: serializationobject138
+    fn returns_nil_for_nil_input() {
         let decoded: Option<crate::models::Tag> =
             object_serializer::deserialize(b"null").expect("null is not an error");
         assert!(decoded.is_none());
     }
 
     #[test]
-    fn test_bhv_serializationobject_139_returns_the_string_for_a_string_value() {
+    // bhv: serializationobject139
+    fn returns_the_string_for_a_string_value_when_stringified() {
         assert_eq!(object_serializer::stringify(&"hello".to_string()), "hello");
     }
 
     #[test]
-    fn test_bhv_serializationobject_154_strict_model_rejects_an_undeclared_key_through_deserialize() {
+    // bhv: serializationobject154
+    fn strict_model_rejects_an_undeclared_key_through_deserialize() {
         assert!(
             object_serializer::deserialize::<crate::models::StrictTag>(
                 br#"{"id":1,"extra":true}"#
@@ -2705,7 +2834,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_157_stringify_date_time_returns_iso_8601_string() {
+    // bhv: serializationobject157
+    fn stringify_date_time_returns_iso_8601_string() {
         let value = crate::date_time::DateTime::new(
             chrono::DateTime::parse_from_rfc3339("2024-01-01T12:30:45.250+00:00")
                 .expect("valid date-time"),
@@ -2717,7 +2847,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_158_stringify_emits_canonical_protobuf_duration_for_a_duration() {
+    // bhv: serializationobject158
+    fn stringify_emits_canonical_protobuf_duration_for_a_duration() {
         assert_eq!(
             object_serializer::stringify(&chrono::TimeDelta::seconds(5400)),
             "5400s"
@@ -2729,7 +2860,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_172_unknown_enum_value_raises_serialization_error() {
+    // bhv: serializationobject172
+    fn unknown_enum_value_raises_serialization_error() {
         assert!(
             object_serializer::deserialize::<crate::models::Separator>(br#""banana""#).is_err(),
             "an enum value outside the schema must be refused"
@@ -2737,7 +2869,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_182_unknown_enum_value_on_deserialize_throws() {
+    // bhv: serializationobject182
+    fn unknown_enum_value_on_deserialize_throws() {
         let err: crate::errors::SerializationError =
             object_serializer::deserialize::<crate::models::Separator>(br#""banana""#)
                 .expect_err("an enum value outside the schema must be refused");
@@ -2745,7 +2878,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_enums_012_an_enum_value_the_spec_does_not_list_fails_decoding_and_the_message_names_it() {
+    // bhv: enums012
+    fn an_enum_value_the_spec_does_not_list_fails_decoding_and_the_message_names_it() {
         let err: crate::errors::SerializationError =
             object_serializer::deserialize::<crate::models::Subscription>(br#"{"rank":1,"tier":"xl"}"#)
                 .expect_err("an enum value outside the schema must be refused");
@@ -2759,7 +2893,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_180_wrong_primitive_type_throws_serialization_exception() {
+    // bhv: serializationobject180
+    fn wrong_primitive_type_throws_serialization_exception() {
         assert!(
             object_serializer::deserialize::<crate::models::Order>(br#"{"quantity":"five"}"#)
                 .is_err(),
@@ -2768,18 +2903,21 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_181_zero_duration_stringifies_as_0s() {
+    // bhv: serializationobject181
+    fn zero_duration_stringifies_as_0s() {
         assert_eq!(object_serializer::stringify(&chrono::TimeDelta::zero()), "0s");
     }
     #[test]
-    fn test_bhv_serialization_013_a_set_or_array_parameter_in_unstyled_header_or_simple_style_is_written_as_its_items() {
+    // bhv: serialization013
+    fn a_set_or_array_parameter_in_unstyled_header_or_simple_style_is_written_as_its_items() {
         let items = vec!["a".to_string(), "b".to_string()];
         assert_eq!(to_header_value(&items), "a,b");
         assert_eq!(object_serializer::stringify(&items), "[\"a\",\"b\"]");
     }
 
     #[test]
-    fn test_bhv_serialization_022_a_top_level_body_that_is_a_json_scalar_decodes_to_a_value_of_that_scalars_own_type() {
+    // bhv: serialization022
+    fn a_top_level_body_that_is_a_json_scalar_decodes_to_a_value_of_that_scalars_own_type() {
         let number: Option<i32> = deserialize(b"42").expect("a number decodes");
         assert_eq!(number, Some(42));
         let text: Option<String> = deserialize(br#""hi""#).expect("a string decodes");
@@ -2789,7 +2927,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_024_brackets_inside_json_strings_never_count_toward_the_nesting_depth_limit() {
+    // bhv: serialization024
+    fn brackets_inside_json_strings_never_count_toward_the_nesting_depth_limit() {
         let inside = format!(r#"{{"a":"{}"}}"#, "[".repeat(1500));
         let accepted: Result<Option<serde_json::Value>, _> = deserialize(inside.as_bytes());
         assert!(accepted.is_ok(), "brackets inside a string must not count as nesting");
@@ -2799,7 +2938,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_027_an_empty_json_array_decodes_to_an_empty_collection_distinct_from_an_absent_value() {
+    // bhv: serialization027
+    fn an_empty_json_array_decodes_to_an_empty_collection_distinct_from_an_absent_value() {
         let empty: Option<Vec<i32>> = deserialize(b"[]").expect("an empty array decodes");
         assert_eq!(empty, Some(Vec::new()));
         let absent: Option<Vec<i32>> = deserialize(b"null").expect("null decodes");
@@ -2807,61 +2947,70 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_028_a_json_value_of_the_wrong_kind_for_a_model_list_or_map_is_refused_with_a_serialization_error() {
+    // bhv: serialization028
+    fn a_json_value_of_the_wrong_kind_for_a_model_list_or_map_is_refused_with_a_serialization_error() {
         assert!(deserialize::<crate::models::Category>(b"[]").is_err());
         assert!(deserialize::<Vec<i32>>(b"{}").is_err());
         assert!(deserialize::<std::collections::HashMap<String, i32>>(b"[]").is_err());
     }
 
     #[test]
-    fn test_bhv_serialization_029_a_json_value_of_the_wrong_kind_for_a_scalar_or_enum_such_as_a_quoted_number_is_refused() {
+    // bhv: serialization029
+    fn a_json_value_of_the_wrong_kind_for_a_scalar_or_enum_such_as_a_quoted_number_is_refused() {
         assert!(deserialize::<i32>(br#""5""#).is_err(), "a quoted number is not an integer");
         assert!(deserialize::<String>(b"5").is_err(), "a number is not a string");
         assert!(deserialize::<crate::models::Color>(b"5").is_err(), "a number is not an enum value");
     }
 
     #[test]
-    fn test_bhv_serialization_031_a_whole_number_within_an_integer_range_including_the_largest_32_and_64_bit_values_decodes_exactly() {
+    // bhv: serialization031
+    fn a_whole_number_within_an_integer_range_including_the_largest_32_and_64_bit_values_decodes_exactly() {
         assert_eq!(deserialize::<i32>(b"2147483647").expect("i32 max"), Some(i32::MAX));
         assert_eq!(deserialize::<i64>(b"9223372036854775807").expect("i64 max"), Some(i64::MAX));
         assert_eq!(deserialize::<i64>(b"-9223372036854775808").expect("i64 min"), Some(i64::MIN));
     }
 
     #[test]
-    fn test_bhv_serialization_032_an_integer_field_refuses_any_number_written_with_a_fraction_or_an_exponent_even_when_whole() {
+    // bhv: serialization032
+    fn an_integer_field_refuses_any_number_written_with_a_fraction_or_an_exponent_even_when_whole() {
         assert!(deserialize::<i32>(b"1.0").is_err(), "a whole value with a fraction is refused");
         assert!(deserialize::<i32>(b"1e2").is_err(), "an exponent is refused");
     }
 
     #[test]
-    fn test_bhv_serialization_033_each_leaf_of_an_integer_map_or_nested_integer_array_must_be_a_plain_integer_in_range() {
+    // bhv: serialization033
+    fn each_leaf_of_an_integer_map_or_nested_integer_array_must_be_a_plain_integer_in_range() {
         assert!(deserialize::<std::collections::HashMap<String, i32>>(br#"{"a":1.5}"#).is_err());
         assert!(deserialize::<Vec<Vec<i32>>>(b"[[1,2.0]]").is_err());
         assert!(deserialize::<Vec<Vec<i32>>>(b"[[1,2]]").is_ok());
     }
 
     #[test]
-    fn test_bhv_serialization_034_a_floating_point_field_decodes_any_finite_json_number_to_its_exact_numeric_value() {
+    // bhv: serialization034
+    fn a_floating_point_field_decodes_any_finite_json_number_to_its_exact_numeric_value() {
         assert_eq!(deserialize::<f64>(b"0.1").expect("fraction"), Some(0.1));
         assert_eq!(deserialize::<f64>(b"-2.5e3").expect("exponent"), Some(-2500.0));
         assert_eq!(deserialize::<f64>(b"7").expect("whole"), Some(7.0));
     }
 
     #[test]
-    fn test_bhv_serialization_035_the_non_standard_na_n_and_infinity_literals_are_refused_when_a_payload_is_decoded() {
+    // bhv: serialization035
+    fn the_non_standard_na_n_and_infinity_literals_are_refused_when_a_payload_is_decoded() {
         assert!(deserialize::<f64>(b"NaN").is_err());
         assert!(deserialize::<f64>(b"Infinity").is_err());
         assert!(deserialize::<f64>(b"-Infinity").is_err());
     }
 
     #[test]
-    fn test_bhv_serialization_036_a_whole_number_floating_point_value_is_written_with_a_decimal_point_so_one_is_written_1_0() {
+    // bhv: serialization036
+    fn a_whole_number_floating_point_value_is_written_with_a_decimal_point_so_one_is_written_1_0() {
         assert_eq!(serialize(&1.0_f64).expect("serializes"), "1.0");
         assert_eq!(serialize(&-3.0_f64).expect("serializes"), "-3.0");
     }
 
     #[test]
-    fn test_bhv_serialization_041_a_time_string_in_hours_minutes_and_seconds_form_parses_into_a_time_value_with_those_fields() {
+    // bhv: serialization041
+    fn a_time_string_in_hours_minutes_and_seconds_form_parses_into_a_time_value_with_those_fields() {
         use chrono::Timelike;
         let time: Option<chrono::NaiveTime> =
             deserialize(br#""12:34:56""#).expect("a time string decodes");
@@ -2870,25 +3019,29 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_043_a_time_of_day_is_written_as_hours_minutes_and_seconds_and_never_as_a_full_date_time() {
+    // bhv: serialization043
+    fn a_time_of_day_is_written_as_hours_minutes_and_seconds_and_never_as_a_full_date_time() {
         let time = chrono::NaiveTime::from_hms_opt(9, 5, 7).expect("a valid time");
         assert_eq!(object_serializer::format_time(&time), "09:05:07");
     }
 
     #[test]
-    fn test_bhv_serialization_045_a_malformed_time_or_duration_string_is_refused_with_a_serialization_error_not_decoded_wrongly() {
+    // bhv: serialization045
+    fn a_malformed_time_or_duration_string_is_refused_with_a_serialization_error_not_decoded_wrongly() {
         assert!(deserialize::<chrono::NaiveTime>(br#""25:61:00""#).is_err());
         assert!(deserialize::<chrono::NaiveTime>(br#""not a time""#).is_err());
     }
 
     #[test]
-    fn test_bhv_serialization_048_a_duration_written_outside_a_model_is_written_as_its_protobuf_json_seconds_string() {
+    // bhv: serialization048
+    fn a_duration_written_outside_a_model_is_written_as_its_protobuf_json_seconds_string() {
         assert_eq!(to_header_value(&chrono::Duration::seconds(5400)), "5400s");
         assert_eq!(object_serializer::stringify(&chrono::Duration::seconds(45)), "45s");
     }
 
     #[test]
-    fn test_bhv_serialization_049_a_uri_format_value_must_be_absolute_and_a_relative_empty_or_non_uri_string_is_refused() {
+    // bhv: serialization049
+    fn a_uri_format_value_must_be_absolute_and_a_relative_empty_or_non_uri_string_is_refused() {
         assert!(object_serializer::absolute_uri::is_absolute("https://example.com/path"));
         assert!(!object_serializer::absolute_uri::is_absolute("/relative/path"));
         assert!(!object_serializer::absolute_uri::is_absolute(""));
@@ -2896,13 +3049,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_061_slash_angle_brackets_ampersand_and_non_ascii_text_are_written_literally_in_serialized_output() {
+    // bhv: serialization061
+    fn slash_angle_brackets_ampersand_and_non_ascii_text_are_written_literally_in_serialized_output() {
         let text = "a/b<&\u{e9}>".to_string();
         assert_eq!(serialize(&text).expect("serializes"), "\"a/b<&\u{e9}>\"");
     }
 
     #[test]
-    fn test_bhv_serialization_065_a_null_inside_an_array_or_map_of_plain_or_timestamp_values_is_kept_in_its_own_position() {
+    // bhv: serialization065
+    fn a_null_inside_an_array_or_map_of_plain_or_timestamp_values_is_kept_in_its_own_position() {
         let plain: Option<Vec<Option<i32>>> =
             deserialize(b"[1,null,3]").expect("a nullable array decodes");
         assert_eq!(plain, Some(vec![Some(1), None, Some(3)]));
@@ -2917,13 +3072,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_009_a_value_that_cannot_be_serialized_raises_the_serialization_error_before_any_output_is_produced() {
+    // bhv: serialization009
+    fn a_value_that_cannot_be_serialized_raises_the_serialization_error_before_any_output_is_produced() {
         assert!(serialize(&f64::NAN).is_err(), "NaN has no JSON form");
         assert!(serialize(&f64::INFINITY).is_err(), "infinity has no JSON form");
     }
 
     #[test]
-    fn test_bhv_serialization_015_an_object_valued_path_or_query_parameter_is_written_with_the_prefix_separators_and_explode_of_its_style() {
+    // bhv: serialization015
+    fn an_object_valued_path_or_query_parameter_is_written_with_the_prefix_separators_and_explode_of_its_style() {
         let map = sample_object();
         let exploded = object_query_pairs(&map, "form", true)
             .expect("an object of scalars serializes")
@@ -2936,7 +3093,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_017_an_object_valued_parameter_built_from_a_model_is_written_under_each_wire_name_in_every_style() {
+    // bhv: serialization017
+    fn an_object_valued_parameter_built_from_a_model_is_written_under_each_wire_name_in_every_style() {
         let category = crate::models::Category { id: Some(1), name: Some("dogs".to_string()) };
         let pairs = object_query_pairs(&category, "form", true)
             .expect("a model serializes")
@@ -2950,7 +3108,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_018_a_nested_object_or_array_inside_an_object_valued_parameter_is_refused_with_a_serialization_error() {
+    // bhv: serialization018
+    fn a_nested_object_or_array_inside_an_object_valued_parameter_is_refused_with_a_serialization_error() {
         let mut map = sample_object();
         map.insert("nested".to_string(), serde_json::json!({"a": 1}));
         assert!(object_query_pairs(&map, "form", true).is_err());
@@ -2958,7 +3117,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_019_an_unset_optional_property_or_a_null_map_entry_is_left_out_of_the_serialized_output() {
+    // bhv: serialization019
+    fn an_unset_optional_property_or_a_null_map_entry_is_left_out_of_the_serialized_output() {
         let pairs = object_query_pairs(&sample_object(), "form", true)
             .expect("serializes")
             .expect("expanded");
@@ -2967,7 +3127,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_026_a_json_object_decodes_to_a_map_of_its_typed_values_and_an_empty_object_to_an_empty_map() {
+    // bhv: serialization026
+    fn a_json_object_decodes_to_a_map_of_its_typed_values_and_an_empty_object_to_an_empty_map() {
         let mut expected = std::collections::HashMap::new();
         expected.insert("a".to_string(), 1);
         let filled: Option<std::collections::HashMap<String, i32>> =
@@ -2979,13 +3140,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_042_a_date_only_or_time_string_is_passed_through_exactly_as_given_without_reformatting() {
+    // bhv: serialization042
+    fn a_date_only_or_time_string_is_passed_through_exactly_as_given_without_reformatting() {
         assert_eq!(object_serializer::to_path_value(&"2024-01-15".to_string()), "2024-01-15");
         assert_eq!(object_serializer::to_path_value(&"12:34:56".to_string()), "12:34:56");
     }
 
     #[test]
-    fn test_bhv_misc_230_a_model_with_no_extra_properties_writes_exactly_its_declared_keys_with_no_nested_data_key() {
+    // bhv: misc230
+    fn a_model_with_no_extra_properties_writes_exactly_its_declared_keys_with_no_nested_data_key() {
         let parsed: serde_json::Value =
             serde_json::from_str(&serialize(&crate::models::Category::new()).unwrap()).unwrap();
         assert!(parsed.get("data").is_none(), "{}", parsed);
@@ -2993,7 +3156,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_145_reading_the_undeclared_keys_returns_a_copy_so_changing_it_leaves_the_instance_unchanged() {
+    // bhv: misc145
+    fn reading_the_undeclared_keys_returns_a_copy_so_changing_it_leaves_the_instance_unchanged() {
         let model: crate::models::Freeform = serde_json::from_str(r#"{"label":"x","extra":"y"}"#).unwrap();
         let mut copy = model.additional_properties.clone();
         copy.insert("another".to_string(), serde_json::from_str("1").unwrap());
@@ -3004,7 +3168,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_234_a_nested_model_or_list_of_models_keeps_its_additional_properties_through_serialization() {
+    // bhv: misc234
+    fn a_nested_model_or_list_of_models_keeps_its_additional_properties_through_serialization() {
         let items: Vec<crate::models::Freeform> =
             serde_json::from_str(r#"[{"label":"x","extra":"y"}]"#).unwrap();
         let restored: Vec<crate::models::Freeform> =
@@ -3013,7 +3178,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_241_a_time_of_day_in_a_query_keeps_non_zero_milliseconds_and_drops_finer_precision() {
+    // bhv: misc241
+    fn a_time_of_day_in_a_query_keeps_non_zero_milliseconds_and_drops_finer_precision() {
         let time = chrono::NaiveTime::from_hms_micro_opt(10, 20, 30, 999_999).unwrap();
         assert!(matches!(to_query_value(&time, ""), QueryValue::Single(ref s) if s == "10:20:30.999"));
         let whole = chrono::NaiveTime::from_hms_milli_opt(10, 20, 30, 0).unwrap();
@@ -3021,14 +3187,16 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_244_a_body_with_a_leading_byte_order_mark_decodes_into_the_model() {
+    // bhv: misc244
+    fn a_body_with_a_leading_byte_order_mark_decodes_into_the_model() {
         let category: Option<crate::models::Category> =
             deserialize(b"\xEF\xBB\xBF{\"id\":1,\"name\":\"Dogs\"}").unwrap();
         assert_eq!(Some(1), category.and_then(|c| c.id));
     }
 
     #[test]
-    fn test_bhv_misc_245_a_time_of_day_in_a_plain_object_is_serialized_as_a_json_string() {
+    // bhv: misc245
+    fn a_time_of_day_in_a_plain_object_is_serialized_as_a_json_string() {
         let mut map = std::collections::HashMap::new();
         map.insert("at".to_string(), chrono::NaiveTime::from_hms_opt(10, 20, 30).unwrap());
         assert_eq!(r#"{"at":"10:20:30"}"#, serialize(&map).unwrap());
@@ -3037,7 +3205,8 @@ mod tests {
 {{/generateTests}}
 
     #[test]
-    fn test_bhv_serialization_071_json_nested_deeper_than_the_allowed_depth_is_refused_before_parsing_begins() {
+    // bhv: serialization071
+    fn json_nested_deeper_than_the_allowed_depth_is_refused_before_parsing_begins() {
         let deep = format!("{}{}", "[".repeat(1001), "]".repeat(1001));
         let err = deserialize::<serde_json::Value>(deep.as_bytes())
             .expect_err("nesting beyond the cap must be refused");
@@ -3045,13 +3214,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_074_nested_arrays_serialize_back_to_the_same_nested_shape_they_were_decoded_from() {
+    // bhv: serialization074
+    fn nested_arrays_serialize_back_to_the_same_nested_shape_they_were_decoded_from() {
         let text = serialize(&vec![vec![1, 2], vec![3]]).expect("serializes");
         assert_eq!(text, "[[1,2],[3]]");
     }
 
     #[test]
-    fn test_bhv_serialization_078_a_time_of_day_is_written_as_zero_padded_hh_mm_ss_with_a_fraction_only_when_non_zero() {
+    // bhv: serialization078
+    fn a_time_of_day_is_written_as_zero_padded_hh_mm_ss_with_a_fraction_only_when_non_zero() {
         use chrono::NaiveTime;
         assert_eq!(super::format_time(&NaiveTime::from_hms_opt(9, 5, 3).unwrap()), "09:05:03");
         assert_eq!(
@@ -3061,7 +3232,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_083_a_serialization_error_can_be_caught_as_the_librarys_error_type_with_a_non_empty_message() {
+    // bhv: serialization083
+    fn a_serialization_error_can_be_caught_as_the_librarys_error_type_with_a_non_empty_message() {
         let err = deserialize::<serde_json::Value>(b"{").expect_err("malformed JSON must fail");
         assert!(!err.to_string().is_empty(), "the error must carry a message");
     }

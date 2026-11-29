@@ -639,7 +639,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_streaming_005_a_line_or_event_longer_than_the_limit_raises_a_serialization_error_and_ends_the_stream(
+    // bhv: streaming005
+    async fn a_line_or_event_longer_than_the_limit_raises_a_serialization_error_and_ends_the_stream(
     ) {
         let source = ByteStream::new(
             200,
@@ -680,7 +681,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_005_an_sse_data_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
+    // bhv: sse005
+    async fn an_sse_data_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
     ) {
         let (opener, _) = script(vec![Connection::Text(
             "data: 1\n\ndata: oops\n\ndata: 3\n\n",
@@ -715,8 +717,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_sse_008_an_sse_reconnect_waits_the_server_retry_value_else_a_delay_that_doubles_up_to_a_cap(
-    ) {
+    // bhv: sse008
+    fn an_sse_reconnect_waits_the_server_retry_value_else_a_delay_that_doubles_up_to_a_cap() {
         let second = Duration::from_secs(1);
         assert_eq!(
             Duration::from_millis(250),
@@ -751,7 +753,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_009_an_sse_get_stream_stops_after_five_failed_reconnects_by_default_and_raises_the_last_failure(
+    // bhv: sse009
+    async fn an_sse_get_stream_stops_after_five_failed_reconnects_by_default_and_raises_the_last_failure(
     ) {
         let (opener, ids) = script(vec![Connection::Text("")]);
         let failure = data_of(sse(opener, fast()).await)
@@ -766,7 +769,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_010_an_sse_reconnect_counter_resets_after_an_event_is_received() {
+    // bhv: sse010
+    async fn an_sse_reconnect_counter_resets_after_an_event_is_received() {
         let (opener, _) = script(vec![
             Connection::Text("data: a\n\n"),
             Connection::Text("data: b\n\n"),
@@ -790,8 +794,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_011_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response(
-    ) {
+    // bhv: sse011
+    async fn an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response() {
         let (none, ids) = script(vec![Connection::NoContent]);
         assert_eq!(
             Vec::<String>::new(),
@@ -827,7 +831,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_016_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(
+    // bhv: sse016
+    async fn an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(
     ) {
         let (off, ids) = script(vec![
             Connection::Text("data: a\n\n"),
@@ -895,8 +900,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_017_an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id(
-    ) {
+    // bhv: sse017
+    async fn an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id() {
         let (opener, ids) = script(vec![
             Connection::Text("data: a\nid: 1\n\nid: 2\n\n"),
             Connection::Text("data: b\nid: 3\n\n"),
@@ -913,7 +918,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_021_the_configured_sse_terminator_ends_the_stream_and_is_not_delivered() {
+    // bhv: sse021
+    async fn the_configured_sse_terminator_ends_the_stream_and_is_not_delivered() {
         let (opener, _) = script(vec![Connection::Text(
             "data: a\n\ndata: [DONE]\n\ndata: b\n\n",
         )]);
@@ -933,7 +939,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_022_an_sse_error_event_raises_the_api_error_with_the_status_and_data_and_is_not_reconnected(
+    // bhv: sse022
+    async fn an_sse_error_event_raises_the_api_error_with_the_status_and_data_and_is_not_reconnected(
     ) {
         let (opener, ids) = script(vec![
             Connection::Text(

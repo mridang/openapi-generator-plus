@@ -3,7 +3,8 @@
 use {{packageName}}::models::{Blobs, Counters, Freeform, Metadata, Moments, Pet, Roster, Sparse};
 
 #[test]
-fn test_bhv_models_008_serialize_empty_metadata() {
+// bhv: models008
+fn serialize_empty_metadata() {
     let original = Metadata::new();
 
     let data = serde_json::to_string(&original).expect("failed to serialize Metadata");
@@ -15,7 +16,8 @@ fn test_bhv_models_008_serialize_empty_metadata() {
 }
 
 #[test]
-fn test_bhv_langrust_038_a_model_decodes_from_its_json_object_form() {
+// bhv: langrust038
+fn a_model_decodes_from_its_json_object_form() {
     let json_data = r#"{"createdAt":"2024-01-15T10:30:00+00:00"}"#;
 
     let metadata: Metadata =
@@ -24,7 +26,8 @@ fn test_bhv_langrust_038_a_model_decodes_from_its_json_object_form() {
 }
 
 #[test]
-fn test_bhv_models_003_deserialize_empty_object() {
+// bhv: models003
+fn deserialize_empty_object() {
     let json_data = "{}";
 
     let metadata: Metadata =
@@ -33,7 +36,8 @@ fn test_bhv_models_003_deserialize_empty_object() {
 }
 
 #[test]
-fn test_bhv_models_004_deserializes_additional_string_properties() {
+// bhv: models004
+fn deserializes_additional_string_properties() {
     // Metadata may contain additional properties beyond the defined schema fields.
     // This test verifies that unknown fields are handled gracefully during
     // deserialization (either ignored or captured depending on schema config).
@@ -46,7 +50,8 @@ fn test_bhv_models_004_deserializes_additional_string_properties() {
 }
 
 #[test]
-fn test_bhv_models_011_test_round_trip_preserves_additional_properties() {
+// bhv: models011
+fn test_round_trip_preserves_additional_properties() {
     let json_data = r#"{"createdAt":"2024-01-15T10:30:00+00:00"}"#;
 
     let metadata: Metadata =
@@ -57,7 +62,8 @@ fn test_bhv_models_011_test_round_trip_preserves_additional_properties() {
 }
 
 #[test]
-fn test_bhv_serializationobject_020_additional_property_re_serializes_at_the_top_level_not_nested() {
+// bhv: serializationobject020
+fn additional_property_re_serializes_at_the_top_level_not_nested() {
     /* FIX 3 (no serde_json in public fields): `additional_properties` is a
      * HashMap<String, JsonValue> where JsonValue is the SDK-owned wrapper.
      * Free-form JSON in unknown fields must round-trip losslessly. */
@@ -103,7 +109,8 @@ fn test_bhv_serializationobject_020_additional_property_re_serializes_at_the_top
 }
 
 #[test]
-fn test_bhv_models_001_undeclared_keys_are_captured_into_additional_properties() {
+// bhv: models001
+fn undeclared_keys_are_captured_into_additional_properties() {
     /* FIX 3 (no serde_json in public fields): `additional_properties` is a
      * HashMap<String, JsonValue> where JsonValue is the SDK-owned wrapper.
      * Free-form JSON in unknown fields must round-trip losslessly. */
@@ -149,7 +156,8 @@ fn test_bhv_models_001_undeclared_keys_are_captured_into_additional_properties()
 }
 
 #[test]
-fn test_bhv_models_009_additional_properties_with_a_declared_value_type_are_exposed_as_a_string_keyed_map_of_it() {
+// bhv: models009
+fn additional_properties_with_a_declared_value_type_are_exposed_as_a_string_keyed_map_of_it() {
     let metadata: Metadata =
         serde_json::from_str(r#"{"customField":"hello"}"#).expect("failed to deserialize");
 
@@ -158,7 +166,8 @@ fn test_bhv_models_009_additional_properties_with_a_declared_value_type_are_expo
 }
 
 #[test]
-fn test_bhv_models_704_a_pattern_properties_value_schema_types_the_extra_properties_and_a_wrong_type_fails_decoding() {
+// bhv: models704
+fn a_pattern_properties_value_schema_types_the_extra_properties_and_a_wrong_type_fails_decoding() {
     let sensors: {{packageName}}::models::Sensors =
         serde_json::from_str(r#"{"site":"north","s1":3,"s2":4}"#).expect("failed to deserialize");
 
@@ -169,7 +178,8 @@ fn test_bhv_models_704_a_pattern_properties_value_schema_types_the_extra_propert
 }
 
 #[test]
-fn test_bhv_models_025_an_additional_property_with_the_wrong_json_type_fails_the_decode_and_extras_affect_equality() {
+// bhv: models025
+fn an_additional_property_with_the_wrong_json_type_fails_the_decode_and_extras_affect_equality() {
     for body in [r#"{"a":2.5}"#, r#"{"a":"2"}"#, r#"{"a":3000000000}"#] {
         assert!(serde_json::from_str::<Counters>(body).is_err(), "{body} must fail");
     }
@@ -177,7 +187,8 @@ fn test_bhv_models_025_an_additional_property_with_the_wrong_json_type_fails_the
 }
 
 #[test]
-fn test_bhv_models_026_a_typed_additional_property_decodes_to_its_model_and_undeclared_keys_survive_a_round_trip() {
+// bhv: models026
+fn a_typed_additional_property_decodes_to_its_model_and_undeclared_keys_survive_a_round_trip() {
     let roster: Roster = serde_json::from_str(r#"{"label":"l","a":{"id":1,"name":"x"}}"#)
         .expect("failed to deserialize");
 
@@ -188,7 +199,8 @@ fn test_bhv_models_026_a_typed_additional_property_decodes_to_its_model_and_unde
 }
 
 #[test]
-fn test_bhv_models_027_a_null_additional_property_value_is_rejected_unless_the_value_schema_is_nullable() {
+// bhv: models027
+fn a_null_additional_property_value_is_rejected_unless_the_value_schema_is_nullable() {
     assert!(serde_json::from_str::<Counters>(r#"{"a":null}"#).is_err());
     let sparse: Sparse = serde_json::from_str(r#"{"a":null}"#).expect("failed to deserialize");
 
@@ -196,7 +208,8 @@ fn test_bhv_models_027_a_null_additional_property_value_is_rejected_unless_the_v
 }
 
 #[test]
-fn test_bhv_models_028_a_typed_additional_property_is_written_back_at_the_top_level_after_the_declared_properties() {
+// bhv: models028
+fn a_typed_additional_property_is_written_back_at_the_top_level_after_the_declared_properties() {
     let moments: Moments = serde_json::from_str(r#"{"label":"l","at":"2024-01-01T00:00:00Z"}"#)
         .expect("failed to deserialize");
     let written = serde_json::to_string(&moments).expect("failed to serialize");
@@ -217,7 +230,8 @@ fn test_bhv_models_028_a_typed_additional_property_is_written_back_at_the_top_le
 }
 
 #[test]
-fn test_bhv_models_029_a_free_form_additional_properties_keeps_accepting_and_returning_any_json_value() {
+// bhv: models029
+fn a_free_form_additional_properties_keeps_accepting_and_returning_any_json_value() {
     let freeform: Freeform = serde_json::from_str(r#"{"a":1,"b":"x","c":[true],"d":null}"#)
         .expect("failed to deserialize");
 
@@ -230,7 +244,8 @@ fn test_bhv_models_029_a_free_form_additional_properties_keeps_accepting_and_ret
 /// Equality covers the free-form additional properties: two models that differ
 /// only in an extra property are not equal.
 #[test]
-fn test_bhv_models_005_equality_includes_additional_properties() {
+// bhv: models005
+fn equality_includes_additional_properties() {
     let one: Metadata = serde_json::from_str(r#"{"extra":"1"}"#).expect("failed to deserialize");
     let same: Metadata = serde_json::from_str(r#"{"extra":"1"}"#).expect("failed to deserialize");
     let two: Metadata = serde_json::from_str(r#"{"extra":"2"}"#).expect("failed to deserialize");
@@ -244,7 +259,8 @@ fn test_bhv_models_005_equality_includes_additional_properties() {
 }
 
 #[test]
-fn test_bhv_models_012_to_string_dumps_the_fields_and_the_additional_properties_map() {
+// bhv: models012
+fn to_string_dumps_the_fields_and_the_additional_properties_map() {
     let metadata: Metadata = serde_json::from_str(r#"{"extra":"shown"}"#)
         .expect("failed to deserialize Metadata");
 
@@ -256,7 +272,8 @@ fn test_bhv_models_012_to_string_dumps_the_fields_and_the_additional_properties_
 }
 
 #[test]
-fn test_bhv_misc_249_a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_round_trip() {
+// bhv: misc249
+fn a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_round_trip() {
     /* FIX 3: Pet.location is Option<Vec<JsonValue>> (free-form JSON array). The
      * inner free-form JSON must round-trip losslessly through the public
      * JsonValue wrapper, with no serde_json::Value in the field signature. */
@@ -294,7 +311,8 @@ fn test_bhv_misc_249_a_free_form_object_field_keeps_its_object_and_integer_entri
 // the same instant. A `Z`-suffixed input and a `+00:00` input denote the same
 // instant, so they must serialize identically after a round-trip.
 #[test]
-fn test_bhv_serialization_102_a_date_time_keeps_a_non_utc_offset_on_the_wire_and_a_z_timestamp_decodes_to_the_same_instant() {
+// bhv: serialization102
+fn a_date_time_keeps_a_non_utc_offset_on_the_wire_and_a_z_timestamp_decodes_to_the_same_instant() {
     use {{packageName}}::date_time::DateTime;
 
     let json_data = r#"{"createdAt":"2024-01-15T10:30:00Z"}"#;
@@ -350,7 +368,8 @@ fn test_bhv_serialization_102_a_date_time_keeps_a_non_utc_offset_on_the_wire_and
 // every language's native date-time type supports, so the exact canonical
 // string is asserted.
 #[test]
-fn test_bhv_serializationobject_199_subseconds_are_preserved_in_a_serialized_datetime() {
+// bhv: serializationobject199
+fn subseconds_are_preserved_in_a_serialized_datetime() {
     use {{packageName}}::date_time::DateTime;
 
     // The canonical instant with millisecond precision.
@@ -391,7 +410,8 @@ fn test_bhv_serializationobject_199_subseconds_are_preserved_in_a_serialized_dat
 // non-empty `description` (wired from the spec's appDescription) so the crate
 // does not publish with an empty description on crates.io.
 #[test]
-fn test_bhv_models_002_declares_a_non_empty_description() {
+// bhv: models002
+fn declares_a_non_empty_description() {
     let manifest_path =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
     let contents =
@@ -423,7 +443,8 @@ fn test_bhv_models_002_declares_a_non_empty_description() {
 // source should carry the bogus doc text. Scan every model file to guard the
 // whole crate, not just one struct.
 #[test]
-fn test_bhv_models_007_no_generated_model_carries_a_literal_example_null_doc_line() {
+// bhv: models007
+fn no_generated_model_carries_a_literal_example_null_doc_line() {
     let models_dir =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/models");
     let entries =
@@ -455,7 +476,8 @@ fn test_bhv_models_007_no_generated_model_carries_a_literal_example_null_doc_lin
 /// only, never a `//` line comment, matching the other SDKs and the comment
 /// style SKILLS.md documents.
 #[test]
-fn test_bhv_langrust_039_generated_source_contains_no_line_comments() {
+// bhv: langrust039
+fn generated_source_contains_no_line_comments() {
     fn walk(dir: &std::path::Path, files: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).expect("failed to read source directory") {
             let path = entry.expect("failed to read directory entry").path();
@@ -484,7 +506,8 @@ fn test_bhv_langrust_039_generated_source_contains_no_line_comments() {
 }
 
 #[test]
-fn test_bhv_models_010_test_declared_property_wins_over_colliding_additional_property() {
+// bhv: models010
+fn test_declared_property_wins_over_colliding_additional_property() {
     let mut metadata: Metadata = serde_json::from_str(r#"{"createdAt":"2024-01-15T10:30:00Z"}"#)
         .expect("failed to deserialize Metadata");
     metadata.additional_properties.insert(
@@ -500,7 +523,8 @@ fn test_bhv_models_010_test_declared_property_wins_over_colliding_additional_pro
 /// The crate header (the `//!` lines of lib.rs) prints the info description with
 /// its quotes as written, never with a backslash before each one.
 #[test]
-fn test_bhv_models_006_file_header_prints_the_info_description_without_backslash_escaped_quotes() {
+// bhv: models006
+fn file_header_prints_the_info_description_without_backslash_escaped_quotes() {
     let lib = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs"))
         .expect("failed to read src/lib.rs");
     let header: Vec<&str> = lib.lines().filter(|line| line.starts_with("//!")).collect();
@@ -509,7 +533,8 @@ fn test_bhv_models_006_file_header_prints_the_info_description_without_backslash
 }
 
 #[test]
-fn test_bhv_serializationobject_227_a_model_external_docs_description_is_documented_verbatim_without_html_entities() {
+// bhv: serializationobject227
+fn a_model_external_docs_description_is_documented_verbatim_without_html_entities() {
     let source = include_str!("../src/models/account.rs");
     assert!(
         source.contains("/// See <https://example.com/docs/account> Account \\<docs\\> & \"notes\" it's here"),
@@ -521,7 +546,8 @@ fn test_bhv_serializationobject_227_a_model_external_docs_description_is_documen
 }
 
 #[test]
-fn test_bhv_serializationobject_205_an_extra_key_survives_a_full_deserialize_then_serialize_round_trip() {
+// bhv: serializationobject205
+fn an_extra_key_survives_a_full_deserialize_then_serialize_round_trip() {
     use {{packageName}}::models::Metadata;
 
     let body = r#"{"owner":"u","extra_key":"kept"}"#;
@@ -533,13 +559,15 @@ fn test_bhv_serializationobject_205_an_extra_key_survives_a_full_deserialize_the
 }
 
 #[test]
-fn test_bhv_models_013_a_newly_built_models_additional_properties_start_as_an_empty_collection_never_null() {
+// bhv: models013
+fn a_newly_built_models_additional_properties_start_as_an_empty_collection_never_null() {
     let fresh = Metadata::new();
     assert!(fresh.additional_properties.is_empty(), "additional properties must start empty");
 }
 
 #[test]
-fn test_bhv_models_015_a_changed_copy_of_a_model_keeps_the_additional_properties_of_the_original() {
+// bhv: models015
+fn a_changed_copy_of_a_model_keeps_the_additional_properties_of_the_original() {
     let base: Metadata = serde_json::from_str(r#"{"extra":"kept"}"#).expect("decodes");
     let stamp = chrono::DateTime::parse_from_rfc3339("2024-01-02T03:04:05Z").expect("a valid instant");
     let changed = base.clone().with_created_at({{packageName}}::date_time::DateTime::new(stamp));
@@ -550,7 +578,8 @@ fn test_bhv_models_015_a_changed_copy_of_a_model_keeps_the_additional_properties
 }
 
 #[test]
-fn test_bhv_models_017_a_copy_can_set_or_clear_an_optional_field_and_the_original_model_keeps_its_value() {
+// bhv: models017
+fn a_copy_can_set_or_clear_an_optional_field_and_the_original_model_keeps_its_value() {
     use {{packageName}}::models::Defaults;
     let original = Defaults::new();
     let set = original.clone().with_label("changed".to_string());
@@ -561,7 +590,8 @@ fn test_bhv_models_017_a_copy_can_set_or_clear_an_optional_field_and_the_origina
 }
 
 #[test]
-fn test_bhv_serialization_079_copying_a_model_with_named_changes_returns_a_new_instance_with_only_those_fields_changed() {
+// bhv: serialization079
+fn copying_a_model_with_named_changes_returns_a_new_instance_with_only_those_fields_changed() {
     use {{packageName}}::models::Defaults;
     let original = Defaults::new();
     let changed = original.clone().with_label("changed".to_string());
@@ -575,7 +605,8 @@ fn test_bhv_serialization_079_copying_a_model_with_named_changes_returns_a_new_i
 }
 
 #[test]
-fn test_bhv_models_018_models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_their_trailing_zeros() {
+// bhv: models018
+fn models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_their_trailing_zeros() {
     use {{packageName}}::models::Defaults;
     let plain = Defaults::new();
     let padded = Defaults { ratio: Some("1.500".parse().expect("a number")), ..Defaults::new() };
@@ -583,7 +614,8 @@ fn test_bhv_models_018_models_whose_decimal_fields_are_numerically_equal_compare
 }
 
 #[test]
-fn test_bhv_models_019_two_models_with_a_different_value_in_any_field_compare_unequal() {
+// bhv: models019
+fn two_models_with_a_different_value_in_any_field_compare_unequal() {
     use {{packageName}}::models::Defaults;
     let base = Defaults::new();
     let other = Defaults::new().with_retries(4);
@@ -591,14 +623,16 @@ fn test_bhv_models_019_two_models_with_a_different_value_in_any_field_compare_un
 }
 
 #[test]
-fn test_bhv_models_020_models_with_the_same_field_values_compare_equal_and_hash_alike_so_a_set_stores_them_once() {
+// bhv: models020
+fn models_with_the_same_field_values_compare_equal_and_hash_alike_so_a_set_stores_them_once() {
     use {{packageName}}::models::Defaults;
     assert_eq!(Defaults::new(), Defaults::new());
     assert_eq!(Metadata::new(), Metadata::new());
 }
 
 #[test]
-fn test_bhv_models_021_each_member_of_an_integer_backed_enum_carries_its_declared_number_as_its_value() {
+// bhv: models021
+fn each_member_of_an_integer_backed_enum_carries_its_declared_number_as_its_value() {
     use {{packageName}}::models::Priority;
     assert_eq!(Priority::Number1 as i32, 1);
     assert_eq!(Priority::Number3 as i32, 3);
@@ -606,7 +640,8 @@ fn test_bhv_models_021_each_member_of_an_integer_backed_enum_carries_its_declare
 }
 
 #[test]
-fn test_bhv_models_022_a_generated_model_whose_schema_allows_undeclared_properties_reports_that_it_does() {
+// bhv: models022
+fn a_generated_model_whose_schema_allows_undeclared_properties_reports_that_it_does() {
     use {{packageName}}::models::StrictTag;
     let open: Metadata = serde_json::from_str(r#"{"undeclared":"yes"}"#).expect("an open model accepts it");
     assert_eq!(open.additional_properties.get("undeclared").map(String::as_str), Some("yes"));
@@ -617,7 +652,8 @@ fn test_bhv_models_022_a_generated_model_whose_schema_allows_undeclared_properti
 }
 
 #[test]
-fn test_bhv_models_023_undeclared_keys_named_like_the_sdks_own_methods_are_kept_as_additional_properties() {
+// bhv: models023
+fn undeclared_keys_named_like_the_sdks_own_methods_are_kept_as_additional_properties() {
     let model: Metadata =
         serde_json::from_str(r#"{"new":"1","to_string":"x"}"#).expect("decodes");
     assert_eq!(model.additional_properties.get("new").map(String::as_str), Some("1"));
@@ -625,12 +661,14 @@ fn test_bhv_models_023_undeclared_keys_named_like_the_sdks_own_methods_are_kept_
 }
 
 #[test]
-fn test_bhv_models_024_a_newly_built_model_leaves_its_optional_properties_unset() {
+// bhv: models024
+fn a_newly_built_model_leaves_its_optional_properties_unset() {
     let fresh = Metadata::new();
     assert!(fresh.created_at.is_none(), "an optional property starts unset");
 }
 #[test]
-fn test_bhv_misc_287_a_wire_key_named_additional_properties_is_kept_as_an_extra_rather_than_clashing_with_them() {
+// bhv: misc287
+fn a_wire_key_named_additional_properties_is_kept_as_an_extra_rather_than_clashing_with_them() {
     let wire = r#"{"createdAt":"2024-01-15T10:30:00+00:00","additional_properties":"bar","region":"eu"}"#;
     let metadata: Metadata = serde_json::from_str(wire).expect("failed to deserialize Metadata");
     assert_eq!(Some(&"bar".to_string()), metadata.additional_properties.get("additional_properties"));
@@ -638,7 +676,8 @@ fn test_bhv_misc_287_a_wire_key_named_additional_properties_is_kept_as_an_extra_
 }
 
 #[test]
-fn test_bhv_misc_290_an_undeclared_key_whose_value_is_a_dictionary_survives_a_serialize_and_deserialize_round_trip() {
+// bhv: misc290
+fn an_undeclared_key_whose_value_is_a_dictionary_survives_a_serialize_and_deserialize_round_trip() {
     let wire = r#"{"createdAt":"2024-01-15T10:30:00+00:00","additional_properties":"bar"}"#;
     let metadata: Metadata = serde_json::from_str(wire).expect("failed to deserialize Metadata");
     let json = serde_json::to_string(&metadata).expect("failed to serialize Metadata");
@@ -647,7 +686,8 @@ fn test_bhv_misc_290_an_undeclared_key_whose_value_is_a_dictionary_survives_a_se
 }
 
 #[test]
-fn test_bhv_serialization_121_a_model_sent_as_a_multipart_part_uses_its_wire_property_names_and_the_sdk_date_format() {
+// bhv: serialization121
+fn a_model_sent_as_a_multipart_part_uses_its_wire_property_names_and_the_sdk_date_format() {
     let metadata: Metadata = serde_json::from_str(r#"{"createdAt":"2024-01-02T03:04:05Z"}"#)
         .expect("failed to deserialize Metadata");
 
@@ -659,7 +699,8 @@ fn test_bhv_serialization_121_a_model_sent_as_a_multipart_part_uses_its_wire_pro
 }
 
 #[test]
-fn test_bhv_metadata_001_the_readme_carries_an_api_information_section_with_the_spec_metadata() {
+// bhv: metadata001
+fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
     let readme_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md");
     let readme = std::fs::read_to_string(&readme_path).expect("failed to read README.md");
     assert!(readme.contains("\n## API information\n"), "the README has an API information section");
@@ -701,7 +742,8 @@ fn rust_fences(text: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-fn test_bhv_langrust_088_a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one_operation() {
+// bhv: langrust088
+fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one_operation() {
     let quickstart = read_root_file("examples/quickstart.rs");
 
     assert!(quickstart.contains("use {{packageName}}::{{clientClassName}};"));
@@ -714,7 +756,8 @@ fn test_bhv_langrust_088_a_generated_sdk_ships_a_quickstart_example_that_builds_
 }
 
 #[test]
-fn test_bhv_langrust_089_the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_literal_credential() {
+// bhv: langrust089
+fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_literal_credential() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
 
@@ -729,7 +772,8 @@ fn test_bhv_langrust_089_the_quickstart_reads_the_host_and_token_from_the_enviro
 }
 
 #[test]
-fn test_bhv_langrust_090_the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_line() {
+// bhv: langrust090
+fn the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_line() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
     let usage = &readme[readme.find("\n## Usage\n").expect("a Usage section")..];
@@ -749,7 +793,8 @@ fn test_bhv_langrust_090_the_readme_usage_fence_and_the_quickstart_hold_the_same
 }
 
 #[test]
-fn test_bhv_langrust_091_every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_its_kind() {
+// bhv: langrust091
+fn every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_its_kind() {
     for name in ["README.md", "SKILLS.md"] {
         let fences = rust_fences(&read_root_file(name));
         assert!(!fences.is_empty(), "{name} has a rust fence");
@@ -763,7 +808,8 @@ fn test_bhv_langrust_091_every_fence_in_the_readme_and_skills_tagged_with_the_sd
 }
 
 #[test]
-fn test_bhv_langrust_092_no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
+// bhv: langrust092
+fn no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
     let declaration = regex::Regex::new(r"(?m)^pub (?:struct|enum) (\w+)").expect("valid pattern");
     /* A bare `<Name>`; a generic argument follows an identifier and a turbofish `::`. */
     let placeholder = regex::Regex::new(r"(^|[^\w:])<[A-Z]\w*>").expect("valid pattern");
@@ -803,7 +849,8 @@ fn test_bhv_langrust_092_no_fence_tagged_with_the_sdk_language_holds_a_placehold
 }
 
 #[test]
-fn test_bhv_langrust_093_the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples() {
+// bhv: langrust093
+fn the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples() {
     let makefile = read_root_file("Makefile");
 
     assert!(makefile.contains("\nexamples:\n\tcargo build --examples\n"));

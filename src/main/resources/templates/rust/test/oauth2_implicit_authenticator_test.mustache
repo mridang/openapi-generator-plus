@@ -14,7 +14,8 @@ fn create_authenticator() -> OAuth2ImplicitAuthenticator {
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_003_builds_authorization_url_with_response_type_token() {
+// bhv: authoauthtwoimplicit003
+fn builds_authorization_url_with_response_type_token() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("");
@@ -24,7 +25,8 @@ fn test_bhv_authoauthtwoimplicit_003_builds_authorization_url_with_response_type
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_002_builds_authorization_url_with_client_id() {
+// bhv: authoauthtwoimplicit002
+fn builds_authorization_url_with_client_id() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("");
@@ -33,7 +35,8 @@ fn test_bhv_authoauthtwoimplicit_002_builds_authorization_url_with_client_id() {
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_004_builds_authorization_url_with_scopes() {
+// bhv: authoauthtwoimplicit004
+fn builds_authorization_url_with_scopes() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("");
@@ -44,7 +47,8 @@ fn test_bhv_authoauthtwoimplicit_004_builds_authorization_url_with_scopes() {
 /// The authorization URL writes a space as `%20` and encodes every character
 /// outside `-._~` in the scope and the state.
 #[test]
-fn test_bhv_authoauthtwoimplicit_001_the_implicit_authorization_url_percent_encodes_reserved_punctuation_and_keeps_tilde() {
+// bhv: authoauthtwoimplicit001
+fn the_implicit_authorization_url_percent_encodes_reserved_punctuation_and_keeps_tilde() {
     let auth = OAuth2ImplicitAuthenticator::new(
         "https://api.example.com",
         "my-client-id",
@@ -62,7 +66,8 @@ fn test_bhv_authoauthtwoimplicit_001_the_implicit_authorization_url_percent_enco
 
 /// An empty state is left out of the authorization URL.
 #[test]
-fn test_bhv_authoauthtwoimplicit_009_omits_an_empty_state_from_the_authorization_url() {
+// bhv: authoauthtwoimplicit009
+fn omits_an_empty_state_from_the_authorization_url() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("");
@@ -71,7 +76,8 @@ fn test_bhv_authoauthtwoimplicit_009_omits_an_empty_state_from_the_authorization
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_005_builds_authorization_url_with_state() {
+// bhv: authoauthtwoimplicit005
+fn builds_authorization_url_with_state() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("my-state");
@@ -80,7 +86,8 @@ fn test_bhv_authoauthtwoimplicit_005_builds_authorization_url_with_state() {
 }
 
 #[tokio::test]
-async fn test_bhv_authoauthtwoimplicit_007_get_auth_headers_returns_bearer_after_set_access_token() {
+// bhv: authoauthtwoimplicit007
+async fn get_auth_headers_returns_bearer_after_set_access_token() {
     let auth = create_authenticator();
     auth.set_access_token("implicit-tok").unwrap();
 
@@ -94,7 +101,8 @@ async fn test_bhv_authoauthtwoimplicit_007_get_auth_headers_returns_bearer_after
 /// `ConfigurationError::InvalidState`, never a panic, and `auth_headers`
 /// degrades to an empty map.
 #[tokio::test]
-async fn test_bhv_authoauthtwoimplicit_012_throws_when_access_token_not_set() {
+// bhv: authoauthtwoimplicit012
+async fn throws_when_access_token_not_set() {
     let auth = create_authenticator();
     let err = auth.try_auth_headers().await.expect_err("expected an error before set_access_token");
     match err.downcast_ref::<ConfigurationError>() {
@@ -109,7 +117,8 @@ async fn test_bhv_authoauthtwoimplicit_012_throws_when_access_token_not_set() {
 /// F-A5-04: a token that would inject a header is rejected with
 /// `ConfigurationError::InvalidArgument`, never a panic, and is not stored.
 #[tokio::test]
-async fn test_bhv_authoauthtwoimplicit_013_throws_when_access_token_set_to_empty() {
+// bhv: authoauthtwoimplicit013
+async fn throws_when_access_token_set_to_empty() {
     let auth = create_authenticator();
     for token in ["tok\r\nInjected: yes", "ñoño", "tok\0"] {
         assert!(
@@ -124,7 +133,8 @@ async fn test_bhv_authoauthtwoimplicit_013_throws_when_access_token_set_to_empty
 /// RFC 7230 §3.2.6: a token outside printable ASCII is refused with the canonical
 /// message, and the token already set is kept.
 #[tokio::test]
-async fn test_bhv_authoauthtwoimplicit_014_rejects_a_non_ascii_access_token_with_the_rfc_7230_message() {
+// bhv: authoauthtwoimplicit014
+async fn rejects_a_non_ascii_access_token_with_the_rfc_7230_message() {
     let auth = create_authenticator();
     auth.set_access_token("kept").unwrap();
 
@@ -141,7 +151,8 @@ async fn test_bhv_authoauthtwoimplicit_014_rejects_a_non_ascii_access_token_with
 
 /// RFC 7230 section 3.2.6 allows a horizontal tab inside a field value, so a token with one is accepted.
 #[tokio::test]
-async fn test_bhv_authoauthtwoimplicit_016_an_implicit_access_token_may_contain_a_tab() {
+// bhv: authoauthtwoimplicit016
+async fn an_implicit_access_token_may_contain_a_tab() {
     let auth = create_authenticator();
     auth.set_access_token("tok\tkey").expect("a tab is allowed inside a token");
     let headers = auth.auth_headers().await;
@@ -149,13 +160,15 @@ async fn test_bhv_authoauthtwoimplicit_016_an_implicit_access_token_may_contain_
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_008_get_host_returns_configured_host() {
+// bhv: authoauthtwoimplicit008
+fn get_host_returns_configured_host() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_010_redacts_secret() {
+// bhv: authoauthtwoimplicit010
+fn redacts_secret() {
     let auth = create_authenticator();
     auth.set_access_token("implicit-tok").unwrap();
     let debug = format!("{:?}", auth);
@@ -164,7 +177,8 @@ fn test_bhv_authoauthtwoimplicit_010_redacts_secret() {
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_006_generated_scheme_wrapper_uses_its_spec_url_and_scopes() {
+// bhv: authoauthtwoimplicit006
+fn generated_scheme_wrapper_uses_its_spec_url_and_scopes() {
     let auth = BrowserAuthImplicitAuthenticator::new("https://api.example.com", Some("id")).unwrap();
 
     let url = auth.build_authorization_url("");
@@ -179,7 +193,8 @@ fn test_bhv_authoauthtwoimplicit_006_generated_scheme_wrapper_uses_its_spec_url_
 /// The redacted representation shows every non-secret field and masks the
 /// access token once it is set.
 #[test]
-fn test_bhv_authoauthtwoimplicit_011_the_redacted_repr_shows_the_non_secret_fields() {
+// bhv: authoauthtwoimplicit011
+fn the_redacted_repr_shows_the_non_secret_fields() {
     let auth = create_authenticator();
     let before = format!("{:?}", auth);
     assert!(before.starts_with("OAuth2ImplicitAuthenticator { host: \"https://api.example.com\", "), "{}", before);
@@ -196,7 +211,8 @@ fn test_bhv_authoauthtwoimplicit_011_the_redacted_repr_shows_the_non_secret_fiel
 /// Replacing the access token while other callers read the authentication headers is race-free:
 /// every read gets one complete token that was set.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_001_replacing_the_access_token_while_others_read_headers_is_race_free_and_each_read_sees_one_token() {
+// bhv: misc001
+async fn replacing_the_access_token_while_others_read_headers_is_race_free_and_each_read_sees_one_token() {
     let auth = std::sync::Arc::new(create_authenticator());
     auth.set_access_token("token-0").unwrap();
 
@@ -235,7 +251,8 @@ async fn test_bhv_misc_001_replacing_the_access_token_while_others_read_headers_
 
 /// The implicit flow's authorize URL is exact: response_type token, the client id, and the scopes with a space written as %20.
 #[test]
-fn test_bhv_auth_049_the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_20_scopes() {
+// bhv: auth049
+fn the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_20_scopes() {
     let url = create_authenticator().build_authorization_url("");
     assert_eq!(
         url,

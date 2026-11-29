@@ -16,8 +16,11 @@ public class ServerConfigurationTest
 {
     private static readonly string[] ExpectedHostileValues = ["o'neil", "a&b"];
 
-    [Fact]
-    public void BhvMisc278ATemplatedServerURLResolvesFromEachVariablesDefaultWhenNoOverridesAreGiven()
+    [Fact(
+        DisplayName = "a templated server URL resolves from each variables default when no overrides are given"
+    )]
+    [Trait("bhv", "misc278")]
+    public void ATemplatedServerURLResolvesFromEachVariablesDefaultWhenNoOverridesAreGiven()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -32,8 +35,9 @@ public class ServerConfigurationTest
         Assert.Equal("https://staging.example.com/api/v3", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvServers010SubstitutesVariablesWithTheirDefaultValues()
+    [Fact(DisplayName = "substitutes variables with their default values")]
+    [Trait("bhv", "servers010")]
+    public void SubstitutesVariablesWithTheirDefaultValues()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -48,8 +52,9 @@ public class ServerConfigurationTest
         Assert.Equal("https://api.example.com/api/v3", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvServers009ResolvesUrlTemplateUsingDefaultVariableValues()
+    [Fact(DisplayName = "resolves url template using default variable values")]
+    [Trait("bhv", "servers009")]
+    public void ResolvesUrlTemplateUsingDefaultVariableValues()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -68,8 +73,9 @@ public class ServerConfigurationTest
         Assert.Equal("https://staging.example.com/api/v2", url);
     }
 
-    [Fact]
-    public void BhvServers001APartialOverrideKeepsTheOtherVariablesDefaults()
+    [Fact(DisplayName = "a partial override keeps the other variables defaults")]
+    [Trait("bhv", "servers001")]
+    public void APartialOverrideKeepsTheOtherVariablesDefaults()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -86,8 +92,9 @@ public class ServerConfigurationTest
         Assert.Equal("https://staging.example.com/api/v3", url);
     }
 
-    [Fact]
-    public void BhvServers008RejectsOverrideValueOutsideTheVariableEnum()
+    [Fact(DisplayName = "rejects override value outside the variable enum")]
+    [Trait("bhv", "servers008")]
+    public void RejectsOverrideValueOutsideTheVariableEnum()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -107,8 +114,11 @@ public class ServerConfigurationTest
         Assert.False(typeof(OpenAPIException).IsInstanceOfType(ex));
     }
 
-    [Fact]
-    public void BhvServers501AServerKeepsTheNameItWasBuiltWithAndAServerBuiltWithoutANameHasNone()
+    [Fact(
+        DisplayName = "a server keeps the name it was built with and a server built without a name has none"
+    )]
+    [Trait("bhv", "servers501")]
+    public void AServerKeepsTheNameItWasBuiltWithAndAServerBuiltWithoutANameHasNone()
     {
         var named = new ServerConfiguration("https://api.example.com", null, null, "primary");
         var unnamed = new ServerConfiguration("https://api.example.com");
@@ -117,16 +127,20 @@ public class ServerConfigurationTest
         Assert.Null(unnamed.Name);
     }
 
-    [Fact]
-    public void BhvServers502LookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames()
+    [Fact(
+        DisplayName = "looking up a server by a name that no server has fails listing the known names"
+    )]
+    [Trait("bhv", "servers502")]
+    public void LookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames()
     {
         var ex = Assert.Throws<ArgumentException>(() => Servers.ByName("missing"));
 
         Assert.Equal("Unknown server name 'missing'. Known names: []", ex.Message);
     }
 
-    [Fact]
-    public void BhvServers012TheRejectionNamesTheValueTheVariableAndTheAllowedValues()
+    [Fact(DisplayName = "the rejection names the value the variable and the allowed values")]
+    [Trait("bhv", "servers012")]
+    public void TheRejectionNamesTheValueTheVariableAndTheAllowedValues()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -147,8 +161,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers004DefaultValueOutsideTheEnumIsRejected()
+    [Fact(DisplayName = "default value outside the enum is rejected")]
+    [Trait("bhv", "servers004")]
+    public void DefaultValueOutsideTheEnumIsRejected()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -168,8 +183,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers003AcceptsAnOverrideValueThatIsInTheVariableEnum()
+    [Fact(DisplayName = "accepts an override value that is in the variable enum")]
+    [Trait("bhv", "servers003")]
+    public void AcceptsAnOverrideValueThatIsInTheVariableEnum()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -186,8 +202,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers014VariableWithoutAnEnumAcceptsAnyOverride()
+    [Fact(DisplayName = "variable without an enum accepts any override")]
+    [Trait("bhv", "servers014")]
+    public void VariableWithoutAnEnumAcceptsAnyOverride()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -201,8 +218,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers011TemplateWithoutVariablesIsReturnedUnchanged()
+    [Fact(DisplayName = "template without variables is returned unchanged")]
+    [Trait("bhv", "servers011")]
+    public void TemplateWithoutVariablesIsReturnedUnchanged()
     {
         var server = new ServerConfiguration(
             "https://api.example.com/v1",
@@ -217,8 +235,11 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvMisc297ServerURLTemplateVariablesAreReplacedWithTheSuppliedValuesWhenTheURLIsBuilt()
+    [Fact(
+        DisplayName = "server URL template variables are replaced with the supplied values when the URL is built"
+    )]
+    [Trait("bhv", "misc297")]
+    public void ServerURLTemplateVariablesAreReplacedWithTheSuppliedValuesWhenTheURLIsBuilt()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com:{port}/{version}",
@@ -243,8 +264,11 @@ public class ServerConfigurationTest
         Assert.Equal("https://staging.example.com:443/v2", url);
     }
 
-    [Fact]
-    public void BhvMisc258WhenNoOverrideIsSuppliedForAVariableItsDefaultValueIsUsedInTheURL()
+    [Fact(
+        DisplayName = "when no override is supplied for a variable its default value is used in the URL"
+    )]
+    [Trait("bhv", "misc258")]
+    public void WhenNoOverrideIsSuppliedForAVariableItsDefaultValueIsUsedInTheURL()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{path}",
@@ -259,8 +283,11 @@ public class ServerConfigurationTest
         Assert.Equal("https://api.example.com/v1", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvMisc259APlaceholderWithNoDeclaredVariableStaysInTheURLExactlyAsWritten()
+    [Fact(
+        DisplayName = "a placeholder with no declared variable stays in the URL exactly as written"
+    )]
+    [Trait("bhv", "misc259")]
+    public void APlaceholderWithNoDeclaredVariableStaysInTheURLExactlyAsWritten()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{unknown}",
@@ -274,8 +301,11 @@ public class ServerConfigurationTest
         Assert.Equal("https://api.example.com/{unknown}", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvMisc260PassingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted()
+    [Fact(
+        DisplayName = "passing nil for an enum variable is rejected with an error instead of being substituted"
+    )]
+    [Trait("bhv", "misc260")]
+    public void PassingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -291,8 +321,11 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvMisc261AValueContainingBackslashSequencesIsInsertedIntoTheURLExactlyAsGiven()
+    [Fact(
+        DisplayName = "a value containing backslash sequences is inserted into the URL exactly as given"
+    )]
+    [Trait("bhv", "misc261")]
+    public void AValueContainingBackslashSequencesIsInsertedIntoTheURLExactlyAsGiven()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -306,8 +339,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers002AVariableRepeatedInTheTemplateIsReplacedEverywhere()
+    [Fact(DisplayName = "a variable repeated in the template is replaced everywhere")]
+    [Trait("bhv", "servers002")]
+    public void AVariableRepeatedInTheTemplateIsReplacedEverywhere()
     {
         var server = new ServerConfiguration(
             "https://{region}.example.com/{region}/api",
@@ -324,8 +358,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers005DoesNotExpandAPlaceholderThatASubstitutedValueIntroduces()
+    [Fact(DisplayName = "does not expand a placeholder that a substituted value introduces")]
+    [Trait("bhv", "servers005")]
+    public void DoesNotExpandAPlaceholderThatASubstitutedValueIntroduces()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{version}",
@@ -340,8 +375,9 @@ public class ServerConfigurationTest
         Assert.Equal("https://{version}.example.com/v2", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvServers007LeavesAnUnknownPlaceholderInTheTemplateUntouched()
+    [Fact(DisplayName = "leaves an unknown placeholder in the template untouched")]
+    [Trait("bhv", "servers007")]
+    public void LeavesAnUnknownPlaceholderInTheTemplateUntouched()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{other}/{",
@@ -352,8 +388,11 @@ public class ServerConfigurationTest
         Assert.Equal("https://api.example.com/{other}/{", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvServers025ChangingTheVariablesMapAServerConfigurationWasBuiltFromDoesNotChangeIt()
+    [Fact(
+        DisplayName = "changing the variables map a server configuration was built from does not change it"
+    )]
+    [Trait("bhv", "servers025")]
+    public void ChangingTheVariablesMapAServerConfigurationWasBuiltFromDoesNotChangeIt()
     {
         var variables = new Dictionary<string, ServerVariable>
         {
@@ -368,8 +407,11 @@ public class ServerConfigurationTest
         Assert.Single(server.Variables);
     }
 
-    [Fact]
-    public void BhvMisc257AVariableDeclaredWithAnEmptyEnumAcceptsAnyValueAndTheURLUsesIt()
+    [Fact(
+        DisplayName = "a variable declared with an empty enum accepts any value and the URL uses it"
+    )]
+    [Trait("bhv", "misc257")]
+    public void AVariableDeclaredWithAnEmptyEnumAcceptsAnyValueAndTheURLUsesIt()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -382,8 +424,9 @@ public class ServerConfigurationTest
         Assert.Equal("https://anything.example.com", url);
     }
 
-    [Fact]
-    public void BhvServers020APerOperationServerVariableValueOutsideItsEnumIsRejected()
+    [Fact(DisplayName = "a per operation server variable value outside its enum is rejected")]
+    [Trait("bhv", "servers020")]
+    public void APerOperationServerVariableValueOutsideItsEnumIsRejected()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -399,8 +442,11 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers021AServerURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw()
+    [Fact(
+        DisplayName = "a server URL with special characters in its defaults and enum values resolves them raw"
+    )]
+    [Trait("bhv", "servers021")]
+    public void AServerURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api",
@@ -418,8 +464,11 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers023AServerVariableValueContainingReplacementPatternsIsSubstitutedLiterally()
+    [Fact(
+        DisplayName = "a server variable value containing replacement patterns is substituted literally"
+    )]
+    [Trait("bhv", "servers023")]
+    public void AServerVariableValueContainingReplacementPatternsIsSubstitutedLiterally()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -433,8 +482,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvLangcsharp070NullServerVariableOverridesAreRefusedWhenTheUrlIsBuilt()
+    [Fact(DisplayName = "null server variable overrides are refused when the url is built")]
+    [Trait("bhv", "langcsharp070")]
+    public void NullServerVariableOverridesAreRefusedWhenTheUrlIsBuilt()
     {
         var server = new ServerConfiguration(
             "https://api.example.com",
@@ -445,8 +495,9 @@ public class ServerConfigurationTest
         Assert.Throws<ArgumentNullException>(() => server.GetUrl(null!));
     }
 
-    [Fact]
-    public void BhvServers013TheThirdGlobalServerKeepsItsHostileTextUnchanged()
+    [Fact(DisplayName = "the third global server keeps its hostile text unchanged")]
+    [Trait("bhv", "servers013")]
+    public void TheThirdGlobalServerKeepsItsHostileTextUnchanged()
     {
         ServerConfiguration server = Servers.All[2];
 
@@ -463,8 +514,9 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvServers006ExposesTheRawTemplateAndDescription()
+    [Fact(DisplayName = "exposes the raw template and description")]
+    [Trait("bhv", "servers006")]
+    public void ExposesTheRawTemplateAndDescription()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -481,8 +533,11 @@ public class ServerConfigurationTest
         Assert.True(server.Variables.ContainsKey("env"));
     }
 
-    [Fact]
-    public void BhvServers028TheGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation()
+    [Fact(
+        DisplayName = "the generated server list and its variables cannot be changed after creation"
+    )]
+    [Trait("bhv", "servers028")]
+    public void TheGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation()
     {
         var servers = Assert.IsAssignableFrom<IList<ServerConfiguration>>(Servers.All);
         Assert.Throws<NotSupportedException>(() => servers.Add(Servers.All[0]));
@@ -504,8 +559,11 @@ public class ServerConfigurationTest
         }
     }
 
-    [Fact]
-    public void BhvMisc139ACollectionPassedIntoAModelIsCopiedSoLaterSourceChangesDoNotReachIt()
+    [Fact(
+        DisplayName = "a collection passed into a model is copied so later source changes do not reach it"
+    )]
+    [Trait("bhv", "misc139")]
+    public void ACollectionPassedIntoAModelIsCopiedSoLaterSourceChangesDoNotReachIt()
     {
         var source = new Dictionary<string, ServerVariable>
         {
@@ -520,8 +578,11 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvMisc154EditingTheVariablesMapFromAServerConfigurationDoesNotChangeTheConfiguration()
+    [Fact(
+        DisplayName = "editing the variables map from a server configuration does not change the configuration"
+    )]
+    [Trait("bhv", "misc154")]
+    public void EditingTheVariablesMapFromAServerConfigurationDoesNotChangeTheConfiguration()
     {
         var server = new ServerConfiguration(
             "https://{region}.example.com",
@@ -538,8 +599,11 @@ public class ServerConfigurationTest
         Assert.Equal("https://eu.example.com", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvMisc155AServerURLWithAnUnsetEnumVariableIsRefusedNamingTheVariableAndItsValues()
+    [Fact(
+        DisplayName = "a server URL with an unset enum variable is refused naming the variable and its values"
+    )]
+    [Trait("bhv", "misc155")]
+    public void AServerURLWithAnUnsetEnumVariableIsRefusedNamingTheVariableAndItsValues()
     {
         var server = new ServerConfiguration(
             "https://{region}.example.com",
@@ -554,16 +618,22 @@ public class ServerConfigurationTest
         Assert.Contains("Allowed values: [eu, us]", ex.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvMisc156TheListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared()
+    [Fact(
+        DisplayName = "the list of all generated servers keeps the order in which they are declared"
+    )]
+    [Trait("bhv", "misc156")]
+    public void TheListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared()
     {
         Assert.Same(Servers.Server0, Servers.All[0]);
         Assert.Same(Servers.Server1, Servers.All[1]);
         Assert.Same(Servers.Server2, Servers.All[2]);
     }
 
-    [Fact]
-    public void BhvMisc157AServerBuiltWithExplicitVariableValuesResolvesThoseValuesIntoItsURL()
+    [Fact(
+        DisplayName = "a server built with explicit variable values resolves those values into its URL"
+    )]
+    [Trait("bhv", "misc157")]
+    public void AServerBuiltWithExplicitVariableValuesResolvesThoseValuesIntoItsURL()
     {
         var server = new ServerConfiguration(
             "https://{env}.api.example.com/v{version}",
@@ -581,16 +651,20 @@ public class ServerConfigurationTest
         );
     }
 
-    [Fact]
-    public void BhvMisc158AServerBuiltWithAFixedURLReportsExactlyThatURLUnchanged()
+    [Fact(DisplayName = "a server built with a fixed URL reports exactly that URL unchanged")]
+    [Trait("bhv", "misc158")]
+    public void AServerBuiltWithAFixedURLReportsExactlyThatURLUnchanged()
     {
         var server = new ServerConfiguration("https://fixed.example.com/v1/items");
 
         Assert.Equal("https://fixed.example.com/v1/items", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvServers029APlaceholderIntroducedByASubstitutedValueStaysLiteralAndIsNeverExpandedAgain()
+    [Fact(
+        DisplayName = "a placeholder introduced by a substituted value stays literal and is never expanded again"
+    )]
+    [Trait("bhv", "servers029")]
+    public void APlaceholderIntroducedByASubstitutedValueStaysLiteralAndIsNeverExpandedAgain()
     {
         var server = new ServerConfiguration(
             "https://{env}.api.example.com/{version}",
@@ -605,8 +679,11 @@ public class ServerConfigurationTest
         Assert.Equal("https://{version}.api.example.com/v2", server.GetUrl());
     }
 
-    [Fact]
-    public void BhvServers030AValueOutsideAServerVariablesDeclaredEnumValuesIsRejectedWithAnError()
+    [Fact(
+        DisplayName = "a value outside a server variables declared enum values is rejected with an error"
+    )]
+    [Trait("bhv", "servers030")]
+    public void AValueOutsideAServerVariablesDeclaredEnumValuesIsRejectedWithAnError()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",

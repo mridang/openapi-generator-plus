@@ -1788,15 +1788,18 @@ func schemeSsoAuthAuthenticatorFailsByMode(t *testing.T) {
 	}
 }
 
-func TestBhvAuthbasic001_SchemeAuthenticator_PetStoreBasicAuthenticatorBasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed(t *testing.T) {
+// bhv: authbasic001
+func TestSchemeAuthenticator_PetStoreBasicAuthenticatorBasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed(t *testing.T) {
 	schemePetStoreBasicAuthenticatorReadsEveryCredential(t)
 }
 
-func TestBhvAuthscheme001_SchemeAuthenticator_AdminBasicAuthenticatorASchemeReadsItsOwnCredentialVariablesFromTheEnvironment(t *testing.T) {
+// bhv: authscheme001
+func TestSchemeAuthenticator_AdminBasicAuthenticatorASchemeReadsItsOwnCredentialVariablesFromTheEnvironment(t *testing.T) {
 	schemeAdminBasicAuthenticatorReadsEveryCredential(t)
 }
 
-func TestBhvLanggo116_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo116
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsEveryCredentialFromItsOwnVariables(t *testing.T) {
 
 	t.Run("ArchiveDigestAuthenticator", schemeArchiveDigestAuthenticatorReadsEveryCredential)
 
@@ -1828,19 +1831,23 @@ func TestBhvLanggo116_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuthbasic013_SchemeAuthenticator_PetStoreBasicAuthenticatorExplicitCredentialsWinOverTheEnvironment(t *testing.T) {
+// bhv: authbasic013
+func TestSchemeAuthenticator_PetStoreBasicAuthenticatorExplicitCredentialsWinOverTheEnvironment(t *testing.T) {
 	schemePetStoreBasicAuthenticatorPrefersTheArguments(t)
 }
 
-func TestBhvAuthbearer018_SchemeAuthenticator_PetStoreBearerAuthenticatorAnExplicitTokenWinsOverTheEnvironment(t *testing.T) {
+// bhv: authbearer018
+func TestSchemeAuthenticator_PetStoreBearerAuthenticatorAnExplicitTokenWinsOverTheEnvironment(t *testing.T) {
 	schemePetStoreBearerAuthenticatorPrefersTheArguments(t)
 }
 
-func TestBhvSerializationobject187_SchemeAuthenticator_ApiKeyHeaderAuthenticatorAnExplicitKeyWinsOverTheEnvironment(t *testing.T) {
+// bhv: serializationobject187
+func TestSchemeAuthenticator_ApiKeyHeaderAuthenticatorAnExplicitKeyWinsOverTheEnvironment(t *testing.T) {
 	schemeApiKeyHeaderAuthenticatorPrefersTheArguments(t)
 }
 
-func TestBhvLanggo117_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo117
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstOfItsKindPrefersTheArguments(t *testing.T) {
 
 	t.Run("AdminBasicAuthenticator", schemeAdminBasicAuthenticatorPrefersTheArguments)
 
@@ -1870,11 +1877,13 @@ func TestBhvLanggo117_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuthscheme009_SchemeAuthenticator_AdminBasicAuthenticatorACredentialPassedExplicitlyWinsOverItsEnvironmentVariable(t *testing.T) {
+// bhv: authscheme009
+func TestSchemeAuthenticator_AdminBasicAuthenticatorACredentialPassedExplicitlyWinsOverItsEnvironmentVariable(t *testing.T) {
 	schemeAdminBasicAuthenticatorPrefersTheArguments(t)
 }
 
-func TestBhvLanggo118_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo118
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstEnvironmentSchemePrefersTheArguments(t *testing.T) {
 
 	t.Run("PetStoreBasicAuthenticator", schemePetStoreBasicAuthenticatorPrefersTheArguments)
 
@@ -1908,15 +1917,18 @@ func TestBhvLanggo118_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuthbasic012_SchemeAuthenticator_PetStoreBasicAuthenticatorAnEmptyVariableCountsAsUnset(t *testing.T) {
+// bhv: authbasic012
+func TestSchemeAuthenticator_PetStoreBasicAuthenticatorAnEmptyVariableCountsAsUnset(t *testing.T) {
 	schemePetStoreBasicAuthenticatorEmptyVariableIsUnset(t)
 }
 
-func TestBhvAuth003_SchemeAuthenticator_AdminBasicAuthenticatorAnEmptyOrUnsetEnvironmentVariableCountsAsNoValue(t *testing.T) {
+// bhv: auth003
+func TestSchemeAuthenticator_AdminBasicAuthenticatorAnEmptyOrUnsetEnvironmentVariableCountsAsNoValue(t *testing.T) {
 	schemeAdminBasicAuthenticatorEmptyVariableIsUnset(t)
 }
 
-func TestBhvLanggo119_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo119
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorTreatsAnEmptyVariableAsUnset(t *testing.T) {
 
 	t.Run("ArchiveDigestAuthenticator", schemeArchiveDigestAuthenticatorEmptyVariableIsUnset)
 
@@ -1948,12 +1960,14 @@ func TestBhvLanggo119_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuthapikey019_SchemeAuthenticator_ApiKeyHeaderAuthenticatorWrappersRejectAnEmptyKeyAtConstruction(t *testing.T) {
+// bhv: authapikey019
+func TestSchemeAuthenticator_ApiKeyHeaderAuthenticatorWrappersRejectAnEmptyKeyAtConstruction(t *testing.T) {
 	schemeApiKeyHeaderAuthenticatorRejectsAnEmptyKey(t)
 }
 
 // With no key passed the environment supplies it, and a passed key wins over the environment.
-func TestBhvAuthapikey021_SchemeAuthenticator_ApiKeyHeaderAuthenticatorAnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins(t *testing.T) {
+// bhv: authapikey021
+func TestSchemeAuthenticator_ApiKeyHeaderAuthenticatorAnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins(t *testing.T) {
 	setSchemeEnvironment(t, schemeApiKeyHeaderAuthenticatorVariables, schemeApiKeyHeaderAuthenticatorFields, "", "")
 
 	fromEnvironment, err := auth.NewApiKeyHeaderAuthenticator(schemeHost, "")
@@ -1970,7 +1984,8 @@ func TestBhvAuthapikey021_SchemeAuthenticator_ApiKeyHeaderAuthenticatorAnAPIKeyI
 }
 
 // The per-scheme wrapper never prints its key in its default string form.
-func TestBhvAuthapikey025_SchemeAuthenticator_ApiKeyHeaderAuthenticatorGeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput(t *testing.T) {
+// bhv: authapikey025
+func TestSchemeAuthenticator_ApiKeyHeaderAuthenticatorGeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput(t *testing.T) {
 	setSchemeEnvironment(t, schemeApiKeyHeaderAuthenticatorVariables, schemeApiKeyHeaderAuthenticatorFields, "", "")
 
 	a, err := auth.NewApiKeyHeaderAuthenticator(schemeHost, "")
@@ -1983,7 +1998,8 @@ func TestBhvAuthapikey025_SchemeAuthenticator_ApiKeyHeaderAuthenticatorGenerated
 	}
 }
 
-func TestBhvLanggo120_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo120
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorRejectsAnEmptyKey(t *testing.T) {
 
 	t.Run("InternalApiKeyAuthenticator", schemeInternalApiKeyAuthenticatorRejectsAnEmptyKey)
 
@@ -1995,35 +2011,43 @@ func TestBhvLanggo120_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuthbasic003_SchemeAuthenticator_PetStoreBasicAuthenticatorMissingOrEmptyCredentialsFailAtConstruction(t *testing.T) {
+// bhv: authbasic003
+func TestSchemeAuthenticator_PetStoreBasicAuthenticatorMissingOrEmptyCredentialsFailAtConstruction(t *testing.T) {
 	schemePetStoreBasicAuthenticatorFailsNamingVariable(t)
 }
 
-func TestBhvAuthbearer019_SchemeAuthenticator_PetStoreBearerAuthenticatorAnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable(t *testing.T) {
+// bhv: authbearer019
+func TestSchemeAuthenticator_PetStoreBearerAuthenticatorAnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable(t *testing.T) {
 	schemePetStoreBearerAuthenticatorFailsNamingVariable(t)
 }
 
-func TestBhvAuthscheme004_SchemeAuthenticator_AdminBasicAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
+// bhv: authscheme004
+func TestSchemeAuthenticator_AdminBasicAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 	schemeAdminBasicAuthenticatorFailsNamingVariable(t)
 }
 
-func TestBhvAuthscheme005_SchemeAuthenticator_ApiKeyHeaderAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
+// bhv: authscheme005
+func TestSchemeAuthenticator_ApiKeyHeaderAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 	schemeApiKeyHeaderAuthenticatorFailsNamingVariable(t)
 }
 
-func TestBhvAuthscheme006_SchemeAuthenticator_ApiKeyQueryAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
+// bhv: authscheme006
+func TestSchemeAuthenticator_ApiKeyQueryAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 	schemeApiKeyQueryAuthenticatorFailsNamingVariable(t)
 }
 
-func TestBhvAuthscheme007_SchemeAuthenticator_SessionCookieAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
+// bhv: authscheme007
+func TestSchemeAuthenticator_SessionCookieAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 	schemeSessionCookieAuthenticatorFailsNamingVariable(t)
 }
 
-func TestBhvAuthscheme008_SchemeAuthenticator_SsoAuthAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
+// bhv: authscheme008
+func TestSchemeAuthenticator_SsoAuthAuthenticator_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 	schemeSsoAuthAuthenticatorFailsNamingVariable(t)
 }
 
-func TestBhvLanggo121_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo121
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 
 	t.Run("ArchiveDigestAuthenticator", schemeArchiveDigestAuthenticatorFailsNamingVariable)
 
@@ -2045,31 +2069,38 @@ func TestBhvLanggo121_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuthscheme011_SchemeAuthenticator_ServiceTokenAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+// bhv: authscheme011
+func TestSchemeAuthenticator_ServiceTokenAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	schemeServiceTokenAuthenticatorFailsByIdentifier(t)
 }
 
-func TestBhvAuthscheme012_SchemeAuthenticator_InternalApiKeyAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+// bhv: authscheme012
+func TestSchemeAuthenticator_InternalApiKeyAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	schemeInternalApiKeyAuthenticatorFailsByIdentifier(t)
 }
 
-func TestBhvAuthscheme013_SchemeAuthenticator_MachineAuthClientCredentialsAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+// bhv: authscheme013
+func TestSchemeAuthenticator_MachineAuthClientCredentialsAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	schemeMachineAuthClientCredentialsAuthenticatorFailsByIdentifier(t)
 }
 
-func TestBhvAuthscheme014_SchemeAuthenticator_LegacyAuthPasswordAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+// bhv: authscheme014
+func TestSchemeAuthenticator_LegacyAuthPasswordAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	schemeLegacyAuthPasswordAuthenticatorFailsByIdentifier(t)
 }
 
-func TestBhvAuthscheme015_SchemeAuthenticator_UserAuthAuthorizationCodeAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+// bhv: authscheme015
+func TestSchemeAuthenticator_UserAuthAuthorizationCodeAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	schemeUserAuthAuthorizationCodeAuthenticatorFailsByIdentifier(t)
 }
 
-func TestBhvAuthscheme016_SchemeAuthenticator_BrowserAuthImplicitAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+// bhv: authscheme016
+func TestSchemeAuthenticator_BrowserAuthImplicitAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	schemeBrowserAuthImplicitAuthenticatorFailsByIdentifier(t)
 }
 
-func TestBhvLanggo122_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo122
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingItsIdentifierVariable(t *testing.T) {
 
 	t.Run("PetStoreBasicAuthenticator", schemePetStoreBasicAuthenticatorFailsByIdentifier)
 
@@ -2093,11 +2124,13 @@ func TestBhvLanggo122_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuthscheme010_SchemeAuthenticator_PetStoreBearerAuthenticatorAnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt(t *testing.T) {
+// bhv: authscheme010
+func TestSchemeAuthenticator_PetStoreBearerAuthenticatorAnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt(t *testing.T) {
 	schemePetStoreBearerAuthenticatorFailsByMode(t)
 }
 
-func TestBhvLanggo123_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo123
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingTheVariableOfItsMode(t *testing.T) {
 
 	t.Run("PetStoreBasicAuthenticator", schemePetStoreBasicAuthenticatorFailsByMode)
 
@@ -2132,7 +2165,8 @@ func TestBhvLanggo123_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 }
 
 // An empty environment variable fails construction without arguments, and the error names that variable.
-func TestBhvAuthscheme003_SchemeAuthenticator_PetStoreBasicAuthenticatorASchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty(t *testing.T) {
+// bhv: authscheme003
+func TestSchemeAuthenticator_PetStoreBasicAuthenticatorASchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty(t *testing.T) {
 	for i, variable := range schemePetStoreBasicAuthenticatorVariables {
 		t.Run(schemePetStoreBasicAuthenticatorFields[i], func(t *testing.T) {
 			setSchemeEnvironment(t, schemePetStoreBasicAuthenticatorVariables, schemePetStoreBasicAuthenticatorFields, variable, "empty")
@@ -2148,7 +2182,8 @@ func TestBhvAuthscheme003_SchemeAuthenticator_PetStoreBasicAuthenticatorASchemeA
 }
 
 // A per-scheme basic wrapper emits the same Authorization header as the base authenticator it wraps.
-func TestBhvAuthbasic019_SchemeAuthenticator_PetStoreBasicAuthenticatorGeneratedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator(t *testing.T) {
+// bhv: authbasic019
+func TestSchemeAuthenticator_PetStoreBasicAuthenticatorGeneratedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator(t *testing.T) {
 	a, err := auth.NewPetStoreBasicAuthenticator(schemeHost, schemeArgValue("username"), schemeArgValue("password"))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -2162,7 +2197,8 @@ func TestBhvAuthbasic019_SchemeAuthenticator_PetStoreBasicAuthenticatorGenerated
 	}
 }
 
-func TestBhvAuthscheme002_SchemeAuthenticator_ExplicitArgumentsNeedNoEnvironment(t *testing.T) {
+// bhv: authscheme002
+func TestSchemeAuthenticator_ExplicitArgumentsNeedNoEnvironment(t *testing.T) {
 
 	t.Run("PetStoreBearerAuthenticator", func(t *testing.T) {
 		setSchemeEnvironment(t, schemePetStoreBearerAuthenticatorVariables, schemePetStoreBearerAuthenticatorFields, "", "")
@@ -2192,15 +2228,18 @@ func TestBhvAuthscheme002_SchemeAuthenticator_ExplicitArgumentsNeedNoEnvironment
 
 }
 
-func TestBhvLifecycle025_SchemeAuthenticator_PetStoreBearerAuthenticatorReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt(t *testing.T) {
+// bhv: lifecycle025
+func TestSchemeAuthenticator_PetStoreBearerAuthenticatorReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt(t *testing.T) {
 	schemePetStoreBearerAuthenticatorReadsTheEnvironmentOnce(t)
 }
 
-func TestBhvAuthbearer025_SchemeAuthenticator_ServiceTokenAuthenticatorTheEnvironmentVariableIsReadOnceAtConstruction(t *testing.T) {
+// bhv: authbearer025
+func TestSchemeAuthenticator_ServiceTokenAuthenticatorTheEnvironmentVariableIsReadOnceAtConstruction(t *testing.T) {
 	schemeServiceTokenAuthenticatorReadsTheEnvironmentOnce(t)
 }
 
-func TestBhvLanggo124_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo124
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsTheEnvironmentOnce(t *testing.T) {
 
 	t.Run("PetStoreBearerAuthenticator", schemePetStoreBearerAuthenticatorReadsTheEnvironmentOnce)
 
@@ -2208,7 +2247,8 @@ func TestBhvLanggo124_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 
 }
 
-func TestBhvAuth004_BhvLanggo125_SchemeAuthenticator_PetStoreBearerAuthenticator_WithProviderRejectsANilProvider(t *testing.T) {
+// bhv: auth004
+func TestSchemeAuthenticator_PetStoreBearerAuthenticator_WithProviderRejectsANilProvider(t *testing.T) {
 	a, err := auth.NewPetStoreBearerAuthenticatorWithProvider(schemeHost, nil)
 
 	if !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -2219,7 +2259,8 @@ func TestBhvAuth004_BhvLanggo125_SchemeAuthenticator_PetStoreBearerAuthenticator
 	}
 }
 
-func TestBhvLanggo125_SchemeAuthenticator_ServiceTokenAuthenticator_WithProviderRejectsANilProvider(t *testing.T) {
+// bhv: langgo125
+func TestSchemeAuthenticator_ServiceTokenAuthenticator_WithProviderRejectsANilProvider(t *testing.T) {
 	a, err := auth.NewServiceTokenAuthenticatorWithProvider(schemeHost, nil)
 
 	if !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -2230,7 +2271,8 @@ func TestBhvLanggo125_SchemeAuthenticator_ServiceTokenAuthenticator_WithProvider
 	}
 }
 
-func TestBhvMisc196_SchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError(t *testing.T) {
+// bhv: misc196
+func TestSchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError(t *testing.T) {
 	t.Run("PetStoreBasicAuthenticator", func(t *testing.T) {
 		setSchemeEnvironment(t, schemePetStoreBasicAuthenticatorVariables, schemePetStoreBasicAuthenticatorFields, "*", "")
 
@@ -2345,7 +2387,8 @@ func TestBhvMisc196_SchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgument
 	})
 }
 
-func TestBhvMisc205_SchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt(t *testing.T) {
+// bhv: misc205
+func TestSchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt(t *testing.T) {
 	t.Run("PetStoreBasicAuthenticator", func(t *testing.T) {
 		setSchemeEnvironment(t, schemePetStoreBasicAuthenticatorVariables, schemePetStoreBasicAuthenticatorFields, "*", "")
 
@@ -2444,7 +2487,8 @@ func TestBhvMisc205_SchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNam
 	})
 }
 
-func TestBhvAuthscheme700_SchemeAuthenticator_MachineAuthClientCredentialsAuthenticatorASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper(t *testing.T) {
+// bhv: authscheme700
+func TestSchemeAuthenticator_MachineAuthClientCredentialsAuthenticatorASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper(t *testing.T) {
 	if got := oauth.MachineAuthClientCredentialsAuthenticatorMetadataURL; got != "https://auth.example.com/.well-known/oauth-authorization-server" {
 		t.Errorf("MachineAuthClientCredentialsAuthenticatorMetadataURL = %q, want %q", got, "https://auth.example.com/.well-known/oauth-authorization-server")
 	}

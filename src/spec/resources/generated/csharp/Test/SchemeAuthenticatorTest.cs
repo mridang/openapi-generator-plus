@@ -114,8 +114,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbasic012AnEmptyVariableCountsAsUnset()
+    [Fact(DisplayName = "an empty variable counts as unset")]
+    [Trait("bhv", "authbasic012")]
+    public void AnEmptyVariableCountsAsUnset()
     {
         foreach (string variable in PetStoreBasicAuthenticatorVariables)
         {
@@ -406,8 +407,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthapikey021AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins()
+    [Fact(
+        DisplayName = "an API key is read from the environment when none is passed and a passed key wins"
+    )]
+    [Trait("bhv", "authapikey021")]
+    public void AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins()
     {
         WithEnvironment(
             Complete(ApiKeyHeaderAuthenticatorVariables, ApiKeyHeaderAuthenticatorFields),
@@ -481,8 +485,9 @@ public sealed class SchemeAuthenticatorTest
         );
     }
 
-    [Fact]
-    public void BhvAuthapikey025GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput()
+    [Fact(DisplayName = "generated API key scheme wrappers mask the key in their debug output")]
+    [Trait("bhv", "authapikey025")]
+    public void GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput()
     {
         {
             Assert.Throws<ArgumentException>(() =>
@@ -556,8 +561,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbearer019AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable()
+    [Fact(
+        DisplayName = "an empty environment token counts as unset and construction fails naming the variable"
+    )]
+    [Trait("bhv", "authbearer019")]
+    public void AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable()
     {
         foreach (string variable in PetStoreBearerAuthenticatorVariables)
         {
@@ -597,8 +605,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbearer025TheEnvironmentVariableIsReadOnceAtConstruction()
+    [Fact(DisplayName = "the environment variable is read once at construction")]
+    [Trait("bhv", "authbearer025")]
+    public void TheEnvironmentVariableIsReadOnceAtConstruction()
     {
         WithEnvironment(
             Complete(PetStoreBearerAuthenticatorVariables, PetStoreBearerAuthenticatorFields),
@@ -626,8 +635,9 @@ public sealed class SchemeAuthenticatorTest
         );
     }
 
-    [Fact]
-    public void BhvAuthscheme009ACredentialPassedExplicitlyWinsOverItsEnvironmentVariable()
+    [Fact(DisplayName = "a credential passed explicitly wins over its environment variable")]
+    [Trait("bhv", "authscheme009")]
+    public void ACredentialPassedExplicitlyWinsOverItsEnvironmentVariable()
     {
         WithEnvironment(
             Complete(PetStoreBasicAuthenticatorVariables, PetStoreBasicAuthenticatorFields),
@@ -873,8 +883,11 @@ public sealed class SchemeAuthenticatorTest
         );
     }
 
-    [Fact]
-    public void BhvAuthscheme700ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper()
+    [Fact(
+        DisplayName = "a scheme that declares a metadata URL exposes it as a constant on its wrapper"
+    )]
+    [Trait("bhv", "authscheme700")]
+    public void ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper()
     {
         Assert.Equal(
             "https://auth.example.com/.well-known/oauth-authorization-server",
@@ -882,8 +895,11 @@ public sealed class SchemeAuthenticatorTest
         );
     }
 
-    [Fact]
-    public void BhvAuthscheme010AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
+    [Fact(
+        DisplayName = "an empty bearer scheme environment variable counts as unset and fails naming it"
+    )]
+    [Trait("bhv", "authscheme010")]
+    public void AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
         foreach (string variable in PetStoreBearerAuthenticatorVariables)
         {
@@ -1069,8 +1085,9 @@ public sealed class SchemeAuthenticatorTest
         "redirectUri",
     ];
 
-    [Fact]
-    public void BhvAuthbasic001BasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed()
+    [Fact(DisplayName = "basic credentials are read from the environment when none are passed")]
+    [Trait("bhv", "authbasic001")]
+    public void BasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed()
     {
         {
             WithEnvironment(
@@ -1100,8 +1117,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme001ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment()
+    [Fact(DisplayName = "a scheme reads its own credential variables from the environment")]
+    [Trait("bhv", "authscheme001")]
+    public void ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment()
     {
         {
             WithEnvironment(
@@ -1302,8 +1320,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbasic013ExplicitCredentialsWinOverTheEnvironment()
+    [Fact(DisplayName = "explicit credentials win over the environment")]
+    [Trait("bhv", "authbasic013")]
+    public void ExplicitCredentialsWinOverTheEnvironment()
     {
         {
             WithEnvironment(
@@ -1341,8 +1360,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbearer018AnExplicitTokenWinsOverTheEnvironment()
+    [Fact(DisplayName = "an explicit token wins over the environment")]
+    [Trait("bhv", "authbearer018")]
+    public void AnExplicitTokenWinsOverTheEnvironment()
     {
         {
             WithEnvironment(
@@ -1378,8 +1398,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvSerializationobject187AnExplicitKeyWinsOverTheEnvironment()
+    [Fact(DisplayName = "an explicit key wins over the environment")]
+    [Trait("bhv", "serializationobject187")]
+    public void AnExplicitKeyWinsOverTheEnvironment()
     {
         {
             WithEnvironment(
@@ -1448,8 +1469,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme002ExplicitArgumentsNeedNoEnvironment()
+    [Fact(DisplayName = "explicit arguments need no environment")]
+    [Trait("bhv", "authscheme002")]
+    public void ExplicitArgumentsNeedNoEnvironment()
     {
         {
             WithEnvironment(
@@ -1616,8 +1638,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme011AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
+    [Fact(
+        DisplayName = "an empty environment variable of a second bearer scheme counts as unset and fails naming it"
+    )]
+    [Trait("bhv", "authscheme011")]
+    public void AnEmptyEnvironmentVariableOfASecondBearerSchemeCountsAsUnsetAndFailsNamingIt()
     {
         {
             foreach (string variable in PetStoreBearerAuthenticatorVariables)
@@ -1661,8 +1686,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme012AnEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
+    [Fact(
+        DisplayName = "an empty API key scheme environment variable counts as unset and fails naming it"
+    )]
+    [Trait("bhv", "authscheme012")]
+    public void AnEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
         {
             foreach (string variable in ApiKeyHeaderAuthenticatorVariables)
@@ -1766,8 +1794,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme003PetStoreBasicAuthenticatorTreatsAnEmptyVariableAsUnset()
+    [Fact(DisplayName = "PetStoreBasicAuthenticator treats an empty variable as unset")]
+    [Trait("bhv", "authscheme003")]
+    public void PetStoreBasicAuthenticatorTreatsAnEmptyVariableAsUnset()
     {
         foreach (string variable in PetStoreBasicAuthenticatorVariables)
         {
@@ -1789,8 +1818,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme004AdminBasicAuthenticatorTreatsAnEmptyVariableAsUnset()
+    [Fact(DisplayName = "AdminBasicAuthenticator treats an empty variable as unset")]
+    [Trait("bhv", "authscheme004")]
+    public void AdminBasicAuthenticatorTreatsAnEmptyVariableAsUnset()
     {
         foreach (string variable in AdminBasicAuthenticatorVariables)
         {
@@ -1812,8 +1842,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme005ApiKeyHeaderAuthenticatorTreatsAnEmptyVariableAsUnset()
+    [Fact(DisplayName = "ApiKeyHeaderAuthenticator treats an empty variable as unset")]
+    [Trait("bhv", "authscheme005")]
+    public void ApiKeyHeaderAuthenticatorTreatsAnEmptyVariableAsUnset()
     {
         foreach (string variable in ApiKeyHeaderAuthenticatorVariables)
         {
@@ -1835,8 +1866,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme006ApiKeyQueryAuthenticatorTreatsAnEmptyVariableAsUnset()
+    [Fact(DisplayName = "ApiKeyQueryAuthenticator treats an empty variable as unset")]
+    [Trait("bhv", "authscheme006")]
+    public void ApiKeyQueryAuthenticatorTreatsAnEmptyVariableAsUnset()
     {
         foreach (string variable in ApiKeyQueryAuthenticatorVariables)
         {
@@ -1858,8 +1890,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme007SessionCookieAuthenticatorTreatsAnEmptyVariableAsUnset()
+    [Fact(DisplayName = "SessionCookieAuthenticator treats an empty variable as unset")]
+    [Trait("bhv", "authscheme007")]
+    public void SessionCookieAuthenticatorTreatsAnEmptyVariableAsUnset()
     {
         foreach (string variable in SessionCookieAuthenticatorVariables)
         {
@@ -1881,8 +1914,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme008SsoAuthAuthenticatorTreatsAnEmptyVariableAsUnset()
+    [Fact(DisplayName = "SsoAuthAuthenticator treats an empty variable as unset")]
+    [Trait("bhv", "authscheme008")]
+    public void SsoAuthAuthenticatorTreatsAnEmptyVariableAsUnset()
     {
         foreach (string variable in SsoAuthAuthenticatorVariables)
         {
@@ -1899,8 +1933,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme013AnEmptyClientCredentialsEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
+    [Fact(
+        DisplayName = "an empty client credentials environment variable counts as unset and fails naming it"
+    )]
+    [Trait("bhv", "authscheme013")]
+    public void AnEmptyClientCredentialsEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
         {
             foreach (string variable in MachineAuthClientCredentialsAuthenticatorVariables)
@@ -1926,8 +1963,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme014AnEmptyPasswordSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
+    [Fact(
+        DisplayName = "an empty password scheme environment variable counts as unset and fails naming it"
+    )]
+    [Trait("bhv", "authscheme014")]
+    public void AnEmptyPasswordSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
         {
             foreach (string variable in LegacyAuthPasswordAuthenticatorVariables)
@@ -1951,8 +1991,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme015AnEmptyAuthorizationCodeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
+    [Fact(
+        DisplayName = "an empty authorization code environment variable counts as unset and fails naming it"
+    )]
+    [Trait("bhv", "authscheme015")]
+    public void AnEmptyAuthorizationCodeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
         {
             foreach (string variable in UserAuthAuthorizationCodeAuthenticatorVariables)
@@ -1978,8 +2021,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthscheme016AnEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
+    [Fact(
+        DisplayName = "an empty implicit scheme environment variable counts as unset and fails naming it"
+    )]
+    [Trait("bhv", "authscheme016")]
+    public void AnEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
         {
             foreach (string variable in BrowserAuthImplicitAuthenticatorVariables)
@@ -2003,8 +2049,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvMisc196ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError()
+    [Fact(
+        DisplayName = "a scheme wrapper with no token from its argument or environment fails with an error"
+    )]
+    [Trait("bhv", "misc196")]
+    public void ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError()
     {
         {
             foreach (string variable in PetStoreBasicAuthenticatorVariables)
@@ -2334,8 +2383,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvLangcsharp063ASchemeAuthenticatorWithAMissingCredentialFailsAtConstructionNamingTheVariable()
+    [Fact(
+        DisplayName = "a scheme authenticator with a missing credential fails at construction naming the variable"
+    )]
+    [Trait("bhv", "langcsharp063")]
+    public void ASchemeAuthenticatorWithAMissingCredentialFailsAtConstructionNamingTheVariable()
     {
         {
             foreach (string variable in PetStoreBasicAuthenticatorVariables)
@@ -2665,8 +2717,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public async Task BhvLangcsharp064ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
+    [Fact(
+        DisplayName = "a scheme authenticator given a token provider uses it over the environment variable"
+    )]
+    [Trait("bhv", "langcsharp064")]
+    public async Task ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
     {
         {
             PetstoreClient.Auth.IAuthenticator? auth = null;
@@ -2704,8 +2759,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbearer001TheBearerAuthenticatorNamesItselfWithTheTokenMasked()
+    [Fact(DisplayName = "the bearer authenticator names itself with the token masked")]
+    [Trait("bhv", "authbearer001")]
+    public void TheBearerAuthenticatorNamesItselfWithTheTokenMasked()
     {
         {
             string token = "tok-" + "marker";
@@ -2731,8 +2787,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbearer006GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken()
+    [Fact(DisplayName = "generated scheme wrapper emits a bearer header and masks the token")]
+    [Trait("bhv", "authbearer006")]
+    public void GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken()
     {
         {
             string token = "tok-" + "marker";
@@ -2750,8 +2807,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvLifecycle025ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt()
+    [Fact(DisplayName = "reads the environment once when the authenticator is built")]
+    [Trait("bhv", "lifecycle025")]
+    public void ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt()
     {
         {
             WithEnvironment(
@@ -2791,8 +2849,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthbasic002GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword()
+    [Fact(DisplayName = "generated scheme wrapper emits a basic header and masks the password")]
+    [Trait("bhv", "authbasic002")]
+    public void GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword()
     {
         {
             string password = "pw-" + "marker";
@@ -2824,8 +2883,9 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthapikey007GeneratedSchemeWrappersEmitTheirKeyAtTheirSpecLocation()
+    [Fact(DisplayName = "generated scheme wrappers emit their key at their spec location")]
+    [Trait("bhv", "authapikey007")]
+    public void GeneratedSchemeWrappersEmitTheirKeyAtTheirSpecLocation()
     {
         {
             var auth = new PetstoreClient.Auth.ApiKeyHeaderAuthenticator(
@@ -2874,8 +2934,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred009MachineAuthClientCredentialsAuthenticatorSchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
+    [Fact(
+        DisplayName = "MachineAuthClientCredentialsAuthenticator scheme wrapper sends the spec scopes to the spec token url"
+    )]
+    [Trait("bhv", "authoauthtwoclientcred009")]
+    public async Task MachineAuthClientCredentialsAuthenticatorSchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
         var auth = new PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator(
@@ -2899,8 +2962,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwopassword012LegacyAuthPasswordAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
+    [Fact(
+        DisplayName = "LegacyAuthPasswordAuthenticator scheme wrapper sends the spec scopes and urls"
+    )]
+    [Trait("bhv", "authoauthtwopassword012")]
+    public async Task LegacyAuthPasswordAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();
         var auth = new PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator(
@@ -2926,8 +2992,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthoauthtwoauthcode020UserAuthAuthorizationCodeAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
+    [Fact(
+        DisplayName = "UserAuthAuthorizationCodeAuthenticator scheme wrapper sends the spec scopes and urls"
+    )]
+    [Trait("bhv", "authoauthtwoauthcode020")]
+    public void UserAuthAuthorizationCodeAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var auth = new PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator(
             Host,
@@ -2946,8 +3015,11 @@ public sealed class SchemeAuthenticatorTest
         }
     }
 
-    [Fact]
-    public void BhvAuthoauthtwoimplicit006BrowserAuthImplicitAuthenticatorGeneratedSchemeWrapperUsesItsSpecUrlAndScopes()
+    [Fact(
+        DisplayName = "BrowserAuthImplicitAuthenticator generated scheme wrapper uses its spec url and scopes"
+    )]
+    [Trait("bhv", "authoauthtwoimplicit006")]
+    public void BrowserAuthImplicitAuthenticatorGeneratedSchemeWrapperUsesItsSpecUrlAndScopes()
     {
         var auth = new PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator(
             Host,
