@@ -5,6 +5,7 @@ import 'auth/authenticator.dart';
 import 'auth/bearer_authenticator.dart';
 import 'auth/http_aware_authenticator.dart';
 import 'call_hook.dart';
+import 'clock.dart';
 import 'configuration.dart';
 import 'default_api_client.dart';
 import 'transport_options.dart';
@@ -108,6 +109,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
 {{/clientSchemes}}
     TransportOptions? transportOptions,
     CallHook? callHook,
+    Clock? clock,
   }) {
     final schemes = <String, Authenticator>{
 {{#clientSchemes}}
@@ -118,7 +120,10 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
     if (host == null) {
       throw ArgumentError('At least one credential is required');
     }
-    final apiClient = DefaultApiClient(transportOptions: transportOptions);
+    final apiClient = DefaultApiClient(
+      transportOptions: transportOptions,
+      clock: clock ?? const SystemClock(),
+    );
     for (final credential in [if (authenticator != null) authenticator, ...schemes.values]) {
       if (credential is HttpAwareAuthenticator) {
         credential.setApiClient(apiClient);
@@ -187,6 +192,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
     FutureOr<String> Function()? tokenProvider,
     TransportOptions? transportOptions,
     CallHook? callHook,
+    Clock? clock,
   }) {
     return {{clientClassName}}(
       authenticator: BearerAuthenticator(
@@ -196,6 +202,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
       ),
       transportOptions: transportOptions,
       callHook: callHook,
+      clock: clock,
     );
   }
 

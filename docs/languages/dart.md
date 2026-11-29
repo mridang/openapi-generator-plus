@@ -91,6 +91,31 @@ Pass options with `--additional-properties` or a config file. Options that apply
 - Testing your code: `abstract interface class <Group>ApiInterface` in the group file and `ClientInterface` in `client.dart`. `BaseApi` is public, so the implicit interface of the class would force a fake to implement its members; the explicit interface avoids that. A fake implements the interface and forwards `noSuchMethod`. The tests read the source files, because Dart has no run-time reflection.
 - With `generateExamples` on, the package ships `examples/quickstart.dart`, an `async main` that imports the package by its own name, builds a client with `Client.withToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws a `StateError`), calls the example operation and closes the client in a `finally` block. `make examples` runs `dart analyze --fatal-warnings --fatal-infos` over `examples/`, and `make examples-run` runs it with `dart run`. The README Usage fence is the quickstart's statements.
 
+### Clock
+
+Every SDK reads time and waits through one clock, the system clock by default. The clock gives the wall-clock time, the time elapsed since a point, and a wait that a cancellation can end. The SDK uses it for token expiry, OIDC discovery and id_token lifetimes, the per-call deadline, retry backoff, `Retry-After` dates, event stream reconnects and device-flow polling. Pass another clock to make those deterministic in tests: the test moves the clock by hand and nothing waits in real time. Retry jitter is a separate setting on the transport options: turning `jitter` off makes every retry wait exactly the computed delay.
+
+```dart
+class FixedClock extends Clock {
+  @override
+  DateTime now() => fixedWallClock;
+
+  @override
+  Duration elapsed() => Duration.zero;
+
+  @override
+  Future<void> sleep(Duration duration) async {}
+}
+
+final client = Client.withToken(
+  host: 'https://api.example.com',
+  accessToken: 'your-token',
+  transportOptions: TransportOptionsBuilder().jitter(false).build(),
+  clock: FixedClock(),
+);
+```
+
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

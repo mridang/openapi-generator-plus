@@ -8,8 +8,14 @@ import 'dart:typed_data';
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
 
-class _FakeApiClient implements ApiClient {
+import 'fake_clock.dart';
+
+class _FakeApiClient implements ApiClient, ClockedApiClient {
   final List<ApiHttpResponse> _responses = [];
+  @override
+  final FakeClock clock = FakeClock();
+  @override
+  bool get jitter => true;
   String? lastBody;
   String? lastUrl;
   final List<String> urls = [];
@@ -183,6 +189,29 @@ void main() {
       );
 
       expect(manager.refreshToken, equals('ref1'));
+    });
+
+    test('bhv authoauthtwotokenmgr 800 an injected clock decides when a cached token expires', () async {
+      final client = _FakeApiClient();
+      client.enqueue('{"access_token":"token-1","expires_in":60}');
+
+      final manager = OAuth2TokenManager();
+      manager.setApiClient(client);
+
+      final params = {'grant_type': 'client_credentials'};
+      const tokenUrl = 'https://auth.example.com/token';
+
+      await manager.getAccessToken(tokenUrl, params);
+      expect(client.requestCount, equals(1));
+
+      client.clock.advance(const Duration(seconds: 10));
+      await manager.getAccessToken(tokenUrl, params);
+      expect(client.requestCount, equals(1));
+
+      client.clock.advance(const Duration(seconds: 51));
+      client.enqueue('{"access_token":"token-2","expires_in":60}');
+      expect(await manager.getAccessToken(tokenUrl, params), equals('token-2'));
+      expect(client.requestCount, equals(2));
     });
 
     test('bhv authoauthtwotokenmgr 025 returns cached token when not expired', () async {
