@@ -208,7 +208,11 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
             return;
         }
 
-        final List<String> names = propertyNames(prefixItems);
+        final List<String> titles = new ArrayList<>();
+        for (Schema item : prefixItems) {
+            titles.add(item == null ? null : item.getTitle());
+        }
+        final List<String> names = slotNames(titles);
         final Map<String, Schema> properties = new LinkedHashMap<>();
         for (int i = 0; i < prefixItems.size(); i++) {
             Schema item = prefixItems.get(i);
@@ -228,16 +232,18 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
     }
 
     /**
-     * Property names for the tuple slots: the item's {@code title} when it is a plain
-     * identifier and unique within the tuple, otherwise {@code item<index>}.
+     * Names the slots of a tuple: the item's title when it is a plain identifier unique within the
+     * tuple, otherwise {@code item<index>}. Shared by the document rewrite of
+     * {@code OpenApi32ParserExtension} so that both paths name the slots the same way.
+     *
+     * @param titles the title of each item in order, or null for an item without one
+     * @return one property name per item
      */
-    @SuppressWarnings({"rawtypes"})
-    private static List<String> propertyNames(List<Schema> prefixItems) {
+    public static List<String> slotNames(List<String> titles) {
         final List<String> names = new ArrayList<>();
         final Set<String> used = new HashSet<>();
-        for (int i = 0; i < prefixItems.size(); i++) {
-            final Schema item = prefixItems.get(i);
-            final String title = item == null ? null : item.getTitle();
+        for (int i = 0; i < titles.size(); i++) {
+            final String title = titles.get(i);
             String name = title != null && title.matches("[A-Za-z_][A-Za-z0-9_]*") ? title : "item" + i;
             if (!used.add(name)) {
                 name = "item" + i;
