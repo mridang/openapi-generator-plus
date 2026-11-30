@@ -504,6 +504,41 @@ field petstore/pkg/options.UploadPetDocumentOptions.PageCount *int64
 field petstore/pkg/options.UploadPetDocumentOptions.Swatch *petstore/pkg/models.Swatch
 field petstore/pkg/options.UploadPetDocumentOptions.TakenAt *petstore/pkg/models.DateTime
 field petstore/pkg/options.WatchOrdersOptions.Status *string
+field petstore/pkg/tuple.Tuple2.V0 A
+field petstore/pkg/tuple.Tuple2.V1 B
+field petstore/pkg/tuple.Tuple3.V0 A
+field petstore/pkg/tuple.Tuple3.V1 B
+field petstore/pkg/tuple.Tuple3.V2 C
+field petstore/pkg/tuple.Tuple4.V0 A
+field petstore/pkg/tuple.Tuple4.V1 B
+field petstore/pkg/tuple.Tuple4.V2 C
+field petstore/pkg/tuple.Tuple4.V3 D
+field petstore/pkg/tuple.Tuple5.V0 A
+field petstore/pkg/tuple.Tuple5.V1 B
+field petstore/pkg/tuple.Tuple5.V2 C
+field petstore/pkg/tuple.Tuple5.V3 D
+field petstore/pkg/tuple.Tuple5.V4 E
+field petstore/pkg/tuple.Tuple6.V0 A
+field petstore/pkg/tuple.Tuple6.V1 B
+field petstore/pkg/tuple.Tuple6.V2 C
+field petstore/pkg/tuple.Tuple6.V3 D
+field petstore/pkg/tuple.Tuple6.V4 E
+field petstore/pkg/tuple.Tuple6.V5 F
+field petstore/pkg/tuple.Tuple7.V0 A
+field petstore/pkg/tuple.Tuple7.V1 B
+field petstore/pkg/tuple.Tuple7.V2 C
+field petstore/pkg/tuple.Tuple7.V3 D
+field petstore/pkg/tuple.Tuple7.V4 E
+field petstore/pkg/tuple.Tuple7.V5 F
+field petstore/pkg/tuple.Tuple7.V6 G
+field petstore/pkg/tuple.Tuple8.V0 A
+field petstore/pkg/tuple.Tuple8.V1 B
+field petstore/pkg/tuple.Tuple8.V2 C
+field petstore/pkg/tuple.Tuple8.V3 D
+field petstore/pkg/tuple.Tuple8.V4 E
+field petstore/pkg/tuple.Tuple8.V5 F
+field petstore/pkg/tuple.Tuple8.V6 G
+field petstore/pkg/tuple.Tuple8.V7 H
 func petstore/pkg.BodyFromBytes([]byte) *petstore/pkg.BodySource
 func petstore/pkg.BodyFromFactory(func() (io.ReadCloser, error)) *petstore/pkg.BodySource
 func petstore/pkg.BodyFromFile(string) *petstore/pkg.BodySource
@@ -1282,6 +1317,13 @@ method (*petstore/pkg/options.PatchMemoResponseHeaders).XExpiresAt() *petstore/p
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XLabels() []string
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XRevision() *int32
 method (*petstore/pkg/otelhook.Hook).Start(context.Context, petstore/pkg.CallInfo, map[string]string) (petstore/pkg.CallObserver, error)
+method (*petstore/pkg/tuple.Tuple2).UnmarshalJSON([]byte) error
+method (*petstore/pkg/tuple.Tuple3).UnmarshalJSON([]byte) error
+method (*petstore/pkg/tuple.Tuple4).UnmarshalJSON([]byte) error
+method (*petstore/pkg/tuple.Tuple5).UnmarshalJSON([]byte) error
+method (*petstore/pkg/tuple.Tuple6).UnmarshalJSON([]byte) error
+method (*petstore/pkg/tuple.Tuple7).UnmarshalJSON([]byte) error
+method (*petstore/pkg/tuple.Tuple8).UnmarshalJSON([]byte) error
 method (petstore/pkg.ApiStreamResponse).GoString() string
 method (petstore/pkg.ApiStreamResponse).String() string
 method (petstore/pkg.CallHookFunc).Start(context.Context, petstore/pkg.CallInfo, map[string]string) (petstore/pkg.CallObserver, error)
@@ -2040,6 +2082,13 @@ method (petstore/pkg/models.WetFood).WithFoodType(string) petstore/pkg/models.We
 method (petstore/pkg/models.WetFood).WithVolumeMl(int32) petstore/pkg/models.WetFood
 method (petstore/pkg/options.FindPetsByStatusStatus).String() string
 method (petstore/pkg/options.UploadPetDocumentDocumentType).String() string
+method (petstore/pkg/tuple.Tuple2).MarshalJSON() ([]byte, error)
+method (petstore/pkg/tuple.Tuple3).MarshalJSON() ([]byte, error)
+method (petstore/pkg/tuple.Tuple4).MarshalJSON() ([]byte, error)
+method (petstore/pkg/tuple.Tuple5).MarshalJSON() ([]byte, error)
+method (petstore/pkg/tuple.Tuple6).MarshalJSON() ([]byte, error)
+method (petstore/pkg/tuple.Tuple7).MarshalJSON() ([]byte, error)
+method (petstore/pkg/tuple.Tuple8).MarshalJSON() ([]byte, error)
 method petstore/pkg.ApiClient.Close() error
 method petstore/pkg.ApiClient.SendRequest(string, string, map[string]string, any) (*petstore/pkg.ApiHttpResponse, error)
 method petstore/pkg.ApiClient.SendRequestWithOptions(string, string, map[string]string, any, *petstore/pkg.RequestOptions) (*petstore/pkg.ApiHttpResponse, error)
@@ -2535,6 +2584,13 @@ type petstore/pkg/options.UploadPetDocumentOptions struct
 type petstore/pkg/options.WatchOrdersOptions struct
 type petstore/pkg/otelhook.Hook struct
 type petstore/pkg/otelhook.Option func(*petstore/pkg/otelhook.settings)
+type petstore/pkg/tuple.Tuple2[A any, B any] struct
+type petstore/pkg/tuple.Tuple3[A any, B any, C any] struct
+type petstore/pkg/tuple.Tuple4[A any, B any, C any, D any] struct
+type petstore/pkg/tuple.Tuple5[A any, B any, C any, D any, E any] struct
+type petstore/pkg/tuple.Tuple6[A any, B any, C any, D any, E any, F any] struct
+type petstore/pkg/tuple.Tuple7[A any, B any, C any, D any, E any, F any, G any] struct
+type petstore/pkg/tuple.Tuple8[A any, B any, C any, D any, E any, F any, G any, H any] struct
 var petstore/pkg.AllServers []*petstore/pkg.ServerConfiguration
 var petstore/pkg.ErrBodyConsumed error
 var petstore/pkg.ErrClientClosed error

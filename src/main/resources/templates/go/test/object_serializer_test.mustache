@@ -946,14 +946,13 @@ func TestObjectSerializer_APropertyOfTheOAS31NullTypeAcceptsNull(t *testing.T) {
 }
 
 // The prefixItems tuple of Pet.location is a typed Tuple3. A number decodes as
-// float64 (so 2 and 2.0 are the same value), the string keeps its position, a
-// null element decodes to the zero value, and the elements re-encode in order.
+// float64 (so 2 and 2.0 are the same value), the string keeps its position, and
+// the elements re-encode in order.
 // bhv: serializationobject012
 func TestObjectSerializer_ATupleOfPrefixItemsKeepsItsMixedItemsInOrder(t *testing.T) {
 	t.Parallel()
 	cases := map[string]string{
-		"mixed":        `[1.5,2,"hq"]`,
-		"null element": `[null,2,"hq"]`,
+		"mixed": `[1.5,2,"hq"]`,
 	}
 	for name, location := range cases {
 		var pet models.Pet
@@ -5913,6 +5912,7 @@ func TestObjectSerializer_ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull
 
 // A tuple model is a JSON array of exactly its arity: it round-trips through JSON
 // with its elements in index order.
+// bhv: serializationobject012
 func TestObjectSerializer_AGeoPointTupleRoundTripsAsAJSONArrayOfItsThreeElements(t *testing.T) {
 	t.Parallel()
 	point := models.GeoPoint{V0: 1.5, V1: -2.25, V2: "north"}
@@ -5934,6 +5934,7 @@ func TestObjectSerializer_AGeoPointTupleRoundTripsAsAJSONArrayOfItsThreeElements
 
 // A tuple model refuses a JSON array that is not exactly its arity, either shorter or
 // longer, with a decode error and no partial value.
+// bhv: serializationobject012
 func TestObjectSerializer_AGeoPointTupleRefusesAnArrayThatIsNotExactlyThreeElements(t *testing.T) {
 	t.Parallel()
 	for _, body := range []string{`[1.5,-2.25]`, `[1.5,-2.25,"north",true]`} {
@@ -6222,4 +6223,16 @@ func (r *roundTripFaker) fakeObject(schema map[string]any, depth int) map[string
 		}
 	}
 	return result
+}
+
+// A null element of a tuple whose element type is not nullable is refused with a
+// serialization error, as in every other SDK; the value is not decoded to zero.
+// bhv: serializationobject012
+func TestObjectSerializer_ANullElementOfATupleIsRefused(t *testing.T) {
+	t.Parallel()
+	var pet models.Pet
+	err := deserialize([]byte(`{"name":"x","photoUrls":[],"location":[null,2,"hq"]}`), &pet)
+	if err == nil {
+		t.Fatalf("expected a null element to be refused, got %+v", pet.Location)
+	}
 }

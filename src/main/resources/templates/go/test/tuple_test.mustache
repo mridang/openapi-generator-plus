@@ -116,3 +116,24 @@ func TestTuple3KeepsTheReceiverUnchangedWhenAnElementIsWrongType(t *testing.T) {
 		t.Fatalf("expected the receiver unchanged, got %v", point)
 	}
 }
+
+// bhv: serializationobject012
+func TestTuple3RefusesANullElementOfANonNullableType(t *testing.T) {
+	t.Parallel()
+	var got Tuple3[float64, float64, string]
+	if err := json.Unmarshal([]byte(`[null,2,"hq"]`), &got); err == nil {
+		t.Fatalf("expected a null element to be refused, got %+v", got)
+	}
+}
+
+// bhv: serializationobject012
+func TestTuple2AcceptsANullForANilableElement(t *testing.T) {
+	t.Parallel()
+	var got Tuple2[*float64, string]
+	if err := json.Unmarshal([]byte(`[null,"x"]`), &got); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.V0 != nil || got.V1 != "x" {
+		t.Fatalf("expected nil and x, got %v and %q", got.V0, got.V1)
+	}
+}

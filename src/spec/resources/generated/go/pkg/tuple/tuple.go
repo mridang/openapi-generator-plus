@@ -19,6 +19,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"reflect"
 )
 
 // Tuple2 is a JSON array of exactly 2 elements, held in fields V0 to V1.
@@ -40,10 +41,10 @@ func (t *Tuple2[A, B]) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out Tuple2[A, B]
-	if err := json.Unmarshal(elements[0], &out.V0); err != nil {
+	if err := decodeElement(elements[0], &out.V0, 0); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[1], &out.V1); err != nil {
+	if err := decodeElement(elements[1], &out.V1, 1); err != nil {
 		return err
 	}
 	*t = out
@@ -70,13 +71,13 @@ func (t *Tuple3[A, B, C]) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out Tuple3[A, B, C]
-	if err := json.Unmarshal(elements[0], &out.V0); err != nil {
+	if err := decodeElement(elements[0], &out.V0, 0); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[1], &out.V1); err != nil {
+	if err := decodeElement(elements[1], &out.V1, 1); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[2], &out.V2); err != nil {
+	if err := decodeElement(elements[2], &out.V2, 2); err != nil {
 		return err
 	}
 	*t = out
@@ -104,16 +105,16 @@ func (t *Tuple4[A, B, C, D]) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out Tuple4[A, B, C, D]
-	if err := json.Unmarshal(elements[0], &out.V0); err != nil {
+	if err := decodeElement(elements[0], &out.V0, 0); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[1], &out.V1); err != nil {
+	if err := decodeElement(elements[1], &out.V1, 1); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[2], &out.V2); err != nil {
+	if err := decodeElement(elements[2], &out.V2, 2); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[3], &out.V3); err != nil {
+	if err := decodeElement(elements[3], &out.V3, 3); err != nil {
 		return err
 	}
 	*t = out
@@ -142,19 +143,19 @@ func (t *Tuple5[A, B, C, D, E]) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out Tuple5[A, B, C, D, E]
-	if err := json.Unmarshal(elements[0], &out.V0); err != nil {
+	if err := decodeElement(elements[0], &out.V0, 0); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[1], &out.V1); err != nil {
+	if err := decodeElement(elements[1], &out.V1, 1); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[2], &out.V2); err != nil {
+	if err := decodeElement(elements[2], &out.V2, 2); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[3], &out.V3); err != nil {
+	if err := decodeElement(elements[3], &out.V3, 3); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[4], &out.V4); err != nil {
+	if err := decodeElement(elements[4], &out.V4, 4); err != nil {
 		return err
 	}
 	*t = out
@@ -184,22 +185,22 @@ func (t *Tuple6[A, B, C, D, E, F]) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out Tuple6[A, B, C, D, E, F]
-	if err := json.Unmarshal(elements[0], &out.V0); err != nil {
+	if err := decodeElement(elements[0], &out.V0, 0); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[1], &out.V1); err != nil {
+	if err := decodeElement(elements[1], &out.V1, 1); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[2], &out.V2); err != nil {
+	if err := decodeElement(elements[2], &out.V2, 2); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[3], &out.V3); err != nil {
+	if err := decodeElement(elements[3], &out.V3, 3); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[4], &out.V4); err != nil {
+	if err := decodeElement(elements[4], &out.V4, 4); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[5], &out.V5); err != nil {
+	if err := decodeElement(elements[5], &out.V5, 5); err != nil {
 		return err
 	}
 	*t = out
@@ -230,25 +231,25 @@ func (t *Tuple7[A, B, C, D, E, F, G]) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out Tuple7[A, B, C, D, E, F, G]
-	if err := json.Unmarshal(elements[0], &out.V0); err != nil {
+	if err := decodeElement(elements[0], &out.V0, 0); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[1], &out.V1); err != nil {
+	if err := decodeElement(elements[1], &out.V1, 1); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[2], &out.V2); err != nil {
+	if err := decodeElement(elements[2], &out.V2, 2); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[3], &out.V3); err != nil {
+	if err := decodeElement(elements[3], &out.V3, 3); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[4], &out.V4); err != nil {
+	if err := decodeElement(elements[4], &out.V4, 4); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[5], &out.V5); err != nil {
+	if err := decodeElement(elements[5], &out.V5, 5); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[6], &out.V6); err != nil {
+	if err := decodeElement(elements[6], &out.V6, 6); err != nil {
 		return err
 	}
 	*t = out
@@ -280,28 +281,28 @@ func (t *Tuple8[A, B, C, D, E, F, G, H]) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out Tuple8[A, B, C, D, E, F, G, H]
-	if err := json.Unmarshal(elements[0], &out.V0); err != nil {
+	if err := decodeElement(elements[0], &out.V0, 0); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[1], &out.V1); err != nil {
+	if err := decodeElement(elements[1], &out.V1, 1); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[2], &out.V2); err != nil {
+	if err := decodeElement(elements[2], &out.V2, 2); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[3], &out.V3); err != nil {
+	if err := decodeElement(elements[3], &out.V3, 3); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[4], &out.V4); err != nil {
+	if err := decodeElement(elements[4], &out.V4, 4); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[5], &out.V5); err != nil {
+	if err := decodeElement(elements[5], &out.V5, 5); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[6], &out.V6); err != nil {
+	if err := decodeElement(elements[6], &out.V6, 6); err != nil {
 		return err
 	}
-	if err := json.Unmarshal(elements[7], &out.V7); err != nil {
+	if err := decodeElement(elements[7], &out.V7, 7); err != nil {
 		return err
 	}
 	*t = out
@@ -319,6 +320,24 @@ func arrayElements(data []byte, want int) ([]json.RawMessage, error) {
 		return nil, fmt.Errorf("tuple must be a JSON array of exactly %d elements, got %d", want, len(elements))
 	}
 	return elements, nil
+}
+
+// decodeElement reads element index of a tuple into target. A JSON null is refused unless the
+// element type can hold nil, because the other SDKs refuse a null element of a non-nullable type.
+func decodeElement[T any](raw json.RawMessage, target *T, index int) error {
+	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) && !nilable[T]() {
+		return fmt.Errorf("tuple element %d is null, and its type is not nullable", index)
+	}
+	return json.Unmarshal(raw, target)
+}
+
+// nilable reports whether the type T can hold nil.
+func nilable[T any]() bool {
+	switch reflect.TypeOf((*T)(nil)).Elem().Kind() {
+	case reflect.Pointer, reflect.Interface, reflect.Map, reflect.Slice:
+		return true
+	}
+	return false
 }
 
 // marshalArray writes the values as one compact JSON array with HTML escaping off.
