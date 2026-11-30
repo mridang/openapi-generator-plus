@@ -5435,6 +5435,33 @@ void main() {
       },
     );
 
+    test(
+      'a Retry-After HTTP date is counted from the injected clock',
+      tags: ['clock007'],
+      () async {
+        final date = HttpDate.format(
+          DateTime.now().toUtc().add(const Duration(seconds: 30)),
+        );
+        final client = _ClockedClient(
+          replies: [
+            _reply(503, headers: {'retry-after': date}),
+            _reply(200),
+          ],
+          takes: const Duration(seconds: 10),
+        );
+        final api = _RecordingApi(client);
+
+        await api.invokeApi(method: 'GET', path: '/x');
+
+        expect(
+          api.waits.single.inSeconds,
+          inInclusiveRange(18, 20),
+          reason:
+              'the 10 s the clock moved before the answer come off the 30 s date',
+        );
+      },
+    );
+
     test('retry After is capped at 60 seconds', tags: ['retries023'], () async {
       final client = _ScriptedApiClient([
         _reply(503, headers: {'retry-after': '3600'}),
@@ -5469,6 +5496,7 @@ void main() {
 
     test(
       'the end to end timeout fires on a retry when the client clock reaches it, with no real wait',
+      tags: ['clock005'],
       () async {
         final client = _ClockedClient(replies: [_reply(503)]);
         final api = _RecordingApi(client);
@@ -5482,6 +5510,27 @@ void main() {
 
         await failure;
         expect(client.requests, equals(2));
+      },
+    );
+
+    test(
+      'a call that answers before the client clock passes its timeout is not cancelled',
+      tags: ['clock003'],
+      () async {
+        final client = _ClockedClient(
+          replies: [_reply(200)],
+          takes: const Duration(seconds: 1),
+        );
+        final api = _RecordingApi(client);
+
+        final response = await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          timeout: 5000,
+        );
+
+        expect(response.statusCode, equals(200));
+        expect(client.requests, equals(1));
       },
     );
 
@@ -10176,6 +10225,7 @@ void main() {
 
     test(
       'the call outcome carries the duration of the call measured on the client clock',
+      tags: ['clock001'],
       () async {
         final client = _ClockedClient(
           replies: [_reply(200)],

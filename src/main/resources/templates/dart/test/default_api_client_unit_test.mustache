@@ -5644,7 +5644,7 @@ void main() {
       }
     });
 
-    test('the idle timeout fires when the client clock passes it, and a chunk restarts it', () async {
+    test('the idle timeout fires when the client clock passes it, and a chunk restarts it', tags: ['clock004'], () async {
       final clock = FakeClock();
       final body = StreamController<List<int>>();
       addTearDown(body.close);
@@ -5673,7 +5673,7 @@ void main() {
       expect(errors.single, isA<NetworkTimeoutException>());
     });
 
-    test('the end to end timeout fires when the client clock passes it, before any response', () async {
+    test('the response header deadline of a streamed call fires when the client clock passes it', tags: ['clock006'], () async {
       final clock = FakeClock();
       final client = DefaultApiClient(
         transportOptions: TransportOptionsBuilder()
@@ -5695,7 +5695,7 @@ void main() {
       await failure;
     });
 
-    test('the end to end timeout fires when the client clock passes it during a buffered body read', () async {
+    test('the end to end timeout fires when the client clock passes it during a buffered body read', tags: ['clock002'], () async {
       final clock = FakeClock();
       final body = StreamController<List<int>>();
       addTearDown(body.close);

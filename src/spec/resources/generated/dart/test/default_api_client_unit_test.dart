@@ -7022,6 +7022,7 @@ void main() {
 
     test(
       'the idle timeout fires when the client clock passes it, and a chunk restarts it',
+      tags: ['clock004'],
       () async {
         final clock = FakeClock();
         final body = StreamController<List<int>>();
@@ -7060,7 +7061,8 @@ void main() {
     );
 
     test(
-      'the end to end timeout fires when the client clock passes it, before any response',
+      'the response header deadline of a streamed call fires when the client clock passes it',
+      tags: ['clock006'],
       () async {
         final clock = FakeClock();
         final client = DefaultApiClient(
@@ -7094,6 +7096,7 @@ void main() {
 
     test(
       'the end to end timeout fires when the client clock passes it during a buffered body read',
+      tags: ['clock002'],
       () async {
         final clock = FakeClock();
         final body = StreamController<List<int>>();
