@@ -3080,10 +3080,11 @@ class ObjectSerializerTest {
               serializer.deserialize(
                   "{\"name\":\"Rex\",\"photoUrls\":[\"u\"],\"location\":[1.5,2.5,\"north\"]}",
                   com.example.petstore.models.Pet.class));
-      java.util.List<Object> location = java.util.Objects.requireNonNull(pet.location);
-      assertEquals(3, location.size());
-      assertEquals(Double.valueOf(1.5), location.get(0));
-      assertEquals("north", location.get(2));
+      com.example.petstore.models.GeoPoint location =
+          java.util.Objects.requireNonNull(pet.location);
+      assertEquals(Double.valueOf(1.5), location.item0());
+      assertEquals(Double.valueOf(2.5), location.item1());
+      assertEquals("north", location.item2());
       assertTrue(serializer.serialize(pet).contains("\"location\":[1.5,2.5,\"north\"]"));
     }
 
