@@ -8,6 +8,7 @@
 import { ApiError } from "./api-error.js";
 import type { ApiErrorOptions } from "./api-error.js";
 import { ObjectSerializer } from "../object-serializer.js";
+import type { Clock } from "../clock.js";
 import { UnexpectedFailure } from "../models/index.js";
 
 /**
@@ -50,7 +51,11 @@ export class UnexpectedFailureError extends ApiError<UnexpectedFailure> {
     statusCode: number,
     responseHeaders: Record<string, string> | null,
     responseBody: string | null,
-    request?: { readonly method: string; readonly path: string },
+    request?: {
+      readonly method: string;
+      readonly path: string;
+      readonly clock?: Clock;
+    },
   ): ApiError {
     if (responseBody == null || responseBody === "") {
       return ApiError.fromResponse(
@@ -75,7 +80,11 @@ export class UnexpectedFailureError extends ApiError<UnexpectedFailure> {
         responseBody,
         decoded,
         request != null
-          ? { requestMethod: request.method, requestPath: request.path }
+          ? {
+              requestMethod: request.method,
+              requestPath: request.path,
+              ...(request.clock !== undefined ? { clock: request.clock } : {}),
+            }
           : undefined,
       );
     } catch (cause) {

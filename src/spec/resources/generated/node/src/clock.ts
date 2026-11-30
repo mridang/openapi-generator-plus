@@ -26,9 +26,21 @@ export interface Clock {
    * rejects; a caller that must stop on cancellation checks the signal itself.
    */
   sleep(ms: number, signal?: AbortSignal): Promise<void>;
+
+  /**
+   * Run `callback` once `ms` milliseconds of monotonic time have passed, unless
+   * the returned function is called first. Calling that function after the
+   * callback ran does nothing. Used for the timers that end a request: the
+   * per-call deadline, the response header deadline and the body idle timeout.
+   *
+   * @param ms the delay in milliseconds
+   * @param callback runs once, when the delay has passed
+   * @returns a function that cancels the callback
+   */
+  schedule(ms: number, callback: () => void): () => void;
 }
 
-/** The system clock: `Date.now`, `performance.now` and `setTimeout`. */
+/** The system clock: `Date.now`, `performance.now`, `setTimeout` and `clearTimeout`. */
 export const systemClock: Clock = {
   now: (): number => Date.now(),
   monotonic: (): number => performance.now(),
@@ -48,4 +60,8 @@ export const systemClock: Clock = {
       }, ms);
       signal?.addEventListener("abort", onAbort, { once: true });
     }),
+  schedule: (ms: number, callback: () => void): (() => void) => {
+    const timer = setTimeout(callback, ms);
+    return (): void => clearTimeout(timer);
+  },
 };

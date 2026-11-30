@@ -1375,7 +1375,7 @@ export abstract class BaseApi {
       response.statusCode,
       response.headers,
       response.body,
-      { method, path: BaseApi.pathOf(url) },
+      { method, path: BaseApi.pathOf(url), clock: this.clockOf() },
       errorSchemas,
     );
   }

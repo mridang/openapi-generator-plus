@@ -10,6 +10,7 @@ import { ObjectSerializer } from "../object-serializer.js";
 import { SerializationError } from "./serialization-error.js";
 import { OpenAPIError } from "./open-api-error.js";
 import { utf8ByteLength } from "../bytes.js";
+import type { Clock } from "../clock.js";
 
 /**
  * Builds the error a response with a given status raises; see
@@ -34,7 +35,11 @@ export type ErrorSchemaFactory = (
   statusCode: number,
   responseHeaders: Record<string, string> | null,
   responseBody: string | null,
-  request?: { readonly method: string; readonly path: string },
+  request?: {
+    readonly method: string;
+    readonly path: string;
+    readonly clock?: Clock;
+  },
 ) => ApiError;
 
 /**
@@ -46,14 +51,15 @@ export type ErrorSchemas = Readonly<
 >;
 
 /**
- * Optional constructor details of an {@link ApiError}: the underlying `cause`
- * and the request the error answers (`requestMethod`, and `requestPath`
- * without its query string).
+ * Optional constructor details of an {@link ApiError}: the underlying `cause`,
+ * the request the error answers (`requestMethod`, and `requestPath` without
+ * its query string) and the clock the error reads time on (`clock`).
  */
 export interface ApiErrorOptions {
   readonly cause?: unknown;
   readonly requestMethod?: string;
   readonly requestPath?: string;
+  readonly clock?: Clock;
 }
 
 /*
@@ -147,7 +153,11 @@ export class ApiError<T = unknown> extends OpenAPIError {
     statusCode: number,
     responseHeaders: Record<string, string> | null,
     responseBody: string | null,
-    request?: { readonly method: string; readonly path: string },
+    request?: {
+      readonly method: string;
+      readonly path: string;
+      readonly clock?: Clock;
+    },
     errorSchemas?: ErrorSchemas,
   ): ApiError {
     if (errorSchemas != null) {
@@ -189,7 +199,13 @@ export class ApiError<T = unknown> extends OpenAPIError {
     statusCode: number,
     responseHeaders: Record<string, string> | null,
     responseBody: string | null,
-    request: { readonly method: string; readonly path: string } | undefined,
+    request:
+      | {
+          readonly method: string;
+          readonly path: string;
+          readonly clock?: Clock;
+        }
+      | undefined,
     cause: unknown,
   ): ApiError {
     return ApiError.statusError(
@@ -205,7 +221,13 @@ export class ApiError<T = unknown> extends OpenAPIError {
     statusCode: number,
     responseHeaders: Record<string, string> | null,
     responseBody: string | null,
-    request: { readonly method: string; readonly path: string } | undefined,
+    request:
+      | {
+          readonly method: string;
+          readonly path: string;
+          readonly clock?: Clock;
+        }
+      | undefined,
     cause?: unknown,
   ): ApiError {
     const options: ApiErrorOptions | undefined =
@@ -213,7 +235,13 @@ export class ApiError<T = unknown> extends OpenAPIError {
         ? {
             ...(cause !== undefined ? { cause } : {}),
             ...(request != null
-              ? { requestMethod: request.method, requestPath: request.path }
+              ? {
+                  requestMethod: request.method,
+                  requestPath: request.path,
+                  ...(request.clock !== undefined
+                    ? { clock: request.clock }
+                    : {}),
+                }
               : {}),
           }
         : undefined;

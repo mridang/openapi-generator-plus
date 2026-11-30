@@ -8,12 +8,15 @@
 import { ApiError } from "./api-error.js";
 import type { ApiErrorOptions } from "./api-error.js";
 import { ClientError } from "./client-error.js";
-import { systemClock } from "../clock.js";
+import { systemClock, type Clock } from "../clock.js";
 
 /**
  * Exception for HTTP 429 Too Many Requests.
  */
 export class TooManyRequestsError<T = unknown> extends ClientError<T> {
+  /* The clock the Retry-After date is read against: the client's, when the error came from one. */
+  private readonly clock: Clock;
+
   constructor(
     message: string = "",
     responseHeaders: Record<string, string> | null = null,
@@ -23,6 +26,7 @@ export class TooManyRequestsError<T = unknown> extends ClientError<T> {
   ) {
     super(429, message, responseHeaders, responseBody, errorBody, options);
     this.name = "TooManyRequestsError";
+    this.clock = options?.clock ?? systemClock;
   }
 
   /**
@@ -42,7 +46,7 @@ export class TooManyRequestsError<T = unknown> extends ClientError<T> {
       if (/^\d+(\.\d+)?$/.test(value)) {
         return Number(value);
       }
-      const seconds = Math.ceil((Date.parse(value) - systemClock.now()) / 1000);
+      const seconds = Math.ceil((Date.parse(value) - this.clock.now()) / 1000);
       return Number.isFinite(seconds) ? Math.max(seconds, 0) : null;
     }
     return null;

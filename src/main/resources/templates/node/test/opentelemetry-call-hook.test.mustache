@@ -14,6 +14,7 @@ import { Configuration } from '../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../src/default-api-client{{importFileExtension}}';
 import { NetworkError, NetworkTimeoutError, SerializationError } from '../src/errors/index{{importFileExtension}}';
 import { createOpenTelemetryCallHook } from '../src/opentelemetry-call-hook{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
 
 /* A client that retries without waiting out the backoff, so a retried call takes no time. */
@@ -62,12 +63,17 @@ const info: CallInfo = {
   serverAddress: 'api.example.com'
 };
 
-function telemetry() {
+function telemetry(clock?: FakeClock) {
   const exporter = new InMemorySpanExporter();
   const tracerProvider = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] });
   const reader = new CollectingReader();
   const meterProvider = new MeterProvider({ readers: [reader] });
-  const hook = createOpenTelemetryCallHook({ tracerProvider, meterProvider, propagator: new W3CTraceContextPropagator() });
+  const hook = createOpenTelemetryCallHook({
+    tracerProvider,
+    meterProvider,
+    propagator: new W3CTraceContextPropagator(),
+    ...(clock !== undefined ? { clock } : {})
+  });
   const points = async (): Promise<Point[]> => {
     const { resourceMetrics } = await reader.collect();
     return resourceMetrics.scopeMetrics.flatMap((scope) =>
@@ -252,6 +258,18 @@ describe('OpenTelemetryCallHook', () => {
     expect(value.sum).toBeGreaterThanOrEqual(0);
     expect(value.sum).toBeLessThan(5);
     expect(duration!.attributes).toEqual(exporter.getFinishedSpans()[0]!.attributes);
+  });
+
+  test('the duration histogram measures the time the injected clock moved during the call', async () => {
+    const clock = new FakeClock();
+    const { hook, points } = telemetry(clock);
+
+    const observer = hook.start(info, {});
+    clock.advance(1500);
+    observer?.finish(ok);
+
+    const [duration] = (await points()).filter((point) => point.name === 'http.client.request.duration');
+    expect((duration!.value as { sum: number }).sum).toBeCloseTo(1.5);
   });
 
   // bhv: telemetry010

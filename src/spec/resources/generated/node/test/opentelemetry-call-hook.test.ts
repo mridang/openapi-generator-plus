@@ -34,6 +34,7 @@ import {
   SerializationError,
 } from "../src/errors/index.js";
 import { createOpenTelemetryCallHook } from "../src/opentelemetry-call-hook.js";
+import { FakeClock } from "./fake-clock.js";
 import { TransportOptions } from "../src/transport-options.js";
 
 /* A client that retries without waiting out the backoff, so a retried call takes no time. */
@@ -102,7 +103,7 @@ const info: CallInfo = {
   serverAddress: "api.example.com",
 };
 
-function telemetry() {
+function telemetry(clock?: FakeClock) {
   const exporter = new InMemorySpanExporter();
   const tracerProvider = new BasicTracerProvider({
     spanProcessors: [new SimpleSpanProcessor(exporter)],
@@ -113,6 +114,7 @@ function telemetry() {
     tracerProvider,
     meterProvider,
     propagator: new W3CTraceContextPropagator(),
+    ...(clock !== undefined ? { clock } : {}),
   });
   const points = async (): Promise<Point[]> => {
     const { resourceMetrics } = await reader.collect();
@@ -354,6 +356,20 @@ describe("OpenTelemetryCallHook", () => {
     expect(duration!.attributes).toEqual(
       exporter.getFinishedSpans()[0]!.attributes,
     );
+  });
+
+  test("the duration histogram measures the time the injected clock moved during the call", async () => {
+    const clock = new FakeClock();
+    const { hook, points } = telemetry(clock);
+
+    const observer = hook.start(info, {});
+    clock.advance(1500);
+    observer?.finish(ok);
+
+    const [duration] = (await points()).filter(
+      (point) => point.name === "http.client.request.duration",
+    );
+    expect((duration!.value as { sum: number }).sum).toBeCloseTo(1.5);
   });
 
   // bhv: telemetry010

@@ -37,6 +37,7 @@ import {
   NetworkTimeoutError,
   SerializationError,
 } from "./errors/index.js";
+import { systemClock, type Clock } from "./clock.js";
 
 /** The instrumentation scope: the published package name. */
 const SCOPE_NAME = "petstore-client";
@@ -56,6 +57,11 @@ export interface OpenTelemetryCallHookOptions {
   readonly meterProvider?: MeterProvider;
   /** The propagator that writes `traceparent`, instead of the global one. */
   readonly propagator?: TextMapPropagator;
+  /**
+   * The clock the duration is measured on. Pass the clock the client was
+   * given so the duration follows it; the system clock when omitted.
+   */
+  readonly clock?: Clock;
 }
 
 /**
@@ -93,9 +99,10 @@ export function createOpenTelemetryCallHook(
   });
   const propagator: Pick<TextMapPropagator, "inject"> =
     options.propagator ?? propagation;
+  const clock = options.clock ?? systemClock;
   return {
     start(info: CallInfo, headers: Record<string, string>): CallObserver {
-      const started = performance.now();
+      const started = clock.monotonic();
       const attributes: Attributes = {
         "http.request.method": info.method,
         "url.template": info.urlTemplate,
@@ -131,7 +138,7 @@ export function createOpenTelemetryCallHook(
           span.setAttributes(recorded);
           span.end();
           counter.add(1, recorded);
-          duration.record((performance.now() - started) / 1000, recorded);
+          duration.record((clock.monotonic() - started) / 1000, recorded);
         },
       };
     },

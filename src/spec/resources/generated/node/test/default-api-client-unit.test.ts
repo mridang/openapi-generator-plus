@@ -31,6 +31,7 @@ import {
 } from "../src/errors/index.js";
 import { ClientError } from "../src/errors/client-error.js";
 import { TransportOptions } from "../src/transport-options.js";
+import { FakeClock } from "./fake-clock.js";
 import { Account, EdgeCases } from "../src/models/index.js";
 
 let server: http.Server;
@@ -178,6 +179,26 @@ class PausingApiClient extends DefaultApiClient {
 const reverse = (encoded: Uint8Array): Uint8Array =>
   Uint8Array.from(encoded).reverse();
 const zstdAvailable = typeof zlib.zstdDecompress === "function";
+
+/**
+ * A fetch that never answers: it rejects with its signal's reason once the
+ * signal aborts. `called` resolves when the first request reaches it, so a
+ * test knows the deadline was armed before it moves the clock.
+ */
+function neverAnsweringFetch(): { stub: typeof fetch; called: Promise<void> } {
+  let notify: () => void = () => undefined;
+  const called = new Promise<void>((resolve) => {
+    notify = resolve;
+  });
+  const stub = ((_input: unknown, init?: RequestInit): Promise<Response> => {
+    notify();
+    const signal = init?.signal as AbortSignal;
+    return new Promise<Response>((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason));
+    });
+  }) as unknown as typeof fetch;
+  return { stub, called };
+}
 
 describe("DefaultApiClient unit", () => {
   // bhv: transport082
@@ -992,6 +1013,62 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
     expect((caught as Error).constructor).toBe(NetworkTimeoutError);
+  });
+
+  it("the per call deadline is read on the injected clock and ends the call when that clock passes it", async () => {
+    const hanging = neverAnsweringFetch();
+    const clock = new FakeClock();
+    const client = new DefaultApiClient(
+      TransportOptions.builder().fetch(hanging.stub).maxRetries(0).build(),
+      clock,
+    );
+    try {
+      const pending = client
+        .sendRequest("GET", "http://example.test/slow", {}, null, {
+          timeout: 1000,
+        })
+        .then(
+          () => "answered",
+          (error: unknown) => error,
+        );
+      await hanging.called;
+      clock.advance(999);
+      expect(
+        await Promise.race([pending, Promise.resolve("still waiting")]),
+      ).toBe("still waiting");
+      clock.advance(1);
+      expect(await pending).toBeInstanceOf(NetworkTimeoutError);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("the response header deadline of a streamed call is read on the injected clock", async () => {
+    const hanging = neverAnsweringFetch();
+    const clock = new FakeClock();
+    const client = new DefaultApiClient(
+      TransportOptions.builder().fetch(hanging.stub).maxRetries(0).build(),
+      clock,
+    );
+    try {
+      const pending = client
+        .sendStreaming("GET", "http://example.test/events", {}, null, {
+          timeout: 1000,
+        })
+        .then(
+          () => "answered",
+          (error: unknown) => error,
+        );
+      await hanging.called;
+      clock.advance(999);
+      expect(
+        await Promise.race([pending, Promise.resolve("still waiting")]),
+      ).toBe("still waiting");
+      clock.advance(1);
+      expect(await pending).toBeInstanceOf(NetworkTimeoutError);
+    } finally {
+      await client.close();
+    }
   });
 
   // bhv: transport094
@@ -6644,6 +6721,49 @@ describe("DefaultApiClient streaming", () => {
     expect((failure as NetworkTimeoutError).statusCode).toBe(0);
     expect(Date.now() - started).toBeLessThan(5000);
     expect(server.hits).toBe(1);
+  });
+
+  it("the idle timeout of a streamed body is read on the injected clock", async () => {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller): void {
+        controller.enqueue(encoder.encode("ab"));
+      },
+    });
+    const clock = new FakeClock();
+    const client = new DefaultApiClient(
+      TransportOptions.builder()
+        .idleTimeout(300)
+        .maxRetries(0)
+        .fetch(
+          (async () =>
+            new Response(body, { status: 200 })) as unknown as typeof fetch,
+        )
+        .build(),
+      clock,
+    );
+    try {
+      const response = await client.sendStreaming(
+        "GET",
+        "http://example.test/items/blob",
+        {},
+        null,
+      );
+      const reader = response.body.getReader();
+      expect((await reader.read()).value).toEqual(encoder.encode("ab"));
+      const pending = reader.read().then(
+        () => "delivered",
+        (error: unknown) => error,
+      );
+      clock.advance(299);
+      expect(
+        await Promise.race([pending, Promise.resolve("still waiting")]),
+      ).toBe("still waiting");
+      clock.advance(1);
+      expect(await pending).toBeInstanceOf(NetworkTimeoutError);
+    } finally {
+      await client.close();
+    }
   });
 
   // bhv: streaming012

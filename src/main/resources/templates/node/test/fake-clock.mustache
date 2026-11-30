@@ -10,6 +10,7 @@ import type { Clock } from '../src/clock{{importFileExtension}}';
 export class FakeClock implements Clock {
   private wall: number;
   private elapsed = 0;
+  private timers: Array<{ readonly due: number; readonly callback: () => void }> = [];
 
   constructor(start: number = Date.now()) {
     this.wall = start;
@@ -28,9 +29,29 @@ export class FakeClock implements Clock {
     return Promise.resolve();
   }
 
-  /** Move the clock forward by `ms` milliseconds. */
+  schedule(ms: number, callback: () => void): () => void {
+    const timer = { due: this.elapsed + ms, callback };
+    this.timers.push(timer);
+    return (): void => {
+      this.timers = this.timers.filter((pending) => pending !== timer);
+    };
+  }
+
+  /**
+   * Move the clock forward by `ms` milliseconds, running every scheduled
+   * callback that comes due on the way, earliest first.
+   */
   advance(ms: number): void {
     this.wall += ms;
     this.elapsed += ms;
+    for (;;) {
+      const due = this.timers.filter((timer) => timer.due <= this.elapsed);
+      if (due.length === 0) {
+        return;
+      }
+      const next = due.reduce((first, timer) => (timer.due < first.due ? timer : first));
+      this.timers = this.timers.filter((timer) => timer !== next);
+      next.callback();
+    }
   }
 }
