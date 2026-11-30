@@ -2249,7 +2249,7 @@ class ObjectSerializerTest {
             val original =
                 com.example.petstore.models
                     .GeoPoint(1.5, 2.5, "x")
-            val text = serializer.stringify(original)
+            val text = serializer.serialize(original)
             assertEquals("[1.5,2.5,\"x\"]", text)
             assertEquals(original, serializer.deserialize<com.example.petstore.models.GeoPoint>(text))
         }
