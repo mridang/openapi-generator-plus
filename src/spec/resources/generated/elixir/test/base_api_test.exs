@@ -4863,6 +4863,15 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert System.monotonic_time(:millisecond) - started < 1_000
   end
 
+  @tag bhv: "clock005"
+  test "the retry budget ends a call once the injected clock passes it" do
+    state = retry_state([503, 503, 200], timeout: 1_000, clock: RecordingClock, jitter: false)
+
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} = get_thing(state)
+    assert RecordingClock.sleeps() == [500]
+    assert length(attempts()) == 2
+  end
+
   @tag bhv: "retries025"
   test "the retries never extend the end to end timeout" do
     started = System.monotonic_time(:millisecond)
@@ -4951,6 +4960,22 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert {:ok, _} = get_thing(state)
     assert length(attempts()) == 3
+  end
+
+  @tag bhv: "clock007"
+  test "a Retry After given as an HTTP date is counted on the injected clock" do
+    date =
+      Calendar.strftime(
+        DateTime.add(RecordingClock.now(), 2, :second),
+        "%a, %d %b %Y %H:%M:%S GMT"
+      )
+
+    state =
+      retry_state([{429, [{"retry-after", date}]}, 200], clock: RecordingClock, jitter: false)
+
+    assert {:ok, _} = get_thing(state)
+    assert RecordingClock.sleeps() == [2_000]
+    assert length(attempts()) == 2
   end
 
   @tag bhv: "retries050"

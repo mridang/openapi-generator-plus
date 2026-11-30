@@ -494,6 +494,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert point.unit == :s
   end
 
+  @tag bhv: "clock001"
   test "the duration is timed on the clock of the client and not on the system clock" do
     client =
       %{

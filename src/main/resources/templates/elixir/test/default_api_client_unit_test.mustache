@@ -2206,6 +2206,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
+  @tag bhv: "clock002"
   test "the call timeout is counted on the clock of the client and ends a call the clock has passed" do
     start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
     {socket, port} = start_watching_server()
@@ -2227,6 +2228,36 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     assert %{{moduleName}}.Errors.NetworkTimeoutError{} = Task.await(task, 1_000)
     :gen_tcp.close(socket)
+  end
+
+  @tag bhv: "clock003"
+  test "a call that finishes before the clock passes its timeout is not cancelled" do
+    start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+
+    server =
+      RawServer.start(fn server, socket, _hit, _head ->
+        RawServer.hold(server)
+        RawServer.head(socket, 200, ["Content-Length: 2"])
+        RawServer.body(socket, "ok")
+      end)
+
+    transport = {{moduleName}}.TransportOptions.new(timeout: 60_000, max_retries: 0, clock: FakeClock)
+    client = DefaultApiClient.new(transport)
+    token = {{moduleName}}.CancellationToken.new()
+
+    task =
+      Task.async(fn ->
+        DefaultApiClient.send_request(client, :get, RawServer.url(server, "/items"), %{}, nil, cancellation_token: token)
+      end)
+
+    wait_for_hits(server)
+    :ok = FakeClock.advance(59_000)
+
+    assert Task.yield(task, 100) == nil, "the call was ended before the clock passed its timeout"
+
+    RawServer.release(server)
+
+    assert %{{moduleName}}.ApiHttpResponse{status_code: 200} = Task.await(task, 5_000)
   end
 
   @tag bhv: "misc029"
@@ -3587,6 +3618,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert RawServer.hits(server) == 1, "a stalled body is not retried"
   end
 
+  @tag bhv: "clock004"
   test "the idle timeout is counted on the clock of the client and ends a stalled body the clock has passed" do
     start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
 
@@ -3617,6 +3649,38 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         FakeClock.advance(60_000)
 
         case Task.yield(reader, 10) do
+          {:ok, reply} -> reply
+          nil -> nil
+        end
+      end)
+
+    assert %{{moduleName}}.Errors.NetworkTimeoutError{status_code: 0} = error
+  end
+
+  @tag bhv: "clock006"
+  test "the response header deadline of a streamed call is counted on the injected clock" do
+    start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+    server = RawServer.start(fn server, socket, _hit, _head -> RawServer.watch(server, socket) end)
+    token = {{moduleName}}.CancellationToken.new()
+
+    task =
+      Task.async(fn ->
+        try do
+          stream_from(server, "/items/blob", %{}, [timeout: 60_000, cancellation_token: token], clock: FakeClock)
+        rescue
+          error -> error
+        end
+      end)
+
+    wait_for_hits(server)
+    assert Task.yield(task, 100) == nil, "the headers were waited for before the clock passed the deadline"
+
+    # The wait for the headers wakes on the fake clock, so the test moves it past the deadline.
+    error =
+      Enum.find_value(1..500, fn _attempt ->
+        FakeClock.advance(60_000)
+
+        case Task.yield(task, 10) do
           {:ok, reply} -> reply
           nil -> nil
         end
