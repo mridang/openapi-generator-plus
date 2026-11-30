@@ -10,6 +10,8 @@ import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
 import 'package:{{packageName}}/src/api/base_api.dart';
+
+import 'fake_clock.dart';
 import 'package:{{packageName}}/src/object_serializer.dart' show deserialize;
 import 'package:{{packageName}}/src/value_serializer.dart' show AllowReservedValue, maybeAllowReserved;
 
@@ -158,6 +160,48 @@ class _ScriptedApiClient implements RetryingApiClient {
 
 ApiHttpResponse _reply(int status, {Map<String, String> headers = const {}}) =>
     ApiHttpResponse(statusCode: status, body: '{}', headers: headers);
+
+/// A client that runs on the test's [FakeClock]. Each send moves the clock by
+/// [takes] and then answers with the next of [replies]; a send after the
+/// replies never answers, so only the end-to-end timeout can end the call.
+class _ClockedClient implements RetryingApiClient, ClockedApiClient {
+  _ClockedClient({this.replies = const [], this.takes = Duration.zero});
+
+  @override
+  final FakeClock clock = FakeClock();
+
+  final List<ApiHttpResponse> replies;
+  final Duration takes;
+  int requests = 0;
+
+  @override
+  bool get jitter => true;
+
+  @override
+  int get maxRetries => 2;
+
+  @override
+  int? get timeoutMillis => null;
+
+  @override
+  Future<ApiHttpResponse> sendRequest(
+    String method,
+    String url,
+    Map<String, String> headers,
+    Object? body, {
+    bool noRedirect = false,
+    int? timeout,
+    bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
+  }) {
+    requests++;
+    clock.advance(takes);
+    if (replies.isEmpty) {
+      return Completer<ApiHttpResponse>().future;
+    }
+    return Future<ApiHttpResponse>.value(replies.removeAt(0));
+  }
+}
 
 /// A [BaseApi] that records the waits before a retry instead of sleeping.
 class _RecordingApi extends BaseApi {
@@ -4400,6 +4444,21 @@ void main() {
       expect(api.waits, hasLength(2));
     });
 
+    test('the end to end timeout fires on a retry when the client clock reaches it, with no real wait', () async {
+      final client = _ClockedClient(replies: [_reply(503)]);
+      final api = _RecordingApi(client);
+
+      final failure = expectLater(
+        api.invokeApi(method: 'GET', path: '/x', timeout: 5000),
+        throwsA(isA<NetworkTimeoutException>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+      client.clock.advance(const Duration(milliseconds: 5000));
+
+      await failure;
+      expect(client.requests, equals(2));
+    });
+
     test('the retries never extend the end to end timeout', tags: ['retries025'], () async {
       final client = _ScriptedApiClient(
         [_reply(503, headers: {'retry-after': '5'}), _reply(200)],
@@ -7596,6 +7655,19 @@ void main() {
 
       expect(response.statusCode, equals(200));
       expect(hook.outcomes, hasLength(2));
+    });
+
+    test('the call outcome carries the duration of the call measured on the client clock', () async {
+      final client = _ClockedClient(
+        replies: [_reply(200)],
+        takes: const Duration(milliseconds: 250),
+      );
+      final hook = _RecordingHook();
+      final api = _HookedApi(client, hook);
+
+      await api.invokeApi(method: 'GET', path: '/items');
+
+      expect(hook.outcomes.single.elapsed, equals(const Duration(milliseconds: 250)));
     });
 
     test('the url given to the hook never carries the query string or the fragment', tags: ['hooks021'], () async {

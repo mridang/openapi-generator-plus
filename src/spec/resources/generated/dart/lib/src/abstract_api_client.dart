@@ -424,6 +424,7 @@ abstract class AbstractApiClient
       final idle = idleTimeout ?? _transportOptions.idleTimeout;
       final guard = _OpenBody(
         source,
+        this.clock,
         idle == null || idle == 0 ? null : idle,
         (Object error) => _bodyFailure(
           error,
@@ -759,7 +760,7 @@ abstract class AbstractApiClient
       }
       throw NetworkException(message: e.message, cause: e);
     } on TimeoutException catch (e) {
-      /* `Future.timeout` throws dart:async's TimeoutException, which is
+      /* The deadlines throw dart:async's TimeoutException, which is
        * why the SDK type is NetworkTimeoutException and not a name that
        * would clash with it. */
       throw NetworkTimeoutException(
@@ -1199,17 +1200,12 @@ abstract class AbstractApiClient
     );
     final limit = clock.limit;
     if (limit == null) return pending;
-    return pending.timeout(
+    return raceClockTimeout<http.StreamedResponse>(
+      pending,
+      this.clock,
       _remaining(clock),
-      onTimeout: () {
-        unawaited(
-          pending.then<void>(
-            (unread) => unread.stream.listen(null).cancel(),
-            onError: (Object _) {},
-          ),
-        );
-        throw TimeoutException('Request timed out after $limit ms');
-      },
+      () => TimeoutException('Request timed out after $limit ms'),
+      (http.StreamedResponse unread) => unread.stream.listen(null).cancel(),
     );
   }
 
@@ -1260,9 +1256,9 @@ abstract class AbstractApiClient
       },
       cancelOnError: true,
     );
-    final timer = limit == null
+    final cancelTimer = limit == null
         ? null
-        : Timer(_remaining(clock), () {
+        : this.clock.schedule(_remaining(clock), () {
             subscription.cancel();
             if (!done.isCompleted) {
               done.completeError(
@@ -1279,7 +1275,7 @@ abstract class AbstractApiClient
             }
           });
     return done.future.whenComplete(() {
-      timer?.cancel();
+      cancelTimer?.call();
       stopWaiting?.call();
     });
   }
@@ -1801,6 +1797,7 @@ class _Deadline {
 class _OpenBody {
   _OpenBody(
     Stream<List<int>> source,
+    this._clock,
     this._idleMillis,
     this._failure,
     this._onEnd,
@@ -1846,12 +1843,13 @@ class _OpenBody {
     )..pause();
   }
 
+  final Clock _clock;
   final int? _idleMillis;
   final Object Function(Object error) _failure;
   final void Function(_OpenBody body) _onEnd;
   late final StreamController<List<int>> _controller;
   late final StreamSubscription<List<int>> _subscription;
-  Timer? _timer;
+  void Function()? _cancelTimer;
   bool _ended = false;
 
   /// The body, readable once.
@@ -1864,12 +1862,13 @@ class _OpenBody {
   }
 
   void _restartTimer() {
-    _timer?.cancel();
+    _stopTimer();
     final millis = _idleMillis;
     if (millis == null || _ended) {
       return;
     }
-    _timer = Timer(Duration(milliseconds: millis), () {
+    _cancelTimer = _clock.schedule(Duration(milliseconds: millis), () {
+      _cancelTimer = null;
       if (_ended) return;
       unawaited(_subscription.cancel());
       _controller.addError(
@@ -1881,8 +1880,8 @@ class _OpenBody {
   }
 
   void _stopTimer() {
-    _timer?.cancel();
-    _timer = null;
+    _cancelTimer?.call();
+    _cancelTimer = null;
   }
 
   /// Cancels the connection and gives the consumer [error] as its next read.

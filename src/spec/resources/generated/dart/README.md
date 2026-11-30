@@ -497,17 +497,16 @@ class OpenTelemetryCallHook implements CallHook {
         headers[name] = value;
       }
     });
-    return _SpanObserver(this, span, attributes, Stopwatch()..start());
+    return _SpanObserver(this, span, attributes);
   }
 }
 
 class _SpanObserver implements CallObserver {
-  _SpanObserver(this._hook, this._span, this._attributes, this._clock);
+  _SpanObserver(this._hook, this._span, this._attributes);
 
   final OpenTelemetryCallHook _hook;
   final otel.Span _span;
   final List<otel.Attribute> _attributes;
-  final Stopwatch _clock;
 
   @override
   void finish(CallOutcome outcome) {
@@ -524,7 +523,7 @@ class _SpanObserver implements CallObserver {
     _span.setAttributes(attributes);
     _span.end();
     _hook.onRequest?.call(attributes);
-    _hook.onDuration?.call(_clock.elapsedMicroseconds / 1e6, attributes);
+    _hook.onDuration?.call(outcome.elapsed.inMicroseconds / 1e6, attributes);
   }
 
   static String? _errorType(CallOutcome outcome) {

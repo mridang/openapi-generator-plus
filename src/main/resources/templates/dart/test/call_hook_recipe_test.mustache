@@ -5,6 +5,8 @@ import 'package:http/testing.dart';
 import 'package:opentelemetry/sdk.dart' as otel_sdk;
 import 'package:test/test.dart';
 import 'package:{{packageName}}/src/api/base_api.dart';
+
+import 'fake_clock.dart';
 {{>call_hook_recipe}}
 
 void main() {
@@ -144,6 +146,15 @@ void main() {
       expect(span.attributes.get('http.response.status_code'), equals(200));
     });
 
+    test('the duration is the time the client clock measured, in seconds', tags: ['telemetry015'], () async {
+      final clock = FakeClock();
+      final setup = _Setup(clock: clock, answerAfter: const Duration(milliseconds: 250));
+
+      await setup.call();
+
+      expect(setup.durations.single.$1, equals(0.25));
+    });
+
     test('the duration histogram records one value in seconds per call with the spans attributes', tags: ['telemetry009'], () async {
       final setup = _Setup();
 
@@ -230,8 +241,13 @@ void main() {
 /// finished span in memory, and to a transport that answers with the given
 /// statuses in turn.
 class _Setup {
-  _Setup({int status = 200, List<int>? statuses, int maxRetries = 2})
-      : _statuses = statuses ?? [status] {
+  _Setup({
+    int status = 200,
+    List<int>? statuses,
+    int maxRetries = 2,
+    this.clock,
+    this.answerAfter = Duration.zero,
+  }) : _statuses = statuses ?? [status] {
     provider = otel_sdk.TracerProviderBase(
       processors: [otel_sdk.SimpleSpanProcessor(exporter)],
     );
@@ -245,13 +261,21 @@ class _Setup {
     _api = _Api(
       MockClient((request) async {
         sentHeaders.add(Map<String, String>.of(request.headers));
+        clock?.advance(answerAfter);
         final next = _statuses.length > 1 ? _statuses.removeAt(0) : _statuses.first;
         return http.Response('{}', next, headers: {'content-type': 'application/json'});
       }),
       hook,
       maxRetries: maxRetries,
+      clock: clock ?? const SystemClock(),
     );
   }
+
+  /// The clock the client measures the call with, when the test moves it.
+  final FakeClock? clock;
+
+  /// How far the transport moves [clock] before it answers.
+  final Duration answerAfter;
 
   final List<int> _statuses;
 
@@ -293,13 +317,15 @@ class _Setup {
 }
 
 class _Api extends BaseApi {
-  _Api(http.Client transport, CallHook hook, {int maxRetries = 2})
+  _Api(http.Client transport, CallHook hook,
+      {int maxRetries = 2, Clock clock = const SystemClock()})
       : super(
           apiClient: DefaultApiClient(
             transportOptions: TransportOptionsBuilder()
                 .httpClient(transport)
                 .maxRetries(maxRetries)
                 .build(),
+            clock: clock,
           ),
           config: ConfigurationBuilder()
               .baseUrl('https://api.example.com')

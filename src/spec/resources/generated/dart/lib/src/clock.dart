@@ -26,9 +26,31 @@ abstract class Clock {
 
   /// Completes after [duration] has passed on this clock.
   Future<void> sleep(Duration duration);
+
+  /// Runs [action] once [duration] has passed on this clock, and returns the
+  /// function that cancels it before then. Cancelling after [action] ran does
+  /// nothing. The SDK uses it for the end-to-end deadline and the idle timeout,
+  /// so a test that moves the clock fires them without waiting.
+  ///
+  /// The default waits with [sleep], so it cannot release the wait early; the
+  /// clocks the SDK ships override it.
+  void Function() schedule(Duration duration, void Function() action) {
+    var cancelled = false;
+    unawaited(
+      sleep(duration).then((_) {
+        if (!cancelled) {
+          action();
+        }
+      }),
+    );
+    return () {
+      cancelled = true;
+    };
+  }
 }
 
-/// The system clock: [DateTime.now], a monotonic [Stopwatch] and [Future.delayed].
+/// The system clock: [DateTime.now], a monotonic [Stopwatch], [Future.delayed]
+/// and [Timer].
 class SystemClock extends Clock {
   const SystemClock();
 
@@ -42,6 +64,10 @@ class SystemClock extends Clock {
 
   @override
   Future<void> sleep(Duration duration) => Future<void>.delayed(duration);
+
+  @override
+  void Function() schedule(Duration duration, void Function() action) =>
+      Timer(duration, action).cancel;
 }
 
 /// A client that carries the clock its time reads and waits use, and whether

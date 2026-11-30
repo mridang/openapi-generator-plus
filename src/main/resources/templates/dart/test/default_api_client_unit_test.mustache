@@ -12,6 +12,7 @@ import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
 import 'package:{{packageName}}/src/api/base_api.dart';
 
+import 'fake_clock.dart';
 import 'testcontainers_helper.dart';
 
 /* A transport-free client that holds a proxy credential, so the headers the
@@ -5641,6 +5642,81 @@ void main() {
       } finally {
         await server.close();
       }
+    });
+
+    test('the idle timeout fires when the client clock passes it, and a chunk restarts it', () async {
+      final clock = FakeClock();
+      final body = StreamController<List<int>>();
+      addTearDown(body.close);
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder()
+            .httpClient(MockClient.streaming((request, _) async =>
+                http.StreamedResponse(body.stream, 200)))
+            .maxRetries(0)
+            .idleTimeout(300)
+            .build(),
+        clock: clock,
+      );
+      final response = await client.sendStreaming(
+          'GET', 'https://api.example.com/feed', {}, null);
+      final errors = <Object>[];
+      final subscription = response.body.listen(null, onError: errors.add);
+      addTearDown(subscription.cancel);
+
+      body.add([1]);
+      await Future<void>.delayed(Duration.zero);
+      clock.advance(const Duration(milliseconds: 200));
+      expect(errors, isEmpty, reason: 'the chunk restarted the idle wait');
+
+      clock.advance(const Duration(milliseconds: 100));
+      await Future<void>.delayed(Duration.zero);
+      expect(errors.single, isA<NetworkTimeoutException>());
+    });
+
+    test('the end to end timeout fires when the client clock passes it, before any response', () async {
+      final clock = FakeClock();
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder()
+            .httpClient(MockClient.streaming((request, _) =>
+                Completer<http.StreamedResponse>().future))
+            .maxRetries(0)
+            .build(),
+        clock: clock,
+      );
+
+      final failure = expectLater(
+        client.sendStreaming('GET', 'https://api.example.com/feed', {}, null,
+            timeout: 300),
+        throwsA(isA<NetworkTimeoutException>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+      clock.advance(const Duration(milliseconds: 300));
+
+      await failure;
+    });
+
+    test('the end to end timeout fires when the client clock passes it during a buffered body read', () async {
+      final clock = FakeClock();
+      final body = StreamController<List<int>>();
+      addTearDown(body.close);
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder()
+            .httpClient(MockClient.streaming((request, _) async =>
+                http.StreamedResponse(body.stream, 200)))
+            .maxRetries(0)
+            .build(),
+        clock: clock,
+      );
+
+      final failure = expectLater(
+        client.sendRequest('GET', 'https://api.example.com/feed', {}, null,
+            timeout: 300),
+        throwsA(isA<NetworkTimeoutException>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+      clock.advance(const Duration(milliseconds: 300));
+
+      await failure;
     });
 
     test('the idle timeout raises a network timeout error when the server stalls mid body', tags: ['streaming011'], () async {
