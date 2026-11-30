@@ -256,6 +256,15 @@ impl<'de> serde::Deserialize<'de> for DefaultsModesEnum {
     }
 }
 
+/// Serde default for the optional `modes` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `modes` deserializes to `Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_modes() -> Option<Vec<DefaultsModesEnum>> {
+    Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High])
+}
+
 /// Serde default for the optional `amounts` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
 /// omitted `amounts` deserializes to `Some(vec![rust_decimal::Decimal::from_str_exact("1.5").expect("the default is an exact decimal"), rust_decimal::Decimal::from_str_exact("2.25").expect("the default is an exact decimal")])` rather
@@ -369,8 +378,12 @@ pub struct Defaults {
         skip_serializing_if = "Option::is_none"
     )]
     pub categories: Option<Vec<Category>>,
-    #[serde(rename = "modes", skip_serializing_if = "Option::is_none")]
-    pub modes: Option<DefaultsModesEnum>,
+    #[serde(
+        rename = "modes",
+        default = "default_modes",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub modes: Option<Vec<DefaultsModesEnum>>,
     #[serde(
         rename = "amounts",
         default = "default_amounts",
@@ -426,7 +439,7 @@ impl Defaults {
             categories: Some(vec![Category::new()
                 .with_id(1)
                 .with_name(String::from("first"))]),
-            modes: None,
+            modes: Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High]),
             amounts: Some(vec![
                 rust_decimal::Decimal::from_str_exact("1.5")
                     .expect("the default is an exact decimal"),
@@ -575,7 +588,7 @@ impl Defaults {
     /// Returns this value with `modes` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_modes(mut self, modes: DefaultsModesEnum) -> Self {
+    pub fn with_modes(mut self, modes: Vec<DefaultsModesEnum>) -> Self {
         self.modes = Some(modes);
         self
     }
@@ -687,7 +700,10 @@ impl Default for Defaults {
             categories: Some(vec![Category::new()
                 .with_id(1)
                 .with_name(String::from("first"))]),
-            modes: None,
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            modes: Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High]),
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
