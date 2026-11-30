@@ -2,7 +2,7 @@ import Foundation
 
 /// Options for the attachPetFiles operation.
 public struct AttachPetFilesOptions: Sendable {
-  public let file: Data
+  public let file: BodySource
   public let caption: String?
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
@@ -19,7 +19,7 @@ public struct AttachPetFilesOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    file: Data, caption: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
+    file: BodySource, caption: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
     maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.file = file

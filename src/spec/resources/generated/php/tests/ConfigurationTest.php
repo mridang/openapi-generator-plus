@@ -361,7 +361,7 @@ test('the README names the published package and the proxy setter that exists', 
 test('file upload parameters are typed as the file object the options require', function (): void {
     $skills = (string) file_get_contents(__DIR__ . '/../SKILLS.md');
 
-    expect($skills)->toContain('A multipart file field is a `\SplFileObject`');
+    expect($skills)->toContain('Multipart file parameters are typed as `BodySource` (`BodySource[]` for a multi-file field)');
     expect($skills)->not->toContain('SplFileInfo');
 })->group('langphp043');
 

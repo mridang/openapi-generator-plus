@@ -10,6 +10,7 @@
 package petstore
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -618,7 +619,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				boundary := uuid.New().String()
 				bodyContentType = mediaType + "; boundary=" + boundary
 				var merr error
-				serializedBody, merr = buildMultipartBodyOrdered(formFields, boundary, params.order)
+				/* The multipart body is a streamed BodySource: its file parts are
+				 * read as they are sent, and it is replayed exactly when every file
+				 * part is replayable. */
+				bodySource, merr = buildMultipartBodyOrdered(formFields, boundary, params.order)
 				if merr != nil {
 					return "", nil, fmt.Errorf("failed to build multipart body: %w", merr)
 				}
@@ -667,13 +671,14 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		budgetDeadline, _ = ctx.Deadline()
 	}
 	invalidator, canReplay := effectiveAuth.(auth.AccessTokenInvalidator)
-	/* A multipart body is never replayed after a 401 and never retried after a
-	 * transient failure: its file parts are streams that the first attempt may
-	 * already have consumed, so it is sent once. */
-	_, streamBody := multipartMediaType(params.contentType)
-	/* A BodySource that can be read once only is no more replayable than a
-	 * multipart stream: the original error is returned unchanged. */
+	/* A BodySource that can be read once only is never replayed or retried: the
+	 * original error is returned unchanged. A multipart body is the same when one
+	 * of its file parts is single use; otherwise it is replayed like any body. */
+	streamBody := false
 	if source, isSource := params.body.(*BodySource); isSource && source != nil && !source.Replayable() {
+		streamBody = true
+	}
+	if fields, isFields := params.body.(map[string]any); isFields && !multipartFieldsReplayable(fields) {
 		streamBody = true
 	}
 	canReplay = canReplay && !streamBody
@@ -1190,6 +1195,30 @@ func isFormScalarStruct(rv reflect.Value) bool {
 	return ok
 }
 
+// multipartFieldsReplayable reports whether a multipart form can be sent again:
+// every file part (a *BodySource, or a slice of them) is replayable.
+func multipartFieldsReplayable(fields map[string]any) bool {
+	for _, field := range fields {
+		value, _, _ := unwrapFormValue(field)
+		if source, ok := value.(*BodySource); ok && source != nil && !source.Replayable() {
+			return false
+		}
+		if value == nil {
+			continue
+		}
+		rv := reflect.ValueOf(value)
+		if rv.Kind() != reflect.Slice {
+			continue
+		}
+		for i := 0; i < rv.Len(); i++ {
+			if source, ok := rv.Index(i).Interface().(*BodySource); ok && source != nil && !source.Replayable() {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // multipartMediaType returns the multipart media type a request is sent under
 // and whether the declared content type is multipart at all. A declared
 // subtype such as multipart/mixed is kept as written; a value that is not a
@@ -1216,16 +1245,40 @@ func multipartMediaType(contentType string) (string, bool) {
 
 // buildMultipartBody constructs a multipart/form-data request body from a map of
 // form fields. Each value may be a string, number, boolean, slice (repeated
-// field), map (serialized as JSON part), or nil (skipped).
-func buildMultipartBody(formFields map[string]any, boundary string) ([]byte, error) {
+// field), map (serialized as JSON part), a *BodySource file part, or nil (skipped).
+func buildMultipartBody(formFields map[string]any, boundary string) (*BodySource, error) {
 	return buildMultipartBodyOrdered(formFields, boundary, nil)
 }
 
+// multipartSink collects a multipart body as pieces. The framing written by the
+// multipart writer is kept as bytes; a file part is added as its source, so it
+// is read as the body is sent and never copied into memory.
+type multipartSink struct {
+	pieces  []multipartPiece
+	pending bytes.Buffer
+}
+
+func (s *multipartSink) Write(p []byte) (int, error) { return s.pending.Write(p) }
+
+// addFile ends the framing written so far and adds a file part's source.
+func (s *multipartSink) addFile(file *BodySource) {
+	s.flush()
+	s.pieces = append(s.pieces, multipartPiece{File: file})
+}
+
+func (s *multipartSink) flush() {
+	if s.pending.Len() > 0 {
+		s.pieces = append(s.pieces, multipartPiece{Bytes: append([]byte(nil), s.pending.Bytes()...)})
+		s.pending.Reset()
+	}
+}
+
 // buildMultipartBodyOrdered is buildMultipartBody with the parts written in the
-// given declaration order (see orderedKeys), never in map iteration order.
-func buildMultipartBodyOrdered(formFields map[string]any, boundary string, order []string) ([]byte, error) {
-	var buf strings.Builder
-	writer := multipart.NewWriter(&buf)
+// given declaration order (see orderedKeys), never in map iteration order. The
+// body is streamed: each file part is read as it is sent.
+func buildMultipartBodyOrdered(formFields map[string]any, boundary string, order []string) (*BodySource, error) {
+	sink := &multipartSink{}
+	writer := multipart.NewWriter(sink)
 	_ = writer.SetBoundary(boundary)
 
 	for _, name := range orderedKeys(formFields, order) {
@@ -1246,54 +1299,45 @@ func buildMultipartBodyOrdered(formFields map[string]any, boundary string, order
 		rv := reflect.ValueOf(value)
 		if (rv.Kind() == reflect.Slice || rv.Kind() == reflect.Array) && rv.Type().Elem().Kind() != reflect.Uint8 {
 			for i := 0; i < rv.Len(); i++ {
-				if err := writeMultipartField(writer, name, rv.Index(i).Interface(), encoding); err != nil {
+				if err := writeMultipartField(writer, sink, name, rv.Index(i).Interface(), encoding); err != nil {
 					return nil, err
 				}
 			}
 			continue
 		}
-		if err := writeMultipartField(writer, name, value, encoding); err != nil {
+		if err := writeMultipartField(writer, sink, name, value, encoding); err != nil {
 			return nil, err
 		}
 	}
 	if err := writer.Close(); err != nil {
 		return nil, err
 	}
-	return []byte(buf.String()), nil
+	sink.flush()
+	return composeMultipartBody(sink.pieces), nil
 }
 
 // writeMultipartField writes one form field to the multipart body, choosing the
 // part encoding from the value's type: a plain text field, a file part, or a
 // JSON part. A non-nil encoding (the field's OAS Encoding Object) replaces the
 // part Content-Type with the declared one and adds the declared part headers.
-func writeMultipartField(writer *multipart.Writer, name string, value any, encoding *encodedPart) error {
+func writeMultipartField(writer *multipart.Writer, sink *multipartSink, name string, value any, encoding *encodedPart) error {
 	if value == nil {
 		return nil
 	}
 	switch v := value.(type) {
 	case string:
 		return writeTextMultipartPart(writer, name, v, encoding)
-	case *os.File:
+	case *BodySource:
 		if v == nil {
 			return nil
 		}
-		fileName := filepath.Base(v.Name())
-		part, err := createEncodedFilePart(writer, name, fileName, encoding)
-		if err != nil {
+		/* The part header is written by the multipart writer; the file itself is
+		 * added as its source, read when the body is sent. */
+		if _, err := createEncodedFilePart(writer, name, name, encoding); err != nil {
 			return fmt.Errorf("failed to create multipart file part %q: %w", name, err)
 		}
-		if _, err := v.Seek(0, io.SeekStart); err != nil {
-			return fmt.Errorf("failed to rewind multipart file %q: %w", name, err)
-		}
-		_, err = io.Copy(part, v)
-		return err
-	case io.Reader:
-		part, err := createEncodedFilePart(writer, name, name, encoding)
-		if err != nil {
-			return fmt.Errorf("failed to create multipart file part %q: %w", name, err)
-		}
-		_, err = io.Copy(part, v)
-		return err
+		sink.addFile(v)
+		return nil
 	case []byte:
 		part, err := createEncodedFilePart(writer, name, name, encoding)
 		if err != nil {

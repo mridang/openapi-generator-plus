@@ -1348,12 +1348,30 @@ defmodule PetstoreClient.Api.BaseApiTest do
     Agent.stop(name)
   end
 
-  @tag bhv: "retries003"
-  test "a multipart body is not retried" do
+  @tag bhv: "operations147"
+  test "multipart parts are built and sent in declaration order" do
     body =
       PetstoreClient.DefaultApiClient.build_multipart_body([{"z", "1"}, {"a", "2"}], "BOUNDARY")
 
     assert elem(:binary.match(body, "name=\"z\""), 0) < elem(:binary.match(body, "name=\"a\""), 0)
+  end
+
+  @tag bhv: "retries003"
+  test "a multipart body with a single-use file part is not retried" do
+    state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 2)
+    body = [{"note", "x"}, {"file", PetstoreClient.BodySource.once(chunks(["file-bytes"]))}]
+
+    assert {:error, _} = put_thing(state, body, "multipart/form-data")
+    assert length(attempts()) == 1
+  end
+
+  @tag bhv: "retries003"
+  test "a multipart body whose file parts are replayable is retried" do
+    state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 2)
+    body = [{"note", "x"}, {"file", PetstoreClient.BodySource.of("file-bytes")}]
+
+    assert {:ok, _} = put_thing(state, body, "multipart/form-data")
+    assert length(attempts()) == 2
   end
 
   @tag bhv: "serializationwire023"
@@ -4139,12 +4157,13 @@ defmodule PetstoreClient.Api.BaseApiTest do
     api = PetstoreClient.Api.PetApi.new(state.api_client, state.config)
 
     options = %PetstoreClient.Api.Options.AttachPetFilesOptions{
-      file: <<1, 2, 3>>,
+      file: PetstoreClient.BodySource.of(<<1, 2, 3>>),
       caption: "hello"
     }
 
     _result = PetstoreClient.Api.PetApi.attach_pet_files(api, 1, options)
-    wire = captured_body()
+    # A multipart body is streamed: read it as the transport would.
+    wire = captured_body() |> Enum.to_list() |> IO.iodata_to_binary()
 
     assert wire =~
              ~s(Content-Disposition: form-data; name="caption"\r\n) <>
@@ -4629,12 +4648,12 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "retries006"
-  test "does not replay a multipart body" do
+  test "does not replay a multipart body with a single-use file part" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
-    body = fn -> "not rewindable" end
+    body = [{"note", "x"}, {"file", PetstoreClient.BodySource.once(chunks(["file-bytes"]))}]
 
     assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} =
-             put_thing(oauth_state(client), body, "application/octet-stream")
+             put_thing(oauth_state(client), body, "multipart/form-data")
 
     assert length(api_requests(client)) == 1
     assert length(token_requests(client)) == 1
@@ -6600,6 +6619,35 @@ defmodule PetstoreClient.Api.BaseApiTest do
            |> List.last()
            |> request_headers()
            |> Map.get("transfer-encoding") == "chunked"
+  end
+
+  @tag bhv: "operations900"
+  test "a multipart file part is streamed from a single-use source" do
+    server = upload_server([200])
+    state = raw_state(server, max_retries: 0)
+    payload = :binary.copy(Enum.into(0..255, <<>>, &<<&1>>), 12_288)
+    parts = for start <- 0..47, do: binary_part(payload, start * 65_536, 65_536)
+    file = PetstoreClient.BodySource.once(chunks(parts), byte_size(payload))
+
+    _ =
+      PetstoreClient.Api.BaseApi.invoke_api_for_result(
+        state,
+        :post,
+        "/pet/1/attachments",
+        [],
+        %{},
+        [{"file", file}, {"caption", "streamed caption"}],
+        ["application/json"],
+        "multipart/mixed",
+        nil,
+        nil,
+        [],
+        %{}
+      )
+
+    assert_received {:uploaded, 1, body}
+    assert :binary.match(body, payload) != :nomatch, "the file part bytes did not arrive intact"
+    assert body =~ "streamed caption"
   end
 
   @tag bhv: "streaming024"

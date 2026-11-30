@@ -3,11 +3,11 @@
 package options
 
 import (
-	"io"
+	. "petstore/pkg/internal/bodysource"
 )
 
 // AttachPetFilesOptions carries the parameters for the AttachPetFiles operation.
 type AttachPetFilesOptions struct {
-	File    io.Reader
+	File    *BodySource
 	Caption *string
 }

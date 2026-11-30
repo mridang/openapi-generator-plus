@@ -1,13 +1,14 @@
 
 package com.example.petstore.api.options
 
+import com.example.petstore.BodySource
 import com.example.petstore.models.PhotoMetadata
 
 /**
  * Options for the addPetPhotos operation.
  */
 class AddPetPhotosOptions(
-    val files: List<ByteArray>,
+    val files: List<BodySource>,
     val metadata: PhotoMetadata,
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's

@@ -30,6 +30,7 @@ import com.example.petstore.auth.DigestAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.auth.NoAuth
 import com.example.petstore.errors.ApiException
+import com.example.petstore.isReplayableRequestBody
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.withContext
 
@@ -608,8 +609,7 @@ abstract class BaseApi {
                         ?.value
                 if (challenge != null &&
                     effectiveAuth.acceptChallenge(challenge) &&
-                    requestBody !is Map<*, *> &&
-                    !(requestBody is BodySource && !requestBody.isReplayable)
+                    isReplayableRequestBody(requestBody)
                 ) {
                     val answer = effectiveAuth.authorization(method.uppercase(java.util.Locale.ROOT), requestTargetOf(url))
                     if (answer != null) {
@@ -625,11 +625,11 @@ abstract class BaseApi {
                 // A cached OAuth2 token the API no longer accepts must not outlive this answer.
                 effectiveAuth.invalidateAccessToken()
                 /* The request is replayed once with a freshly obtained token (a refresh grant first when
-                 * a refresh token is held). A multipart body and a single-use body source are not replayed, and a re-authentication
-                 * that fails leaves the 401 as the answer. A second 401 is reported as usual. Only the
-                 * OAuth2 and OpenID Connect authenticators take part: API key, basic and bearer
-                 * credentials are static, so a new attempt could not change the outcome. */
-                if (requestBody !is Map<*, *> && !(requestBody is BodySource && !requestBody.isReplayable)) {
+                 * a refresh token is held). A single-use body, or a multipart body holding one, is not
+                 * replayed, and a re-authentication that fails leaves the 401 as the answer. A second 401
+                 * is reported as usual. Only the OAuth2 and OpenID Connect authenticators take part: API
+                 * key, basic and bearer credentials are static, so a new attempt could not change the outcome. */
+                if (isReplayableRequestBody(requestBody)) {
                     val freshAuthHeaders =
                         try {
                             effectiveAuth.getAuthHeaders()
@@ -1174,7 +1174,7 @@ abstract class BaseApi {
             terminator,
             options,
             body != null,
-            body is BodySource && !body.isReplayable,
+            !isReplayableRequestBody(body),
             method,
             requestPathOf(resolveUrl(path)),
             apiClient.clock,
@@ -1191,7 +1191,7 @@ abstract class BaseApi {
      * declared parts. For a raw-binary upload only the binary part travels on
      * the wire — the auxiliary string parts (classification, notes, ...) belong
      * to the multipart variant and are dropped. This returns the first
-     * binary-typed value (`ByteArray`) so the transport sends its raw bytes
+     * binary-typed value (`ByteArray` or `BodySource`) so the transport sends its raw bytes
      * under the selected Content-Type rather than a multipart envelope.
      *
      * @param formBody the form-style body Map
@@ -1201,7 +1201,7 @@ abstract class BaseApi {
     private fun extractBinaryPart(formBody: Map<*, *>): Any {
         for (wrapped in formBody.values) {
             val value = ValueSerializer.unwrapFormValue(wrapped)
-            if (value is ByteArray) {
+            if (value is ByteArray || value is BodySource) {
                 return value
             }
         }

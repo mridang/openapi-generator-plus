@@ -485,18 +485,10 @@ export abstract class AbstractApiClient implements ApiClient {
     const started = this.clock.monotonic();
     const callerSignal = options?.signal;
     const maxRetries = options?.maxRetries ?? this.transportOptions.maxRetries;
-    /* A multipart body (an object of fields, not raw bytes) is never retried:
-     * a repeated upload can write twice, as in the other eleven SDKs. */
-    const multipart =
-      body != null &&
-      typeof body === 'object' &&
-      !ArrayBuffer.isView(body) &&
-      !(body instanceof ArrayBuffer) &&
-      !(body instanceof Blob) &&
-      !(body instanceof BodySource);
     /* A single-use body has been read by the first attempt and cannot be sent
-     * again: the original answer or failure is what the caller gets. */
-    const spent = body instanceof BodySource && !body.replayable;
+     * again: the original answer or failure is what the caller gets. A
+     * multipart body is replayed only when every file part is replayable. */
+    const spent = !AbstractApiClient.isReplayableRequestBody(body);
     /* A signal that has already fired cancels the call before any attempt: no request is sent. */
     if (callerSignal?.aborted) {
       throw callerSignal.reason;
@@ -525,7 +517,7 @@ export abstract class AbstractApiClient implements ApiClient {
         response != null
           ? AbstractApiClient.isRetryableStatus(response.statusCode)
           : AbstractApiClient.isRetryableFailure(failure, method);
-      if (!retryable || multipart || spent || attemptNumber >= maxRetries) {
+      if (!retryable || spent || attemptNumber >= maxRetries) {
         return finish();
       }
       const delay = this.retryDelayMs(attemptNumber, response?.headers);
@@ -1227,8 +1219,11 @@ export abstract class AbstractApiClient implements ApiClient {
         if (key.toLowerCase() === 'content-type') delete mergedHeaders[key];
       }
       mergedHeaders['Content-Type'] = `multipart/${subtype}; boundary=${boundary}`;
-      body = await this.buildMultipartBody(body as Record<string, unknown>, boundary);
-      wireBody = body;
+      /* The multipart body is a BodySource: its parts are streamed in order, so
+       * a file part is read as it is sent, and it is replayed (a retry, a 307 or
+       * 308 redirect) exactly when every file part is replayable. */
+      body = this.buildMultipartBody(body as Record<string, unknown>, boundary);
+      wireBody = await openSource(body, mergedHeaders);
     } else if (body instanceof BodySource) {
       wireBody = await openSource(body, mergedHeaders);
     } else if (body == null) {
@@ -1777,14 +1772,16 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
-   * Build a multipart/form-data request body from a map of form fields.
+   * Build a multipart/form-data request body from a map of form fields. The body
+   * is streamed: each part is written in order and a file part is read as it is
+   * sent, so a file is never held whole in memory.
    *
    * @param formParts the form field names and values
    * @param boundary the multipart boundary string
-   * @returns the assembled multipart body as a Uint8Array
+   * @returns the multipart body, a {@link BodySource}
    */
-  private async buildMultipartBody(formParts: Record<string, unknown>, boundary: string): Promise<Uint8Array> {
-    const parts: Uint8Array[] = [];
+  private buildMultipartBody(formParts: Record<string, unknown>, boundary: string): BodySource {
+    const parts: Array<Uint8Array | BodySource> = [];
     for (const [name, field] of Object.entries(formParts)) {
       /* A part with a declared Content-Type or part headers (D166) arrives
        * wrapped; a list applies the encoding to each item. */
@@ -1795,47 +1792,91 @@ export abstract class AbstractApiClient implements ApiClient {
       const value: unknown = rawValue instanceof AllowReservedValue ? rawValue.value : rawValue;
       if (Array.isArray(value)) {
         for (const item of value) {
-          parts.push(await this.multipartPart(name, item, boundary, encoding));
+          parts.push(...this.multipartPart(name, item, boundary, encoding));
         }
       } else {
-        parts.push(await this.multipartPart(name, value, boundary, encoding));
+        parts.push(...this.multipartPart(name, value, boundary, encoding));
       }
     }
     parts.push(utf8Bytes(`--${boundary}--\r\n`));
-    return concatBytes(parts);
+    return BodySource.composed(parts);
   }
 
   /**
-   * Build a single multipart part.
+   * Whether a request body can be sent again, which a retry, a 401 replay or a
+   * redirect needs: no body, text, bytes, a replayable {@link BodySource}, or a
+   * multipart form object whose file parts are all replayable.
+   *
+   * @param body the request body
+   * @returns true when the body can be sent again
+   */
+  static isReplayableRequestBody(body: unknown): boolean {
+    if (body instanceof BodySource) {
+      return body.replayable;
+    }
+    if (body == null || typeof body !== 'object' || ArrayBuffer.isView(body) || body instanceof ArrayBuffer || body instanceof Blob) {
+      return true;
+    }
+    return Object.values(body).every((field) => {
+      const value: unknown = EncodedPart.unwrap(field);
+      const items: unknown[] = Array.isArray(value) ? value : [value];
+      return items.every((item) => {
+        const unwrapped = item instanceof AllowReservedValue ? item.value : item;
+        return !(unwrapped instanceof BodySource) || unwrapped.replayable;
+      });
+    });
+  }
+
+  /**
+   * Build a single multipart part as the pieces of the body: the framing bytes
+   * and, for a file part, the file itself, streamed.
    *
    * @param name the field name
    * @param value the field value
    * @param boundary the multipart boundary string
    * @param encoding the part Content-Type and headers the field's Encoding
    *   Object declares, or null
-   * @returns the assembled part as a Uint8Array
+   * @returns the pieces of the part, in wire order
    */
-  private async multipartPart(
+  private multipartPart(
     name: string,
     value: unknown,
     boundary: string,
     encoding: EncodedPart | null = null
-  ): Promise<Uint8Array> {
+  ): Array<Uint8Array | BodySource> {
+    if (value instanceof BodySource) {
+      return AbstractApiClient.filePart(
+        name,
+        name,
+        AbstractApiClient.mimeTypeForFilename(name),
+        boundary,
+        encoding,
+        value
+      );
+    }
     if (value instanceof Uint8Array) {
-      const disposition = AbstractApiClient.buildContentDisposition(name, name);
-      const mimeType = AbstractApiClient.mimeTypeForFilename(name);
-      const header = `--${boundary}\r\nContent-Disposition: ${disposition}\r\n${AbstractApiClient.partHeaders(mimeType, encoding)}\r\n`;
-      return concatBytes([utf8Bytes(header), value, utf8Bytes('\r\n')]);
+      return AbstractApiClient.filePart(
+        name,
+        name,
+        AbstractApiClient.mimeTypeForFilename(name),
+        boundary,
+        encoding,
+        value
+      );
     }
     if (value instanceof Blob) {
-      const buf = new Uint8Array(await value.arrayBuffer());
       const filename = (value as Blob & { name?: string }).name ?? name;
-      const disposition = AbstractApiClient.buildContentDisposition(name, filename);
       const mimeType = value.type && value.type.length > 0
         ? value.type
         : AbstractApiClient.mimeTypeForFilename(filename);
-      const header = `--${boundary}\r\nContent-Disposition: ${disposition}\r\n${AbstractApiClient.partHeaders(mimeType, encoding)}\r\n`;
-      return concatBytes([utf8Bytes(header), buf, utf8Bytes('\r\n')]);
+      return AbstractApiClient.filePart(
+        name,
+        filename,
+        mimeType,
+        boundary,
+        encoding,
+        BodySource.fromFactory(() => value.stream(), value.size)
+      );
     }
     /* A date, date-time, time or duration is a primitive in the schema, so
      * it is a plain text part in its canonical stringify form; only a
@@ -1855,15 +1896,40 @@ export abstract class AbstractApiClient implements ApiClient {
        * all corrupt on the wire.
        */
       const json = ObjectSerializer.serialize(value);
-      return utf8Bytes(
+      return [utf8Bytes(
         `--${boundary}\r\nContent-Disposition: form-data; name="${escapedName}"\r\n${AbstractApiClient.partHeaders('application/json', encoding)}\r\n${json}\r\n`
-      );
+      )];
     }
     AbstractApiClient.assertNoControlChars(name, 'multipart field name');
     const escapedName = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-    return utf8Bytes(
+    return [utf8Bytes(
       `--${boundary}\r\nContent-Disposition: form-data; name="${escapedName}"\r\n${AbstractApiClient.partHeaders(null, encoding)}\r\n${ObjectSerializer.stringify(value)}\r\n`
-    );
+    )];
+  }
+
+  /**
+   * The pieces of a file part: its header lines, the file (bytes or a streamed
+   * body) and the CRLF that ends it.
+   *
+   * @param name the form field name
+   * @param filename the filename to advertise
+   * @param mimeType the part Content-Type the SDK chose
+   * @param boundary the multipart boundary string
+   * @param encoding the field's declared part encoding, or null
+   * @param data the file
+   * @returns the pieces of the part, in wire order
+   */
+  private static filePart(
+    name: string,
+    filename: string,
+    mimeType: string,
+    boundary: string,
+    encoding: EncodedPart | null,
+    data: Uint8Array | BodySource
+  ): Array<Uint8Array | BodySource> {
+    const disposition = AbstractApiClient.buildContentDisposition(name, filename);
+    const header = `--${boundary}\r\nContent-Disposition: ${disposition}\r\n${AbstractApiClient.partHeaders(mimeType, encoding)}\r\n`;
+    return [utf8Bytes(header), data, utf8Bytes('\r\n')];
   }
 
   /**

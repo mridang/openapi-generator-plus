@@ -33,10 +33,13 @@ final class BodySource
 
     private const string ONCE = 'single use';
 
+    private const string MULTIPART = 'multipart';
+
     private bool $taken = false;
 
     /**
      * @param \Closure(): mixed|null $factory opens a fresh stream for every send
+     * @param list<string|self>     $pieces  the pieces of a multipart body, in order
      */
     private function __construct(
         private readonly string $kind,
@@ -45,7 +48,22 @@ final class BodySource
         private readonly ?\Closure $factory,
         private readonly mixed $stream,
         private readonly ?int $length,
+        private readonly array $pieces = [],
     ) {
+    }
+
+    /**
+     * A multipart body: the framing bytes and the file parts in order, each file part read from its
+     * own source as the body is sent. It is replayable only when every file part is, and its length
+     * is known only when every file part's length is.
+     *
+     * @internal Not part of the public API; the transport builds a multipart body with it.
+     *
+     * @param list<string|self> $pieces the bytes and the file parts, in order
+     */
+    public static function composed(array $pieces): self
+    {
+        return new self(self::MULTIPART, null, null, null, null, null, $pieces);
     }
 
     /**
@@ -122,6 +140,16 @@ final class BodySource
      */
     public function isReplayable(): bool
     {
+        if ($this->kind === self::MULTIPART) {
+            foreach ($this->pieces as $piece) {
+                if ($piece instanceof self && !$piece->isReplayable()) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         return $this->kind !== self::ONCE;
     }
 
@@ -141,6 +169,18 @@ final class BodySource
             }
 
             return $size;
+        }
+        if ($this->kind === self::MULTIPART) {
+            $total = 0;
+            foreach ($this->pieces as $piece) {
+                $pieceLength = is_string($piece) ? strlen($piece) : $piece->length();
+                if ($pieceLength === null) {
+                    return null;
+                }
+                $total += $pieceLength;
+            }
+
+            return $total;
         }
 
         return $this->length;
@@ -192,6 +232,13 @@ final class BodySource
      */
     private function read(int $size): \Generator
     {
+        if ($this->kind === self::MULTIPART) {
+            foreach ($this->pieces as $piece) {
+                yield from is_string($piece) ? self::of($piece)->read($size) : $piece->chunks($size);
+            }
+
+            return;
+        }
         if ($this->kind === self::BYTES) {
             $bytes = (string) $this->bytes;
             for ($offset = 0, $total = strlen($bytes); $offset < $total; $offset += $size) {

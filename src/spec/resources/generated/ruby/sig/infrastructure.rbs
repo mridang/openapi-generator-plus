@@ -218,6 +218,22 @@ module Petstore::Client
 
   class BodySource
     LABELS: Hash[Symbol, String]
+    class Parts
+      CHUNK: Integer
+      @parts: Array[String | BodySource]
+      @index: Integer
+      @stream: untyped
+      @piece: untyped
+      @pending: String
+      def initialize: (Array[String | BodySource]) -> void
+      def read: (?Integer? length, ?String? outbuf) -> String?
+      def readpartial: (Integer length, ?String? outbuf) -> String
+      def close: () -> void
+      private
+      def fill: () -> void
+      def release_current: () -> void
+    end
+    def self.composed: (Array[String | BodySource]) -> BodySource
     def self.of: (String) -> BodySource
     def self.of_file: (String | Pathname) -> BodySource
     def self.from_factory: (?untyped, ?length: Integer?) ?{ () -> untyped } -> BodySource
@@ -232,9 +248,10 @@ module Petstore::Client
     def to_s: () -> String
     def inspect: () -> String
     private
-    def initialize: (Symbol, ?bytes: String?, ?path: String?, ?factory: untyped, ?stream: untyped, ?length: Integer?) -> void
+    def initialize: (Symbol, ?bytes: String?, ?path: String?, ?factory: untyped, ?stream: untyped, ?length: Integer?, ?parts: Array[String | BodySource]?, ?replayable: bool) -> void
     def open_file: () -> File
     def open_factory: () -> untyped
+    def open_parts: () -> Parts
     def take_stream: () -> untyped
   end
 
@@ -755,7 +772,8 @@ module Petstore::Client
     def connection: () -> untyped
     def build_connection: () -> untyped
     def proxy_settings: (String?) -> (String | Hash[Symbol, untyped])?
-    def build_multipart_body: (Hash[String, untyped], String) -> String
+    def build_multipart_body: (Hash[String, untyped], String) -> (String | BodySource)
+    def multipart_pieces: (untyped, untyped, String, ?ValueSerializer::EncodedPart?) -> Array[String | BodySource]
     def multipart_part: (String, untyped, String, ?ValueSerializer::EncodedPart?) -> String
     def encoded_part_headers: (ValueSerializer::EncodedPart?) -> String
     def sanitize_multipart_field_name: (String | Symbol) -> String

@@ -512,7 +512,8 @@ final class PetApiTests {
     _ = try await api.uploadPetDocument(
       petId: 1,
       options: UploadPetDocumentOptions(
-        file: Data("doc".utf8), isPrimary: true, pageCount: 3, takenAt: takenAt, swatch: .red)
+        file: BodySource.of(Data("doc".utf8)), isPrimary: true, pageCount: 3, takenAt: takenAt,
+        swatch: .red)
     )
 
     let body = String(data: client.lastBody ?? Data(), encoding: .utf8) ?? ""
@@ -547,7 +548,7 @@ final class PetApiTests {
 
     _ = try await rawApi.uploadPetDocument(
       petId: 1,
-      options: UploadPetDocumentOptions(file: docData),
+      options: UploadPetDocumentOptions(file: BodySource.of(docData)),
       requestContentType: "application/octet-stream"
     )
 
@@ -579,7 +580,7 @@ final class PetApiTests {
 
     _ = try await mpApi.uploadPetDocument(
       petId: 1,
-      options: UploadPetDocumentOptions(file: docData)
+      options: UploadPetDocumentOptions(file: BodySource.of(docData))
     )
 
     #expect(
@@ -641,7 +642,7 @@ final class PetApiTests {
     let fakeCert = Data("fake-pdf-data".utf8)
 
     let result = try await api.uploadPetCertificate(
-      petId: 1, options: UploadPetCertificateOptions(file: fakeCert))
+      petId: 1, options: UploadPetCertificateOptions(file: BodySource.of(fakeCert)))
     _ = result
   }
 
@@ -654,7 +655,7 @@ final class PetApiTests {
     let result = try await api.uploadPetDocument(
       petId: 1,
       options: UploadPetDocumentOptions(
-        file: fakeDoc, documentType: "vaccination_record", notes: "Annual checkup")
+        file: BodySource.of(fakeDoc), documentType: "vaccination_record", notes: "Annual checkup")
     )
     _ = result
   }
@@ -665,7 +666,7 @@ final class PetApiTests {
     let api = petApiForIntegration()
     let photoData = Data("fake-photo-bytes".utf8)
     let metadata = PhotoMetadata(caption: "test")
-    let options = AddPetPhotosOptions(files: [photoData], metadata: metadata)
+    let options = AddPetPhotosOptions(files: [BodySource.of(photoData)], metadata: metadata)
     _ = try await api.addPetPhotos(petId: 1, options: options)
   }
 
@@ -930,7 +931,7 @@ final class PetApiTests {
       statusCode: 200, body: "{\"code\":200,\"type\":\"\",\"message\":\"success\"}")
     let fakeCert = Data("fake-cert".utf8)
     let result = try await mockApi.uploadPetCertificate(
-      petId: 1, options: UploadPetCertificateOptions(file: fakeCert))
+      petId: 1, options: UploadPetCertificateOptions(file: BodySource.of(fakeCert)))
     _ = result
   }
 
@@ -966,7 +967,8 @@ final class PetApiTests {
     _ = try await api.uploadPetDocument(
       petId: 1,
       options: UploadPetDocumentOptions(
-        file: Data("doc".utf8), documentType: "vaccination_record", notes: "Annual checkup"))
+        file: BodySource.of(Data("doc".utf8)), documentType: "vaccination_record",
+        notes: "Annual checkup"))
 
     #expect(mockClient.lastHeaders["Content-Type"]?.hasPrefix("multipart/form-data") == true)
   }
@@ -1209,7 +1211,8 @@ final class PetApiTests {
     _ = try await api.uploadPetDocument(
       petId: 1,
       options: UploadPetDocumentOptions(
-        file: Data("doc".utf8), isPrimary: true, pageCount: 3, takenAt: takenAt, swatch: .red)
+        file: BodySource.of(Data("doc".utf8)), isPrimary: true, pageCount: 3, takenAt: takenAt,
+        swatch: .red)
     )
 
     let body = String(data: client.lastBody ?? Data(), encoding: .utf8) ?? ""
@@ -1404,7 +1407,7 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let options = AttachPetFilesOptions(file: Data("content".utf8), caption: "hello")
+    let options = AttachPetFilesOptions(file: BodySource.of(Data("content".utf8)), caption: "hello")
     _ = try await api.attachPetFiles(petId: 1, options: options)
 
     let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
@@ -1416,6 +1419,36 @@ final class PetApiTests {
       body.contains(
         "Content-Disposition: form-data; name=\"file\"; filename=\"file\"\r\nContent-Type: application/octet-stream\r\n\r\ncontent\r\n"
       ))
+  }
+
+  /* A file part given as a single-use stream is read as the request is sent: the server receives its exact bytes beside the caption. */
+  // bhv: operations900
+  @Test("a multipart file part is streamed from a single-use source")
+  func testAMultipartFilePartIsStreamedFromASingleUseSource() async throws {
+    let received = LockedValue<LoopbackRequest?>(nil)
+    let server = try LoopbackServer { request, _ in
+      received.set(request)
+      return .ok("{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}")
+    }
+    defer { server.stop() }
+    let payload = Data((0..<(3 * 1024 * 1024)).map { UInt8($0 % 251) })
+    let file = BodySource.once(
+      AsyncStream<Data> { continuation in
+        for start in stride(from: 0, to: payload.count, by: 65_536) {
+          continuation.yield(payload[start..<min(start + 65_536, payload.count)])
+        }
+        continuation.finish()
+      }, length: payload.count)
+    let client = try DefaultApiClient(transportOptions: nil)
+    let api = PetApi(
+      apiClient: client, config: ConfigurationBuilder().baseURL(server.origin).build())
+
+    _ = try await api.attachPetFiles(
+      petId: 1, options: AttachPetFilesOptions(file: file, caption: "streamed caption"))
+
+    let body = try #require(received.get()).body
+    #expect(body.range(of: payload) != nil, "the file part bytes did not arrive intact")
+    #expect(body.range(of: Data("streamed caption".utf8)) != nil, "the caption part did not arrive")
   }
 
   /* A date-time form field is sent in the canonical stringify form. */
@@ -2470,6 +2503,26 @@ final class PetApiTests {
     #expect(mockClient.lastBody == Data([4, 5, 6]))
   }
 
+  /* A multipart body with a single-use file part is never retried. */
+  // bhv: retries003
+  @Test("a multipart body with a single-use file part is not retried")
+  func testAMultipartBodyWithASingleUseFilePartIsNotRetried() async throws {
+    let server = try scriptedServer { _ in (Data(), 503, ["Retry-After": "0"]) }
+    defer { server.stop() }
+    let transport = try TransportOptionsBuilder().maxRetries(2).build()
+    let api = PetApi(
+      apiClient: try DefaultApiClient(transportOptions: transport),
+      config: ConfigurationBuilder().baseURL(server.origin).build())
+    let error = await #expect(throws: ApiError.self) {
+      try await api.attachPetFiles(
+        petId: 1,
+        options: AttachPetFilesOptions(
+          file: BodySource.once(InputStream(data: Data("file-bytes".utf8))), caption: "hello"))
+    }
+    #expect(error?.statusCode == 503)
+    #expect(server.requests.count == 1)
+  }
+
   /* A stream body is never retried. */
   // bhv: retries032
   @Test("a stream body is never retried")
@@ -2633,7 +2686,8 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
     _ = try await api.uploadPetDocument(
-      petId: 1, options: UploadPetDocumentOptions(file: Data("file-content-echo".utf8)))
+      petId: 1,
+      options: UploadPetDocumentOptions(file: BodySource.of(Data("file-content-echo".utf8))))
     let sent = mockClient.lastBody ?? Data()
     #expect(sent.range(of: Data("file-content-echo".utf8)) != nil)
   }

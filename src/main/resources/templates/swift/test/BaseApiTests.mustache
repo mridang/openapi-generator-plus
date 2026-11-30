@@ -107,6 +107,24 @@ import Testing
         var responseHeaders: [String: String] = ["Content-Type": "application/json"]
         var calls = 0
 
+        /// The bytes a send carries. A pumped body has no bytes until it is read, so the mock reads
+        /// the stream the transport would hand URLSession to its end, not just the data of the body.
+        static func bodyBytes(_ body: Any?) -> Data? {
+            if let data = body as? Data { return data }
+            guard let source = body as? BodySource, let opened = try? source.open() else { return nil }
+            if let data = opened.data { return data }
+            guard let stream = opened.stream else { return nil }
+            if stream.streamStatus == .notOpen { stream.open() }
+            var bytes = Data()
+            var buffer = [UInt8](repeating: 0, count: 4_096)
+            while true {
+                let count = stream.read(&buffer, maxLength: buffer.count)
+                if count < 0 { return nil }
+                if count == 0 { return bytes }
+                bytes.append(contentsOf: buffer[0..<count])
+            }
+        }
+
         /// Satisfies the ApiClient requirement that carries no request options.
         func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
             async throws -> ApiHttpResponse
@@ -120,7 +138,7 @@ import Testing
             lastMethod = method
             lastURL = url
             lastHeaders = headers
-            lastBody = body as? Data ?? (body as? BodySource).flatMap { try? $0.open().data }
+            lastBody = MockApiClient.bodyBytes(body)
             return ApiHttpResponse(
                 statusCode: responseStatusCode,
                 body: responseBody,
@@ -136,7 +154,7 @@ import Testing
             lastMethod = method
             lastURL = url
             lastHeaders = headers
-            lastBody = body as? Data ?? (body as? BodySource).flatMap { try? $0.open().data }
+            lastBody = MockApiClient.bodyBytes(body)
             let contentType = responseHeaders.first { $0.key.lowercased() == "content-type" }?.value
             return stubStreamResponse(
                 status: responseStatusCode, headers: responseHeaders,
@@ -868,7 +886,7 @@ import Testing
         #expect(client.seenAuthorization.count == 1)
     }
 
-    /* A multipart body is held in memory but is never sent twice: after a 401 the
+    /* A multipart body with a single-use file part is never sent twice: after a 401 the
      * token is dropped, and the 401 is surfaced without a replay. */
     // bhv: retries006
     @Test("does not replay a multipart body")
@@ -877,11 +895,16 @@ import Testing
         let auth = RotatingAuth()
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: client, config: config, authenticator: auth)
+        let photo = AsyncStream<Data> { continuation in
+            continuation.yield(Data("photo".utf8))
+            continuation.finish()
+        }
 
         await #expect(throws: UnauthorizedError.self) {
             _ = try await api.addPetPhotos(
                 petId: 1,
-                options: AddPetPhotosOptions(files: [Data("photo".utf8)], metadata: PhotoMetadata(caption: "test")))
+                options: AddPetPhotosOptions(
+                    files: [BodySource.once(photo, length: 5)], metadata: PhotoMetadata(caption: "test")))
         }
         #expect(auth.invalidations == 1)
         #expect(client.seenAuthorization.count == 1)
@@ -1930,9 +1953,9 @@ import Testing
         #expect(try ObjectSerializer.encodeDuration(.milliseconds(1100)) == "1.100s")
     }
 
-    // bhv: retries003
-    @Test("a multipart body is not retried")
-    func testAMultipartBodyIsNotRetried() throws {
+    // bhv: operations147
+    @Test("multipart parts are built and sent in declaration order")
+    func testMultipartPartsAreBuiltAndSentInDeclarationOrder() throws {
         var fields: OrderedParams<Any> = [:]
         let names = ["zulu", "alpha", "mike", "bravo", "yankee", "charlie", "x", "delta", "kilo"]
         for name in names {
@@ -2255,10 +2278,14 @@ import Testing
     /* A multipart file whose source can no longer be read fails the call instead of sending an empty payload. */
     // bhv: misc101
     @Test("a body or multipart file that can no longer be read fails the call not sending empty")
-    func testABodyOrMultipartFileThatCanNoLongerBeReadFailsTheCallNotSendingEmpty() async throws {
+    func testABodyOrMultipartFileThatCanNoLongerBeReadFailsTheCallNotSendingEmpty() throws {
         let missing = URL(fileURLWithPath: "/nonexistent-dir/source.bin")
-        await #expect(throws: ConfigurationError.self) {
-            _ = try await self.multipartSend("multipart/form-data", ["file": missing])
+        var fields: OrderedParams<Any> = [:]
+        fields["file"] = BodySource.ofFile(missing)
+        let body = try BaseApi.buildMultipartSource(ordered: fields, boundary: "b")
+        /* The transport opens the body when it sends it: a file part that cannot be read fails there. */
+        #expect(throws: ConfigurationError.self) {
+            _ = try body.open()
         }
     }
 

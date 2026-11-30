@@ -1563,6 +1563,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (uploads != null && uploads.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) uploads.get("operation")) {
                 markBinaryUpload(op);
+                markMultipartFiles(op);
                 /* A List<Decimal> or Map<String, Decimal> response decodes through the same
                  * container leaf as a model field, so its items carry the same flags. */
                 tagDecimal(op.returnProperty);
@@ -1682,6 +1683,37 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     p.baseType = "BodySource";
                     p.datatypeWithEnum = "BodySource";
                 }
+            }
+        }
+    }
+
+    /**
+     * A file part of a multipart body is a {@code BodySource}, the type a raw binary body takes, so
+     * every file input is one type and is streamed, never read whole into memory. An array of files
+     * is a {@code List<BodySource>}. Plain bytes are wrapped with {@code BodySource.of}.
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        final List<CodegenParameter> params = new ArrayList<>();
+        if (op.formParams != null) {
+            params.addAll(op.formParams);
+        }
+        if (op.allParams != null) {
+            params.addAll(op.allParams);
+        }
+        for (final CodegenParameter p : params) {
+            final boolean file = p.isFile || p.isBinary;
+            final boolean arrayOfFiles = p.isArray && p.items != null && (p.items.isFile || p.items.isBinary);
+            /* A list of files is checked first: the generator may mark the list itself as a file. */
+            if (arrayOfFiles) {
+                p.dataType = "List<BodySource>";
+                p.datatypeWithEnum = "List<BodySource>";
+            } else if (file && !p.isArray) {
+                p.dataType = "BodySource";
+                p.baseType = "BodySource";
+                p.datatypeWithEnum = "BodySource";
             }
         }
     }
@@ -2130,7 +2162,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         // duplicate import as an analyzer warning/error).
         final Set<String> importedTypes = new HashSet<>();
         for (final CodegenParameter p : optionsParams) {
+            /* A BodySource file part is imported from the body_source library, not models/. */
             if (p.baseType != null
+                    && !"BodySource".equals(p.baseType)
                     && !languageSpecificPrimitives.contains(p.baseType)
                     && !typeMapping.containsValue(p.baseType)
                     && importedTypes.add(p.baseType)) {
@@ -2189,6 +2223,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         context.put("params", params);
+        /* A file part of a multipart body is a BodySource, imported from the body_source library. */
+        context.put(
+                "hasBodySourceImport",
+                op.allParams != null
+                        && op.allParams.stream()
+                                .anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
         context.put("dartImports", optionsImports);
         context.put("hasDartImports", !optionsImports.isEmpty());
         injectAuthFieldContext(op, context);

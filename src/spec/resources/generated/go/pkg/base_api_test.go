@@ -240,10 +240,11 @@ func TestBaseApi_AMultipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStr
 func TestBaseApi_AModelSentAsAMultipartPartUsesItsWirePropertyNamesAndTheSDKDateFormat(t *testing.T) {
 	t.Parallel()
 	created := models.DateTime(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))
-	body, err := buildMultipartBodyOrdered(map[string]any{"meta": models.EdgeCases{ExpiresAt: &created}}, "bnd", []string{"meta"})
+	source, err := buildMultipartBodyOrdered(map[string]any{"meta": models.EdgeCases{ExpiresAt: &created}}, "bnd", []string{"meta"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	body := multipartBytes(t, source)
 	if !strings.Contains(string(body), `"expiresAt":"2026-01-02T03:04:05.000+00:00"`) || !strings.Contains(string(body), "Content-Type: application/json") {
 		t.Errorf("expected the wire name and date-time format in a JSON part, got %s", body)
 	}
@@ -277,10 +278,11 @@ func TestBaseApi_AMultipartNameWithACarriageReturnLineFeedOrNULIsRefusedAndAQuot
 	if err := validateMultipartFieldName(`a"b`); err != nil {
 		t.Errorf("a quote must not be rejected: %v", err)
 	}
-	body, err := buildMultipartBodyOrdered(map[string]any{`a"b`: "x"}, "bnd", []string{`a"b`})
+	source, err := buildMultipartBodyOrdered(map[string]any{`a"b`: "x"}, "bnd", []string{`a"b`})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	body := multipartBytes(t, source)
 	if !strings.Contains(string(body), `name="a\"b"`) {
 		t.Errorf("expected the quote backslash-escaped, got %s", body)
 	}
@@ -326,10 +328,11 @@ func TestBaseApi_FormKeysAndValuesPercentEncodeReservedCharactersAndALiteralPlus
 // bhv: serialization126
 func TestBaseApi_ANonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader(t *testing.T) {
 	t.Parallel()
-	body, err := buildMultipartBodyOrdered(map[string]any{"nom-é": "x"}, "bnd", []string{"nom-é"})
+	source, err := buildMultipartBodyOrdered(map[string]any{"nom-é": "x"}, "bnd", []string{"nom-é"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	body := multipartBytes(t, source)
 	if !strings.Contains(string(body), `name="nom-é"`) {
 		t.Errorf("expected the UTF-8 field name in the header, got %s", body)
 	}
@@ -339,10 +342,11 @@ func TestBaseApi_ANonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader(t *
 // bhv: serialization127
 func TestBaseApi_PrimitiveMultipartPartsAreSentAsPlainTextAndOnlyModelPartsAreSentAsJSON(t *testing.T) {
 	t.Parallel()
-	body, err := buildMultipartBodyOrdered(map[string]any{"n": 5, "meta": models.Metadata{}}, "bnd", []string{"n", "meta"})
+	source, err := buildMultipartBodyOrdered(map[string]any{"n": 5, "meta": models.Metadata{}}, "bnd", []string{"n", "meta"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	body := multipartBytes(t, source)
 	text := string(body)
 	if !strings.Contains(text, "name=\"n\"\r\n\r\n5\r\n") {
 		t.Errorf("expected the primitive as a plain text part, got %s", text)
@@ -362,17 +366,13 @@ func TestBaseApi_ANonASCIIMultipartFilenameIsSentWithAnASCIIFallbackAndAnRFC5987
 	if err := os.WriteFile(path, []byte("x"), 0o600); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	f, err := os.Open(path)
+	source, _, err := buildTransportMultipartBody(map[string]any{"naïve.txt": BodyFromFile(path)})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	defer func() { _ = f.Close() }()
-	body, _, err := buildTransportMultipartBody(map[string]any{"naïve.txt": f})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !strings.Contains(body.String(), "filename*=UTF-8''na%C3%AFve.txt") {
-		t.Errorf("expected the RFC 5987 filename form, got %s", body.String())
+	body := multipartBytes(t, source)
+	if !strings.Contains(string(body), "filename*=UTF-8''na%C3%AFve.txt") {
+		t.Errorf("expected the RFC 5987 filename form, got %s", string(body))
 	}
 }
 

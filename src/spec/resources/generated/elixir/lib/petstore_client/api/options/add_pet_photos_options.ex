@@ -12,7 +12,7 @@ defmodule PetstoreClient.Api.Options.AddPetPhotosOptions do
   """
 
   @type t :: %__MODULE__{
-          files: list(binary()),
+          files: list(PetstoreClient.BodySource.t()),
           metadata: PetstoreClient.Models.PhotoMetadata.t(),
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,

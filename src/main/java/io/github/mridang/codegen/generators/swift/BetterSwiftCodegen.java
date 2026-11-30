@@ -295,6 +295,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         if (operations != null && operations.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
                 markBinaryUpload(op);
+                markMultipartFiles(op);
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
@@ -356,6 +357,37 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final String filePath = getOptionsFilePath(op.operationId, className);
         writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
         postProcessFile(Path.of(filePath).toFile(), "source");
+    }
+
+    /**
+     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
+     * the request is sent and every file input shares one type. A list of files is a
+     * {@code [BodySource]}. Plain bytes still go in with {@code BodySource.of(data)}.
+     *
+     * @param op the operation whose multipart file parts take the streamed type
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        markMultipartFileParams(op.formParams);
+        markMultipartFileParams(op.allParams);
+    }
+
+    private static void markMultipartFileParams(final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter p : params) {
+            final boolean files = p.isArray && p.items != null && p.items.isFile;
+            if (!p.isFile && !files) {
+                continue;
+            }
+            final String type = files ? "[BodySource]" : "BodySource";
+            p.dataType = type;
+            p.baseType = type;
+            p.datatypeWithEnum = type;
+        }
     }
 
     /**

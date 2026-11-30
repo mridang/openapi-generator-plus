@@ -1,11 +1,13 @@
 
 package com.example.petstore.api.options
 
+import com.example.petstore.BodySource
+
 /**
  * Options for the uploadPetCertificate operation.
  */
 class UploadPetCertificateOptions(
-    val _file: ByteArray,
+    val _file: BodySource,
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
      * `TransportOptions.timeout`; null keeps the client's setting.

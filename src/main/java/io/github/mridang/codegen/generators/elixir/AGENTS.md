@@ -416,7 +416,7 @@ README `Behaviours that differ from what you may expect` states the optional-ver
 Rule: the Elixir floor stays `~> 1.17` and OTP 27: 1.17 still gets security fixes, so it is not newer than the oldest supported release.
 
 ### Not done in elixir, with the reason
-- F1151: a multipart file part is bytes, never a handle, so there is nothing for the SDK to close and nothing to test (a raw binary body is a `BodySource`, which can carry a handle the SDK leaves open). F1140: Req reads each redirect response whole, so a hop holds no connection to release. Both are the language's limit.
+- F1151: a multipart file part is a `BodySource` (D234), like a raw binary body, and the SDK leaves a handle passed to `once` open. F1140: Req reads each redirect response whole, so a hop holds no connection to release. Both are the language's limit.
 - F1154: the S8 rule is checked on the golden (`GenerateElixirClientTest.theServerTravelsInTheTrailingOptsAfterTheOptionsStruct`); there is no positional server argument.
 
 ## Decisions taken in round 4 (owner decisions of 2026-11-17)
@@ -498,6 +498,12 @@ Where: `event_stream.mustache`, `sse_stream.mustache`, `json_lines_stream.mustac
 Test: `test/event_stream_test.mustache` (the shared parser table, the one new test file, mirrors the Java `EventStreamTest`), `test/base_api_test.mustache` (`sse006`, `007`, `013`, `015`, `018` through the call pipeline and `RawServer`), `test/default_api_client_unit_test.mustache` (`streaming006`, `007`).
 
 ## Uploads (capability 3 of #114, D121)
+
+### Streamed multipart file parts (D234)
+Rule: a multipart file part, and each element of a list of files, is a `BodySource` in the per-operation options, the type a raw binary body takes. The multipart body is written as pieces: the framing and the text and JSON parts in memory, each file part read from its own source as the body is sent, with `Content-Length` when every part's length is known and chunked otherwise. It is replayed for a retry, a 307 or 308 and the 401 replay only when every file part is replayable; a single-use file part is never retried and a redirect that would resend it raises `Refusing to replay a streamed request body`. A file part takes the field name as its filename.
+Why: no file part is held whole in memory, and the twelve SDKs share one file type (owner decision 2026-11-30).
+Where: `BetterElixirCodegen.markMultipartFiles`, `body_source`, `base_api`, `default_api_client`, `readme`, `skills`.
+Test: `base_api_test` (`bhv operations 900` against a local recording server, retries003, retries006).
 
 ### A raw binary body is a `BodySource`
 Rule: `BetterElixirCodegen.markBinaryUpload` runs before the shared pass and sets the body type of an operation whose body is `format: binary` (not multipart, no form parameters) to `<module>.BodySource.t()`, so the typespecs and the behaviour say `BodySource`. `api/api.mustache` calls `BodySource.validate!/1` (a binary raises `ArgumentError`, use `BodySource.of/1`) and tags the body `{:raw_body, source}`, which `BaseApi` passes to the transport unchanged. `BodySource` (`body_source.mustache`) is a struct with `of/1`, `of_file/1`, `from_factory/2` (a function that returns a fresh `Enumerable`, optionally with a length) and `once/2` (an `Enumerable` or an open IO device, optionally with a length); `open/1` gives the transport what to send and its length. Its `Inspect` and `String.Chars` show the kind and the length, never the content.

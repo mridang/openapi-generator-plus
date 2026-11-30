@@ -2,7 +2,7 @@ import Foundation
 
 /// Options for the addPetPhotos operation.
 public struct AddPetPhotosOptions: Sendable {
-  public let files: [Data]
+  public let files: [BodySource]
   public let metadata: PhotoMetadata
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
@@ -19,8 +19,8 @@ public struct AddPetPhotosOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    files: [Data], metadata: PhotoMetadata, timeout: Int? = nil, headers: [String: String]? = nil,
-    maxRetries: Int? = nil, rawQuery: String? = nil
+    files: [BodySource], metadata: PhotoMetadata, timeout: Int? = nil,
+    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.files = files
     self.metadata = metadata

@@ -3,10 +3,10 @@
 package options
 
 import (
-	"io"
+	. "petstore/pkg/internal/bodysource"
 )
 
 // UploadPetCertificateOptions carries the parameters for the UploadPetCertificate operation.
 type UploadPetCertificateOptions struct {
-	File io.Reader
+	File *BodySource
 }

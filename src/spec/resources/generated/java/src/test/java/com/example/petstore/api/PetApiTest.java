@@ -330,8 +330,7 @@ class PetApiTest {
   @Tag("operations090")
   @DisplayName("uploading a pet certificate sends the certificate and returns the result")
   void uploadingAPetCertificateSendsTheCertificateAndReturnsTheResult() throws Exception {
-    InputStream fakeFile =
-        new ByteArrayInputStream("fake-pdf-data".getBytes(StandardCharsets.UTF_8));
+    BodySource fakeFile = BodySource.of("fake-pdf-data".getBytes(StandardCharsets.UTF_8));
     ApiResponse result = api.uploadPetCertificate(1L, new UploadPetCertificateOptions(fakeFile));
     assertNotNull(result);
   }
@@ -340,8 +339,7 @@ class PetApiTest {
   @Tag("operations091")
   @DisplayName("uploading a pet document sends the document and returns the result")
   void uploadingAPetDocumentSendsTheDocumentAndReturnsTheResult() throws Exception {
-    InputStream fakeDoc =
-        new ByteArrayInputStream("fake-doc-data".getBytes(StandardCharsets.UTF_8));
+    BodySource fakeDoc = BodySource.of("fake-doc-data".getBytes(StandardCharsets.UTF_8));
     ApiResponse result =
         api.uploadPetDocument(
             1L,
@@ -357,8 +355,8 @@ class PetApiTest {
   void addingPetPhotosSendsThePhotosAndReturnsThePet() throws Exception {
     PhotoMetadata metadata = PhotoMetadata.builder().caption("Test photo").isPrimary(true).build();
 
-    List<InputStream> files =
-        List.of(new ByteArrayInputStream("fake-image-data".getBytes(StandardCharsets.UTF_8)));
+    List<BodySource> files =
+        List.of(BodySource.of("fake-image-data".getBytes(StandardCharsets.UTF_8)));
     List<Photo> result = api.addPetPhotos(1L, new AddPetPhotosOptions(files, metadata));
     assertNotNull(result);
   }
@@ -555,8 +553,7 @@ class PetApiTest {
         newPetApiForMock(
             200, "application/json", "{\"code\":200,\"type\":\"\",\"message\":\"success\"}");
 
-    InputStream fakeFile =
-        new ByteArrayInputStream("fake-cert-data".getBytes(StandardCharsets.UTF_8));
+    BodySource fakeFile = BodySource.of("fake-cert-data".getBytes(StandardCharsets.UTF_8));
     ApiResponse result =
         mockApi.uploadPetCertificate(1L, new UploadPetCertificateOptions(fakeFile));
     assertNotNull(result);
@@ -939,9 +936,7 @@ class PetApiTest {
         byte[] payload = new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, (byte) 0xFF, 0x00, 0x01};
 
         petApi.uploadPetDocument(
-            1L,
-            new UploadPetDocumentOptions(new ByteArrayInputStream(payload)),
-            "application/octet-stream");
+            1L, new UploadPetDocumentOptions(BodySource.of(payload)), "application/octet-stream");
 
         // The wire body is exactly the raw payload — no boundary, no part
         // headers, no base64.
@@ -1279,9 +1274,7 @@ class PetApiTest {
 
       petApi.uploadPetDocument(
           1L,
-          new UploadPetDocumentOptions(new ByteArrayInputStream(new byte[] {1}))
-              .notes("n")
-              .documentType("d"));
+          new UploadPetDocumentOptions(BodySource.of(new byte[] {1})).notes("n").documentType("d"));
 
       assertNotNull(capturedBody[0]);
       String wireText = new String(capturedBody[0], StandardCharsets.UTF_8);
@@ -1400,8 +1393,7 @@ class PetApiTest {
 
       petApi.attachPetFiles(
           1L,
-          new AttachPetFilesOptions(
-                  new ByteArrayInputStream("abc".getBytes(StandardCharsets.UTF_8)))
+          new AttachPetFilesOptions(BodySource.of("abc".getBytes(StandardCharsets.UTF_8)))
               .caption("hello"));
 
       assertNotNull(capturedBody[0]);
@@ -1424,6 +1416,66 @@ class PetApiTest {
                   "",
                   "abc",
                   ""));
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("operations900")
+  @DisplayName("a multipart file part is streamed from a single-use source")
+  void aMultipartFilePartIsStreamedFromASingleUseSource() throws Exception {
+    byte[] payload = new byte[3 * 1024 * 1024];
+    for (int i = 0; i < payload.length; i++) {
+      payload[i] = (byte) (i * 31 + 7);
+    }
+    final byte[][] capturedBody = new byte[1][];
+    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          capturedBody[0] = exchange.getRequestBody().readAllBytes();
+          byte[] responseBytes =
+              "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().set("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, responseBytes.length);
+          exchange.getResponseBody().write(responseBytes);
+          exchange.getResponseBody().close();
+        });
+    server.start();
+    try {
+      String baseUrl = "http://localhost:" + server.getAddress().getPort();
+      Configuration config = Configuration.builder().baseUrl(baseUrl).build();
+      PetApi petApi = new PetApi(new DefaultApiClient(), config);
+
+      petApi.attachPetFiles(
+          1L,
+          new AttachPetFilesOptions(BodySource.once(new ByteArrayInputStream(payload)))
+              .caption("hello"));
+
+      assertNotNull(capturedBody[0]);
+      String wireText = new String(capturedBody[0], StandardCharsets.ISO_8859_1);
+      assertThat(wireText)
+          .contains(
+              String.join(
+                  "\r\n",
+                  "Content-Disposition: form-data; name=\"caption\"",
+                  "Content-Type: text/markdown",
+                  "X-Caption-Format: commonmark",
+                  "",
+                  "hello"));
+      byte[] fileHead =
+          String.join(
+                  "\r\n",
+                  "Content-Disposition: form-data; name=\"file\"; filename=\"file\"",
+                  "Content-Type: application/octet-stream",
+                  "",
+                  "")
+              .getBytes(StandardCharsets.UTF_8);
+      byte[] filePart = new byte[fileHead.length + payload.length];
+      System.arraycopy(fileHead, 0, filePart, 0, fileHead.length);
+      System.arraycopy(payload, 0, filePart, fileHead.length, payload.length);
+      assertThat(capturedBody[0]).containsSequence(filePart);
     } finally {
       server.stop(0);
     }
@@ -1606,16 +1658,14 @@ class PetApiTest {
     byte[] payload = new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, (byte) 0xFF, 0x00, 0x01};
 
     petApi.uploadPetDocument(
-        1L,
-        new UploadPetDocumentOptions(new ByteArrayInputStream(payload)),
-        "application/octet-stream");
+        1L, new UploadPetDocumentOptions(BodySource.of(payload)), "application/octet-stream");
 
     // The transport receives the RAW binary part, not a multipart Map.
     assertNotNull(capturing.capturedBody);
     assertThat(capturing.capturedBody).isNotInstanceOf(java.util.Map.class);
-    assertThat(capturing.capturedBody).isInstanceOf(InputStream.class);
+    assertThat(capturing.capturedBody).isInstanceOf(BodySource.class);
 
-    byte[] wireBytes = ((InputStream) capturing.capturedBody).readAllBytes();
+    byte[] wireBytes = ((BodySource) capturing.capturedBody).open().readAllBytes();
     assertThat(wireBytes).isEqualTo(payload);
 
     // Not base64, not a multipart envelope, no boundary, no part headers.
@@ -1657,7 +1707,7 @@ class PetApiTest {
 
       petApi.uploadPetDocument(
           1L,
-          new UploadPetDocumentOptions(new ByteArrayInputStream(new byte[] {1}))
+          new UploadPetDocumentOptions(BodySource.of(new byte[] {1}))
               .isPrimary(true)
               .pageCount(3L)
               .takenAt(
@@ -1708,7 +1758,7 @@ class PetApiTest {
 
       // No selector -> defaults to the first declared type
       // (multipart/form-data).
-      petApi.uploadPetDocument(1L, new UploadPetDocumentOptions(new ByteArrayInputStream(payload)));
+      petApi.uploadPetDocument(1L, new UploadPetDocumentOptions(BodySource.of(payload)));
 
       assertNotNull(capturedContentType[0]);
       assertThat(capturedContentType[0]).startsWith("multipart/form-data");
@@ -2004,7 +2054,7 @@ class PetApiTest {
             () ->
                 petApi.uploadPetDocument(
                     1L,
-                    new UploadPetDocumentOptions(new ByteArrayInputStream(new byte[] {1})),
+                    new UploadPetDocumentOptions(BodySource.of(new byte[] {1})),
                     "application/unknown-type"))
         .isExactlyInstanceOf(IllegalArgumentException.class)
         .hasMessage(

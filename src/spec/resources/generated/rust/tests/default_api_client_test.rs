@@ -834,7 +834,9 @@ async fn multipart_body_replayed_on_307_redirect() {
         ),
         (
             "file".to_string(),
-            petstore::api_client::MultipartValue::Bytes(b"file-content-bytes".to_vec()),
+            petstore::api_client::MultipartValue::File(
+                petstore::body_source::BodySource::from_bytes(b"file-content-bytes".to_vec()),
+            ),
         ),
     ];
     let body = petstore::api_client::RequestBody::Multipart(fields);
@@ -1632,7 +1634,9 @@ async fn a_multipart_form_upload_sends_its_file_part_with_the_file_content_in_th
     let client = DefaultApiClient::new(None);
     let body = petstore::api_client::RequestBody::Multipart(vec![(
         "file".to_string(),
-        petstore::api_client::MultipartValue::Bytes(b"file content".to_vec()),
+        petstore::api_client::MultipartValue::File(petstore::body_source::BodySource::from_bytes(
+            b"file content".to_vec(),
+        )),
     )]);
     let resp = client
         .send_request(

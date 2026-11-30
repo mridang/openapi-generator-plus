@@ -1,3 +1,4 @@
+use crate::body_source::BodySource;
 use crate::models::*;
 use std::collections::HashMap;
 use std::time::Duration;
@@ -5,7 +6,7 @@ use std::time::Duration;
 /// Options for the add_pet_photos operation.
 #[derive(Debug, Clone)]
 pub struct AddPetPhotosOptions {
-    pub files: Vec<Vec<u8>>,
+    pub files: Vec<BodySource>,
     pub metadata: PhotoMetadata,
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationError::InvalidTimeout` before anything is sent.
@@ -29,7 +30,7 @@ impl AddPetPhotosOptions {
     /// Every field of this struct is required and is taken as a constructor
     /// argument so it cannot be silently omitted. The per-call timeout, retry
     /// budget and headers start unset and have chained setters below.
-    pub fn new(files: Vec<Vec<u8>>, metadata: PhotoMetadata) -> Self {
+    pub fn new(files: Vec<BodySource>, metadata: PhotoMetadata) -> Self {
         Self {
             files,
             metadata,

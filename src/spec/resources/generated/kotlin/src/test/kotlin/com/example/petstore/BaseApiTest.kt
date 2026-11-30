@@ -440,7 +440,7 @@ class BaseApiTest {
 
     @Test
     @Tag("retries003")
-    @DisplayName("a multipart body is not retried")
+    @DisplayName("a multipart body with a single-use file part is not retried")
     fun aMultipartBodyIsNotReplayed() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = RotatingOAuthAuthenticator()
@@ -452,7 +452,7 @@ class BaseApiTest {
                         "/upload",
                         mutableMapOf(),
                         mutableMapOf(),
-                        mapOf("file" to "bytes".toByteArray()),
+                        mapOf("file" to BodySource.once(java.io.ByteArrayInputStream("bytes".toByteArray()))),
                         arrayOf("application/json"),
                         "multipart/form-data",
                         auth,
@@ -467,8 +467,8 @@ class BaseApiTest {
 
     @Test
     @Tag("retries006")
-    @DisplayName("does not replay a multipart body")
-    fun aMultipartBodyIsSentOnlyOnce() {
+    @DisplayName("a multipart body of replayable parts is replayed after a 401")
+    fun aMultipartBodyOfReplayablePartsIsReplayed() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = RotatingOAuthAuthenticator()
         val api =
@@ -479,17 +479,17 @@ class BaseApiTest {
                         "/upload",
                         mutableMapOf(),
                         mutableMapOf(),
-                        mapOf("file" to "bytes".toByteArray()),
+                        mapOf("file" to BodySource.of("bytes".toByteArray())),
                         arrayOf("application/json"),
                         "multipart/form-data",
                         auth,
                     )
             }
 
-        assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
+        runBlocking { api.call() }
 
-        assertEquals(1, client.sentBodies.size, "the multipart body must not be sent a second time")
-        assertEquals(1, client.sentHeaders.size)
+        assertEquals(2, client.sentBodies.size, "the replayable multipart body is sent again after the refresh")
+        assertEquals(2, client.sentHeaders.size)
     }
 
     @Test

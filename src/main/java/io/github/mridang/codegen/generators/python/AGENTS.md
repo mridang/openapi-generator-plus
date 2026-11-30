@@ -519,6 +519,12 @@ Test: `test_event_stream.mustache`, `TestEventStreams`.
 
 ## Streaming: uploads (capability 3 of #114, D121)
 
+### Streamed multipart file parts (D234)
+Rule: a multipart file part, and each element of a list of files, is a `BodySource` in the per-operation options, the type a raw binary body takes. The multipart body is written as pieces: the framing and the text and JSON parts in memory, each file part read from its own source as the body is sent, with `Content-Length` when every part's length is known and chunked otherwise. It is replayed for a retry, a 307 or 308 and the 401 replay only when every file part is replayable; a single-use file part is never retried and a redirect that would resend it raises `Refusing to replay a streamed request body`. A file part takes the field name as its filename.
+Why: no file part is held whole in memory, and the twelve SDKs share one file type (owner decision 2026-11-30).
+Where: `BetterPythonCodegen.markMultipartFileParts`, `body_source`, `default_api_client` (`_build_multipart_body`), `base_api` (`_is_replayable`), `readme`, `skills`.
+Test: `test_pet_api` (`test_bhv_operations_900_...` against a local recording server), `test_default_api_client_unit` (retries003, retries006).
+
 ### BodySource
 Rule: `BetterPythonCodegen.markBinaryUpload` (run before the shared pass, which copies the body type into `signatureArgs`) types a raw binary request body (`bodyParam.isBinary`, not multipart, no form parameters) as `BodySource` in the operation, `_with_http_info` and the `Protocol`, and adds `from <pkg>.body_source import BodySource` to the api file; every other body kind keeps its type. `BodySource` is replayable (`of`, `of_file`, `from_factory`) or single use (`once`); a known length is a `Content-Length` and an unknown one is chunked; `open()` returns an `OpenedBody`, an iterator of `bytes` with `close()`, which closes what the SDK opened (a file, a factory's stream) and never a stream passed to `once`. A single-use source opens once; a second `open()` raises `RuntimeError`. `repr` shows the kind and the length, never the content or the path.
 Why: a large upload must not have to fit in memory, and a retry must know whether there is anything left to send.

@@ -1,12 +1,12 @@
 package com.example.petstore.api.options;
 
-import java.io.InputStream;
+import com.example.petstore.BodySource;
 import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Options for the uploadPetCertificate operation. */
 public final class UploadPetCertificateOptions {
-  private final InputStream file;
+  private final BodySource file;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
   @Nullable private Map<String, String> headers;
@@ -17,7 +17,7 @@ public final class UploadPetCertificateOptions {
    *
    * @param file the {@code file} parameter
    */
-  public UploadPetCertificateOptions(InputStream file) {
+  public UploadPetCertificateOptions(BodySource file) {
     this.file = file;
   }
 
@@ -26,7 +26,7 @@ public final class UploadPetCertificateOptions {
    *
    * @return the {@code file} parameter
    */
-  public InputStream file() {
+  public BodySource file() {
     return file;
   }
 

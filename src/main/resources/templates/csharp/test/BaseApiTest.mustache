@@ -2317,18 +2317,38 @@ public class BaseApiTest
         Assert.Single(client.Authorizations);
     }
 
-    [Fact(DisplayName = "does not replay a multipart body")]
+    [Fact(DisplayName = "does not replay a multipart body with a single-use file part")]
     [Trait("bhv", "retries006")]
-    public async Task DoesNotReplayAMultipartBody()
+    public async Task DoesNotReplayAMultipartBodyWithASingleUseFilePart()
     {
         var client = new StatusSequenceApiClient(401, 200);
         var auth = new RefreshableAuthenticator();
 
         await Assert.ThrowsAsync<UnauthorizedException>(() => CallWithAuth(
-            client, auth, new Dictionary<string, object> { ["a"] = "b" }, "multipart/form-data"));
+            client,
+            auth,
+            new Dictionary<string, object> { ["a"] = BodySource.Once(new MemoryStream([1, 2, 3])) },
+            "multipart/form-data"));
 
         Assert.Equal(0, auth.Invalidations);
         Assert.Single(client.Authorizations);
+    }
+
+    [Fact(DisplayName = "a multipart body of replayable parts is replayed after 401")]
+    [Trait("bhv", "retries006")]
+    public async Task AMultipartBodyOfReplayablePartsIsReplayedAfter401()
+    {
+        var client = new StatusSequenceApiClient(401, 200);
+        var auth = new RefreshableAuthenticator();
+
+        await CallWithAuth(
+            client,
+            auth,
+            new Dictionary<string, object> { ["a"] = "b", ["file"] = BodySource.Of([1, 2, 3]) },
+            "multipart/form-data");
+
+        Assert.Equal(1, auth.Invalidations);
+        Assert.Equal(2, client.Authorizations.Count);
     }
 
     [Fact(DisplayName = "reports a second 401 as unauthorized after exactly one replay")]

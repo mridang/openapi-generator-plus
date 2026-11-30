@@ -469,6 +469,12 @@ module RawHttp
     body
   end
 
+  # The body of a request whose header names and values were read into a Hash
+  # with lower-case names.
+  def self.body_of(socket, headers)
+    read_body(socket, headers.map { |name, value| "#{name}: #{value}" }.join("\r\n"))
+  end
+
   # Makes the close of the socket reset the connection instead of ending it cleanly.
   def self.reset(socket)
     socket.setsockopt(Socket::SOL_SOCKET, Socket::SO_LINGER, [1, 0].pack('ii'))

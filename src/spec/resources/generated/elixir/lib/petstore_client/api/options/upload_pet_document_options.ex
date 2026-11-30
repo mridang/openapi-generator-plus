@@ -12,7 +12,7 @@ defmodule PetstoreClient.Api.Options.UploadPetDocumentOptions do
   """
 
   @type t :: %__MODULE__{
-          file: binary(),
+          file: PetstoreClient.BodySource.t(),
           document_type: String.t() | nil,
           notes: String.t() | nil,
           is_primary: boolean() | nil,

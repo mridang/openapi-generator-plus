@@ -405,10 +405,10 @@ public class BaseApi: @unchecked Sendable {
      * A failed re-authentication leaves the 401 as it is. */
     if response.statusCode == 401, let invalidating = effectiveAuth as? AccessTokenInvalidating {
       invalidating.invalidateAccessToken()
-      /* A multipart body is never sent twice: the token is still dropped,
-       * so the next call fetches a new one, but the 401 is surfaced. A
-       * failed re-authentication returns no headers, and then the request
-       * is not replayed with the token the server just refused. */
+      /* A multipart body with a single-use file part is never sent twice: the
+       * token is still dropped, so the next call fetches a new one, but the
+       * 401 is surfaced. A failed re-authentication returns no headers, and
+       * then the request is not replayed with the token the server just refused. */
       if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await send(
@@ -492,12 +492,12 @@ public class BaseApi: @unchecked Sendable {
     var body: Any?
     var refresh: (@Sendable () async throws -> [String: String])?
     var effectiveAuth: Authenticator?
-    var isMultipart: Bool
 
     /// Whether the request can be sent a second time: a multipart body is
-    /// never sent twice, and neither is a single-use ``BodySource``.
+    /// replayable when every file part is, and a single-use ``BodySource``
+    /// never is.
     var isReplayable: Bool {
-      return !isMultipart && DefaultApiClient.isReplayable(body)
+      return DefaultApiClient.isReplayable(body)
     }
   }
 
@@ -621,7 +621,7 @@ public class BaseApi: @unchecked Sendable {
       /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
       headers["Content-Type"] =
         "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
-      serializedBody = try Self.buildMultipartBody(ordered: formFields, boundary: boundary)
+      serializedBody = try Self.buildMultipartSource(ordered: formFields, boundary: boundary)
     } else {
       serializedBody = try Self.serializeBody(
         params.body, contentType: params.contentType, rawBody: params.rawBody)
@@ -646,7 +646,7 @@ public class BaseApi: @unchecked Sendable {
     }
     return PreparedCall(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
-      refresh: refresh, effectiveAuth: effectiveAuth, isMultipart: isMultipart)
+      refresh: refresh, effectiveAuth: effectiveAuth)
   }
 
   /// The most of an error body a stream call reads before it raises the error.
@@ -1287,10 +1287,23 @@ public class BaseApi: @unchecked Sendable {
   }
 
   /// Build a multipart/form-data request body from form fields kept in the
-  /// spec's declaration order: the parts are written in that order.
+  /// spec's declaration order, in memory. A file part that is a ``BodySource``
+  /// must hold its bytes; a streamed one is refused, and a request sends it with
+  /// ``buildMultipartSource(ordered:boundary:)`` instead.
   static func buildMultipartBody(ordered formFields: OrderedParams<Any>, boundary: String) throws
     -> Data
   {
+    return try buildMultipartSource(ordered: formFields, boundary: boundary).joinedInMemory()
+  }
+
+  /// Build a multipart/form-data request body from form fields kept in the
+  /// spec's declaration order: the parts are written in that order. Each file
+  /// part is a ``BodySource`` read as the body is sent, so a file is never
+  /// copied into memory.
+  static func buildMultipartSource(ordered formFields: OrderedParams<Any>, boundary: String) throws
+    -> BodySource
+  {
+    var pieces: [MultipartPiece] = []
     var body = Data()
 
     for (name, field) in formFields {
@@ -1301,19 +1314,21 @@ public class BaseApi: @unchecked Sendable {
       if let list = value as? [Any] {
         for item in list {
           try appendMultipartField(
-            &body, boundary: boundary, name: name, value: item, part: unwrapped.part)
+            &pieces, &body, boundary: boundary, name: name, value: item, part: unwrapped.part)
         }
       } else {
         try appendMultipartField(
-          &body, boundary: boundary, name: name, value: value, part: unwrapped.part)
+          &pieces, &body, boundary: boundary, name: name, value: value, part: unwrapped.part)
       }
     }
     body.append(Data("--\(boundary)--\r\n".utf8))
-    return body
+    pieces.append(.bytes(body))
+    return BodySource.multipart(pieces)
   }
 
   private static func appendMultipartField(
-    _ body: inout Data, boundary: String, name: String, value: Any,
+    _ pieces: inout [MultipartPiece], _ body: inout Data, boundary: String, name: String,
+    value: Any,
     part: ValueSerializer.EncodedPart? = nil
   ) throws {
     let safeName = try sanitizeQuotedHeaderValue(name)
@@ -1331,42 +1346,17 @@ public class BaseApi: @unchecked Sendable {
       return lines
     }
 
-    if let fileURL = value as? URL {
-      let fileName = fileURL.lastPathComponent
-      /* A file that cannot be read fails the call: an empty payload is never sent in its place. */
-      let fileData: Data
-      do {
-        fileData = try Data(contentsOf: fileURL)
-      } catch {
-        throw ConfigurationError.invalidArgument(
-          "multipart part '\(name)' cannot be read from \(fileURL.lastPathComponent): \(error.localizedDescription)"
-        )
-      }
-      let mimeType = mimeTypeForFilename(fileName)
-      let disposition = try buildContentDisposition(name: safeName, filename: fileName)
-      body.append(Data("--\(boundary)\r\n\(disposition)\(partHeaders(mimeType))\r\n\r\n".utf8))
-      body.append(fileData)
-      body.append(Data("\r\n".utf8))
-    } else if let stream = value as? InputStream {
-      /* The caller owns the stream: it is read into the body and never closed here. */
-      var data = Data()
-      let wasOpen = stream.streamStatus != .notOpen
-      if !wasOpen { stream.open() }
-      var buffer = [UInt8](repeating: 0, count: 4096)
-      while stream.hasBytesAvailable {
-        let read = stream.read(&buffer, maxLength: buffer.count)
-        if read < 0 {
-          throw ConfigurationError.invalidArgument(
-            "multipart part '\(name)' cannot be read from its stream")
-        }
-        if read == 0 { break }
-        data.append(buffer, count: read)
-      }
+    /* A caller's InputStream is a file part too: it is wrapped as a single-use
+     * source, which reads the stream as the body is sent and never closes it. */
+    if let source = (value as? BodySource) ?? (value as? InputStream).map({ BodySource.once($0) }) {
+      /* A file part: its head is written, then the file is read from its source
+       * as the body is sent. The bytes never enter the body buffer. */
+      let mimeType = mimeTypeForFilename(name)
       let disposition = try buildContentDisposition(name: safeName, filename: name)
-      body.append(
-        Data(
-          "--\(boundary)\r\n\(disposition)\(partHeaders(mimeTypeForFilename(name)))\r\n\r\n".utf8))
-      body.append(data)
+      body.append(Data("--\(boundary)\r\n\(disposition)\(partHeaders(mimeType))\r\n\r\n".utf8))
+      pieces.append(.bytes(body))
+      body = Data()
+      pieces.append(.source(source))
       body.append(Data("\r\n".utf8))
     } else if let data = value as? Data {
       let mimeType = mimeTypeForFilename(name)

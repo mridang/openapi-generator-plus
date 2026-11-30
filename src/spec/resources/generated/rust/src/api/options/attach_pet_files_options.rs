@@ -1,10 +1,11 @@
+use crate::body_source::BodySource;
 use std::collections::HashMap;
 use std::time::Duration;
 
 /// Options for the attach_pet_files operation.
 #[derive(Debug, Clone)]
 pub struct AttachPetFilesOptions {
-    pub file: Vec<u8>,
+    pub file: BodySource,
     pub caption: Option<String>,
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationError::InvalidTimeout` before anything is sent.
@@ -28,7 +29,7 @@ impl AttachPetFilesOptions {
     /// Required fields are taken as constructor arguments so they cannot be
     /// silently omitted; optional fields start as `None` and are populated via
     /// the chained setters below.
-    pub fn new(file: Vec<u8>) -> Self {
+    pub fn new(file: BodySource) -> Self {
         Self {
             file,
             caption: None,

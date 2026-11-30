@@ -30,16 +30,18 @@ pub enum RequestBody {
     /// [`BodySource::open`].
     Source(BodySource),
     /// Multipart form data: ordered (field name, value) parts in
-    /// declaration order. Values may be raw bytes
-    /// (for file uploads), strings, or JSON-serializable objects.
+    /// declaration order. A file value is a [`BodySource`] streamed as it is
+    /// read; strings and JSON-serializable objects are written in memory.
     Multipart(Vec<(String, MultipartValue)>),
 }
 
 /// A single value in a multipart form data body.
 #[derive(Debug, Clone)]
 pub enum MultipartValue {
-    /// Raw bytes (sent as file upload).
-    Bytes(Vec<u8>),
+    /// A file part (sent as a file upload). Its bytes are read from the
+    /// source as the request is sent, never buffered; `BodySource::from_bytes`
+    /// (or `.into()` from `Vec<u8>`) sends bytes held in memory.
+    File(BodySource),
     /// Plain text value (a scalar form field). Written without a part
     /// `Content-Type` header — multipart text defaults to text/plain.
     Text(String),
@@ -66,6 +68,17 @@ pub enum MultipartValue {
 }
 
 impl MultipartValue {
+    /// Whether every file part of the value can be sent again, which a retry
+    /// or a redirect needs.
+    pub(crate) fn is_replayable(&self) -> bool {
+        match self {
+            MultipartValue::File(source) => source.is_replayable(),
+            MultipartValue::List(items) => items.iter().all(MultipartValue::is_replayable),
+            MultipartValue::Encoded { value, .. } => value.is_replayable(),
+            MultipartValue::Text(_) | MultipartValue::Json(_) => true,
+        }
+    }
+
     /// Wraps `value` with the part `Content-Type` and headers an Encoding
     /// Object declares (D166).
     #[must_use]

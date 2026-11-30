@@ -444,11 +444,11 @@ class BaseApi {
 
     final maxRetriesLeft =
         maxRetries ?? (client is RetryingApiClient ? client.maxRetries : 0);
-    /* A multipart body is never sent twice, and neither is a single-use body
-     * source: the one stream was read to its end by the first send, so it is
-     * never retried, replayed after a 401 or buffered to make that possible. */
-    final replayable = multipartType == null &&
-        !(body is BodySource && !body.isReplayable);
+    /* A single-use body source is never sent twice: the one stream was read to
+     * its end by the first send, so it is never retried, replayed after a 401
+     * or buffered to make that possible. A multipart body is the same, when one
+     * of its file parts is single use. */
+    final replayable = _bodyIsReplayable(body);
     var retries = 0;
     var reauthenticated = false;
     final Object? credential = effectiveAuth;
@@ -849,7 +849,7 @@ class BaseApi {
       terminator: terminator,
       options: options,
       hasBody: body != null,
-      singleUseBody: body is BodySource && !body.isReplayable,
+      singleUseBody: !_bodyIsReplayable(body),
       method: method,
       path: _requestPathOf(_urlFor(config.baseUrl, path)),
       clock: _clock,
@@ -1399,8 +1399,8 @@ class BaseApi {
   /// Each entry value may be a `List<int>` (binary), a `List` (repeated
   /// field), or any other value which is converted to its string
   /// representation.
-  Uint8List _buildMultipartBody(Map<String, Object?> formFields, String boundary) {
-    final parts = <List<int>>[];
+  BodySource _buildMultipartBody(Map<String, Object?> formFields, String boundary) {
+    final parts = <Object>[];
 
     for (final entry in formFields.entries) {
       final name = entry.key;
@@ -1430,12 +1430,28 @@ class BaseApi {
       }
     }
     parts.add(utf8.encode('--$boundary--\r\n'));
+    return BodySource.multipart(parts);
+  }
 
-    final builder = BytesBuilder();
-    for (final part in parts) {
-      builder.add(part);
+  /// Whether a request [body] can be sent again: a single-use [BodySource]
+  /// cannot, and a multipart form cannot when one of its file parts is single
+  /// use.
+  static bool _bodyIsReplayable(Object? body) {
+    if (body is BodySource) return body.isReplayable;
+    if (body is Map<String, Object?>) {
+      return body.values.every(_fieldIsReplayable);
     }
-    return builder.toBytes();
+    return true;
+  }
+
+  static bool _fieldIsReplayable(Object? field) {
+    var value = field;
+    if (value is EncodedPart) value = value.value;
+    if (value is AllowReservedValue) value = value.value;
+    if (value is List && value is! List<int>) {
+      return value.every(_fieldIsReplayable);
+    }
+    return value is! BodySource || value.isReplayable;
   }
 
   /// Appends one multipart field named [name] with [value] to [parts].
@@ -1445,7 +1461,7 @@ class BaseApi {
   /// gets it); [headers] are the declared part headers, written after the
   /// Content-Type in order.
   void _appendMultipartField(
-    List<List<int>> parts,
+    List<Object> parts,
     String boundary,
     String name,
     Object? value, {
@@ -1462,7 +1478,7 @@ class BaseApi {
     final safeName = escapeMultipartFieldName(name);
     final extraHeaders =
         headers.entries.map((h) => '${h.key}: ${h.value}\r\n').join();
-    if (value is List<int>) {
+    if (value is BodySource || value is List<int>) {
       /* Derive the part's Content-Type from the filename extension
        * (`.png` -> `image/png`), falling back to `application/octet-stream`
        * when the name carries no recognised extension. The form field name
@@ -1481,7 +1497,8 @@ class BaseApi {
       parts.add(utf8.encode(
         '--$boundary\r\nContent-Disposition: form-data; name="$safeName"; $filenameDirective\r\nContent-Type: $mimeType\r\n$extraHeaders\r\n',
       ));
-      parts.add(value);
+      /* A file part is the bytes it holds, or a BodySource read as it is sent. */
+      parts.add(value!);
       parts.add(utf8.encode('\r\n'));
     } else if (value != null && _isScalar(value)) {
       /* A primitive (string, number, boolean, date-time, duration, uuid,

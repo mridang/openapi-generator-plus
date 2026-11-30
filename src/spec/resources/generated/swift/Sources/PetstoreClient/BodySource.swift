@@ -23,6 +23,10 @@ import Foundation
 /// - ``fromFactory(length:_:)``: a closure that makes a fresh `AsyncSequence`
 ///   of `Data` chunks for every send; the length is the one you pass, if any.
 ///
+/// A multipart file part is a source too: it is read from its source as the
+/// request is sent, so a file is never copied into the body. The body is
+/// replayable only when every file part is.
+///
 /// A single-use source is read once, so it is never retried (the original error
 /// is raised unchanged), never replayed after a 401 and never followed across a
 /// 307 or 308, which raises an ``ApiError`` saying `Refusing to replay a
@@ -46,6 +50,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
     case file(URL)
     case factory(@Sendable () -> BodyChunks)
     case once(BodyChunks)
+    case multipart([MultipartPiece])
   }
 
   private let origin: Origin
@@ -108,11 +113,32 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
     return BodySource(.once(SequenceChunks({ sequence })), length: length)
   }
 
+  /// A multipart body: the pieces in wire order. Text is held in memory and
+  /// each file part is read from its source as the body is sent.
+  static func multipart(_ pieces: [MultipartPiece]) -> BodySource {
+    return BodySource(.multipart(pieces), length: nil)
+  }
+
+  /// The bytes of a source that holds them, or nil for any other source.
+  var inMemoryData: Data? {
+    if case .bytes(let data) = origin { return data }
+    return nil
+  }
+
   /// Whether the body can be sent again, which is what lets a retry or a
   /// redirect that keeps the method send it.
   public var isReplayable: Bool {
-    if case .once = origin { return false }
-    return true
+    switch origin {
+    case .once:
+      return false
+    case .multipart(let pieces):
+      return pieces.allSatisfy { piece in
+        if case .source(let source) = piece { return source.isReplayable }
+        return true
+      }
+    case .bytes, .file, .factory:
+      return true
+    }
   }
 
   /// The number of bytes the body has, or nil when it is not known.
@@ -124,6 +150,18 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
       return BodySource.sizeOfFile(url)
     case .factory, .once:
       return declaredLength
+    case .multipart(let pieces):
+      var total = 0
+      for piece in pieces {
+        switch piece {
+        case .bytes(let data):
+          total += data.count
+        case .source(let source):
+          guard let size = source.length else { return nil }
+          total += size
+        }
+      }
+      return total
     }
   }
 
@@ -134,6 +172,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
     case .file: kind = "file"
     case .factory: kind = "factory"
     case .once: kind = "single use"
+    case .multipart: kind = "multipart"
     }
     let size = length.map { "\($0) bytes" } ?? "unknown"
     return "BodySource(kind: \(kind), length: \(size))"
@@ -175,6 +214,71 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
         throw ConfigurationError.invalidState("A single-use BodySource can be sent only once")
       }
       return pump(chunks, length: declaredLength)
+    case .multipart(let pieces):
+      for piece in pieces {
+        if case .source(let source) = piece, case .file(let url) = source.origin,
+          BodySource.sizeOfFile(url) == nil
+        {
+          throw ConfigurationError.invalidArgument(
+            "Cannot read the upload file \(url.lastPathComponent)")
+        }
+      }
+      return pump(MultipartChunks(pieces), length: length)
+    }
+  }
+
+  /// The chunks of this source as one piece of a multipart body, opened now.
+  /// A single-use source is opened once, like a send of its own.
+  func openChunks() throws -> BodyChunks {
+    switch origin {
+    case .bytes(let data):
+      return DataChunks(data)
+    case .file(let url):
+      guard let stream = InputStream(url: url), BodySource.sizeOfFile(url) != nil else {
+        throw ConfigurationError.invalidArgument(
+          "Cannot read the upload file \(url.lastPathComponent)")
+      }
+      return StreamChunks(stream, owns: true)
+    case .factory(let make):
+      return make()
+    case .once(let chunks):
+      let first: Bool = lock.withLock {
+        let was = !consumed
+        consumed = true
+        return was
+      }
+      guard first else {
+        throw ConfigurationError.invalidState("A single-use BodySource can be sent only once")
+      }
+      return chunks
+    case .multipart(let pieces):
+      return MultipartChunks(pieces)
+    }
+  }
+
+  /// The whole body in memory, for a caller that needs bytes rather than a send. A file part
+  /// that is not held in memory cannot be read this way and is refused.
+  func joinedInMemory() throws -> Data {
+    switch origin {
+    case .bytes(let data):
+      return data
+    case .multipart(let pieces):
+      var joined = Data()
+      for piece in pieces {
+        switch piece {
+        case .bytes(let data):
+          joined.append(data)
+        case .source(let source):
+          guard let data = source.inMemoryData else {
+            throw ConfigurationError.invalidArgument(
+              "A streamed file part can be read only when it is sent")
+          }
+          joined.append(data)
+        }
+      }
+      return joined
+    case .file, .factory, .once:
+      throw ConfigurationError.invalidArgument("A streamed body can be read only when it is sent")
     }
   }
 
@@ -221,6 +325,89 @@ protocol BodyChunks: AnyObject, Sendable {
   func cancel()
   /// Releases what the SDK opened; called once, by the pump thread, when it is done.
   func close()
+}
+
+/// One piece of a multipart body: text the SDK holds, or a file part read from
+/// its source.
+enum MultipartPiece {
+  case bytes(Data)
+  case source(BodySource)
+}
+
+/// The whole of a bytes source as one chunk.
+final class DataChunks: BodyChunks, @unchecked Sendable {
+  private let lock = NSLock()
+  private var data: Data?
+
+  init(_ data: Data) {
+    self.data = data
+  }
+
+  func next() throws -> Data? {
+    return lock.withLock {
+      let held = data
+      data = nil
+      return held
+    }
+  }
+
+  func cancel() {}
+
+  func close() {}
+}
+
+/// Reads a multipart body in wire order: each text piece as it is, each file
+/// part from its own source, opened when its turn comes. The SDK never reads a
+/// file part ahead of the connection.
+final class MultipartChunks: BodyChunks, @unchecked Sendable {
+  private let lock = NSLock()
+  private var pending: [MultipartPiece]
+  private var current: BodyChunks?
+  private var stopped = false
+
+  init(_ pieces: [MultipartPiece]) {
+    self.pending = pieces
+  }
+
+  func next() throws -> Data? {
+    while true {
+      let state: (stopped: Bool, current: BodyChunks?) = lock.withLock { (stopped, current) }
+      if state.stopped { return nil }
+      if let chunks = state.current {
+        if let chunk = try chunks.next() { return chunk }
+        chunks.close()
+        lock.withLock { current = nil }
+        continue
+      }
+      let piece: MultipartPiece? = lock.withLock { pending.isEmpty ? nil : pending.removeFirst() }
+      guard let piece = piece else { return nil }
+      switch piece {
+      case .bytes(let data):
+        if !data.isEmpty { return data }
+      case .source(let source):
+        let opened = try source.openChunks()
+        lock.withLock { current = opened }
+      }
+    }
+  }
+
+  func cancel() {
+    let open: BodyChunks? = lock.withLock {
+      stopped = true
+      return current
+    }
+    open?.cancel()
+  }
+
+  func close() {
+    let open: BodyChunks? = lock.withLock {
+      pending = []
+      let held = current
+      current = nil
+      return held
+    }
+    open?.close()
+  }
 }
 
 /// Reads an `InputStream` in blocks. The SDK never closes a stream the caller

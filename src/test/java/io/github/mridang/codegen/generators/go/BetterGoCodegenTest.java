@@ -9,6 +9,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
 class BetterGoCodegenTest {
@@ -156,5 +158,28 @@ class BetterGoCodegenTest {
     assertThat(codegen.isReserved("clear")).isTrue();
     assertThat(codegen.isReserved("max")).isTrue();
     assertThat(codegen.isReserved("min")).isTrue();
+  }
+
+  @Test
+  void multipartFileFieldsAreBodySourcesAndArraysOfThem() {
+    final CodegenOperation op = new CodegenOperation();
+    op.isMultipart = true;
+    final CodegenParameter file = new CodegenParameter();
+    file.isFile = true;
+    file.dataType = "io.Reader";
+    final CodegenParameter files = new CodegenParameter();
+    files.isArray = true;
+    files.dataType = "[]io.Reader";
+    final CodegenProperty fileItems = new CodegenProperty();
+    fileItems.isFile = true;
+    files.items = fileItems;
+    final CodegenParameter caption = new CodegenParameter();
+    caption.dataType = "string";
+    op.formParams = new ArrayList<>(List.of(file, files, caption));
+    op.allParams = new ArrayList<>(op.formParams);
+    BetterGoCodegen.markMultipartFiles(op);
+    assertThat(file.dataType).isEqualTo("*BodySource");
+    assertThat(files.dataType).isEqualTo("[]*BodySource");
+    assertThat(caption.dataType).isEqualTo("string");
   }
 }
