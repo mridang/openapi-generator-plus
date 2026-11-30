@@ -670,21 +670,15 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
-   * The one thread that fires idle timeouts; a read arms a timer and disarms it when it returns.
+   * Schedules a stream's idle timeout on the injected clock when that clock keeps its own timer (a
+   * test fake does), and on the system timer otherwise.
    */
-  private static final java.util.concurrent.ScheduledThreadPoolExecutor IDLE_TIMER = newIdleTimer();
-
-  private static java.util.concurrent.ScheduledThreadPoolExecutor newIdleTimer() {
-    java.util.concurrent.ScheduledThreadPoolExecutor timer =
-        new java.util.concurrent.ScheduledThreadPoolExecutor(
-            1,
-            task -> {
-              Thread thread = new Thread(task, "sdk-stream-idle-timer");
-              thread.setDaemon(true);
-              return thread;
-            });
-    timer.setRemoveOnCancelPolicy(true);
-    return timer;
+  private Runnable scheduleIdle(Duration delay, Runnable task) {
+    Clock source = clock();
+    if (source instanceof SystemClock.Scheduler) {
+      return ((SystemClock.Scheduler) source).schedule(delay, task);
+    }
+    return SystemClock.scheduleAfter(delay, task);
   }
 
   /** What the client says to a read of a stream it cancelled when it was closed. */
@@ -814,7 +808,7 @@ public final class DefaultApiClient implements ApiClient {
     @Nullable private volatile Runnable tokenRegistration;
     private volatile boolean idleExpired;
     private boolean ended;
-    @Nullable private java.util.concurrent.ScheduledFuture<?> timer;
+    @Nullable private Runnable disarmTimer;
 
     StreamBody(
         String method,
@@ -936,17 +930,15 @@ public final class DefaultApiClient implements ApiClient {
 
     private void arm() {
       if (idleMillis != null) {
-        timer =
-            IDLE_TIMER.schedule(
-                this::expire, idleMillis, java.util.concurrent.TimeUnit.MILLISECONDS);
+        disarmTimer = scheduleIdle(Duration.ofMillis(idleMillis), this::expire);
       }
     }
 
     private void disarm() {
-      java.util.concurrent.ScheduledFuture<?> pending = timer;
+      Runnable pending = disarmTimer;
       if (pending != null) {
-        pending.cancel(false);
-        timer = null;
+        pending.run();
+        disarmTimer = null;
       }
     }
 
