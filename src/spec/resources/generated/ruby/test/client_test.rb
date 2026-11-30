@@ -55,7 +55,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle014
-  it 'reads the token from the environment when none is passed' do
+  it 'a client built without a token reads it from the environment' do
     prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
     variable = "#{prefix}_TOKEN"
     saved = ENV.fetch(variable, nil)
