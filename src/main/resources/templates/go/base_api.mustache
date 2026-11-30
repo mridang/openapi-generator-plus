@@ -571,7 +571,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 
 		/* A deadline spent while the credential was being obtained is a timeout: the
 		 * request never reaches the transport (misc030). The budget is read from
-		 * the clock; the caller's own deadline is the one the context carries. */
+		 * the clock; the context also carries the budget as a real deadline. */
 		if !budgetDeadline.IsZero() && !clk.Now().Before(budgetDeadline) {
 			return "", nil, errors_pkg.NewNetworkTimeoutError("the call timed out before it was sent", context.DeadlineExceeded)
 		}

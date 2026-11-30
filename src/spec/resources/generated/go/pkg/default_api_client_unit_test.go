@@ -2124,6 +2124,51 @@ func TestDefaultApiClientUnit_TheBufferedCallBudgetFiresWhenTheInjectedClockPass
 	}
 }
 
+// deadlineRecordingDoer is an HttpDoer that reports whether its request context
+// carries a deadline, then waits for that context to end.
+type deadlineRecordingDoer struct {
+	bounded chan bool
+}
+
+func (d deadlineRecordingDoer) Do(req *http.Request) (*http.Response, error) {
+	_, ok := req.Context().Deadline()
+	d.bounded <- ok
+	<-req.Context().Done()
+	return nil, req.Context().Err()
+}
+
+// The budget of a buffered call bounds the request with a real deadline as well
+// as the clock budget, so a transport that never reads the clock is still cut off.
+func TestDefaultApiClientUnit_TheBufferedCallBudgetGivesTheRequestARealDeadlineAsWellAsTheClockBudget(t *testing.T) {
+	t.Parallel()
+	clk := newTimerClock()
+	timeout := 3000
+	doer := deadlineRecordingDoer{bounded: make(chan bool, 1)}
+	opts, err := NewTransportOptionsBuilder().HttpClient(doer).Timeout(&timeout).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := newDefaultApiClient(opts, clk)
+	t.Cleanup(func() { _ = client.Close() })
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := client.SendRequest(http.MethodGet, "http://example.invalid/resource", nil, nil)
+		result <- err
+	}()
+	<-clk.armed
+	bounded := <-doer.bounded
+	clk.Advance(3 * time.Second)
+
+	var timeoutErr *pkgerrors.NetworkTimeoutError
+	if err := <-result; !errors.As(err, &timeoutErr) {
+		t.Errorf("expected the budget to end the call with a *NetworkTimeoutError, got %T: %v", err, err)
+	}
+	if !bounded {
+		t.Error("expected the request context to carry a real deadline")
+	}
+}
+
 // The idle watchdog of a stream is armed on the injected clock by each read: a
 // body that stays silent for the idle timeout fails the read with a timeout, and
 // one that is still silent a second earlier does not.

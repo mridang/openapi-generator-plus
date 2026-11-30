@@ -67,26 +67,31 @@ func AfterFunc(clk Clock, d time.Duration, f func()) (stop func() bool) {
 
 // WithTimeout is context.WithTimeout on clk. The returned context is done with
 // context.DeadlineExceeded once d has passed on the clock, or with the parent's
-// error when the parent ends first. Its Deadline is the parent's, so no time
-// read from the clock is compared with a real deadline by the standard library.
+// error when the parent ends first. Its Deadline is the real one that
+// context.WithTimeout(parent, d) sets: the transport still gets a deadline that
+// the standard library and the system timer enforce on real I/O, as a backstop,
+// while the clock decides when the budget has passed.
 func WithTimeout(parent context.Context, clk Clock, d time.Duration) (context.Context, context.CancelFunc) {
-	ctx := &timeoutContext{Context: parent, done: make(chan struct{})}
+	bounded, cancelBounded := context.WithTimeout(parent, d)
+	ctx := &timeoutContext{Context: bounded, done: make(chan struct{})}
 	stop := AfterFunc(clk, d, func() { ctx.finish(context.DeadlineExceeded) })
 	go func() {
 		select {
-		case <-parent.Done():
-			ctx.finish(parent.Err())
+		case <-bounded.Done():
+			ctx.finish(bounded.Err())
 		case <-ctx.done:
 		}
 	}()
 	return ctx, func() {
 		ctx.finish(context.Canceled)
 		stop()
+		cancelBounded()
 	}
 }
 
-// timeoutContext is the context WithTimeout returns: values and the parent's
-// deadline come from the parent, and the done state is set by the clock.
+// timeoutContext is the context WithTimeout returns: values, the deadline and
+// the parent's cancellation come from the context it wraps, and the done state
+// is also set by the clock.
 type timeoutContext struct {
 	context.Context
 	done chan struct{}
@@ -95,7 +100,7 @@ type timeoutContext struct {
 	err  error
 }
 
-// Deadline returns the parent's deadline, if it has one.
+// Deadline returns the deadline WithTimeout set, or the parent's if it is earlier.
 func (c *timeoutContext) Deadline() (time.Time, bool) { return c.Context.Deadline() }
 
 // Done is closed when the context ends.
