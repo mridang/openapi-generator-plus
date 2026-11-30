@@ -6131,6 +6131,7 @@ const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
 ];
 
 describe("round trip of every model", () => {
+  // bhv: serializationobject012
   test("a tuple property decodes to its JSON array and reads back unchanged", () => {
     const first = ObjectSerializer.deserialize(
       { name: "Fido", photoUrls: [], location: [1.5, 2.25, "north"] },
