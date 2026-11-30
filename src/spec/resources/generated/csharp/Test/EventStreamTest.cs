@@ -123,20 +123,29 @@ public class EventStreamTest
         return data;
     }
 
-    [Fact]
-    public async Task BhvStreaming002AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
+    [Fact(
+        DisplayName = "AJSON lines stream yields one decoded item per line and skips blank lines"
+    )]
+    [Trait("bhv", "streaming002")]
+    public async Task AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\n\n  \nb\nc\n"));
     }
 
-    [Fact]
-    public async Task BhvStreaming003AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
+    [Fact(
+        DisplayName = "AJSON lines stream accepts CRLF line ends and a last line without a newline"
+    )]
+    [Trait("bhv", "streaming003")]
+    public async Task AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\r\nb\r\nc"));
     }
 
-    [Fact]
-    public async Task BhvStreaming004AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
+    [Fact(
+        DisplayName = "AJSON lines line that does not decode raises a serialization error naming its line"
+    )]
+    [Trait("bhv", "streaming004")]
+    public async Task AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
     {
         using JsonLinesStream<int> stream = new(
             Bytes("1\n2\nnope\n4\n"),
@@ -168,8 +177,11 @@ public class EventStreamTest
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad line");
     }
 
-    [Fact]
-    public async Task BhvStreaming005ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream()
+    [Fact(
+        DisplayName = "a line or event longer than the limit raises a serialization error and ends the stream"
+    )]
+    [Trait("bhv", "streaming005")]
+    public async Task ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream()
     {
         using JsonLinesStream<string> lines = new(
             Bytes("ok\n" + new string('x', 50) + "\nlater\n"),
@@ -194,8 +206,11 @@ public class EventStreamTest
         Assert.Empty(await DataOfAsync(events));
     }
 
-    [Fact]
-    public async Task BhvSse001AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault()
+    [Fact(
+        DisplayName = "an SSE stream yields the id event data and retry of each event with message as default"
+    )]
+    [Trait("bhv", "sse001")]
+    public async Task AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault()
     {
         List<EventStream.RawEvent> events = await ParseAsync(
             "id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n"
@@ -218,8 +233,11 @@ public class EventStreamTest
         Assert.Equal("one", first.Raw);
     }
 
-    [Fact]
-    public async Task BhvSse002AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
+    [Fact(
+        DisplayName = "an SSE stream joins consecutive data lines with a newline and skips comment lines"
+    )]
+    [Trait("bhv", "sse002")]
+    public async Task AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
     {
         List<EventStream.RawEvent> events = await ParseAsync(
             ": a comment\ndata: one\n: another\ndata: two\n\n"
@@ -229,8 +247,11 @@ public class EventStreamTest
         Assert.Equal("one\ntwo", events[0].Data);
     }
 
-    [Fact]
-    public async Task BhvSse003AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds()
+    [Fact(
+        DisplayName = "an SSE stream drops a leading byte order mark and accepts CRLF and CRLF line ends"
+    )]
+    [Trait("bhv", "sse003")]
+    public async Task AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds()
     {
         foreach (string end in new[] { "\n", "\r", "\r\n" })
         {
@@ -244,8 +265,11 @@ public class EventStreamTest
         Assert.Equal("x", (await ParseAsync("data:x\n\n"))[0].Data);
     }
 
-    [Fact]
-    public async Task BhvSse004AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept()
+    [Fact(
+        DisplayName = "an SSE event with an empty data buffer is not delivered but its id is kept"
+    )]
+    [Trait("bhv", "sse004")]
+    public async Task AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept()
     {
         EventStream.SseParser parser = new(
             new MemoryStream(Encoding.UTF8.GetBytes("id: 9\n\n")),
@@ -257,8 +281,11 @@ public class EventStreamTest
         Assert.Equal("9", parser.LastEventId);
     }
 
-    [Fact]
-    public async Task BhvSse005AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream()
+    [Fact(
+        DisplayName = "an SSE data payload that does not decode raises a serialization error and ends the stream"
+    )]
+    [Trait("bhv", "sse005")]
+    public async Task AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream()
     {
         Script script = new("data: 1\n\ndata: oops\n\ndata: 3\n\n");
         await using SseStream<int> stream = await SseStream<int>.OpenAsync(
@@ -293,8 +320,11 @@ public class EventStreamTest
         Assert.Null(await stream.AdvanceAsync(default));
     }
 
-    [Fact]
-    public void BhvSse008AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap()
+    [Fact(
+        DisplayName = "an SSE reconnect waits the server retry value else a delay that doubles up to a cap"
+    )]
+    [Trait("bhv", "sse008")]
+    public void AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap()
     {
         Assert.Equal(250L, SseStream<string>.ReconnectWaitMilliseconds(3, 1000, 250L, null, 0.0));
         Assert.Equal(1000L, SseStream<string>.ReconnectWaitMilliseconds(1, 1000, null, null, 0.0));
@@ -308,8 +338,11 @@ public class EventStreamTest
         Assert.Equal(5000L, SseStream<string>.ReconnectWaitMilliseconds(1, 1000, null, 5000L, 0.0));
     }
 
-    [Fact]
-    public async Task BhvSse009AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
+    [Fact(
+        DisplayName = "an SSEGET stream stops after five failed reconnects by default and raises the last failure"
+    )]
+    [Trait("bhv", "sse009")]
+    public async Task AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
     {
         Script script = new("");
         await using SseStream<string> stream = await SseAsync(script, Fast());
@@ -319,8 +352,9 @@ public class EventStreamTest
         Assert.Equal(6, script.LastIds.Count);
     }
 
-    [Fact]
-    public async Task BhvSse010AnSSEReconnectCounterResetsAfterAnEventIsReceived()
+    [Fact(DisplayName = "an SSE reconnect counter resets after an event is received")]
+    [Trait("bhv", "sse010")]
+    public async Task AnSSEReconnectCounterResetsAfterAnEventIsReceived()
     {
         Script script = new("data: a\n\n", "data: b\n\n", "data: c\n\n", "");
         await using SseStream<string> stream = await SseAsync(
@@ -340,8 +374,11 @@ public class EventStreamTest
         Assert.Equal(["a", "b", "c"], seen);
     }
 
-    [Fact]
-    public async Task BhvSse011AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()
+    [Fact(
+        DisplayName = "an SSE stream does not reconnect after a 204 a 4 xx or a non event stream response"
+    )]
+    [Trait("bhv", "sse011")]
+    public async Task AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()
     {
         Script none = new(NoContent());
         await using (SseStream<string> stream = await SseAsync(none, Fast()))
@@ -377,8 +414,11 @@ public class EventStreamTest
         Assert.Equal(2, wrongType.LastIds.Count);
     }
 
-    [Fact]
-    public async Task BhvSse014AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored()
+    [Fact(
+        DisplayName = "an SSE retry field that is not digits and an id containing NUL are ignored"
+    )]
+    [Trait("bhv", "sse014")]
+    public async Task AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored()
     {
         EventStream.SseParser parser = new(
             new MemoryStream(Encoding.UTF8.GetBytes("retry: 12x\nid: a\0b\ndata: x\n\n")),
@@ -394,8 +434,11 @@ public class EventStreamTest
         Assert.Null(parser.Retry);
     }
 
-    [Fact]
-    public async Task BhvSse016AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody()
+    [Fact(
+        DisplayName = "an SSE request with a body is reconnected only when reconnect is on never a single use body"
+    )]
+    [Trait("bhv", "sse016")]
+    public async Task AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody()
     {
         Script off = new("data: a\n\n", "data: b\n\n");
         await using (SseStream<string> stream = await SseAsync(off, Fast(), hasBody: true))
@@ -431,8 +474,11 @@ public class EventStreamTest
         Assert.Single(once.LastIds);
     }
 
-    [Fact]
-    public async Task BhvSse017AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId()
+    [Fact(
+        DisplayName = "an SSE event with an id and no data is not dispatched but updates the last event id"
+    )]
+    [Trait("bhv", "sse017")]
+    public async Task AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId()
     {
         Script script = new("data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", NoContent());
         await using SseStream<string> stream = await SseAsync(script, Fast());
@@ -442,8 +488,9 @@ public class EventStreamTest
         Assert.Equal(["", "2"], script.LastIds.GetRange(0, 2));
     }
 
-    [Fact]
-    public async Task BhvSse019AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded()
+    [Fact(DisplayName = "an SSE event cut off by the end of the connection is discarded")]
+    [Trait("bhv", "sse019")]
+    public async Task AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded()
     {
         List<EventStream.RawEvent> events = await ParseAsync("data: whole\n\ndata: cut off\n");
 
@@ -452,8 +499,9 @@ public class EventStreamTest
         Assert.Empty(await ParseAsync("data: no newline at all"));
     }
 
-    [Fact]
-    public async Task BhvSse021TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered()
+    [Fact(DisplayName = "the configured SSE terminator ends the stream and is not delivered")]
+    [Trait("bhv", "sse021")]
+    public async Task TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered()
     {
         Script script = new("data: a\n\ndata: [DONE]\n\ndata: b\n\n");
         await using SseStream<string> stream = await SseStream<string>.OpenAsync(
@@ -473,8 +521,11 @@ public class EventStreamTest
         Assert.Equal(["a"], await DataOfAsync(stream));
     }
 
-    [Fact]
-    public async Task BhvSse022AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected()
+    [Fact(
+        DisplayName = "an SSE error event raises the API error with the status and data and is not reconnected"
+    )]
+    [Trait("bhv", "sse022")]
+    public async Task AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected()
     {
         Script script = new(
             "event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n",
@@ -493,8 +544,9 @@ public class EventStreamTest
         Assert.Single(script.LastIds);
     }
 
-    [Fact]
-    public async Task BhvSse023AnUnknownSSEFieldIsIgnored()
+    [Fact(DisplayName = "an unknown SSE field is ignored")]
+    [Trait("bhv", "sse023")]
+    public async Task AnUnknownSSEFieldIsIgnored()
     {
         List<EventStream.RawEvent> events = await ParseAsync("mystery: 1\ndata: x\nanother\n\n");
 

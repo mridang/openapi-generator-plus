@@ -5,27 +5,31 @@ defmodule {{moduleName}}.ServerVariableTest do
   alias {{moduleName}}.ServerVariable
 
   describe "ServerVariable struct" do
-    test "bhv servers 017 exposes the default value description and enum values" do
+    @tag bhv: "servers017"
+    test "exposes the default value description and enum values" do
       variable = %ServerVariable{default_value: "prod"}
 
       assert variable.default_value == "prod"
     end
 
-    test "bhv servers 015 allows a null description" do
+    @tag bhv: "servers015"
+    test "allows a null description" do
       variable = %ServerVariable{default_value: "v1", description: nil}
 
       assert variable.description == nil
       assert variable.default_value == "v1"
     end
 
-    test "bhv servers 016 empty enum values means any value allowed" do
+    @tag bhv: "servers016"
+    test "empty enum values means any value allowed" do
       variable = %ServerVariable{default_value: "v1"}
 
       assert variable.description == nil
       assert variable.enum_values == []
     end
 
-    test "bhv langelixir 001 a server variable keeps its declared enum values after construction" do
+    @tag bhv: "langelixir001"
+    test "a server variable keeps its declared enum values after construction" do
       variable = %ServerVariable{
         default_value: "prod",
         description: "Deployment environment",
@@ -36,13 +40,15 @@ defmodule {{moduleName}}.ServerVariableTest do
       assert variable.enum_values == ["prod", "staging"]
     end
 
-    test "bhv servers 018 enum Values are exposed for validation" do
+    @tag bhv: "servers018"
+    test "enum Values are exposed for validation" do
       variable = %ServerVariable{default_value: "prod", enum_values: ["prod", "staging"]}
 
       assert variable.enum_values == ["prod", "staging"]
     end
 
-    test "bhv servers 024 a server variable freezes its enum values so they cannot be mutated" do
+    @tag bhv: "servers024"
+    test "a server variable freezes its enum values so they cannot be mutated" do
       variable = %ServerVariable{default_value: "prod", enum_values: ["prod", "staging"]}
 
       updated = %{variable | enum_values: ["dev"]}
@@ -51,7 +57,8 @@ defmodule {{moduleName}}.ServerVariableTest do
       assert variable.enum_values == ["prod", "staging"]
     end
 
-    test "bhv langelixir 002 a server variable must declare a default value and omitting it is an error" do
+    @tag bhv: "langelixir002"
+    test "a server variable must declare a default value and omitting it is an error" do
       assert_raise ArgumentError, fn ->
         struct!(ServerVariable, description: "missing default")
       end
@@ -59,7 +66,8 @@ defmodule {{moduleName}}.ServerVariableTest do
   end
 
   describe "equality" do
-    test "bhv servers 027 two server variables built with the same default description and allowed values are equal" do
+    @tag bhv: "servers027"
+    test "two server variables built with the same default description and allowed values are equal" do
       first = %ServerVariable{default_value: "prod", description: "env", enum_values: ["prod"]}
       second = %ServerVariable{default_value: "prod", description: "env", enum_values: ["prod"]}
 

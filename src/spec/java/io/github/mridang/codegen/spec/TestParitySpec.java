@@ -58,8 +58,9 @@ public class TestParitySpec {
       List<String> problems = ParityIdComparison.compare(present, catalogue, exceptions, ParityIdComparison.STRICT);
       assertThat(problems)
           .withFailMessage(
-              "The test suites of %s disagree with %s. Name every test from a catalogue id"
-                  + " (bhv<area><nnn>), or list the gap with a reason in %s:%n%s",
+              "The test suites of %s disagree with %s. Give every test its catalogue id in"
+                  + " the language's test metadata (a tag, trait, group, marker or `bhv:`"
+                  + " comment), or list the gap with a reason in %s:%n%s",
               present.keySet(), CATALOGUE_FILE, EXCEPTIONS_FILE, String.join("\n", problems))
           .isEmpty();
       return;

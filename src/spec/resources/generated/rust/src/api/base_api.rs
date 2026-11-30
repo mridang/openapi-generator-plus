@@ -1751,7 +1751,8 @@ fn is_valid_cookie_value(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn test_bhv_retries_029_falls_back_to_the_backoff_when_retry_after_is_not_understood() {
+    /* bhv: retries029 */
+    fn falls_back_to_the_backoff_when_retry_after_is_not_understood() {
         /* The first retry waits 0.5 s less up to 25% jitter when Retry-After is not understood. */
         for header in ["", "soon", "-5", "nan", "inf"] {
             let parsed = parse_retry_after(header, UNIX_EPOCH);
@@ -1809,7 +1810,8 @@ mod tests {
 
     /* F823: the retry policy. */
     #[test]
-    fn test_bhv_retries_021_retries_exactly_the_retryable_statuses() {
+    /* bhv: retries021 */
+    fn retries_exactly_the_retryable_statuses() {
         for status in [408, 409, 429, 500, 502, 503, 504, 599] {
             assert!(is_retryable_status(status), "status {}", status);
         }
@@ -1819,7 +1821,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_retries_022_retry_after_as_an_http_date_is_honoured() {
+    /* bhv: retries022 */
+    fn retry_after_as_an_http_date_is_honoured() {
         /* 784111777 is the Unix time of "Sun, 06 Nov 1994 08:49:37 GMT", the wall clock of this test. */
         let now = UNIX_EPOCH + Duration::from_secs(784_111_777);
         assert_eq!(Some(Duration::from_secs(7)), parse_retry_after(" 7 ", now));
@@ -1840,8 +1843,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_169_the_retry_pause_starts_at_half_a_second_doubles_each_attempt_and_caps_at_eight_seconds(
-    ) {
+    /* bhv: misc169 */
+    fn the_retry_pause_starts_at_half_a_second_doubles_each_attempt_and_caps_at_eight_seconds() {
         for attempt in 0u32..6 {
             let base_ms = (500u64 << attempt).min(8_000) as f64;
             let delay_ms = retry_delay(attempt, None, jitter_sample(true)).as_millis() as f64;
@@ -1853,8 +1856,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_retries_027_backoff_doubles_from_half_a_second_to_eight_seconds_with_quarter_jitter(
-    ) {
+    /* bhv: retries027 */
+    fn backoff_doubles_from_half_a_second_to_eight_seconds_with_quarter_jitter() {
         use std::time::Duration;
         for (attempt, base_ms) in [
             (0u32, 500u64),
@@ -1883,7 +1886,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_retries_030_the_retry_backoff_jitter_takes_at_most_a_quarter_off_the_delay() {
+    /* bhv: retries030 */
+    fn the_retry_backoff_jitter_takes_at_most_a_quarter_off_the_delay() {
         use std::time::Duration;
         for attempt in 0..5u32 {
             let base_ms = 500u64 * (1u64 << attempt);
@@ -1906,7 +1910,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_retries_041_the_retry_backoff_starts_at_half_a_second_doubles_up_to_eight_seconds_and_has_up_to_25_percent_jitter(
+    /* bhv: retries041 */
+    fn the_retry_backoff_starts_at_half_a_second_doubles_up_to_eight_seconds_and_has_up_to_25_percent_jitter(
     ) {
         use std::time::Duration;
         for _ in 0..50 {
@@ -1940,7 +1945,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_retries_023_retry_after_is_capped_at_60_seconds() {
+    /* bhv: retries023 */
+    fn retry_after_is_capped_at_60_seconds() {
         use std::time::Duration;
         assert_eq!(
             Duration::from_secs(3),
@@ -1953,7 +1959,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_misc_164_a_retry_whose_wait_fits_within_the_remaining_timeout_budget_is_sent() {
+    /* bhv: misc164 */
+    fn a_retry_whose_wait_fits_within_the_remaining_timeout_budget_is_sent() {
         let clock = FixedClock {
             wall: UNIX_EPOCH,
             at: Instant::now(),
@@ -2025,7 +2032,8 @@ mod tests {
     /* F1121: an explicit `Accept` header parameter beats both the configured
      * default (`text/plain`) and the negotiated value (`application/json`). */
     #[tokio::test]
-    async fn test_bhv_operations_008_a_default_accept_header_from_the_configuration_wins_over_the_operation_negotiated_accept(
+    /* bhv: operations008 */
+    async fn a_default_accept_header_from_the_configuration_wins_over_the_operation_negotiated_accept(
     ) {
         let client = Arc::new(AcceptCapturingClient {
             accept: std::sync::Mutex::new(None),
@@ -2117,9 +2125,10 @@ mod tests {
         (format!("http://{}", addr), accepted)
     }
 
-    /* retries042: a request that times out is sent once, even with a retry budget. */
+    /* a request that times out is sent once, even with a retry budget. */
     #[tokio::test]
-    async fn test_bhv_retries_042_a_timeout_is_not_retried() {
+    /* bhv: retries042 */
+    async fn a_timeout_is_not_retried() {
         let (base_url, accepted) = start_counting_silent_server();
         let transport = crate::transport_options::TransportOptionsBuilder::new()
             .timeout(Some(200))
@@ -2207,9 +2216,10 @@ mod tests {
         (base_url, captured)
     }
 
-    /* retries044: every retry carries a request id that differs from the attempts before it. */
+    /* every retry carries a request id that differs from the attempts before it. */
     #[tokio::test]
-    async fn test_bhv_retries_044_when_request_ids_are_supplied_each_retry_is_sent_with_an_identifier_that_differs_from_earlier_ones(
+    /* bhv: retries044 */
+    async fn when_request_ids_are_supplied_each_retry_is_sent_with_an_identifier_that_differs_from_earlier_ones(
     ) {
         let (base_url, captured) = start_flaky_request_id_server(2);
         let transport = crate::transport_options::TransportOptionsBuilder::new()
@@ -2268,11 +2278,11 @@ mod tests {
         );
     }
 
-    /* headers030: a default header in another case replaces the negotiated Accept
+    /* a default header in another case replaces the negotiated Accept
      * instead of being sent beside it. */
     #[tokio::test]
-    async fn test_bhv_headers_030_a_default_header_in_another_case_replaces_the_negotiated_one_instead_of_joining_it(
-    ) {
+    /* bhv: headers030 */
+    async fn a_default_header_in_another_case_replaces_the_negotiated_one_instead_of_joining_it() {
         let client = Arc::new(AcceptEntriesClient {
             entries: std::sync::Mutex::new(Vec::new()),
         });
@@ -2452,8 +2462,8 @@ mod tests {
 
     /* F830: an error names the method and path of the request, never its query. */
     #[tokio::test]
-    async fn test_bhv_errors_036_the_error_carries_the_method_and_the_path_without_the_query_string(
-    ) {
+    /* bhv: errors036 */
+    async fn the_error_carries_the_method_and_the_path_without_the_query_string() {
         let api = api_for(ScriptedClient::new(404));
 
         let err = api
@@ -2510,8 +2520,8 @@ mod tests {
      * that carries the response (status, headers, raw body) and the request
      * (method and path without the query). */
     #[tokio::test]
-    async fn test_bhv_errors_205_a_decode_failure_of_a_response_carries_the_status_the_headers_and_the_raw_body(
-    ) {
+    /* bhv: errors205 */
+    async fn a_decode_failure_of_a_response_carries_the_status_the_headers_and_the_raw_body() {
         let mut headers = HashMap::new();
         headers.insert("content-type".to_string(), "application/json".to_string());
         headers.insert("x-trace".to_string(), "t1".to_string());
@@ -2571,7 +2581,8 @@ mod tests {
      * per-operation server reaches its own host and the client base URL is
      * never prepended. */
     #[tokio::test]
-    async fn test_bhv_errors_027_an_absolute_url_in_a_path_bypasses_the_client_base_url() {
+    /* bhv: errors027 */
+    async fn an_absolute_url_in_a_path_bypasses_the_client_base_url() {
         let client = Arc::new(UrlCapturingClient {
             url: std::sync::Mutex::new(None),
         });
@@ -2595,7 +2606,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_errors_057_a_network_failure_error_carries_the_request_method_and_path() {
+    /* bhv: errors057 */
+    async fn a_network_failure_error_carries_the_request_method_and_path() {
         let api = api_for(ScriptedClient::custom(200, true, 0));
 
         let err = api
@@ -2612,8 +2624,8 @@ mod tests {
 
     /* F827: the per-call timeout, retry budget and headers replace the client's. */
     #[tokio::test]
-    async fn test_bhv_authintegration_003_a_scheme_credential_wins_over_the_client_authenticator_which_is_the_fallback(
-    ) {
+    /* bhv: authintegration003 */
+    async fn a_scheme_credential_wins_over_the_client_authenticator_which_is_the_fallback() {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
         let mut headers = HashMap::new();
@@ -2633,8 +2645,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_retries_014_a_per_call_max_retries_of_0_disables_the_retries_the_transport_allows(
-    ) {
+    /* bhv: retries014 */
+    async fn a_per_call_max_retries_of_0_disables_the_retries_the_transport_allows() {
         let client = ScriptedClient::custom(500, false, 2);
         let api = api_for(client.clone());
 
@@ -2650,8 +2662,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_misc_229_a_per_call_max_retries_value_overrides_the_client_setting_for_that_call(
-    ) {
+    /* bhv: misc229 */
+    async fn a_per_call_max_retries_value_overrides_the_client_setting_for_that_call() {
         let client = ScriptedClient::new(500);
         let api = api_for(client.clone());
 
@@ -2667,8 +2679,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_misc_171_a_per_call_retry_count_above_the_transport_limit_applies_to_that_call_and_allows_more(
-    ) {
+    /* bhv: misc171 */
+    async fn a_per_call_retry_count_above_the_transport_limit_applies_to_that_call_and_allows_more()
+    {
         let client = ScriptedClient::custom(500, false, 1);
         let api = api_for(client.clone());
 
@@ -2684,7 +2697,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_retries_033_the_last_network_error_is_reported_once_the_retries_are_spent() {
+    /* bhv: retries033 */
+    async fn the_last_network_error_is_reported_once_the_retries_are_spent() {
         let client = ScriptedClient::custom(200, true, 2);
         let api = api_for(client.clone());
 
@@ -2711,10 +2725,10 @@ mod tests {
 
     impl std::error::Error for TlsCause {}
 
-    /* misc161: a request that never got a response is sent again only for an idempotent method. */
+    /* a request that never got a response is sent again only for an idempotent method. */
     #[tokio::test]
-    async fn test_bhv_misc_161_after_a_dropped_connection_a_post_or_patch_is_sent_once_while_query_is_replayed(
-    ) {
+    /* bhv: misc161 */
+    async fn after_a_dropped_connection_a_post_or_patch_is_sent_once_while_query_is_replayed() {
         for method in ["GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"] {
             let client = ScriptedClient::custom(200, true, 2);
             let api = api_for(client.clone());
@@ -2752,10 +2766,10 @@ mod tests {
         }
     }
 
-    /* misc170: a TLS or certificate failure is a network error that is never retried. */
+    /* a TLS or certificate failure is a network error that is never retried. */
     #[test]
-    fn test_bhv_misc_170_a_tls_or_certificate_failure_is_a_network_error_on_the_first_attempt_and_is_never_retried(
-    ) {
+    /* bhv: misc170 */
+    fn a_tls_or_certificate_failure_is_a_network_error_on_the_first_attempt_and_is_never_retried() {
         let tls = crate::errors::NetworkError::try_from(crate::errors::ApiError::transport(
             crate::errors::api_error::TransportFailure::Network,
             "error sending request".to_string(),
@@ -2840,7 +2854,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_retries_034_a_string_body_is_sent_again_unchanged_on_every_retry() {
+    /* bhv: retries034 */
+    async fn a_string_body_is_sent_again_unchanged_on_every_retry() {
         let client = Arc::new(BodyRecordingClient {
             bodies: std::sync::Mutex::new(Vec::new()),
         });
@@ -2870,7 +2885,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_transport_002_the_timeout_reaches_the_transport_for_this_call_only() {
+    /* bhv: transport002 */
+    async fn the_timeout_reaches_the_transport_for_this_call_only() {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
         let before = std::time::Instant::now();
@@ -2888,7 +2904,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_retries_043_an_unauthorized_response_is_returned_after_one_request_when_no_authenticator_can_refresh(
+    /* bhv: retries043 */
+    async fn an_unauthorized_response_is_returned_after_one_request_when_no_authenticator_can_refresh(
     ) {
         let client = ScriptedClient::new(401);
         let api = api_for(client.clone());
@@ -2904,8 +2921,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_headers_031_a_request_header_value_with_a_carriage_return_or_line_feed_is_refused_before_sending(
-    ) {
+    /* bhv: headers031 */
+    async fn a_request_header_value_with_a_carriage_return_or_line_feed_is_refused_before_sending()
+    {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
         let mut params = call_params(CallOptions::default());
@@ -2923,7 +2941,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_transport_070_a_per_call_timeout_is_passed_to_the_transport_and_never_exceeded_by_the_request_deadline(
+    /* bhv: transport070 */
+    async fn a_per_call_timeout_is_passed_to_the_transport_and_never_exceeded_by_the_request_deadline(
     ) {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
@@ -2946,7 +2965,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_options_057_a_per_call_timeout_below_one_millisecond_is_refused() {
+    /* bhv: options057 */
+    async fn a_per_call_timeout_below_one_millisecond_is_refused() {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
 
@@ -2963,7 +2983,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_retries_009_timeout_and_max_retries_reach_the_transport() {
+    /* bhv: retries009 */
+    async fn timeout_and_max_retries_reach_the_transport() {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
 
@@ -3020,7 +3041,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_operations_017_a_text_plain_response_returns_a_string() {
+    /* bhv: operations017 */
+    async fn a_text_plain_response_returns_a_string() {
         assert_eq!(
             string_result("hello world", "text/plain").await.as_deref(),
             Some("hello world")
@@ -3028,7 +3050,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_operations_161_a_text_plain_response_is_returned_as_raw_text_and_never_decoded_even_if_it_looks_like_base64(
+    /* bhv: operations161 */
+    async fn a_text_plain_response_is_returned_as_raw_text_and_never_decoded_even_if_it_looks_like_base64(
     ) {
         assert_eq!(
             string_result("abcd", "text/plain; charset=utf-8")
@@ -3039,7 +3062,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_serialization_128_a_response_declared_as_bytes_or_string_is_returned_unchanged_whatever_its_content_type(
+    /* bhv: serialization128 */
+    async fn a_response_declared_as_bytes_or_string_is_returned_unchanged_whatever_its_content_type(
     ) {
         assert_eq!(
             string_result("<item id=\"1\"/>", "application/xml")
@@ -3050,8 +3074,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_misc_081_a_string_result_under_a_binary_content_type_is_the_decoded_body_never_base64_text(
-    ) {
+    /* bhv: misc081 */
+    async fn a_string_result_under_a_binary_content_type_is_the_decoded_body_never_base64_text() {
         assert_eq!(
             string_result("aGVsbG8=", "application/pdf")
                 .await
@@ -3071,7 +3095,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_021_serializes_form_urlencoded_body() {
+    /* bhv: serializationwire021 */
+    fn serializes_form_urlencoded_body() {
         let json_bytes = encode_form_pairs(&[("name", serde_json::json!("alice"))]);
         let result = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded").unwrap();
         assert!(result.is_some());
@@ -3086,7 +3111,8 @@ mod tests {
     /* A space in an application/x-www-form-urlencoded value MUST be encoded
      * as `+`, not `%20`. */
     #[test]
-    fn test_bhv_serializationwire_012_a_form_urlencoded_body_encodes_a_space_as_plus_not_20() {
+    /* bhv: serializationwire012 */
+    fn a_form_urlencoded_body_encodes_a_space_as_plus_not_20() {
         let json_bytes = encode_form_pairs(&[("full name", serde_json::json!("Ada Lovelace"))]);
         let result = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded").unwrap();
         let body_str = String::from_utf8(result.unwrap()).unwrap();
@@ -3101,7 +3127,8 @@ mod tests {
     /* An array form field MUST serialize as repeated keys (`tags=a&tags=b`),
      * never a bracketed/joined `tags=[a, b]` or `tags=a,b`. */
     #[test]
-    fn test_bhv_serializationwire_053_an_array_form_field_emits_repeated_keys() {
+    /* bhv: serializationwire053 */
+    fn an_array_form_field_emits_repeated_keys() {
         let json_bytes = encode_form_pairs(&[
             ("nickname", serde_json::json!("Rex")),
             ("tags", serde_json::json!(["fluffy", "good boy"])),
@@ -3132,7 +3159,8 @@ mod tests {
     /* An optional field whose value is null/absent MUST be omitted entirely,
      * with no empty `note=` pair on the wire. */
     #[test]
-    fn test_bhv_serializationwire_011_form_optional_null_field_is_omitted() {
+    /* bhv: serializationwire011 */
+    fn form_optional_null_field_is_omitted() {
         let json_bytes = encode_form_pairs(&[
             ("nickname", serde_json::json!("Rex")),
             ("note", serde_json::Value::Null),
@@ -3152,7 +3180,8 @@ mod tests {
     /* A nested object has no defined form encoding: it is rejected with a
      * SerializationError instead of being written as compact JSON text. */
     #[test]
-    fn test_bhv_serializationwire_014_form_urlencoded_body_rejects_a_nested_object_field() {
+    /* bhv: serializationwire014 */
+    fn form_urlencoded_body_rejects_a_nested_object_field() {
         let json_bytes = encode_form_pairs(&[("location", serde_json::json!({"lat": 1.5}))]);
         let err = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded")
             .expect_err("a nested object must be rejected");
@@ -3166,7 +3195,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_024_a_text_plain_body_is_serialized_as_text() {
+    /* bhv: serializationwire024 */
+    fn a_text_plain_body_is_serialized_as_text() {
         let body = b"hello world".to_vec();
         let result = serialize_body(Some(body), "text/plain").unwrap();
         assert!(result.is_some());
@@ -3175,7 +3205,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationwire_006_empty_binary_body_yields_null() {
+    /* bhv: serializationwire006 */
+    fn empty_binary_body_yields_null() {
         let body = vec![0x01, 0x02, 0x03];
         let result = serialize_body(Some(body.clone()), "application/octet-stream").unwrap();
         assert!(result.is_some());
@@ -3183,8 +3214,9 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_langrust_001_a_body_that_is_already_serialized_json_text_is_sent_without_being_serialized_a_second_time(
-    ) {
+    /* bhv: langrust001 */
+    fn a_body_that_is_already_serialized_json_text_is_sent_without_being_serialized_a_second_time()
+    {
         let body = b"{\"key\":\"value\"}".to_vec();
         let result = serialize_body(Some(body.clone()), "application/json").unwrap();
         assert!(result.is_some());
@@ -3192,14 +3224,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_operations_016_sends_no_body_when_null() {
+    /* bhv: operations016 */
+    fn sends_no_body_when_null() {
         let result = serialize_body(None, "application/json").unwrap();
         assert!(result.is_none());
     }
 
     #[test]
-    fn test_bhv_serializationparam_060_maybe_allow_reserved_wraps_only_when_allow_reserved_is_true()
-    {
+    /* bhv: serializationparam060 */
+    fn maybe_allow_reserved_wraps_only_when_allow_reserved_is_true() {
         let query = build_query_string(&[("q".to_string(), "a:b/c".to_string(), false)]);
         assert_eq!(query, "q=a%3Ab%2Fc");
         let query = build_query_string(&[("q".to_string(), "a:b/c".to_string(), true)]);
@@ -3207,8 +3240,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationparam_107_a_query_value_keeps_only_unreserved_characters_literal_and_percent_encodes_sub_delimiters(
-    ) {
+    /* bhv: serializationparam107 */
+    fn a_query_value_keeps_only_unreserved_characters_literal_and_percent_encodes_sub_delimiters() {
         /* The unreserved set (ALPHA, DIGIT, '-', '.', '_', '~') stays literal; every
          * other sub-delimiter, including * ! ' ( ), is percent-encoded. */
         let query =
@@ -3294,7 +3327,8 @@ mod tests {
 
     /* A failed re-authentication leaves the 401 as the error of the call. */
     #[tokio::test]
-    async fn test_bhv_authintegration_001_a_failed_re_authentication_leaves_the_401_as_it_is() {
+    /* bhv: authintegration001 */
+    async fn a_failed_re_authentication_leaves_the_401_as_it_is() {
         let client = ScriptedClient::new(401);
         let config = ConfigurationBuilder::new()
             .base_url("http://localhost")
@@ -3319,8 +3353,8 @@ mod tests {
 
     /* A per-call authenticator handed to invoke_api replaces the client-level one. */
     #[tokio::test]
-    async fn test_bhv_authintegration_013_a_per_call_auth_option_overrides_the_client_level_authenticator(
-    ) {
+    /* bhv: authintegration013 */
+    async fn a_per_call_auth_option_overrides_the_client_level_authenticator() {
         let client = ScriptedClient::new(200);
         let config = ConfigurationBuilder::new()
             .base_url("http://localhost")
@@ -3350,8 +3384,8 @@ mod tests {
     /* F857: with no credential for the operation's scheme, the call falls back to
      * the client-level authenticator. */
     #[tokio::test]
-    async fn test_bhv_authintegration_008_a_call_with_no_scheme_credential_falls_back_to_the_client_level_authenticator(
-    ) {
+    /* bhv: authintegration008 */
+    async fn a_call_with_no_scheme_credential_falls_back_to_the_client_level_authenticator() {
         let client = ScriptedClient::new(200);
         let config = ConfigurationBuilder::new()
             .base_url("http://localhost")
@@ -3377,7 +3411,8 @@ mod tests {
 
     /* Each operation resolves the credential of the scheme it names, and the schemes do not cross. */
     #[test]
-    fn test_bhv_authintegration_007_each_operation_sends_the_credential_of_its_own_scheme() {
+    /* bhv: authintegration007 */
+    fn each_operation_sends_the_credential_of_its_own_scheme() {
         let config = ConfigurationBuilder::new()
             .base_url("http://localhost")
             .build();
@@ -3402,8 +3437,8 @@ mod tests {
 
     /* The first listed scheme the client holds supplies the credential. */
     #[test]
-    fn test_bhv_authintegration_014_resolves_the_credential_of_the_first_listed_scheme_the_client_holds(
-    ) {
+    /* bhv: authintegration014 */
+    fn resolves_the_credential_of_the_first_listed_scheme_the_client_holds() {
         let config = ConfigurationBuilder::new()
             .base_url("http://localhost")
             .build();
@@ -3421,15 +3456,16 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_006_query_names_and_values_percent_encode_reserved_and_space_characters_so_a_value_cannot_add_a_parameter(
+    /* bhv: serialization006 */
+    fn query_names_and_values_percent_encode_reserved_and_space_characters_so_a_value_cannot_add_a_parameter(
     ) {
         let query = super::build_query_string(&[("a&b=c".to_string(), "x&y z".to_string(), false)]);
         assert_eq!(query, "a%26b%3Dc=x%26y%20z");
     }
 
     #[test]
-    fn test_bhv_serialization_007_a_literal_plus_sign_is_sent_as_2_b_and_non_ascii_text_as_percent_encoded_utf_8_bytes(
-    ) {
+    /* bhv: serialization007 */
+    fn a_literal_plus_sign_is_sent_as_2_b_and_non_ascii_text_as_percent_encoded_utf_8_bytes() {
         let query =
             super::build_query_string(&[("q".to_string(), "1+2 \u{e9}".to_string(), false)]);
         assert_eq!(query, "q=1%2B2%20%C3%A9");
@@ -3526,7 +3562,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_hooks_001_without_a_hook_set_a_call_sends_the_same_headers_and_returns_the_same_result_as_before(
+    /* bhv: hooks001 */
+    async fn without_a_hook_set_a_call_sends_the_same_headers_and_returns_the_same_result_as_before(
     ) {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
@@ -3548,8 +3585,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_hooks_002_start_is_called_once_per_call_with_the_operation_id_method_and_url_without_its_query(
-    ) {
+    /* bhv: hooks002 */
+    async fn start_is_called_once_per_call_with_the_operation_id_method_and_url_without_its_query()
+    {
         let (hook, seen) = LogHook::new();
         let api = hooked_api(ScriptedClient::new(200), "http://localhost", hook);
 
@@ -3568,8 +3606,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_hooks_003_server_address_is_the_host_without_port_and_without_the_brackets_of_an_ipv6_literal(
-    ) {
+    /* bhv: hooks003 */
+    async fn server_address_is_the_host_without_port_and_without_the_brackets_of_an_ipv6_literal() {
         for (base, address) in [
             ("http://[::1]:8080", "::1"),
             ("HTTP://Example.COM:81", "example.com"),
@@ -3591,8 +3629,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_hooks_021_the_url_given_to_the_hook_never_carries_the_query_string_or_the_fragment(
-    ) {
+    /* bhv: hooks021 */
+    async fn the_url_given_to_the_hook_never_carries_the_query_string_or_the_fragment() {
         let (hook, seen) = LogHook::new();
         let api = hooked_api(ScriptedClient::new(200), "http://localhost", hook);
         let params = InvokeApiParams {
@@ -3610,7 +3648,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_hooks_004_a_header_the_hook_sets_reaches_the_server() {
+    /* bhv: hooks004 */
+    async fn a_header_the_hook_sets_reaches_the_server() {
         let client = ScriptedClient::new(200);
         let (hook, _) = LogHook::with(vec![("X-Hook", "set")], false, false);
         let api = hooked_api(client.clone(), "http://localhost", hook);
@@ -3626,8 +3665,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_hooks_005_start_sees_the_final_header_set_and_can_replace_one_of_its_headers()
-    {
+    /* bhv: hooks005 */
+    async fn start_sees_the_final_header_set_and_can_replace_one_of_its_headers() {
         let client = ScriptedClient::new(200);
         let (hook, seen) = LogHook::with(vec![("X-Call", "from-hook")], false, false);
         let api = hooked_api(client.clone(), "http://localhost", hook);
@@ -3657,8 +3696,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_hooks_017_finish_is_called_when_the_request_body_cannot_be_encoded_and_nothing_is_sent(
-    ) {
+    /* bhv: hooks017 */
+    async fn finish_is_called_when_the_request_body_cannot_be_encoded_and_nothing_is_sent() {
         let client = ScriptedClient::new(200);
         let (hook, seen) = LogHook::new();
         let api = hooked_api(client.clone(), "http://localhost", hook);
@@ -3688,8 +3727,8 @@ mod tests {
     /* -- form-urlencoded keys and values (chunk 15) -- */
 
     #[test]
-    fn test_bhv_serialization_122_a_form_urlencoded_body_repeats_the_key_for_each_array_element_keeping_the_pairs_order(
-    ) {
+    /* bhv: serialization122 */
+    fn a_form_urlencoded_body_repeats_the_key_for_each_array_element_keeping_the_pairs_order() {
         let json_bytes = encode_form_pairs(&[
             ("tags", serde_json::json!(["a", "b"])),
             ("n", serde_json::json!("1")),
@@ -3701,8 +3740,9 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serialization_125_form_keys_and_values_percent_encode_reserved_characters_and_a_literal_plus_sign_is_encoded(
-    ) {
+    /* bhv: serialization125 */
+    fn form_keys_and_values_percent_encode_reserved_characters_and_a_literal_plus_sign_is_encoded()
+    {
         let json_bytes = encode_form_pairs(&[("q", serde_json::json!("a+b&c"))]);
         let result = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded")
             .unwrap()
@@ -3789,8 +3829,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_misc_166_a_call_that_disables_its_deadline_is_not_cut_short_while_it_waits_to_retry(
-    ) {
+    /* bhv: misc166 */
+    async fn a_call_that_disables_its_deadline_is_not_cut_short_while_it_waits_to_retry() {
         let (origin, origin_url) = bind_local_server();
         let log = Arc::new(std::sync::Mutex::new(Vec::new()));
         serve_scripted(
@@ -3814,8 +3854,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_misc_167_a_request_still_receiving_a_retryable_status_is_attempted_up_to_the_limit_then_fails(
-    ) {
+    /* bhv: misc167 */
+    async fn a_request_still_receiving_a_retryable_status_is_attempted_up_to_the_limit_then_fails()
+    {
         let (origin, origin_url) = bind_local_server();
         let log = Arc::new(std::sync::Mutex::new(Vec::new()));
         serve_scripted(
@@ -3842,8 +3883,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_misc_168_with_no_retry_setting_a_failing_request_is_sent_three_times_with_pauses_between(
-    ) {
+    /* bhv: misc168 */
+    async fn with_no_retry_setting_a_failing_request_is_sent_three_times_with_pauses_between() {
         let (origin, origin_url) = bind_local_server();
         let log = Arc::new(std::sync::Mutex::new(Vec::new()));
         serve_scripted(
@@ -3998,8 +4039,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_013_an_sse_reconnect_rebuilds_the_headers_so_a_refreshed_token_is_the_one_sent(
-    ) {
+    /* bhv: sse013 */
+    async fn an_sse_reconnect_rebuilds_the_headers_so_a_refreshed_token_is_the_one_sent() {
         use futures_util::StreamExt as _;
         let client = Arc::new(EventClient {
             sent: std::sync::Mutex::new(Vec::new()),

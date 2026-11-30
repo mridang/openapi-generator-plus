@@ -763,7 +763,8 @@ void main() {
 
   group('BaseApi', () {
     test(
-      'bhv langdart 010 each failing status is dispatched to the error type declared for it',
+      'each failing status is dispatched to the error type declared for it',
+      tags: ['langdart010'],
       () async {
         // The Chasm mock serves only these status routes. Every status-to-exception
         // pair is pinned without a server by bhv errors 006 in the api error test.
@@ -816,7 +817,8 @@ void main() {
      * ApiException carries null for both. The `== null` assertions below
      * only compile when the fields are typed as nullable. */
     test(
-      'bhv langdart 011 an API exception exposes its response body and headers as nullable values',
+      'an API exception exposes its response body and headers as nullable values',
+      tags: ['langdart011'],
       () async {
         final client = DefaultApiClient();
         try {
@@ -841,7 +843,8 @@ void main() {
     // reject an empty / whitespace-only token at construction so it can
     // never emit a bare `Authorization: Bearer ` header.
     test(
-      'bhv langdart 012 a bearer authenticator refuses an empty or whitespace only token at construction',
+      'a bearer authenticator refuses an empty or whitespace only token at construction',
+      tags: ['langdart012'],
       () {
         expect(
           () => BearerAuthenticator(host: 'https://api.example.com', token: ''),
@@ -864,7 +867,8 @@ void main() {
     );
 
     test(
-      'bhv misc 195 a whitespace only token from a token provider is rejected when the request is made',
+      'a whitespace only token from a token provider is rejected when the request is made',
+      tags: ['misc195'],
       () {
         expect(
           () => BearerAuthenticator(host: 'https://api.example.com', token: ''),
@@ -886,7 +890,7 @@ void main() {
       },
     );
 
-    test('bhv errors 034 parses JSON error body', () async {
+    test('parses JSON error body', tags: ['errors034'], () async {
       final config = ConfigurationBuilder()
           .baseUrl('$chasmHttpUrl/test/status/400')
           .build();
@@ -904,22 +908,27 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 004 deserializes JSON response', () async {
-      final client = DefaultApiClient();
-      final resp = await client.sendRequest(
-        'GET',
-        '$chasmHttpUrl/test/echo',
-        {},
-        null,
-      );
-      expect(resp.body, isNotEmpty);
+    test(
+      'deserializes JSON response',
+      tags: ['serializationwire004'],
+      () async {
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$chasmHttpUrl/test/echo',
+          {},
+          null,
+        );
+        expect(resp.body, isNotEmpty);
 
-      final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
-      expect(parsed['method'], equals('GET'));
-    });
+        final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
+        expect(parsed['method'], equals('GET'));
+      },
+    );
 
     test(
-      'bhv serializationwire 019 returns raw string for non JSON response',
+      'returns raw string for non JSON response',
+      tags: ['serializationwire019'],
       () async {
         final client = DefaultApiClient();
         final resp = await client.sendRequest(
@@ -933,7 +942,8 @@ void main() {
     );
 
     test(
-      'bhv misc 065 scheme credentials are copied when the API is built so later map changes do not reach it',
+      'scheme credentials are copied when the API is built so later map changes do not reach it',
+      tags: ['misc065'],
       () async {
         final schemes = <String, Authenticator>{
           'petStoreBearer': _BaseApiAuth(
@@ -963,7 +973,7 @@ void main() {
       },
     );
 
-    test('bhv authintegration 010 forwards auth headers', () async {
+    test('forwards auth headers', tags: ['authintegration010'], () async {
       final auth = _BaseApiAuth(
         headers: {'Authorization': 'Bearer test-token'},
       );
@@ -985,7 +995,8 @@ void main() {
     });
 
     test(
-      'bhv authintegration 018 a configured client authenticator is applied to a secured operation',
+      'a configured client authenticator is applied to a secured operation',
+      tags: ['authintegration018'],
       () async {
         String? receivedAuth;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1024,7 +1035,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 019 an invalid auth cookie fails the call before any request is sent',
+      'an invalid auth cookie fails the call before any request is sent',
+      tags: ['authintegration019'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1060,7 +1072,8 @@ void main() {
     );
 
     test(
-      'bhv misc 191 an auth cookie with a character RFC 6265 forbids raises an argument error not an API error',
+      'an auth cookie with a character RFC 6265 forbids raises an argument error not an API error',
+      tags: ['misc191'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1098,7 +1111,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 017 sets Cookie header from auth cookies',
+      'sets Cookie header from auth cookies',
+      tags: ['authintegration017'],
       () async {
         String? receivedCookie;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1131,7 +1145,8 @@ void main() {
     );
 
     test(
-      'bhv misc 192 an auth cookie made only of legal cookie octets is sent exactly as given',
+      'an auth cookie made only of legal cookie octets is sent exactly as given',
+      tags: ['misc192'],
       () async {
         String? receivedCookie;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1163,7 +1178,7 @@ void main() {
       },
     );
 
-    test('bhv serializationwire 002 appends query params to URL', () async {
+    test('appends query params to URL', tags: ['serializationwire002'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       String? receivedQuery;
       server.listen((request) {
@@ -1201,7 +1216,8 @@ void main() {
     // ApiException exposes getTypedErrorBody<T>(fromJson) which deserialises the
     // response body into a typed model when the server returned JSON.
     test(
-      'bhv errors 029 get Typed Error Body deserializes the raw body into the requested type',
+      'get Typed Error Body deserializes the raw body into the requested type',
+      tags: ['errors029'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1237,7 +1253,8 @@ void main() {
     );
 
     test(
-      'bhv errors 028 get typed error body returns null for empty body',
+      'get typed error body returns null for empty body',
+      tags: ['errors028'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1272,7 +1289,8 @@ void main() {
     // Every operation method has a sibling `<op>WithHttpInfo` that returns an
     // `ApiResult<T>` exposing status, data, raw body, and headers.
     test(
-      'bhv operations 018 the with http info variant returns a result with status data headers and raw body',
+      'the with http info variant returns a result with status data headers and raw body',
+      tags: ['operations018'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1311,7 +1329,8 @@ void main() {
     // -- OptionalAuthParamTests --
 
     test(
-      'bhv authintegration 002 a per call HTTP aware authenticator is given the APIs client',
+      'a per call HTTP aware authenticator is given the APIs client',
+      tags: ['authintegration002'],
       () async {
         final transport = _CapturingApiClient();
         final recorder = _ClientRecordingAuth();
@@ -1326,7 +1345,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 009 falls back to client level authenticator when no per call auth is supplied',
+      'falls back to client level authenticator when no per call auth is supplied',
+      tags: ['authintegration009'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAuth;
@@ -1363,7 +1383,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 013 a per call auth option overrides the client level authenticator',
+      'a per call auth option overrides the client level authenticator',
+      tags: ['authintegration013'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAuth;
@@ -1409,7 +1430,8 @@ void main() {
      * the client, a secured operation (addPet) is invoked, and we assert the
      * outgoing Authorization header carried the bearer token. */
     test(
-      'bhv authintegration 006 configured bearer authenticator is applied to a secured operation',
+      'configured bearer authenticator is applied to a secured operation',
+      tags: ['authintegration006'],
       () async {
         String? receivedAuth;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1459,7 +1481,8 @@ void main() {
      * authenticator. A configured client credential MUST reach the wire — the
      * regression that silently dropped auth on every inherited-security op. */
     test(
-      'bhv authintegration 012 inherited security operation applies the configured client authenticator',
+      'inherited security operation applies the configured client authenticator',
+      tags: ['authintegration012'],
       () async {
         String? receivedAuth;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1511,7 +1534,8 @@ void main() {
      * path. The configured authenticator sets a header, a query param, AND a
      * cookie so all three credential channels are checked. */
     test(
-      'bhv authintegration 005 the client authenticator is suppressed on an operation with empty security',
+      'the client authenticator is suppressed on an operation with empty security',
+      tags: ['authintegration005'],
       () async {
         String? receivedAuth;
         String? receivedApiKeyHeader;
@@ -1579,7 +1603,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 004 appends auth cookies to a Cookie header the operation already set',
+      'appends auth cookies to a Cookie header the operation already set',
+      tags: ['authintegration004'],
       () async {
         String? receivedCookie;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1617,7 +1642,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 015 an operation with empty security suppresses a configured API key authenticator',
+      'an operation with empty security suppresses a configured API key authenticator',
+      tags: ['authintegration015'],
       () async {
         String? receivedApiKeyHeader;
         String? receivedQuery;
@@ -1656,7 +1682,8 @@ void main() {
     );
 
     test(
-      'bhv transport 067 a successful response with no body is returned as a success with an empty body',
+      'a successful response with no body is returned as a success with an empty body',
+      tags: ['transport067'],
       () async {
         final client = DefaultApiClient();
         final resp = await client.sendRequest(
@@ -1670,7 +1697,7 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 183 handles null', () async {
+    test('handles null', tags: ['serializationobject183'], () async {
       final client = DefaultApiClient();
       final resp = await client.sendRequest(
         'GET',
@@ -1682,7 +1709,8 @@ void main() {
     });
 
     test(
-      'bhv operations 131 a request with no body sends no Content Type header',
+      'a request with no body sends no Content Type header',
+      tags: ['operations131'],
       () async {
         String? contentType = 'unset';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1712,45 +1740,49 @@ void main() {
       },
     );
 
-    test('bhv operations 002 all headers from selector flow through', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      Map<String, String> receivedHeaders = {};
-      server.listen((request) {
-        request.headers.forEach((name, values) {
-          receivedHeaders[name] = values.first;
+    test(
+      'all headers from selector flow through',
+      tags: ['operations002'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        Map<String, String> receivedHeaders = {};
+        server.listen((request) {
+          request.headers.forEach((name, values) {
+            receivedHeaders[name] = values.first;
+          });
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+            ..close();
         });
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{"id":1,"name":"Fido","photoUrls":[]}')
-          ..close();
-      });
 
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-        await api.getPetById(1, null, null);
-        expect(
-          receivedHeaders.containsKey('accept'),
-          isTrue,
-          reason: 'Expected Accept header from selector',
-        );
-        /* GET requests carry no body, so the SDK strips the
+          await api.getPetById(1, null, null);
+          expect(
+            receivedHeaders.containsKey('accept'),
+            isTrue,
+            reason: 'Expected Accept header from selector',
+          );
+          /* GET requests carry no body, so the SDK strips the
          * Content-Type header before sending (DefaultApiClient drops
          * it whenever body == null). This matches RFC 7231 §3.1.1.5
          * and the behaviour of the Java / Kotlin / C# SDKs. */
-        expect(
-          receivedHeaders.containsKey('content-type'),
-          isFalse,
-          reason: 'GET without body must not carry Content-Type',
-        );
-      } finally {
-        await server.close();
-      }
-    });
+          expect(
+            receivedHeaders.containsKey('content-type'),
+            isFalse,
+            reason: 'GET without body must not carry Content-Type',
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     /* Gap R5-1 (canonical): a config-level default header must win over the
      * operation's negotiated Accept/Content-Type. BaseApi applies
@@ -1759,7 +1791,8 @@ void main() {
      * negotiated application/json. Dart already merges in this order, so this
      * is GREEN; the assertion locks the precedence fleet-wide. */
     test(
-      'bhv options 001 config default header overrides operation negotiated Accept',
+      'config default header overrides operation negotiated Accept',
+      tags: ['options001'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAccept;
@@ -1796,7 +1829,8 @@ void main() {
     );
 
     test(
-      'bhv headers 030 a default header in another case replaces the negotiated one instead of joining it',
+      'a default header in another case replaces the negotiated one instead of joining it',
+      tags: ['headers030'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
         final api = BaseApi(
@@ -1821,7 +1855,8 @@ void main() {
     );
 
     test(
-      'bhv operations 004 an explicit Accept header parameter beats the config default and the negotiated Accept',
+      'an explicit Accept header parameter beats the config default and the negotiated Accept',
+      tags: ['operations004'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAccept;
@@ -1855,7 +1890,8 @@ void main() {
     );
 
     test(
-      'bhv errors 035 a text plain body for a model return is rejected naming the content type',
+      'a text plain body for a model return is rejected naming the content type',
+      tags: ['errors035'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1894,7 +1930,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 005 vendor JSON media types such as application problem json are parsed as JSON',
+      'vendor JSON media types such as application problem json are parsed as JSON',
+      tags: ['serializationwire005'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1928,7 +1965,8 @@ void main() {
     );
 
     test(
-      'bhv errors 054 an unexpected content type error names the operation rather than the HTTP verb',
+      'an unexpected content type error names the operation rather than the HTTP verb',
+      tags: ['errors054'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1966,7 +2004,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 025 skips deserialization for non json content type',
+      'skips deserialization for non json content type',
+      tags: ['serializationwire025'],
       () async {
         /* Some servers send a JSON body with NO Content-Type header. The SDK
        * must default an absent/empty content-type to JSON and still
@@ -2006,64 +2045,72 @@ void main() {
       },
     );
 
-    test('bhv serializationwire 020 serializes boolean query params', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      String capturedUrl = '';
-      server.listen((request) {
-        capturedUrl = request.uri.toString();
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('[]')
-          ..close();
-      });
-
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
-
-        await api.findPetsByStatus(
-          FindPetsByStatusOptions(status: 'available'),
-        );
-        expect(capturedUrl, contains('status=available'));
-      } finally {
-        await server.close();
-      }
-    });
-
-    test('bhv options 002 null options omits allow Empty Value param', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      String capturedUrl = '';
-      server.listen((request) {
-        capturedUrl = request.uri.toString();
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('[]')
-          ..close();
-      });
-
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+    test(
+      'serializes boolean query params',
+      tags: ['serializationwire020'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        String capturedUrl = '';
+        server.listen((request) {
+          capturedUrl = request.uri.toString();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('[]')
+            ..close();
+        });
 
         try {
-          await api.findPetsByStatus(null);
-        } catch (_) {}
-        expect(
-          capturedUrl,
-          isNot(contains('status=')),
-          reason:
-              'Expected no status param when options is null, got: $capturedUrl',
-        );
-      } finally {
-        await server.close();
-      }
-    });
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.findPetsByStatus(
+            FindPetsByStatusOptions(status: 'available'),
+          );
+          expect(capturedUrl, contains('status=available'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'null options omits allow Empty Value param',
+      tags: ['options002'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        String capturedUrl = '';
+        server.listen((request) {
+          capturedUrl = request.uri.toString();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('[]')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          try {
+            await api.findPetsByStatus(null);
+          } catch (_) {}
+          expect(
+            capturedUrl,
+            isNot(contains('status=')),
+            reason:
+                'Expected no status param when options is null, got: $capturedUrl',
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     /* allowEmptyValue-omit-key: findPetsByStatus declares its optional
      * `status` query param with allowEmptyValue:true. allowEmptyValue means
@@ -2072,7 +2119,8 @@ void main() {
      * status (leaves it null), no `status=` may appear on the wire, exactly
      * like any other absent optional query param. */
     test(
-      'bhv serializationwire 010 omitting an optional status array sends no status key in the query',
+      'omitting an optional status array sends no status key in the query',
+      tags: ['serializationwire010'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
@@ -2107,7 +2155,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 001 allow Empty Value param omitted when value is null in options',
+      'allow Empty Value param omitted when value is null in options',
+      tags: ['serializationwire001'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
@@ -2142,7 +2191,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 016 includes empty value param in query string when value is empty string',
+      'includes empty value param in query string when value is empty string',
+      tags: ['serializationwire016'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
@@ -2170,7 +2220,8 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 122 an allow Reserved query value keeps its reserved characters literal on the wire',
+      'an allow Reserved query value keeps its reserved characters literal on the wire',
+      tags: ['serializationparam122'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2185,7 +2236,7 @@ void main() {
       },
     );
 
-    test('bhv serializationwire 009 expands array query params', () async {
+    test('expands array query params', tags: ['serializationwire009'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       String capturedUrl = '';
       server.listen((request) {
@@ -2229,62 +2280,71 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 015 handles empty query params', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      String capturedUrl = '';
-      server.listen((request) {
-        capturedUrl = request.uri.toString();
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{"id":1,"name":"Fido","photoUrls":[]}')
-          ..close();
-      });
+    test(
+      'handles empty query params',
+      tags: ['serializationwire015'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        String capturedUrl = '';
+        server.listen((request) {
+          capturedUrl = request.uri.toString();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+            ..close();
+        });
 
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-        await api.getPetById(1, null, null);
-        expect(capturedUrl, isNot(contains('?')));
-      } finally {
-        await server.close();
-      }
-    });
-
-    test('bhv serializationwire 023 serializes number query params', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      String capturedUrl = '';
-      server.listen((request) {
-        capturedUrl = request.uri.toString();
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{"id":10,"name":"Fido","photoUrls":[]}')
-          ..close();
-      });
-
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
-
-        await api.getPetById(10, null, null);
-        expect(
-          capturedUrl,
-          isNot(contains('10.0')),
-          reason: 'should not contain 10.0, got: $capturedUrl',
-        );
-      } finally {
-        await server.close();
-      }
-    });
+          await api.getPetById(1, null, null);
+          expect(capturedUrl, isNot(contains('?')));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     test(
-      'bhv misc 211 a date time inside a JSON query parameter keeps its wire date time form',
+      'serializes number query params',
+      tags: ['serializationwire023'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        String capturedUrl = '';
+        server.listen((request) {
+          capturedUrl = request.uri.toString();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":10,"name":"Fido","photoUrls":[]}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.getPetById(10, null, null);
+          expect(
+            capturedUrl,
+            isNot(contains('10.0')),
+            reason: 'should not contain 10.0, got: $capturedUrl',
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a date time inside a JSON query parameter keeps its wire date time form',
+      tags: ['misc211'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2300,7 +2360,8 @@ void main() {
     );
 
     test(
-      'bhv misc 212 a 404 or 500 response raises the corresponding error through the API layer',
+      'a 404 or 500 response raises the corresponding error through the API layer',
+      tags: ['misc212'],
       () async {
         await expectLater(
           _RecordingApi(
@@ -2318,7 +2379,8 @@ void main() {
     );
 
     test(
-      'bhv misc 213 an optional array query parameter is serialized in its declared style never bracketed',
+      'an optional array query parameter is serialized in its declared style never bracketed',
+      tags: ['misc213'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2338,7 +2400,8 @@ void main() {
     );
 
     test(
-      'bhv misc 216 a binary response is returned as decoded bytes while the raw body keeps the encoded text',
+      'a binary response is returned as decoded bytes while the raw body keeps the encoded text',
+      tags: ['misc216'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -2362,7 +2425,8 @@ void main() {
     );
 
     test(
-      'bhv misc 218 a per call header is sent and takes precedence over a configured header of the same name',
+      'a per call header is sent and takes precedence over a configured header of the same name',
+      tags: ['misc218'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
         final config = ConfigurationBuilder()
@@ -2388,7 +2452,8 @@ void main() {
     );
 
     test(
-      'bhv misc 220 a call returning the full response keeps the status code and decodes the bodys union type',
+      'a call returning the full response keeps the status code and decodes the bodys union type',
+      tags: ['misc220'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -2414,7 +2479,8 @@ void main() {
     );
 
     test(
-      'bhv misc 222 a success response with a 201 status and an empty body returns no data without an error',
+      'a success response with a 201 status and an empty body returns no data without an error',
+      tags: ['misc222'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -2439,7 +2505,8 @@ void main() {
     );
 
     test(
-      'bhv misc 239 an operations query parameter is serialized when no authenticator is configured',
+      'an operations query parameter is serialized when no authenticator is configured',
+      tags: ['misc239'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2455,7 +2522,8 @@ void main() {
     );
 
     test(
-      'bhv misc 253 an allow Reserved query value still percent encodes hash and bracket characters',
+      'an allow Reserved query value still percent encodes hash and bracket characters',
+      tags: ['misc253'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2471,7 +2539,8 @@ void main() {
     );
 
     test(
-      'bhv misc 254 an unmarked query value percent encodes reserved characters such as slash and colon',
+      'an unmarked query value percent encodes reserved characters such as slash and colon',
+      tags: ['misc254'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2487,7 +2556,8 @@ void main() {
     );
 
     test(
-      'bhv misc 255 separate query parameters encode a space as 20',
+      'separate query parameters encode a space as 20',
+      tags: ['misc255'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2503,7 +2573,8 @@ void main() {
     );
 
     test(
-      'bhv misc 264 each listed error status from the server raises the SDK API error with that status',
+      'each listed error status from the server raises the SDK API error with that status',
+      tags: ['misc264'],
       () async {
         for (final status in [400, 401, 403, 404, 409, 422, 429, 500, 502]) {
           final client = _ScriptedApiClient([
@@ -2529,7 +2600,8 @@ void main() {
     );
 
     test(
-      'bhv misc 238 a number query parameter is serialized as a plain number in the request',
+      'a number query parameter is serialized as a plain number in the request',
+      tags: ['misc238'],
       () async {
         final client = _CapturingApiClient();
         final api = _RecordingApi(client);
@@ -2546,7 +2618,8 @@ void main() {
     );
 
     test(
-      'bhv operations 007 collapses double slash when base Url has trailing slash',
+      'collapses double slash when base Url has trailing slash',
+      tags: ['operations007'],
       () async {
         // baseUrl='http://host/' + path='/pet/1' must produce
         // 'http://host/pet/1', not 'http://host//pet/1' which most servers
@@ -2565,38 +2638,43 @@ void main() {
       },
     );
 
-    test('bhv serializationwire 022 serializes JSON body for POST', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      String receivedBody = '';
-      server.listen((request) async {
-        receivedBody = await utf8.decoder.bind(request).join();
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{"id":1,"name":"TestPet","photoUrls":[]}')
-          ..close();
-      });
+    test(
+      'serializes JSON body for POST',
+      tags: ['serializationwire022'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        String receivedBody = '';
+        server.listen((request) async {
+          receivedBody = await utf8.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":1,"name":"TestPet","photoUrls":[]}')
+            ..close();
+        });
 
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final auth = _BaseApiAuth();
-        final api = PetApi(
-          apiClient: DefaultApiClient(),
-          config: config,
-          schemeAuthenticators: {'petStoreBearer': auth},
-        );
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final auth = _BaseApiAuth();
+          final api = PetApi(
+            apiClient: DefaultApiClient(),
+            config: config,
+            schemeAuthenticators: {'petStoreBearer': auth},
+          );
 
-        await api.addPet(Pet(name: 'TestPet', photoUrls: <String>{}), null);
-        expect(receivedBody, contains('TestPet'));
-      } finally {
-        await server.close();
-      }
-    });
+          await api.addPet(Pet(name: 'TestPet', photoUrls: <String>{}), null);
+          expect(receivedBody, contains('TestPet'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     test(
-      'bhv serializationwire 024 a text plain body is serialized as text',
+      'a text plain body is serialized as text',
+      tags: ['serializationwire024'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2625,7 +2703,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 013 form urlencoded body keeps a well formed surrogate pair',
+      'form urlencoded body keeps a well formed surrogate pair',
+      tags: ['serializationwire013'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2658,31 +2737,35 @@ void main() {
       },
     );
 
-    test('bhv serializationwire 021 serializes form urlencoded body', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      String receivedBody = '';
-      server.listen((request) async {
-        receivedBody = await utf8.decoder.bind(request).join();
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{}')
-          ..close();
-      });
+    test(
+      'serializes form urlencoded body',
+      tags: ['serializationwire021'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        String receivedBody = '';
+        server.listen((request) async {
+          receivedBody = await utf8.decoder.bind(request).join();
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{}')
+            ..close();
+        });
 
-      try {
-        final client = DefaultApiClient();
-        await client.sendRequest(
-          'POST',
-          'http://localhost:${server.port}/api/test',
-          {'Content-Type': 'application/x-www-form-urlencoded'},
-          utf8.encode('name=alice'),
-        );
-        expect(receivedBody, contains('name=alice'));
-      } finally {
-        await server.close();
-      }
-    });
+        try {
+          final client = DefaultApiClient();
+          await client.sendRequest(
+            'POST',
+            'http://localhost:${server.port}/api/test',
+            {'Content-Type': 'application/x-www-form-urlencoded'},
+            utf8.encode('name=alice'),
+          );
+          expect(receivedBody, contains('name=alice'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     // -- FormBodySerializationTests --
     //
@@ -2697,7 +2780,8 @@ void main() {
      * as repeated keys `tags=a&tags=b`, NOT a single `tags=[a, b]` from
      * List.toString(). */
     test(
-      'bhv serializationwire 053 an array form field emits repeated keys',
+      'an array form field emits repeated keys',
+      tags: ['serializationwire053'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2743,7 +2827,8 @@ void main() {
      * (`note`) must be omitted from the body entirely, not sent as
      * `note=` or `note=null`. */
     test(
-      'bhv serializationwire 011 form optional null field is omitted',
+      'form optional null field is omitted',
+      tags: ['serializationwire011'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2788,7 +2873,8 @@ void main() {
     /* form-body-space-encoding: application/x-www-form-urlencoded mandates
      * `+` for a space (WHATWG/HTML form-encoding), never `%20`. */
     test(
-      'bhv serializationwire 012 a form urlencoded body encodes a space as plus not 20',
+      'a form urlencoded body encodes a space as plus not 20',
+      tags: ['serializationwire012'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2826,7 +2912,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 501 a form field whose encoding sets allow Reserved keeps reserved characters literal',
+      'a form field whose encoding sets allow Reserved keeps reserved characters literal',
+      tags: ['serializationwire501'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2864,7 +2951,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 502 a form field whose encoding declares a style is written with that styles separator',
+      'a form field whose encoding declares a style is written with that styles separator',
+      tags: ['serializationwire502'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2899,7 +2987,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 503 a multipart part whose encoding declares a content type sends it after its disposition',
+      'a multipart part whose encoding declares a content type sends it after its disposition',
+      tags: ['serializationwire503'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -2948,7 +3037,8 @@ void main() {
     );
 
     test(
-      'bhv operations 075 a date time form field is serialised in its canonical form',
+      'a date time form field is serialised in its canonical form',
+      tags: ['operations075'],
       () async {
         final client = _CapturingApiClient();
         final api = PetApi(
@@ -2973,7 +3063,8 @@ void main() {
     );
 
     test(
-      'bhv misc 210 a date time form field is encoded in canonical form with colons and plus sign escaped',
+      'a date time form field is encoded in canonical form with colons and plus sign escaped',
+      tags: ['misc210'],
       () async {
         final client = _CapturingApiClient();
         final api = PetApi(
@@ -2998,7 +3089,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 014 form urlencoded body rejects a nested object field',
+      'form urlencoded body rejects a nested object field',
+      tags: ['serializationwire014'],
       () async {
         final api = BaseApi(
           apiClient: _CapturingApiClient(),
@@ -3028,7 +3120,8 @@ void main() {
     /* Query and form components keep exactly A-Za-z0-9-._~ literal; a space
      * is %20 in a query and + in a form body. */
     test(
-      'bhv serializationparam 107 a query value keeps only unreserved characters literal and percent encodes sub delimiters',
+      'a query value keeps only unreserved characters literal and percent encodes sub delimiters',
+      tags: ['serializationparam107'],
       () async {
         final client = _CapturingApiClient();
         final api = PetApi(
@@ -3057,7 +3150,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 057 a form urlencoded body keeps only the unreserved set literal and escapes the rest',
+      'a form urlencoded body keeps only the unreserved set literal and escapes the rest',
+      tags: ['serializationwire057'],
       () async {
         final client = _CapturingApiClient();
         final api = PetApi(
@@ -3078,7 +3172,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 111 only RFC 3986 unreserved characters stay literal and every other character is encoded',
+      'only RFC 3986 unreserved characters stay literal and every other character is encoded',
+      tags: ['serialization111'],
       () async {
         final client = _CapturingApiClient();
         final api = BaseApi(
@@ -3103,7 +3198,8 @@ void main() {
      * (`Report-Date`) and the form body (`renewalDate`) — never an ISO
      * date-time like `2024-01-01T00:00:00.000Z`. */
     test(
-      'bhv operations 069 date format query and header parameters serialize as YYYY MM DD',
+      'date format query and header parameters serialize as YYYY MM DD',
+      tags: ['operations069'],
       () async {
         String? capturedQuery;
         String? capturedHeader;
@@ -3146,7 +3242,8 @@ void main() {
     );
 
     test(
-      'bhv operations 019 a date only form field serializes as YYYY MM DD',
+      'a date only form field serializes as YYYY MM DD',
+      tags: ['operations019'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -3199,7 +3296,8 @@ void main() {
      * operation path, while the extension-derivation is covered by the
      * DefaultApiClient unit tests with named-extension fields). */
     test(
-      'bhv authintegration 008 a call with no scheme credential falls back to the client level authenticator',
+      'a call with no scheme credential falls back to the client level authenticator',
+      tags: ['authintegration008'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -3262,7 +3360,8 @@ void main() {
      * BaseApi._buildMultipartBody output via the real uploadPetDocument
      * operation (field name `file`). */
     test(
-      'bhv serializationwire 049 multipart raw bytes part reuses field name as filename with octet stream',
+      'multipart raw bytes part reuses field name as filename with octet stream',
+      tags: ['serializationwire049'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -3323,7 +3422,8 @@ void main() {
      * (BaseApi._buildMultipartBody via the public buildFilenameDirective
      * the builder uses) and end-to-end through DefaultApiClient. */
     test(
-      'bhv misc 099 every multipart filename becomes one canonical content disposition',
+      'every multipart filename becomes one canonical content disposition',
+      tags: ['misc099'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -3379,7 +3479,8 @@ void main() {
      * raw multipart bytes. The cross-language contract must hold byte-for-
      * byte across all 12 SDKs. */
     test(
-      'bhv langdart 013 a multipart model part is sent with wire property names and ISO date time values',
+      'a multipart model part is sent with wire property names and ISO date time values',
+      tags: ['langdart013'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -3464,7 +3565,8 @@ void main() {
      * to a default or an `unknown` sentinel — matching the throw-on-unknown
      * behaviour of the other SDKs. */
     test(
-      'bhv serializationobject 182 unknown enum value on deserialize throws',
+      'unknown enum value on deserialize throws',
+      tags: ['serializationobject182'],
       () {
         expect(
           () => PetStatusEnum.fromJson('not-a-real-status'),
@@ -3478,7 +3580,7 @@ void main() {
       },
     );
 
-    test('bhv operations 014 passes binary body as is', () async {
+    test('passes binary body as is', tags: ['operations014'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       List<int> receivedBytes = [];
       server.listen((request) async {
@@ -3507,7 +3609,8 @@ void main() {
     });
 
     test(
-      'bhv operations 157 a null required nullable query parameter is sent as the key with an empty value',
+      'a null required nullable query parameter is sent as the key with an empty value',
+      tags: ['operations157'],
       () async {
         List<int> receivedBytes = [];
         String? receivedType;
@@ -3576,7 +3679,8 @@ void main() {
     );
 
     test(
-      'bhv operations 161 a text plain response is returned as raw text and never decoded even if it looks like base64',
+      'a text plain response is returned as raw text and never decoded even if it looks like base64',
+      tags: ['operations161'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -3602,7 +3706,7 @@ void main() {
       },
     );
 
-    test('bhv operations 016 sends no body when null', () async {
+    test('sends no body when null', tags: ['operations016'], () async {
       final client = DefaultApiClient();
       final resp = await client.sendRequest(
         'GET',
@@ -3614,7 +3718,8 @@ void main() {
     });
 
     test(
-      'bhv errors 033 not Found Error is Client Error is Api Error',
+      'not Found Error is Client Error is Api Error',
+      tags: ['errors033'],
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('$chasmHttpUrl/test/status/404')
@@ -3633,7 +3738,8 @@ void main() {
     );
 
     test(
-      'bhv errors 031 internal Server Error Exception is a Server Exception',
+      'internal Server Error Exception is a Server Exception',
+      tags: ['errors031'],
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('$chasmHttpUrl/test/status/500')
@@ -3656,7 +3762,7 @@ void main() {
       },
     );
 
-    test('bhv errors 048 a 418 throws Client Exception', () async {
+    test('a 418 throws Client Exception', tags: ['errors048'], () async {
       final config = ConfigurationBuilder()
           .baseUrl('$chasmHttpUrl/test/status/418')
           .build();
@@ -3671,7 +3777,8 @@ void main() {
     });
 
     test(
-      'bhv operations 015 returns nil when the return type is nil',
+      'returns nil when the return type is nil',
+      tags: ['operations015'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -3700,7 +3807,8 @@ void main() {
     );
 
     test(
-      'bhv misc 209 a void operation ignores a success body of any kind and returns no data',
+      'a void operation ignores a success body of any kind and returns no data',
+      tags: ['misc209'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -3729,7 +3837,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 007 an empty content type defaults to application json',
+      'an empty content type defaults to application json',
+      tags: ['serializationwire007'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
@@ -3767,7 +3876,8 @@ void main() {
     );
 
     test(
-      'bhv misc 202 a text body sent with no declared content type goes out as JSON with no parameters',
+      'a text body sent with no declared content type goes out as JSON with no parameters',
+      tags: ['misc202'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
@@ -3804,22 +3914,27 @@ void main() {
       },
     );
 
-    test('bhv options 003 server variable overrides resolve in base URL', () {
-      final config = ConfigurationBuilder().server(server1, {
-        'environment': 'staging',
-      }).build();
-      expect(config.baseUrl, equals('https://staging.example.com/api/v3'));
-    });
+    test(
+      'server variable overrides resolve in base URL',
+      tags: ['options003'],
+      () {
+        final config = ConfigurationBuilder().server(server1, {
+          'environment': 'staging',
+        }).build();
+        expect(config.baseUrl, equals('https://staging.example.com/api/v3'));
+      },
+    );
 
     test(
-      'bhv operations 009 default server variables produce correct base URL',
+      'default server variables produce correct base URL',
+      tags: ['operations009'],
       () {
         final config = ConfigurationBuilder().server(server1).build();
         expect(config.baseUrl, equals('https://api.example.com/api/v3'));
       },
     );
 
-    test('bhv operations 005 API request uses resolved server URL', () {
+    test('API request uses resolved server URL', tags: ['operations005'], () {
       final config = ConfigurationBuilder().server(server1, {
         'environment': 'staging',
       }).build();
@@ -3827,7 +3942,8 @@ void main() {
     });
 
     test(
-      'bhv servers 028 the generated server list and its variables cannot be changed after creation',
+      'the generated server list and its variables cannot be changed after creation',
+      tags: ['servers028'],
       () {
         expect(() => allServers.add(server0), throwsUnsupportedError);
         expect(
@@ -3843,7 +3959,7 @@ void main() {
       },
     );
 
-    test('bhv errors 032 invalid enum value throws error', () {
+    test('invalid enum value throws error', tags: ['errors032'], () {
       expect(
         () => ConfigurationBuilder().server(server1, {
           'environment': 'invalid',
@@ -3855,7 +3971,8 @@ void main() {
     // -- BinaryResponseTests --
 
     test(
-      'bhv serializationwire 018 octet stream response decoded as base64 bytes',
+      'octet stream response decoded as base64 bytes',
+      tags: ['serializationwire018'],
       () async {
         final binaryData = Uint8List.fromList([
           0x89,
@@ -3900,70 +4017,79 @@ void main() {
       },
     );
 
-    test('bhv operations 012 image png response decoded as bytes', () async {
-      final binaryData = Uint8List.fromList([
-        0x89,
-        0x50,
-        0x4e,
-        0x47,
-        0x0d,
-        0x0a,
-        0x1a,
-        0x0a,
-        0x00,
-        0x00,
-        0x00,
-        0x0d,
-      ]);
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        // Raw image bytes on the wire; the transport base64-encodes the
-        // non-text body into `resp.body`, which the test then decodes once.
-        request.response
-          ..statusCode = 200
-          ..headers.set('content-type', 'image/png')
-          ..add(binaryData)
-          ..close();
-      });
+    test(
+      'image png response decoded as bytes',
+      tags: ['operations012'],
+      () async {
+        final binaryData = Uint8List.fromList([
+          0x89,
+          0x50,
+          0x4e,
+          0x47,
+          0x0d,
+          0x0a,
+          0x1a,
+          0x0a,
+          0x00,
+          0x00,
+          0x00,
+          0x0d,
+        ]);
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          // Raw image bytes on the wire; the transport base64-encodes the
+          // non-text body into `resp.body`, which the test then decodes once.
+          request.response
+            ..statusCode = 200
+            ..headers.set('content-type', 'image/png')
+            ..add(binaryData)
+            ..close();
+        });
 
-      try {
-        final client = DefaultApiClient();
-        final resp = await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/api/img',
-          {},
-          null,
-        );
-        expect(resp.body, isNotEmpty);
-        final decoded = base64.decode(resp.body);
-        expect(decoded, equals(binaryData));
-      } finally {
-        await server.close();
-      }
-    });
-
-    test('bhv serializationwire 006 empty binary body yields null', () async {
-      final client = _ScriptedApiClient([
-        ApiHttpResponse(
-          statusCode: 200,
-          body: '',
-          headers: {'content-type': 'application/octet-stream'},
-        ),
-      ]);
-      final api = _RecordingApi(client);
-
-      final result = await api.invokeApiForResult<Uint8List>(
-        method: 'GET',
-        path: '/api/bin',
-        accepts: const ['application/octet-stream'],
-        returnType: 'Uint8List',
-      );
-
-      expect(result.data, isNull);
-    });
+        try {
+          final client = DefaultApiClient();
+          final resp = await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/api/img',
+            {},
+            null,
+          );
+          expect(resp.body, isNotEmpty);
+          final decoded = base64.decode(resp.body);
+          expect(decoded, equals(binaryData));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     test(
-      'bhv serializationwire 060 a binary return type gets the raw bytes of a JSON body',
+      'empty binary body yields null',
+      tags: ['serializationwire006'],
+      () async {
+        final client = _ScriptedApiClient([
+          ApiHttpResponse(
+            statusCode: 200,
+            body: '',
+            headers: {'content-type': 'application/octet-stream'},
+          ),
+        ]);
+        final api = _RecordingApi(client);
+
+        final result = await api.invokeApiForResult<Uint8List>(
+          method: 'GET',
+          path: '/api/bin',
+          accepts: const ['application/octet-stream'],
+          returnType: 'Uint8List',
+        );
+
+        expect(result.data, isNull);
+      },
+    );
+
+    test(
+      'a binary return type gets the raw bytes of a JSON body',
+      tags: ['serializationwire060'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -3991,7 +4117,8 @@ void main() {
      * included). base_api must JSON-parse it, then base64-decode the inner
      * string to raw bytes — not base64-decode the quoted literal directly. */
     test(
-      'bhv serializationwire 017 octet stream binary response roundtrips exactly via base64 decode',
+      'octet stream binary response roundtrips exactly via base64 decode',
+      tags: ['serializationwire017'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -4017,7 +4144,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 003 an application json response is parsed to an object',
+      'an application json response is parsed to an object',
+      tags: ['serializationwire003'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -4045,31 +4173,35 @@ void main() {
       },
     );
 
-    test('bhv operations 017 a text plain response returns a string', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.text
-          ..write('hello world')
-          ..close();
-      });
+    test(
+      'a text plain response returns a string',
+      tags: ['operations017'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.text
+            ..write('hello world')
+            ..close();
+        });
 
-      try {
-        final client = DefaultApiClient();
-        final resp = await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/api/test',
-          {},
-          null,
-        );
-        expect(resp.body, equals('hello world'));
-      } finally {
-        await server.close();
-      }
-    });
+        try {
+          final client = DefaultApiClient();
+          final resp = await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/api/test',
+            {},
+            null,
+          );
+          expect(resp.body, equals('hello world'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
-    test('bhv operations 010 empty body yields null', () async {
+    test('empty body yields null', tags: ['operations010'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -4095,7 +4227,8 @@ void main() {
     // -- CharsetDecodingTests --
 
     test(
-      'bhv serializationwire 032 decodes iso 8859 1 body to utf 8 when charset declared',
+      'decodes iso 8859 1 body to utf 8 when charset declared',
+      tags: ['serializationwire032'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -4126,7 +4259,8 @@ void main() {
     );
 
     test(
-      'bhv misc 095 a response body with bytes invalid in its charset decodes each bad byte to U FFFD',
+      'a response body with bytes invalid in its charset decodes each bad byte to U FFFD',
+      tags: ['misc095'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -4153,7 +4287,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 034 defaults to UTF 8 when no charset is declared',
+      'defaults to UTF 8 when no charset is declared',
+      tags: ['serializationwire034'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -4180,7 +4315,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 014 an unknown charset in a response falls back to UTF 8 without raising an error',
+      'an unknown charset in a response falls back to UTF 8 without raising an error',
+      tags: ['langdart014'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -4216,7 +4352,8 @@ void main() {
     // -- NullBodyContentTypeTests --
 
     test(
-      'bhv operations 013 null body POST does not send Content Type',
+      'null body POST does not send Content Type',
+      tags: ['operations013'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         Map<String, String> receivedHeaders = {};
@@ -4251,7 +4388,8 @@ void main() {
     );
 
     test(
-      'bhv operations 011 empty string body includes content type',
+      'empty string body includes content type',
+      tags: ['operations011'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
@@ -4284,7 +4422,8 @@ void main() {
     );
 
     test(
-      'bhv serializationwire 008 empty json object body includes content type',
+      'empty json object body includes content type',
+      tags: ['serializationwire008'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
@@ -4318,7 +4457,8 @@ void main() {
     );
 
     test(
-      'bhv operations 003 allow Empty Value param included when value is empty string',
+      'allow Empty Value param included when value is empty string',
+      tags: ['operations003'],
       () async {
         Uri? capturedUri;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4346,7 +4486,8 @@ void main() {
     );
 
     test(
-      'bhv operations 040 find pets by status explicit empty status sends status key in query',
+      'find pets by status explicit empty status sends status key in query',
+      tags: ['operations040'],
       () async {
         Uri? capturedUri;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4374,7 +4515,8 @@ void main() {
     );
 
     test(
-      'bhv operations 041 find pets by status omitting status sends no status key in query',
+      'find pets by status omitting status sends no status key in query',
+      tags: ['operations041'],
       () async {
         Uri? capturedUri;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4402,7 +4544,8 @@ void main() {
     );
 
     test(
-      'bhv operations 008 a default Accept header from the configuration wins over the operation negotiated Accept',
+      'a default Accept header from the configuration wins over the operation negotiated Accept',
+      tags: ['operations008'],
       () async {
         String? accept;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4431,7 +4574,8 @@ void main() {
     );
 
     test(
-      'bhv operations 006 the raw body is a non nil string even for an empty body',
+      'the raw body is a non nil string even for an empty body',
+      tags: ['operations006'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -4457,7 +4601,8 @@ void main() {
 
   group('BaseApi request bodies', () {
     test(
-      'bhv serialization 120 a multipart file part takes its content type from its extension or octet stream if unknown',
+      'a multipart file part takes its content type from its extension or octet stream if unknown',
+      tags: ['serialization120'],
       () async {
         final client = _BodyCapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -4476,7 +4621,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 121 a model sent as a multipart part uses its wire property names and the SDK date format',
+      'a model sent as a multipart part uses its wire property names and the SDK date format',
+      tags: ['serialization121'],
       () async {
         final client = _BodyCapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -4495,7 +4641,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 122 a form urlencoded body repeats the key for each array element keeping the pairs order',
+      'a form urlencoded body repeats the key for each array element keeping the pairs order',
+      tags: ['serialization122'],
       () async {
         final client = _BodyCapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -4512,7 +4659,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 123 a multipart name with a carriage return line feed or NUL is refused and a quote is escaped',
+      'a multipart name with a carriage return line feed or NUL is refused and a quote is escaped',
+      tags: ['serialization123'],
       () async {
         for (final name in ['a\x00b', 'a\rb', 'a\nb']) {
           expect(
@@ -4537,7 +4685,8 @@ void main() {
     );
 
     test(
-      'bhv misc 100 a multipart request keeps its declared subtype with a boundary or falls back to form data',
+      'a multipart request keeps its declared subtype with a boundary or falls back to form data',
+      tags: ['misc100'],
       () async {
         final kept = _BodyCapturingApiClient();
         await _RecordingApi(kept).invokeApi(
@@ -4569,7 +4718,8 @@ void main() {
     );
 
     test(
-      'bhv misc 030 a request whose deadline has already passed raises a timeout error and sends nothing',
+      'a request whose deadline has already passed raises a timeout error and sends nothing',
+      tags: ['misc030'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
         final api = _RecordingApi(client, authenticator: _SlowAuth());
@@ -4589,7 +4739,8 @@ void main() {
     );
 
     test(
-      'bhv misc 081 a string result under a binary content type is the decoded body never base64 text',
+      'a string result under a binary content type is the decoded body never base64 text',
+      tags: ['misc081'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -4609,7 +4760,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 124 a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form',
+      'a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form',
+      tags: ['serialization124'],
       () async {
         final client = _BodyCapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -4628,7 +4780,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 125 form keys and values percent encode reserved characters and a literal plus sign is encoded',
+      'form keys and values percent encode reserved characters and a literal plus sign is encoded',
+      tags: ['serialization125'],
       () async {
         final client = _BodyCapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -4642,7 +4795,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 126 a non ASCII multipart field name is preserved as UTF 8 in the part header',
+      'a non ASCII multipart field name is preserved as UTF 8 in the part header',
+      tags: ['serialization126'],
       () async {
         final client = _BodyCapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -4656,7 +4810,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 127 primitive multipart parts are sent as plain text and only model parts are sent as JSON',
+      'primitive multipart parts are sent as plain text and only model parts are sent as JSON',
+      tags: ['serialization127'],
       () async {
         final client = _BodyCapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -4672,7 +4827,8 @@ void main() {
 
   group('Parameters on the wire', () {
     test(
-      'bhv operations 043 a date format path parameter serializes as YYYY MM DD',
+      'a date format path parameter serializes as YYYY MM DD',
+      tags: ['operations043'],
       () async {
         String? capturedPath;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4701,7 +4857,8 @@ void main() {
     );
 
     test(
-      'bhv operations 122 test get by swatch sends the enum wire value in path query and header',
+      'test get by swatch sends the enum wire value in path query and header',
+      tags: ['operations122'],
       () async {
         String? capturedPath;
         String? capturedQuery;
@@ -4744,7 +4901,7 @@ void main() {
   });
 
   group('BaseApi 401 replay', () {
-    test('bhv retries 042 a timeout is not retried', () async {
+    test('a timeout is not retried', tags: ['retries042'], () async {
       final client = _ScriptedApiClient([
         NetworkTimeoutException(message: 'Request timed out'),
         _reply(200),
@@ -4760,7 +4917,8 @@ void main() {
     });
 
     test(
-      'bhv retries 001 a 401 drops the token and replays the request once with fresh headers',
+      'a 401 drops the token and replays the request once with fresh headers',
+      tags: ['retries001'],
       () async {
         final auth = _RotatingAuth();
         final client = _ScriptedApiClient([_reply(401), _reply(200)]);
@@ -4778,7 +4936,8 @@ void main() {
     );
 
     test(
-      'bhv retries 008 reports a second 401 as Unauthorized after exactly one replay',
+      'reports a second 401 as Unauthorized after exactly one replay',
+      tags: ['retries008'],
       () async {
         final auth = _RotatingAuth();
         final client = _ScriptedApiClient([_reply(401), _reply(401)]);
@@ -4794,7 +4953,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 001 a failed re authentication leaves the 401 as it is',
+      'a failed re authentication leaves the 401 as it is',
+      tags: ['authintegration001'],
       () async {
         final auth = _RotatingAuth()..failAfterInvalidation = true;
         final client = _ScriptedApiClient([_reply(401)]);
@@ -4808,22 +4968,29 @@ void main() {
       },
     );
 
-    test('bhv retries 002 a bearer authenticator never replays', () async {
-      final client = _ScriptedApiClient([_reply(401)]);
-      final api = _RecordingApi(
-        client,
-        authenticator: _BaseApiAuth(headers: {'Authorization': 'Bearer fixed'}),
-      );
+    test(
+      'a bearer authenticator never replays',
+      tags: ['retries002'],
+      () async {
+        final client = _ScriptedApiClient([_reply(401)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _BaseApiAuth(
+            headers: {'Authorization': 'Bearer fixed'},
+          ),
+        );
 
-      await expectLater(
-        api.invokeApi(method: 'GET', path: '/x'),
-        throwsA(isA<UnauthorizedException>()),
-      );
-      expect(client.sentHeaders, hasLength(1));
-    });
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<UnauthorizedException>()),
+        );
+        expect(client.sentHeaders, hasLength(1));
+      },
+    );
 
     test(
-      'bhv retries 006 does not replay a multipart body with a single-use file part',
+      'does not replay a multipart body with a single-use file part',
+      tags: ['retries006'],
       () async {
         final auth = _RotatingAuth();
         final client = _ScriptedApiClient([_reply(401)]);
@@ -4846,7 +5013,8 @@ void main() {
     );
 
     test(
-      'bhv errors 071 a 401 response surfaces as an unauthorized error',
+      'a 401 response surfaces as an unauthorized error',
+      tags: ['errors071'],
       () async {
         final client = _ScriptedApiClient([_reply(401)]);
         final api = _RecordingApi(client);
@@ -4859,7 +5027,7 @@ void main() {
       },
     );
 
-    test('bhv retries 007 does not replay other statuses', () async {
+    test('does not replay other statuses', tags: ['retries007'], () async {
       final auth = _RotatingAuth();
       final client = _ScriptedApiClient([_reply(403), _reply(200)]);
       final api = _RecordingApi(client, authenticator: auth);
@@ -4873,7 +5041,8 @@ void main() {
     });
 
     test(
-      'bhv misc 159 a 401 is replayed once even with retries off when an authenticator can refresh',
+      'a 401 is replayed once even with retries off when an authenticator can refresh',
+      tags: ['misc159'],
       () async {
         final auth = _RotatingAuth();
         final client = _ScriptedApiClient([
@@ -4904,7 +5073,8 @@ void main() {
         'response="$response", qop=auth, nc=$nc, cnonce="0a4f113b"';
 
     test(
-      'bhv authdigest 702 a Digest 401 is answered once and a second 401 is returned as is',
+      'a Digest 401 is answered once and a second 401 is returned as is',
+      tags: ['authdigest702'],
       () async {
         final client = _ScriptedApiClient([
           _reply(401, headers: _digestHeaders(401)),
@@ -4966,7 +5136,8 @@ void main() {
     );
 
     test(
-      'bhv authdigest 703 a later request answers the remembered challenge up front with the nonce count incremented',
+      'a later request answers the remembered challenge up front with the nonce count incremented',
+      tags: ['authdigest703'],
       () async {
         final client = _ScriptedApiClient([
           _reply(401, headers: _digestHeaders(401)),
@@ -4996,7 +5167,8 @@ void main() {
 
   group('BaseApi retries', () {
     test(
-      'bhv langdart 015 a 503 response is sent again once after about half a second',
+      'a 503 response is sent again once after about half a second',
+      tags: ['langdart015'],
       () async {
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
         final api = _RecordingApi(client);
@@ -5011,7 +5183,8 @@ void main() {
     );
 
     test(
-      'bhv retries 024 stops after max retries and returns the last response',
+      'stops after max retries and returns the last response',
+      tags: ['retries024'],
       () async {
         final client = _ScriptedApiClient([
           _reply(500),
@@ -5030,19 +5203,24 @@ void main() {
       },
     );
 
-    test('bhv retries 021 retries exactly the retryable statuses', () async {
-      for (final status in [408, 409, 429, 500, 502, 503, 504]) {
-        final client = _ScriptedApiClient([_reply(status), _reply(200)]);
-        final api = _RecordingApi(client);
+    test(
+      'retries exactly the retryable statuses',
+      tags: ['retries021'],
+      () async {
+        for (final status in [408, 409, 429, 500, 502, 503, 504]) {
+          final client = _ScriptedApiClient([_reply(status), _reply(200)]);
+          final api = _RecordingApi(client);
 
-        await api.invokeApi(method: 'GET', path: '/x');
+          await api.invokeApi(method: 'GET', path: '/x');
 
-        expect(client.sentHeaders, hasLength(2), reason: 'status $status');
-      }
-    });
+          expect(client.sentHeaders, hasLength(2), reason: 'status $status');
+        }
+      },
+    );
 
     test(
-      'bhv langdart 016 the 408 409 429 and 502 responses are retried',
+      'the 408 409 429 and 502 responses are retried',
+      tags: ['langdart016'],
       () async {
         for (final status in [408, 409, 429, 502]) {
           final client = _ScriptedApiClient([_reply(status), _reply(200)]);
@@ -5056,7 +5234,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 017 the 400 404 422 and 501 responses are never retried',
+      'the 400 404 422 and 501 responses are never retried',
+      tags: ['langdart017'],
       () async {
         for (final status in [400, 404, 422, 501]) {
           final client = _ScriptedApiClient([_reply(status), _reply(200)]);
@@ -5071,22 +5250,27 @@ void main() {
       },
     );
 
-    test('bhv retries 018 max Retries 0 sends the request once', () async {
-      final client = _ScriptedApiClient([
-        _reply(503),
-        _reply(200),
-      ], maxRetries: 0);
-      final api = _RecordingApi(client);
+    test(
+      'max Retries 0 sends the request once',
+      tags: ['retries018'],
+      () async {
+        final client = _ScriptedApiClient([
+          _reply(503),
+          _reply(200),
+        ], maxRetries: 0);
+        final api = _RecordingApi(client);
 
-      await expectLater(
-        api.invokeApi(method: 'GET', path: '/x'),
-        throwsA(isA<ServerException>()),
-      );
-      expect(client.sentHeaders, hasLength(1));
-    });
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<ServerException>()),
+        );
+        expect(client.sentHeaders, hasLength(1));
+      },
+    );
 
     test(
-      'bhv retries 027 backoff doubles from half a second to eight seconds with quarter jitter',
+      'backoff doubles from half a second to eight seconds with quarter jitter',
+      tags: ['retries027'],
       () async {
         final client = _ScriptedApiClient(<Object>[
           for (var i = 0; i < 6; i++) _reply(503),
@@ -5109,7 +5293,8 @@ void main() {
     );
 
     test(
-      'bhv retries 028 cancelling the caller during the wait stops the retrying',
+      'cancelling the caller during the wait stops the retrying',
+      tags: ['retries028'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5137,20 +5322,25 @@ void main() {
       },
     );
 
-    test('bhv retries 026 waits for a Retry After given in seconds', () async {
-      final client = _ScriptedApiClient([
-        _reply(429, headers: {'retry-after': '3'}),
-        _reply(200),
-      ]);
-      final api = _RecordingApi(client);
+    test(
+      'waits for a Retry After given in seconds',
+      tags: ['retries026'],
+      () async {
+        final client = _ScriptedApiClient([
+          _reply(429, headers: {'retry-after': '3'}),
+          _reply(200),
+        ]);
+        final api = _RecordingApi(client);
 
-      await api.invokeApi(method: 'GET', path: '/x');
+        await api.invokeApi(method: 'GET', path: '/x');
 
-      expect(api.waits, equals([const Duration(seconds: 3)]));
-    });
+        expect(api.waits, equals([const Duration(seconds: 3)]));
+      },
+    );
 
     test(
-      'bhv retries 029 falls back to the backoff when Retry After is not understood',
+      'falls back to the backoff when Retry After is not understood',
+      tags: ['retries029'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503, headers: {'retry-after': 'soon'}),
@@ -5166,7 +5356,8 @@ void main() {
     );
 
     test(
-      'bhv misc 228 an unparseable Retry After header is ignored and the retry uses the normal backoff delay',
+      'an unparseable Retry After header is ignored and the retry uses the normal backoff delay',
+      tags: ['misc228'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503, headers: {'retry-after': 'soon'}),
@@ -5181,22 +5372,26 @@ void main() {
       },
     );
 
-    test('bhv retries 022 retry After as an HTTP date is honoured', () async {
-      final date = HttpDate.format(
-        DateTime.now().toUtc().add(const Duration(seconds: 30)),
-      );
-      final client = _ScriptedApiClient([
-        _reply(503, headers: {'retry-after': date}),
-        _reply(200),
-      ]);
-      final api = _RecordingApi(client);
+    test(
+      'retry After as an HTTP date is honoured',
+      tags: ['retries022'],
+      () async {
+        final date = HttpDate.format(
+          DateTime.now().toUtc().add(const Duration(seconds: 30)),
+        );
+        final client = _ScriptedApiClient([
+          _reply(503, headers: {'retry-after': date}),
+          _reply(200),
+        ]);
+        final api = _RecordingApi(client);
 
-      await api.invokeApi(method: 'GET', path: '/x');
+        await api.invokeApi(method: 'GET', path: '/x');
 
-      expect(api.waits.single.inSeconds, inInclusiveRange(28, 30));
-    });
+        expect(api.waits.single.inSeconds, inInclusiveRange(28, 30));
+      },
+    );
 
-    test('bhv retries 023 retry After is capped at 60 seconds', () async {
+    test('retry After is capped at 60 seconds', tags: ['retries023'], () async {
       final client = _ScriptedApiClient([
         _reply(503, headers: {'retry-after': '3600'}),
         _reply(200),
@@ -5209,7 +5404,8 @@ void main() {
     });
 
     test(
-      'bhv retries 019 psr18 timeout budget starts afresh for every call',
+      'psr18 timeout budget starts afresh for every call',
+      tags: ['retries019'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503),
@@ -5228,7 +5424,8 @@ void main() {
     );
 
     test(
-      'bhv retries 025 the retries never extend the end to end timeout',
+      'the retries never extend the end to end timeout',
+      tags: ['retries025'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503, headers: {'retry-after': '5'}),
@@ -5246,7 +5443,8 @@ void main() {
     );
 
     test(
-      'bhv retries 013 a network error before a response is retried',
+      'a network error before a response is retried',
+      tags: ['retries013'],
       () async {
         final client = _ScriptedApiClient([
           const NetworkException(message: 'connection reset'),
@@ -5262,7 +5460,8 @@ void main() {
     );
 
     test(
-      'bhv misc 227 a network error before any response is retried so a dropped connection sends again',
+      'a network error before any response is retried so a dropped connection sends again',
+      tags: ['misc227'],
       () async {
         final client = _ScriptedApiClient([
           const NetworkException(message: 'connection reset'),
@@ -5278,7 +5477,8 @@ void main() {
     );
 
     test(
-      'bhv misc 161 after a dropped connection a POST or PATCH is sent once while QUERY is replayed',
+      'after a dropped connection a POST or PATCH is sent once while QUERY is replayed',
+      tags: ['misc161'],
       () async {
         for (final method in ['POST', 'PATCH']) {
           final client = _ScriptedApiClient([
@@ -5307,7 +5507,8 @@ void main() {
     );
 
     test(
-      'bhv misc 162 after a dropped connection an idempotent request is sent again exactly once',
+      'after a dropped connection an idempotent request is sent again exactly once',
+      tags: ['misc162'],
       () async {
         final client = _ScriptedApiClient([
           const NetworkException(message: 'connection reset'),
@@ -5323,7 +5524,8 @@ void main() {
     );
 
     test(
-      'bhv misc 170 a TLS or certificate failure is a network error on the first attempt and is never retried',
+      'a TLS or certificate failure is a network error on the first attempt and is never retried',
+      tags: ['misc170'],
       () async {
         for (final message in [
           'HandshakeException: Handshake error in client (OS Error: CERTIFICATE_VERIFY_FAILED)',
@@ -5343,7 +5545,8 @@ void main() {
     );
 
     test(
-      'bhv misc 163 a one shot stream body is not replayed on retry while text bytes and absent bodies are',
+      'a one shot stream body is not replayed on retry while text bytes and absent bodies are',
+      tags: ['misc163'],
       () async {
         for (final body in <Object?>[
           'text',
@@ -5386,7 +5589,8 @@ void main() {
     );
 
     test(
-      'bhv misc 164 a retry whose wait fits within the remaining timeout budget is sent',
+      'a retry whose wait fits within the remaining timeout budget is sent',
+      tags: ['misc164'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503, headers: {'retry-after': '1'}),
@@ -5402,7 +5606,8 @@ void main() {
     );
 
     test(
-      'bhv misc 166 a call that disables its deadline is not cut short while it waits to retry',
+      'a call that disables its deadline is not cut short while it waits to retry',
+      tags: ['misc166'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503, headers: {'retry-after': '1'}),
@@ -5418,7 +5623,8 @@ void main() {
     );
 
     test(
-      'bhv misc 167 a request still receiving a retryable status is attempted up to the limit then fails',
+      'a request still receiving a retryable status is attempted up to the limit then fails',
+      tags: ['misc167'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503),
@@ -5436,7 +5642,8 @@ void main() {
     );
 
     test(
-      'bhv misc 168 with no retry setting a failing request is sent three times with pauses between',
+      'with no retry setting a failing request is sent three times with pauses between',
+      tags: ['misc168'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503),
@@ -5455,7 +5662,8 @@ void main() {
     );
 
     test(
-      'bhv misc 169 the retry pause starts at half a second doubles each attempt and caps at eight seconds',
+      'the retry pause starts at half a second doubles each attempt and caps at eight seconds',
+      tags: ['misc169'],
       () async {
         final client = _ScriptedApiClient(
           List<Object>.generate(7, (_) => _reply(503)),
@@ -5479,7 +5687,8 @@ void main() {
     );
 
     test(
-      'bhv misc 171 a per call retry count above the transport limit applies to that call and allows more',
+      'a per call retry count above the transport limit applies to that call and allows more',
+      tags: ['misc171'],
       () async {
         final client = _ScriptedApiClient(
           List<Object>.generate(6, (_) => _reply(503)),
@@ -5496,7 +5705,8 @@ void main() {
     );
 
     test(
-      'bhv misc 178 a declared multipart content type other than form data reaches the transport unchanged',
+      'a declared multipart content type other than form data reaches the transport unchanged',
+      tags: ['misc178'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
 
@@ -5515,7 +5725,8 @@ void main() {
     );
 
     test(
-      'bhv misc 179 an operation with a form urlencoded body sends the form urlencoded Content Type',
+      'an operation with a form urlencoded body sends the form urlencoded Content Type',
+      tags: ['misc179'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
 
@@ -5534,7 +5745,8 @@ void main() {
     );
 
     test(
-      'bhv retries 033 the last network error is reported once the retries are spent',
+      'the last network error is reported once the retries are spent',
+      tags: ['retries033'],
       () async {
         final client = _ScriptedApiClient([
           const NetworkException(message: 'a'),
@@ -5554,7 +5766,8 @@ void main() {
     );
 
     test(
-      'bhv misc 160 an error that is not a network failure is never retried',
+      'an error that is not a network failure is never retried',
+      tags: ['misc160'],
       () async {
         final client = _ScriptedApiClient([
           const ApiException(statusCode: 0, message: 'bad encoding'),
@@ -5571,7 +5784,8 @@ void main() {
     );
 
     test(
-      'bhv retries 005 a retry asks the authenticator for the headers again',
+      'a retry asks the authenticator for the headers again',
+      tags: ['retries005'],
       () async {
         final auth = _CountingAuth();
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
@@ -5587,7 +5801,8 @@ void main() {
     );
 
     test(
-      'bhv retries 049 the max retries setting allows that many retries after the first attempt then the last failure',
+      'the max retries setting allows that many retries after the first attempt then the last failure',
+      tags: ['retries049'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5619,7 +5834,8 @@ void main() {
     );
 
     test(
-      'bhv retries 050 a Retry After header given as an HTTP date is honoured as the time left until that date',
+      'a Retry After header given as an HTTP date is honoured as the time left until that date',
+      tags: ['retries050'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5660,7 +5876,8 @@ void main() {
     );
 
     test(
-      'bhv retries 048 the default client retries a 503 over a real connection and returns the later success',
+      'the default client retries a 503 over a real connection and returns the later success',
+      tags: ['retries048'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5691,7 +5908,8 @@ void main() {
     );
 
     test(
-      'bhv retries 047 all attempts and their waits stay within the callers timeout and an overrunning wait is skipped',
+      'all attempts and their waits stay within the callers timeout and an overrunning wait is skipped',
+      tags: ['retries047'],
       () async {
         var requests = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5725,7 +5943,8 @@ void main() {
     );
 
     test(
-      'bhv retries 030 the retry backoff jitter takes at most a quarter off the delay',
+      'the retry backoff jitter takes at most a quarter off the delay',
+      tags: ['retries030'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503),
@@ -5740,7 +5959,8 @@ void main() {
     );
 
     test(
-      'bhv retries 034 a string body is sent again unchanged on every retry',
+      'a string body is sent again unchanged on every retry',
+      tags: ['retries034'],
       () async {
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
         final api = _RecordingApi(client);
@@ -5759,22 +5979,27 @@ void main() {
       },
     );
 
-    test('bhv retries 038 a 503 is sent again until it succeeds', () async {
-      final client = _ScriptedApiClient([
-        _reply(503),
-        _reply(503),
-        _reply(200),
-      ]);
-      final api = _RecordingApi(client);
+    test(
+      'a 503 is sent again until it succeeds',
+      tags: ['retries038'],
+      () async {
+        final client = _ScriptedApiClient([
+          _reply(503),
+          _reply(503),
+          _reply(200),
+        ]);
+        final api = _RecordingApi(client);
 
-      final response = await api.invokeApi(method: 'GET', path: '/x');
+        final response = await api.invokeApi(method: 'GET', path: '/x');
 
-      expect(response.statusCode, equals(200));
-      expect(client.sentHeaders, hasLength(3));
-    });
+        expect(response.statusCode, equals(200));
+        expect(client.sentHeaders, hasLength(3));
+      },
+    );
 
     test(
-      'bhv retries 039 every retry is a fresh request that carries the same authentication headers again',
+      'every retry is a fresh request that carries the same authentication headers again',
+      tags: ['retries039'],
       () async {
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
         final api = _RecordingApi(
@@ -5793,7 +6018,8 @@ void main() {
     );
 
     test(
-      'bhv retries 041 the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter',
+      'the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter',
+      tags: ['retries041'],
       () async {
         final client = _ScriptedApiClient(<Object>[
           for (var i = 0; i < 6; i++) _reply(503),
@@ -5816,7 +6042,8 @@ void main() {
     );
 
     test(
-      'bhv retries 003 a multipart body with a single-use file part is not retried',
+      'a multipart body with a single-use file part is not retried',
+      tags: ['retries003'],
       () async {
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
         final api = _RecordingApi(client);
@@ -5837,7 +6064,8 @@ void main() {
     );
 
     test(
-      'bhv retries 003 a multipart body whose file parts are replayable is retried',
+      'a multipart body whose file parts are replayable is retried',
+      tags: ['retries003'],
       () async {
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
         final api = _RecordingApi(client);
@@ -5855,7 +6083,8 @@ void main() {
     );
 
     test(
-      'bhv misc 101 a body or multipart file that can no longer be read fails the call not sending empty',
+      'a body or multipart file that can no longer be read fails the call not sending empty',
+      tags: ['misc101'],
       () async {
         final body = BodySource.multipart(<Object>[
           '--b\r\n'.codeUnits,
@@ -5881,7 +6110,8 @@ void main() {
         call.then<Object?>((_) => null, onError: (Object e) => e);
 
     test(
-      'bhv transport 083 a cancellation supplied at client level aborts a request that is already in flight',
+      'a cancellation supplied at client level aborts a request that is already in flight',
+      tags: ['transport083'],
       () async {
         final server = await _silentServer();
         final cancellation = CancellationToken();
@@ -5913,7 +6143,8 @@ void main() {
     );
 
     test(
-      'bhv misc 152 a call whose cancel signal is already aborted rejects at once and sends nothing',
+      'a call whose cancel signal is already aborted rejects at once and sends nothing',
+      tags: ['misc152'],
       () async {
         final server = await _silentServer();
         try {
@@ -5936,7 +6167,8 @@ void main() {
     );
 
     test(
-      'bhv misc 153 a cancel signal set on the client or on a call cancels the same in flight request',
+      'a cancel signal set on the client or on a call cancels the same in flight request',
+      tags: ['misc153'],
       () async {
         final server = await _silentServer();
         final clientLevel = CancellationToken();
@@ -5979,7 +6211,8 @@ void main() {
     );
 
     test(
-      'bhv auth 013 cancelling a call stops the token request it started',
+      'cancelling a call stops the token request it started',
+      tags: ['auth013'],
       () async {
         final tokenEndpoint = await _silentServer();
         final apiServer = await _silentServer();
@@ -6029,7 +6262,8 @@ void main() {
     );
 
     test(
-      'bhv misc 061 an authenticator that makes a request receives the callers cancellation and context values',
+      'an authenticator that makes a request receives the callers cancellation and context values',
+      tags: ['misc061'],
       () async {
         final sent = <String, String>{};
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -6078,7 +6312,8 @@ void main() {
 
   group('Per-call options', () {
     test(
-      'bhv operations 001 a per call header replaces a default header of the same name',
+      'a per call header replaces a default header of the same name',
+      tags: ['operations001'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
         final api = _RecordingApi(client);
@@ -6097,7 +6332,8 @@ void main() {
     );
 
     test(
-      'bhv operations 158 every null required nullable query parameter is sent as an empty value in declaration order',
+      'every null required nullable query parameter is sent as an empty value in declaration order',
+      tags: ['operations158'],
       () async {
         final client = _ScriptedApiClient([_reply(200), _reply(200)]);
         final api = _RecordingApi(client);
@@ -6150,7 +6386,8 @@ void main() {
     );
 
     test(
-      'bhv transport 002 the timeout reaches the transport for this call only',
+      'the timeout reaches the transport for this call only',
+      tags: ['transport002'],
       () async {
         final client = _ScriptedApiClient([_reply(200), _reply(200)]);
         final api = _RecordingApi(client);
@@ -6163,7 +6400,8 @@ void main() {
     );
 
     test(
-      'bhv misc 050 per call options override the options object and unset ones fall through to its value',
+      'per call options override the options object and unset ones fall through to its value',
+      tags: ['misc050'],
       () async {
         final overridden = _ScriptedApiClient([
           _reply(503),
@@ -6188,7 +6426,8 @@ void main() {
     );
 
     test(
-      'bhv misc 053 a per call retry budget of zero is accepted and a negative or fractional budget is refused',
+      'a per call retry budget of zero is accepted and a negative or fractional budget is refused',
+      tags: ['misc053'],
       () async {
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
         final api = _RecordingApi(client);
@@ -6202,7 +6441,8 @@ void main() {
     );
 
     test(
-      'bhv misc 054 per call headers are a read only copy that later changes to the callers map do not reach',
+      'per call headers are a read only copy that later changes to the callers map do not reach',
+      tags: ['misc054'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
         final headers = <String, String>{'X-Per-Call': 'first'};
@@ -6218,7 +6458,8 @@ void main() {
     );
 
     test(
-      'bhv misc 055 an invalid per call timeout retry count or header set is refused with an argument error',
+      'an invalid per call timeout retry count or header set is refused with an argument error',
+      tags: ['misc055'],
       () async {
         final client = _ScriptedApiClient([_reply(200)]);
         final api = _RecordingApi(client);
@@ -6236,7 +6477,8 @@ void main() {
     );
 
     test(
-      'bhv retries 014 a per call max Retries of 0 disables the retries the transport allows',
+      'a per call max Retries of 0 disables the retries the transport allows',
+      tags: ['retries014'],
       () async {
         final client = _ScriptedApiClient([_reply(503), _reply(200)]);
         final api = _RecordingApi(client);
@@ -6250,7 +6492,8 @@ void main() {
     );
 
     test(
-      'bhv retries 004 a per call max retries replaces the transport setting for that call only',
+      'a per call max retries replaces the transport setting for that call only',
+      tags: ['retries004'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503),
@@ -6272,7 +6515,8 @@ void main() {
     );
 
     test(
-      'bhv misc 229 a per call max retries value overrides the client setting for that call',
+      'a per call max retries value overrides the client setting for that call',
+      tags: ['misc229'],
       () async {
         final client = _ScriptedApiClient([
           _reply(503),
@@ -6293,35 +6537,40 @@ void main() {
       },
     );
 
-    test('bhv retries 009 timeout and max Retries reach the transport', () async {
-      final client = _ScriptedApiClient([_reply(200)]);
-      final api = _RecordingApi(client);
+    test(
+      'timeout and max Retries reach the transport',
+      tags: ['retries009'],
+      () async {
+        final client = _ScriptedApiClient([_reply(200)]);
+        final api = _RecordingApi(client);
 
-      await expectLater(
-        api.invokeApi(method: 'GET', path: '/x', timeout: -1),
-        throwsA(
-          isA<ArgumentError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid timeout: must be a positive number of milliseconds (got -1)',
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x', timeout: -1),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              'Invalid timeout: must be a positive number of milliseconds (got -1)',
+            ),
           ),
-        ),
-      );
-      await expectLater(
-        api.invokeApi(method: 'GET', path: '/x', maxRetries: -1),
-        throwsA(
-          isA<ArgumentError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid maxRetries: must be zero or a positive number (got -1)',
+        );
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x', maxRetries: -1),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              'Invalid maxRetries: must be zero or a positive number (got -1)',
+            ),
           ),
-        ),
-      );
-      expect(client.sentHeaders, isEmpty);
-    });
+        );
+        expect(client.sentHeaders, isEmpty);
+      },
+    );
 
     test(
-      'bhv options 053 per call options such as timeout retry limit and headers take effect on that one call only',
+      'per call options such as timeout retry limit and headers take effect on that one call only',
+      tags: ['options053'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -6351,7 +6600,8 @@ void main() {
     );
 
     test(
-      'bhv operations 096 an operation without parameters or security takes per call headers',
+      'an operation without parameters or security takes per call headers',
+      tags: ['operations096'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -6392,7 +6642,8 @@ void main() {
     /* One optional credential per security scheme, named after the scheme;
      * each operation uses the credential of the scheme its spec requires. */
     test(
-      'bhv authintegration 007 each operation sends the credential of its own scheme',
+      'each operation sends the credential of its own scheme',
+      tags: ['authintegration007'],
       () async {
         final seen = <String, String?>{};
         final transport = MockClient((request) async {
@@ -6428,7 +6679,8 @@ void main() {
     );
 
     test(
-      'bhv operations 026 an operation no scheme credential matches uses the client level authenticator',
+      'an operation no scheme credential matches uses the client level authenticator',
+      tags: ['operations026'],
       () async {
         String? sent;
         final transport = MockClient((request) async {
@@ -6461,7 +6713,8 @@ void main() {
     );
 
     test(
-      'bhv misc 197 an operation whose schemes the client does not hold is served by the default authenticator',
+      'an operation whose schemes the client does not hold is served by the default authenticator',
+      tags: ['misc197'],
       () async {
         String? sent;
         final transport = MockClient((request) async {
@@ -6494,7 +6747,8 @@ void main() {
     );
 
     test(
-      'bhv operations 020 a credential held for a scheme the operation does not name is never sent',
+      'a credential held for a scheme the operation does not name is never sent',
+      tags: ['operations020'],
       () async {
         final sent = <String?>[];
         final transport = MockClient((request) async {
@@ -6527,7 +6781,8 @@ void main() {
     );
 
     test(
-      'bhv operations 080 test add pet uses the first declared scheme the client holds a credential for',
+      'test add pet uses the first declared scheme the client holds a credential for',
+      tags: ['operations080'],
       () async {
         final sent = <String?>[];
         final transport = MockClient((request) async {
@@ -6560,7 +6815,8 @@ void main() {
     );
 
     test(
-      'bhv operations 081 test add pet using configured credentials',
+      'test add pet using configured credentials',
+      tags: ['operations081'],
       () async {
         final sent = <String?>[];
         final transport = MockClient((request) async {
@@ -6588,7 +6844,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 003 a scheme credential wins over the client authenticator which is the fallback',
+      'a scheme credential wins over the client authenticator which is the fallback',
+      tags: ['authintegration003'],
       () async {
         final seen = <String, String?>{};
         final transport = MockClient((request) async {
@@ -6632,7 +6889,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 014 resolves the credential of the first listed scheme the client holds',
+      'resolves the credential of the first listed scheme the client holds',
+      tags: ['authintegration014'],
       () async {
         String? sent;
         final transport = MockClient((request) async {
@@ -6660,7 +6918,8 @@ void main() {
     );
 
     test(
-      'bhv authintegration 016 an operation with empty security sends no scheme credential',
+      'an operation with empty security sends no scheme credential',
+      tags: ['authintegration016'],
       () async {
         String? sent;
         final transport = MockClient((request) async {
@@ -6688,7 +6947,8 @@ void main() {
     );
 
     test(
-      'bhv misc 064 an operation that declares no security never sends the clients default credential',
+      'an operation that declares no security never sends the clients default credential',
+      tags: ['misc064'],
       () async {
         String? sent;
         final transport = MockClient((request) async {
@@ -6716,14 +6976,16 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 026 a client built with no credential at all is refused',
+      'a client built with no credential at all is refused',
+      tags: ['lifecycle026'],
       () {
         expect(() => Client(), throwsArgumentError);
       },
     );
 
     test(
-      'bhv authintegration 011 has no per call authenticator on any Options object',
+      'has no per call authenticator on any Options object',
+      tags: ['authintegration011'],
       () {
         final source = File(
           'lib/src/api/options/add_pet_options.dart',
@@ -6747,7 +7009,8 @@ void main() {
     );
 
     test(
-      'bhv operations 129 a 200 response from reserve Stock decodes as the existing reservation',
+      'a 200 response from reserve Stock decodes as the existing reservation',
+      tags: ['operations129'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(200, '{"reservationId":1,"quantity":2}'),
@@ -6760,7 +7023,8 @@ void main() {
     );
 
     test(
-      'bhv misc 079 operations declaring different body types per success status decode each by its own status',
+      'operations declaring different body types per success status decode each by its own status',
+      tags: ['misc079'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(
@@ -6776,7 +7040,8 @@ void main() {
     );
 
     test(
-      'bhv misc 080 a response body is decoded with the schema of its own status code so other bodies are refused',
+      'a response body is decoded with the schema of its own status code so other bodies are refused',
+      tags: ['misc080'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(
@@ -6793,7 +7058,8 @@ void main() {
     );
 
     test(
-      'bhv misc 048 a success status no declared response names decodes as the operations union return type',
+      'a success status no declared response names decodes as the operations union return type',
+      tags: ['misc048'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(202, '{"reservationId":7,"quantity":2}'),
@@ -6807,7 +7073,8 @@ void main() {
     );
 
     test(
-      'bhv operations 120 reserve Stock decodes a 201 body as the new receipt',
+      'reserve Stock decodes a 201 body as the new receipt',
+      tags: ['operations120'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(
@@ -6823,7 +7090,8 @@ void main() {
     );
 
     test(
-      'bhv misc 114 a success response is decoded by the decoder for the status code actually received',
+      'a success response is decoded by the decoder for the status code actually received',
+      tags: ['misc114'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(
@@ -6839,7 +7107,8 @@ void main() {
     );
 
     test(
-      'bhv operations 154 a response body is checked only against the schema of its own status code',
+      'a response body is checked only against the schema of its own status code',
+      tags: ['operations154'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(201, '{"reservationId":1,"quantity":2}'),
@@ -6852,7 +7121,8 @@ void main() {
       },
     );
     test(
-      'bhv unions 036 the response status selects which declared variant decodes a response and a misfit is refused',
+      'the response status selects which declared variant decodes a response and a misfit is refused',
+      tags: ['unions036'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply(
@@ -6882,7 +7152,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 018 a map of int32 values decodes each leaf as an integer',
+      'a map of int32 values decodes each leaf as an integer',
+      tags: ['langdart018'],
       () async {
         final client = _ScriptedApiClient([
           jsonReply('{"a":1,"b":-2147483648}'),
@@ -6896,7 +7167,8 @@ void main() {
     );
 
     test(
-      'bhv misc 116 an int32 field accepts exactly its range and refuses overflow and fractions',
+      'an int32 field accepts exactly its range and refuses overflow and fractions',
+      tags: ['misc116'],
       () async {
         for (final leaf in [
           '1.5',
@@ -6917,7 +7189,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 019 a nested array of int32 values is checked one leaf at a time',
+      'a nested array of int32 values is checked one leaf at a time',
+      tags: ['langdart019'],
       () async {
         final ok = _ScriptedApiClient([jsonReply('[[1,2],[3]]')]);
         expect(
@@ -6941,7 +7214,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 020 a model property is checked against the integer width of its declared format',
+      'a model property is checked against the integer width of its declared format',
+      tags: ['langdart020'],
       () async {
         expect(
           deserialize<Order>(
@@ -6971,7 +7245,8 @@ void main() {
 
   group('BaseApi request context on errors', () {
     test(
-      'bhv errors 036 the error carries the method and the path without the query string',
+      'the error carries the method and the path without the query string',
+      tags: ['errors036'],
       () async {
         final client = _ScriptedApiClient([_reply(404)], maxRetries: 0);
         final api = _RecordingApi(client);
@@ -6997,7 +7272,8 @@ void main() {
     );
 
     test(
-      'bhv errors 057 a network failure error carries the request method and path',
+      'a network failure error carries the request method and path',
+      tags: ['errors057'],
       () async {
         final client = _ScriptedApiClient([
           const NetworkException(message: 'reset'),
@@ -7017,7 +7293,8 @@ void main() {
     );
 
     test(
-      'bhv misc 027 a transport failure with no response becomes a timeout or network error with its cause',
+      'a transport failure with no response becomes a timeout or network error with its cause',
+      tags: ['misc027'],
       () async {
         final client = _ScriptedApiClient([
           const NetworkTimeoutException(message: 'slow'),
@@ -7036,7 +7313,8 @@ void main() {
     );
 
     test(
-      'bhv errors 092 every request error including network and timeout failures carries method and path',
+      'every request error including network and timeout failures carries method and path',
+      tags: ['errors092'],
       () async {
         final client = _ScriptedApiClient([
           const NetworkException(message: 'connection refused'),
@@ -7055,7 +7333,8 @@ void main() {
     );
 
     test(
-      'bhv errors 205 a decode failure of a response carries the status the headers and the raw body',
+      'a decode failure of a response carries the status the headers and the raw body',
+      tags: ['errors205'],
       () async {
         final client = _ScriptedApiClient([
           ApiHttpResponse(
@@ -7091,7 +7370,8 @@ void main() {
     );
 
     test(
-      'bhv errors 027 an absolute URL in a path bypasses the client base URL',
+      'an absolute URL in a path bypasses the client base URL',
+      tags: ['errors027'],
       () async {
         final client = _ScriptedApiClient([_reply(503)], maxRetries: 0);
         final api = _RecordingApi(client);
@@ -7113,7 +7393,8 @@ void main() {
     );
 
     test(
-      'bhv operations 155 an operation sends its query parameters in the order the specification declares them',
+      'an operation sends its query parameters in the order the specification declares them',
+      tags: ['operations155'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
@@ -7163,7 +7444,8 @@ void main() {
     );
 
     test(
-      'bhv operations 156 an operation sends its form encoded body fields in the order the specification declares them',
+      'an operation sends its form encoded body fields in the order the specification declares them',
+      tags: ['operations156'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -7204,7 +7486,8 @@ void main() {
     );
 
     test(
-      'bhv retries 043 an unauthorized response is returned after one request when no authenticator can refresh',
+      'an unauthorized response is returned after one request when no authenticator can refresh',
+      tags: ['retries043'],
       () async {
         final client = _ScriptedApiClient([_reply(401), _reply(200)]);
         final api = _RecordingApi(client);
@@ -7218,7 +7501,8 @@ void main() {
     );
 
     test(
-      'bhv retries 044 when request ids are supplied each retry is sent with an identifier that differs from earlier ones',
+      'when request ids are supplied each retry is sent with an identifier that differs from earlier ones',
+      tags: ['retries044'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         final ids = <String?>[];
@@ -7257,7 +7541,8 @@ void main() {
     );
 
     test(
-      'bhv transport 070 a per call timeout is passed to the transport and never exceeded by the request deadline',
+      'a per call timeout is passed to the transport and never exceeded by the request deadline',
+      tags: ['transport070'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
@@ -7294,7 +7579,8 @@ void main() {
     );
 
     test(
-      'bhv transport 071 a single configured timeout applies to every timed phase of a request and the overall deadline',
+      'a single configured timeout applies to every timed phase of a request and the overall deadline',
+      tags: ['transport071'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
@@ -7330,7 +7616,8 @@ void main() {
     );
 
     test(
-      'bhv options 054 an operation accepts per call request options alongside its other arguments',
+      'an operation accepts per call request options alongside its other arguments',
+      tags: ['options054'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenHeader;
@@ -7368,7 +7655,8 @@ void main() {
     );
 
     test(
-      'bhv options 055 a call made without per call options keeps the client timeout retry limit and headers',
+      'a call made without per call options keeps the client timeout retry limit and headers',
+      tags: ['options055'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenHeader;
@@ -7403,7 +7691,8 @@ void main() {
     );
 
     test(
-      'bhv options 056 a per call timeout of zero or less or a negative retry count is refused before sending',
+      'a per call timeout of zero or less or a negative retry count is refused before sending',
+      tags: ['options056'],
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://127.0.0.1:1')
@@ -7422,7 +7711,8 @@ void main() {
     );
 
     test(
-      'bhv options 057 a per call timeout below one millisecond is refused',
+      'a per call timeout below one millisecond is refused',
+      tags: ['options057'],
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://127.0.0.1:1')
@@ -7437,7 +7727,8 @@ void main() {
     );
 
     test(
-      'bhv options 062 an options object reports the values it was built with and unset fields read back as absent',
+      'an options object reports the values it was built with and unset fields read back as absent',
+      tags: ['options062'],
       () {
         final options = GetPetTagOptions(colors: ['red']);
 
@@ -7450,7 +7741,8 @@ void main() {
     );
 
     test(
-      'bhv auth 021 a request with no credential is sent with no Authorization header and is not refused',
+      'a request with no credential is sent with no Authorization header and is not refused',
+      tags: ['auth021'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenAuthorization = 'unset';
@@ -7480,7 +7772,8 @@ void main() {
     );
 
     test(
-      'bhv auth 025 a credential that sends HTTP requests uses the clients transport',
+      'a credential that sends HTTP requests uses the clients transport',
+      tags: ['auth025'],
       () {
         final auth = _ClientRecordingAuth();
         final client = DefaultApiClient();
@@ -7497,7 +7790,8 @@ void main() {
     );
 
     test(
-      'bhv misc 072 each API group of a client holds the default and scheme credentials it was built with',
+      'each API group of a client holds the default and scheme credentials it was built with',
+      tags: ['misc072'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAuth;
@@ -7536,7 +7830,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 014 a query parameter whose value is empty or unset produces no query entry at all',
+      'a query parameter whose value is empty or unset produces no query entry at all',
+      tags: ['serialization014'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
@@ -7567,7 +7862,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 010 a body is sent with exactly the content type the caller declared with no charset added',
+      'a body is sent with exactly the content type the caller declared with no charset added',
+      tags: ['serialization010'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? contentType;
@@ -7598,7 +7894,8 @@ void main() {
     );
 
     test(
-      'bhv headers 032 the Accept header lists media types without quality weights',
+      'the Accept header lists media types without quality weights',
+      tags: ['headers032'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenAccept;
@@ -7628,7 +7925,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 058 a multipart part with no filename is sent as application octet stream',
+      'a multipart part with no filename is sent as application octet stream',
+      tags: ['serialization058'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
@@ -7668,7 +7966,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 059 a byte stream or raw binary value sent as a multipart part is a file part with exactly its bytes',
+      'a byte stream or raw binary value sent as a multipart part is a file part with exactly its bytes',
+      tags: ['serialization059'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         List<int> received = const [];
@@ -7707,7 +8006,8 @@ void main() {
     );
 
     test(
-      'bhv serialization 008 a content typed parameter is JSON encoded once then encoded by its location only as needed',
+      'a content typed parameter is JSON encoded once then encoded by its location only as needed',
+      tags: ['serialization008'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
@@ -7774,14 +8074,16 @@ void main() {
     }
 
     test(
-      'bhv tracing 013 an operation sends the traceparent of the span active in the callers context',
+      'an operation sends the traceparent of the span active in the callers context',
+      tags: ['tracing013'],
       () async {
         expect((await callUnder(traceA))['traceparent'], equals(traceA));
       },
     );
 
     test(
-      'bhv tracing 014 the span still reaches the traceparent when headers are built before credentials are waited on',
+      'the span still reaches the traceparent when headers are built before credentials are waited on',
+      tags: ['tracing014'],
       () async {
         final headers = await callUnder(traceA, authenticator: _SlowAuth());
         expect(headers['traceparent'], equals(traceA));
@@ -7789,7 +8091,8 @@ void main() {
     );
 
     test(
-      'bhv tracing 015 concurrent operations each send the traceparent of their own callers span',
+      'concurrent operations each send the traceparent of their own callers span',
+      tags: ['tracing015'],
       () async {
         final results = await Future.wait([
           callUnder(traceA, authenticator: _SlowAuth()),
@@ -7801,7 +8104,8 @@ void main() {
     );
 
     test(
-      'bhv tracing 016 an operation called with no active span sends no traceparent even with a propagator set',
+      'an operation called with no active span sends no traceparent even with a propagator set',
+      tags: ['tracing016'],
       () async {
         expect((await callUnder(traceA))['traceparent'], equals(traceA));
         expect((await callUnder(null)).containsKey('traceparent'), isFalse);
@@ -7835,7 +8139,8 @@ void main() {
     }
 
     test(
-      'bhv streaming 008 a non 2xx streaming call raises the typed error with the status and body never a stream',
+      'a non 2xx streaming call raises the typed error with the status and body never a stream',
+      tags: ['streaming008'],
       () async {
         final client = _ScriptedStreamingClient(
           'application/json',
@@ -7877,7 +8182,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 012 a connection reset in the middle of the body raises a network error and is not retried',
+      'a connection reset in the middle of the body raises a network error and is not retried',
+      tags: ['streaming012'],
       () async {
         final server = await RawServer.serve((self, socket, hit, head) async {
           await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
@@ -7907,7 +8213,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 014 a streaming call retries a 503 before the headers and then streams the retried response',
+      'a streaming call retries a 503 before the headers and then streams the retried response',
+      tags: ['streaming014'],
       () async {
         final server = await RawServer.serve((self, socket, hit, head) async {
           if (hit == 1) {
@@ -7934,7 +8241,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 015 a streaming call never retries after the first body byte was delivered',
+      'a streaming call never retries after the first body byte was delivered',
+      tags: ['streaming015'],
       () async {
         final server = await RawServer.serve((self, socket, hit, head) async {
           await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
@@ -7968,7 +8276,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 017 a streaming call sends the same User Agent request id trace and auth headers as buffered',
+      'a streaming call sends the same User Agent request id trace and auth headers as buffered',
+      tags: ['streaming017'],
       () async {
         final server = await RawServer.serve((self, socket, hit, head) async {
           await rawHead(socket, 200, [
@@ -8045,7 +8354,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 018 a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream returns',
+      'a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream returns',
+      tags: ['streaming018'],
       () async {
         final auth = _RotatingAuth();
         final client = _ScriptedStreamingClient(
@@ -8083,7 +8393,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 030 a transport without a streaming method fails a stream call as unsupported buffered calls work',
+      'a transport without a streaming method fails a stream call as unsupported buffered calls work',
+      tags: ['streaming030'],
       () async {
         final transport = _BufferedOnlyClient();
         await expectLater(
@@ -8114,7 +8425,8 @@ void main() {
 
   group('BaseApi uploads', () {
     test(
-      'bhv streaming 026 a replayable upload is rewound and retried after a 503 and a single use upload is not',
+      'a replayable upload is rewound and retried after a 503 and a single use upload is not',
+      tags: ['streaming026'],
       () async {
         final data = patterned(20000);
         final seen = <RawUpload>[];
@@ -8186,7 +8498,7 @@ void main() {
       },
     );
 
-    test('bhv retries 032 a stream body is never retried', () async {
+    test('a stream body is never retried', tags: ['retries032'], () async {
       final client = _ScriptedApiClient([
         _reply(503),
         _reply(503),
@@ -8211,7 +8523,8 @@ void main() {
     });
 
     test(
-      'bhv retries 045 a streamed request body is sent once so after a 401 that invalidates the token it is not replayed',
+      'a streamed request body is sent once so after a 401 that invalidates the token it is not replayed',
+      tags: ['retries045'],
       () async {
         final client = _ScriptedApiClient([_reply(401), _reply(401)]);
 
@@ -8236,7 +8549,8 @@ void main() {
 
   group('BaseApi paged lists', () {
     test(
-      'bhv pagination 001 a paged operation reads no page until the first item or page is requested',
+      'a paged operation reads no page until the first item or page is requested',
+      tags: ['pagination001'],
       () async {
         final server = await _catalogServer(2, 2);
         try {
@@ -8259,7 +8573,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 002 a token cursor operation yields every item of every page in order sending each next cursor',
+      'a token cursor operation yields every item of every page in order sending each next cursor',
+      tags: ['pagination002'],
       () async {
         final server = await _catalogServer(3, 2);
         try {
@@ -8275,7 +8590,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 003 the next request is sent only when the consumer asks for more items',
+      'the next request is sent only when the consumer asks for more items',
+      tags: ['pagination003'],
       () async {
         final server = await _catalogServer(3, 2);
         try {
@@ -8304,7 +8620,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 007 a Link header operation follows rel next and ends when it is absent',
+      'a Link header operation follows rel next and ends when it is absent',
+      tags: ['pagination007'],
       () async {
         final server = await _sameOriginFeed(3);
         try {
@@ -8321,7 +8638,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 008 a Link next URL on another origin is refused and no credentials are sent to it',
+      'a Link next URL on another origin is refused and no credentials are sent to it',
+      tags: ['pagination008'],
       () async {
         final elsewhere = await _PagedServer.start(
           (request, number) => _Reply.ok('[${_petJson('stolen')}]'),
@@ -8371,7 +8689,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 009 an empty page with a next cursor continues and an absent null or empty cursor ends iteration',
+      'an empty page with a next cursor continues and an absent null or empty cursor ends iteration',
+      tags: ['pagination009'],
       () async {
         for (final end in ['', ',"next_cursor":null', ',"next_cursor":""']) {
           final server = await _PagedServer.start(
@@ -8400,7 +8719,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 010 pages yield one page per response with its items status headers body and next cursor',
+      'pages yield one page per response with its items status headers body and next cursor',
+      tags: ['pagination010'],
       () async {
         final server = await _PagedServer.start((request, number) {
           final cursor = request.param('cursor');
@@ -8429,7 +8749,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 011 the cursor passed to the paged method is the starting position and the first request sends it',
+      'the cursor passed to the paged method is the starting position and the first request sends it',
+      tags: ['pagination011'],
       () async {
         final server = await _catalogServer(3, 1);
         try {
@@ -8452,7 +8773,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 012 resuming with the next cursor of a page continues with the following page',
+      'resuming with the next cursor of a page continues with the following page',
+      tags: ['pagination012'],
       () async {
         final server = await _catalogServer(3, 1);
         try {
@@ -8475,7 +8797,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 013 every other parameter including the page size is repeated unchanged on each page request',
+      'every other parameter including the page size is repeated unchanged on each page request',
+      tags: ['pagination013'],
       () async {
         final server = await _catalogServer(3, 1);
         try {
@@ -8502,7 +8825,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 014 a repeated cursor or an offset that does not advance raises a pagination error not a loop',
+      'a repeated cursor or an offset that does not advance raises a pagination error not a loop',
+      tags: ['pagination014'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => _Reply.ok(
@@ -8548,7 +8872,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 015 an error on a later page is raised after the earlier items are delivered and ends iteration',
+      'an error on a later page is raised after the earlier items are delivered and ends iteration',
+      tags: ['pagination015'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => request.param('cursor') == null
@@ -8586,7 +8911,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 016 a 503 on the second page is retried under the retry rules and iteration continues',
+      'a 503 on the second page is retried under the retry rules and iteration continues',
+      tags: ['pagination016'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => number == 2
@@ -8607,7 +8933,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 017 the per call timeout headers and retry count apply to each page request',
+      'the per call timeout headers and retry count apply to each page request',
+      tags: ['pagination017'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => number.isOdd
@@ -8664,7 +8991,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 018 stopping early sends no further request and leaves nothing to close',
+      'stopping early sends no further request and leaves nothing to close',
+      tags: ['pagination018'],
       () async {
         final server = await _catalogServer(3, 2);
         try {
@@ -8691,7 +9019,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 019 cancelling mid iteration aborts the in flight page request and is not a timeout',
+      'cancelling mid iteration aborts the in flight page request and is not a timeout',
+      tags: ['pagination019'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => request.param('cursor') == null
@@ -8731,7 +9060,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 020 iterating a second time starts again from the starting position',
+      'iterating a second time starts again from the starting position',
+      tags: ['pagination020'],
       () async {
         final server = await _catalogServer(2, 2);
         try {
@@ -8755,7 +9085,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 021 a page that does not decode fails with a serialization error after the earlier items',
+      'a page that does not decode fails with a serialization error after the earlier items',
+      tags: ['pagination021'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => number == 1
@@ -8782,7 +9113,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 022 a refreshed credential is used for the next page',
+      'a refreshed credential is used for the next page',
+      tags: ['pagination022'],
       () async {
         final server = await _catalogServer(3, 1);
         try {
@@ -8803,7 +9135,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 023 an error from a Link driven page request carries the path without the query',
+      'an error from a Link driven page request carries the path without the query',
+      tags: ['pagination023'],
       () async {
         final server = await _PagedServer.start((request, number) {
           if (request.param('page') != null) {
@@ -8839,7 +9172,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 024 an operation with ambiguous cursors several arrays or a non GET method gets no paged method',
+      'an operation with ambiguous cursors several arrays or a non GET method gets no paged method',
+      tags: ['pagination024'],
       () {
         final source = File('lib/src/api/pet_api.dart').readAsStringSync();
         final paged = RegExp(
@@ -8867,7 +9201,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 025 a paged method has the same parameters in the same order as the base method',
+      'a paged method has the same parameters in the same order as the base method',
+      tags: ['pagination025'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => _Reply.ok(
@@ -8904,7 +9239,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 026 the generator option overrides inference and can switch an operation or the feature off',
+      'the generator option overrides inference and can switch an operation or the feature off',
+      tags: ['pagination026'],
       () async {
         final source = File('lib/src/api/pet_api.dart').readAsStringSync();
         expect(
@@ -8942,7 +9278,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 027 headers and options given to the paged method are sent on every page request',
+      'headers and options given to the paged method are sent on every page request',
+      tags: ['pagination027'],
       () async {
         final server = await _sameOriginFeed(3);
         try {
@@ -8972,7 +9309,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 028 the next pages cursor comes from the accepted response never from a retried attempt',
+      'the next pages cursor comes from the accepted response never from a retried attempt',
+      tags: ['pagination028'],
       () async {
         final server = await _PagedServer.start((request, number) {
           if (number == 1) {
@@ -8997,7 +9335,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 030 a vendor extension on an operation is read as a hint and the override option wins over it',
+      'a vendor extension on an operation is read as a hint and the override option wins over it',
+      tags: ['pagination030'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => _Reply.ok(
@@ -9021,7 +9360,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 031 a repeated cursor failure is a pagination error and is not a network error or an API error',
+      'a repeated cursor failure is a pagination error and is not a network error or an API error',
+      tags: ['pagination031'],
       () async {
         final server = await _PagedServer.start(
           (request, number) => _Reply.ok('{"items":[],"next_cursor":"c1"}'),
@@ -9053,7 +9393,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 032 an operation that is streamed is never also given a paged method',
+      'an operation that is streamed is never also given a paged method',
+      tags: ['pagination032'],
       () {
         final source = File('lib/src/api/store_api.dart').readAsStringSync();
         expect(source, isNot(contains('Pages(')));
@@ -9061,7 +9402,8 @@ void main() {
       },
     );
     test(
-      'bhv pagination 004 an offset and limit operation advances the offset by the items received and ends on an empty page',
+      'an offset and limit operation advances the offset by the items received and ends on an empty page',
+      tags: ['pagination004'],
       () async {
         final server = await _offsetServer();
         try {
@@ -9077,7 +9419,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 005 a page number operation starts at the supplied page and increments it',
+      'a page number operation starts at the supplied page and increments it',
+      tags: ['pagination005'],
       () async {
         final server = await _pageNumberServer();
         try {
@@ -9095,7 +9438,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 006 an id cursor operation ends when has more is false',
+      'an id cursor operation ends when has more is false',
+      tags: ['pagination006'],
       () async {
         final server = await _afterServer();
         try {
@@ -9119,7 +9463,8 @@ void main() {
     );
 
     test(
-      'bhv pagination 029 a next URL in the body is followed and a next URL on another origin is refused',
+      'a next URL in the body is followed and a next URL on another origin is refused',
+      tags: ['pagination029'],
       () async {
         final server = await _nextUrlServer(3);
         try {
@@ -9211,7 +9556,8 @@ void main() {
         .length;
 
     test(
-      'bhv sse 006 an SSE request sends the event stream Accept header no cache and identity encoding',
+      'an SSE request sends the event stream Accept header no cache and identity encoding',
+      tags: ['sse006'],
       () async {
         final client = _EventStreamClient(['data: a\n\n', '']);
         await (await events(client)).drain<void>();
@@ -9239,7 +9585,8 @@ void main() {
     );
 
     test(
-      'bhv sse 012 an SSE stream sends the initial last event id of the call on its first request',
+      'an SSE stream sends the initial last event id of the call on its first request',
+      tags: ['sse012'],
       () async {
         final client = _EventStreamClient(['data: a\n\n', '']);
         await (await events(
@@ -9254,7 +9601,8 @@ void main() {
     );
 
     test(
-      'bhv sse 013 an SSE reconnect rebuilds the headers so a refreshed token is the one sent',
+      'an SSE reconnect rebuilds the headers so a refreshed token is the one sent',
+      tags: ['sse013'],
       () async {
         final client = _EventStreamClient(['data: a\n\n', '']);
         await (await events(
@@ -9275,7 +9623,8 @@ void main() {
     );
 
     test(
-      'bhv sse 020 an SSE reconnect sends Last Event ID only when the last event id is not empty',
+      'an SSE reconnect sends Last Event ID only when the last event id is not empty',
+      tags: ['sse020'],
       () async {
         final client = _EventStreamClient([
           'data: a\n\n',
@@ -9300,7 +9649,8 @@ void main() {
 
   group('BaseApi call hook', () {
     test(
-      'bhv hooks 001 without a hook set a call sends the same headers and returns the same result as before',
+      'without a hook set a call sends the same headers and returns the same result as before',
+      tags: ['hooks001'],
       () async {
         final plain = _ScriptedApiClient([_reply(200)]);
         final hooked = _ScriptedApiClient([_reply(200)]);
@@ -9320,7 +9670,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 002 start is called once per call with the operation id method and URL without its query',
+      'start is called once per call with the operation id method and URL without its query',
+      tags: ['hooks002'],
       () async {
         final hook = _RecordingHook();
         final api = _HookedApi(_ScriptedApiClient([_reply(200)]), hook);
@@ -9374,7 +9725,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 003 server Address is the host without port and without the brackets of an IPv6 literal',
+      'server Address is the host without port and without the brackets of an IPv6 literal',
+      tags: ['hooks003'],
       () async {
         final hook = _RecordingHook();
 
@@ -9396,20 +9748,25 @@ void main() {
       },
     );
 
-    test('bhv hooks 004 a header the hook sets reaches the server', () async {
-      final client = _ScriptedApiClient([_reply(200)]);
-      final api = _HookedApi(
-        client,
-        _RecordingHook(edit: (headers) => headers['X-Hook'] = 'on'),
-      );
+    test(
+      'a header the hook sets reaches the server',
+      tags: ['hooks004'],
+      () async {
+        final client = _ScriptedApiClient([_reply(200)]);
+        final api = _HookedApi(
+          client,
+          _RecordingHook(edit: (headers) => headers['X-Hook'] = 'on'),
+        );
 
-      await api.invokeApi(method: 'GET', path: '/x');
+        await api.invokeApi(method: 'GET', path: '/x');
 
-      expect(client.sentHeaders.single['X-Hook'], equals('on'));
-    });
+        expect(client.sentHeaders.single['X-Hook'], equals('on'));
+      },
+    );
 
     test(
-      'bhv hooks 005 start sees the final header set and can replace one of its headers',
+      'start sees the final header set and can replace one of its headers',
+      tags: ['hooks005'],
       () async {
         final hook = _RecordingHook(
           edit: (headers) => headers['Authorization'] = 'Bearer replaced',
@@ -9439,7 +9796,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 006 a header set by a hook is sent on every attempt of the call including retries and replays',
+      'a header set by a hook is sent on every attempt of the call including retries and replays',
+      tags: ['hooks006'],
       () async {
         final retried = _ScriptedApiClient([
           _reply(503),
@@ -9469,7 +9827,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 007 fresh authentication headers of a replay replace a hook header of the same name',
+      'fresh authentication headers of a replay replace a hook header of the same name',
+      tags: ['hooks007'],
       () async {
         final client = _ScriptedApiClient([_reply(401), _reply(200)]);
         final api = _HookedApi(
@@ -9488,7 +9847,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 008 a call that is retried by the transport calls start once and finish once',
+      'a call that is retried by the transport calls start once and finish once',
+      tags: ['hooks008'],
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
@@ -9507,7 +9867,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 009 the plain and the With Http Info variant of an operation call the hook once each',
+      'the plain and the With Http Info variant of an operation call the hook once each',
+      tags: ['hooks009'],
       () async {
         final hook = _RecordingHook();
         final api = _HookedApi(
@@ -9524,7 +9885,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 011 finish gets the status and lower cased response headers with no error on a 2xx',
+      'finish gets the status and lower cased response headers with no error on a 2xx',
+      tags: ['hooks011'],
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
@@ -9541,7 +9903,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 012 finish gets the status headers and the same typed API error the caller receives',
+      'finish gets the status headers and the same typed API error the caller receives',
+      tags: ['hooks012'],
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
@@ -9564,7 +9927,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 013 finish gets status 0 null headers and the network error when no response arrived',
+      'finish gets status 0 null headers and the network error when no response arrived',
+      tags: ['hooks013'],
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
@@ -9587,7 +9951,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 014 finish gets the timeout error when the end to end budget runs out',
+      'finish gets the timeout error when the end to end budget runs out',
+      tags: ['hooks014'],
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
@@ -9607,7 +9972,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 015 finish gets the cancellation and the call rethrows it never as the timeout error',
+      'finish gets the cancellation and the call rethrows it never as the timeout error',
+      tags: ['hooks015'],
       () async {
         final server = await _silentServer();
         final hook = _RecordingHook();
@@ -9642,7 +10008,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 016 finish gets the serialization error with the status that arrived when decoding fails',
+      'finish gets the serialization error with the status that arrived when decoding fails',
+      tags: ['hooks016'],
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
@@ -9678,7 +10045,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 017 finish is called when the request body cannot be encoded and nothing is sent',
+      'finish is called when the request body cannot be encoded and nothing is sent',
+      tags: ['hooks017'],
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([_reply(200)]);
@@ -9705,7 +10073,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 018 an error thrown by start reaches the caller unchanged with nothing sent',
+      'an error thrown by start reaches the caller unchanged with nothing sent',
+      tags: ['hooks018'],
       () async {
         const refusal = NetworkException(message: 'refused by the hook');
         final hook = _RecordingHook(failOnStart: refusal);
@@ -9725,7 +10094,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 019 an error thrown by finish is swallowed and the caller still gets its own result or error',
+      'an error thrown by finish is swallowed and the caller still gets its own result or error',
+      tags: ['hooks019'],
       () async {
         final hook = _RecordingHook(failOnFinish: StateError('observer broke'));
         final client = _ScriptedApiClient([_reply(200), _reply(404)]);
@@ -9743,7 +10113,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 021 the url given to the hook never carries the query string or the fragment',
+      'the url given to the hook never carries the query string or the fragment',
+      tags: ['hooks021'],
       () async {
         final hook = _RecordingHook();
         final api = _HookedApi(_ScriptedApiClient([_reply(200)]), hook);

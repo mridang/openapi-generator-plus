@@ -39,7 +39,7 @@ function newPsr18Client(StubPsr18Client $stub, ?TransportOptions $transport = nu
     return new Psr18ApiClient($stub, $factory, $factory, $transport);
 }
 
-test('bhv langphp 014 a GET request is sent through the PSR 18 client and its response is returned to the caller', function (): void {
+test('a GET request is sent through the PSR 18 client and its response is returned to the caller', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{"method":"GET"}'));
     $client = newPsr18Client($stub);
 
@@ -48,9 +48,9 @@ test('bhv langphp 014 a GET request is sent through the PSR 18 client and its re
     expect($response->statusCode)->toBe(200);
     expect($response->body)->toContain('GET');
     expect($stub->requests[0]->getMethod())->toBe('GET');
-});
+})->group('langphp014');
 
-test('bhv langphp 015 a JSON body is sent with a POST through the PSR 18 client with its content type set', function (): void {
+test('a JSON body is sent with a POST through the PSR 18 client with its content type set', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, 'ok'));
     $client = newPsr18Client($stub);
 
@@ -64,9 +64,9 @@ test('bhv langphp 015 a JSON body is sent with a POST through the PSR 18 client 
     expect($response->statusCode)->toBe(200);
     expect((string) $stub->requests[0]->getBody())->toBe('{"key":"value"}');
     expect($stub->requests[0]->getHeaderLine('Content-Type'))->toBe('application/json');
-});
+})->group('langphp015');
 
-test('bhv langphp 016 response header names are returned lowercased whatever case the server sent them in', function (): void {
+test('response header names are returned lowercased whatever case the server sent them in', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, 'ok', ['X-Test-Header' => 'test-value']));
     $client = newPsr18Client($stub);
 
@@ -74,9 +74,9 @@ test('bhv langphp 016 response header names are returned lowercased whatever cas
 
     expect($response->headers)->toHaveKey('x-test-header');
     expect($response->headers['x-test-header'])->toBe('test-value');
-});
+})->group('langphp016');
 
-test('bhv misc 274 a non 2xx response is returned to the caller with its status code intact', function (): void {
+test('a non 2xx response is returned to the caller with its status code intact', function (): void {
     $stub = new StubPsr18Client(psr18Response(404, 'not found'));
     $client = newPsr18Client($stub);
 
@@ -84,9 +84,9 @@ test('bhv misc 274 a non 2xx response is returned to the caller with its status 
 
     expect($response->statusCode)->toBe(404);
     expect($response->body)->toBe('not found');
-});
+})->group('misc274');
 
-test('bhv transport 090 response headers repeated on the wire are returned with every value present', function (): void {
+test('response headers repeated on the wire are returned with every value present', function (): void {
     $factory = new Psr17Factory();
     $response = $factory->createResponse(200)
         ->withBody($factory->createStream('ok'))
@@ -99,9 +99,9 @@ test('bhv transport 090 response headers repeated on the wire are returned with 
     expect($result->headers)->toHaveKey('x-custom-value');
     expect($result->headers['x-custom-value'])->toContain('val1');
     expect($result->headers['x-custom-value'])->toContain('val2');
-});
+})->group('transport090');
 
-test('bhv transport 052 sends an empty User Agent header when the option is the empty string', function (): void {
+test('sends an empty User Agent header when the option is the empty string', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $transport = (new TransportOptionsBuilder())->userAgent('MyApp/1.0')->build();
     $client = newPsr18Client($stub, $transport);
@@ -109,9 +109,9 @@ test('bhv transport 052 sends an empty User Agent header when the option is the 
     $client->sendRequest('GET', 'http://example.com/test', [], null);
 
     expect($stub->requests[0]->getHeaderLine('User-Agent'))->toBe('MyApp/1.0');
-});
+})->group('transport052');
 
-test('bhv misc 273 the request id header carries a UUID v4 when enabled and is omitted when disabled', function (): void {
+test('the request id header carries a UUID v4 when enabled and is omitted when disabled', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $transport = (new TransportOptionsBuilder())->injectRequestId(true)->build();
     $client = newPsr18Client($stub, $transport);
@@ -120,9 +120,9 @@ test('bhv misc 273 the request id header carries a UUID v4 when enabled and is o
 
     expect($stub->requests[0]->getHeaderLine('X-Request-ID'))
         ->toMatch('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
-});
+})->group('misc273');
 
-test('bhv langphp 017 no request id header is sent when request ids are disabled', function (): void {
+test('no request id header is sent when request ids are disabled', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $transport = (new TransportOptionsBuilder())->injectRequestId(false)->build();
     $client = newPsr18Client($stub, $transport);
@@ -130,9 +130,9 @@ test('bhv langphp 017 no request id header is sent when request ids are disabled
     $client->sendRequest('GET', 'http://example.com/test', [], null);
 
     expect($stub->requests[0]->hasHeader('X-Request-ID'))->toBeFalse();
-});
+})->group('langphp017');
 
-test('bhv misc 266 default headers the caller supplies replace the SDK user agent and request id on the wire', function (): void {
+test('default headers the caller supplies replace the SDK user agent and request id on the wire', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $transport = (new TransportOptionsBuilder())->injectRequestId(true)->build();
     $client = newPsr18Client($stub, $transport);
@@ -140,9 +140,9 @@ test('bhv misc 266 default headers the caller supplies replace the SDK user agen
     $client->sendRequest('GET', 'http://example.com/test', ['X-Request-ID' => 'caller-id'], null);
 
     expect($stub->requests[0]->getHeaderLine('X-Request-ID'))->toBe('caller-id');
-});
+})->group('misc266');
 
-test('bhv transport 040 injected http client receives the request with sdk defaults applied', function (): void {
+test('injected http client receives the request with sdk defaults applied', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $transport = (new TransportOptionsBuilder())->defaultHeader('X-Custom', 'custom-value')->build();
     $client = newPsr18Client($stub, $transport);
@@ -150,9 +150,9 @@ test('bhv transport 040 injected http client receives the request with sdk defau
     $client->sendRequest('GET', 'http://example.com/test', [], null);
 
     expect($stub->requests[0]->getHeaderLine('X-Custom'))->toBe('custom-value');
-});
+})->group('transport040');
 
-test('bhv transport 047 lets a caller header replace a default of another case', function (): void {
+test('lets a caller header replace a default of another case', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $transport = (new TransportOptionsBuilder())->defaultHeader('Accept', 'text/plain')->build();
     $client = newPsr18Client($stub, $transport);
@@ -160,9 +160,9 @@ test('bhv transport 047 lets a caller header replace a default of another case',
     $client->sendRequest('GET', 'http://example.com/test', ['Accept' => 'application/json'], null);
 
     expect($stub->requests[0]->getHeaderLine('Accept'))->toBe('application/json');
-});
+})->group('transport047');
 
-test('bhv serializationwire 034 defaults to UTF 8 when no charset is declared', function (): void {
+test('defaults to UTF 8 when no charset is declared', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(200, "\xE9", ['Content-Type' => 'text/plain; charset=ISO-8859-1'])
     );
@@ -171,9 +171,9 @@ test('bhv serializationwire 034 defaults to UTF 8 when no charset is declared', 
     $response = $client->sendRequest('GET', 'http://example.com/iso', [], null);
 
     expect($response->body)->toBe("\xC3\xA9"); // UTF-8 'é'
-});
+})->group('serializationwire034');
 
-test('bhv misc 224 transport default headers are not sent to another origin after a redirect', function (): void {
+test('transport default headers are not sent to another origin after a redirect', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://other.example.com/final']),
         psr18Response(200, 'ok')
@@ -184,9 +184,9 @@ test('bhv misc 224 transport default headers are not sent to another origin afte
     $client->sendRequest('GET', 'https://api.example.com/start', [], null);
 
     expect($stub->requests[1]->hasHeader('X-Api-Key'))->toBeFalse();
-});
+})->group('misc224');
 
-test('bhv redirects 013 keeps Authorization and Cookie on a same origin redirect', function (): void {
+test('keeps Authorization and Cookie on a same origin redirect', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://other.example.com/final']),
         psr18Response(200, 'ok')
@@ -203,9 +203,9 @@ test('bhv redirects 013 keeps Authorization and Cookie on a same origin redirect
     expect($stub->requests[1]->hasHeader('Authorization'))->toBeFalse();
     expect($stub->requests[1]->hasHeader('Cookie'))->toBeFalse();
     expect($stub->requests[1]->hasHeader('X-Trace'))->toBeTrue();
-});
+})->group('redirects013');
 
-test('bhv redirects 021 a 307 is returned verbatim when redirects are turned off for the call', function (): void {
+test('a 307 is returned verbatim when redirects are turned off for the call', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://attacker.example.com/token'])
     );
@@ -215,9 +215,9 @@ test('bhv redirects 021 a 307 is returned verbatim when redirects are turned off
     $response = $client->sendRequest('POST', 'https://auth.example.com/token', [], 'grant_type=x', noRedirect: true);
 
     expect($response->statusCode)->toBe(302);
-});
+})->group('redirects021');
 
-test('bhv redirects 017 psr18 follows redirect when not suppressed', function (): void {
+test('psr18 follows redirect when not suppressed', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://auth.example.com/final']),
         psr18Response(200, 'ok')
@@ -228,9 +228,9 @@ test('bhv redirects 017 psr18 follows redirect when not suppressed', function ()
     $response = $client->sendRequest('GET', 'https://auth.example.com/start', [], null);
 
     expect($response->statusCode)->toBe(200);
-});
+})->group('redirects017');
 
-test('bhv langphp 018 a relative redirect Location is resolved against the request URL per RFC 3986', function (string $location, string $expected): void {
+test('a relative redirect Location is resolved against the request URL per RFC 3986', function (string $location, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => $location]),
         psr18Response(200, 'ok')
@@ -241,7 +241,7 @@ test('bhv langphp 018 a relative redirect Location is resolved against the reque
     $client->sendRequest('GET', 'https://h/v1/items/1?x=1', [], null);
 
     expect((string) $stub->requests[1]->getUri())->toBe($expected);
-})->with([
+})->group('langphp018')->with([
     'query only' => ['?page=2', 'https://h/v1/items/1?page=2'],
     'parent segment' => ['../owners/9', 'https://h/v1/owners/9'],
     'current segment' => ['./a', 'https://h/v1/items/a'],
@@ -249,7 +249,7 @@ test('bhv langphp 018 a relative redirect Location is resolved against the reque
     'absolute path' => ['/z', 'https://h/z'],
 ]);
 
-test('bhv retries 016 a body is replayed across an https to https redirect because no security is downgraded', function (): void {
+test('a body is replayed across an https to https redirect because no security is downgraded', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(307, '', ['Location' => 'http://insecure.example.com/sink'])
     );
@@ -261,9 +261,9 @@ test('bhv retries 016 a body is replayed across an https to https redirect becau
             expect($e::class)->toBe(ApiException::class);
             expect($e->getCode())->toBe(307);
         });
-});
+})->group('retries016');
 
-test('bhv redirects 029 a redirect rewrites the method only as RFC 9110 section 15 4 allows', function (
+test('a redirect rewrites the method only as RFC 9110 section 15 4 allows', function (
     int $status,
     string $method,
     string $expectedMethod,
@@ -280,7 +280,7 @@ test('bhv redirects 029 a redirect rewrites the method only as RFC 9110 section 
 
     expect($stub->requests[1]->getMethod())->toBe($expectedMethod);
     expect((string) $stub->requests[1]->getBody())->toBe($expectedBody);
-})->with([
+})->group('redirects029')->with([
     '301 post becomes get' => [301, 'POST', 'GET', ''],
     '302 post becomes get' => [302, 'POST', 'GET', ''],
     '301 put keeps method and body' => [301, 'PUT', 'PUT', 'payload'],
@@ -293,7 +293,7 @@ test('bhv redirects 029 a redirect rewrites the method only as RFC 9110 section 
     '308 put keeps method and body' => [308, 'PUT', 'PUT', 'payload'],
 ]);
 
-test('bhv misc 126 a HEAD request redirected with a 303 is followed as HEAD rather than converted to GET', function (): void {
+test('a HEAD request redirected with a 303 is followed as HEAD rather than converted to GET', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(303, '', ['Location' => 'https://api.example.com/next']),
         psr18Response(200, 'ok')
@@ -304,9 +304,9 @@ test('bhv misc 126 a HEAD request redirected with a 303 is followed as HEAD rath
     $client->sendRequest('HEAD', 'https://api.example.com/start', [], null);
 
     expect($stub->requests[1]->getMethod())->toBe('HEAD');
-});
+})->group('misc126');
 
-test('bhv langphp 020 a PUT with a body that a 301 downgrades from https to http is refused rather than replayed', function (): void {
+test('a PUT with a body that a 301 downgrades from https to http is refused rather than replayed', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(301, '', ['Location' => 'http://insecure.example.com/sink'])
     );
@@ -315,9 +315,9 @@ test('bhv langphp 020 a PUT with a body that a 301 downgrades from https to http
 
     expect(fn (): mixed => $client->sendRequest('PUT', 'https://api.example.com/secret', [], 'k=v'))
         ->toThrow(ApiException::class);
-});
+})->group('langphp020');
 
-test('bhv redirects 026 throws Api Exception when max Redirects is exceeded', function (): void {
+test('throws Api Exception when max Redirects is exceeded', function (): void {
     $loop = [];
     for ($i = 0; $i < 10; $i++) {
         $loop[] = psr18Response(302, '', ['Location' => 'https://api.example.com/next/' . $i]);
@@ -330,9 +330,9 @@ test('bhv redirects 026 throws Api Exception when max Redirects is exceeded', fu
             expect($e::class)->toBe(ApiException::class);
             expect($e->getCode())->toBe(302);
         });
-});
+})->group('redirects026');
 
-test('bhv redirects 054 a redirect chain past the timeout budget fails with a timeout error shared across all hops', function (): void {
+test('a redirect chain past the timeout budget fails with a timeout error shared across all hops', function (): void {
     /* Every hop answers within the 400 ms timeout, but three of them together
      * outlast it, so the call must time out instead of restarting the clock. */
     $slow = new class implements ClientInterface {
@@ -353,18 +353,18 @@ test('bhv redirects 054 a redirect chain past the timeout budget fails with a ti
     expect(fn (): mixed => $client->sendRequest('GET', 'https://api.example.com/start', [], null))
         ->toThrow(\{{invokerPackage}}\Errors\NetworkTimeoutException::class);
     expect($slow->sent)->toBe(2);
-});
+})->group('redirects054');
 
-test('bhv retries 019 psr18 timeout budget starts afresh for every call', function (): void {
+test('psr18 timeout budget starts afresh for every call', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'), psr18Response(200, '{}'));
     $client = newPsr18Client($stub, TransportOptions::builder()->timeout(400)->build());
 
     expect($client->sendRequest('GET', 'http://example.com/a', [], null)->statusCode)->toBe(200);
     usleep(450000);
     expect($client->sendRequest('GET', 'http://example.com/b', [], null)->statusCode)->toBe(200);
-});
+})->group('retries019');
 
-test('bhv redirects 055 a redirect to a scheme other than http or https is refused with an error', function (): void {
+test('a redirect to a scheme other than http or https is refused with an error', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'file:///etc/passwd'])
     );
@@ -376,9 +376,9 @@ test('bhv redirects 055 a redirect to a scheme other than http or https is refus
             expect($e::class)->toBe(ApiException::class);
             expect($e->getCode())->toBe(302);
         });
-});
+})->group('redirects055');
 
-test('bhv lifecycle 043 after close a new request fails with a closed client error and never reaches the network', function (): void {
+test('after close a new request fails with a closed client error and never reaches the network', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, 'ok'));
     $client = newPsr18Client($stub);
     $client->close();
@@ -387,9 +387,9 @@ test('bhv lifecycle 043 after close a new request fails with a closed client err
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\LogicException::class);
         });
-});
+})->group('lifecycle043');
 
-test('bhv langphp 021 a transport failure raises the SDK network error type', function (): void {
+test('a transport failure raises the SDK network error type', function (): void {
     // The stub throws a PSR-18 ClientExceptionInterface once it runs out of
     // canned responses: no HTTP response arrived.
     $client = newPsr18Client(new StubPsr18Client());
@@ -402,9 +402,9 @@ test('bhv langphp 021 a transport failure raises the SDK network error type', fu
         expect($e->getStatusCode())->toBe(0);
         expect($e->getPrevious())->toBeInstanceOf(ClientExceptionInterface::class);
     }
-});
+})->group('langphp021');
 
-test('bhv transport 031 connect deadline raises network timeout exception', function (): void {
+test('connect deadline raises network timeout exception', function (): void {
     // Symfony's Psr18Client wraps its TimeoutException in a PSR-18
     // NetworkExceptionInterface; the SDK finds it in the chain.
     $stub = new class () implements ClientInterface {
@@ -420,9 +420,9 @@ test('bhv transport 031 connect deadline raises network timeout exception', func
 
     expect(fn (): mixed => $client->sendRequest('GET', 'http://example.com/slow', [], null))
         ->toThrow(\{{invokerPackage}}\Errors\NetworkTimeoutException::class);
-});
+})->group('transport031');
 
-test('bhv transport 088 a response body that is validly gzip encoded is decoded before it is returned', function (): void {
+test('a response body that is validly gzip encoded is decoded before it is returned', function (): void {
     $payload = '{"ok":true}';
     $gzipped = gzencode($payload);
     expect($gzipped)->not->toBeFalse();
@@ -437,9 +437,9 @@ test('bhv transport 088 a response body that is validly gzip encoded is decoded 
     $response = $client->sendRequest('GET', 'http://example.com/echo', [], null);
 
     expect($response->body)->toBe($payload);
-});
+})->group('transport088');
 
-test('bhv transport 089 a response whose Content Encoding does not match its body raises the API error not a crash', function (): void {
+test('a response whose Content Encoding does not match its body raises the API error not a crash', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(200, 'plain, not gzip', [
             'Content-Type' => 'application/json',
@@ -454,9 +454,9 @@ test('bhv transport 089 a response whose Content Encoding does not match its bod
             expect($e::class)->toBe(ApiException::class);
             expect($e->getCode())->toBe(200);
         });
-});
+})->group('transport089');
 
-test('bhv serializationwire 039 multipart file with png extension sets image png content type', function (): void {
+test('multipart file with png extension sets image png content type', function (): void {
     $tmp = tempnam(sys_get_temp_dir(), 'mp_');
     expect($tmp)->toBeString();
     $pngPath = $tmp . '.png';
@@ -479,9 +479,9 @@ test('bhv serializationwire 039 multipart file with png extension sets image png
     } finally {
         @unlink($pngPath);
     }
-});
+})->group('serializationwire039');
 
-test('bhv misc 101 a body or multipart file that can no longer be read fails the call not sending empty', function (): void {
+test('a body or multipart file that can no longer be read fails the call not sending empty', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
     $path = tempnam(sys_get_temp_dir(), 'part');
@@ -493,9 +493,9 @@ test('bhv misc 101 a body or multipart file that can no longer be read fails the
     expect(fn (): mixed => $client->sendRequest('POST', 'http://example.com/upload', [], ['file' => $file]))
         ->toThrow(\InvalidArgumentException::class, 'Failed to read multipart file');
     expect($stub->requests)->toBe([]);
-});
+})->group('misc101');
 
-test('bhv langphp 022 a stream part is sent as a file part carrying the bytes of the stream', function (): void {
+test('a stream part is sent as a file part carrying the bytes of the stream', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
 
@@ -509,9 +509,9 @@ test('bhv langphp 022 a stream part is sent as a file part carrying the bytes of
     $sent = (string) $stub->requests[0]->getBody();
     expect($sent)->toContain('stream-bytes');
     expect($sent)->toContain('filename="file"');
-});
+})->group('langphp022');
 
-test('bhv langphp 023 a raw bytes multipart part reuses its field name as filename with an octet stream type', function (): void {
+test('a raw bytes multipart part reuses its field name as filename with an octet stream type', function (): void {
     /* A raw-bytes part with no explicit filename must reuse the field NAME as
      * the filename and emit a Content-Type guessed from that filename's
      * extension, falling back to application/octet-stream when there is none.
@@ -534,9 +534,9 @@ test('bhv langphp 023 a raw bytes multipart part reuses its field name as filena
     $sent = (string) $stub->requests[0]->getBody();
     expect($sent)->toContain('Content-Disposition: form-data; name="file"; filename="file"');
     expect($sent)->toContain('Content-Type: application/octet-stream');
-});
+})->group('langphp023');
 
-test('bhv lifecycle 020 close never closes a caller supplied http client', function (): void {
+test('close never closes a caller supplied http client', function (): void {
     $stream = fopen('php://temp', 'w+');
     expect($stream)->toBeResource();
     fwrite($stream, 'raw bytes');
@@ -550,9 +550,9 @@ test('bhv lifecycle 020 close never closes a caller supplied http client', funct
     if (is_resource($stream)) {
         fclose($stream);
     }
-});
+})->group('lifecycle020');
 
-test('bhv serialization 126 a non ASCII multipart field name is preserved as UTF 8 in the part header', function (): void {
+test('a non ASCII multipart field name is preserved as UTF 8 in the part header', function (): void {
     $fieldName = 'caféMénù';
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
@@ -561,18 +561,18 @@ test('bhv serialization 126 a non ASCII multipart field name is preserved as UTF
 
     $sent = (string) $stub->requests[0]->getBody();
     expect($sent)->toContain('name="' . $fieldName . '"');
-});
+})->group('serialization126');
 
-test('bhv serializationwire 042 multipart filename backslash escapes quotes', function (): void {
+test('multipart filename backslash escapes quotes', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
 
     $client->sendRequest('POST', 'http://example.com/upload', [], ['a"b\c' => 'value']);
 
     expect((string) $stub->requests[0]->getBody())->toContain('Content-Disposition: form-data; name="a\"b\\\\c"');
-});
+})->group('serializationwire042');
 
-test('bhv serialization 127 primitive multipart parts are sent as plain text and only model parts are sent as JSON', function (): void {
+test('primitive multipart parts are sent as plain text and only model parts are sent as JSON', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
 
@@ -588,7 +588,7 @@ test('bhv serialization 127 primitive multipart parts are sent as plain text and
     expect($sent)->toContain("name=\"no\"\r\n\r\nfalse\r\n");
     expect($sent)->toContain("name=\"count\"\r\n\r\n7\r\n");
     expect($sent)->toContain("name=\"ratio\"\r\n\r\n1.0\r\n");
-});
+})->group('serialization127');
 
 /*
  * Cross-language multipart parity: a multipart/form-data body that carries a
@@ -601,7 +601,7 @@ test('bhv serialization 127 primitive multipart parts are sent as plain text and
  * mapping and the date-time wire format (sub-second precision preserved, e.g.
  * ...05.123+00:00).
  */
-test('bhv serializationwire 045 multipart model part uses wire property names and date time format', function (): void {
+test('multipart model part uses wire property names and date time format', function (): void {
     $metadata = new MultipartModelPart(
         isEnabled: true,
         recordedAt: new \DateTime('2020-01-02T03:04:05.123Z'),
@@ -632,9 +632,9 @@ test('bhv serializationwire 045 multipart model part uses wire property names an
     /* The date-time carries the SDK's RFC 3339 wire format with sub-second
      * precision (DateTime::RFC3339_EXTENDED). */
     expect($sent)->toContain('"recordedAt":"2020-01-02T03:04:05.123+00:00"');
-});
+})->group('serializationwire045');
 
-test('bhv langphp 024 primitive multipart parts are plain text and only model parts are sent as JSON', function (): void {
+test('primitive multipart parts are plain text and only model parts are sent as JSON', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
 
@@ -660,9 +660,9 @@ test('bhv langphp 024 primitive multipart parts are plain text and only model pa
     expect($sent)->toContain("Content-Disposition: form-data; name=\"id\"\r\n\r\ne621e1f8-c36c-495a-93fc-0c247a3e6e5f\r\n");
     expect($sent)->toContain("Content-Disposition: form-data; name=\"model\"\r\nContent-Type: application/json\r\n\r\n{\"isEnabled\":true}\r\n");
     expect(substr_count($sent, 'Content-Type:'))->toBe(1);
-});
+})->group('langphp024');
 
-test('bhv langphp 025 an allow Reserved query value is sent exactly as supplied with no re encoding', function (): void {
+test('an allow Reserved query value is sent exactly as supplied with no re encoding', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'));
     $client = newPsr18Client($stub);
     $query = 'revision=' . \{{invokerPackage}}\ValueSerializer::encodeQueryAllowingReserved("v1.0/beta:rc1[x]'y");
@@ -670,9 +670,9 @@ test('bhv langphp 025 an allow Reserved query value is sent exactly as supplied 
     $client->sendRequest('GET', 'http://example.com/echo?' . $query, [], null);
 
     expect($stub->requests[0]->getUri()->getQuery())->toBe("revision=v1.0/beta:rc1%5Bx%5D'y");
-});
+})->group('langphp025');
 
-test('bhv redirects 046 a redirect chain past the configured limit raises a too many redirects error with the 3xx status', function (): void {
+test('a redirect chain past the configured limit raises a too many redirects error with the 3xx status', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/hop-1']),
         psr18Response(302, '', ['Location' => 'https://api.example.com/hop-2']),
@@ -685,9 +685,9 @@ test('bhv redirects 046 a redirect chain past the configured limit raises a too 
 
     expect($response->statusCode)->toBe(200);
     expect($response->body)->toBe('arrived');
-});
+})->group('redirects046');
 
-test('bhv redirects 047 a redirect refusal in one request does not change the outcome of concurrent requests', function (): void {
+test('a redirect refusal in one request does not change the outcome of concurrent requests', function (): void {
     $refused = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/a']),
         psr18Response(302, '', ['Location' => 'https://api.example.com/b'])
@@ -702,9 +702,9 @@ test('bhv redirects 047 a redirect refusal in one request does not change the ou
     $response = newPsr18Client($ok, $transport)->sendRequest('GET', 'https://api.example.com/start', [], null);
 
     expect($response->body)->toBe('second');
-});
+})->group('redirects047');
 
-test('bhv redirects 049 a 307 or 308 repeats the request with the same method and body and redirects are followed', function (): void {
+test('a 307 or 308 repeats the request with the same method and body and redirects are followed', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(307, '', ['Location' => 'https://api.example.com/moved']),
         psr18Response(200, 'ok')
@@ -716,9 +716,9 @@ test('bhv redirects 049 a 307 or 308 repeats the request with the same method an
 
     expect($stub->requests[1]->getMethod())->toBe('POST');
     expect((string) $stub->requests[1]->getBody())->toBe('payload');
-});
+})->group('redirects049');
 
-test('bhv redirects 050 for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110', function (int $status, string $expected): void {
+test('for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110', function (int $status, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response($status, '', ['Location' => 'https://api.example.com/moved']),
         psr18Response(200, 'ok')
@@ -728,7 +728,7 @@ test('bhv redirects 050 for redirects 301 302 303 307 and 308 the follow up meth
     $client->sendRequest('POST', 'https://api.example.com/start', [], 'payload');
 
     expect($stub->requests[1]->getMethod())->toBe($expected);
-})->with([
+})->group('redirects050')->with([
     '301 becomes get' => [301, 'GET'],
     '302 becomes get' => [302, 'GET'],
     '303 becomes get' => [303, 'GET'],
@@ -736,7 +736,7 @@ test('bhv redirects 050 for redirects 301 302 303 307 and 308 the follow up meth
     '308 keeps post' => [308, 'POST'],
 ]);
 
-test('bhv redirects 048 a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs', function (string $method, string $expected): void {
+test('a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs', function (string $method, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/moved']),
         psr18Response(200, 'ok')
@@ -746,7 +746,7 @@ test('bhv redirects 048 a 301 or 302 turns a POST follow up into a GET with no b
     $client->sendRequest($method, 'https://api.example.com/start', [], null);
 
     expect($stub->requests[1]->getMethod())->toBe($expected);
-})->with([
+})->group('redirects048')->with([
     'post becomes get' => ['POST', 'GET'],
     'put is kept' => ['PUT', 'PUT'],
     'patch is kept' => ['PATCH', 'PATCH'],
@@ -755,7 +755,7 @@ test('bhv redirects 048 a 301 or 302 turns a POST follow up into a GET with no b
     'get is kept' => ['GET', 'GET'],
 ]);
 
-test('bhv redirects 051 a 303 turns a follow up request into a GET except that a HEAD request stays HEAD', function (string $method, string $expected): void {
+test('a 303 turns a follow up request into a GET except that a HEAD request stays HEAD', function (string $method, string $expected): void {
     $stub = new StubPsr18Client(
         psr18Response(303, '', ['Location' => 'https://api.example.com/moved']),
         psr18Response(200, 'ok')
@@ -765,14 +765,14 @@ test('bhv redirects 051 a 303 turns a follow up request into a GET except that a
     $client->sendRequest($method, 'https://api.example.com/start', [], null);
 
     expect($stub->requests[1]->getMethod())->toBe($expected);
-})->with([
+})->group('redirects051')->with([
     'post becomes get' => ['POST', 'GET'],
     'put becomes get' => ['PUT', 'GET'],
     'delete becomes get' => ['DELETE', 'GET'],
     'head stays head' => ['HEAD', 'HEAD'],
 ]);
 
-test('bhv redirects 052 a redirect to a different origin removes Authorization Cookie and secret headers', function (): void {
+test('a redirect to a different origin removes Authorization Cookie and secret headers', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://other.example.com/final']),
         psr18Response(200, 'ok')
@@ -792,9 +792,9 @@ test('bhv redirects 052 a redirect to a different origin removes Authorization C
     expect($stub->requests[1]->hasHeader('Cookie'))->toBeFalse();
     expect($stub->requests[1]->hasHeader('X-Api-Token'))->toBeFalse();
     expect($stub->requests[1]->hasHeader('X-Trace'))->toBeTrue();
-});
+})->group('redirects052');
 
-test('bhv redirects 053 authorization is kept on same origin redirects and removed when the scheme changes', function (): void {
+test('authorization is kept on same origin redirects and removed when the scheme changes', function (): void {
     $same = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/next']),
         psr18Response(200, 'ok')
@@ -810,9 +810,9 @@ test('bhv redirects 053 authorization is kept on same origin redirects and remov
     newPsr18Client($downgrade, TransportOptions::builder()->followRedirects(true)->build())
         ->sendRequest('GET', 'https://api.example.com/start', ['Authorization' => 'Bearer secret'], null);
     expect($downgrade->requests[1]->hasHeader('Authorization'))->toBeFalse();
-});
+})->group('redirects053');
 
-test('bhv misc 131 a session the caller supplies still has the SDKs redirect rules applied', function (): void {
+test('a session the caller supplies still has the SDKs redirect rules applied', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://api.example.com/landing']),
         psr18Response(200, 'landed')
@@ -824,9 +824,9 @@ test('bhv misc 131 a session the caller supplies still has the SDKs redirect rul
 
     expect($response->statusCode)->toBe(200);
     expect($stub->requests)->toHaveCount(2);
-});
+})->group('misc131');
 
-test('bhv misc 267 a caller supplied HTTP clients own default headers are sent on the wire with each request', function (): void {
+test('a caller supplied HTTP clients own default headers are sent on the wire with each request', function (): void {
     $stub = new StubPsr18Client(psr18Response(200, '{}'), psr18Response(200, '{}'));
     $withDefaults = new class ($stub) implements ClientInterface {
         public function __construct(private readonly ClientInterface $inner)
@@ -849,4 +849,4 @@ test('bhv misc 267 a caller supplied HTTP clients own default headers are sent o
         expect($request->getHeaderLine('X-Caller-Default'))->toBe('on');
         expect($request->hasHeader('X-Sdk'))->toBeTrue();
     }
-});
+})->group('misc267');

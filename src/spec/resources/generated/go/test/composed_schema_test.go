@@ -18,7 +18,8 @@ import (
 	"petstore/pkg/models"
 )
 
-func TestBhvMisc049_ComposedSchema_ABinaryValueOrAListOfBinaryValuesIsWrittenAsAListOfBase64TextItems(t *testing.T) {
+// bhv: misc049
+func TestComposedSchema_ABinaryValueOrAListOfBinaryValuesIsWrittenAsAListOfBase64TextItems(t *testing.T) {
 	t.Parallel()
 	request := models.NewByteSliceSliceSetPetAvatarThumbnailRequest([][]byte{{0x01, 0x02, 0x03, 0x04}, {0x04}})
 	data, err := json.Marshal(request)
@@ -32,7 +33,8 @@ func TestBhvMisc049_ComposedSchema_ABinaryValueOrAListOfBinaryValuesIsWrittenAsA
 
 // ── allOf with a discriminator: Vehicle and Shape ──
 
-func TestBhvUnions301_ComposedSchema_AnAllOfBaseDecodesToTheSubtypeItsExplicitDiscriminatorMappingNames(t *testing.T) {
+// bhv: unions301
+func TestComposedSchema_AnAllOfBaseDecodesToTheSubtypeItsExplicitDiscriminatorMappingNames(t *testing.T) {
 	t.Parallel()
 	var vehicle models.Vehicle
 	if err := json.Unmarshal([]byte(`{"vehicleType":"car","plate":"AB-12","doorCount":4}`), &vehicle); err != nil {
@@ -47,7 +49,8 @@ func TestBhvUnions301_ComposedSchema_AnAllOfBaseDecodesToTheSubtypeItsExplicitDi
 	}
 }
 
-func TestBhvUnions302_ComposedSchema_AnAllOfBaseDecodesToTheSubtypeItsImplicitSchemaNameMappingNames(t *testing.T) {
+// bhv: unions302
+func TestComposedSchema_AnAllOfBaseDecodesToTheSubtypeItsImplicitSchemaNameMappingNames(t *testing.T) {
 	t.Parallel()
 	var shape models.Shape
 	if err := json.Unmarshal([]byte(`{"shapeType":"Circle","radius":1.5}`), &shape); err != nil {
@@ -62,7 +65,8 @@ func TestBhvUnions302_ComposedSchema_AnAllOfBaseDecodesToTheSubtypeItsImplicitSc
 	}
 }
 
-func TestBhvUnions303_ComposedSchema_AnUnknownAllOfDiscriminatorValueFailsAndTheErrorNamesTheValue(t *testing.T) {
+// bhv: unions303
+func TestComposedSchema_AnUnknownAllOfDiscriminatorValueFailsAndTheErrorNamesTheValue(t *testing.T) {
 	t.Parallel()
 	var vehicle models.Vehicle
 	err := json.Unmarshal([]byte(`{"vehicleType":"boat","plate":"B-1"}`), &vehicle)
@@ -74,7 +78,8 @@ func TestBhvUnions303_ComposedSchema_AnUnknownAllOfDiscriminatorValueFailsAndThe
 	}
 }
 
-func TestBhvUnions304_ComposedSchema_AnAllOfBasePayloadWithoutItsDiscriminatorFails(t *testing.T) {
+// bhv: unions304
+func TestComposedSchema_AnAllOfBasePayloadWithoutItsDiscriminatorFails(t *testing.T) {
 	t.Parallel()
 	var vehicle models.Vehicle
 	if err := json.Unmarshal([]byte(`{"plate":"AB-12"}`), &vehicle); err == nil {
@@ -82,7 +87,8 @@ func TestBhvUnions304_ComposedSchema_AnAllOfBasePayloadWithoutItsDiscriminatorFa
 	}
 }
 
-func TestBhvSerializationobject301_ComposedSchema_AnAllOfSubtypeWritesItsDiscriminatorValueWhenSerialized(t *testing.T) {
+// bhv: serializationobject301
+func TestComposedSchema_AnAllOfSubtypeWritesItsDiscriminatorValueWhenSerialized(t *testing.T) {
 	t.Parallel()
 	data, err := json.Marshal(models.NewCar("AB-12", 4))
 	if err != nil {
@@ -95,7 +101,8 @@ func TestBhvSerializationobject301_ComposedSchema_AnAllOfSubtypeWritesItsDiscrim
 
 // ── oneOf with discriminator: PetFood ──
 
-func TestBhvUnions012_ComposedSchema_PetFoodDeserializeDryFood(t *testing.T) {
+// bhv: unions012
+func TestComposedSchema_PetFoodDeserializeDryFood(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"foodType":"dry","weightKg":2.5}`)
 
@@ -114,7 +121,8 @@ func TestBhvUnions012_ComposedSchema_PetFoodDeserializeDryFood(t *testing.T) {
 	}
 }
 
-func TestBhvUnions013_ComposedSchema_PetFoodDeserializeWetFood(t *testing.T) {
+// bhv: unions013
+func TestComposedSchema_PetFoodDeserializeWetFood(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"foodType":"wet","volumeMl":400}`)
 
@@ -133,7 +141,8 @@ func TestBhvUnions013_ComposedSchema_PetFoodDeserializeWetFood(t *testing.T) {
 	}
 }
 
-func TestBhvUnions035_ComposedSchema_ADiscriminatorValueNotListedInTheMappingFailsToDeserialize(t *testing.T) {
+// bhv: unions035
+func TestComposedSchema_ADiscriminatorValueNotListedInTheMappingFailsToDeserialize(t *testing.T) {
 	t.Parallel()
 	var food models.PetFood
 	if err := json.Unmarshal([]byte(`{"foodType":"kibble","calories":300}`), &food); err == nil {
@@ -141,7 +150,8 @@ func TestBhvUnions035_ComposedSchema_ADiscriminatorValueNotListedInTheMappingFai
 	}
 }
 
-func TestBhvUnions016_ComposedSchema_RaisesSerializationErrorForUnknownDiscriminatorValue(t *testing.T) {
+// bhv: unions016
+func TestComposedSchema_RaisesSerializationErrorForUnknownDiscriminatorValue(t *testing.T) {
 	t.Parallel()
 	// Gap AU: SDK now throws on unknown discriminator values for parity
 	// with the other 11 SDKs. Previously this test asserted silent nil.
@@ -160,7 +170,8 @@ func TestBhvUnions016_ComposedSchema_RaisesSerializationErrorForUnknownDiscrimin
 	}
 }
 
-func TestBhvUnions015_ComposedSchema_RaisesSerializationErrorForMissingDiscriminator(t *testing.T) {
+// bhv: unions015
+func TestComposedSchema_RaisesSerializationErrorForMissingDiscriminator(t *testing.T) {
 	t.Parallel()
 	// A payload omitting the discriminator field entirely cannot route to any
 	// variant; UnmarshalJSON surfaces an error rather than leaving the union
@@ -177,7 +188,8 @@ func TestBhvUnions015_ComposedSchema_RaisesSerializationErrorForMissingDiscrimin
 	}
 }
 
-func TestBhvUnions024_ComposedSchema_ThrowsWhenDiscriminatorValueIsEmpty(t *testing.T) {
+// bhv: unions024
+func TestComposedSchema_ThrowsWhenDiscriminatorValueIsEmpty(t *testing.T) {
 	t.Parallel()
 	// An empty discriminator value matches no listed variant and must error
 	// rather than silently leaving the union nil.
@@ -190,7 +202,8 @@ func TestBhvUnions024_ComposedSchema_ThrowsWhenDiscriminatorValueIsEmpty(t *test
 	}
 }
 
-func TestBhvUnions026_ComposedSchema_UnknownDiscriminatorErrorNamesTheOffendingValue(t *testing.T) {
+// bhv: unions026
+func TestComposedSchema_UnknownDiscriminatorErrorNamesTheOffendingValue(t *testing.T) {
 	t.Parallel()
 	// CS4: the error message must surface the offending discriminator value
 	// so callers can diagnose server/spec drift.
@@ -206,7 +219,8 @@ func TestBhvUnions026_ComposedSchema_UnknownDiscriminatorErrorNamesTheOffendingV
 	}
 }
 
-func TestBhvUnions020_ComposedSchema_SerializesDryFoodBackToJSON(t *testing.T) {
+// bhv: unions020
+func TestComposedSchema_SerializesDryFoodBackToJSON(t *testing.T) {
 	t.Parallel()
 	food := models.PetFood{}
 	// Manually set via deserialization first
@@ -229,7 +243,8 @@ func TestBhvUnions020_ComposedSchema_SerializesDryFoodBackToJSON(t *testing.T) {
 	}
 }
 
-func TestBhvLanggo025_ComposedSchema_ComposedSchemaFoodConstructedFromApointerStoresTheVariantByValue(t *testing.T) {
+// bhv: langgo025
+func TestComposedSchema_ComposedSchemaFoodConstructedFromApointerStoresTheVariantByValue(t *testing.T) {
 	t.Parallel()
 	food := models.NewPetFood(models.NewDryFood(2.5))
 
@@ -238,7 +253,8 @@ func TestBhvLanggo025_ComposedSchema_ComposedSchemaFoodConstructedFromApointerSt
 	}
 }
 
-func TestBhvUnions032_ComposedSchema_AOneOfWrapperBuiltFromAVariantHoldsItAndSerializesItWithItsDiscriminator(t *testing.T) {
+// bhv: unions032
+func TestComposedSchema_AOneOfWrapperBuiltFromAVariantHoldsItAndSerializesItWithItsDiscriminator(t *testing.T) {
 	t.Parallel()
 	food := models.NewPetFood(*models.NewDryFood(2.5))
 
@@ -257,7 +273,8 @@ func TestBhvUnions032_ComposedSchema_AOneOfWrapperBuiltFromAVariantHoldsItAndSer
 	}
 }
 
-func TestBhvUnions038_ComposedSchema_AUnionBodyThatCannotBeDecodedRaisesTheSerializationErrorSuchAsABadDiscriminator(t *testing.T) {
+// bhv: unions038
+func TestComposedSchema_AUnionBodyThatCannotBeDecodedRaisesTheSerializationErrorSuchAsABadDiscriminator(t *testing.T) {
 	t.Parallel()
 	var food models.PetFood
 	err := json.Unmarshal([]byte(`{"FOODTYPE":"dry","weightKg":2.5}`), &food)
@@ -268,7 +285,8 @@ func TestBhvUnions038_ComposedSchema_AUnionBodyThatCannotBeDecodedRaisesTheSeria
 
 // ── anyOf without discriminator: PetTreatment ──
 
-func TestBhvUnions003_ComposedSchema_ASingleVariantAnyOfIsItsOwnActualAndMatchedInstance(t *testing.T) {
+// bhv: unions003
+func TestComposedSchema_ASingleVariantAnyOfIsItsOwnActualAndMatchedInstance(t *testing.T) {
 	t.Parallel()
 	var treatment models.PetTreatment
 	if err := json.Unmarshal([]byte(`{"drugName":"Amoxicillin","dosage":"250mg"}`), &treatment); err != nil {
@@ -283,7 +301,8 @@ func TestBhvUnions003_ComposedSchema_ASingleVariantAnyOfIsItsOwnActualAndMatched
 	}
 }
 
-func TestBhvUnions014_ComposedSchema_PetTreatmentDeserializeMedication(t *testing.T) {
+// bhv: unions014
+func TestComposedSchema_PetTreatmentDeserializeMedication(t *testing.T) {
 	t.Parallel()
 	// Single-variant payload: only the Medication variant validates, so only
 	// it is retained and no other variant is kept.
@@ -307,7 +326,8 @@ func TestBhvUnions014_ComposedSchema_PetTreatmentDeserializeMedication(t *testin
 	}
 }
 
-func TestBhvUnions006_ComposedSchema_AnyOfDeserializesSurgery(t *testing.T) {
+// bhv: unions006
+func TestComposedSchema_AnyOfDeserializesSurgery(t *testing.T) {
 	t.Parallel()
 	// Single-variant payload: only the Surgery variant validates (the Medication
 	// variant requires drugName, which is absent), so only Surgery is retained.
@@ -336,7 +356,8 @@ func TestBhvUnions006_ComposedSchema_AnyOfDeserializesSurgery(t *testing.T) {
 // a medication, a surgery, OR BOTH. A payload that satisfies BOTH variants at
 // once must keep the fields of EVERY matched variant (not just the first), and
 // must re-serialize to the UNION of all retained fields with no silent drop.
-func TestBhvUnions009_ComposedSchema_AnAnyOfKeepsAllMatchingVariantsMedicationAndSurgeryLosslessly(t *testing.T) {
+// bhv: unions009
+func TestComposedSchema_AnAnyOfKeepsAllMatchingVariantsMedicationAndSurgeryLosslessly(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}`)
 
@@ -401,7 +422,8 @@ func TestBhvUnions009_ComposedSchema_AnAnyOfKeepsAllMatchingVariantsMedicationAn
 // PetTreatment retains both members with DIFFERENT `notes` values, the merged
 // encoding must keep the LAST-declared member's value (Surgery) and emit `notes`
 // exactly once — never a duplicate JSON key.
-func TestBhvUnions010_ComposedSchema_AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOnce(t *testing.T) {
+// bhv: unions010
+func TestComposedSchema_AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOnce(t *testing.T) {
 	t.Parallel()
 	medNotes := "from-medication"
 	surgNotes := "from-surgery"
@@ -432,7 +454,8 @@ func TestBhvUnions010_ComposedSchema_AnyOfSharedPropertyCollisionKeepsTheLastVar
 // anyOf variants keep their declared order, not alphabetical order: the same
 // payload matches Surgery first in TreatmentRecord, which declares Surgery
 // first, and Medication first in PetTreatment, which declares Medication first.
-func TestBhvUnions005_ComposedSchema_AnAnyOfKeepsItsVariantsInDeclarationOrderNotAlphabeticalOrder(t *testing.T) {
+// bhv: unions005
+func TestComposedSchema_AnAnyOfKeepsItsVariantsInDeclarationOrderNotAlphabeticalOrder(t *testing.T) {
 	t.Parallel()
 	payload := []byte(`{"drugName":"Amoxicillin","procedureName":"Spay"}`)
 
@@ -460,7 +483,8 @@ func TestBhvUnions005_ComposedSchema_AnAnyOfKeepsItsVariantsInDeclarationOrderNo
 // TreatmentRecord declares its variants as Surgery then Medication, the reverse
 // of alphabetical order: the variants are tried, and kept, in declaration order,
 // and on a shared property the later declared variant (Medication) wins.
-func TestBhvUnions025_ComposedSchema_TreatmentRecordTriesVariantsInDeclarationOrder(t *testing.T) {
+// bhv: unions025
+func TestComposedSchema_TreatmentRecordTriesVariantsInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	var record models.TreatmentRecord
 	if err := json.Unmarshal([]byte(`{"drugName":"Amoxicillin","procedureName":"Spay"}`), &record); err != nil {
@@ -478,7 +502,8 @@ func TestBhvUnions025_ComposedSchema_TreatmentRecordTriesVariantsInDeclarationOr
 	}
 }
 
-func TestBhvUnions002_ComposedSchema_ASharedPropertyKeepsTheValueOfTheLaterDeclaredVariantEmittedOnce(t *testing.T) {
+// bhv: unions002
+func TestComposedSchema_ASharedPropertyKeepsTheValueOfTheLaterDeclaredVariantEmittedOnce(t *testing.T) {
 	t.Parallel()
 	surgNotes := "from-surgery"
 	medNotes := "from-medication"
@@ -502,7 +527,8 @@ func TestBhvUnions002_ComposedSchema_ASharedPropertyKeepsTheValueOfTheLaterDecla
 	}
 }
 
-func TestBhvUnions007_ComposedSchema_AnyOfNoMatchingVariantThrows(t *testing.T) {
+// bhv: unions007
+func TestComposedSchema_AnyOfNoMatchingVariantThrows(t *testing.T) {
 	t.Parallel()
 	// oneof-nondiscriminator-no-match-silent: a payload matching neither
 	// Medication nor Surgery must surface as an error rather than silently
@@ -516,7 +542,8 @@ func TestBhvUnions007_ComposedSchema_AnyOfNoMatchingVariantThrows(t *testing.T) 
 	}
 }
 
-func TestBhvUnions008_ComposedSchema_AnyOfSerializeRoundTrip(t *testing.T) {
+// bhv: unions008
+func TestComposedSchema_AnyOfSerializeRoundTrip(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"drugName":"Amoxicillin","dosage":"250mg"}`)
 
@@ -536,7 +563,8 @@ func TestBhvUnions008_ComposedSchema_AnyOfSerializeRoundTrip(t *testing.T) {
 
 // ── allOf: PetWithOwner extends Pet fields ──
 
-func TestBhvUnions004_ComposedSchema_AnAllOfCompositeDeserializesAllOfItsProperties(t *testing.T) {
+// bhv: unions004
+func TestComposedSchema_AnAllOfCompositeDeserializesAllOfItsProperties(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{
 		"name": "Fido",
@@ -552,7 +580,8 @@ func TestBhvUnions004_ComposedSchema_AnAllOfCompositeDeserializesAllOfItsPropert
 	}
 }
 
-func TestBhvUnions021_ComposedSchema_SerializesPetWithOwnerToJSON(t *testing.T) {
+// bhv: unions021
+func TestComposedSchema_SerializesPetWithOwnerToJSON(t *testing.T) {
 	t.Parallel()
 	pet := models.NewPetWithOwner("Fido", []string{"http://example.com/fido.jpg"}, "John Doe")
 
@@ -576,7 +605,8 @@ func TestBhvUnions021_ComposedSchema_SerializesPetWithOwnerToJSON(t *testing.T) 
 	}
 }
 
-func TestBhvUnions017_ComposedSchema_RoundTripPreservesAllFields(t *testing.T) {
+// bhv: unions017
+func TestComposedSchema_RoundTripPreservesAllFields(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{
 		"name": "Buddy",
@@ -612,7 +642,8 @@ func TestBhvUnions017_ComposedSchema_RoundTripPreservesAllFields(t *testing.T) {
 // decode ordering.
 
 // A base64 string on the wire is the scalar []byte variant, never an array.
-func TestBhvUnions018_ComposedSchema_ScalarBase64StringResolvesToTheScalarVariantNotAList(t *testing.T) {
+// bhv: unions018
+func TestComposedSchema_ScalarBase64StringResolvesToTheScalarVariantNotAList(t *testing.T) {
 	t.Parallel()
 	var request models.SetPetAvatarThumbnailRequest
 	if err := json.Unmarshal([]byte(`"AQIDBA=="`), &request); err != nil {
@@ -627,7 +658,8 @@ func TestBhvUnions018_ComposedSchema_ScalarBase64StringResolvesToTheScalarVarian
 	}
 }
 
-func TestBhvUnions023_ComposedSchema_SetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64(t *testing.T) {
+// bhv: unions023
+func TestComposedSchema_SetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64(t *testing.T) {
 	t.Parallel()
 
 	// (1) Scalar variant: a base64 STRING on the wire decodes to the scalar
@@ -692,7 +724,8 @@ func TestBhvUnions023_ComposedSchema_SetPetAvatarThumbnailByteOneOfRoundTripsThr
 	}
 }
 
-func TestBhvUnions019_ComposedSchema_AScalarByteVariantSerializesToABase64StringNotRawBytesOrAnIntegerArray(t *testing.T) {
+// bhv: unions019
+func TestComposedSchema_AScalarByteVariantSerializesToABase64StringNotRawBytesOrAnIntegerArray(t *testing.T) {
 	t.Parallel()
 
 	scalar := models.NewSetPetAvatarThumbnailRequest([]byte{0x01, 0x02, 0x03, 0x04})
@@ -717,7 +750,8 @@ func TestBhvUnions019_ComposedSchema_AScalarByteVariantSerializesToABase64String
 // A payload carrying the required fields of both variants matches both, so it
 // resolves to the first declared variant (Reservation), not the alphabetically
 // first or the last one tried.
-func TestBhvMisc291_ComposedSchema_WhenAPayloadMatchesSeveralUnionVariantsDecodingPicksTheFirstDeclaredVariant(t *testing.T) {
+// bhv: misc291
+func TestComposedSchema_WhenAPayloadMatchesSeveralUnionVariantsDecodingPicksTheFirstDeclaredVariant(t *testing.T) {
 	t.Parallel()
 
 	both := `{"reservationId":1,"quantity":2,"receiptCode":"r","expiresAt":"2024-01-01T00:00:00.000+00:00"}`
@@ -730,7 +764,8 @@ func TestBhvMisc291_ComposedSchema_WhenAPayloadMatchesSeveralUnionVariantsDecodi
 	}
 }
 
-func TestBhvUnions022_ComposedSchema_SetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64(t *testing.T) {
+// bhv: unions022
+func TestComposedSchema_SetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64(t *testing.T) {
 	t.Parallel()
 
 	a := models.NewSetPetAvatarThumbnailRequest([]byte{0x01, 0x02})
@@ -744,7 +779,8 @@ func TestBhvUnions022_ComposedSchema_SetPetAvatarThumbnailArrayByteOneOfRoundTri
 	}
 }
 
-func TestBhvUnions029_ComposedSchema_OneOfWrappersHaveValueEquality(t *testing.T) {
+// bhv: unions029
+func TestComposedSchema_OneOfWrappersHaveValueEquality(t *testing.T) {
 	t.Parallel()
 	left := models.NewSetPetAvatarThumbnailRequest([]byte{0x01, 0x02})
 	right := models.NewSetPetAvatarThumbnailRequest([]byte{0x01, 0x02})
@@ -758,7 +794,8 @@ func TestBhvUnions029_ComposedSchema_OneOfWrappersHaveValueEquality(t *testing.T
 	}
 }
 
-func TestBhvUnions034_ComposedSchema_AOneOfWrappersTypedAccessorReturnsTheHeldVariantAndNothingForTheOther(t *testing.T) {
+// bhv: unions034
+func TestComposedSchema_AOneOfWrappersTypedAccessorReturnsTheHeldVariantAndNothingForTheOther(t *testing.T) {
 	t.Parallel()
 	payload := []byte{0x01, 0x02}
 	union := models.NewByteSliceSetPetAvatarThumbnailRequest(payload)
@@ -771,7 +808,8 @@ func TestBhvUnions034_ComposedSchema_AOneOfWrappersTypedAccessorReturnsTheHeldVa
 	}
 }
 
-func TestBhvUnions011_ComposedSchema_AnyOfWrappersHaveValueEqualityAndAMatchingHash(t *testing.T) {
+// bhv: unions011
+func TestComposedSchema_AnyOfWrappersHaveValueEqualityAndAMatchingHash(t *testing.T) {
 	t.Parallel()
 
 	a := models.NewPetTreatment(models.Medication{DrugName: "Amoxicillin"})
@@ -785,7 +823,8 @@ func TestBhvUnions011_ComposedSchema_AnyOfWrappersHaveValueEqualityAndAMatchingH
 	}
 }
 
-func TestBhvUnions030_ComposedSchema_ASubtypeWhoseDiscriminatorKeyIsAbsentIsFilledWithTheMappingDefault(t *testing.T) {
+// bhv: unions030
+func TestComposedSchema_ASubtypeWhoseDiscriminatorKeyIsAbsentIsFilledWithTheMappingDefault(t *testing.T) {
 	t.Parallel()
 	var food models.DryFood
 	if err := json.Unmarshal([]byte(`{"weightKg":2.5}`), &food); err != nil {
@@ -796,7 +835,8 @@ func TestBhvUnions030_ComposedSchema_ASubtypeWhoseDiscriminatorKeyIsAbsentIsFill
 	}
 }
 
-func TestBhvLanggo026_ComposedSchema_ComposedSchemaDryFoodNullDiscriminatorPropertyIsStillRejected(t *testing.T) {
+// bhv: langgo026
+func TestComposedSchema_ComposedSchemaDryFoodNullDiscriminatorPropertyIsStillRejected(t *testing.T) {
 	t.Parallel()
 	var food models.DryFood
 	if err := json.Unmarshal([]byte(`{"foodType":null,"weightKg":2.5}`), &food); err == nil {
@@ -806,7 +846,8 @@ func TestBhvLanggo026_ComposedSchema_ComposedSchemaDryFoodNullDiscriminatorPrope
 
 // ── Typed variant constructors and accessors ──
 
-func TestBhvUnions001_ComposedSchema_AFactoryWrapsItsVariantAndOnlyItsIsAccessorAnswersTrue(t *testing.T) {
+// bhv: unions001
+func TestComposedSchema_AFactoryWrapsItsVariantAndOnlyItsIsAccessorAnswersTrue(t *testing.T) {
 	t.Parallel()
 	food := models.NewDryFoodPetFood(*models.NewDryFood(2.5))
 
@@ -829,7 +870,8 @@ func TestBhvUnions001_ComposedSchema_AFactoryWrapsItsVariantAndOnlyItsIsAccessor
 	}
 }
 
-func TestBhvMisc047_ComposedSchema_SerializingAUnionHoldingAValueOutsideItsVariantsFailsWithAnErrorNamingIt(t *testing.T) {
+// bhv: misc047
+func TestComposedSchema_SerializingAUnionHoldingAValueOutsideItsVariantsFailsWithAnErrorNamingIt(t *testing.T) {
 	t.Parallel()
 	for name, food := range map[string]models.PetFood{
 		"foreign value": models.NewPetFood("kibble"),
@@ -841,7 +883,8 @@ func TestBhvMisc047_ComposedSchema_SerializingAUnionHoldingAValueOutsideItsVaria
 	}
 }
 
-func TestBhvUnions044_ComposedSchema_EachUnionVariantHasATypedConstructorOrFactoryAndATypedAccessorThatIdentifyIt(t *testing.T) {
+// bhv: unions044
+func TestComposedSchema_EachUnionVariantHasATypedConstructorOrFactoryAndATypedAccessorThatIdentifyIt(t *testing.T) {
 	t.Parallel()
 	drug := "Amoxicillin"
 	treatment := models.NewMedicationPetTreatment(models.Medication{DrugName: drug})
@@ -858,7 +901,8 @@ func TestBhvUnions044_ComposedSchema_EachUnionVariantHasATypedConstructorOrFacto
 	}
 }
 
-func TestBhvLanggo027_ComposedSchema_ComposedSchemaTreatmentMarshalRejectsAvalueThatIsNotAvariant(t *testing.T) {
+// bhv: langgo027
+func TestComposedSchema_ComposedSchemaTreatmentMarshalRejectsAvalueThatIsNotAvariant(t *testing.T) {
 	t.Parallel()
 	treatment := models.NewPetTreatment("rest")
 	if _, err := json.Marshal(treatment); err == nil || !strings.Contains(err.Error(), "is not a variant of PetTreatment") {
@@ -866,7 +910,8 @@ func TestBhvLanggo027_ComposedSchema_ComposedSchemaTreatmentMarshalRejectsAvalue
 	}
 }
 
-func TestBhvLanggo028_ComposedSchema_ComposedSchemaSetAvatarThumbnailRequestTypedConstructorsNameTheirVariants(t *testing.T) {
+// bhv: langgo028
+func TestComposedSchema_ComposedSchemaSetAvatarThumbnailRequestTypedConstructorsNameTheirVariants(t *testing.T) {
 	t.Parallel()
 	scalar := models.NewByteSliceSetPetAvatarThumbnailRequest([]byte{0x01, 0x02})
 	if !scalar.IsByteSlice() || scalar.IsByteSliceSlice() {
@@ -880,7 +925,8 @@ func TestBhvLanggo028_ComposedSchema_ComposedSchemaSetAvatarThumbnailRequestType
 
 // ── Models are immutable: a With method returns a copy ──
 
-func TestBhvLanggo029_ComposedSchema_ComposedSchemaModelWithReturnsAcopyAndLeavesTheReceiverAlone(t *testing.T) {
+// bhv: langgo029
+func TestComposedSchema_ComposedSchemaModelWithReturnsAcopyAndLeavesTheReceiverAlone(t *testing.T) {
 	t.Parallel()
 	original := models.DryFood{FoodType: "dry", WeightKg: 2.5}
 	changed := original.WithWeightKg(3)
@@ -893,7 +939,8 @@ func TestBhvLanggo029_ComposedSchema_ComposedSchemaModelWithReturnsAcopyAndLeave
 	}
 }
 
-func TestBhvModels017_ComposedSchema_ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue(t *testing.T) {
+// bhv: models017
+func TestComposedSchema_ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue(t *testing.T) {
 	t.Parallel()
 	original := models.Medication{DrugName: "Amoxicillin"}
 	with := original.WithDosage("250mg")
@@ -909,7 +956,8 @@ func TestBhvModels017_ComposedSchema_ACopyCanSetOrClearAnOptionalFieldAndTheOrig
 	}
 }
 
-func TestBhvUnions037_ComposedSchema_AUnionWrapperBuiltFromAVariantHoldsThatExactValueAndCannotReplaceIt(t *testing.T) {
+// bhv: unions037
+func TestComposedSchema_AUnionWrapperBuiltFromAVariantHoldsThatExactValueAndCannotReplaceIt(t *testing.T) {
 	t.Parallel()
 	dry := models.NewDryFood(2.5)
 	union := models.NewDryFoodPetFood(*dry)
@@ -922,7 +970,8 @@ func TestBhvUnions037_ComposedSchema_AUnionWrapperBuiltFromAVariantHoldsThatExac
 	}
 }
 
-func TestBhvUnions039_ComposedSchema_BuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull(t *testing.T) {
+// bhv: unions039
+func TestComposedSchema_BuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull(t *testing.T) {
 	t.Parallel()
 	for _, value := range []any{nil, "not a variant", 42} {
 		union := models.NewPetFood(value)
@@ -932,7 +981,8 @@ func TestBhvUnions039_ComposedSchema_BuildingAUnionWrapperFromAValueNeverValidat
 	}
 }
 
-func TestBhvUnions040_ComposedSchema_AUnionWrappersTypedAccessorReturnsTheVariantItHoldsAndNothingForTheOthers(t *testing.T) {
+// bhv: unions040
+func TestComposedSchema_AUnionWrappersTypedAccessorReturnsTheVariantItHoldsAndNothingForTheOthers(t *testing.T) {
 	t.Parallel()
 	var union models.PetFood
 	if err := json.Unmarshal([]byte(`{"foodType":"wet","volumeMl":250}`), &union); err != nil {
@@ -946,7 +996,8 @@ func TestBhvUnions040_ComposedSchema_AUnionWrappersTypedAccessorReturnsTheVarian
 	}
 }
 
-func TestBhvUnions041_ComposedSchema_AOneOfWithoutADiscriminatorDecodesEachJSONShapeToTheVariantThatDescribesIt(t *testing.T) {
+// bhv: unions041
+func TestComposedSchema_AOneOfWithoutADiscriminatorDecodesEachJSONShapeToTheVariantThatDescribesIt(t *testing.T) {
 	t.Parallel()
 	var byString models.SetPetAvatarThumbnailRequest
 	if err := json.Unmarshal([]byte(`"aGVsbG8="`), &byString); err != nil {
@@ -964,7 +1015,8 @@ func TestBhvUnions041_ComposedSchema_AOneOfWithoutADiscriminatorDecodesEachJSONS
 	}
 }
 
-func TestBhvUnions042_ComposedSchema_AUnionWrapperBuiltWithNoVariantHoldsNoInstanceSoEveryIsAccessorIsFalse(t *testing.T) {
+// bhv: unions042
+func TestComposedSchema_AUnionWrapperBuiltWithNoVariantHoldsNoInstanceSoEveryIsAccessorIsFalse(t *testing.T) {
 	t.Parallel()
 	for name, union := range map[string]models.PetFood{"zero value": {}, "nil variant": models.NewPetFood(nil)} {
 		if union.IsDryFood() || union.IsWetFood() {
@@ -983,7 +1035,8 @@ func TestBhvUnions042_ComposedSchema_AUnionWrapperBuiltWithNoVariantHoldsNoInsta
 }
 
 // Two union values built from the same data compare equal, whether built by a factory or a constructor.
-func TestBhvUnions045_ComposedSchema_TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory(t *testing.T) {
+// bhv: unions045
+func TestComposedSchema_TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory(t *testing.T) {
 	t.Parallel()
 	a := models.NewMedicationPetTreatment(models.Medication{})
 	b := models.NewPetTreatment(models.Medication{})
@@ -993,7 +1046,8 @@ func TestBhvUnions045_ComposedSchema_TwoUnionValuesBuiltFromTheSameDataCompareEq
 }
 
 // When a payload matches several variants of an anyOf composite, each matching variant reports itself as matched.
-func TestBhvUnions046_ComposedSchema_WhenAPayloadMatchesSeveralAnyOfVariantsEachMatchingVariantReportsItself(t *testing.T) {
+// bhv: unions046
+func TestComposedSchema_WhenAPayloadMatchesSeveralAnyOfVariantsEachMatchingVariantReportsItself(t *testing.T) {
 	t.Parallel()
 	treatment := models.NewPetTreatment(models.Medication{}, models.Surgery{})
 	if !treatment.IsMedication() || !treatment.IsSurgery() || len(treatment.MatchedInstances()) != 2 {
@@ -1002,7 +1056,8 @@ func TestBhvUnions046_ComposedSchema_WhenAPayloadMatchesSeveralAnyOfVariantsEach
 }
 
 // A discriminator value that is not one of the listed mapping names, including an empty value, raises an error.
-func TestBhvUnions047_ComposedSchema_ADiscriminatorValueThatIsNotAListedMappingNameRaisesAClearErrorNotAFallThrough(t *testing.T) {
+// bhv: unions047
+func TestComposedSchema_ADiscriminatorValueThatIsNotAListedMappingNameRaisesAClearErrorNotAFallThrough(t *testing.T) {
 	t.Parallel()
 	for _, payload := range []string{`{"shapeType":"triangle"}`, `{"shapeType":""}`} {
 		var shape models.Shape
@@ -1014,7 +1069,8 @@ func TestBhvUnions047_ComposedSchema_ADiscriminatorValueThatIsNotAListedMappingN
 }
 
 // A payload that does not satisfy a variant's schema is not accepted as that variant, and the decode fails.
-func TestBhvMisc045_ComposedSchema_APayloadThatBreaksAVariantsSchemaIsNotAcceptedAsThatVariantAndFails(t *testing.T) {
+// bhv: misc045
+func TestComposedSchema_APayloadThatBreaksAVariantsSchemaIsNotAcceptedAsThatVariantAndFails(t *testing.T) {
 	t.Parallel()
 	for _, payload := range []string{`{"foodType":"dry"}`, `{"foodType":"dry","weightKg":"heavy"}`} {
 		var food models.PetFood
@@ -1025,7 +1081,8 @@ func TestBhvMisc045_ComposedSchema_APayloadThatBreaksAVariantsSchemaIsNotAccepte
 }
 
 // Two union values holding equal content compare equal, and unions holding different content compare unequal.
-func TestBhvMisc046_ComposedSchema_UnionsWithEqualContentCompareAndHashEquallyAndUnequalContentComparesUnequal(t *testing.T) {
+// bhv: misc046
+func TestComposedSchema_UnionsWithEqualContentCompareAndHashEquallyAndUnequalContentComparesUnequal(t *testing.T) {
 	t.Parallel()
 	a := models.NewMedicationPetTreatment(models.Medication{})
 	b := models.NewMedicationPetTreatment(models.Medication{})
@@ -1038,7 +1095,8 @@ func TestBhvMisc046_ComposedSchema_UnionsWithEqualContentCompareAndHashEquallyAn
 	}
 }
 
-func TestBhvMisc292_ComposedSchema_AUnionWrapperSerializesToTheBareVariantPayloadAndReadingItBackRestoresTheValue(t *testing.T) {
+// bhv: misc292
+func TestComposedSchema_AUnionWrapperSerializesToTheBareVariantPayloadAndReadingItBackRestoresTheValue(t *testing.T) {
 	t.Parallel()
 	wrapper := models.NewPetTreatment(models.Medication{DrugName: "Amoxicillin"})
 	data, err := json.Marshal(wrapper)
@@ -1062,7 +1120,8 @@ func TestBhvMisc292_ComposedSchema_AUnionWrapperSerializesToTheBareVariantPayloa
 	}
 }
 
-func TestBhvMisc293_ComposedSchema_ResolvingAnAnyOfValueReturnsEveryMatchingVariantAndSkipsTheOthers(t *testing.T) {
+// bhv: misc293
+func TestComposedSchema_ResolvingAnAnyOfValueReturnsEveryMatchingVariantAndSkipsTheOthers(t *testing.T) {
 	t.Parallel()
 	var both models.PetTreatment
 	if err := json.Unmarshal([]byte(`{"drugName":"Amoxicillin","procedureName":"Neuter"}`), &both); err != nil {
@@ -1085,7 +1144,8 @@ func TestBhvMisc293_ComposedSchema_ResolvingAnAnyOfValueReturnsEveryMatchingVari
 	}
 }
 
-func TestBhvMisc294_ComposedSchema_ASubtypePayloadWithoutItsDiscriminatorDecodesAsTheVariantItsMappingNames(t *testing.T) {
+// bhv: misc294
+func TestComposedSchema_ASubtypePayloadWithoutItsDiscriminatorDecodesAsTheVariantItsMappingNames(t *testing.T) {
 	t.Parallel()
 	var car models.Car
 	if err := json.Unmarshal([]byte(`{"plate":"AB-12","doorCount":4}`), &car); err != nil {
@@ -1096,7 +1156,8 @@ func TestBhvMisc294_ComposedSchema_ASubtypePayloadWithoutItsDiscriminatorDecodes
 	}
 }
 
-func TestBhvMisc295_ComposedSchema_AOneOfWithAByteStringVariantRoundTripsThroughBase64AndANonListIsRefused(t *testing.T) {
+// bhv: misc295
+func TestComposedSchema_AOneOfWithAByteStringVariantRoundTripsThroughBase64AndANonListIsRefused(t *testing.T) {
 	t.Parallel()
 	var scalar models.SetPetAvatarThumbnailRequest
 	if err := json.Unmarshal([]byte(`"AQIDBA=="`), &scalar); err != nil {

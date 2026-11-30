@@ -72,7 +72,8 @@ class _FakeClient implements ClientInterface {
 void main() {
   group('Client', () {
     test(
-      'bhv lifecycle 017 with Token takes a token provider instead of a token',
+      'with Token takes a token provider instead of a token',
+      tags: ['lifecycle017'],
       () {
         final client = Client.withToken(
           host: '/api/v3',
@@ -84,7 +85,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 016 with token fails when no token provider or environment variable gives one',
+      'with token fails when no token provider or environment variable gives one',
+      tags: ['lifecycle016'],
       () {
         if (Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
@@ -100,7 +102,8 @@ void main() {
     );
 
     test(
-      'bhv misc 068 an environment credential that is set but empty counts as unset and an empty value is refused',
+      'an environment credential that is set but empty counts as unset and an empty value is refused',
+      tags: ['misc068'],
       () {
         const host = '/api/v3';
         if (Platform.environment[BearerAuthenticator
@@ -127,7 +130,8 @@ void main() {
     );
 
     test(
-      'bhv misc 204 a client built without a required host or token fails at once with a missing credential error',
+      'a client built without a required host or token fails at once with a missing credential error',
+      tags: ['misc204'],
       () {
         if (Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
@@ -142,7 +146,7 @@ void main() {
       },
     );
 
-    test('bhv lifecycle 012 construct with authenticator only', () {
+    test('construct with authenticator only', tags: ['lifecycle012'], () {
       final authenticator = BearerAuthenticator(
         host: '/api/v3',
         token: 'test-token',
@@ -154,7 +158,8 @@ void main() {
     });
 
     test(
-      'bhv lifecycle 010 construct with authenticator and nil transport options',
+      'construct with authenticator and nil transport options',
+      tags: ['lifecycle010'],
       () {
         final authenticator = BearerAuthenticator(
           host: '/api/v3',
@@ -171,7 +176,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 011 construct with authenticator and transport options',
+      'construct with authenticator and transport options',
+      tags: ['lifecycle011'],
       () {
         final authenticator = BearerAuthenticator(
           host: '/api/v3',
@@ -189,7 +195,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 007 close on a client with a supplied transport leaves that transport usable',
+      'close on a client with a supplied transport leaves that transport usable',
+      tags: ['lifecycle007'],
       () {
         final authenticator = BearerAuthenticator(
           host: '/api/v3',
@@ -209,7 +216,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 009 closing a client never closes a transport the caller supplied',
+      'closing a client never closes a transport the caller supplied',
+      tags: ['lifecycle009'],
       () {
         final supplied = _CloseTrackingClient(
           MockClient((_) async => http.Response('', 200)),
@@ -232,7 +240,8 @@ void main() {
     );
 
     test(
-      'bhv misc 183 closing a client whose credentials hold nothing that needs releasing succeeds',
+      'closing a client whose credentials hold nothing that needs releasing succeeds',
+      tags: ['misc183'],
       () {
         final client = Client(
           authenticator: BearerAuthenticator(
@@ -246,7 +255,8 @@ void main() {
     );
 
     test(
-      'bhv misc 187 a client built without a host or token takes each from the environment when not passed',
+      'a client built without a host or token takes each from the environment when not passed',
+      tags: ['misc187'],
       () {
         final fromEnvironment = Platform
             .environment[BearerAuthenticator.defaultEnvironmentVariable];
@@ -263,7 +273,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 013 fails when the client is built with no token and no variable',
+      'fails when the client is built with no token and no variable',
+      tags: ['lifecycle013'],
       () {
         final client = Client(
           authenticator: BearerAuthenticator(
@@ -279,7 +290,8 @@ void main() {
     );
 
     test(
-      'bhv misc 203 calling close on a client that is already closed does nothing and raises no error',
+      'calling close on a client that is already closed does nothing and raises no error',
+      tags: ['misc203'],
       () {
         final client = Client(
           authenticator: BearerAuthenticator(
@@ -295,7 +307,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 006 the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230',
+      'the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230',
+      tags: ['lifecycle006'],
       () {
         expect(
           () => BearerAuthenticator(
@@ -311,7 +324,7 @@ void main() {
       },
     );
 
-    test('bhv lifecycle 005 bearer rejects empty token', () {
+    test('bearer rejects empty token', tags: ['lifecycle005'], () {
       // bearer-no-empty-token-guard: an empty / whitespace-only token would
       // emit a bare "Authorization: Bearer " header and send the request
       // unauthenticated, so the constructor must reject it.
@@ -326,7 +339,8 @@ void main() {
     });
 
     test(
-      'bhv lifecycle 004 the API key authenticator in header mode rejects CR LF and non ASCII characters',
+      'the API key authenticator in header mode rejects CR LF and non ASCII characters',
+      tags: ['lifecycle004'],
       () {
         // HEADER location must reject anything outside printable ASCII +
         // TAB to prevent header injection (\r\n) and silent UTF-8
@@ -361,28 +375,32 @@ void main() {
       },
     );
 
-    test('bhv lifecycle 002 api key header rejects crlf and non ascii', () {
-      expect(
-        () => ApiKeyAuthenticator(
-          host: '/api/v3',
-          keyParamName: 'X-Api-Key',
-          apiKey: 'abc\ndef',
-          location: ApiKeyLocation.header,
-        ),
-        throwsArgumentError,
-      );
-      expect(
-        () => ApiKeyAuthenticator(
-          host: '/api/v3',
-          keyParamName: 'X-Api-Key',
-          apiKey: 'naïve',
-          location: ApiKeyLocation.header,
-        ),
-        throwsArgumentError,
-      );
-    });
+    test(
+      'api key header rejects crlf and non ascii',
+      tags: ['lifecycle002'],
+      () {
+        expect(
+          () => ApiKeyAuthenticator(
+            host: '/api/v3',
+            keyParamName: 'X-Api-Key',
+            apiKey: 'abc\ndef',
+            location: ApiKeyLocation.header,
+          ),
+          throwsArgumentError,
+        );
+        expect(
+          () => ApiKeyAuthenticator(
+            host: '/api/v3',
+            keyParamName: 'X-Api-Key',
+            apiKey: 'naïve',
+            location: ApiKeyLocation.header,
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
 
-    test('bhv lifecycle 003 api key query accepts non ascii', () {
+    test('api key query accepts non ascii', tags: ['lifecycle003'], () {
       final queryAuth = ApiKeyAuthenticator(
         host: '/api/v3',
         keyParamName: 'api_key',
@@ -394,7 +412,8 @@ void main() {
     });
 
     test(
-      'bhv lifecycle 014 reads the token from the environment when none is passed',
+      'a client built without a token reads it from the environment',
+      tags: ['lifecycle014'],
       () {
         final fromEnvironment = Platform
             .environment[BearerAuthenticator.defaultEnvironmentVariable];
@@ -411,7 +430,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 030 the base URL comes from the default authenticator then the first scheme credential',
+      'the base URL comes from the default authenticator then the first scheme credential',
+      tags: ['lifecycle030'],
       () {
         final scheme = BearerAuthenticator(
           host: 'https://scheme.example.com',
@@ -440,7 +460,8 @@ void main() {
     );
 
     test(
-      'bhv misc 206 a client built with only a default authenticator takes its host from that authenticator',
+      'a client built with only a default authenticator takes its host from that authenticator',
+      tags: ['misc206'],
       () {
         final scheme = BearerAuthenticator(
           host: 'https://scheme.example.com',
@@ -469,7 +490,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 015 takes one optional keyword credential per security scheme named after it',
+      'takes one optional keyword credential per security scheme named after it',
+      tags: ['lifecycle015'],
       () {
         expect(() => Client(), throwsArgumentError);
         expect(() => Client(petStoreBasic: null), throwsArgumentError);
@@ -492,7 +514,8 @@ void main() {
     );
 
     test(
-      'bhv misc 071 a client level credential that needs the HTTP transport receives the clients own transport',
+      'a client level credential that needs the HTTP transport receives the clients own transport',
+      tags: ['misc071'],
       () {
         final credential = _TransportRecordingBearer(
           host: 'https://api.example.com',
@@ -506,7 +529,8 @@ void main() {
     );
 
     test(
-      'bhv misc 073 the client provides a generated wrapper class for every security scheme the spec declares',
+      'the client provides a generated wrapper class for every security scheme the spec declares',
+      tags: ['misc073'],
       () {
         expect(AdminBasicAuthenticator, isNotNull);
         expect(ApiKeyHeaderAuthenticator, isNotNull);
@@ -526,7 +550,7 @@ void main() {
       },
     );
 
-    test('bhv lifecycle 001 api groups are accessible', () {
+    test('api groups are accessible', tags: ['lifecycle001'], () {
       final authenticator = BearerAuthenticator(
         host: '/api/v3',
         token: 'test-token',
@@ -540,7 +564,8 @@ void main() {
     });
 
     test(
-      'bhv lifecycle 041 supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict',
+      'supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict',
+      tags: ['lifecycle041'],
       () {
         expect(
           () => TransportOptionsBuilder()
@@ -553,7 +578,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 042 a client built with a caller supplied HTTP transport sends its requests through it',
+      'a client built with a caller supplied HTTP transport sends its requests through it',
+      tags: ['lifecycle042'],
       () async {
         final requests = <Uri>[];
         final custom = MockClient((request) async {
@@ -580,7 +606,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 043 after close a new request fails with a closed client error and never reaches the network',
+      'after close a new request fails with a closed client error and never reaches the network',
+      tags: ['lifecycle043'],
       () async {
         final requests = <Uri>[];
         final client = Client.withToken(
@@ -607,7 +634,8 @@ void main() {
     );
 
     test(
-      'bhv misc 184 closing a client returns without waiting for a running request and does not cancel it',
+      'closing a client returns without waiting for a running request and does not cancel it',
+      tags: ['misc184'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
@@ -636,7 +664,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 021 closing the client cancels open streams and the next read raises the closed client error',
+      'closing the client cancels open streams and the next read raises the closed client error',
+      tags: ['streaming021'],
       () async {
         final server = await RawServer.serve(oneChunkThenHold);
         try {
@@ -691,7 +720,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 044 a request in flight when the client is closed retries included still completes',
+      'a request in flight when the client is closed retries included still completes',
+      tags: ['lifecycle044'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
@@ -720,7 +750,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 045 closing the SDK client does not close an HTTP client or session the caller supplied',
+      'closing the SDK client does not close an HTTP client or session the caller supplied',
+      tags: ['lifecycle045'],
       () async {
         final supplied = _CloseTrackingClient(
           MockClient((_) async => http.Response('ok', 200)),
@@ -744,7 +775,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 036 closing a client a second time raises no error and releases nothing further',
+      'closing a client a second time raises no error and releases nothing further',
+      tags: ['lifecycle036'],
       () {
         final client = Client.withToken(
           host: 'https://api.example.com',
@@ -757,7 +789,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 040 leaving the languages scoped disposal construct closes the client and its transport',
+      'leaving the languages scoped disposal construct closes the client and its transport',
+      tags: ['lifecycle040'],
       () async {
         final client = Client.withToken(
           host: 'https://api.example.com',
@@ -774,7 +807,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 037 closing during in flight requests releases resources only after the last one finishes',
+      'closing during in flight requests releases resources only after the last one finishes',
+      tags: ['lifecycle037'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
@@ -804,7 +838,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 038 a caller transport with no close operation is valid and closing repeatedly succeeds',
+      'a caller transport with no close operation is valid and closing repeatedly succeeds',
+      tags: ['lifecycle038'],
       () {
         final custom = MockClient((_) async => http.Response('', 200));
         final client = Client.withToken(
@@ -821,7 +856,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 039 a client with no host or an empty token is refused at construction',
+      'a client with no host or an empty token is refused at construction',
+      tags: ['lifecycle039'],
       () {
         expect(
           () => Client.withToken(
@@ -845,7 +881,8 @@ void main() {
     );
 
     test(
-      'bhv mocking 001 every API group has an interface listing its operations and the with http info variants',
+      'every API group has an interface listing its operations and the with http info variants',
+      tags: ['mocking001'],
       () {
         final client = Client(authenticator: authenticator);
 
@@ -1025,7 +1062,8 @@ void main() {
     );
 
     test(
-      'bhv mocking 002 the group interface lists exactly the public operations of the group class',
+      'the group interface lists exactly the public operations of the group class',
+      tags: ['mocking002'],
       () {
         final method = RegExp(
           r'^  Future<.*> ([a-zA-Z0-9]+)\(',
@@ -1076,7 +1114,8 @@ void main() {
     );
 
     test(
-      'bhv mocking 007 the top level client interface exposes every group as its group interface plus close',
+      'the top level client interface exposes every group as its group interface plus close',
+      tags: ['mocking007'],
       () {
         final client = Client(authenticator: authenticator);
         final viaInterface = client as ClientInterface;
@@ -1095,7 +1134,8 @@ void main() {
     );
 
     test(
-      'bhv mocking 008 a fake client built from fake groups never opens a connection and closing it does not fail',
+      'a fake client built from fake groups never opens a connection and closing it does not fail',
+      tags: ['mocking008'],
       () {
         final fake = _FakeClient();
         final viaInterface = fake as ClientInterface;
@@ -1111,7 +1151,8 @@ void main() {
     );
 
     test(
-      'bhv hooks 010 a hook set on the configuration still fires when the caller supplied the transport',
+      'a hook set on the configuration still fires when the caller supplied the transport',
+      tags: ['hooks010'],
       () async {
         final hook = _CountingHook();
         final client = Client(
@@ -1141,7 +1182,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 028 the client passes its call hook to every API group',
+      'the client passes its call hook to every API group',
+      tags: ['langdart028'],
       () async {
         final hook = _CountingHook();
         final client = Client.withToken(

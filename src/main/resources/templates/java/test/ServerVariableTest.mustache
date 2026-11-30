@@ -10,11 +10,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ServerVariableTest {
     @Test
-    void bhvServers027TwoServerVariablesBuiltWithTheSameDefaultDescriptionAndAllowedValuesAreEqual() {
+    @Tag("servers027")
+    @DisplayName("two server variables built with the same default description and allowed values are equal")
+    void twoServerVariablesBuiltWithTheSameDefaultDescriptionAndAllowedValuesAreEqual() {
         ServerVariable first = new ServerVariable("v1", "version", java.util.List.of("v1", "v2"));
         ServerVariable second = new ServerVariable("v1", "version", java.util.List.of("v1", "v2"));
         assertEquals(first, second);
@@ -24,7 +28,9 @@ class ServerVariableTest {
 
 
     @Test
-    void bhvServers017ExposesTheDefaultValueDescriptionAndEnumValues() {
+    @Tag("servers017")
+    @DisplayName("exposes the default value description and enum values")
+    void exposesTheDefaultValueDescriptionAndEnumValues() {
         // The default value is what ServerConfiguration falls back to when a
         // variable is left unset, so it must be carried through verbatim.
         ServerVariable var = new ServerVariable("v1", "API version", List.of());
@@ -34,7 +40,9 @@ class ServerVariableTest {
     }
 
     @Test
-    void bhvServers016EmptyEnumValuesMeansAnyValueAllowed() {
+    @Tag("servers016")
+    @DisplayName("empty enum values means any value allowed")
+    void emptyEnumValuesMeansAnyValueAllowed() {
         // enumValues is non-null by contract (empty list = any value allowed);
         // a null description is permitted (it is @Nullable).
         ServerVariable var = new ServerVariable("prod", null, List.of());
@@ -44,7 +52,9 @@ class ServerVariableTest {
     }
 
     @Test
-    void bhvServers018EnumValuesAreExposedForValidation() {
+    @Tag("servers018")
+    @DisplayName("enum values are exposed for validation")
+    void enumValuesAreExposedForValidation() {
         // ServerConfiguration validates overrides against this set, so the
         // enum list must surface exactly the allowed values.
         ServerVariable var =
@@ -56,7 +66,9 @@ class ServerVariableTest {
     }
 
     @Test
-    void bhvServers019EnumDoesNotContainAValueOutsideTheAllowedSet() {
+    @Tag("servers019")
+    @DisplayName("enum does not contain a value outside the allowed set")
+    void enumDoesNotContainAValueOutsideTheAllowedSet() {
         // An out-of-set value (e.g. "dev") is absent from the enum, which is
         // what drives ServerConfiguration to reject it.
         ServerVariable var =
@@ -66,7 +78,9 @@ class ServerVariableTest {
     }
 
     @Test
-    void bhvServers024AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated() {
+    @Tag("servers024")
+    @DisplayName("a server variable freezes its enum values so they cannot be mutated")
+    void serverVariableFreezesItsEnumValuesSoTheyCannotBeMutated() {
         // The enum list is copied into an immutable list, so a caller cannot
         // widen the set that ServerConfiguration validates overrides against.
         ServerVariable var = new ServerVariable("prod", null, List.of("prod", "staging"));

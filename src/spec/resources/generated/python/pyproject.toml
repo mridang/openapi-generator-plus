@@ -96,4 +96,5 @@ cache_dir = ".pytest"
 testpaths = ["test", "spec"]
 python_files = "test_*.py *_spec.py"
 asyncio_mode = "auto"
+markers = ["bhv(id): the parity catalogue behaviour id the test covers"]
 addopts = "--cov=petstore_client --cov-report=xml:.out/coverage.xml --cov-report=term-missing --junitxml=.out/reports/junit.xml"

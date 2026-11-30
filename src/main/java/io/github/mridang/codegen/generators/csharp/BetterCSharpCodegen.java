@@ -66,12 +66,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * authscheme003 to authscheme008 name the scheme, so one test name carries one id.
      */
     private static final Map<String, String> EMPTY_VARIABLE_BHV = Map.of(
-            "PetStoreBasicAuthenticator", "BhvAuthscheme003",
-            "AdminBasicAuthenticator", "BhvAuthscheme004",
-            "ApiKeyHeaderAuthenticator", "BhvAuthscheme005",
-            "ApiKeyQueryAuthenticator", "BhvAuthscheme006",
-            "SessionCookieAuthenticator", "BhvAuthscheme007",
-            "SsoAuthAuthenticator", "BhvAuthscheme008");
+            "PetStoreBasicAuthenticator", "authscheme003",
+            "AdminBasicAuthenticator", "authscheme004",
+            "ApiKeyHeaderAuthenticator", "authscheme005",
+            "ApiKeyQueryAuthenticator", "authscheme006",
+            "SessionCookieAuthenticator", "authscheme007",
+            "SsoAuthAuthenticator", "authscheme008");
 
     protected String sourceFolder = "src";
     protected String packageName = "OpenApi";

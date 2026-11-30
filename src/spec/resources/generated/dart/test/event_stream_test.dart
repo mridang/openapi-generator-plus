@@ -108,21 +108,24 @@ int _number(String text) {
 void main() {
   group('EventStream', () {
     test(
-      'bhv streaming 002 a JSON Lines stream yields one decoded item per line and skips blank lines',
+      'a JSON Lines stream yields one decoded item per line and skips blank lines',
+      tags: ['streaming002'],
       () async {
         expect(await _lines('a\n\n  \nb\nc\n'), equals(['a', 'b', 'c']));
       },
     );
 
     test(
-      'bhv streaming 003 a JSON Lines stream accepts CRLF line ends and a last line without a newline',
+      'a JSON Lines stream accepts CRLF line ends and a last line without a newline',
+      tags: ['streaming003'],
       () async {
         expect(await _lines('a\r\nb\r\nc'), equals(['a', 'b', 'c']));
       },
     );
 
     test(
-      'bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming its line',
+      'a JSON Lines line that does not decode raises a serialization error naming its line',
+      tags: ['streaming004'],
       () async {
         final stream = JsonLinesStream<int>(
           _bytes('1\n2\nnope\n4\n'),
@@ -155,7 +158,8 @@ void main() {
     );
 
     test(
-      'bhv streaming 005 a line or event longer than the limit raises a serialization error and ends the stream',
+      'a line or event longer than the limit raises a serialization error and ends the stream',
+      tags: ['streaming005'],
       () async {
         final lineStream = JsonLinesStream<String>(
           _bytes('ok\n${'x' * 50}\nlater\n'),
@@ -187,7 +191,8 @@ void main() {
     );
 
     test(
-      'bhv sse 001 an SSE stream yields the id event data and retry of each event with message as default',
+      'an SSE stream yields the id event data and retry of each event with message as default',
+      tags: ['sse001'],
       () async {
         final events = await _parse(
           'id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n',
@@ -216,7 +221,8 @@ void main() {
     );
 
     test(
-      'bhv sse 002 an SSE stream joins consecutive data lines with a newline and skips comment lines',
+      'an SSE stream joins consecutive data lines with a newline and skips comment lines',
+      tags: ['sse002'],
       () async {
         final events = await _parse(
           ': a comment\ndata: one\n: another\ndata: two\n\n',
@@ -227,7 +233,8 @@ void main() {
     );
 
     test(
-      'bhv sse 003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends',
+      'an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends',
+      tags: ['sse003'],
       () async {
         for (final end in ['\n', '\r', '\r\n']) {
           final events = await _parse('﻿data: a${end}data:  b$end$end');
@@ -243,7 +250,8 @@ void main() {
     );
 
     test(
-      'bhv sse 004 an SSE event with an empty data buffer is not delivered but its id is kept',
+      'an SSE event with an empty data buffer is not delivered but its id is kept',
+      tags: ['sse004'],
       () async {
         final parser = SseParser(
           Stream<List<int>>.value(utf8.encode('id: 9\n\n')),
@@ -255,7 +263,8 @@ void main() {
     );
 
     test(
-      'bhv sse 005 an SSE data payload that does not decode raises a serialization error and ends the stream',
+      'an SSE data payload that does not decode raises a serialization error and ends the stream',
+      tags: ['sse005'],
       () async {
         final stream = await _sse<int>(
           _Script(['data: 1\n\ndata: oops\n\ndata: 3\n\n']),
@@ -274,7 +283,8 @@ void main() {
     );
 
     test(
-      'bhv sse 008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap',
+      'an SSE reconnect waits the server retry value else a delay that doubles up to a cap',
+      tags: ['sse008'],
       () {
         expect(
           SseStream.reconnectWaitMillis(3, 1000, 250, null, 0.0),
@@ -310,7 +320,8 @@ void main() {
     );
 
     test(
-      'bhv sse 009 an SSE GET stream stops after five failed reconnects by default and raises the last failure',
+      'an SSE GET stream stops after five failed reconnects by default and raises the last failure',
+      tags: ['sse009'],
       () async {
         final script = _Script(['']);
         final stream = await _sse<String>(script, _fast);
@@ -324,7 +335,8 @@ void main() {
     );
 
     test(
-      'bhv sse 010 an SSE reconnect counter resets after an event is received',
+      'an SSE reconnect counter resets after an event is received',
+      tags: ['sse010'],
       () async {
         final script = _Script([
           'data: a\n\n',
@@ -350,7 +362,8 @@ void main() {
     );
 
     test(
-      'bhv sse 011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response',
+      'an SSE stream does not reconnect after a 204 a 4xx or a non event stream response',
+      tags: ['sse011'],
       () async {
         final none = _Script([_noContent()]);
         expect(await _dataOf(await _sse<String>(none, _fast)), isEmpty);
@@ -392,7 +405,8 @@ void main() {
     );
 
     test(
-      'bhv sse 014 an SSE retry field that is not digits and an id containing NUL are ignored',
+      'an SSE retry field that is not digits and an id containing NUL are ignored',
+      tags: ['sse014'],
       () async {
         final parser = SseParser(
           Stream<List<int>>.value(
@@ -408,7 +422,8 @@ void main() {
     );
 
     test(
-      'bhv sse 016 an SSE request with a body is reconnected only when reconnect is on never a single use body',
+      'an SSE request with a body is reconnected only when reconnect is on never a single use body',
+      tags: ['sse016'],
       () async {
         final off = _Script(['data: a\n\n', 'data: b\n\n']);
         final noReconnect = await _sse<String>(
@@ -447,7 +462,8 @@ void main() {
     );
 
     test(
-      'bhv sse 017 an SSE event with an id and no data is not dispatched but updates the last event id',
+      'an SSE event with an id and no data is not dispatched but updates the last event id',
+      tags: ['sse017'],
       () async {
         final script = _Script([
           'data: a\nid: 1\n\nid: 2\n\n',
@@ -461,7 +477,8 @@ void main() {
     );
 
     test(
-      'bhv sse 019 an SSE event cut off by the end of the connection is discarded',
+      'an SSE event cut off by the end of the connection is discarded',
+      tags: ['sse019'],
       () async {
         final events = await _parse('data: whole\n\ndata: cut off\n');
         expect(events, hasLength(1));
@@ -471,7 +488,8 @@ void main() {
     );
 
     test(
-      'bhv sse 021 the configured SSE terminator ends the stream and is not delivered',
+      'the configured SSE terminator ends the stream and is not delivered',
+      tags: ['sse021'],
       () async {
         final stream = await _sse<String>(
           _Script(['data: a\n\ndata: [DONE]\n\ndata: b\n\n']),
@@ -483,7 +501,8 @@ void main() {
     );
 
     test(
-      'bhv sse 022 an SSE error event raises the API error with the status and data and is not reconnected',
+      'an SSE error event raises the API error with the status and data and is not reconnected',
+      tags: ['sse022'],
       () async {
         final script = _Script([
           'event: update\ndata: fine\n\nevent: error\ndata: {"why":"bad"}\n\n',
@@ -509,7 +528,7 @@ void main() {
       },
     );
 
-    test('bhv sse 023 an unknown SSE field is ignored', () async {
+    test('an unknown SSE field is ignored', tags: ['sse023'], () async {
       final events = await _parse('mystery: 1\ndata: x\nanother\n\n');
       expect(events, hasLength(1));
       expect(events[0].data, equals('x'));

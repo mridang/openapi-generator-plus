@@ -3,20 +3,23 @@
 require 'test_helper'
 
 describe {{moduleName}}::Configuration do
-  it 'bhv_config_005 builder produces correct defaults' do
+  # bhv: config005
+  it 'builder produces correct defaults' do
     config = {{moduleName}}::Configuration.builder.build
 
     _(config.base_url).must_equal('{{{basePath}}}')
     _(config.default_headers).must_equal({})
   end
 
-  it 'bhv_config_007 builder returns configuration builder instance' do
+  # bhv: config007
+  it 'builder returns configuration builder instance' do
     builder = {{moduleName}}::Configuration.builder
 
     _(builder).must_be_instance_of({{moduleName}}::Configuration::Builder)
   end
 
-  it 'bhv_config_026 a configuration built through the builder returns the base URL set on the builder' do
+  # bhv: config026
+  it 'a configuration built through the builder returns the base URL set on the builder' do
     config = {{moduleName}}::Configuration.builder
       .base_url('https://custom.example.com')
       .build
@@ -24,7 +27,8 @@ describe {{moduleName}}::Configuration do
     _(config.base_url).must_equal('https://custom.example.com')
   end
 
-  it 'bhv_config_011 builder sets base url' do
+  # bhv: config011
+  it 'builder sets base url' do
     config = {{moduleName}}::Configuration.builder
       .base_url('https://custom.example.com')
       .build
@@ -32,7 +36,8 @@ describe {{moduleName}}::Configuration do
     _(config.base_url).must_equal('https://custom.example.com')
   end
 
-  it 'bhv_config_013 builder sets single default header' do
+  # bhv: config013
+  it 'builder sets single default header' do
     config = {{moduleName}}::Configuration.builder
       .default_header('Authorization', 'Bearer token123')
       .build
@@ -40,7 +45,8 @@ describe {{moduleName}}::Configuration do
     _(config.default_headers).must_equal({ 'Authorization' => 'Bearer token123' })
   end
 
-  it 'bhv_config_012 builder sets multiple default headers' do
+  # bhv: config012
+  it 'builder sets multiple default headers' do
     config = {{moduleName}}::Configuration.builder
       .default_headers({
         'Authorization' => 'Bearer token123',
@@ -54,7 +60,8 @@ describe {{moduleName}}::Configuration do
     })
   end
 
-  it 'bhv_config_002 builder accumulates headers' do
+  # bhv: config002
+  it 'builder accumulates headers' do
     config = {{moduleName}}::Configuration.builder
       .default_header('X-First', 'one')
       .default_header('X-Second', 'two')
@@ -67,7 +74,8 @@ describe {{moduleName}}::Configuration do
     _(config.default_headers['X-Third']).must_equal('three')
   end
 
-  it 'bhv_config_010 builder sets all fields' do
+  # bhv: config010
+  it 'builder sets all fields' do
     config = {{moduleName}}::Configuration.builder
       .base_url('https://api.example.com')
       .default_header('Authorization', 'Bearer token')
@@ -81,7 +89,8 @@ describe {{moduleName}}::Configuration do
     })
   end
 
-  it 'bhv_config_008 builder server resolves url' do
+  # bhv: config008
+  it 'builder server resolves url' do
     server = {{moduleName}}::ServerConfiguration.new(
       url_template: 'https://{env}.example.com/api/{version}',
       description: 'Test server',
@@ -104,7 +113,8 @@ describe {{moduleName}}::Configuration do
     _(config.base_url).must_equal('https://api.example.com/api/v3')
   end
 
-  it 'bhv_config_009 builder server with variable overrides' do
+  # bhv: config009
+  it 'builder server with variable overrides' do
     server = {{moduleName}}::ServerConfiguration.new(
       url_template: 'https://{env}.example.com/api/{version}',
       variables: {
@@ -126,7 +136,8 @@ describe {{moduleName}}::Configuration do
     _(config.base_url).must_equal('https://staging.example.com/api/v2')
   end
 
-  it 'bhv_config_016 invalid server variable enum value throws' do
+  # bhv: config016
+  it 'invalid server variable enum value throws' do
     server = {{moduleName}}::ServerConfiguration.new(
       url_template: 'https://{env}.example.com',
       variables: {
@@ -144,7 +155,8 @@ describe {{moduleName}}::Configuration do
     }).must_raise(ArgumentError)
   end
 
-  it 'bhv_config_001 base Url overrides server' do
+  # bhv: config001
+  it 'base Url overrides server' do
     server = {{moduleName}}::ServerConfiguration.new(
       url_template: 'https://api.example.com'
     )
@@ -157,14 +169,16 @@ describe {{moduleName}}::Configuration do
     _(config.base_url).must_equal('https://override.example.com')
   end
 
-  it 'bhv_config_014 default configuration is stateless' do
+  # bhv: config014
+  it 'default configuration is stateless' do
     config = {{moduleName}}::Configuration.default_configuration
 
     _(config).must_be_instance_of({{moduleName}}::Configuration)
     _(config.base_url).must_equal('{{{basePath}}}')
   end
 
-  it 'bhv_config_023 repeated calls to the default configuration factory return the same base URL' do
+  # bhv: config023
+  it 'repeated calls to the default configuration factory return the same base URL' do
     # There is no settable process-wide default: every call builds a new
     # Configuration, so nothing one caller does can change what another gets.
     first = {{moduleName}}::Configuration.default_configuration
@@ -174,24 +188,28 @@ describe {{moduleName}}::Configuration do
     _(first.base_url).must_equal(second.base_url)
   end
 
-  it 'bhv_config_024 no process wide default configuration exists so each lookup returns a fresh configuration' do
+  # bhv: config024
+  it 'no process wide default configuration exists so each lookup returns a fresh configuration' do
     _({{moduleName}}::Configuration).wont_respond_to(:default)
     _({{moduleName}}::Configuration).wont_respond_to(:default=)
   end
 
-  it 'bhv_misc_276 the default configuration and builder both use the base URL declared in the specification' do
+  # bhv: misc276
+  it 'the default configuration and builder both use the base URL declared in the specification' do
     _({{moduleName}}::Configuration.default_configuration.base_url).must_equal('{{{basePath}}}')
     _({{moduleName}}::Configuration.builder.build.base_url).must_equal('{{{basePath}}}')
   end
 
-  it 'bhv_misc_277 each call to the default configuration returns a distinct configuration object' do
+  # bhv: misc277
+  it 'each call to the default configuration returns a distinct configuration object' do
     first = {{moduleName}}::Configuration.default_configuration
     second = {{moduleName}}::Configuration.default_configuration
 
     _(first).wont_be_same_as(second)
   end
 
-  it 'bhv_misc_279 changing the headers returned from a configuration does not change the headers it holds' do
+  # bhv: misc279
+  it 'changing the headers returned from a configuration does not change the headers it holds' do
     config = {{moduleName}}::Configuration.builder.default_header('X-Trace', 'trace-1').build
     copy = config.default_headers.dup
     copy['X-New'] = 'x'
@@ -199,19 +217,22 @@ describe {{moduleName}}::Configuration do
     _(config.default_headers).must_equal({ 'X-Trace' => 'trace-1' })
   end
 
-  it 'bhv_config_018 a default constructed or built configuration uses the base URL from the spec' do
+  # bhv: config018
+  it 'a default constructed or built configuration uses the base URL from the spec' do
     _({{moduleName}}::Configuration.default_configuration.base_url).must_equal('{{{basePath}}}')
     _({{moduleName}}::Configuration.builder.build.base_url).must_equal('{{{basePath}}}')
   end
 
-  it 'bhv_config_019 the default configuration factory returns the spec base URL' do
+  # bhv: config019
+  it 'the default configuration factory returns the spec base URL' do
     config = {{moduleName}}::Configuration.default_configuration
 
     _(config.base_url).must_equal('{{{basePath}}}')
     _(config.default_headers).must_equal({})
   end
 
-  it 'bhv_config_020 a configuration builder chain sets the base URL and default headers in one configuration' do
+  # bhv: config020
+  it 'a configuration builder chain sets the base URL and default headers in one configuration' do
     config = {{moduleName}}::Configuration.builder
       .base_url('https://example.com')
       .default_header('X-Trace', 'trace-1')
@@ -222,7 +243,8 @@ describe {{moduleName}}::Configuration do
     _(config.default_headers).must_equal({ 'X-Trace' => 'trace-1', 'X-Region' => 'eu' })
   end
 
-  it 'bhv_config_021 a server URL template resolves its variables to their defaults' do
+  # bhv: config021
+  it 'a server URL template resolves its variables to their defaults' do
     server = {{moduleName}}::ServerConfiguration.new(
       url_template: 'https://{env}.example.com/api/{version}',
       description: 'Test server',
@@ -241,7 +263,8 @@ describe {{moduleName}}::Configuration do
     _(server.url({})).must_equal('https://api.example.com/api/v3')
   end
 
-  it 'bhv_config_022 mutating the returned default headers does not change the configuration' do
+  # bhv: config022
+  it 'mutating the returned default headers does not change the configuration' do
     config = {{moduleName}}::Configuration.builder
       .default_header('X-Trace', 'trace-1')
       .build
@@ -251,7 +274,8 @@ describe {{moduleName}}::Configuration do
     _(config.default_headers).must_equal({ 'X-Trace' => 'trace-1' })
   end
 
-  it 'bhv_config_006 builder produces independent instances' do
+  # bhv: config006
+  it 'builder produces independent instances' do
     builder = {{moduleName}}::Configuration.builder
       .base_url('https://example.com')
     first = builder.build
@@ -261,7 +285,8 @@ describe {{moduleName}}::Configuration do
     _(first.base_url).must_equal(second.base_url)
   end
 
-  it 'bhv_config_017 configuration is immutable' do
+  # bhv: config017
+  it 'configuration is immutable' do
     config = {{moduleName}}::Configuration.builder
       .default_header('X-Key', 'value')
       .build
@@ -270,7 +295,8 @@ describe {{moduleName}}::Configuration do
     _(config.default_headers).must_be(:frozen?)
   end
 
-  it 'bhv_config_003 builder is fluent' do
+  # bhv: config003
+  it 'builder is fluent' do
     builder = {{moduleName}}::Configuration.builder
 
     _(builder.base_url('https://example.com')).must_be_same_as(builder)
@@ -281,7 +307,8 @@ describe {{moduleName}}::Configuration do
     _(builder.server(server)).must_be_same_as(builder)
   end
 
-  it 'bhv_config_015 inspect masks sensitive default headers' do
+  # bhv: config015
+  it 'inspect masks sensitive default headers' do
     config = {{moduleName}}::Configuration.builder
                                           .default_header('Authorization', 'Bearer abc')
                                           .default_header('Cookie', 'sid=1')
@@ -294,7 +321,8 @@ describe {{moduleName}}::Configuration do
     end
   end
 
-  it 'bhv_config_004 builder merges single and bulk headers' do
+  # bhv: config004
+  it 'builder merges single and bulk headers' do
     config = {{moduleName}}::Configuration.builder
       .default_headers({ 'X-Bulk' => 'bulk' })
       .default_header('X-Single', 'single')
@@ -303,12 +331,14 @@ describe {{moduleName}}::Configuration do
     _(config.default_headers).must_equal({ 'X-Bulk' => 'bulk', 'X-Single' => 'single' })
   end
 
-  it 'bhv_langruby_028 a client has no call hook by default' do
+  # bhv: langruby028
+  it 'a client has no call hook by default' do
     _({{moduleName}}::Configuration.builder.build.call_hook).must_be_nil
     _({{moduleName}}::Configuration.default_configuration.call_hook).must_be_nil
   end
 
-  it 'bhv_langruby_029 the call hook builder sets the hook and returns the builder' do
+  # bhv: langruby029
+  it 'the call hook builder sets the hook and returns the builder' do
     hook = RecordingCallHook.new
     builder = {{moduleName}}::Configuration.builder
 
@@ -316,19 +346,22 @@ describe {{moduleName}}::Configuration do
     _(builder.build.call_hook).must_be_same_as(hook)
   end
 
-  it 'bhv_langruby_030 the call hook builder removes the hook when given nil' do
+  # bhv: langruby030
+  it 'the call hook builder removes the hook when given nil' do
     config = {{moduleName}}::Configuration.builder.call_hook(RecordingCallHook.new).call_hook(nil).build
 
     _(config.call_hook).must_be_nil
   end
 
-  it 'bhv_langruby_031 the call hook builder rejects a hook that cannot start a call' do
+  # bhv: langruby031
+  it 'the call hook builder rejects a hook that cannot start a call' do
     error = _ { {{moduleName}}::Configuration.builder.call_hook(Object.new) }.must_raise ArgumentError
 
     _(error.message).must_equal 'call_hook must respond to start'
   end
 
-  it 'bhv_langruby_032 inspecting a configuration does not print the call hook' do
+  # bhv: langruby032
+  it 'inspecting a configuration does not print the call hook' do
     hook = RecordingCallHook.new('secret-hook-name')
     config = {{moduleName}}::Configuration.builder.call_hook(hook).build
 
@@ -336,7 +369,8 @@ describe {{moduleName}}::Configuration do
     _(config.inspect).wont_include 'RecordingCallHook'
   end
 
-  it 'bhv_misc_136 the configurations debug text shows the base URL and the non sensitive default headers' do
+  # bhv: misc136
+  it 'the configurations debug text shows the base URL and the non sensitive default headers' do
     config = {{moduleName}}::Configuration.builder
       .base_url('http://api.example.com')
       .default_header('X-Public', 'shown')

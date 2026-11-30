@@ -13,6 +13,7 @@ import com.example.petstore.auth.CredentialEnvironment
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.LinkedList
 
@@ -57,7 +58,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         )
 
     @Test
-    fun bhvAuthoauthtwoclientcred005InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne() {
+    @Tag("authoauthtwoclientcred005")
+    @DisplayName("invalidate access token drops the cached token so the next call fetches a new one")
+    fun invalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -75,7 +78,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred010SendsClientCredentialsGrantType() {
+    @Tag("authoauthtwoclientcred010")
+    @DisplayName("sends client credentials grant type")
+    fun sendsClientCredentialsGrantType() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
 
@@ -89,7 +94,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred011SendsClientIdAndSecret() {
+    @Tag("authoauthtwoclientcred011")
+    @DisplayName("sends client id and secret")
+    fun sendsClientIdAndSecret() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
 
@@ -103,7 +110,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred013SendsScopes() {
+    @Tag("authoauthtwoclientcred013")
+    @DisplayName("sends scopes")
+    fun sendsScopes() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
 
@@ -117,7 +126,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred008ReturnsAuthorizationBearerHeader() {
+    @Tag("authoauthtwoclientcred008")
+    @DisplayName("returns authorization bearer header")
+    fun returnsAuthorizationBearerHeader() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok-abc","expires_in":3600}""")
 
@@ -130,7 +141,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred012SendsRequestToTokenUrl() {
+    @Tag("authoauthtwoclientcred012")
+    @DisplayName("sends request to token url")
+    fun sendsRequestToTokenUrl() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
 
@@ -143,14 +156,18 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred004GetHostReturnsConfiguredHost() {
+    @Tag("authoauthtwoclientcred004")
+    @DisplayName("get host returns configured host")
+    fun getHostReturnsConfiguredHost() {
         val auth = createAuthenticator()
 
         assertEquals("https://api.example.com", auth.getHost())
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred015TokenFetchErrorIsSurfacedNotSwallowed() {
+    @Tag("authoauthtwoclientcred015")
+    @DisplayName("token fetch error is surfaced not swallowed")
+    fun tokenFetchErrorIsSurfacedNotSwallowed() {
         // oauth-cc-authheaders-error-swallow: a failed client-credentials token
         // exchange must surface to the caller as a thrown error — NOT be
         // swallowed into an empty header map that would send the API request
@@ -167,7 +184,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred003CachesTokenAcrossCalls() {
+    @Tag("authoauthtwoclientcred003")
+    @DisplayName("caches token across calls")
+    fun cachesTokenAcrossCalls() {
         // The token manager caches the access token until expiry, so two
         // consecutive header requests reuse the same token and issue only a
         // single token request. Only one response is enqueued; a second token
@@ -186,7 +205,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred002BasicAuthUrlEncodesClientIdAndSecret() {
+    @Tag("authoauthtwoclientcred002")
+    @DisplayName("basic auth url encodes client id and secret")
+    fun basicAuthUrlEncodesClientIdAndSecret() {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         // client_id and client_secret MUST be application/x-www-form-
         // urlencoded BEFORE being joined with ':' and base64-encoded.
@@ -223,7 +244,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred007RedactsSecret() {
+    @Tag("authoauthtwoclientcred007")
+    @DisplayName("redacts secret")
+    fun redactsSecret() {
         val auth = createAuthenticator()
         val rendered = auth.toString()
         assertFalse(rendered.contains("my-client-secret"))
@@ -231,7 +254,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred014TheRedactedReprShowsTheNonSecretFields() {
+    @Tag("authoauthtwoclientcred014")
+    @DisplayName("the redacted repr shows the non secret fields")
+    fun theRedactedReprShowsTheNonSecretFields() {
         assertEquals(
             "OAuth2ClientCredentialsAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
                 "clientSecret=***, tokenUrl=https://auth.example.com/token, scopes=[read, write], " +
@@ -241,7 +266,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwoclientcred006 the token request body keeps tilde literal and percent encodes reserved punctuation")
+    @Tag("authoauthtwoclientcred006")
+    @DisplayName("the token request body keeps tilde literal and percent encodes reserved punctuation")
     fun bodyKeepsUnreservedMarksAndEncodesTheSubDelimiters() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"at","expires_in":3600}""")
@@ -265,7 +291,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation() {
+    @Tag("authoauthtwoclientcred001")
+    @DisplayName("basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation")
+    fun basicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation() {
         // RFC 6749 section 2.3.1 plus the shared unreserved set: '-._~' stay
         // literal and '*' '!' ''' '(' ')' are percent-encoded in both parts.
         val client = FakeApiClient()
@@ -296,7 +324,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoclientcred009SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl() {
+    @Tag("authoauthtwoclientcred009")
+    @DisplayName("scheme wrapper sends the spec scopes to the spec token url")
+    fun schemeWrapperSendsTheSpecScopesToTheSpecTokenUrl() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"wrapped","expires_in":3600}""")
 
@@ -312,7 +342,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvMisc063APerSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares() {
+    @Tag("misc063")
+    @DisplayName("a per scheme wrapper sends its token request to the token URL its security scheme declares")
+    fun aPerSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"from-env","expires_in":3600}""")
         val env =
@@ -329,7 +361,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvMisc069ATokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused() {
+    @Tag("misc069")
+    @DisplayName("a token response with an empty or non string access token or a non object body is refused")
+    fun aTokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused() {
         for (body in listOf("""{"access_token":"","expires_in":3600}""", """{"access_token":5,"expires_in":3600}""")) {
             val client = FakeApiClient()
             client.enqueue(body)
@@ -354,7 +388,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthscheme700 a scheme that declares a metadata URL exposes it as a constant on its wrapper")
+    @Tag("authscheme700")
+    @DisplayName("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
     fun schemeWrapperExposesTheDeclaredMetadataUrl() {
         assertEquals(
             "https://auth.example.com/.well-known/oauth-authorization-server",
@@ -363,7 +398,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthscheme002 explicit arguments need no environment")
+    @Tag("authscheme002")
+    @DisplayName("explicit arguments need no environment")
     fun explicitArgumentsNeedNoEnvironment() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"explicit","expires_in":3600}""")
@@ -378,7 +414,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthscheme001 a scheme reads its own credential variables from the environment")
+    @Tag("authscheme001")
+    @DisplayName("a scheme reads its own credential variables from the environment")
     fun generatedSchemeWrapperReadsItsCredentialsFromItsOwnVariables() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"from-env","expires_in":3600}""")
@@ -396,7 +433,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    fun bhvLangkotlin034AGeneratedOAuth2ClientCredentialsWrapperPrefersItsArgumentToItsVariable() {
+    @Tag("langkotlin034")
+    @DisplayName("a generated OAuth2 client credentials wrapper prefers its argument to its variable")
+    fun aGeneratedOAuth2ClientCredentialsWrapperPrefersItsArgumentToItsVariable() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"explicit","expires_in":3600}""")
         val env =
@@ -413,8 +452,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth041 a value passed to a constructor takes precedence over the same environment variable")
-    fun bhvAuth041AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable() {
+    @Tag("auth041")
+    @DisplayName("a value passed to a constructor takes precedence over the same environment variable")
+    fun aValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"explicit","expires_in":3600}""")
         val env =
@@ -431,12 +471,13 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth040 an environment variable that is set but empty is treated as unset")
-    fun bhvAuth040AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset() =
-        generatedSchemeWrapperTreatsAnEmptyVariableAsUnsetAndNamesTheMissingOne()
+    @Tag("auth040")
+    @DisplayName("an environment variable that is set but empty is treated as unset")
+    fun anEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset() = generatedSchemeWrapperTreatsAnEmptyVariableAsUnsetAndNamesTheMissingOne()
 
     @Test
-    @DisplayName("bhvAuthscheme013 an empty client credentials environment variable counts as unset and fails naming it")
+    @Tag("authscheme013")
+    @DisplayName("an empty client credentials environment variable counts as unset and fails naming it")
     fun generatedSchemeWrapperTreatsAnEmptyVariableAsUnsetAndNamesTheMissingOne() {
         val env =
             mapOf(
@@ -460,8 +501,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth050 the client credentials grant posts the declared scopes joined by a plus to the token URL")
-    fun bhvAuth050TheClientCredentialsGrantPostsTheDeclaredScopesJoinedByAPlusToTheTokenURL() {
+    @Tag("auth050")
+    @DisplayName("the client credentials grant posts the declared scopes joined by a plus to the token URL")
+    fun theClientCredentialsGrantPostsTheDeclaredScopesJoinedByAPlusToTheTokenURL() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
         val auth = createAuthenticator()
@@ -473,7 +515,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwoclientcred016 the client credentials token request body uses a fixed parameter order")
+    @Tag("authoauthtwoclientcred016")
+    @DisplayName("the client credentials token request body uses a fixed parameter order")
     fun tokenBodyUsesAFixedParameterOrder() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
@@ -487,7 +530,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth002 invalidating the token before any exchange raises nothing and sends no request")
+    @Tag("auth002")
+    @DisplayName("invalidating the token before any exchange raises nothing and sends no request")
     fun invalidateBeforeAnyExchangeSendsNoRequest() {
         val client = FakeApiClient()
         val auth = createAuthenticator()
@@ -498,7 +542,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth019 the authorization URL and token request bodies keep one fixed parameter order and encoding")
+    @Tag("auth019")
+    @DisplayName("the authorization URL and token request bodies keep one fixed parameter order and encoding")
     fun tokenRequestBodyListsParametersInFixedOrder() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"at","expires_in":3600}""")

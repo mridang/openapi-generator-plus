@@ -32,6 +32,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -43,8 +44,9 @@ import org.junit.jupiter.api.parallel.Isolated;
 class TraceContextUtilTest {
 
   @Test
-  @DisplayName("bhvTracing007 no op without tracer")
-  void bhvTracing007NoOpWithoutTracer() {
+  @Tag("tracing007")
+  @DisplayName("no op without tracer")
+  void noOpWithoutTracer() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -55,8 +57,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing003 empty headers do not cause exception")
-  void bhvTracing003EmptyHeadersDoNotCauseException() {
+  @Tag("tracing003")
+  @DisplayName("empty headers do not cause exception")
+  void emptyHeadersDoNotCauseException() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -68,8 +71,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing001 does not inject traceparent without OTel")
-  void bhvTracing001DoesNotInjectTraceparentWithoutOTel() {
+  @Tag("tracing001")
+  @DisplayName("does not inject traceparent without OTel")
+  void doesNotInjectTraceparentWithoutOTel() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -81,8 +85,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing002 does not inject tracestate without OTel")
-  void bhvTracing002DoesNotInjectTracestateWithoutOTel() {
+  @Tag("tracing002")
+  @DisplayName("does not inject tracestate without OTel")
+  void doesNotInjectTracestateWithoutOTel() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -94,8 +99,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing010 preserves Authorization header")
-  void bhvTracing010PreservesAuthorizationHeader() {
+  @Tag("tracing010")
+  @DisplayName("preserves Authorization header")
+  void preservesAuthorizationHeader() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -108,8 +114,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing011 preserves Content Type header")
-  void bhvTracing011PreservesContentTypeHeader() {
+  @Tag("tracing011")
+  @DisplayName("preserves Content Type header")
+  void preservesContentTypeHeader() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -122,8 +129,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing012 preserves X Request ID header")
-  void bhvTracing012PreservesXRequestIDHeader() {
+  @Tag("tracing012")
+  @DisplayName("preserves X Request ID header")
+  void preservesXRequestIDHeader() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -136,8 +144,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing009 preserves all existing headers")
-  void bhvTracing009PreservesAllExistingHeaders() {
+  @Tag("tracing009")
+  @DisplayName("preserves all existing headers")
+  void preservesAllExistingHeaders() {
     GlobalOpenTelemetry.resetForTest();
     try {
       Map<String, String> headers = new HashMap<>();
@@ -155,10 +164,10 @@ class TraceContextUtilTest {
   }
 
   @Test
+  @Tag("misc002")
   @DisplayName(
-      "bhvMisc002 a trace propagator the caller registers injects trace context and keeps existing"
-          + " headers")
-  void bhvMisc002ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders() {
+      "a trace propagator the caller registers injects trace context and keeps existing headers")
+  void tracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders() {
     GlobalOpenTelemetry.resetForTest();
     TextMapPropagator registered =
         new TextMapPropagator() {
@@ -246,8 +255,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing006 injects traceparent when a span is active")
-  void bhvTracing006InjectsTraceparentWhenASpanIsActive() {
+  @Tag("tracing006")
+  @DisplayName("injects traceparent when a span is active")
+  void injectsTraceparentWhenASpanIsActive() {
     withTracing(
         exporter -> {
           Map<String, String> headers = injectUnder(Context.root());
@@ -264,8 +274,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing005 includes tracestate when present on the active span")
-  void bhvTracing005IncludesTracestateWhenPresentOnTheActiveSpan() {
+  @Tag("tracing005")
+  @DisplayName("includes tracestate when present on the active span")
+  void includesTracestateWhenPresentOnTheActiveSpan() {
     withTracing(
         exporter -> {
           Map<String, String> headers =
@@ -282,8 +293,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing008 omits tracestate when empty on the active span")
-  void bhvTracing008OmitsTracestateWhenEmptyOnTheActiveSpan() {
+  @Tag("tracing008")
+  @DisplayName("omits tracestate when empty on the active span")
+  void omitsTracestateWhenEmptyOnTheActiveSpan() {
     withTracing(
         exporter -> {
           Map<String, String> headers =
@@ -294,8 +306,9 @@ class TraceContextUtilTest {
   }
 
   @Test
-  @DisplayName("bhvTracing004 formats trace flags correctly on the active span")
-  void bhvTracing004FormatsTraceFlagsCorrectlyOnTheActiveSpan() {
+  @Tag("tracing004")
+  @DisplayName("formats trace flags correctly on the active span")
+  void formatsTraceFlagsCorrectlyOnTheActiveSpan() {
     withTracing(
         exporter -> {
           Map<String, String> sampled =

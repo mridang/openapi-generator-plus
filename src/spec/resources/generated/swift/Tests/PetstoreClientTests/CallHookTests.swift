@@ -66,9 +66,9 @@ import Testing
     serverAddress: "example.com")
   private let outcome = CallOutcome(statusCode: 200, headers: [:], error: nil)
 
-  @Test func testBhvHooks020ChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook()
-    throws
-  {
+  // bhv: hooks020
+  @Test("chained hooks start in order finish their observers in reverse and skip a no op hook")
+  func testChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook() throws {
     do {
       let log = Log()
       let hook = CallHooks.chain(
@@ -98,9 +98,9 @@ import Testing
     }
   }
 
-  @Test func testBhvLangswift079ACallHookChainStopsAtTheHookWhoseStartThrowsAndStartsNoLaterHook()
-    throws
-  {
+  // bhv: langswift079
+  @Test("a call hook chain stops at the hook whose start throws and starts no later hook")
+  func testACallHookChainStopsAtTheHookWhoseStartThrowsAndStartsNoLaterHook() throws {
     let log = Log()
     let refusing = LoggingHook("b", log: log)
     refusing.startError = Refusal.refused
@@ -114,11 +114,9 @@ import Testing
     #expect(log.entries == ["a.start", "b.start"])
   }
 
-  @Test
-  func
-    testBhvLangswift080ACallHookChainFinishesEveryObserverEvenWhenOneThrowsAndThrowsTheFirstError()
-    throws
-  {
+  // bhv: langswift080
+  @Test("a call hook chain finishes every observer even when one throws and throws the first error")
+  func testACallHookChainFinishesEveryObserverEvenWhenOneThrowsAndThrowsTheFirstError() throws {
     let log = Log()
     let failing = LoggingHook("b", log: log)
     failing.finishError = Refusal.failed
@@ -133,8 +131,9 @@ import Testing
     #expect(log.entries.suffix(3) == ["c.finish", "b.finish", "a.finish"])
   }
 
-  @Test func testBhvLangswift081CallInfoCutsTheQueryStringAndTheFragmentFromTheURLAndReadsTheHost()
-  {
+  // bhv: langswift081
+  @Test("call info cuts the query string and the fragment from the URL and reads the host")
+  func testCallInfoCutsTheQueryStringAndTheFragmentFromTheURLAndReadsTheHost() {
     let built = CallInfo(
       operationId: "listItems", method: "get", urlTemplate: "/items/{id}",
       target: "https://Example.com:8443/items/7?key=secret#top")
@@ -152,9 +151,9 @@ import Testing
     ("http://user:pw@host.example:9/a", "host.example"),
     ("/relative/only", ""),
   ])
-  func testBhvLangswift082CallInfoReadsTheLowerCaseHostWithoutPortUserinfoOrBrackets(
-    target: String, host: String
-  ) {
+  // bhv: langswift082
+  func testCallInfoReadsTheLowerCaseHostWithoutPortUserinfoOrBrackets(target: String, host: String)
+  {
     let built = CallInfo(operationId: "o", method: "GET", urlTemplate: "/t", target: target)
 
     #expect(built.serverAddress == host)

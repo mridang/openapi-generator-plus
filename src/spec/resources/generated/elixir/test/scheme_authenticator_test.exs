@@ -129,7 +129,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end
   end
 
-  test "bhv authoidc 012 generated scheme wrapper discovers from its spec url and sends the open id scope" do
+  @tag bhv: "authoidc012"
+  test "generated scheme wrapper discovers from its spec url and sends the open id scope" do
     for {module, vars} <- @schemes do
       auth = build(module, [@host | Enum.map(vars, fn {arg, _env} -> "explicit-" <> arg end)])
 
@@ -172,7 +173,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end
   end
 
-  test "bhv authscheme 001 a scheme reads its own credential variables from the environment" do
+  @tag bhv: "authscheme001"
+  test "a scheme reads its own credential variables from the environment" do
     each_scheme(fn module, vars ->
       Enum.each(vars, fn {arg, env} -> System.put_env(env, "from-env-" <> arg) end)
 
@@ -184,7 +186,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end)
   end
 
-  test "bhv authscheme 009 a credential passed explicitly wins over its environment variable" do
+  @tag bhv: "authscheme009"
+  test "a credential passed explicitly wins over its environment variable" do
     each_scheme(fn module, vars ->
       Enum.each(vars, fn {arg, env} -> System.put_env(env, "from-env-" <> arg) end)
       [{first, _env} | rest] = vars
@@ -199,7 +202,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end)
   end
 
-  test "bhv authscheme 010 an empty bearer scheme environment variable counts as unset and fails naming it" do
+  @tag bhv: "authscheme010"
+  test "an empty bearer scheme environment variable counts as unset and fails naming it" do
     each_scheme(fn module, vars ->
       [{_arg, env} | _] = vars
       System.put_env(env, "")
@@ -210,7 +214,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end)
   end
 
-  test "bhv authscheme 002 explicit arguments need no environment" do
+  @tag bhv: "authscheme002"
+  test "explicit arguments need no environment" do
     each_scheme(fn module, vars ->
       args = Enum.map(vars, fn {arg, _env} -> "explicit-" <> arg end)
 
@@ -222,7 +227,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end)
   end
 
-  test "bhv lifecycle 025 reads the environment once when the authenticator is built" do
+  @tag bhv: "lifecycle025"
+  test "reads the environment once when the authenticator is built" do
     each_scheme(fn module, vars ->
       Enum.each(vars, fn {arg, env} -> System.put_env(env, "first-" <> arg) end)
 
@@ -235,7 +241,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end)
   end
 
-  test "bhv langelixir 044 a credential found in no source raises an error that names its variable" do
+  @tag bhv: "langelixir044"
+  test "a credential found in no source raises an error that names its variable" do
     each_scheme(fn module, vars ->
       for {arg, env} <- vars do
         Enum.each(vars, fn {other, other_env} ->
@@ -251,7 +258,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end)
   end
 
-  test "bhv authbasic 012 an empty variable counts as unset" do
+  @tag bhv: "authbasic012"
+  test "an empty variable counts as unset" do
     each_scheme(fn module, vars ->
       for {arg, env} <- vars do
         Enum.each(vars, fn {other, other_env} ->
@@ -267,7 +275,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end)
   end
 
-  test "bhv misc 073 the client provides a generated wrapper class for every security scheme the spec declares" do
+  @tag bhv: "misc073"
+  test "the client provides a generated wrapper class for every security scheme the spec declares" do
     for module <- [
           PetstoreClient.Auth.PetStoreBasicAuthenticator,
           PetstoreClient.Auth.AdminBasicAuthenticator,
@@ -290,37 +299,45 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     end
   end
 
-  test "bhv authscheme 003 a scheme authenticator fails at construction naming its variable when it is empty" do
+  @tag bhv: "authscheme003"
+  test "a scheme authenticator fails at construction naming its variable when it is empty" do
     Enum.each(@schemes, fn {module, _vars} -> assert_empty_variables_are_named(module) end)
   end
 
-  test "bhv authscheme 004 an empty environment variable for the Admin Basic scheme counts as unset" do
+  @tag bhv: "authscheme004"
+  test "an empty environment variable for the Admin Basic scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.AdminBasicAuthenticator)
   end
 
-  test "bhv authscheme 005 an empty environment variable for the Api Key Header scheme counts as unset" do
+  @tag bhv: "authscheme005"
+  test "an empty environment variable for the Api Key Header scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.ApiKeyHeaderAuthenticator)
   end
 
-  test "bhv authscheme 006 an empty environment variable for the Api Key Query scheme counts as unset" do
+  @tag bhv: "authscheme006"
+  test "an empty environment variable for the Api Key Query scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.ApiKeyQueryAuthenticator)
   end
 
-  test "bhv authscheme 007 an empty environment variable for the Session Cookie scheme counts as unset" do
+  @tag bhv: "authscheme007"
+  test "an empty environment variable for the Session Cookie scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.SessionCookieAuthenticator)
   end
 
-  test "bhv authscheme 008 an empty environment variable for the Sso Auth scheme counts as unset" do
+  @tag bhv: "authscheme008"
+  test "an empty environment variable for the Sso Auth scheme counts as unset" do
     assert_empty_variables_are_named(PetstoreClient.Auth.OAuth.SsoAuthAuthenticator)
   end
 
-  test "bhv authscheme 700 a scheme that declares a metadata URL exposes it as a constant on its wrapper" do
+  @tag bhv: "authscheme700"
+  test "a scheme that declares a metadata URL exposes it as a constant on its wrapper" do
     assert PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator.metadata_url() ==
              "https://auth.example.com/.well-known/oauth-authorization-server"
   end
 
   describe "generated basic scheme wrappers" do
-    test "bhv authbasic 019 generated basic scheme wrappers emit the same Basic header as the base authenticator" do
+    @tag bhv: "authbasic019"
+    test "generated basic scheme wrappers emit the same Basic header as the base authenticator" do
       refute @basic_schemes == []
 
       for {module, user_env, pass_env} <- @basic_schemes do
@@ -335,7 +352,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
       end
     end
 
-    test "bhv authbasic 002 generated scheme wrapper emits a basic header and masks the password" do
+    @tag bhv: "authbasic002"
+    test "generated scheme wrapper emits a basic header and masks the password" do
       refute @basic_schemes == []
 
       for {module, user_env, pass_env} <- @basic_schemes do
@@ -354,7 +372,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
   end
 
   describe "generated bearer scheme wrappers" do
-    test "bhv authbearer 023 generated bearer scheme wrappers emit a Bearer header and keep their own name" do
+    @tag bhv: "authbearer023"
+    test "generated bearer scheme wrappers emit a Bearer header and keep their own name" do
       refute @bearer_schemes == []
 
       for {module, env} <- @bearer_schemes do

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,8 @@ class ParitySummaryTest {
             3,
             new TreeSet<>(List.of("b::two", "a::one")),
             List.of("cannot read junit.xml: boom"),
-            List.of("TestBhvTransport014_A", "TestBhvTransport014_A"));
+            List.of("TestRetriesOn503", "TestRetriesOn503"),
+            Map.of("TestRetriesOn503", "transport014"));
 
     ParitySummary read = ParitySummary.fromJson(summary.toJson());
 
@@ -27,7 +29,8 @@ class ParitySummaryTest {
     assertThat(read.total()).isEqualTo(3);
     assertThat(read.keys()).containsExactly("a::one", "b::two");
     assertThat(read.errors()).containsExactly("cannot read junit.xml: boom");
-    assertThat(read.names()).containsExactly("TestBhvTransport014_A", "TestBhvTransport014_A");
+    assertThat(read.names()).containsExactly("TestRetriesOn503", "TestRetriesOn503");
+    assertThat(read.ids()).containsExactly(Map.entry("TestRetriesOn503", "transport014"));
   }
 
   @Test

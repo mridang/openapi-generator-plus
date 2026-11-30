@@ -10,7 +10,8 @@ use {{packageName}}::auth::Authenticator;
 use {{packageName}}::ConfigurationError;
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authapikey_014_valid_header_key_passes() {
+/* bhv: authapikey014 */
+async fn valid_header_key_passes() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-API-Key",
@@ -23,7 +24,8 @@ async fn test_bhv_authapikey_014_valid_header_key_passes() {
 }
 
 #[test]
-fn test_bhv_authapikey_016_valid_query_key_passes() {
+/* bhv: authapikey016 */
+fn valid_query_key_passes() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "api_key",
@@ -36,7 +38,8 @@ fn test_bhv_authapikey_016_valid_query_key_passes() {
 }
 
 #[test]
-fn test_bhv_authapikey_013_valid_cookie_key_passes() {
+/* bhv: authapikey013 */
+fn valid_cookie_key_passes() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "session",
@@ -49,7 +52,8 @@ fn test_bhv_authapikey_013_valid_cookie_key_passes() {
 }
 
 #[test]
-fn test_bhv_authapikey_009_query_location_accepts_a_non_ascii_key() {
+/* bhv: authapikey009 */
+fn query_location_accepts_a_non_ascii_key() {
     // Non-header locations accept arbitrary chars.
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
@@ -66,7 +70,8 @@ fn test_bhv_authapikey_009_query_location_accepts_a_non_ascii_key() {
 /// a header key. Every rejection is `ConfigurationError::InvalidArgument`,
 /// never a panic.
 #[test]
-fn test_bhv_auth_009_an_empty_or_control_character_key_or_token_is_refused_however_it_is_supplied() {
+/* bhv: auth009 */
+fn an_empty_or_control_character_key_or_token_is_refused_however_it_is_supplied() {
     for (key, location, expected) in [
         ("", ApiKeyLocation::Header, "must not be empty"),
         ("", ApiKeyLocation::Query, "must not be empty"),
@@ -93,7 +98,8 @@ fn test_bhv_auth_009_an_empty_or_control_character_key_or_token_is_refused_howev
 /// The default Debug representation must mask the stored API key: the secret
 /// value must be absent and a `***` redaction marker present.
 #[test]
-fn test_bhv_authapikey_010_redacts_the_api_key_in_to_string() {
+/* bhv: authapikey010 */
+fn redacts_the_api_key_in_to_string() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-API-Key",
@@ -109,7 +115,8 @@ fn test_bhv_authapikey_010_redacts_the_api_key_in_to_string() {
 /// The redacted representation shows the non-secret fields (host, parameter
 /// name and location) and masks only the key.
 #[test]
-fn test_bhv_authapikey_012_the_redacted_repr_shows_the_non_secret_fields_and_masks_the_key() {
+/* bhv: authapikey012 */
+fn the_redacted_repr_shows_the_non_secret_fields_and_masks_the_key() {
     for (location, name) in [
         (ApiKeyLocation::Header, "Header"),
         (ApiKeyLocation::Query, "Query"),
@@ -128,7 +135,8 @@ key_param_name: \"k-name\", api_key: \"***\", location: "
 }
 
 #[test]
-fn test_bhv_authapikey_020_every_api_key_wrapper_validates_eagerly_and_redacts_the_key() {
+/* bhv: authapikey020 */
+fn every_api_key_wrapper_validates_eagerly_and_redacts_the_key() {
     let auth = ApiKeyHeaderAuthenticator::new("https://api.example.com", Some("wrapper-key")).unwrap();
     let debug = format!("{:?}", auth);
     assert!(debug.starts_with("ApiKeyHeaderAuthenticator("), "{}", debug);
@@ -139,7 +147,8 @@ fn test_bhv_authapikey_020_every_api_key_wrapper_validates_eagerly_and_redacts_t
 /// Each generated scheme wrapper emits its key under the name and at the
 /// location its security scheme declares, and nowhere else.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authapikey_007_generated_scheme_wrappers_emit_their_key_at_their_spec_location() {
+/* bhv: authapikey007 */
+async fn generated_scheme_wrappers_emit_their_key_at_their_spec_location() {
     let host = "https://api.example.com";
 
     let header = ApiKeyHeaderAuthenticator::new(host, Some("key-1")).unwrap();
@@ -165,7 +174,8 @@ async fn test_bhv_authapikey_007_generated_scheme_wrappers_emit_their_key_at_the
 
 /// A wrapper validates its key as eagerly as the authenticator it wraps.
 #[test]
-fn test_bhv_authapikey_019_wrappers_reject_an_empty_key_at_construction() {
+/* bhv: authapikey019 */
+fn wrappers_reject_an_empty_key_at_construction() {
     let host = "https://api.example.com";
     for result in [
         ApiKeyHeaderAuthenticator::new(host, Some("")).map(|_| ()),
@@ -184,7 +194,8 @@ fn test_bhv_authapikey_019_wrappers_reject_an_empty_key_at_construction() {
 
 /// Every wrapper prints its own name around the redacted inner authenticator.
 #[test]
-fn test_bhv_authapikey_025_generated_api_key_scheme_wrappers_mask_the_key_in_their_debug_output() {
+/* bhv: authapikey025 */
+fn generated_api_key_scheme_wrappers_mask_the_key_in_their_debug_output() {
     let host = "https://api.example.com";
     assert_eq!(
         "ApiKeyHeaderAuthenticator(ApiKeyAuthenticator { host: \"https://api.example.com\", key_param_name: \"X-API-Key\", api_key: \"***\", location: Header })",
@@ -206,7 +217,8 @@ fn test_bhv_authapikey_025_generated_api_key_scheme_wrappers_mask_the_key_in_the
 
 /// A key is emitted only at the location it was declared for, and nowhere else.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authapikey_022_an_api_key_is_sent_only_at_its_own_location_and_not_at_the_other_two() {
+/* bhv: authapikey022 */
+async fn an_api_key_is_sent_only_at_its_own_location_and_not_at_the_other_two() {
     let host = "https://api.example.com";
 
     let header = ApiKeyAuthenticator::new(host, "X-API-Key", "abc123", ApiKeyLocation::Header).unwrap();
@@ -227,7 +239,8 @@ async fn test_bhv_authapikey_022_an_api_key_is_sent_only_at_its_own_location_and
 
 /// A cookie key is not restricted to printable ASCII, so a non-ASCII value is accepted.
 #[test]
-fn test_bhv_authapikey_023_a_cookie_key_accepts_a_non_ascii_value() {
+/* bhv: authapikey023 */
+fn a_cookie_key_accepts_a_non_ascii_value() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "SESSION_ID",
@@ -240,7 +253,8 @@ fn test_bhv_authapikey_023_a_cookie_key_accepts_a_non_ascii_value() {
 
 /// The key does not appear in the default debug output, neither compact nor pretty.
 #[test]
-fn test_bhv_authapikey_026_an_api_key_authenticator_does_not_leak_its_key_in_its_default_debug_output() {
+/* bhv: authapikey026 */
+fn an_api_key_authenticator_does_not_leak_its_key_in_its_default_debug_output() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-API-Key",
@@ -255,7 +269,8 @@ fn test_bhv_authapikey_026_an_api_key_authenticator_does_not_leak_its_key_in_its
 
 /// Only ASCII whitespace counts as blank: a Unicode space is a valid key.
 #[test]
-fn test_bhv_authapikey_001_a_unicode_space_is_not_blank_and_is_a_valid_query_key() {
+/* bhv: authapikey001 */
+fn a_unicode_space_is_not_blank_and_is_a_valid_query_key() {
     for space in ["\u{a0}", "\u{2003}"] {
         assert!(ApiKeyAuthenticator::new(
             "https://api.example.com",
@@ -276,47 +291,56 @@ fn refusal_reason(key: &str, location: ApiKeyLocation) -> String {
 }
 
 #[test]
-fn test_bhv_authapikey_002_crlf_in_cookie_key_throws_at_construction() {
+/* bhv: authapikey002 */
+fn crlf_in_cookie_key_throws_at_construction() {
     assert!(refusal_reason("abc\r\n", ApiKeyLocation::Cookie).contains("control characters"));
 }
 
 #[test]
-fn test_bhv_authapikey_003_crlf_in_query_key_throws_at_construction() {
+/* bhv: authapikey003 */
+fn crlf_in_query_key_throws_at_construction() {
     assert!(refusal_reason("abc\r\n", ApiKeyLocation::Query).contains("control characters"));
 }
 
 #[test]
-fn test_bhv_authapikey_004_empty_key_cookie_throws_at_construction() {
+/* bhv: authapikey004 */
+fn empty_key_cookie_throws_at_construction() {
     assert!(refusal_reason("", ApiKeyLocation::Cookie).contains("must not be empty"));
 }
 
 #[test]
-fn test_bhv_authapikey_005_empty_key_header_throws_at_construction() {
+/* bhv: authapikey005 */
+fn empty_key_header_throws_at_construction() {
     assert!(refusal_reason("", ApiKeyLocation::Header).contains("must not be empty"));
 }
 
 #[test]
-fn test_bhv_authapikey_006_empty_key_query_throws_at_construction() {
+/* bhv: authapikey006 */
+fn empty_key_query_throws_at_construction() {
     assert!(refusal_reason("", ApiKeyLocation::Query).contains("must not be empty"));
 }
 
 #[test]
-fn test_bhv_authapikey_008_header_location_rejects_a_non_ascii_key() {
+/* bhv: authapikey008 */
+fn header_location_rejects_a_non_ascii_key() {
     assert!(refusal_reason("kéy", ApiKeyLocation::Header).contains("printable ASCII"));
 }
 
 #[test]
-fn test_bhv_authapikey_018_rejects_a_cr_in_a_header_api_key_value_at_construction() {
+/* bhv: authapikey018 */
+fn rejects_a_cr_in_a_header_api_key_value_at_construction() {
     assert!(refusal_reason("abc\r\nInjected: yes", ApiKeyLocation::Header).contains("control characters"));
 }
 
 #[test]
-fn test_bhv_authapikey_011_rejects_a_key_made_only_of_ascii_whitespace_such_as_a_vertical_tab() {
+/* bhv: authapikey011 */
+fn rejects_a_key_made_only_of_ascii_whitespace_such_as_a_vertical_tab() {
     assert!(refusal_reason("\x0b", ApiKeyLocation::Header).contains("must not be empty"));
 }
 
 #[test]
-fn test_bhv_authapikey_015_valid_query_key_is_exposed_in_query_params() {
+/* bhv: authapikey015 */
+fn valid_query_key_is_exposed_in_query_params() {
     let auth = ApiKeyAuthenticator::new("https://api.example.com", "api_key", "abc123", ApiKeyLocation::Query)
         .unwrap();
     assert_eq!(auth.query_params().get("api_key").map(|s| s.as_str()), Some("abc123"));
@@ -324,14 +348,16 @@ fn test_bhv_authapikey_015_valid_query_key_is_exposed_in_query_params() {
 }
 
 #[test]
-fn test_bhv_authapikey_017_whitespace_only_key_throws_at_construction() {
+/* bhv: authapikey017 */
+fn whitespace_only_key_throws_at_construction() {
     assert!(refusal_reason("   ", ApiKeyLocation::Cookie).contains("must not be empty"));
 }
 
 
 /// A key sent in a header is emitted under the header name the spec declares, and under no other name.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_006_an_api_key_in_a_header_is_sent_under_the_header_name_the_spec_declares() {
+/* bhv: auth006 */
+async fn an_api_key_in_a_header_is_sent_under_the_header_name_the_spec_declares() {
     let auth = ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-Declared-Key",
@@ -346,7 +372,8 @@ async fn test_bhv_auth_006_an_api_key_in_a_header_is_sent_under_the_header_name_
 
 /// A refused key is never echoed back: the error's debug form does not show the key text.
 #[test]
-fn test_bhv_auth_018_a_secret_passed_to_an_authenticator_never_appears_in_a_stack_trace_error_message_or_dump() {
+/* bhv: auth018 */
+fn a_secret_passed_to_an_authenticator_never_appears_in_a_stack_trace_error_message_or_dump() {
     match ApiKeyAuthenticator::new(
         "https://api.example.com",
         "X-API-Key",
@@ -363,7 +390,8 @@ fn test_bhv_auth_018_a_secret_passed_to_an_authenticator_never_appears_in_a_stac
 
 /// An API-key header is sent under its fixed name with the exact key value, and as no other header.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_031_an_api_key_sender_puts_its_key_in_the_fixed_header_name_and_value_exactly_on_the_wire() {
+/* bhv: auth031 */
+async fn an_api_key_sender_puts_its_key_in_the_fixed_header_name_and_value_exactly_on_the_wire() {
     let auth = ApiKeyHeaderAuthenticator::new("https://api.example.com", Some("abc123")).unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(headers.len(), 1, "{:?}", headers);
@@ -372,7 +400,8 @@ async fn test_bhv_auth_031_an_api_key_sender_puts_its_key_in_the_fixed_header_na
 
 /// The session-cookie authenticator sends its key as the one cookie SESSION_ID, with the exact value.
 #[test]
-fn test_bhv_auth_032_the_session_cookie_authenticator_sends_the_session_id_cookie_with_exact_name_and_value() {
+/* bhv: auth032 */
+fn the_session_cookie_authenticator_sends_the_session_id_cookie_with_exact_name_and_value() {
     let auth = SessionCookieAuthenticator::new("https://api.example.com", Some("sess-42")).unwrap();
     let cookies = auth.cookie_params();
     assert_eq!(cookies.len(), 1, "{:?}", cookies);
@@ -381,7 +410,8 @@ fn test_bhv_auth_032_the_session_cookie_authenticator_sends_the_session_id_cooki
 
 /// Empty and blank keys are refused at construction at every location.
 #[test]
-fn test_bhv_auth_034_an_api_key_authenticator_rejects_an_empty_or_blank_key_at_construction() {
+/* bhv: auth034 */
+fn an_api_key_authenticator_rejects_an_empty_or_blank_key_at_construction() {
     for location in [ApiKeyLocation::Header, ApiKeyLocation::Query, ApiKeyLocation::Cookie] {
         for key in ["", " ", "\t", "   "] {
             assert!(refusal_reason(key, location).contains("must not be empty"));
@@ -391,7 +421,8 @@ fn test_bhv_auth_034_an_api_key_authenticator_rejects_an_empty_or_blank_key_at_c
 
 /// NUL and other control characters are refused, and a non-ASCII key is refused in a header.
 #[test]
-fn test_bhv_auth_035_a_header_value_with_a_control_or_non_ascii_character_is_rejected_with_an_error() {
+/* bhv: auth035 */
+fn a_header_value_with_a_control_or_non_ascii_character_is_rejected_with_an_error() {
     assert!(refusal_reason("abc\0def", ApiKeyLocation::Query).contains("control characters"));
     assert!(refusal_reason("abc\x01def", ApiKeyLocation::Header).contains("printable ASCII"));
     assert!(refusal_reason("kéy", ApiKeyLocation::Header).contains("printable ASCII"));
@@ -399,7 +430,8 @@ fn test_bhv_auth_035_a_header_value_with_a_control_or_non_ascii_character_is_rej
 
 
 #[tokio::test]
-async fn test_bhv_misc_057_an_api_key_configured_for_one_location_is_never_sent_at_another_location() {
+/* bhv: misc057 */
+async fn an_api_key_configured_for_one_location_is_never_sent_at_another_location() {
     let host = "https://api.example.com";
 
     let header = ApiKeyAuthenticator::new(host, "X-API-Key", "abc123", ApiKeyLocation::Header).unwrap();
@@ -412,7 +444,8 @@ async fn test_bhv_misc_057_an_api_key_configured_for_one_location_is_never_sent_
 }
 
 #[test]
-fn test_bhv_misc_174_a_header_value_refused_for_a_line_break_or_nul_byte_is_not_repeated_in_the_error() {
+/* bhv: misc174 */
+fn a_header_value_refused_for_a_line_break_or_nul_byte_is_not_repeated_in_the_error() {
     match ApiKeyHeaderAuthenticator::new("https://api.example.com", Some("s3cr3t\nline")) {
         Err(err) => assert!(!err.to_string().contains("s3cr3t"), "{}", err),
         Ok(_) => panic!("a key with a line break must be refused"),

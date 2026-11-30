@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -37,7 +38,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred010SendsClientCredentialsGrantType() {
+  @Tag("authoauthtwoclientcred010")
+  @DisplayName("sends client credentials grant type")
+  void sendsClientCredentialsGrantType() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -57,7 +60,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred011SendsClientIdAndSecret() {
+  @Tag("authoauthtwoclientcred011")
+  @DisplayName("sends client id and secret")
+  void sendsClientIdAndSecret() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -78,7 +83,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred013SendsScopes() {
+  @Tag("authoauthtwoclientcred013")
+  @DisplayName("sends scopes")
+  void sendsScopes() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -98,7 +105,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred016TheClientCredentialsTokenRequestBodyUsesAFixedParameterOrder() {
+  @Tag("authoauthtwoclientcred016")
+  @DisplayName("the client credentials token request body uses a fixed parameter order")
+  void theClientCredentialsTokenRequestBodyUsesAFixedParameterOrder() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -118,7 +127,10 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc063APerSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares() {
+  @Tag("misc063")
+  @DisplayName(
+      "a per scheme wrapper sends its token request to the token URL its security scheme declares")
+  void perSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares() {
     AtomicReference<String> capturedUrl = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -137,7 +149,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred009SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl() {
+  @Tag("authoauthtwoclientcred009")
+  @DisplayName("scheme wrapper sends the spec scopes to the spec token url")
+  void schemeWrapperSendsTheSpecScopesToTheSpecTokenUrl() {
     AtomicReference<String> capturedUrl = new AtomicReference<>();
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
@@ -160,8 +174,10 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoClientCred001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation() {
+  @Tag("authoauthtwoclientcred001")
+  @DisplayName(
+      "basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation")
+  void basicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation() {
     // RFC 3986 unreserved '-._~' stays literal, '*!'()' is percent-encoded,
     // a space is '+', in the token body and in the Basic client credentials.
     AtomicReference<String> capturedBody = new AtomicReference<>();
@@ -210,8 +226,10 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoClientCred006TheTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
+  @Tag("authoauthtwoclientcred006")
+  @DisplayName(
+      "the token request body keeps tilde literal and percent encodes reserved punctuation")
+  void theTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -234,7 +252,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred008ReturnsAuthorizationBearerHeader() {
+  @Tag("authoauthtwoclientcred008")
+  @DisplayName("returns authorization bearer header")
+  void returnsAuthorizationBearerHeader() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -249,7 +269,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred012SendsRequestToTokenUrl() {
+  @Tag("authoauthtwoclientcred012")
+  @DisplayName("sends request to token url")
+  void sendsRequestToTokenUrl() {
     AtomicReference<String> capturedUrl = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -267,14 +289,18 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred004GetHostReturnsConfiguredHost() {
+  @Tag("authoauthtwoclientcred004")
+  @DisplayName("get host returns configured host")
+  void getHostReturnsConfiguredHost() {
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
 
     assertEquals("https://api.example.com", auth.getHost());
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred015TokenFetchErrorIsSurfacedNotSwallowed() {
+  @Tag("authoauthtwoclientcred015")
+  @DisplayName("token fetch error is surfaced not swallowed")
+  void tokenFetchErrorIsSurfacedNotSwallowed() {
     // oauth-cc-authheaders-error-swallow: a failed client-credentials token
     // exchange must surface to the caller as a thrown error — NOT be
     // swallowed into an empty header map that would send the API request
@@ -290,7 +316,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred003CachesTokenAcrossCalls() {
+  @Tag("authoauthtwoclientcred003")
+  @DisplayName("caches token across calls")
+  void cachesTokenAcrossCalls() {
     // The token manager caches the access token until expiry, so two
     // consecutive header requests must reuse the same token and issue only
     // a single token request to the endpoint.
@@ -315,7 +343,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoClientCred002BasicAuthUrlEncodesClientIdAndSecret() {
+  @Tag("authoauthtwoclientcred002")
+  @DisplayName("basic auth url encodes client id and secret")
+  void basicAuthUrlEncodesClientIdAndSecret() {
     // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
     // client_id and client_secret MUST be application/x-www-form-
     // urlencoded BEFORE being joined with ':' and base64-encoded.
@@ -359,8 +389,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
    * absent and a {@code ***} redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthOauthTwoClientCred014 the redacted repr shows the non secret fields")
-  void bhvAuthOauthTwoClientCred014TheRedactedReprShowsTheNonSecretFields() {
+  @Tag("authoauthtwoclientcred014")
+  @DisplayName("the redacted repr shows the non secret fields")
+  void theRedactedReprShowsTheNonSecretFields() {
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
     assertTrue(repr.contains("clientId=my-client-id"), repr);
@@ -370,8 +401,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  @DisplayName("bhvAuthOauthTwoClientCred007 redacts secret")
-  void bhvAuthOauthTwoClientCred007RedactsSecret() {
+  @Tag("authoauthtwoclientcred007")
+  @DisplayName("redacts secret")
+  void redactsSecret() {
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
     assertFalse(repr.contains("my-client-secret"));
@@ -385,8 +417,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOauthTwoClientCred005InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne() {
+  @Tag("authoauthtwoclientcred005")
+  @DisplayName("invalidate access token drops the cached token so the next call fetches a new one")
+  void invalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne() {
     java.util.concurrent.atomic.AtomicInteger posts =
         new java.util.concurrent.atomic.AtomicInteger();
     ApiClient client =
@@ -424,7 +457,10 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvLangjava066AClientCredentialsWrapperReadsBothCredentialsFromItsOwnEnvironmentVariables() {
+  @Tag("langjava066")
+  @DisplayName(
+      "a client credentials wrapper reads both credentials from its own environment variables")
+  void clientCredentialsWrapperReadsBothCredentialsFromItsOwnEnvironmentVariables() {
     MachineAuthClientCredentialsAuthenticator auth =
         new MachineAuthClientCredentialsAuthenticator(
             "https://api.example.com",
@@ -437,7 +473,10 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthScheme013AnEmptyClientCredentialsEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
+  @Tag("authscheme013")
+  @DisplayName(
+      "an empty client credentials environment variable counts as unset and fails naming it")
+  void anEmptyClientCredentialsEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
     {
       IllegalArgumentException ex =
           assertThrows(
@@ -476,7 +515,10 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth050TheClientCredentialsGrantPostsTheDeclaredScopesJoinedByAPlusToTheTokenURL() {
+  @Tag("auth050")
+  @DisplayName(
+      "the client credentials grant posts the declared scopes joined by a plus to the token URL")
+  void theClientCredentialsGrantPostsTheDeclaredScopesJoinedByAPlusToTheTokenURL() {
     AtomicReference<String> capturedUrl = new AtomicReference<>();
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
@@ -497,7 +539,10 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth054ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() {
+  @Tag("auth054")
+  @DisplayName(
+      "a non success token response surfaces as an OAuth2 server error with status and body")
+  void nonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -516,7 +561,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth055ANetworkFailureDuringATokenRequestReachesTheCallerUnchanged() {
+  @Tag("auth055")
+  @DisplayName("a network failure during a token request reaches the caller unchanged")
+  void networkFailureDuringATokenRequestReachesTheCallerUnchanged() {
     java.io.IOException reset = new java.io.IOException("connection reset");
     com.example.petstore.errors.NetworkException failure =
         new com.example.petstore.errors.NetworkException("connection reset", reset);

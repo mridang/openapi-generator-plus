@@ -17,7 +17,8 @@ from petstore_client.transport_options import TransportOptions
 
 
 class TestTlsVerificationDisabled:
-    def test_bhv_transport_018_an_https_request_with_certificate_verification_off_is_made(
+    @pytest.mark.bhv("transport018")
+    def test_an_https_request_with_certificate_verification_off_is_made(
         self, chasm_https_url: Any
     ) -> None:
         transport = TransportOptions.builder().verify_ssl(False).build()
@@ -30,7 +31,8 @@ class TestTlsVerificationDisabled:
 
 
 class TestCustomCaBundle:
-    def test_bhv_transport_017_makes_https_request_with_custom_ca_cert(
+    @pytest.mark.bhv("transport017")
+    def test_makes_https_request_with_custom_ca_cert(
         self, chasm_https_url: Any, ca_cert_path: Any
     ) -> None:
         transport = (
@@ -45,7 +47,8 @@ class TestCustomCaBundle:
         assert response.status_code == 200
         assert '"method"' in response.body
 
-    def test_bhv_misc_033_a_pinned_ca_file_holding_only_a_root_accepts_a_server_that_also_sends_the_intermediate(
+    @pytest.mark.bhv("misc033")
+    def test_a_pinned_ca_file_holding_only_a_root_accepts_a_server_that_also_sends_the_intermediate(
         self, chasm_https_url: Any, ca_cert_path: Any
     ) -> None:
         with open(ca_cert_path) as handle:
@@ -62,7 +65,8 @@ class TestCustomCaBundle:
 
         assert response.status_code == 200
 
-    def test_bhv_transport_066_a_ca_bundle_file_trusts_every_certificate_it_contains(
+    @pytest.mark.bhv("transport066")
+    def test_a_ca_bundle_file_trusts_every_certificate_it_contains(
         self,
         chasm_https_url: Any,
         ca_cert_path: Any,
@@ -85,7 +89,8 @@ class TestCustomCaBundle:
 
         assert response.status_code == 200
 
-    def test_bhv_transport_065_a_configured_ca_bundle_replaces_the_system_trust_store_instead_of_adding_to_it(
+    @pytest.mark.bhv("transport065")
+    def test_a_configured_ca_bundle_replaces_the_system_trust_store_instead_of_adding_to_it(
         self, chasm_https_url: Any, system_root_pem: Any, tmp_path: Any
     ) -> None:
         # The bundle holds only an unrelated system root, so the chasm certificate
@@ -113,7 +118,8 @@ def _proxy_manager(client: DefaultApiClient) -> urllib3.ProxyManager:
 
 
 class TestHttpProxy:
-    def test_bhv_transport_015_makes_http_request_through_proxy(
+    @pytest.mark.bhv("transport015")
+    def test_makes_http_request_through_proxy(
         self, chasm_internal_http_url: Any, proxy_url: Any
     ) -> None:
         transport = TransportOptions.builder().proxy(proxy_url).build()
@@ -140,7 +146,8 @@ class TestAmbientProxyEnvironmentIsIgnored:
             "all_proxy",
         ],
     )
-    def test_bhv_misc_271_with_no_proxy_configured_the_client_connects_directly_even_when_a_proxy_variable_is_set(
+    @pytest.mark.bhv("misc271")
+    def test_with_no_proxy_configured_the_client_connects_directly_even_when_a_proxy_variable_is_set(
         self, chasm_http_url: Any, environment: Any, variable: str
     ) -> None:
         environment.unset("NO_PROXY")
@@ -158,7 +165,8 @@ class TestProxyWithCredentials:
     # The fixture proxy's second port answers 407 unless the request carries
     # Proxy-Authorization, so these two prove the credentials in the proxy URL
     # reach the proxy on the wire.
-    def test_bhv_misc_272_credentials_in_the_proxy_url_are_accepted_by_an_authenticating_proxy_end_to_end(
+    @pytest.mark.bhv("misc272")
+    def test_credentials_in_the_proxy_url_are_accepted_by_an_authenticating_proxy_end_to_end(
         self, chasm_internal_http_url: Any, proxy_auth_host_port: Any
     ) -> None:
         transport = (
@@ -174,7 +182,8 @@ class TestProxyWithCredentials:
         assert response.status_code == 200
         assert '"method"' in response.body
 
-    def test_bhv_misc_031_a_proxy_credential_is_sent_to_the_proxy_exactly_when_the_proxy_url_has_user_information(
+    @pytest.mark.bhv("misc031")
+    def test_a_proxy_credential_is_sent_to_the_proxy_exactly_when_the_proxy_url_has_user_information(
         self,
     ) -> None:
         with_credentials = (
@@ -200,7 +209,8 @@ class TestProxyWithCredentials:
         assert sent.get("proxy-authorization") == "Basic YWxpY2U6czNjcmV0"
         assert "proxy-authorization" not in omitted
 
-    def test_bhv_transport_059_authenticating_proxy_refuses_a_request_without_credentials(
+    @pytest.mark.bhv("transport059")
+    def test_authenticating_proxy_refuses_a_request_without_credentials(
         self, chasm_internal_http_url: Any, proxy_auth_host_port: Any
     ) -> None:
         transport = (
@@ -213,7 +223,8 @@ class TestProxyWithCredentials:
 
         assert response.status_code == 407
 
-    def test_bhv_transport_063_a_proxy_that_requires_credentials_answers_407_when_none_are_sent(
+    @pytest.mark.bhv("transport063")
+    def test_a_proxy_that_requires_credentials_answers_407_when_none_are_sent(
         self, chasm_internal_http_url: Any, proxy_auth_host_port: Any
     ) -> None:
         transport = (
@@ -233,9 +244,8 @@ class TestProxyWithCredentials:
     # is {}), so the client must build the header itself. Assert the live
     # pool manager actually carries the Proxy-Authorization header, not just
     # that the URL string preserves the userinfo.
-    def test_bhv_transport_021_proxy_with_credentials_injects_basic_authorization(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("transport021")
+    def test_proxy_with_credentials_injects_basic_authorization(self) -> None:
         transport = (
             TransportOptions.builder()
             .proxy("http://alice:s3cret@127.0.0.1:3128")
@@ -250,7 +260,8 @@ class TestProxyWithCredentials:
         }
         assert proxy_headers.get("proxy-authorization") == "Basic YWxpY2U6czNjcmV0"
 
-    def test_bhv_transport_076_percent_escapes_in_a_proxy_urls_user_information_are_decoded_before_the_credentials_are_sent(
+    @pytest.mark.bhv("transport076")
+    def test_percent_escapes_in_a_proxy_urls_user_information_are_decoded_before_the_credentials_are_sent(
         self,
     ) -> None:
         import base64
@@ -269,7 +280,8 @@ class TestProxyWithCredentials:
         expected = "Basic " + base64.b64encode(b"al@ice:p:ss").decode("ascii")
         assert proxy_headers.get("proxy-authorization") == expected
 
-    def test_bhv_transport_009_ignores_ambient_proxy_environment_variables_when_no_proxy_is_configured(
+    @pytest.mark.bhv("transport009")
+    def test_ignores_ambient_proxy_environment_variables_when_no_proxy_is_configured(
         self,
     ) -> None:
         transport = TransportOptions.builder().proxy("http://127.0.0.1:3128").build()
@@ -279,7 +291,8 @@ class TestProxyWithCredentials:
         }
         assert "proxy-authorization" not in proxy_headers
 
-    def test_bhv_transport_020_a_proxy_url_with_user_and_password_in_its_userinfo_carries_proxy_credentials(
+    @pytest.mark.bhv("transport020")
+    def test_a_proxy_url_with_user_and_password_in_its_userinfo_carries_proxy_credentials(
         self,
     ) -> None:
         # Gap AK (canonical scenario, AUDIT.md): a proxy URL of the form
@@ -301,7 +314,8 @@ class TestProxyWithCredentials:
 
 
 class TestHttpProxyWithTls:
-    def test_bhv_transport_016_an_https_request_through_a_proxy_with_certificate_verification_off_is_made(
+    @pytest.mark.bhv("transport016")
+    def test_an_https_request_through_a_proxy_with_certificate_verification_off_is_made(
         self, chasm_internal_https_url: Any, proxy_url: Any
     ) -> None:
         transport = (
@@ -317,9 +331,8 @@ class TestHttpProxyWithTls:
 
 
 class TestRequestTimeout:
-    def test_bhv_transport_024_times_out_on_slow_endpoint(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("transport024")
+    def test_times_out_on_slow_endpoint(self, chasm_http_url: Any) -> None:
         transport = TransportOptions.builder().timeout(1000).build()
         client = DefaultApiClient(transport)
 
@@ -334,7 +347,8 @@ class TestRequestTimeout:
 class TestRedirectChainTimeoutIsOneBudget:
     # Three hops of 500 ms each: one end-to-end budget of 1200 ms must fail
     # where a per-hop timer would pass; 5000 ms is the positive control.
-    def test_bhv_redirects_054_a_redirect_chain_past_the_timeout_budget_fails_with_a_timeout_error_shared_across_all_hops(
+    @pytest.mark.bhv("redirects054")
+    def test_a_redirect_chain_past_the_timeout_budget_fails_with_a_timeout_error_shared_across_all_hops(
         self, chasm_http_url: Any
     ) -> None:
         from petstore_client.errors import NetworkTimeoutException
@@ -347,7 +361,8 @@ class TestRedirectChainTimeoutIsOneBudget:
             )
         assert excinfo.value.status_code == 0
 
-    def test_bhv_redirects_002_a_redirect_chain_inside_the_budget_completes(
+    @pytest.mark.bhv("redirects002")
+    def test_a_redirect_chain_inside_the_budget_completes(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient(TransportOptions.builder().timeout(5000).build())
@@ -360,7 +375,8 @@ class TestRedirectChainTimeoutIsOneBudget:
 
 
 class TestMultiValueResponseHeaders:
-    def test_bhv_transport_022_repeated_response_headers_are_joined_in_order(
+    @pytest.mark.bhv("transport022")
+    def test_repeated_response_headers_are_joined_in_order(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -377,7 +393,8 @@ class TestMultiValueResponseHeaders:
 
 
 class TestResponseCookiesAreNotReplayed:
-    def test_bhv_retries_015_does_not_replay_a_set_cookie_response_header_on_the_next_request(
+    @pytest.mark.bhv("retries015")
+    def test_does_not_replay_a_set_cookie_response_header_on_the_next_request(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -392,9 +409,8 @@ class TestResponseCookiesAreNotReplayed:
 
 
 class TestUserAgentHeader:
-    def test_bhv_transport_012_injects_custom_user_agent_header(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("transport012")
+    def test_injects_custom_user_agent_header(self, chasm_http_url: Any) -> None:
         transport = TransportOptions.builder().user_agent("MyApp/1.0").build()
         client = DefaultApiClient(transport)
         response = client.send_request("GET", chasm_http_url + "/test/echo", {}, None)
@@ -404,7 +420,8 @@ class TestUserAgentHeader:
         # chasm envelope lowercases all header keys
         assert body["headers"]["user-agent"] == "MyApp/1.0"
 
-    def test_bhv_misc_043_a_user_agent_that_is_explicitly_cleared_is_omitted_from_the_request_entirely(
+    @pytest.mark.bhv("misc043")
+    def test_a_user_agent_that_is_explicitly_cleared_is_omitted_from_the_request_entirely(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient(TransportOptions.builder().user_agent(None).build())
@@ -413,7 +430,8 @@ class TestUserAgentHeader:
         assert response.status_code == 200
         assert "user-agent" not in json.loads(response.body)["headers"]
 
-    def test_bhv_transport_003_a_caller_header_in_any_letter_case_suppresses_the_injected_user_agent_and_x_request_id(
+    @pytest.mark.bhv("transport003")
+    def test_a_caller_header_in_any_letter_case_suppresses_the_injected_user_agent_and_x_request_id(
         self, chasm_http_url: Any
     ) -> None:
         transport = (
@@ -433,9 +451,8 @@ class TestUserAgentHeader:
 
 
 class TestRequestIdInjection:
-    def test_bhv_transport_013_injects_request_id_header(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("transport013")
+    def test_injects_request_id_header(self, chasm_http_url: Any) -> None:
         transport = TransportOptions.builder().inject_request_id(True).build()
         client = DefaultApiClient(transport)
         response = client.send_request("GET", chasm_http_url + "/test/echo", {}, None)
@@ -451,9 +468,8 @@ class TestRequestIdInjection:
             request_id,
         )
 
-    def test_bhv_transport_007_generates_unique_request_ids(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("transport007")
+    def test_generates_unique_request_ids(self, chasm_http_url: Any) -> None:
         transport = TransportOptions.builder().inject_request_id(True).build()
         client = DefaultApiClient(transport)
 
@@ -467,9 +483,8 @@ class TestRequestIdInjection:
 
 
 class TestDefaultHeaders:
-    def test_bhv_transport_010_includes_transport_default_headers(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("transport010")
+    def test_includes_transport_default_headers(self, chasm_http_url: Any) -> None:
         transport = (
             TransportOptions.builder()
             .default_header("X-Custom", "custom-value")
@@ -482,7 +497,8 @@ class TestDefaultHeaders:
         body = json.loads(response.body)
         assert body["headers"]["x-custom"] == "custom-value"
 
-    def test_bhv_options_004_caller_headers_override_transport_defaults(
+    @pytest.mark.bhv("options004")
+    def test_caller_headers_override_transport_defaults(
         self, chasm_http_url: Any
     ) -> None:
         transport = (
@@ -499,9 +515,8 @@ class TestDefaultHeaders:
 
 
 class TestRedirectHandling:
-    def test_bhv_redirects_004_follows_redirects_when_enabled(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("redirects004")
+    def test_follows_redirects_when_enabled(self, chasm_http_url: Any) -> None:
         transport = TransportOptions.builder().follow_redirects(True).build()
         client = DefaultApiClient(transport)
         response = client.send_request(
@@ -512,9 +527,8 @@ class TestRedirectHandling:
         # chasm 302 redirect target lands on the echo envelope
         assert '"method"' in response.body
 
-    def test_bhv_redirects_008_returns_redirect_when_disabled(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("redirects008")
+    def test_returns_redirect_when_disabled(self, chasm_http_url: Any) -> None:
         transport = TransportOptions.builder().follow_redirects(False).build()
         client = DefaultApiClient(transport)
         response = client.send_request(
@@ -523,7 +537,8 @@ class TestRedirectHandling:
 
         assert response.status_code == 302
 
-    def test_bhv_redirects_005_redirect_303_switches_to_get_and_drops_body(
+    @pytest.mark.bhv("redirects005")
+    def test_redirect_303_switches_to_get_and_drops_body(
         self, chasm_http_url: Any
     ) -> None:
         """Gap T3: 303 forces follow-up to GET and drops body per RFC 7231 §6.4.4."""
@@ -545,9 +560,8 @@ class TestRedirectHandling:
         assert parsed["method"] == "GET"
         assert parsed["body"] == ""
 
-    def test_bhv_retries_012_multipart_body_replayed_on_307_redirect(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("retries012")
+    def test_multipart_body_replayed_on_307_redirect(self, chasm_http_url: Any) -> None:
         """T-new-3: multipart bodies must be replayed across 307 redirects per
         RFC 7231 §6.4.7 / RFC 7538. Regression test: ensure the follow-up
         request after a 307 still carries the multipart form parts. chasm's
@@ -589,7 +603,8 @@ class TestRedirectHandling:
 
 
 class TestMaxRedirects:
-    def test_bhv_redirects_006_respects_max_redirects_limit(self) -> None:
+    @pytest.mark.bhv("redirects006")
+    def test_respects_max_redirects_limit(self) -> None:
         transport = (
             TransportOptions.builder().follow_redirects(True).max_redirects(5).build()
         )
@@ -604,7 +619,8 @@ class TestRedirectSecurityGuards:
     These exercise the manual redirect loop in DefaultApiClient.
     """
 
-    def test_bhv_redirects_053_authorization_is_kept_on_same_origin_redirects_and_removed_when_the_scheme_changes(
+    @pytest.mark.bhv("redirects053")
+    def test_authorization_is_kept_on_same_origin_redirects_and_removed_when_the_scheme_changes(
         self,
     ) -> None:
         """Guard 2: an HTTPS -> HTTP redirect is a TLS downgrade and
@@ -645,7 +661,8 @@ class TestRedirectSecurityGuards:
         assert not any(k.lower() == "authorization" for k in followup_headers)
         assert not any(k.lower() == "cookie" for k in followup_headers)
 
-    def test_bhv_redirects_052_a_redirect_to_a_different_origin_removes_authorization_cookie_and_secret_headers(
+    @pytest.mark.bhv("redirects052")
+    def test_a_redirect_to_a_different_origin_removes_authorization_cookie_and_secret_headers(
         self,
     ) -> None:
         class _FakeResp:
@@ -688,9 +705,8 @@ class TestRedirectSecurityGuards:
         assert "cookie" not in followup
         assert "x-custom-auth-key" not in followup
 
-    def test_bhv_lang_python_060_strips_credential_named_headers_on_a_cross_origin_hop(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("langpython060")
+    def test_strips_credential_named_headers_on_a_cross_origin_hop(self) -> None:
         """A default or authenticator header named like a credential
         (X-Tenant-Token, X-Custom-Auth-Key) is not forwarded to another origin."""
 
@@ -729,7 +745,8 @@ class TestRedirectSecurityGuards:
         assert "x-custom-auth-key" not in followup
         assert followup["x-trace"] == "keep"
 
-    def test_bhv_redirects_044_on_a_cross_origin_redirect_the_sdk_keeps_its_own_proxy_credential_and_drops_authorization_headers(
+    @pytest.mark.bhv("redirects044")
+    def test_on_a_cross_origin_redirect_the_sdk_keeps_its_own_proxy_credential_and_drops_authorization_headers(
         self,
     ) -> None:
         """The pool manager's proxy_headers authenticate the client to its
@@ -820,7 +837,8 @@ class TestN1RedirectBodyReplayMatrix:
 
         return _Pool()
 
-    def test_bhv_redirects_001_a_302_from_https_to_http_with_a_body_is_refused_because_the_body_is_never_replayed_in_plain_text(
+    @pytest.mark.bhv("redirects001")
+    def test_a_302_from_https_to_http_with_a_body_is_refused_because_the_body_is_never_replayed_in_plain_text(
         self,
     ) -> None:
         # A body must never be replayed in plain text: a 302 HTTPS -> HTTP hop
@@ -840,7 +858,8 @@ class TestN1RedirectBodyReplayMatrix:
             )
         assert len(pool.calls) == 1
 
-    def test_bhv_redirects_029_a_redirect_rewrites_the_method_only_as_rfc_9110_section_15_4_allows(
+    @pytest.mark.bhv("redirects029")
+    def test_a_redirect_rewrites_the_method_only_as_rfc_9110_section_15_4_allows(
         self,
     ) -> None:
         for status in (301, 302):
@@ -852,7 +871,8 @@ class TestN1RedirectBodyReplayMatrix:
                 assert pool.calls[1][0] == method
                 assert pool.calls[1][2] in ('{"a":1}', b'{"a":1}')
 
-    def test_bhv_redirects_048_a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_methods_keep_theirs(
+    @pytest.mark.bhv("redirects048")
+    def test_a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_methods_keep_theirs(
         self,
     ) -> None:
         for status in (301, 302):
@@ -863,7 +883,8 @@ class TestN1RedirectBodyReplayMatrix:
             assert pool.calls[1][0] == "GET"
             assert pool.calls[1][2] is None
 
-    def test_bhv_redirects_049_a_307_or_308_repeats_the_request_with_the_same_method_and_body_and_redirects_are_followed(
+    @pytest.mark.bhv("redirects049")
+    def test_a_307_or_308_repeats_the_request_with_the_same_method_and_body_and_redirects_are_followed(
         self,
     ) -> None:
         for status in (307, 308):
@@ -874,7 +895,8 @@ class TestN1RedirectBodyReplayMatrix:
             assert pool.calls[1][0] == "POST"
             assert pool.calls[1][2] in ('{"a":1}', b'{"a":1}')
 
-    def test_bhv_redirects_050_for_redirects_301_302_303_307_and_308_the_follow_up_method_and_body_match_rfc_9110(
+    @pytest.mark.bhv("redirects050")
+    def test_for_redirects_301_302_303_307_and_308_the_follow_up_method_and_body_match_rfc_9110(
         self,
     ) -> None:
         rows = [
@@ -895,7 +917,8 @@ class TestN1RedirectBodyReplayMatrix:
             else:
                 assert pool.calls[1][2] in (body, body.encode())
 
-    def test_bhv_redirects_055_a_redirect_to_a_scheme_other_than_http_or_https_is_refused_with_an_error(
+    @pytest.mark.bhv("redirects055")
+    def test_a_redirect_to_a_scheme_other_than_http_or_https_is_refused_with_an_error(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -920,7 +943,8 @@ class TestN1RedirectBodyReplayMatrix:
             client.send_request("GET", "https://example.com/start", {}, None)
         assert len(pool.calls) == 1
 
-    def test_bhv_retries_046_a_request_body_is_resent_unchanged_when_a_307_redirect_keeps_the_same_scheme(
+    @pytest.mark.bhv("retries046")
+    def test_a_request_body_is_resent_unchanged_when_a_307_redirect_keeps_the_same_scheme(
         self,
     ) -> None:
         transport = TransportOptions.builder().follow_redirects(True).build()
@@ -930,9 +954,8 @@ class TestN1RedirectBodyReplayMatrix:
         assert pool.calls[1][0] == "POST"
         assert pool.calls[1][2] in ('{"a":1}', b'{"a":1}')
 
-    def test_bhv_redirects_036_a_303_redirect_turns_every_method_except_head_into_get(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("redirects036")
+    def test_a_303_redirect_turns_every_method_except_head_into_get(self) -> None:
         for method in ("POST", "PUT", "PATCH", "DELETE"):
             transport = TransportOptions.builder().follow_redirects(True).build()
             pool = self._pool(303)
@@ -941,7 +964,8 @@ class TestN1RedirectBodyReplayMatrix:
             assert pool.calls[1][0] == "GET"
             assert pool.calls[1][2] is None
 
-    def test_bhv_redirects_051_a_303_turns_a_follow_up_request_into_a_get_except_that_a_head_request_stays_head(
+    @pytest.mark.bhv("redirects051")
+    def test_a_303_turns_a_follow_up_request_into_a_get_except_that_a_head_request_stays_head(
         self,
     ) -> None:
         transport = TransportOptions.builder().follow_redirects(True).build()
@@ -950,7 +974,8 @@ class TestN1RedirectBodyReplayMatrix:
         client.send_request("HEAD", "http://example.com/start", {}, None)
         assert pool.calls[1][0] == "HEAD"
 
-    def test_bhv_retries_010_a_307_from_https_to_http_with_a_body_raises_an_error_since_the_body_is_never_replayed(
+    @pytest.mark.bhv("retries010")
+    def test_a_307_from_https_to_http_with_a_body_raises_an_error_since_the_body_is_never_replayed(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -968,9 +993,8 @@ class TestN1RedirectBodyReplayMatrix:
         # The plaintext replay must never have been issued.
         assert len(pool.calls) == 1
 
-    def test_bhv_retries_017_https_to_http_downgrade_refuses_body_replay_on_307(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("retries017")
+    def test_https_to_http_downgrade_refuses_body_replay_on_307(self) -> None:
         from petstore_client.errors import ApiException
 
         transport = TransportOptions.builder().follow_redirects(True).build()
@@ -986,7 +1010,8 @@ class TestN1RedirectBodyReplayMatrix:
         # The plaintext replay must never have been issued.
         assert len(pool.calls) == 1
 
-    def test_bhv_retries_011_a_308_from_https_to_http_with_a_body_raises_an_error_since_the_body_is_never_replayed(
+    @pytest.mark.bhv("retries011")
+    def test_a_308_from_https_to_http_with_a_body_raises_an_error_since_the_body_is_never_replayed(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -1005,7 +1030,8 @@ class TestN1RedirectBodyReplayMatrix:
 
 
 class TestSharedClient:
-    def test_bhv_transport_800_one_client_shared_by_50_concurrent_calls_returns_each_call_the_response_to_its_own_request(
+    @pytest.mark.bhv("transport800")
+    def test_one_client_shared_by_50_concurrent_calls_returns_each_call_the_response_to_its_own_request(
         self, chasm_http_url: Any
     ) -> None:
         """One client instance is shared by 50 calls running at once on their
@@ -1101,9 +1127,8 @@ class TestConcurrentRedirects:
                 302, {"location": "http://example.com/loop"}
             )
 
-    def test_bhv_redirects_003_concurrent_requests_do_not_share_their_redirect_budget(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("redirects003")
+    def test_concurrent_requests_do_not_share_their_redirect_budget(self) -> None:
         """One shared client; many threads. Half walk an infinite chain and
         must each independently hit the limit, half follow a single hop and
         must each independently reach 200. If the redirect counter or the
@@ -1159,7 +1184,8 @@ class TestConcurrentRedirects:
             'request "too many redirects" refusal'
         )
 
-    def test_bhv_redirects_047_a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concurrent_requests(
+    @pytest.mark.bhv("redirects047")
+    def test_a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concurrent_requests(
         self, chasm_http_url: Any
     ) -> None:
         """End-to-end variant against the live mock: many concurrent
@@ -1195,7 +1221,8 @@ class TestConcurrentRedirects:
         # Each plain request independently returned 200.
         assert all(r.status_code == 200 for r in plain_results)
 
-    def test_bhv_misc_266_default_headers_the_caller_supplies_replace_the_sdk_user_agent_and_request_id_on_the_wire(
+    @pytest.mark.bhv("misc266")
+    def test_default_headers_the_caller_supplies_replace_the_sdk_user_agent_and_request_id_on_the_wire(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient(
@@ -1211,7 +1238,8 @@ class TestConcurrentRedirects:
         assert body["headers"]["user-agent"] == "caller-agent"
         assert body["headers"]["x-request-id"] == "caller-id"
 
-    def test_bhv_misc_267_a_caller_supplied_http_clients_own_default_headers_are_sent_on_the_wire_with_each_request(
+    @pytest.mark.bhv("misc267")
+    def test_a_caller_supplied_http_clients_own_default_headers_are_sent_on_the_wire_with_each_request(
         self, chasm_http_url: Any
     ) -> None:
         import urllib3
@@ -1221,7 +1249,8 @@ class TestConcurrentRedirects:
         response = client.send_request("GET", chasm_http_url + "/test/echo", {}, None)
         assert json.loads(response.body)["headers"]["x-pool-default"] == "yes"
 
-    def test_bhv_misc_275_the_request_is_sent_with_the_intended_http_method_and_its_response_is_returned(
+    @pytest.mark.bhv("misc275")
+    def test_the_request_is_sent_with_the_intended_http_method_and_its_response_is_returned(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -1230,9 +1259,8 @@ class TestConcurrentRedirects:
 
 
 class TestMultipartBody:
-    def test_bhv_serializationwire_027_sends_multipart_form_data(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("serializationwire027")
+    def test_sends_multipart_form_data(self, chasm_http_url: Any) -> None:
         client = DefaultApiClient()
         form_data = {"description": "A test file", "file": b"file content"}
         response = client.send_request(
@@ -1240,7 +1268,8 @@ class TestMultipartBody:
         )
         assert response is not None
 
-    def test_bhv_serializationwire_026_multipart_field_name_with_crlf_rejected_on_string_value(
+    @pytest.mark.bhv("serializationwire026")
+    def test_multipart_field_name_with_crlf_rejected_on_string_value(
         self, chasm_http_url: Any
     ) -> None:
         """W-new-2: multipart field-name validation must run on every branch
@@ -1251,7 +1280,8 @@ class TestMultipartBody:
         with pytest.raises(ValueError):
             client.send_request("POST", chasm_http_url + "/test/echo", {}, bad_fields)
 
-    def test_bhv_misc_240_a_multipart_form_upload_sends_its_file_part_with_the_file_content_in_the_request(
+    @pytest.mark.bhv("misc240")
+    def test_a_multipart_form_upload_sends_its_file_part_with_the_file_content_in_the_request(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -1265,7 +1295,8 @@ class TestHttpCompression:
     """The fixture serves one JSON body under each codec whatever the request
     advertises, so the plain text proves the client decoded it."""
 
-    def test_bhv_transport_088_a_response_body_that_is_validly_gzip_encoded_is_decoded_before_it_is_returned(
+    @pytest.mark.bhv("transport088")
+    def test_a_response_body_that_is_validly_gzip_encoded_is_decoded_before_it_is_returned(
         self, chasm_http_url: Any
     ) -> None:
         self._assert_decompresses(chasm_http_url, "gzip")
@@ -1284,19 +1315,18 @@ class TestHttpCompression:
         assert "content-length" not in response.headers
         assert json.loads(response.body)["title"] == "compressed fixture body"
 
-    def test_bhv_transport_005_decompresses_gzip_response(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("transport005")
+    def test_decompresses_gzip_response(self, chasm_http_url: Any) -> None:
         self._assert_decompresses(chasm_http_url, "gzip")
 
-    def test_bhv_transport_004_a_br_response_is_decoded_with_the_sdk_codec_where_available_or_a_registered_br_decoder(
+    @pytest.mark.bhv("transport004")
+    def test_a_br_response_is_decoded_with_the_sdk_codec_where_available_or_a_registered_br_decoder(
         self, chasm_http_url: Any
     ) -> None:
         self._assert_decompresses(chasm_http_url, "br")
 
-    def test_bhv_transport_006_a_zstd_response_body_is_decompressed(
-        self, chasm_http_url: Any
-    ) -> None:
+    @pytest.mark.bhv("transport006")
+    def test_a_zstd_response_body_is_decompressed(self, chasm_http_url: Any) -> None:
         self._assert_decompresses(chasm_http_url, "zstd")
 
 
@@ -1305,7 +1335,8 @@ class TestNullBodyContentLength:
     # Content-Length: 0. Some servers / WAFs reject body-bearing verbs
     # with no Content-Length (411 Length Required). The client sets the
     # header explicitly on body-bearing verbs when the body is None.
-    def test_bhv_transport_019_post_with_null_body_sends_content_length_zero(
+    @pytest.mark.bhv("transport019")
+    def test_post_with_null_body_sends_content_length_zero(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -1322,7 +1353,8 @@ class TestClientLifecycle:
     # idempotent. A request issued on a closed client must raise the
     # invalid-state RuntimeError (closed-flag guard), not a leaked transport
     # error, matching the uniform use-after-close contract across SDKs.
-    def test_bhv_lifecycle_018_close_releases_underlying_client(self) -> None:
+    @pytest.mark.bhv("lifecycle018")
+    def test_close_releases_underlying_client(self) -> None:
         client = DefaultApiClient()
         client.close()
         # close() is idempotent.
@@ -1347,7 +1379,8 @@ class TestTlsVerificationEnforced:
         assert parts.hostname is not None
         return f"https://{socket.gethostbyname(parts.hostname)}:{parts.port}"
 
-    def test_bhv_transport_023_the_default_transport_rejects_a_certificate_from_an_untrusted_ca(
+    @pytest.mark.bhv("transport023")
+    def test_the_default_transport_rejects_a_certificate_from_an_untrusted_ca(
         self, chasm_https_url: Any
     ) -> None:
         client = DefaultApiClient(TransportOptions.builder().build())
@@ -1359,7 +1392,8 @@ class TestTlsVerificationEnforced:
         assert excinfo.value.status_code == 0
         assert "CERTIFICATE_VERIFY_FAILED" in str(excinfo.value)
 
-    def test_bhv_transport_025_with_certificate_verification_on_an_address_the_certificate_does_not_name_is_rejected(
+    @pytest.mark.bhv("transport025")
+    def test_with_certificate_verification_on_an_address_the_certificate_does_not_name_is_rejected(
         self, chasm_https_url: Any, ca_cert_path: Any
     ) -> None:
         transport = (
@@ -1378,7 +1412,8 @@ class TestTlsVerificationEnforced:
         assert excinfo.value.status_code == 0
         assert "CERTIFICATE_VERIFY_FAILED" in str(excinfo.value)
 
-    def test_bhv_transport_062_with_tls_verification_disabled_a_certificate_that_fails_validation_is_accepted(
+    @pytest.mark.bhv("transport062")
+    def test_with_tls_verification_disabled_a_certificate_that_fails_validation_is_accepted(
         self, chasm_https_url: Any
     ) -> None:
         transport = TransportOptions.builder().verify_ssl(False).build()
@@ -1391,7 +1426,8 @@ class TestTlsVerificationEnforced:
         assert response.status_code == 200
         assert '"method"' in response.body
 
-    def test_bhv_misc_268_a_server_certificate_from_a_trusted_ca_is_still_rejected_when_the_hostname_does_not_match(
+    @pytest.mark.bhv("misc268")
+    def test_a_server_certificate_from_a_trusted_ca_is_still_rejected_when_the_hostname_does_not_match(
         self, chasm_https_url: Any, ca_cert_path: Any
     ) -> None:
         transport = (
@@ -1406,7 +1442,8 @@ class TestTlsVerificationEnforced:
                 "GET", self._address_url(chasm_https_url) + "/test/echo", {}, None
             )
 
-    def test_bhv_misc_269_a_self_signed_endpoint_is_reached_when_certificate_verification_is_off_and_rejected_when_on(
+    @pytest.mark.bhv("misc269")
+    def test_a_self_signed_endpoint_is_reached_when_certificate_verification_is_off_and_rejected_when_on(
         self, chasm_https_url: Any
     ) -> None:
         off = DefaultApiClient(TransportOptions.builder().verify_ssl(False).build())
@@ -1420,7 +1457,8 @@ class TestTlsVerificationEnforced:
         with pytest.raises(NetworkException):
             on.send_request("GET", chasm_https_url + "/test/echo", {}, None)
 
-    def test_bhv_transport_093_a_server_certificate_signed_by_another_ca_than_the_configured_one_is_rejected_as_a_network_error(
+    @pytest.mark.bhv("transport093")
+    def test_a_server_certificate_signed_by_another_ca_than_the_configured_one_is_rejected_as_a_network_error(
         self, chasm_https_url: Any
     ) -> None:
         client = DefaultApiClient(TransportOptions.builder().build())
@@ -1429,7 +1467,8 @@ class TestTlsVerificationEnforced:
 
 
 class TestDefaultTrustStore:
-    def test_bhv_misc_038_with_no_ca_certificate_configured_certificates_are_verified_against_the_platform_store(
+    @pytest.mark.bhv("misc038")
+    def test_with_no_ca_certificate_configured_certificates_are_verified_against_the_platform_store(
         self, chasm_https_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -1439,7 +1478,8 @@ class TestDefaultTrustStore:
 
 
 class TestCallerClientAndTransport:
-    def test_bhv_misc_034_supplying_both_a_caller_http_client_and_a_caller_transport_is_refused_at_construction(
+    @pytest.mark.bhv("misc034")
+    def test_supplying_both_a_caller_http_client_and_a_caller_transport_is_refused_at_construction(
         self,
     ) -> None:
         transport = TransportOptions.builder().proxy("http://127.0.0.1:3128").build()
@@ -1451,7 +1491,8 @@ class TestCancellation:
     """Cancelling an in-flight request really aborts it: the connection is
     dropped instead of the call running on in a worker thread."""
 
-    async def test_bhv_transport_060_cancelling_an_in_flight_call_aborts_the_request_without_reporting_a_timeout(
+    @pytest.mark.bhv("transport060")
+    async def test_cancelling_an_in_flight_call_aborts_the_request_without_reporting_a_timeout(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient(TransportOptions.builder().timeout(20000).build())
@@ -1481,7 +1522,8 @@ class TestCancellation:
             await asyncio.sleep(0.05)
         assert client._inflight == set()
 
-    async def test_bhv_transport_084_a_request_cancelled_through_its_handle_ends_at_once(
+    @pytest.mark.bhv("transport084")
+    async def test_a_request_cancelled_through_its_handle_ends_at_once(
         self, chasm_http_url: Any
     ) -> None:
         from petstore_client.default_api_client import RequestHandle
@@ -1508,7 +1550,8 @@ class TestCancellation:
 
         assert time.monotonic() - started < 2
 
-    async def test_bhv_misc_035_a_call_whose_signal_is_already_aborted_is_rejected_with_an_abort_error_not_a_timeout(
+    @pytest.mark.bhv("misc035")
+    async def test_a_call_whose_signal_is_already_aborted_is_rejected_with_an_abort_error_not_a_timeout(
         self, chasm_http_url: Any
     ) -> None:
         from petstore_client.default_api_client import RequestHandle
@@ -1527,7 +1570,8 @@ class TestCancellation:
 
 
 class TestSuppliedPoolManager:
-    def test_bhv_options_058_an_injected_http_client_is_none_unless_supplied_and_a_supplied_one_is_kept_as_the_same_instance(
+    @pytest.mark.bhv("options058")
+    def test_an_injected_http_client_is_none_unless_supplied_and_a_supplied_one_is_kept_as_the_same_instance(
         self,
     ) -> None:
         import urllib3
@@ -1536,7 +1580,8 @@ class TestSuppliedPoolManager:
         assert DefaultApiClient()._pool_manager is not pool
         assert DefaultApiClient(pool_manager=pool)._pool_manager is pool
 
-    def test_bhv_misc_186_a_non_connection_http_connection_value_or_one_with_a_ca_bundle_is_refused_when_built(
+    @pytest.mark.bhv("misc186")
+    def test_a_non_connection_http_connection_value_or_one_with_a_ca_bundle_is_refused_when_built(
         self,
     ) -> None:
         import urllib3
@@ -1549,7 +1594,8 @@ class TestSuppliedPoolManager:
 
 
 class TestDefaultConfigurationRequests:
-    def test_bhv_transport_082_a_client_built_with_default_configuration_or_only_a_timeout_completes_a_request(
+    @pytest.mark.bhv("transport082")
+    def test_a_client_built_with_default_configuration_or_only_a_timeout_completes_a_request(
         self, chasm_http_url: Any
     ) -> None:
         response = DefaultApiClient().send_request(

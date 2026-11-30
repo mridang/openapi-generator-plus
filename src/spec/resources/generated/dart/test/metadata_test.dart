@@ -13,7 +13,7 @@ import 'package:petstore_client/petstore_client.dart';
 
 void main() {
   group('pubspec manifest', () {
-    test('bhv models 002 declares a non empty description', () {
+    test('declares a non empty description', tags: ['models002'], () {
       // manifest-description-missing: the published pubspec must carry a
       // description (wired from the spec's appDescription, with a generated
       // fallback) so pub.dev does not show an empty description.
@@ -41,7 +41,8 @@ void main() {
     });
 
     test(
-      'bhv langdart 045 the description is written as a quoted scalar in the package metadata',
+      'the description is written as a quoted scalar in the package metadata',
+      tags: ['langdart045'],
       () {
         final contents = File(
           '${Directory.current.path}/pubspec.yaml',
@@ -61,7 +62,8 @@ void main() {
 
   group('package links', () {
     test(
-      'bhv langdart 046 the repository link is declared in the package metadata and the README',
+      'the repository link is declared in the package metadata and the README',
+      tags: ['langdart046'],
       () {
         final root = Directory.current.path;
         expect(
@@ -79,7 +81,8 @@ void main() {
       },
     );
     test(
-      'bhv langdart 047 the homepage link is declared in the package metadata and the README',
+      'the homepage link is declared in the package metadata and the README',
+      tags: ['langdart047'],
       () {
         final root = Directory.current.path;
         expect(
@@ -93,7 +96,8 @@ void main() {
       },
     );
     test(
-      'bhv langdart 048 the issue tracker link is declared in the package metadata and the README',
+      'the issue tracker link is declared in the package metadata and the README',
+      tags: ['langdart048'],
       () {
         final root = Directory.current.path;
         expect(
@@ -111,7 +115,8 @@ void main() {
       },
     );
     test(
-      'bhv langdart 049 the documentation link is declared in the package metadata and the README',
+      'the documentation link is declared in the package metadata and the README',
+      tags: ['langdart049'],
       () {
         final root = Directory.current.path;
         expect(
@@ -124,14 +129,15 @@ void main() {
         );
       },
     );
-    test('bhv langdart 050 the README names the authors', () {
+    test('the README names the authors', tags: ['langdart050'], () {
       expect(
         File('${Directory.current.path}/README.md').readAsStringSync(),
         contains('Authors: Acme Platform Team'),
       );
     });
     test(
-      'bhv metadata 001 the README carries an API information section with the spec metadata',
+      'the README carries an API information section with the spec metadata',
+      tags: ['metadata001'],
       () {
         expect(
           File('${Directory.current.path}/README.md').readAsStringSync(),
@@ -140,7 +146,8 @@ void main() {
       },
     );
     test(
-      'bhv langdart 051 the README documents the per call credential and model features',
+      'the README documents the per call credential and model features',
+      tags: ['langdart051'],
       () {
         final readme = File(
           '${Directory.current.path}/README.md',
@@ -168,7 +175,8 @@ void main() {
 
   group('dev dependencies', () {
     test(
-      'bhv langdart 052 every package the test suite needs is declared in the package metadata',
+      'every package the test suite needs is declared in the package metadata',
+      tags: ['langdart052'],
       () {
         /* .openapi-generator/DEV-DEPENDENCIES is generator-owned and pubspec.yaml
        * is not, so a client that keep-lists its own manifest can drift from it
@@ -213,7 +221,8 @@ void main() {
 
   group('SKILLS.md', () {
     test(
-      'bhv skills 002 the skills guide documents the retries in its configuration section',
+      'the skills guide documents the retries in its configuration section',
+      tags: ['skills002'],
       () {
         final skills = File(
           '${Directory.current.path}/SKILLS.md',
@@ -227,7 +236,8 @@ void main() {
     );
 
     test(
-      'bhv skills 001 the skills guide names the root error and the error types that are siblings of the API error',
+      'the skills guide names the root error and the error types that are siblings of the API error',
+      tags: ['skills001'],
       () {
         final skills = File(
           '${Directory.current.path}/SKILLS.md',
@@ -247,7 +257,8 @@ void main() {
 
   group('README.md', () {
     test(
-      'bhv options 044 README names the builder setter that rejects a SOCKS proxy',
+      'README names the builder setter that rejects a SOCKS proxy',
+      tags: ['options044'],
       () {
         final readme = File(
           '${Directory.current.path}/README.md',
@@ -270,7 +281,8 @@ void main() {
 
   group('file header', () {
     test(
-      'bhv models 006 file header prints the info description without backslash escaped quotes',
+      'file header prints the info description without backslash escaped quotes',
+      tags: ['models006'],
       () {
         /* F1156: the header comment of every generated source file renders the
        * info description; a quote must not reach it as a backslash-quote. */
@@ -303,7 +315,8 @@ void main() {
 
   group('package barrel', () {
     test(
-      'bhv langdart 053 the library documentation contains no backslash escaped quotes',
+      'the library documentation contains no backslash escaped quotes',
+      tags: ['langdart053'],
       () {
         final barrel = File(
           '${Directory.current.path}/lib/petstore_client.dart',
@@ -322,7 +335,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 054 the internal no auth sentinel is hidden from the public API',
+      'the internal no auth sentinel is hidden from the public API',
+      tags: ['langdart054'],
       () {
         final barrel = File(
           '${Directory.current.path}/lib/petstore_client.dart',
@@ -339,7 +353,8 @@ void main() {
 
   group('Metadata model', () {
     test(
-      'bhv models 010 test declared property wins over colliding additional property',
+      'test declared property wins over colliding additional property',
+      tags: ['models010'],
       () {
         final metadata = Metadata(
           createdAt: DateTime.utc(2024, 1, 15, 10, 30),
@@ -355,7 +370,7 @@ void main() {
       },
     );
 
-    test('bhv models 008 serialize empty metadata', () {
+    test('serialize empty metadata', tags: ['models008'], () {
       final obj = <String, dynamic>{};
 
       final json = jsonEncode(obj);
@@ -363,21 +378,21 @@ void main() {
       expect(json, isNotEmpty);
     });
 
-    test('bhv langdart 055 a model deserializes from its JSON form', () {
+    test('a model deserializes from its JSON form', tags: ['langdart055'], () {
       final jsonData = '{"createdAt":"2024-01-15T10:30:00+00:00"}';
 
       final parsed = jsonDecode(jsonData) as Map<String, dynamic>;
       expect(parsed['createdAt'], isNotNull);
     });
 
-    test('bhv models 003 deserialize empty object', () {
+    test('deserialize empty object', tags: ['models003'], () {
       final jsonData = '{}';
 
       final parsed = jsonDecode(jsonData) as Map<String, dynamic>;
       expect(parsed, isEmpty);
     });
 
-    test('bhv models 004 deserializes additional string properties', () {
+    test('deserializes additional string properties', tags: ['models004'], () {
       final jsonData =
           '{"createdAt":"2024-01-15T10:30:00+00:00","customField":"customValue","count":"42"}';
 
@@ -386,16 +401,20 @@ void main() {
       expect(parsed['count'], equals('42'));
     });
 
-    test('bhv models 011 test round trip preserves additional properties', () {
-      final jsonData = '{"createdAt":"2024-01-15T10:30:00+00:00"}';
+    test(
+      'test round trip preserves additional properties',
+      tags: ['models011'],
+      () {
+        final jsonData = '{"createdAt":"2024-01-15T10:30:00+00:00"}';
 
-      final parsed = jsonDecode(jsonData);
-      final serialized = jsonEncode(parsed);
-      expect(serialized, isNotEmpty);
+        final parsed = jsonDecode(jsonData);
+        final serialized = jsonEncode(parsed);
+        expect(serialized, isNotEmpty);
 
-      final restored = jsonDecode(serialized) as Map<String, dynamic>;
-      expect(restored['createdAt'], equals('2024-01-15T10:30:00+00:00'));
-    });
+        final restored = jsonDecode(serialized) as Map<String, dynamic>;
+        expect(restored['createdAt'], equals('2024-01-15T10:30:00+00:00'));
+      },
+    );
 
     // -- AdditionalPropertiesRoundTripTests (canonical scenario 5) --
     //
@@ -406,7 +425,8 @@ void main() {
     // key). This exercises the real Metadata.fromJson / toJson, not raw
     // jsonDecode.
     test(
-      'bhv models 001 undeclared keys are captured into additional properties',
+      'undeclared keys are captured into additional properties',
+      tags: ['models001'],
       () {
         final source = <String, dynamic>{
           'createdAt': '2024-01-15T10:30:00+00:00',
@@ -438,7 +458,8 @@ void main() {
 
   group('Typed additional properties', () {
     test(
-      'bhv models 009 additional properties with a declared value type are exposed as a string keyed map of it',
+      'additional properties with a declared value type are exposed as a string keyed map of it',
+      tags: ['models009'],
       () {
         final Map<String, String> extras = Metadata.fromJson({
           'customField': 'hello',
@@ -449,7 +470,8 @@ void main() {
     );
 
     test(
-      'bhv models 704 a pattern Properties value schema types the extra properties and a wrong type fails decoding',
+      'a pattern Properties value schema types the extra properties and a wrong type fails decoding',
+      tags: ['models704'],
       () {
         final Map<String, int> extras = Sensors.fromJson({
           'site': 'north',
@@ -466,7 +488,8 @@ void main() {
     );
 
     test(
-      'bhv models 025 an additional property with the wrong JSON type fails the decode and extras affect equality',
+      'an additional property with the wrong JSON type fails the decode and extras affect equality',
+      tags: ['models025'],
       () {
         for (final body in [
           {'a': 2.5},
@@ -487,7 +510,8 @@ void main() {
     );
 
     test(
-      'bhv models 026 a typed additional property decodes to its model and undeclared keys survive a round trip',
+      'a typed additional property decodes to its model and undeclared keys survive a round trip',
+      tags: ['models026'],
       () {
         final roster = Roster.fromJson({
           'label': 'l',
@@ -507,7 +531,8 @@ void main() {
     );
 
     test(
-      'bhv models 027 a null additional property value is rejected unless the value schema is nullable',
+      'a null additional property value is rejected unless the value schema is nullable',
+      tags: ['models027'],
       () {
         expect(
           () => Counters.fromJson({'a': null}),
@@ -521,7 +546,8 @@ void main() {
     );
 
     test(
-      'bhv models 028 a typed additional property is written back at the top level after the declared properties',
+      'a typed additional property is written back at the top level after the declared properties',
+      tags: ['models028'],
       () {
         final moments = Moments.fromJson({
           'label': 'l',
@@ -540,7 +566,8 @@ void main() {
     );
 
     test(
-      'bhv misc 145 reading the undeclared keys returns a copy so changing it leaves the instance unchanged',
+      'reading the undeclared keys returns a copy so changing it leaves the instance unchanged',
+      tags: ['misc145'],
       () {
         final freeform = Freeform.fromJson({'a': 1});
 
@@ -552,7 +579,8 @@ void main() {
     );
 
     test(
-      'bhv models 029 a free form additional Properties keeps accepting and returning any JSON value',
+      'a free form additional Properties keeps accepting and returning any JSON value',
+      tags: ['models029'],
       () {
         final freeform = Freeform.fromJson({
           'a': 1,
@@ -571,7 +599,8 @@ void main() {
 
   group('Model doc comments', () {
     test(
-      'bhv models 007 no generated model carries a literal example null doc line',
+      'no generated model carries a literal example null doc line',
+      tags: ['models007'],
       () {
         // L1 regression: when the spec declares no example, the codegen fills
         // the property example with the literal string `null`, which is truthy
@@ -607,7 +636,8 @@ void main() {
 
   group('Metadata serialization', () {
     test(
-      'bhv serializationobject 020 additional property re serializes at the top level not nested',
+      'additional property re serializes at the top level not nested',
+      tags: ['serializationobject020'],
       () {
         final decoded = Metadata.fromJson({'region': 'eu'});
         expect(decoded.additionalProperties, equals({'region': 'eu'}));
@@ -618,7 +648,8 @@ void main() {
 
   group('Metadata value equality', () {
     test(
-      'bhv langdart 056 instances that differ only in additional properties are not equal',
+      'instances that differ only in additional properties are not equal',
+      tags: ['langdart056'],
       () {
         const first = Metadata(additionalProperties: {'region': 'eu'});
         const second = Metadata(additionalProperties: {'region': 'us'});
@@ -627,7 +658,7 @@ void main() {
       },
     );
 
-    test('bhv models 005 equality includes additional properties', () {
+    test('equality includes additional properties', tags: ['models005'], () {
       final first = Freeform(
         additionalProperties: {
           'tags': ['a', 'b'],
@@ -646,7 +677,8 @@ void main() {
     });
 
     test(
-      'bhv equality 001 models built from the same values are equal and a nested change makes them unequal',
+      'models built from the same values are equal and a nested change makes them unequal',
+      tags: ['equality001'],
       () {
         final first = Freeform(
           label: 'x',
@@ -689,7 +721,8 @@ void main() {
     );
 
     test(
-      'bhv equality 002 models decoded from the same JSON are equal and a nested change makes them unequal',
+      'models decoded from the same JSON are equal and a nested change makes them unequal',
+      tags: ['equality002'],
       () {
         const pet =
             '{"name":"Rex","photoUrls":["a"],"category":{"id":1,"name":"Dogs"},"tags":[{"id":2,"name":"calm"}]}';
@@ -723,7 +756,8 @@ void main() {
     );
 
     test(
-      'bhv models 012 to String dumps the fields and the additional Properties map',
+      'to String dumps the fields and the additional Properties map',
+      tags: ['models012'],
       () {
         final metadata = Freeform(
           label: 'x',
@@ -753,7 +787,8 @@ void main() {
     final quickstart = rootFile('examples/quickstart.dart');
 
     test(
-      'bhv langdart 087 a generated SDK ships a quickstart example that builds a client and calls one operation',
+      'a generated SDK ships a quickstart example that builds a client and calls one operation',
+      tags: ['langdart087'],
       () {
         expect(
           quickstart,
@@ -769,7 +804,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 088 the quickstart reads the host and token from the environment and holds no literal credential',
+      'the quickstart reads the host and token from the environment and holds no literal credential',
+      tags: ['langdart088'],
       () {
         final readme = rootFile('README.md');
 
@@ -785,7 +821,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 089 the README usage fence and the quickstart hold the same statements line for line',
+      'the README usage fence and the quickstart hold the same statements line for line',
+      tags: ['langdart089'],
       () {
         final readme = rootFile('README.md');
         final usage = readme.substring(readme.indexOf('\n## Usage\n'));
@@ -806,7 +843,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 090 every fence in the README and SKILLS tagged with the SDK language declares its kind',
+      'every fence in the README and SKILLS tagged with the SDK language declares its kind',
+      tags: ['langdart090'],
       () {
         for (final name in ['README.md', 'SKILLS.md']) {
           final fences = dartFences(rootFile(name));
@@ -825,7 +863,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 091 no fence tagged with the SDK language holds a placeholder line',
+      'no fence tagged with the SDK language holds a placeholder line',
+      tags: ['langdart091'],
       () {
         final models = <String>{
           for (final file in Directory(
@@ -862,7 +901,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 092 the SDK Makefile has an examples target that builds every file under examples',
+      'the SDK Makefile has an examples target that builds every file under examples',
+      tags: ['langdart092'],
       () {
         final makefile = rootFile('Makefile');
 

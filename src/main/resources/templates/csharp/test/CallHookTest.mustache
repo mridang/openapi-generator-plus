@@ -33,8 +33,9 @@ public class CallHookTest
         }
     }
 
-    [Fact]
-    public void BhvHooks020ChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook()
+    [Fact(DisplayName = "chained hooks start in order finish their observers in reverse and skip a no op hook")]
+    [Trait("bhv", "hooks020")]
+    public void ChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook()
     {
         var log = new List<string>();
         var headers = new Dictionary<string, string>();
@@ -48,16 +49,18 @@ public class CallHookTest
         Assert.Equal(["X-a", "X-b", "X-c"], headers.Keys);
     }
 
-    [Fact]
-    public void BhvLangcsharp051AChainOfHooksThatObserveNothingReturnsNoObserver()
+    [Fact(DisplayName = "a chain of hooks that observe nothing returns no observer")]
+    [Trait("bhv", "langcsharp051")]
+    public void AChainOfHooksThatObserveNothingReturnsNoObserver()
     {
         ICallHook chain = ICallHook.Chain(new Probe("a", [], observes: false), new Probe("b", [], observes: false));
 
         Assert.Null(chain.Start(Info, new Dictionary<string, string>()));
     }
 
-    [Fact]
-    public void BhvLangcsharp052AnErrorFromALaterHookReachesTheCallerAndFinishesTheObserversAlreadyStarted()
+    [Fact(DisplayName = "an error from a later hook reaches the caller and finishes the observers already started")]
+    [Trait("bhv", "langcsharp052")]
+    public void AnErrorFromALaterHookReachesTheCallerAndFinishesTheObserversAlreadyStarted()
     {
         var log = new List<string>();
         var failure = new InvalidOperationException("refused");
@@ -70,8 +73,9 @@ public class CallHookTest
         Assert.Equal(["start a", "start b", "finish a 0"], log);
     }
 
-    [Fact]
-    public void BhvLangcsharp053ACallHookChainRefusesANullHookList()
+    [Fact(DisplayName = "a call hook chain refuses a null hook list")]
+    [Trait("bhv", "langcsharp053")]
+    public void ACallHookChainRefusesANullHookList()
     {
         _ = Assert.Throws<ArgumentNullException>(() => ICallHook.Chain(null!));
     }

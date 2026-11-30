@@ -69,10 +69,9 @@ import Testing
   /* A 1 ms timeout is accepted when the client is built, and a client with a
    * timeout completes a request the server answers within it. The deadlines
    * themselves are asserted by the timeout tests against slow servers. */
-  @Test
-  func testBhvTransport082AClientBuiltWithDefaultConfigurationOrOnlyATimeoutCompletesARequest()
-    async throws
-  {
+  // bhv: transport082
+  @Test("a client built with default configuration or only a timeout completes a request")
+  func testAClientBuiltWithDefaultConfigurationOrOnlyATimeoutCompletesARequest() async throws {
     do {
       _ = try DefaultApiClient(transportOptions: TransportOptionsBuilder().timeout(1).build())
       let transport = try TransportOptionsBuilder().timeout(5000).build()
@@ -95,10 +94,9 @@ import Testing
     #expect(timedResponse.statusCode == 200)
   }
 
-  @Test
-  func testBhvTransport003ACallerHeaderInAnyLetterCaseSuppressesTheInjectedUserAgentAndXRequestID()
-    async throws
-  {
+  // bhv: transport003
+  @Test("a caller header in any letter case suppresses the injected user agent and x request ID")
+  func testACallerHeaderInAnyLetterCaseSuppressesTheInjectedUserAgentAndXRequestID() async throws {
     var capturedRequest: URLRequest?
     let (client, origin) = try makeClient { req in
       capturedRequest = req
@@ -110,7 +108,9 @@ import Testing
     #expect(capturedRequest?.value(forHTTPHeaderField: "User-Agent") == "custom-agent/1.0")
   }
 
-  @Test func testBhvTransport013InjectsRequestIdHeader() async throws {
+  // bhv: transport013
+  @Test("injects request id header")
+  func testInjectsRequestIdHeader() async throws {
     let transport = try TransportOptionsBuilder().injectRequestID(true).build()
     var capturedRequest: URLRequest?
     let (client, origin) = try makeClient(transport: transport) { req in
@@ -125,7 +125,9 @@ import Testing
     #expect(requestId?.range(of: uuidPattern, options: .regularExpression) != nil)
   }
 
-  @Test func testBhvTransport007GeneratesUniqueRequestIds() async throws {
+  // bhv: transport007
+  @Test("generates unique request ids")
+  func testGeneratesUniqueRequestIds() async throws {
     let transport = try TransportOptionsBuilder().injectRequestID(true).build()
     var ids: [String] = []
     let (client, origin) = try makeClient(transport: transport) { req in
@@ -140,7 +142,9 @@ import Testing
     #expect(ids[0] != ids[1])
   }
 
-  @Test func testBhvTransport010IncludesTransportDefaultHeaders() async throws {
+  // bhv: transport010
+  @Test("includes transport default headers")
+  func testIncludesTransportDefaultHeaders() async throws {
     let transport = try TransportOptionsBuilder()
       .defaultHeader(name: "X-Custom", value: "value123")
       .build()
@@ -154,7 +158,9 @@ import Testing
     #expect(capturedRequest?.value(forHTTPHeaderField: "X-Custom") == "value123")
   }
 
-  @Test func testBhvOptions004CallerHeadersOverrideTransportDefaults() async throws {
+  // bhv: options004
+  @Test("caller headers override transport defaults")
+  func testCallerHeadersOverrideTransportDefaults() async throws {
     let transport = try TransportOptionsBuilder()
       .defaultHeader(name: "X-Custom", value: "default")
       .build()
@@ -169,19 +175,25 @@ import Testing
     #expect(capturedRequest?.value(forHTTPHeaderField: "X-Custom") == "override")
   }
 
-  @Test func testBhvRedirects004FollowsRedirectsWhenEnabled() async throws {
+  // bhv: redirects004
+  @Test("follows redirects when enabled")
+  func testFollowsRedirectsWhenEnabled() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(true).build()
     #expect(transport.followRedirects)
     _ = try DefaultApiClient(transportOptions: transport)
   }
 
-  @Test func testBhvRedirects008ReturnsRedirectWhenDisabled() async throws {
+  // bhv: redirects008
+  @Test("returns redirect when disabled")
+  func testReturnsRedirectWhenDisabled() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(false).build()
     #expect(!(transport.followRedirects))
     _ = try DefaultApiClient(transportOptions: transport)
   }
 
-  @Test func testBhvRedirects006RespectsMaxRedirectsLimit() async throws {
+  // bhv: redirects006
+  @Test("respects max redirects limit")
+  func testRespectsMaxRedirectsLimit() async throws {
     let transport = try TransportOptionsBuilder()
       .followRedirects(true)
       .maxRedirects(3)
@@ -190,7 +202,9 @@ import Testing
     _ = try DefaultApiClient(transportOptions: transport)
   }
 
-  @Test func testBhvSerializationwire027SendsMultipartFormData() async throws {
+  // bhv: serializationwire027
+  @Test("sends multipart form data")
+  func testSendsMultipartFormData() async throws {
     var capturedContentType: String?
     var capturedBody: String?
     let (client, origin) = try makeClient { req in
@@ -210,13 +224,17 @@ import Testing
 
   // Gap T6: close() invokes URLSession.finishTasksAndInvalidate and is
   // idempotent — calling it twice (or after construction) must not crash.
-  @Test func testBhvLifecycle018CloseReleasesUnderlyingClient() async throws {
+  // bhv: lifecycle018
+  @Test("close releases underlying client")
+  func testCloseReleasesUnderlyingClient() async throws {
     let client = DefaultApiClient()
     client.close()
     client.close()
   }
 
-  @Test func testBhvTransport005DecompressesGzipResponse() async throws {
+  // bhv: transport005
+  @Test("decompresses gzip response")
+  func testDecompressesGzipResponse() async throws {
     let (client, origin) = try makeClient { _ in
       let gzipped = Data([
         0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF, 0xAB, 0x56, 0x2A, 0x2D, 0x4E,
@@ -239,7 +257,9 @@ import Testing
   // bearing verbs with no Content-Length (411 Length Required). The
   // client attaches an empty Data on body-bearing verbs so
   // URLSession emits the header.
-  @Test func testBhvTransport019PostWithNullBodySendsContentLengthZero() async throws {
+  // bhv: transport019
+  @Test("post with null body sends content length zero")
+  func testPostWithNullBodySendsContentLengthZero() async throws {
     var capturedRequest: URLRequest?
     var capturedBody: Data?
     let (client, origin) = try makeClient { req in
@@ -262,9 +282,9 @@ import Testing
 
   /* Cancelling the Swift task of an in-flight request aborts the underlying
      URLSession task and surfaces the platform's CancellationError. */
-  @Test func testBhvTransport060CancellingAnInFlightCallAbortsTheRequestWithoutReportingATimeout()
-    async throws
-  {
+  // bhv: transport060
+  @Test("cancelling an in flight call aborts the request without reporting a timeout")
+  func testCancellingAnInFlightCallAbortsTheRequestWithoutReportingATimeout() async throws {
     do {
       let server = try silentServer()
       defer { server.stop() }
@@ -305,10 +325,9 @@ import Testing
   // MARK: - Caller-supplied session
 
   /* close() never invalidates a session the caller supplied. */
-  @Test
-  func testBhvLifecycle045ClosingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied()
-    async throws
-  {
+  // bhv: lifecycle045
+  @Test("closing the SDK client does not close an HTTP client or session the caller supplied")
+  func testClosingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied() async throws {
     let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, body: Data("ok".utf8)) }
     defer { server.stop() }
     let session = URLSession(configuration: .ephemeral)
@@ -322,10 +341,9 @@ import Testing
   }
 
   /* A per-call header is sent and takes precedence over a configured header of the same name. */
-  @Test
-  func testBhvMisc218APerCallHeaderIsSentAndTakesPrecedenceOverAConfiguredHeaderOfTheSameName()
-    async throws
-  {
+  // bhv: misc218
+  @Test("a per call header is sent and takes precedence over a configured header of the same name")
+  func testAPerCallHeaderIsSentAndTakesPrecedenceOverAConfiguredHeaderOfTheSameName() async throws {
     let transport = try TransportOptionsBuilder()
       .defaultHeader(name: "X-Trace", value: "configured").build()
     var seenTrace: String?
@@ -339,9 +357,9 @@ import Testing
   }
 
   /* A 3xx response that has no Location header is returned to the caller as the final response. */
-  @Test func testBhvMisc225A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse()
-    async throws
-  {
+  // bhv: misc225
+  @Test("a 3 xx response with no location header is returned to the caller as the final response")
+  func testA3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(true).build()
     let (client, origin) = try makeClient(transport: transport) { _ in (Data(), 302, [:]) }
     let response = try await client.sendRequest(
@@ -350,9 +368,9 @@ import Testing
   }
 
   /* A Retry-After header that cannot be parsed is ignored and the retry uses the normal backoff delay. */
-  @Test
-  func testBhvMisc228AnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay()
-    async throws
+  // bhv: misc228
+  @Test("an unparseable retry after header is ignored and the retry uses the normal backoff delay")
+  func testAnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay() async throws
   {
     let hopCount = HopCounter()
     let (client, origin) = try makeClient(transport: nil) { _ in
@@ -367,9 +385,9 @@ import Testing
   }
 
   /* A per-call max retries value overrides the client's setting, so a call can retry when the client has none. */
-  @Test func testBhvMisc229APerCallMaxRetriesValueOverridesTheClientSettingForThatCall()
-    async throws
-  {
+  // bhv: misc229
+  @Test("a per call max retries value overrides the client setting for that call")
+  func testAPerCallMaxRetriesValueOverridesTheClientSettingForThatCall() async throws {
     let transport = try TransportOptionsBuilder().maxRetries(0).build()
     let hopCount = HopCounter()
     let (client, origin) = try makeClient(transport: transport) { _ in
@@ -385,7 +403,9 @@ import Testing
   }
 
   /* An ISO-8859-1 error response body decodes to UTF-8 text in the error. */
-  @Test func testBhvMisc237AnISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() async throws {
+  // bhv: misc237
+  @Test("an ISO 88591 error response body decodes to UTF 8 text in the error")
+  func testAnISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() async throws {
     let (client, origin) = try makeClient(transport: nil) { _ in
       (
         Data("caf\u{e9}".data(using: .isoLatin1)!), 404,
@@ -398,8 +418,9 @@ import Testing
   }
 
   /* Cancelling a pending request surfaces the cancellation to the caller without wrapping it in an SDK error. */
-  @Test
-  func testBhvMisc262CancellingRequestsOnTheUnderlyingHTTPClientSurfacesTheCancellationUnwrapped()
+  // bhv: misc262
+  @Test("cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped")
+  func testCancellingRequestsOnTheUnderlyingHTTPClientSurfacesTheCancellationUnwrapped()
     async throws
   {
     let server = try silentServer()
@@ -417,9 +438,9 @@ import Testing
   }
 
   /* A per-call timeout longer than the client's timeout lets a slow response complete. */
-  @Test func testBhvMisc263APerCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete()
-    async throws
-  {
+  // bhv: misc263
+  @Test("a per call timeout longer than the client timeout lets a slow response complete")
+  func testAPerCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete() async throws {
     let transport = try TransportOptionsBuilder().timeout(1000).build()
     let (client, origin) = try makeClient(transport: transport) { _ in
       (Data("{}".utf8), 200, ["Content-Type": "application/json"])
@@ -431,9 +452,9 @@ import Testing
   }
 
   /* Default headers supplied by the caller replace the SDK's user agent and request id on the wire, in any header name case. */
-  @Test
-  func testBhvMisc266DefaultHeadersTheCallerSuppliesReplaceTheSDKUserAgentAndRequestIdOnTheWire()
-    async throws
+  // bhv: misc266
+  @Test("default headers the caller supplies replace the SDK user agent and request id on the wire")
+  func testDefaultHeadersTheCallerSuppliesReplaceTheSDKUserAgentAndRequestIdOnTheWire() async throws
   {
     let transport = try TransportOptionsBuilder()
       .userAgent("sdk/1.0")
@@ -454,9 +475,9 @@ import Testing
   }
 
   /* The request-id header carries a UUID v4 when enabled and is omitted when disabled. */
-  @Test func testBhvMisc273TheRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled()
-    async throws
-  {
+  // bhv: misc273
+  @Test("the request id header carries AUUIDV 4 when enabled and is omitted when disabled")
+  func testTheRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled() async throws {
     var enabled: String?
     var disabled: String?
     let onTransport = try TransportOptionsBuilder().injectRequestID(true).build()
@@ -479,9 +500,9 @@ import Testing
   }
 
   /* A non-2xx response is returned to the caller with its status code intact. */
-  @Test func testBhvMisc274ANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact()
-    async throws
-  {
+  // bhv: misc274
+  @Test("a non 2 xx response is returned to the caller with its status code intact")
+  func testANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact() async throws {
     let (client, origin) = try makeClient { _ in
       (Data("{}".utf8), 418, ["Content-Type": "application/json"])
     }
@@ -491,9 +512,9 @@ import Testing
   }
 
   /* The request is sent with the intended HTTP method and the response is returned to the caller. */
-  @Test func testBhvMisc275TheRequestIsSentWithTheIntendedHTTPMethodAndItsResponseIsReturned()
-    async throws
-  {
+  // bhv: misc275
+  @Test("the request is sent with the intended HTTP method and its response is returned")
+  func testTheRequestIsSentWithTheIntendedHTTPMethodAndItsResponseIsReturned() async throws {
     var method: String?
     let (client, origin) = try makeClient { req in
       method = req.httpMethod
@@ -507,9 +528,11 @@ import Testing
   }
 
   /* All attempts and their backoff or Retry-After waits together stay within the timeout the caller set, and a wait that would overrun it is not taken. */
-  @Test
-  func
-    testBhvRetries047AllAttemptsAndTheirWaitsStayWithinTheCallersTimeoutAndAnOverrunningWaitIsSkipped()
+  // bhv: retries047
+  @Test(
+    "all attempts and their waits stay within the callers timeout and an overrunning wait is skipped"
+  )
+  func testAllAttemptsAndTheirWaitsStayWithinTheCallersTimeoutAndAnOverrunningWaitIsSkipped()
     async throws
   {
     let transport = try TransportOptionsBuilder().maxRetries(3).build()
@@ -527,10 +550,9 @@ import Testing
   }
 
   /* The default client retries a 503 response and returns the later success. */
-  @Test
-  func testBhvRetries048TheDefaultClientRetriesA503OverARealConnectionAndReturnsTheLaterSuccess()
-    async throws
-  {
+  // bhv: retries048
+  @Test("the default client retries a 503 over a real connection and returns the later success")
+  func testTheDefaultClientRetriesA503OverARealConnectionAndReturnsTheLaterSuccess() async throws {
     let hops = HopCounter()
     let (client, origin) = try makeClient { _ in
       if hops.increment() == 1 {
@@ -546,9 +568,11 @@ import Testing
   }
 
   /* The max retries setting allows that many retries after the first attempt, so n retries means n plus one requests, after which the last failure is returned. */
-  @Test
-  func
-    testBhvRetries049TheMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptThenTheLastFailure()
+  // bhv: retries049
+  @Test(
+    "the max retries setting allows that many retries after the first attempt then the last failure"
+  )
+  func testTheMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptThenTheLastFailure()
     async throws
   {
     let transport = try TransportOptionsBuilder().maxRetries(2).build()
@@ -565,8 +589,9 @@ import Testing
   }
 
   /* A Retry-After header given as an HTTP date is honoured: the wait is the time left until that date. */
-  @Test
-  func testBhvRetries050ARetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate() {
+  // bhv: retries050
+  @Test("a retry after header given as an HTTP date is honoured as the time left until that date")
+  func testARetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate() {
     let now = Date(timeIntervalSince1970: 1_700_000_000)
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -580,9 +605,9 @@ import Testing
   }
 
   /* Cancelling a call through its own handle stops that request at once. */
-  @Test func testBhvTransport084CancellingTheCallThroughItsHandleStopsTheRequestAtOnce()
-    async throws
-  {
+  // bhv: transport084
+  @Test("cancelling the call through its handle stops the request at once")
+  func testCancellingTheCallThroughItsHandleStopsTheRequestAtOnce() async throws {
     let server = try silentServer()
     defer { server.stop() }
     let client = try DefaultApiClient(transportOptions: nil)
@@ -601,10 +626,9 @@ import Testing
   }
 
   /* Cancelling the client-level token aborts a request already in flight with CancellationError, not a timeout. */
-  @Test
-  func testBhvTransport083ACancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInFlight()
-    async throws
-  {
+  // bhv: transport083
+  @Test("a cancellation supplied at client level aborts a request that is already in flight")
+  func testACancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInFlight() async throws {
     let server = try silentServer()
     defer { server.stop() }
     let token = CancellationToken()
@@ -629,9 +653,9 @@ import Testing
   }
 
   /* A call whose client-level token is already cancelled throws CancellationError at once and sends nothing. */
-  @Test func testBhvMisc152ACallWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing()
-    async throws
-  {
+  // bhv: misc152
+  @Test("a call whose cancel signal is already aborted rejects at once and sends nothing")
+  func testACallWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing() async throws {
     let server = try silentServer()
     defer { server.stop() }
     let token = CancellationToken()
@@ -654,9 +678,9 @@ import Testing
   }
 
   /* The client-level token and the cancellation of the call's own task each cancel the same in-flight request. */
-  @Test func testBhvMisc153ACancelSignalSetOnTheClientOrOnACallCancelsTheSameInFlightRequest()
-    async throws
-  {
+  // bhv: misc153
+  @Test("a cancel signal set on the client or on a call cancels the same in flight request")
+  func testACancelSignalSetOnTheClientOrOnACallCancelsTheSameInFlightRequest() async throws {
     for byToken in [true, false] {
       let server = try silentServer()
       defer { server.stop() }
@@ -688,9 +712,11 @@ import Testing
   }
 
   /* A timeout still raises the network timeout error when a cancellation handle is supplied but never fires. */
-  @Test
-  func
-    testBhvTransport085ATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnUnusedCancellationTokenIsSupplied()
+  // bhv: transport085
+  @Test(
+    "a timeout still raises the network timeout error when an unused cancellation token is supplied"
+  )
+  func testATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnUnusedCancellationTokenIsSupplied()
     async throws
   {
     let server = try silentServer()
@@ -707,9 +733,9 @@ import Testing
   }
 
   /* A request that exceeds its timeout fails with the network timeout error within the time budget. */
-  @Test
-  func
-    testBhvTransport086ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget()
+  // bhv: transport086
+  @Test("a request that exceeds its timeout fails with the network timeout error within the budget")
+  func testARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget()
     async throws
   {
     let server = try silentServer()
@@ -725,10 +751,9 @@ import Testing
   }
 
   /* The SDK leaves a caller-supplied upload stream open after sending the request. */
-  @Test
-  func testBhvTransport091TheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingTheRequest()
-    async throws
-  {
+  // bhv: transport091
+  @Test("the SDK leaves a caller supplied file or upload stream open after sending the request")
+  func testTheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingTheRequest() async throws {
     let stream = InputStream(data: Data("payload".utf8))
     let (client, origin) = try makeClient { _ in
       return (Data("{}".utf8), 200, [:])
@@ -740,9 +765,9 @@ import Testing
   }
 
   /* A caller-supplied HTTP client or connection pool receives the SDK's request. */
-  @Test func testBhvTransport092ACallerSuppliedHTTPClientOrConnectionPoolReceivesTheSDKsRequest()
-    async throws
-  {
+  // bhv: transport092
+  @Test("a caller supplied HTTP client or connection pool receives the SD ks request")
+  func testACallerSuppliedHTTPClientOrConnectionPoolReceivesTheSDKsRequest() async throws {
     let server = try LoopbackServer { _, _ in .ok() }
     defer { server.stop() }
     let session = URLSession(configuration: .ephemeral)
@@ -773,8 +798,9 @@ import Testing
       }
     }
 
-    @Test func testBhvTransport018AnHTTPSRequestWithCertificateVerificationOffIsMade() async throws
-    {
+    // bhv: transport018
+    @Test("an HTTPS request with certificate verification off is made")
+    func testAnHTTPSRequestWithCertificateVerificationOffIsMade() async throws {
       let transport = try TransportOptionsBuilder().verifySsl(false).build()
       let client = try DefaultApiClient(transportOptions: transport)
       let resp = try await client.sendRequest(
@@ -783,7 +809,9 @@ import Testing
       #expect(resp.body.contains("\"method\""))
     }
 
-    @Test func testBhvTransport017MakesHTTPSRequestWithCustomCACert() async throws {
+    // bhv: transport017
+    @Test("makes HTTPS request with custom CA cert")
+    func testMakesHTTPSRequestWithCustomCACert() async throws {
       let transport = try TransportOptionsBuilder().caCertPath(caCertPath).build()
       let client = try DefaultApiClient(transportOptions: transport)
       let resp = try await client.sendRequest(
@@ -793,9 +821,9 @@ import Testing
 
     /* The authenticating proxy answers 407 to a request that carries no
        credentials, so the SDK returns that status rather than a network error. */
-    @Test func testBhvTransport059AuthenticatingProxyRefusesARequestWithoutCredentials()
-      async throws
-    {
+    // bhv: transport059
+    @Test("authenticating proxy refuses a request without credentials")
+    func testAuthenticatingProxyRefusesARequestWithoutCredentials() async throws {
       try await setUpContainers()
       let transport = try TransportOptionsBuilder().proxy("http://\(proxyAuthHostPort)").build()
       let client = try DefaultApiClient(transportOptions: transport)
@@ -805,7 +833,9 @@ import Testing
     }
 
     /* Credentials written into the proxy URL are accepted, and the request goes through the authenticating proxy. */
-    @Test func testBhvOptions052AProxyURLCarryingCredentialsIsAccepted() async throws {
+    // bhv: options052
+    @Test("a proxy URL carrying credentials is accepted")
+    func testAProxyURLCarryingCredentialsIsAccepted() async throws {
       try await setUpContainers()
       let transport = try TransportOptionsBuilder().proxy("http://user:pass@\(proxyAuthHostPort)")
         .build()
@@ -816,7 +846,9 @@ import Testing
       #expect(response.body.contains("\"method\""))
     }
 
-    @Test func testBhvTransport015MakesHTTPRequestThroughProxy() async throws {
+    // bhv: transport015
+    @Test("makes HTTP request through proxy")
+    func testMakesHTTPRequestThroughProxy() async throws {
       let transport = try TransportOptionsBuilder().proxy(proxyUrl).build()
       let client = try DefaultApiClient(transportOptions: transport)
       let resp = try await client.sendRequest(
@@ -825,9 +857,9 @@ import Testing
       #expect(resp.body.contains("\"method\""))
     }
 
-    @Test func testBhvTransport016AnHTTPSRequestThroughAProxyWithCertificateVerificationOffIsMade()
-      async throws
-    {
+    // bhv: transport016
+    @Test("an HTTPS request through a proxy with certificate verification off is made")
+    func testAnHTTPSRequestThroughAProxyWithCertificateVerificationOffIsMade() async throws {
       let transport = try TransportOptionsBuilder()
         .proxy(proxyUrl)
         .verifySsl(false)
@@ -874,9 +906,10 @@ private final class HopCounter: @unchecked Sendable {
 
   /* One client instance is shared by 50 child tasks in flight at once. Each call sends its own X-Call-Id, and the
      mock server echoes the request it received, so every response must carry the id of the call that got it. */
-  @Test
-  func
-    testBhvTransport800OneClientSharedBy50ConcurrentCallsReturnsEachCallTheResponseToItsOwnRequest()
+  // bhv: transport800
+  @Test(
+    "one client shared by 50 concurrent calls returns each call the response to its own request")
+  func testOneClientSharedBy50ConcurrentCallsReturnsEachCallTheResponseToItsOwnRequest()
     async throws
   {
     let client = try DefaultApiClient(transportOptions: nil)
@@ -911,9 +944,8 @@ private final class HopCounter: @unchecked Sendable {
      fails as a NetworkError with status 0 before any HTTP response. The mock's
      certificate is signed by the fixture CA, which no system trusts. */
   @Test(arguments: [false, true])
-  func testBhvTransport023TheDefaultTransportRejectsACertificateFromAnUntrustedCA(explicit: Bool)
-    async throws
-  {
+  // bhv: transport023
+  func testTheDefaultTransportRejectsACertificateFromAnUntrustedCA(explicit: Bool) async throws {
     let client = try DefaultApiClient(
       transportOptions: explicit ? TransportOptionsBuilder().verifySsl(true).build() : nil)
     let error = await #expect(throws: NetworkError.self) {
@@ -927,9 +959,9 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A session the caller supplies receives the request with the SDK's own user agent applied, and a timeout that
      the SDK puts on the request ends a call the server does not answer in time. */
-  @Test func testBhvTransport040InjectedHttpClientReceivesTheRequestWithSdkDefaultsApplied()
-    async throws
-  {
+  // bhv: transport040
+  @Test("injected http client receives the request with sdk defaults applied")
+  func testInjectedHttpClientReceivesTheRequestWithSdkDefaultsApplied() async throws {
     let server = try LoopbackServer { request, _ in
       request.target == "/slow"
         ? LoopbackResponse(status: 200, body: Data("{}".utf8), delay: 6) : .ok()
@@ -950,9 +982,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A caller-supplied HTTP client's own default headers are sent on the wire with each request. */
-  @Test
-  func testBhvMisc267ACallerSuppliedHTTPClientsOwnDefaultHeadersAreSentOnTheWireWithEachRequest()
-    async throws
+  // bhv: misc267
+  @Test("a caller supplied HTTP clients own default headers are sent on the wire with each request")
+  func testACallerSuppliedHTTPClientsOwnDefaultHeadersAreSentOnTheWireWithEachRequest() async throws
   {
     let server = try LoopbackServer { _, _ in .ok() }
     defer { server.stop() }
@@ -969,8 +1001,9 @@ private final class HopCounter: @unchecked Sendable {
 
   /* With no CA certificate configured, a server certificate is checked against the platform's default trust
      store; the mock server's fixture CA is not in it, so the connection is refused. */
-  @Test
-  func testBhvMisc038WithNoCACertificateConfiguredCertificatesAreVerifiedAgainstThePlatformStore()
+  // bhv: misc038
+  @Test("with no CA certificate configured certificates are verified against the platform store")
+  func testWithNoCACertificateConfiguredCertificatesAreVerifiedAgainstThePlatformStore()
     async throws
   {
     let client = try DefaultApiClient(transportOptions: TransportOptionsBuilder().build())
@@ -983,9 +1016,10 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A text/plain response is returned as the raw text and never decoded, even when it looks like base64. */
-  @Test
-  func
-    testBhvOperations161ATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64()
+  // bhv: operations161
+  @Test(
+    "a text plain response is returned as raw text and never decoded even if it looks like base 64")
+  func testATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64()
     async throws
   {
     let server = try LoopbackServer { _, _ in
@@ -998,7 +1032,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(response.body == "aGVsbG8=")
   }
 
-  @Test func testBhvTransport024TimesOutOnSlowEndpoint() async throws {
+  // bhv: transport024
+  @Test("times out on slow endpoint")
+  func testTimesOutOnSlowEndpoint() async throws {
     let transport = try TransportOptionsBuilder().timeout(1000).build()
     let client = try DefaultApiClient(transportOptions: transport)
     let error = await #expect(throws: NetworkTimeoutError.self) {
@@ -1012,9 +1048,9 @@ private final class HopCounter: @unchecked Sendable {
   /* A TLS or certificate failure is reported as a network error on the first attempt and is never retried: the
      mock server's certificate is signed by the fixture CA, which no system trusts, and a retried call would wait
      at least 1.1 seconds of backoff before its second attempt. */
-  @Test
-  func testBhvMisc170ATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried()
-    async throws
+  // bhv: misc170
+  @Test("ATLS or certificate failure is a network error on the first attempt and is never retried")
+  func testATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried() async throws
   {
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().maxRetries(2).build())
@@ -1028,7 +1064,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(DefaultApiClient.isTlsFailure(cause), "\(cause.code): \(cause.localizedDescription)")
   }
 
-  @Test func testBhvTransport012InjectsCustomUserAgentHeader() async throws {
+  // bhv: transport012
+  @Test("injects custom user agent header")
+  func testInjectsCustomUserAgentHeader() async throws {
     let transport = try TransportOptionsBuilder().userAgent("MyApp/1.0").build()
     let client = try DefaultApiClient(transportOptions: transport)
     let response = try await client.sendRequest(
@@ -1037,7 +1075,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(try echoedHeaders(response)["user-agent"] as? String == "MyApp/1.0")
   }
 
-  @Test func testBhvTransport014InjectsXRequestIDHeaderWithUUIDFormat() async throws {
+  // bhv: transport014
+  @Test("injects x request ID header with UUID format")
+  func testInjectsXRequestIDHeaderWithUUIDFormat() async throws {
     let transport = try TransportOptionsBuilder().injectRequestID(true).build()
     let client = try DefaultApiClient(transportOptions: transport)
     let response = try await client.sendRequest(
@@ -1048,7 +1088,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(requestId.range(of: uuidPattern, options: .regularExpression) != nil)
   }
 
-  @Test func testBhvTransport008GeneratesUniqueXRequestIDPerRequest() async throws {
+  // bhv: transport008
+  @Test("generates unique x request ID per request")
+  func testGeneratesUniqueXRequestIDPerRequest() async throws {
     let transport = try TransportOptionsBuilder().injectRequestID(true).build()
     let client = try DefaultApiClient(transportOptions: transport)
     var ids: [String] = []
@@ -1060,7 +1102,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(ids[0] != ids[1])
   }
 
-  @Test func testBhvTransport011IncludesTransportLevelDefaultHeaders() async throws {
+  // bhv: transport011
+  @Test("includes transport level default headers")
+  func testIncludesTransportLevelDefaultHeaders() async throws {
     let transport = try TransportOptionsBuilder()
       .defaultHeader(name: "X-Custom", value: "custom-value")
       .build()
@@ -1071,9 +1115,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(try echoedHeaders(response)["x-custom"] as? String == "custom-value")
   }
 
-  @Test func testBhvMisc299AHeaderSetByTheCallerIsSentWithItsOwnValueOverridingTheTransportDefault()
-    async throws
-  {
+  // bhv: misc299
+  @Test("a header set by the caller is sent with its own value overriding the transport default")
+  func testAHeaderSetByTheCallerIsSentWithItsOwnValueOverridingTheTransportDefault() async throws {
     let transport = try TransportOptionsBuilder()
       .defaultHeader(name: "Accept", value: "text/plain")
       .build()
@@ -1085,8 +1129,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(try echoedHeaders(response)["accept"] as? String == "application/json")
   }
 
-  @Test func testBhvLangswift025ARedirectIsFollowedToItsTargetWhenRedirectsAreEnabled() async throws
-  {
+  // bhv: langswift025
+  @Test("a redirect is followed to its target when redirects are enabled")
+  func testARedirectIsFollowedToItsTargetWhenRedirectsAreEnabled() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(true).build()
     let client = try DefaultApiClient(transportOptions: transport)
     let response = try await client.sendRequest(
@@ -1095,7 +1140,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A client built with the default options follows a redirect, because nothing suppresses it. */
-  @Test func testBhvRedirects017Psr18FollowsRedirectWhenNotSuppressed() async throws {
+  // bhv: redirects017
+  @Test("psr 18 follows redirect when not suppressed")
+  func testPsr18FollowsRedirectWhenNotSuppressed() async throws {
     let client = try DefaultApiClient(transportOptions: nil)
     let response = try await client.sendRequest(
       method: "GET", url: chasmHttpUrl + "/test/redirect/302", headers: [:], body: nil)
@@ -1103,7 +1150,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(try echo(response)["method"] as? String == "GET")
   }
 
-  @Test func testBhvRedirects007ReturnsRedirectResponseWhenDisabled() async throws {
+  // bhv: redirects007
+  @Test("returns redirect response when disabled")
+  func testReturnsRedirectResponseWhenDisabled() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(false).build()
     let client = try DefaultApiClient(transportOptions: transport)
     let response = try await client.sendRequest(
@@ -1113,7 +1162,9 @@ private final class HopCounter: @unchecked Sendable {
 
   /* The chain /test/redirect/chain/1 takes three hops: a limit of one is
      exhausted and throws, a limit of five completes. */
-  @Test func testBhvRedirects026ThrowsApiExceptionWhenMaxRedirectsIsExceeded() async throws {
+  // bhv: redirects026
+  @Test("throws api exception when max redirects is exceeded")
+  func testThrowsApiExceptionWhenMaxRedirectsIsExceeded() async throws {
     let tight = try TransportOptionsBuilder().followRedirects(true).maxRedirects(1).build()
     let tightClient = try DefaultApiClient(transportOptions: tight)
     let error = await #expect(throws: ApiError.self) {
@@ -1129,10 +1180,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(response.statusCode == 200)
   }
 
-  @Test
-  func testBhvLangswift026AMultipartFormBodyWithATextFieldAndAFilePartIsSentAsMultipartFormData()
-    async throws
-  {
+  // bhv: langswift026
+  @Test("a multipart form body with a text field and a file part is sent as multipart form data")
+  func testAMultipartFormBodyWithATextFieldAndAFilePartIsSentAsMultipartFormData() async throws {
     let client = DefaultApiClient()
     let formFields: [String: Any] = [
       "description": "A test file", "file": Data("file content".utf8),
@@ -1147,9 +1197,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(echoed.contains("file content"))
   }
 
-  @Test func testBhvSerializationwire026MultipartFieldNameWithCrlfRejectedOnStringValue()
-    async throws
-  {
+  // bhv: serializationwire026
+  @Test("multipart field name with crlf rejected on string value")
+  func testMultipartFieldNameWithCrlfRejectedOnStringValue() async throws {
     let client = DefaultApiClient()
     let badField: [String: Any] = ["name\r\nInjected: yes": "value"]
     await #expect(throws: (any Error).self) {
@@ -1158,9 +1208,9 @@ private final class HopCounter: @unchecked Sendable {
     }
   }
 
-  @Test func testBhvLifecycle036ClosingAClientASecondTimeRaisesNoErrorAndReleasesNothingFurther()
-    async throws
-  {
+  // bhv: lifecycle036
+  @Test("closing a client a second time raises no error and releases nothing further")
+  func testClosingAClientASecondTimeRaisesNoErrorAndReleasesNothingFurther() async throws {
     let client = DefaultApiClient()
     client.close()
     client.close()
@@ -1175,7 +1225,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(reason.contains("closed"))
   }
 
-  @Test func testBhvRedirects002ARedirectChainInsideTheBudgetCompletes() async throws {
+  // bhv: redirects002
+  @Test("a redirect chain inside the budget completes")
+  func testARedirectChainInsideTheBudgetCompletes() async throws {
     let transport = try TransportOptionsBuilder().followRedirects(true).maxRedirects(5).build()
     let client = try DefaultApiClient(transportOptions: transport)
     let response = try await client.sendRequest(
@@ -1185,10 +1237,9 @@ private final class HopCounter: @unchecked Sendable {
 
   /* With verification on, the request to the bare loopback address is held to the certificate's
      names and the platform trust store, not accepted on the strength of the connection alone. */
-  @Test
-  func
-    testBhvTransport025WithCertificateVerificationOnAnAddressTheCertificateDoesNotNameIsRejected()
-    async throws
+  // bhv: transport025
+  @Test("with certificate verification on an address the certificate does not name is rejected")
+  func testWithCertificateVerificationOnAnAddressTheCertificateDoesNotNameIsRejected() async throws
   {
     var components = try #require(URLComponents(string: chasmHttpsUrl))
     components.host = "127.0.0.1"
@@ -1203,7 +1254,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* Nothing listens on port 1, so the connection is refused before any response. */
-  @Test func testBhvTransport032ConnectionRefusedRaisesNetworkError() async throws {
+  // bhv: transport032
+  @Test("connection refused raises network error")
+  func testConnectionRefusedRaisesNetworkError() async throws {
     let transport = try TransportOptionsBuilder().maxRetries(0).build()
     let client = try DefaultApiClient(transportOptions: transport)
     let error = await #expect(throws: NetworkError.self) {
@@ -1214,7 +1267,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(!(error is NetworkTimeoutError))
   }
 
-  @Test func testBhvTransport034DecompressesAValidGzipEncodedResponseBody() async throws {
+  // bhv: transport034
+  @Test("decompresses a valid gzip encoded response body")
+  func testDecompressesAValidGzipEncodedResponseBody() async throws {
     let client = DefaultApiClient()
     let response = try await client.sendRequest(
       method: "GET", url: chasmHttpUrl + "/test/compressed/gzip",
@@ -1224,9 +1279,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A transport failure names neither the host nor the query string it was sent to. */
-  @Test func testBhvMisc019ARequestTargetShownInAnErrorIsReducedToItsPathWithoutQueryOrFragment()
-    async throws
-  {
+  // bhv: misc019
+  @Test("a request target shown in an error is reduced to its path without query or fragment")
+  func testARequestTargetShownInAnErrorIsReducedToItsPathWithoutQueryOrFragment() async throws {
     let client = DefaultApiClient()
     let error = await #expect(throws: NetworkError.self) {
       _ = try await client.sendRequest(
@@ -1237,9 +1292,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A transport failure with no HTTP response keeps its underlying error as the cause. */
-  @Test func testBhvMisc024ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause()
-    async throws
-  {
+  // bhv: misc024
+  @Test("a transport failure keeps the underlying transport error reachable as its cause")
+  func testATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() async throws {
     let client = DefaultApiClient()
     let error = await #expect(throws: NetworkError.self) {
       _ = try await client.sendRequest(
@@ -1249,9 +1304,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A call whose task is already cancelled before it starts is rejected as a cancellation, never as a timeout. */
-  @Test func testBhvMisc035ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout()
-    async throws
-  {
+  // bhv: misc035
+  @Test("a call whose signal is already aborted is rejected with an abort error not a timeout")
+  func testACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout() async throws {
     let client = DefaultApiClient()
     let task = Task { () -> ApiHttpResponse in
       try await client.sendRequest(
@@ -1269,9 +1324,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A cancellation the caller makes surfaces as CancellationError and is never wrapped in the SDK's ApiError. */
-  @Test func testBhvMisc029ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError()
-    async throws
-  {
+  // bhv: misc029
+  @Test("a cancellation or deadline set by the caller surfaces as the callers own error")
+  func testACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError() async throws {
     let client = DefaultApiClient()
     let task = Task { () -> ApiHttpResponse in
       try await client.sendRequest(
@@ -1289,9 +1344,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A server presenting a certificate from a trusted CA is still rejected when the hostname does not match. */
-  @Test
-  func testBhvMisc268AServerCertificateFromATrustedCAIsStillRejectedWhenTheHostnameDoesNotMatch()
-    async throws
+  // bhv: misc268
+  @Test("a server certificate from a trusted CA is still rejected when the hostname does not match")
+  func testAServerCertificateFromATrustedCAIsStillRejectedWhenTheHostnameDoesNotMatch() async throws
   {
     var components = try #require(URLComponents(string: chasmHttpsUrl))
     components.host = "127.0.0.1"
@@ -1306,10 +1361,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A caller-supplied session carries every request of the SDK, with the URL and caller headers unchanged. */
-  @Test
-  func testBhvTransport081ACallerSuppliedHTTPClientIsTheOneEveryRequestIsSentThroughUnchanged()
-    async throws
-  {
+  // bhv: transport081
+  @Test("a caller supplied HTTP client is the one every request is sent through unchanged")
+  func testACallerSuppliedHTTPClientIsTheOneEveryRequestIsSentThroughUnchanged() async throws {
     do {
       let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, body: Data("ok".utf8))
       }
@@ -1357,10 +1411,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A brotli-encoded response is decoded before it is returned. */
-  @Test
-  func testBhvTransport004ABrResponseIsDecodedWithTheSDKCodecWhereAvailableOrARegisteredBrDecoder()
-    async throws
-  {
+  // bhv: transport004
+  @Test("a br response is decoded with the SDK codec where available or a registered br decoder")
+  func testABrResponseIsDecodedWithTheSDKCodecWhereAvailableOrARegisteredBrDecoder() async throws {
     let response = try await DefaultApiClient().sendRequest(
       method: "GET", url: chasmHttpUrl + "/test/compressed/br",
       headers: ["Accept-Encoding": "br"], body: nil)
@@ -1369,7 +1422,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A zstd-encoded response is decoded before it is returned. */
-  @Test func testBhvTransport006AZstdResponseBodyIsDecompressed() async throws {
+  // bhv: transport006
+  @Test("a zstd response body is decompressed")
+  func testAZstdResponseBodyIsDecompressed() async throws {
     let response = try await DefaultApiClient().sendRequest(
       method: "GET", url: chasmHttpUrl + "/test/compressed/zstd",
       headers: ["Accept-Encoding": "zstd"], body: nil)
@@ -1378,9 +1433,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A response body that is validly gzip-encoded is decoded before it is returned. */
-  @Test func testBhvTransport088AResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeItIsReturned()
-    async throws
-  {
+  // bhv: transport088
+  @Test("a response body that is validly gzip encoded is decoded before it is returned")
+  func testAResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeItIsReturned() async throws {
     let response = try await DefaultApiClient().sendRequest(
       method: "GET", url: chasmHttpUrl + "/test/compressed/gzip", headers: [:], body: nil)
     #expect(response.statusCode == 200)
@@ -1388,7 +1443,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A zlib-wrapped deflate response is decompressed. */
-  @Test func testBhvTransport035DecompressesAZlibWrappedDeflateResponse() async throws {
+  // bhv: transport035
+  @Test("decompresses a zlib wrapped deflate response")
+  func testDecompressesAZlibWrappedDeflateResponse() async throws {
     let zlib: [UInt8] = [
       0x78, 0x9C, 0xAB, 0x56, 0xCA, 0xCF, 0x56, 0xB2, 0x2A, 0x29, 0x2A, 0x4D, 0xAD, 0x05, 0x00,
       0x16, 0xE3, 0x04, 0x11,
@@ -1399,9 +1456,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A well-formed gzip or deflate stream whose decoded content is an empty string or zero is that content. */
-  @Test
-  func testBhvMisc039AWellFormedGzipOrDeflateStreamOfEmptyOrZeroContentIsReturnedAsThatContent()
-    async throws
+  // bhv: misc039
+  @Test("a well formed gzip or deflate stream of empty or zero content is returned as that content")
+  func testAWellFormedGzipOrDeflateStreamOfEmptyOrZeroContentIsReturnedAsThatContent() async throws
   {
     let gzipEmpty: [UInt8] = [
       0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF, 0x03, 0x00, 0x00, 0x00, 0x00,
@@ -1422,7 +1479,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A zstd body whose frame declares no decoded size is decoded completely, whatever its expansion ratio. */
-  @Test func testBhvTransport075AZstdFrameWithNoDeclaredSizeIsDecodedCompletely() async throws {
+  // bhv: transport075
+  @Test("a zstd frame with no declared size is decoded completely")
+  func testAZstdFrameWithNoDeclaredSizeIsDecodedCompletely() async throws {
     /* One frame of 174 bytes that expands to five million letters a, written by a streaming encoder so the
        frame header carries no content size. */
     let frame: [UInt8] = [
@@ -1588,7 +1647,9 @@ private final class HopCounter: @unchecked Sendable {
   // MARK: - Methods, bodies and Location handling
 
   /* A 303 turns a POST into a GET and drops its body. */
-  @Test func testBhvRedirects005Redirect303SwitchesToGETAndDropsBody() async throws {
+  // bhv: redirects005
+  @Test("redirect 303 switches to GET and drops body")
+  func testRedirect303SwitchesToGETAndDropsBody() async throws {
     let response = try await client().sendRequest(
       method: "POST", url: chasmHttpUrl + "/test/redirect/303",
       headers: ["Content-Type": "application/json"], body: "hello-body")
@@ -1599,7 +1660,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A 307 replays a multipart body to the redirected location. */
-  @Test func testBhvRetries012MultipartBodyReplayedOn307Redirect() async throws {
+  // bhv: retries012
+  @Test("multipart body replayed on 307 redirect")
+  func testMultipartBodyReplayedOn307Redirect() async throws {
     let formFields: [String: Any] = [
       "description": "hello",
       "file": Data("file-content-bytes".utf8),
@@ -1617,7 +1680,8 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A 3xx whose Location is absent or cannot be parsed is the response, not an exception. */
   @Test(arguments: ["no-location", "malformed-location"])
-  func testBhvRedirects010A3xxWhoseLocationIsAbsentOrUnparseableComesBackAsTheRedirectResponse(
+  // bhv: redirects010
+  func testA3xxWhoseLocationIsAbsentOrUnparseableComesBackAsTheRedirectResponse(
     path: String
   ) async throws {
     let response = try await client().sendRequest(
@@ -1626,9 +1690,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A final 3xx without a Location, reached when the redirect budget is used up, is returned. */
-  @Test func testBhvRedirects023ReturnsTheLast3xxWithoutALocationWhenTheRedirectBudgetIsUsedUp()
-    async throws
-  {
+  // bhv: redirects023
+  @Test("returns the last 3 xx without a location when the redirect budget is used up")
+  func testReturnsTheLast3xxWithoutALocationWhenTheRedirectBudgetIsUsedUp() async throws {
     let server = try LoopbackServer { _, position in
       position == 1 ? .redirect(302, to: "/landing") : .redirect(302, to: nil)
     }
@@ -1641,10 +1705,9 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A 307 or 308 that keeps the method sends the original body and Content-Type to the new location. */
   @Test(arguments: [307, 308])
-  func
-    testBhvRedirects038A307Or308RedirectKeepsTheMethodAndResendsTheOriginalBodyWithItsContentType(
-      status: Int
-    ) async throws
+  // bhv: redirects038
+  func testA307Or308RedirectKeepsTheMethodAndResendsTheOriginalBodyWithItsContentType(status: Int)
+    async throws
   {
     let landed = try await followUp(
       status: status, method: "POST", headers: ["Content-Type": "application/json"],
@@ -1657,9 +1720,10 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A redirect that turns a POST into a GET sends no Content-Length or Content-Type with it. */
   @Test(arguments: [301, 302, 303])
-  func testBhvRedirects041A301302Or303ThatTurnsAPOSTIntoAGETSendsNoContentLengthOrContentType(
-    status: Int
-  ) async throws {
+  // bhv: redirects041
+  func testA301302Or303ThatTurnsAPOSTIntoAGETSendsNoContentLengthOrContentType(status: Int)
+    async throws
+  {
     let landed = try await followUp(
       status: status, method: "POST", headers: ["Content-Type": "application/json"],
       body: Data("non-empty-body".utf8)
@@ -1670,9 +1734,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A 307 redirect of a bodyless POST keeps the request a POST and sends Content-Length zero. */
-  @Test func testBhvRedirects042A307RedirectOfABodylessPOSTStaysAPOSTAndSendsContentLengthZero()
-    async throws
-  {
+  // bhv: redirects042
+  @Test("a 307 redirect of a bodyless POST stays APOST and sends content length zero")
+  func testA307RedirectOfABodylessPOSTStaysAPOSTAndSendsContentLengthZero() async throws {
     let landed = try await followUp(status: 307, method: "POST") { source, _ in
       source.origin + "/landing"
     }
@@ -1681,9 +1745,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A relative Location is resolved against the URL of the request that received it. */
-  @Test
-  func
-    testBhvRedirects043ARelativeLocationIsResolvedAgainstTheURLOfTheRequestThatReceivedTheRedirect()
+  // bhv: redirects043
+  @Test("a relative location is resolved against the URL of the request that received the redirect")
+  func testARelativeLocationIsResolvedAgainstTheURLOfTheRequestThatReceivedTheRedirect()
     async throws
   {
     let landed = try await followUp(path: "/a/b/start") { _, _ in "../other/next" }
@@ -1691,17 +1755,17 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A Location that holds only a query keeps the path of the redirected request and replaces its query. */
-  @Test func testBhvMisc127ALocationHoldingOnlyAQueryKeepsTheRedirectedPathAndReplacesItsQuery()
-    async throws
-  {
+  // bhv: misc127
+  @Test("a location holding only a query keeps the redirected path and replaces its query")
+  func testALocationHoldingOnlyAQueryKeepsTheRedirectedPathAndReplacesItsQuery() async throws {
     let landed = try await followUp(path: "/v1/items/1?page=1") { _, _ in "?page=2" }
     #expect(landed.target == "/v1/items/1?page=2")
   }
 
   /* A 303 drops the request body and its Content-Length; a 307 forwards the body unchanged. */
-  @Test func testBhvMisc223ARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength()
-    async throws
-  {
+  // bhv: misc223
+  @Test("a redirect that turns the follow up into AGET drops the body and its length")
+  func testARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength() async throws {
     let dropped = try await followUp(
       status: 303, method: "POST", headers: ["Content-Type": "application/json"],
       body: Data("non-empty-body".utf8)
@@ -1719,9 +1783,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A request body is replayed across a 307 redirect that stays on plain http. */
-  @Test func testBhvMisc165ARequestBodyIsReplayedAcrossARedirectThatKeepsTheSamePlainTextScheme()
-    async throws
-  {
+  // bhv: misc165
+  @Test("a request body is replayed across a redirect that keeps the same plain text scheme")
+  func testARequestBodyIsReplayedAcrossARedirectThatKeepsTheSamePlainTextScheme() async throws {
     let landed = try await followUp(
       status: 307, method: "POST", headers: ["Content-Type": "application/json"],
       body: Data("{\"a\":1}".utf8)
@@ -1730,9 +1794,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A 307 resends the request body unchanged when the redirect keeps the scheme. */
-  @Test func testBhvRetries046ARequestBodyIsResentUnchangedWhenA307RedirectKeepsTheSameScheme()
-    async throws
-  {
+  // bhv: retries046
+  @Test("a request body is resent unchanged when a 307 redirect keeps the same scheme")
+  func testARequestBodyIsResentUnchangedWhenA307RedirectKeepsTheSameScheme() async throws {
     let landed = try await followUp(
       status: 307, method: "POST", headers: ["Content-Type": "application/json"],
       body: Data("payload".utf8)
@@ -1741,9 +1805,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A HEAD request that receives a 303 is followed as HEAD rather than converted to GET. */
-  @Test func testBhvMisc126AHEADRequestRedirectedWithA303IsFollowedAsHEADRatherThanConvertedToGET()
-    async throws
-  {
+  // bhv: misc126
+  @Test("AHEAD request redirected with a 303 is followed as HEAD rather than converted to GET")
+  func testAHEADRequestRedirectedWithA303IsFollowedAsHEADRatherThanConvertedToGET() async throws {
     let landed = try await followUp(status: 303, method: "HEAD") { source, _ in
       source.origin + "/elsewhere"
     }
@@ -1752,7 +1816,8 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A 300 or 305 response is returned as it is, even when it carries a Location header. */
   @Test(arguments: [300, 305])
-  func testBhvMisc133A300Or305ResponseIsReturnedAsItIsEvenWhenItCarriesALocationHeader(status: Int)
+  // bhv: misc133
+  func testA300Or305ResponseIsReturnedAsItIsEvenWhenItCarriesALocationHeader(status: Int)
     async throws
   {
     let server = try LoopbackServer { _, _ in .redirect(status, to: "/elsewhere") }
@@ -1764,9 +1829,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* With redirect following enabled, a 302 is followed and the final 200 is returned. */
-  @Test func testBhvMisc226WithRedirectsFollowedA302IsFollowedToItsTargetAndTheFinal200IsReturned()
-    async throws
-  {
+  // bhv: misc226
+  @Test("with redirects followed a 302 is followed to its target and the final 200 is returned")
+  func testWithRedirectsFollowedA302IsFollowedToItsTargetAndTheFinal200IsReturned() async throws {
     let server = try LoopbackServer { _, position in
       position == 1 ? .redirect(302, to: "/target") : .ok()
     }
@@ -1780,7 +1845,9 @@ private final class HopCounter: @unchecked Sendable {
   // MARK: - Credentials across origins
 
   /* A 302 to another origin drops every credential header, while ordinary headers still travel. */
-  @Test func testBhvRedirects012CrossOriginRedirectStripsSensitiveHeaders() async throws {
+  // bhv: redirects012
+  @Test("cross origin redirect strips sensitive headers")
+  func testCrossOriginRedirectStripsSensitiveHeaders() async throws {
     var headers = Self.credentialHeaders
     headers["X-Custom"] = "kept"
     let landed = try await followUp(headers: headers) { _, other in
@@ -1793,7 +1860,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* The spec-declared API key header is dropped on a cross-origin hop, the same as Authorization. */
-  @Test func testBhvRedirects011ApiKeyHeaderStrippedOnCrossOriginRedirect() async throws {
+  // bhv: redirects011
+  @Test("api key header stripped on cross origin redirect")
+  func testApiKeyHeaderStrippedOnCrossOriginRedirect() async throws {
     let landed = try await followUp(headers: Self.credentialHeaders) { _, other in
       other.alternateOrigin + "/landing"
     }
@@ -1802,9 +1871,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A different port is a different origin, even on the same host. */
-  @Test func testBhvRedirects033ARedirectToADifferentPortIsADifferentOriginAndDropsTheCredentials()
-    async throws
-  {
+  // bhv: redirects033
+  @Test("a redirect to a different port is a different origin and drops the credentials")
+  func testARedirectToADifferentPortIsADifferentOriginAndDropsTheCredentials() async throws {
     let landed = try await followUp(headers: Self.credentialHeaders) { _, other in
       other.origin + "/landing"
     }
@@ -1814,9 +1883,8 @@ private final class HopCounter: @unchecked Sendable {
 
   /* The same origin keeps its credentials, whether the Location is relative or absolute. */
   @Test(arguments: [false, true])
-  func testBhvRedirects013KeepsAuthorizationAndCookieOnASameOriginRedirect(absolute: Bool)
-    async throws
-  {
+  // bhv: redirects013
+  func testKeepsAuthorizationAndCookieOnASameOriginRedirect(absolute: Bool) async throws {
     let landed = try await followUp(headers: Self.credentialHeaders) { source, _ in
       absolute ? source.origin + "/landing" : "/landing"
     }
@@ -1826,7 +1894,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A default header that carries a credential is kept on a same-origin redirect. */
-  @Test func testBhvRedirects024SameOriginRedirectKeepsSensitiveHeaders() async throws {
+  // bhv: redirects024
+  @Test("same origin redirect keeps sensitive headers")
+  func testSameOriginRedirectKeepsSensitiveHeaders() async throws {
     let landed = try await followUp(
       builder: follow().defaultHeader(name: "X-Tenant-Token", value: "tenant-secret")
     ) { _, _ in "/landing" }
@@ -1834,9 +1904,11 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A cross-origin redirect removes the caller's own authorization header. */
-  @Test
-  func
-    testBhvRedirects044OnACrossOriginRedirectTheSDKKeepsItsOwnProxyCredentialAndDropsAuthorizationHeaders()
+  // bhv: redirects044
+  @Test(
+    "on a cross origin redirect the SDK keeps its own proxy credential and drops authorization headers"
+  )
+  func testOnACrossOriginRedirectTheSDKKeepsItsOwnProxyCredentialAndDropsAuthorizationHeaders()
     async throws
   {
     let landed = try await followUp(headers: ["Authorization": "Bearer caller-token"]) { _, other in
@@ -1846,9 +1918,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* Transport default headers are not sent on a request that goes to another origin after a redirect. */
-  @Test func testBhvMisc224TransportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect()
-    async throws
-  {
+  // bhv: misc224
+  @Test("transport default headers are not sent to another origin after a redirect")
+  func testTransportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() async throws {
     let landed = try await followUp(builder: follow().defaultHeader(name: "X-Team", value: "sdk")) {
       _, other in
       other.origin + "/landing"
@@ -1857,8 +1929,10 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A header set for one call that names a credential is removed when a redirect leaves the origin. */
-  @Test
-  func testBhvMisc132AHeaderSetForASingleCallIsTreatedAsACredentialHeaderWhenARedirectIsFollowed()
+  // bhv: misc132
+  @Test(
+    "a header set for a single call is treated as a credential header when a redirect is followed")
+  func testAHeaderSetForASingleCallIsTreatedAsACredentialHeaderWhenARedirectIsFollowed()
     async throws
   {
     let route = Route()
@@ -1879,18 +1953,19 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A credential header is removed on a cross-origin hop whatever the case its name was written in. */
   @Test(arguments: ["authorization", "AUTHORIZATION", "Authorization"])
-  func testBhvMisc182RemovingAHeaderMatchesItsNameInAnyLetterCaseSoEverySpellingOfItIsRemoved(
-    name: String
-  ) async throws {
+  // bhv: misc182
+  func testRemovingAHeaderMatchesItsNameInAnyLetterCaseSoEverySpellingOfItIsRemoved(name: String)
+    async throws
+  {
     let landed = try await followUp(headers: [name: "Bearer t"]) { _, other in other.origin + "/end"
     }
     #expect(absent("Authorization", from: landed))
   }
 
   /* A credential removed by a cross-origin hop is not restored when a later hop returns to the original origin. */
-  @Test func testBhvMisc130CredentialsRemovedByACrossOriginRedirectAreNotRestoredOnALaterReturn()
-    async throws
-  {
+  // bhv: misc130
+  @Test("credentials removed by a cross origin redirect are not restored on a later return")
+  func testCredentialsRemovedByACrossOriginRedirectAreNotRestoredOnALaterReturn() async throws {
     let route = Route()
     let server = try LoopbackServer { _, position in
       switch position {
@@ -1914,9 +1989,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A session the caller supplies still has the SDK's redirect rules applied to requests made through it. */
-  @Test func testBhvMisc131ASessionTheCallerSuppliesStillHasTheSDKsRedirectRulesApplied()
-    async throws
-  {
+  // bhv: misc131
+  @Test("a session the caller supplies still has the SD ks redirect rules applied")
+  func testASessionTheCallerSuppliesStillHasTheSDKsRedirectRulesApplied() async throws {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
     let landed = try await followUp(
@@ -1928,9 +2003,11 @@ private final class HopCounter: @unchecked Sendable {
   // MARK: - Limits and refusals
 
   /* A redirect past the limit raises a too-many-redirects error carrying the 3xx status and the canonical message. */
-  @Test
-  func
-    testBhvRedirects046ARedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus()
+  // bhv: redirects046
+  @Test(
+    "a redirect chain past the configured limit raises a too many redirects error with the 3 xx status"
+  )
+  func testARedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus()
     async throws
   {
     let server = try LoopbackServer { request, _ in
@@ -1950,7 +2027,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* Exceeding maxRedirects raises a typed ApiError instead of returning the last 3xx. */
-  @Test func testBhvRedirects018RaisesApiErrorWhenTheRedirectBudgetIsExhausted() async throws {
+  // bhv: redirects018
+  @Test("raises api error when the redirect budget is exhausted")
+  func testRaisesApiErrorWhenTheRedirectBudgetIsExhausted() async throws {
     let server = try LoopbackServer { _, _ in .redirect(302, to: "/loop") }
     defer { server.stop() }
     let error = await #expect(throws: ApiError.self) {
@@ -1962,8 +2041,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A Location that is not http or https is refused with a typed ApiError carrying the redirect status. */
-  @Test func testBhvRedirects020ARedirectToANonHttpOrHttpsSchemeRaisesAnAPIException() async throws
-  {
+  // bhv: redirects020
+  @Test("a redirect to a non http or https scheme raises an API exception")
+  func testARedirectToANonHttpOrHttpsSchemeRaisesAnAPIException() async throws {
     let server = try LoopbackServer { _, _ in .redirect(302, to: "ftp://files.example.org/data") }
     defer { server.stop() }
     let error = await #expect(throws: ApiError.self) {
@@ -1976,9 +2056,9 @@ private final class HopCounter: @unchecked Sendable {
         == DefaultApiClient.nonHttpRedirectMessage(next: "ftp://files.example.org/data"))
   }
 
-  @Test func testBhvRedirects055ARedirectToASchemeOtherThanHttpOrHttpsIsRefusedWithAnError()
-    async throws
-  {
+  // bhv: redirects055
+  @Test("a redirect to a scheme other than http or https is refused with an error")
+  func testARedirectToASchemeOtherThanHttpOrHttpsIsRefusedWithAnError() async throws {
     let server = try LoopbackServer { _, _ in .redirect(302, to: "ftp://files.example.org/data") }
     defer { server.stop() }
     let session = URLSession(configuration: .ephemeral)
@@ -1992,9 +2072,9 @@ private final class HopCounter: @unchecked Sendable {
         == DefaultApiClient.nonHttpRedirectMessage(next: "ftp://files.example.org/data"))
   }
 
-  @Test func testBhvMisc265ARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus()
-    async throws
-  {
+  // bhv: misc265
+  @Test("a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status")
+  func testARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus() async throws {
     let server = try LoopbackServer { _, _ in .redirect(302, to: "ftp://files.example.org/data") }
     defer { server.stop() }
     let error = await #expect(throws: ApiError.self) {
@@ -2006,7 +2086,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* Redirect counting is scoped to one request: an over-limit request neither saves nor poisons the others. */
-  @Test func testBhvRedirects003ConcurrentRequestsDoNotShareTheirRedirectBudget() async throws {
+  // bhv: redirects003
+  @Test("concurrent requests do not share their redirect budget")
+  func testConcurrentRequestsDoNotShareTheirRedirectBudget() async throws {
     let server = try LoopbackServer { request, _ in
       if request.target.hasPrefix("/loop") { return .redirect(302, to: "/loop/next") }
       if request.target == "/one" { return .redirect(302, to: "/one/final") }
@@ -2035,10 +2117,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* One request's refusal, or its successful redirect, does not change the outcome of requests running with it. */
-  @Test
-  func testBhvRedirects047ARedirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests()
-    async throws
-  {
+  // bhv: redirects047
+  @Test("a redirect refusal in one request does not change the outcome of concurrent requests")
+  func testARedirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() async throws {
     let server = try LoopbackServer { request, _ in
       if request.target.hasPrefix("/loop") { return .redirect(302, to: "/loop/next") }
       if request.target == "/one" { return .redirect(302, to: "/one/final") }
@@ -2072,9 +2153,9 @@ private final class HopCounter: @unchecked Sendable {
   // MARK: - Dropped connections
 
   /* A network error before any response is received is retried, so a dropped connection produces a second request. */
-  @Test func testBhvMisc227ANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain()
-    async throws
-  {
+  // bhv: misc227
+  @Test("a network error before any response is retried so a dropped connection sends again")
+  func testANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain() async throws {
     let server = try LoopbackServer { _, position in position == 1 ? .dropped : .ok() }
     defer { server.stop() }
     let response = try await client().sendRequest(
@@ -2084,9 +2165,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A network failure raised after the connection drops keeps the underlying transport error as its cause. */
-  @Test func testBhvMisc282ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause()
-    async throws
-  {
+  // bhv: misc282
+  @Test("a network failure after the connection drops keeps the transport error as its cause")
+  func testANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause() async throws {
     let server = try LoopbackServer { _, _ in .dropped }
     defer { server.stop() }
     let error = await #expect(throws: NetworkError.self) {
@@ -2099,11 +2180,11 @@ private final class HopCounter: @unchecked Sendable {
   // MARK: - Scheme changes, put to the redirect delegate
 
   /* A 302 from HTTPS to plain HTTP is refused for a POST that carries a body, so the body is never sent in cleartext. */
-  @Test
-  func
-    testBhvRedirects001A302FromHttpsToHttpWithABodyIsRefusedBecauseTheBodyIsNeverReplayedInPlainText()
-    throws
-  {
+  // bhv: redirects001
+  @Test(
+    "a 302 from https to http with a body is refused because the body is never replayed in plain text"
+  )
+  func testA302FromHttpsToHttpWithABodyIsRefusedBecauseTheBodyIsNeverReplayedInPlainText() throws {
     let decision = try decide(
       status: 302, from: "https://example.com/start", to: "http://example.com/downgrade",
       method: "POST", headers: ["Content-Type": "application/json"], body: Data("payload".utf8))
@@ -2116,9 +2197,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A body is not replayed across a 301 from HTTPS to plain HTTP: the call fails instead. */
-  @Test func testBhvMisc124ARequestBodyIsNotReplayedAcrossA301FromHTTPSToHTTPAndTheCallFails()
-    throws
-  {
+  // bhv: misc124
+  @Test("a request body is not replayed across a 301 from HTTPS to HTTP and the call fails")
+  func testARequestBodyIsNotReplayedAcrossA301FromHTTPSToHTTPAndTheCallFails() throws {
     let decision = try decide(
       status: 301, from: "https://example.com/secure", to: "http://example.com/plain",
       method: "POST", headers: ["Content-Type": "application/json"], body: Data("{\"a\":1}".utf8))
@@ -2128,9 +2209,9 @@ private final class HopCounter: @unchecked Sendable {
 
   /* A 307 or 308 from HTTPS to plain HTTP with a body throws rather than replaying the body. */
   @Test(arguments: [307, 308])
-  func testBhvRetries010A307FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed(
-    status: Int
-  ) throws {
+  // bhv: retries010
+  func testA307FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed(status: Int) throws
+  {
     let decision = try decide(
       status: status, from: "https://example.com/start", to: "http://example.com/downgrade",
       method: "POST", headers: ["Content-Type": "application/json"], body: Data("payload".utf8))
@@ -2138,9 +2219,9 @@ private final class HopCounter: @unchecked Sendable {
     #expect(decision.refusal?.statusCode == status)
   }
 
-  @Test func testBhvRetries011A308FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed()
-    throws
-  {
+  // bhv: retries011
+  @Test("a 308 from https to http with a body raises an error since the body is never replayed")
+  func testA308FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed() throws {
     let decision = try decide(
       status: 308, from: "https://example.com/start", to: "http://example.com/downgrade",
       method: "POST", headers: ["Content-Type": "application/json"], body: Data("payload".utf8))
@@ -2149,10 +2230,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A request with a body is refused, with status 307, on an HTTPS to HTTP downgrade. */
-  @Test
-  func testBhvRetries051ARequestWithABodyFailsWithStatus307WhenARedirectDowngradesHttpsToHttp()
-    throws
-  {
+  // bhv: retries051
+  @Test("a request with a body fails with status 307 when a redirect downgrades https to http")
+  func testARequestWithABodyFailsWithStatus307WhenARedirectDowngradesHttpsToHttp() throws {
     let decision = try decide(
       status: 307, from: "https://example.com/start", to: "http://example.com/downgrade",
       method: "POST", headers: ["Content-Type": "application/json"], body: Data("payload".utf8))
@@ -2160,11 +2240,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A request with no body is followed from HTTPS to plain HTTP, keeping its method. */
-  @Test
-  func
-    testBhvRedirects039ABodylessRequestIsFollowedAcrossARedirectFromHttpsToHttpSinceNoBodyIsSent()
-    throws
-  {
+  // bhv: redirects039
+  @Test("a bodyless request is followed across a redirect from https to http since no body is sent")
+  func testABodylessRequestIsFollowedAcrossARedirectFromHttpsToHttpSinceNoBodyIsSent() throws {
     let decision = try decide(
       status: 307, from: "https://example.com/start", to: "http://example.com/plain",
       method: "POST")
@@ -2174,10 +2252,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A 303 from HTTPS to plain HTTP is followed, because that status sends the next request without a body. */
-  @Test
-  func testBhvRedirects040A303FromHttpsToHttpIsFollowedWhileA301Or302ThatCarriesABodyIsRefused()
-    throws
-  {
+  // bhv: redirects040
+  @Test("a 303 from https to http is followed while a 301 or 302 that carries a body is refused")
+  func testA303FromHttpsToHttpIsFollowedWhileA301Or302ThatCarriesABodyIsRefused() throws {
     let decision = try decide(
       status: 303, from: "https://example.com/start", to: "http://example.com/plain",
       method: "POST", body: Data("payload".utf8))
@@ -2187,7 +2264,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A 307 that upgrades HTTP to HTTPS is followed, and the request is repeated with its method and body. */
-  @Test func testBhvMisc125A307RedirectThatStaysOnOneSchemeOrUpgradesToHTTPSIsNotRefused() throws {
+  // bhv: misc125
+  @Test("a 307 redirect that stays on one scheme or upgrades to HTTPS is not refused")
+  func testA307RedirectThatStaysOnOneSchemeOrUpgradesToHTTPSIsNotRefused() throws {
     let decision = try decide(
       status: 307, from: "http://example.com/secure", to: "https://example.com/upgraded",
       method: "POST", headers: ["Content-Type": "application/json"], body: Data("{\"a\":1}".utf8))
@@ -2197,10 +2276,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* Authorization stays on a same-origin redirect and goes when the scheme changes, in either direction. */
-  @Test
-  func testBhvRedirects053AuthorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges()
-    throws
-  {
+  // bhv: redirects053
+  @Test("authorization is kept on same origin redirects and removed when the scheme changes")
+  func testAuthorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges() throws {
     let headers = ["Authorization": "Bearer secret"]
     let same = try decide(
       status: 302, from: "https://example.com/a", to: "https://example.com/b", headers: headers)
@@ -2214,11 +2292,9 @@ private final class HopCounter: @unchecked Sendable {
   }
 
   /* A redirect to the same origin spelled with its scheme's default port still keeps the Authorization header. */
-  @Test
-  func
-    testBhvRedirects037ARedirectToTheExplicitDefaultPortOfTheSameOriginKeepsTheAuthorizationHeader()
-    throws
-  {
+  // bhv: redirects037
+  @Test("a redirect to the explicit default port of the same origin keeps the authorization header")
+  func testARedirectToTheExplicitDefaultPortOfTheSameOriginKeepsTheAuthorizationHeader() throws {
     let decision = try decide(
       status: 302, from: "https://example.com/start", to: "https://example.com:443/landing",
       headers: ["Authorization": "Bearer secret-token"])

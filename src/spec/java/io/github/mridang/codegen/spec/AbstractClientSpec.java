@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.spec.parity.ParityReportParser;
 import io.github.mridang.codegen.spec.parity.ParityStore;
+import io.github.mridang.codegen.spec.parity.TestIdIndex;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,8 +57,14 @@ public abstract class AbstractClientSpec extends AbstractIntegrationSpec {
     } finally {
       /* Persist what the language ran, whatever happened, so the comparison spec
        * that runs after every client spec can compare the suites without running
-       * them again, and sees a run that wrote no report as zero tests. */
-      parityStore.write(ParityReportParser.parse(language, reportsDir, System.currentTimeMillis()));
+       * them again, and sees a run that wrote no report as zero tests. The
+       * behaviour id of each test is read from its metadata in the SDK's sources. */
+      parityStore.write(
+          ParityReportParser.parse(
+              language,
+              reportsDir,
+              System.currentTimeMillis(),
+              TestIdIndex.scan(language, tempOutputDir)));
       keepReports(reportsDir, language);
     }
 

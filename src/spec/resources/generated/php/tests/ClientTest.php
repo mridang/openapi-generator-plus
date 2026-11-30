@@ -20,76 +20,76 @@ beforeEach(function (): void {
     $this->authenticator = new BearerAuthenticator('/api/v3', 'test-token');
 });
 
-test('bhv lifecycle 012 construct with authenticator only', function (): void {
+test('construct with authenticator only', function (): void {
     $client = new Client($this->authenticator);
 
     expect($client)->toBeInstanceOf(Client::class);
-});
+})->group('lifecycle012');
 
-test('bhv lifecycle 010 construct with authenticator and nil transport options', function (): void {
+test('construct with authenticator and nil transport options', function (): void {
     // A null transport must fall back to the default builder output, so
     // constructing with an explicit null is equivalent to omitting it.
     $client = new Client($this->authenticator);
 
     expect($client)->toBeInstanceOf(Client::class);
-});
+})->group('lifecycle010');
 
-test('bhv lifecycle 011 construct with authenticator and transport options', function (): void {
+test('construct with authenticator and transport options', function (): void {
     $transport = TransportOptions::builder()->build();
 
     $client = new Client($this->authenticator, $transport);
 
     expect($client)->toBeInstanceOf(Client::class);
-});
+})->group('lifecycle011');
 
-test('bhv authbearer 028 a bearer token containing CRLF is rejected at construction', function (): void {
+test('a bearer token containing CRLF is rejected at construction', function (): void {
     expect(fn () => new BearerAuthenticator('/api/v3', "tok\r\nInjected: yes"))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authbearer028');
 
-test('bhv lifecycle 006 the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', function (): void {
+test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', function (): void {
     expect(fn () => new BearerAuthenticator('/api/v3', 'ñoño'))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('lifecycle006');
 
-test('bhv lifecycle 005 bearer rejects empty token', function (): void {
+test('bearer rejects empty token', function (): void {
     // An empty / whitespace-only token would emit "Authorization: Bearer "
     // (no credential), so it must be rejected at construction.
     expect(fn () => new BearerAuthenticator('/api/v3', ''))
         ->toThrow(\InvalidArgumentException::class);
     expect(fn () => new BearerAuthenticator('/api/v3', '   '))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('lifecycle005');
 
-test('bhv lifecycle 002 api key header rejects crlf and non ascii', function (): void {
+test('api key header rejects crlf and non ascii', function (): void {
     // RFC 7230 §3.2.6 — header field-value is HTAB / SP / VCHAR.
     // ApiKeyAuthenticator's HEADER location must reject anything
     // outside printable ASCII + TAB to prevent header injection
     // (\r\n) and silent UTF-8 mangling that varies per HTTP lib.
     expect(fn () => new ApiKeyAuthenticator('/api/v3', 'X-Api-Key', "abc\r\nInjected: yes", ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('lifecycle002');
 
-test('bhv lifecycle 004 the API key authenticator in header mode rejects CR LF and non ASCII characters', function (): void {
+test('the API key authenticator in header mode rejects CR LF and non ASCII characters', function (): void {
     expect(fn () => new ApiKeyAuthenticator('/api/v3', 'X-Api-Key', 'kéy', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('lifecycle004');
 
-test('bhv lifecycle 003 api key query accepts non ascii', function (): void {
+test('api key query accepts non ascii', function (): void {
     // Non-header locations accept arbitrary chars.
     $auth = new ApiKeyAuthenticator('/api/v3', 'api_key', 'kéy', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'kéy']);
-});
+})->group('lifecycle003');
 
-test('bhv lifecycle 001 api groups are accessible', function (): void {
+test('api groups are accessible', function (): void {
     $client = new Client($this->authenticator);
 
     expect($client->pet)->toBeInstanceOf(\PetstoreClient\Api\PetApi::class);
     expect($client->problems)->toBeInstanceOf(\PetstoreClient\Api\ProblemsApi::class);
     expect($client->store)->toBeInstanceOf(\PetstoreClient\Api\StoreApi::class);
-});
+})->group('lifecycle001');
 
-test('bhv langphp 055 an injected API client is shared by every API group of a client', function (): void {
+test('an injected API client is shared by every API group of a client', function (): void {
     // A custom ApiClient passed to the facade must be the exact instance every
     // API group sends through — this is the seam that lets a Psr18ApiClient (or
     // any bespoke transport) replace the bundled DefaultApiClient.
@@ -118,9 +118,9 @@ test('bhv langphp 055 an injected API client is shared by every API group of a c
     expect($property->getValue($client->problems))->toBe($stub);
     $property = (new \ReflectionClass(\PetstoreClient\Api\StoreApi::class))->getProperty('apiClient');
     expect($property->getValue($client->store))->toBe($stub);
-});
+})->group('langphp055');
 
-test('bhv lifecycle 017 with Token takes a token provider instead of a token', function (): void {
+test('with Token takes a token provider instead of a token', function (): void {
     /* The facade's withToken() takes a static string; a rotating token goes
      * through a provider on the bearer authenticator handed to withAuthenticator(). */
     $authenticator = new BearerAuthenticator('/api/v3', null, fn (): string => 'rotating-token');
@@ -128,9 +128,9 @@ test('bhv lifecycle 017 with Token takes a token provider instead of a token', f
     $client = Client::withAuthenticator($authenticator);
 
     expect($client)->toBeInstanceOf(Client::class);
-});
+})->group('lifecycle017');
 
-test('bhv lifecycle 007 close on a client with a supplied transport leaves that transport usable', function (): void {
+test('close on a client with a supplied transport leaves that transport usable', function (): void {
     $stub = new class implements ApiClient {
         public int $sent = 0;
 
@@ -162,9 +162,9 @@ test('bhv lifecycle 007 close on a client with a supplied transport leaves that 
     $stub->sendRequest('GET', 'http://example.com/ping', [], null);
     expect($stub->closes)->toBe(0);
     expect($stub->sent)->toBe(1);
-});
+})->group('lifecycle007');
 
-test('bhv lifecycle 013 fails when the client is built with no token and no variable', function (): void {
+test('fails when the client is built with no token and no variable', function (): void {
     $client = new Client($this->authenticator);
     $client->close();
     $client->close();
@@ -184,7 +184,7 @@ test('bhv lifecycle 013 fails when the client is built with no token and no vari
     assert($transport instanceof ApiClient);
     expect(fn () => $transport->sendRequest('GET', 'http://example.com/ping', [], null))
         ->toThrow(\LogicException::class, 'closed');
-});
+})->group('lifecycle013');
 
 /**
  * A transport that counts how often it was asked to send and to close.
@@ -223,7 +223,7 @@ function newRecordingTransport(): array
     return [$transport, $counts];
 }
 
-test('bhv lifecycle 035 a request after close fails with the closed client error and never reaches the transport', function (): void {
+test('a request after close fails with the closed client error and never reaches the transport', function (): void {
     [$transport, $counts] = newRecordingTransport();
     $client = new Client($this->authenticator, null, $transport);
     $client->close();
@@ -233,9 +233,9 @@ test('bhv lifecycle 035 a request after close fails with the closed client error
     expect(fn () => $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null))
         ->toThrow(\LogicException::class, 'client closed');
     expect($counts->sent)->toBe(0);
-});
+})->group('lifecycle035');
 
-test('bhv streaming 021 closing the client cancels open streams and the next read raises the closed client error', function (): void {
+test('closing the client cancels open streams and the next read raises the closed client error', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Transfer-Encoding: chunked');
         chunk($socket, 'tick');
@@ -257,18 +257,18 @@ test('bhv streaming 021 closing the client cancels open streams and the next rea
     expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'client closed');
     expect(fn (): mixed => $open->invoke($api, 'GET', '/items/events', [], [], null, ['application/octet-stream'], null))
         ->toThrow(\LogicException::class, 'client closed');
-});
+})->group('streaming021');
 
-test('bhv lifecycle 009 closing a client never closes a transport the caller supplied', function (): void {
+test('closing a client never closes a transport the caller supplied', function (): void {
     [$transport, $counts] = newRecordingTransport();
     $client = new Client($this->authenticator, null, $transport);
     $client->close();
     $client->close();
 
     expect($counts->closes)->toBe(0);
-});
+})->group('lifecycle009');
 
-test('bhv langphp 056 a client that has not been closed still sends requests', function (): void {
+test('a client that has not been closed still sends requests', function (): void {
     [$transport, $counts] = newRecordingTransport();
     $client = new Client($this->authenticator, null, $transport);
 
@@ -276,22 +276,22 @@ test('bhv langphp 056 a client that has not been closed still sends requests', f
     $method = new \ReflectionMethod($api, 'invokeApiForResult');
     $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null);
     expect($counts->sent)->toBe(1);
-});
+})->group('langphp056');
 
-test('bhv lifecycle 026 a client built with no credential at all is refused', function (): void {
+test('a client built with no credential at all is refused', function (): void {
     expect(fn () => new Client())
         ->toThrow(\InvalidArgumentException::class, 'at least one security scheme');
-});
+})->group('lifecycle026');
 
-test('bhv lifecycle 015 takes one optional keyword credential per security scheme named after it', function (): void {
+test('takes one optional keyword credential per security scheme named after it', function (): void {
     $credential = new BearerAuthenticator('/api/v3', 'scheme-token');
     $client = new Client(petStoreBasic: $credential);
 
     $property = (new \ReflectionClass(\PetstoreClient\Api\BaseApi::class))->getProperty('schemeAuthenticators');
     expect($property->getValue($client->pet))->toBe(['petStoreBasic' => $credential]);
-});
+})->group('lifecycle015');
 
-test('bhv transport 081 a caller supplied HTTP client is the one every request is sent through unchanged', function (): void {
+test('a caller supplied HTTP client is the one every request is sent through unchanged', function (): void {
     $factory = new Psr17Factory();
     $responses = [];
     for ($i = 0; $i < 50; $i++) {
@@ -319,51 +319,51 @@ test('bhv transport 081 a caller supplied HTTP client is the one every request i
         }
     }
     expect($stub->requests)->toHaveCount(count($clients));
-});
+})->group('transport081');
 
-test('bhv lifecycle 024 a supplied HTTP client conflicts with sdk proxy and tls settings', function (TransportOptions $options): void {
+test('a supplied HTTP client conflicts with sdk proxy and tls settings', function (TransportOptions $options): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
         ->toThrow(\InvalidArgumentException::class, 'conflict');
-})->with([
+})->group('lifecycle024')->with([
     'proxy' => [fn () => TransportOptions::builder()->proxy('http://proxy:3128')->build()],
     'ca bundle' => [fn () => TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build()],
     'tls verification off' => [fn () => TransportOptions::builder()->verifySsl(false)->build()],
 ]);
 
-test('bhv transport 078 a caller HTTP client or connection is refused at construction when a proxy is also configured', function (): void {
+test('a caller HTTP client or connection is refused at construction when a proxy is also configured', function (): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
     $options = TransportOptions::builder()->proxy('http://proxy:3128')->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
         ->toThrow(\InvalidArgumentException::class, 'conflict');
-});
+})->group('transport078');
 
-test('bhv transport 079 turning off certificate verification fails at construction on a client that cannot honour it', function (): void {
+test('turning off certificate verification fails at construction on a client that cannot honour it', function (): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
     $options = TransportOptions::builder()->verifySsl(false)->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
         ->toThrow(\InvalidArgumentException::class, 'conflict');
-});
+})->group('transport079');
 
-test('bhv transport 080 a proxy setting the client cannot apply fails construction rather than being dropped', function (): void {
+test('a proxy setting the client cannot apply fails construction rather than being dropped', function (): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
     $options = TransportOptions::builder()->proxy('http://proxy.example.com:8080')->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('transport080');
 
-test('bhv lifecycle 016 with token fails when no token provider or environment variable gives one', function (): void {
+test('with token fails when no token provider or environment variable gives one', function (): void {
     expect(fn () => Client::withToken('/api/v3', ''))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('lifecycle016');
 
 /**
  * A transport that records the URL and the headers of the last request it was asked to send.
@@ -402,7 +402,7 @@ function newCapturingTransport(): array
     return [$transport, $seen];
 }
 
-test('bhv lifecycle 028 an explicit host and token win over the environment', function (): void {
+test('an explicit host and token win over the environment', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
     putenv($name . '=from-environment');
@@ -418,9 +418,9 @@ test('bhv lifecycle 028 an explicit host and token win over the environment', fu
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
-});
+})->group('lifecycle028');
 
-test('bhv lifecycle 032 a token passed to the client is preferred to the one in the environment', function (): void {
+test('a token passed to the client is preferred to the one in the environment', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
     putenv($name . '=from-environment');
@@ -435,9 +435,9 @@ test('bhv lifecycle 032 a token passed to the client is preferred to the one in 
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
-});
+})->group('lifecycle032');
 
-test('bhv lifecycle 030 the base URL comes from the default authenticator then the first scheme credential', function (): void {
+test('the base URL comes from the default authenticator then the first scheme credential', function (): void {
     $default = new BearerAuthenticator('https://default.example.com', 'tok');
     $scheme = new BearerAuthenticator('https://scheme.example.com', 'tok');
 
@@ -447,9 +447,9 @@ test('bhv lifecycle 030 the base URL comes from the default authenticator then t
     $property = (new \ReflectionClass(\PetstoreClient\Api\BaseApi::class))->getProperty('config');
     expect($property->getValue($withDefault->pet))->toHaveProperty('baseUrl', 'https://default.example.com');
     expect($property->getValue($schemeOnly->pet))->toHaveProperty('baseUrl', 'https://scheme.example.com');
-});
+})->group('lifecycle030');
 
-test('bhv auth 025 a credential that sends HTTP requests uses the clients transport', function (): void {
+test('a credential that sends HTTP requests uses the clients transport', function (): void {
     $transport = new class implements ApiClient {
         public int $sent = 0;
 
@@ -484,9 +484,9 @@ test('bhv auth 025 a credential that sends HTTP requests uses the clients transp
 
     expect($credential->getAuthHeaders())->toBe(['Authorization' => 'Bearer token-1']);
     expect($transport->sent)->toBe(1);
-});
+})->group('auth025');
 
-test('bhv lifecycle 038 a caller transport with no close operation is valid and closing repeatedly succeeds', function (): void {
+test('a caller transport with no close operation is valid and closing repeatedly succeeds', function (): void {
     $psr18 = new StubPsr18Client(
         (new Psr17Factory())->createResponse(200),
         (new Psr17Factory())->createResponse(200)
@@ -499,18 +499,18 @@ test('bhv lifecycle 038 a caller transport with no close operation is valid and 
     $transport->sendRequest('GET', 'http://example.com/ping', [], null);
 
     expect($psr18->requests)->toHaveCount(1);
-});
+})->group('lifecycle038');
 
-test('bhv lifecycle 039 a client with no host or an empty token is refused at construction', function (): void {
+test('a client with no host or an empty token is refused at construction', function (): void {
     expect(fn () => Client::withToken('', 'valid-token'))
         ->toThrow(\InvalidArgumentException::class);
     expect(fn () => Client::withToken('/api/v3', ''))
         ->toThrow(\InvalidArgumentException::class);
     expect(Client::withToken('/api/v3', 'valid-token'))
         ->toBeInstanceOf(Client::class);
-});
+})->group('lifecycle039');
 
-test('bhv lifecycle 040 leaving the languages scoped disposal construct closes the client and its transport', function (): void {
+test('leaving the languages scoped disposal construct closes the client and its transport', function (): void {
     $client = new Client($this->authenticator);
 
     $property = (new \ReflectionClass(\PetstoreClient\Api\PetApi::class))->getProperty('apiClient');
@@ -519,9 +519,9 @@ test('bhv lifecycle 040 leaving the languages scoped disposal construct closes t
     unset($client);
     expect(fn () => $transport->sendRequest('GET', 'http://example.com/ping', [], null))
         ->toThrow(\LogicException::class, 'closed');
-});
+})->group('lifecycle040');
 
-test('bhv config 025 an empty base URL or token environment value counts as unset and fails naming it', function (): void {
+test('an empty base URL or token environment value counts as unset and fails naming it', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
     putenv($name . '=');
@@ -531,9 +531,9 @@ test('bhv config 025 an empty base URL or token environment value counts as unse
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
-});
+})->group('config025');
 
-test('bhv mocking 001 every API group has an interface listing its operations and the with http info variants', function (): void {
+test('every API group has an interface listing its operations and the with http info variants', function (): void {
     expect((new \ReflectionClass(\PetstoreClient\Api\PetApi::class))->implementsInterface(\PetstoreClient\Api\PetApiInterface::class))->toBeTrue();
     $petListed = get_class_methods(\PetstoreClient\Api\PetApiInterface::class);
     expect($petListed)->toContain('addPet')->toContain('addPetWithHttpInfo');
@@ -614,7 +614,7 @@ test('bhv mocking 001 every API group has an interface listing its operations an
     expect($storeListed)->toContain('traceMemo')->toContain('traceMemoWithHttpInfo');
     expect($storeListed)->toContain('watchNoticesStream');
     expect($storeListed)->toContain('watchOrdersStream');
-});
+})->group('mocking001');
 
 /**
  * @param class-string $class
@@ -633,16 +633,16 @@ function declaredPublicMethodNames(string $class): array
     return $names;
 }
 
-test('bhv mocking 002 the group interface lists exactly the public operations of the group class', function (): void {
+test('the group interface lists exactly the public operations of the group class', function (): void {
     expect(declaredPublicMethodNames(\PetstoreClient\Api\PetApiInterface::class))
         ->toBe(declaredPublicMethodNames(\PetstoreClient\Api\PetApi::class));
     expect(declaredPublicMethodNames(\PetstoreClient\Api\ProblemsApiInterface::class))
         ->toBe(declaredPublicMethodNames(\PetstoreClient\Api\ProblemsApi::class));
     expect(declaredPublicMethodNames(\PetstoreClient\Api\StoreApiInterface::class))
         ->toBe(declaredPublicMethodNames(\PetstoreClient\Api\StoreApi::class));
-});
+})->group('mocking002');
 
-test('bhv mocking 007 the top level client interface exposes every group as its group interface plus close', function (): void {
+test('the top level client interface exposes every group as its group interface plus close', function (): void {
     $client = new Client($this->authenticator);
 
     expect($client)->toBeInstanceOf(\PetstoreClient\ClientInterface::class);
@@ -662,9 +662,9 @@ test('bhv mocking 007 the top level client interface exposes every group as its 
     $client->close();
 
     expect(fn () => $client->pet->getPetById(1))->toThrow(\LogicException::class, 'closed');
-});
+})->group('mocking007');
 
-test('bhv mocking 008 a fake client built from fake groups never opens a connection and closing it does not fail', function (): void {
+test('a fake client built from fake groups never opens a connection and closing it does not fail', function (): void {
     $fake = new class implements \PetstoreClient\ClientInterface {
         public int $closed = 0;
 
@@ -696,9 +696,9 @@ test('bhv mocking 008 a fake client built from fake groups never opens a connect
     $fake->close();
 
     expect($fake->closed)->toBe(2);
-});
+})->group('mocking008');
 
-test('bhv langphp 057 a call hook given to the client is passed to every API group', function (): void {
+test('a call hook given to the client is passed to every API group', function (): void {
     $hook = new RecordingCallHook();
     $client = new Client($this->authenticator, null, null, callHook: $hook);
 
@@ -720,9 +720,9 @@ test('bhv langphp 057 a call hook given to the client is passed to every API gro
         }
     }
     expect($configs)->not->toBe([]);
-});
+})->group('langphp057');
 
-test('bhv lifecycle 045 closing the SDK client does not close an HTTP client or session the caller supplied', function (): void {
+test('closing the SDK client does not close an HTTP client or session the caller supplied', function (): void {
     [$transport, $counts] = newRecordingTransport();
     $client = new Client($this->authenticator, null, $transport);
     $client->close();
@@ -730,30 +730,30 @@ test('bhv lifecycle 045 closing the SDK client does not close an HTTP client or 
     expect(fn () => $transport->sendRequest('GET', 'http://example.com/ping', [], null))
         ->not->toThrow(\LogicException::class);
     expect($counts->closes)->toBe(0);
-});
+})->group('lifecycle045');
 
-test('bhv lifecycle 041 supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', function (TransportOptions $options): void {
+test('supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', function (TransportOptions $options): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
         ->toThrow(\InvalidArgumentException::class, 'conflict');
-})->with([
+})->group('lifecycle041')->with([
     'proxy' => [TransportOptions::builder()->proxy('http://proxy:3128')->build()],
     'ca bundle' => [TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build()],
     'tls verification off' => [TransportOptions::builder()->verifySsl(false)->build()],
 ]);
 
-test('bhv misc 042 a custom HTTP connection with TLS verification disabled is refused when options are built', function (): void {
+test('a custom HTTP connection with TLS verification disabled is refused when options are built', function (): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
     $options = TransportOptions::builder()->verifySsl(false)->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
         ->toThrow(\InvalidArgumentException::class, 'verifySsl');
-});
+})->group('misc042');
 
-test('bhv misc 186 a non connection HTTP connection value or one with a CA bundle is refused when built', function (): void {
+test('a non connection HTTP connection value or one with a CA bundle is refused when built', function (): void {
     expect(fn () => newUnchecked(Client::class, [$this->authenticator, null, new \stdClass()]))
         ->toThrow(\TypeError::class);
 
@@ -763,23 +763,23 @@ test('bhv misc 186 a non connection HTTP connection value or one with a CA bundl
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
         ->toThrow(\InvalidArgumentException::class, 'conflict');
-});
+})->group('misc186');
 
-test('bhv misc 188 a client reports itself as closed only after close has been called on it', function (): void {
+test('a client reports itself as closed only after close has been called on it', function (): void {
     $client = new Client($this->authenticator);
     expect($client->isClosed())->toBeFalse();
     $client->close();
     expect($client->isClosed())->toBeTrue();
-});
+})->group('misc188');
 
-test('bhv misc 203 calling close on a client that is already closed does nothing and raises no error', function (): void {
+test('calling close on a client that is already closed does nothing and raises no error', function (): void {
     $client = new Client($this->authenticator);
     $client->close();
     $client->close();
     expect($client->isClosed())->toBeTrue();
-});
+})->group('misc203');
 
-test('bhv misc 204 a client built without a required host or token fails at once with a missing credential error', function (): void {
+test('a client built without a required host or token fails at once with a missing credential error', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
     putenv($name);
@@ -789,9 +789,9 @@ test('bhv misc 204 a client built without a required host or token fails at once
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
-});
+})->group('misc204');
 
-test('bhv misc 205 when a credential is found nowhere the error names the variable that should supply it', function (): void {
+test('when a credential is found nowhere the error names the variable that should supply it', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
     putenv($name);
@@ -801,15 +801,15 @@ test('bhv misc 205 when a credential is found nowhere the error names the variab
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
-});
+})->group('misc205');
 
-test('bhv misc 206 a client built with only a default authenticator takes its host from that authenticator', function (): void {
+test('a client built with only a default authenticator takes its host from that authenticator', function (): void {
     $client = new Client(new BearerAuthenticator('https://only-default.example.com', 'tok'));
     $property = (new \ReflectionClass(\PetstoreClient\Api\BaseApi::class))->getProperty('config');
     expect($property->getValue($client->pet))->toHaveProperty('baseUrl', 'https://only-default.example.com');
-});
+})->group('misc206');
 
-test('bhv misc 207 a credential not passed to the constructor is read from the matching environment variable', function (): void {
+test('a credential not passed to the constructor is read from the matching environment variable', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
     putenv($name . '=from-environment');
@@ -819,9 +819,9 @@ test('bhv misc 207 a credential not passed to the constructor is read from the m
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
-});
+})->group('misc207');
 
-test('bhv misc 208 an environment variable set to an empty value is treated as unset by the implicit authenticator', function (): void {
+test('an environment variable set to an empty value is treated as unset by the implicit authenticator', function (): void {
     $name = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
     $previous = getenv($name);
     putenv($name . '=');
@@ -831,9 +831,9 @@ test('bhv misc 208 an environment variable set to an empty value is treated as u
     } finally {
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
-});
+})->group('misc208');
 
-test('bhv misc 071 a client level credential that needs the HTTP transport receives the clients own transport', function (): void {
+test('a client level credential that needs the HTTP transport receives the clients own transport', function (): void {
     $credential = new class ('/api/v3', 'tok') extends BearerAuthenticator implements HttpAwareAuthenticator {
         public ?ApiClient $received = null;
 
@@ -846,9 +846,9 @@ test('bhv misc 071 a client level credential that needs the HTTP transport recei
     $property = (new \ReflectionClass(\PetstoreClient\Api\BaseApi::class))->getProperty('apiClient');
 
     expect($property->getValue($client->pet))->toBe($credential->received);
-});
+})->group('misc071');
 
-test('bhv misc 072 each API group of a client holds the default and scheme credentials it was built with', function (): void {
+test('each API group of a client holds the default and scheme credentials it was built with', function (): void {
     $default = new BearerAuthenticator('https://default.example.com', 'tok');
     $scheme = new BearerAuthenticator('https://scheme.example.com', 'tok');
     $client = new Client($default, petStoreBasic: $scheme);
@@ -858,9 +858,9 @@ test('bhv misc 072 each API group of a client holds the default and scheme crede
 
     expect($authenticator->getValue($client->pet))->toBe($default);
     expect(array_values((array) $schemes->getValue($client->pet)))->toBe([$scheme]);
-});
+})->group('misc072');
 
-test('bhv misc 073 the client provides a generated wrapper class for every security scheme the spec declares', function (): void {
+test('the client provides a generated wrapper class for every security scheme the spec declares', function (): void {
     expect(class_exists(\PetstoreClient\Auth\PetStoreBasicAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\AdminBasicAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\ArchiveDigestAuthenticator::class))->toBeTrue();
@@ -877,16 +877,16 @@ test('bhv misc 073 the client provides a generated wrapper class for every secur
     expect(class_exists(\PetstoreClient\Auth\OAuth\BrowserAuthImplicitAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\OAuth\DeviceAuthDeviceAuthorizationAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\OAuth\SsoAuthAuthenticator::class))->toBeTrue();
-});
+})->group('misc073');
 
-test('bhv misc 075 a credential keyed to a scheme the API does not declare is refused when the client is built', function (): void {
+test('a credential keyed to a scheme the API does not declare is refused when the client is built', function (): void {
     $credential = new BearerAuthenticator('/api/v3', 'tok');
 
     expect(fn () => (new \ReflectionClass(Client::class))->newInstanceArgs(['undeclaredScheme' => $credential]))
         ->toThrow(\Error::class, 'undeclaredScheme');
-});
+})->group('misc075');
 
-test('bhv transport 092 a caller supplied HTTP client or connection pool receives the SDKs request', function (): void {
+test('a caller supplied HTTP client or connection pool receives the SDKs request', function (): void {
     $factory = new Psr17Factory();
     $responses = [];
     for ($i = 0; $i < 50; $i++) {
@@ -914,4 +914,4 @@ test('bhv transport 092 a caller supplied HTTP client or connection pool receive
         }
     }
     expect($stub->requests)->toHaveCount(count($clients));
-});
+})->group('transport092');

@@ -23,6 +23,8 @@ import java.nio.file.Path;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -33,7 +35,9 @@ class MetadataTest {
   private final ObjectSerializer serializer = new ObjectSerializer();
 
   @Test
-  void bhvModels008SerializeEmptyMetadata() {
+  @Tag("models008")
+  @DisplayName("serialize empty metadata")
+  void serializeEmptyMetadata() {
     Metadata metadata = Metadata.builder().build();
 
     String json = serializer.serialize(metadata);
@@ -42,7 +46,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels003DeserializeEmptyObject() {
+  @Tag("models003")
+  @DisplayName("deserialize empty object")
+  void deserializeEmptyObject() {
     String json = "{}";
 
     Metadata metadata = serializer.deserialize(json, METADATA_TYPE);
@@ -51,7 +57,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels004DeserializesAdditionalStringProperties() {
+  @Tag("models004")
+  @DisplayName("deserializes additional string properties")
+  void deserializesAdditionalStringProperties() {
     String json = "{\"createdAt\":\"2024-01-01T00:00:00Z\",\"customField\":\"hello\"}";
     Metadata metadata = Objects.requireNonNull(serializer.deserialize(json, METADATA_TYPE));
 
@@ -62,7 +70,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels001UndeclaredKeysAreCapturedIntoAdditionalProperties() {
+  @Tag("models001")
+  @DisplayName("undeclared keys are captured into additional properties")
+  void undeclaredKeysAreCapturedIntoAdditionalProperties() {
     String json = "{\"createdAt\":\"2024-01-01T00:00:00Z\",\"undeclaredKey\":\"extra\"}";
     Metadata metadata = Objects.requireNonNull(serializer.deserialize(json, METADATA_TYPE));
 
@@ -71,7 +81,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels011TestRoundTripPreservesAdditionalProperties() {
+  @Tag("models011")
+  @DisplayName("test round trip preserves additional properties")
+  void testRoundTripPreservesAdditionalProperties() {
     Metadata metadata =
         Metadata.builder()
             .putAdditionalProperty("customField", "hello")
@@ -86,7 +98,10 @@ class MetadataTest {
   }
 
   @Test
-  void bhvLangjava028AdditionalPropertiesAreSetThroughTheBuilderAndTheObjectHasNoSetterForThem() {
+  @Tag("langjava028")
+  @DisplayName(
+      "additional properties are set through the builder and the object has no setter for them")
+  void additionalPropertiesAreSetThroughTheBuilderAndTheObjectHasNoSetterForThem() {
     assertThat(
             java.util.Arrays.stream(Metadata.class.getMethods())
                 .map(java.lang.reflect.Method::getName))
@@ -102,7 +117,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvLangjava029ABuilderAddsBulkAddsRemovesAndReplacesAdditionalProperties() {
+  @Tag("langjava029")
+  @DisplayName("a builder adds bulk adds removes and replaces additional properties")
+  void builderAddsBulkAddsRemovesAndReplacesAdditionalProperties() {
     Metadata.Builder builder =
         Metadata.builder()
             .putAllAdditionalProperties(java.util.Map.of("a", "1", "b", "2"))
@@ -118,7 +135,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels023UndeclaredKeysNamedLikeTheSDKsOwnMethodsAreKeptAsAdditionalProperties() {
+  @Tag("models023")
+  @DisplayName("undeclared keys named like the SD ks own methods are kept as additional properties")
+  void undeclaredKeysNamedLikeTheSDKsOwnMethodsAreKeptAsAdditionalProperties() {
     Metadata metadata =
         Objects.requireNonNull(
             serializer.deserialize(
@@ -131,7 +150,10 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels009AdditionalPropertiesWithADeclaredValueTypeAreExposedAsAStringKeyedMapOfIt() {
+  @Tag("models009")
+  @DisplayName(
+      "additional properties with a declared value type are exposed as a string keyed map of it")
+  void additionalPropertiesWithADeclaredValueTypeAreExposedAsAStringKeyedMapOfIt() {
     Metadata metadata = Metadata.builder().putAdditionalProperty("key", "value").build();
 
     java.util.Map<String, String> additionalProps = metadata.getAdditionalProperties();
@@ -139,8 +161,11 @@ class MetadataTest {
   }
 
   @Test
-  void
-      bhvModels704APatternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding() {
+  @Tag("models704")
+  @DisplayName(
+      "a pattern properties value schema types the extra properties and a wrong type fails"
+          + " decoding")
+  void patternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding() {
     com.example.petstore.models.Sensors sensors =
         java.util.Objects.requireNonNull(
             serializer.deserialize(
@@ -158,7 +183,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels005EqualityIncludesAdditionalProperties() {
+  @Tag("models005")
+  @DisplayName("equality includes additional properties")
+  void equalityIncludesAdditionalProperties() {
     Metadata first = Metadata.builder().putAdditionalProperty("customField", "hello").build();
     Metadata same = Metadata.builder().putAdditionalProperty("customField", "hello").build();
     Metadata differentValue =
@@ -171,7 +198,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvEquality001ModelsBuiltFromTheSameValuesAreEqualAndANestedChangeMakesThemUnequal() {
+  @Tag("equality001")
+  @DisplayName("models built from the same values are equal and a nested change makes them unequal")
+  void modelsBuiltFromTheSameValuesAreEqualAndANestedChangeMakesThemUnequal() {
     java.time.OffsetDateTime created = java.time.OffsetDateTime.parse("2024-01-01T00:00:00Z");
     Metadata first =
         Metadata.builder().createdAt(created).putAdditionalProperty("customField", "hello").build();
@@ -193,7 +222,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvEquality002ModelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThemUnequal() {
+  @Tag("equality002")
+  @DisplayName("models decoded from the same JSON are equal and a nested change makes them unequal")
+  void modelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThemUnequal() {
     String pet =
         "{\"name\":\"Rex\",\"photoUrls\":[\"a\"],\"category\":{\"id\":1,\"name\":\"Dogs\"},"
             + "\"tags\":[{\"id\":2,\"name\":\"calm\"}]}";
@@ -220,7 +251,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels010TestDeclaredPropertyWinsOverCollidingAdditionalProperty() {
+  @Tag("models010")
+  @DisplayName("test declared property wins over colliding additional property")
+  void testDeclaredPropertyWinsOverCollidingAdditionalProperty() {
     Metadata metadata =
         Metadata.builder()
             .createdAt(java.time.OffsetDateTime.parse("2024-01-01T00:00:00Z"))
@@ -233,7 +266,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels012ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
+  @Tag("models012")
+  @DisplayName("to string dumps the fields and the additional properties map")
+  void toStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
     Metadata metadata = Metadata.builder().putAdditionalProperty("customField", "hello").build();
 
     assertThat(metadata.toString())
@@ -241,14 +276,18 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels014OnceAModelIsBuiltItsPropertiesCannotBeReassigned() throws NoSuchFieldException {
+  @Tag("models014")
+  @DisplayName("once a model is built its properties cannot be reassigned")
+  void onceAModelIsBuiltItsPropertiesCannotBeReassigned() throws NoSuchFieldException {
     assertThat(
             java.lang.reflect.Modifier.isFinal(Metadata.class.getField("createdAt").getModifiers()))
         .isTrue();
   }
 
   @Test
-  void bhvLangjava030ABuilderSeededFromAnObjectCopiesItChangesOnePropertyAndKeepsTheRest() {
+  @Tag("langjava030")
+  @DisplayName("a builder seeded from an object copies it changes one property and keeps the rest")
+  void builderSeededFromAnObjectCopiesItChangesOnePropertyAndKeepsTheRest() {
     java.time.OffsetDateTime first = java.time.OffsetDateTime.parse("2024-01-01T00:00:00Z");
     java.time.OffsetDateTime second = java.time.OffsetDateTime.parse("2025-02-03T04:05:06Z");
     Metadata original =
@@ -263,7 +302,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvLangjava031ChangingABuilderAfterBuildLeavesTheObjectItBuiltUnchanged() {
+  @Tag("langjava031")
+  @DisplayName("changing a builder after build leaves the object it built unchanged")
+  void changingABuilderAfterBuildLeavesTheObjectItBuiltUnchanged() {
     Metadata.Builder builder = Metadata.builder().putAdditionalProperty("a", "1");
     Metadata built = builder.build();
 
@@ -273,7 +314,10 @@ class MetadataTest {
   }
 
   @Test
-  void bhvLangjava032ACollectionPropertyIsCopiedOnConstructionAndExposedAsAnUnmodifiableView() {
+  @Tag("langjava032")
+  @DisplayName(
+      "a collection property is copied on construction and exposed as an unmodifiable view")
+  void collectionPropertyIsCopiedOnConstructionAndExposedAsAnUnmodifiableView() {
     java.util.Set<String> urls = new java.util.LinkedHashSet<>(java.util.Set.of("u"));
     Pet pet = new Pet("Rex", urls);
 
@@ -285,14 +329,19 @@ class MetadataTest {
   }
 
   @Test
-  void bhvLangjava033ABuilderRefusesToBuildWithoutARequiredPropertyAndNamesItInTheError() {
+  @Tag("langjava033")
+  @DisplayName("a builder refuses to build without a required property and names it in the error")
+  void builderRefusesToBuildWithoutARequiredPropertyAndNamesItInTheError() {
     assertThatThrownBy(() -> Pet.builder().build())
         .isInstanceOf(NullPointerException.class)
         .hasMessage("name is required");
   }
 
   @Test
-  void bhvLangjava034RebuildingFromAnExistingObjectChangesOnePropertyAndKeepsEveryOtherProperty() {
+  @Tag("langjava034")
+  @DisplayName(
+      "rebuilding from an existing object changes one property and keeps every other property")
+  void rebuildingFromAnExistingObjectChangesOnePropertyAndKeepsEveryOtherProperty() {
     Pet original = Pet.builder().name("Rex").photoUrls(java.util.Set.of("u")).id(7L).build();
 
     Pet renamed = original.toBuilder().name("Max").build();
@@ -304,13 +353,16 @@ class MetadataTest {
   }
 
   @Test
-  void bhvLangjava035APropertyWithADefaultKeepsThatDefaultUntilItIsSet() {
+  @Tag("langjava035")
+  @DisplayName("a property with a default keeps that default until it is set")
+  void propertyWithADefaultKeepsThatDefaultUntilItIsSet() {
     assertThat(Order.builder().build().status).isEqualTo(Order.StatusEnum.PLACED);
   }
 
   @Test
-  void bhvModels006FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuotes()
-      throws IOException {
+  @Tag("models006")
+  @DisplayName("file header prints the info description without backslash escaped quotes")
+  void fileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuotes() throws IOException {
     java.util.List<Path> sources;
     try (java.util.stream.Stream<Path> walk = Files.walk(Path.of("src"))) {
       sources =
@@ -338,9 +390,9 @@ class MetadataTest {
   }
 
   @Test
-  void
-      bhvSerializationObject227AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities()
-          throws IOException {
+  @Tag("serializationobject227")
+  @DisplayName("a model external docs description is documented verbatim without HTML entities")
+  void modelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities() throws IOException {
     java.util.List<Path> found;
     try (java.util.stream.Stream<Path> walk = Files.walk(Path.of("src/main"))) {
       found =
@@ -354,7 +406,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels002DeclaresANonEmptyDescription() throws IOException {
+  @Tag("models002")
+  @DisplayName("declares a non empty description")
+  void declaresANonEmptyDescription() throws IOException {
     Path pom = Path.of("pom.xml");
     assertThat(Files.exists(pom)).as("pom.xml must exist at the project root").isTrue();
     String contents = Files.readString(pom);
@@ -364,8 +418,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvLangjava036TheLicenseNameAndURLInTheProjectManifestComeFromTheSameLicenseChoice()
-      throws IOException {
+  @Tag("langjava036")
+  @DisplayName("the license name and URL in the project manifest come from the same license choice")
+  void theLicenseNameAndURLInTheProjectManifestComeFromTheSameLicenseChoice() throws IOException {
     String contents = Files.readString(Path.of("pom.xml"));
     Matcher matcher =
         Pattern.compile("<license>\\s*<name>(.*?)</name>\\s*<url>(.*?)</url>").matcher(contents);
@@ -375,15 +430,17 @@ class MetadataTest {
   }
 
   @Test
-  void bhvMetadata001TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata()
-      throws IOException {
+  @Tag("metadata001")
+  @DisplayName("the README carries an API information section with the spec metadata")
+  void theREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() throws IOException {
     String readme = Files.readString(Path.of("README.md"));
     assertThat(readme).contains("## API information");
   }
 
   @Test
-  void bhvLangjava037EveryDependencyAGeneratedTestImportsIsDeclaredInTheProjectManifest()
-      throws IOException {
+  @Tag("langjava037")
+  @DisplayName("every dependency a generated test imports is declared in the project manifest")
+  void everyDependencyAGeneratedTestImportsIsDeclaredInTheProjectManifest() throws IOException {
     Path declared = Path.of(".openapi-generator", "DEV-DEPENDENCIES");
     assertThat(Files.exists(declared))
         .as(".openapi-generator/DEV-DEPENDENCIES must exist at the project root")
@@ -409,7 +466,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels007NoGeneratedModelCarriesALiteralExampleNullDocLine() throws IOException {
+  @Tag("models007")
+  @DisplayName("no generated model carries a literal example null doc line")
+  void noGeneratedModelCarriesALiteralExampleNullDocLine() throws IOException {
     Path model =
         Path.of("src", "main", "java")
             .resolve(Path.of("com.example.petstore.models".replace('.', '/')))
@@ -423,13 +482,17 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels013ANewlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull() {
+  @Tag("models013")
+  @DisplayName("a newly built models additional properties start as an empty collection never null")
+  void newlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull() {
     assertTrue(
         com.example.petstore.models.Metadata.builder().build().getAdditionalProperties().isEmpty());
   }
 
   @Test
-  void bhvModels015AChangedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal() {
+  @Tag("models015")
+  @DisplayName("a changed copy of a model keeps the additional properties of the original")
+  void changedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal() {
     com.example.petstore.models.Metadata original =
         com.example.petstore.models.Metadata.builder().putAdditionalProperty("k", "v").build();
     com.example.petstore.models.Metadata changed =
@@ -440,7 +503,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels016ACopyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt() {
+  @Tag("models016")
+  @DisplayName("a copy clears an optional field only when null is passed explicitly else keeps it")
+  void copyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt() {
     java.time.OffsetDateTime when = java.time.OffsetDateTime.parse("2024-01-01T00:00:00Z");
     com.example.petstore.models.Metadata set =
         com.example.petstore.models.Metadata.builder().createdAt(when).build();
@@ -449,7 +514,9 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels017ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue() {
+  @Tag("models017")
+  @DisplayName("a copy can set or clear an optional field and the original model keeps its value")
+  void copyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue() {
     com.example.petstore.models.Category original =
         com.example.petstore.models.Category.builder().name("x").build();
     com.example.petstore.models.Category changed = original.toBuilder().name("y").build();
@@ -458,7 +525,10 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels020ModelsWithTheSameFieldValuesCompareEqualAndHashAlikeSoASetStoresThemOnce() {
+  @Tag("models020")
+  @DisplayName(
+      "models with the same field values compare equal and hash alike so a set stores them once")
+  void modelsWithTheSameFieldValuesCompareEqualAndHashAlikeSoASetStoresThemOnce() {
     com.example.petstore.models.Category first =
         com.example.petstore.models.Category.builder().id(1L).build();
     com.example.petstore.models.Category second =
@@ -468,24 +538,34 @@ class MetadataTest {
   }
 
   @Test
-  void bhvModels021EachMemberOfAnIntegerBackedEnumCarriesItsDeclaredNumberAsItsValue() {
+  @Tag("models021")
+  @DisplayName("each member of an integer backed enum carries its declared number as its value")
+  void eachMemberOfAnIntegerBackedEnumCarriesItsDeclaredNumberAsItsValue() {
     assertEquals(3, com.example.petstore.models.Priority.NUMBER_3.getValue());
   }
 
   @Test
-  void bhvModels022AGeneratedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes() {
+  @Tag("models022")
+  @DisplayName("a generated model whose schema allows undeclared properties reports that it does")
+  void generatedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes() {
     assertNotNull(com.example.petstore.models.Metadata.builder().build().getAdditionalProperties());
   }
 
   @Test
-  void bhvMisc092PropertiesAreReadAndMatchedOnlyByTheirWireNameNeverByTheSDKsAttributeName() {
+  @Tag("misc092")
+  @DisplayName(
+      "properties are read and matched only by their wire name never by the SD ks attribute name")
+  void propertiesAreReadAndMatchedOnlyByTheirWireNameNeverByTheSDKsAttributeName() {
     Metadata metadata =
         serializer.deserialize("{\"createdAt\":\"2024-01-15T10:00:00Z\"}", METADATA_TYPE);
     assertEquals(java.time.OffsetDateTime.parse("2024-01-15T10:00:00Z"), metadata.createdAt);
   }
 
   @Test
-  void bhvMisc093AdditionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields() {
+  @Tag("misc093")
+  @DisplayName(
+      "additional properties with numeric names are written as members beside the named fields")
+  void additionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields() {
     Metadata metadata =
         serializer.deserialize(
             "{\"createdAt\":\"2024-01-15T10:00:00Z\",\"404\":\"missing\",\"500\":\"failed\"}",

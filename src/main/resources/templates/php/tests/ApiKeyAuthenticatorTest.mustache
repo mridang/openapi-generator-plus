@@ -8,47 +8,47 @@ use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\Auth\{{className}};
 {{/apiKeyScheme}}
 
-test('bhv authapikey 014 valid header key passes', function (): void {
+test('valid header key passes', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', 'abc123', ApiKeyLocation::HEADER);
     $headers = $auth->getAuthHeaders();
     expect($headers['X-API-Key'])->toBe('abc123');
-});
+})->group('authapikey014');
 
-test('bhv authapikey 016 valid query key passes', function (): void {
+test('valid query key passes', function (): void {
     // Non-header locations accept arbitrary chars.
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
-});
+})->group('authapikey016');
 
-test('bhv authapikey 009 QUERY location accepts a non ASCII key', function (): void {
+test('QUERY location accepts a non ASCII key', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'kéy', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'kéy']);
-});
+})->group('authapikey009');
 
-test('bhv authapikey 005 empty key header throws at construction', function (): void {
+test('empty key header throws at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', '', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey005');
 
-test('bhv authapikey 006 empty key query throws at construction', function (): void {
+test('empty key query throws at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'api_key', '', ApiKeyLocation::QUERY))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey006');
 
-test('bhv authapikey 004 empty key cookie throws at construction', function (): void {
+test('empty key cookie throws at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'session', '', ApiKeyLocation::COOKIE))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey004');
 
-test('bhv authapikey 017 whitespace only key throws at construction', function (): void {
+test('whitespace only key throws at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', '   ', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey017');
 
-test('bhv authapikey 011 rejects a key made only of ASCII whitespace such as a vertical tab', function (string $key): void {
+test('rejects a key made only of ASCII whitespace such as a vertical tab', function (string $key): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'api_key', $key, ApiKeyLocation::QUERY))
         ->toThrow(\InvalidArgumentException::class, 'must not be empty');
-})->with([
+})->group('authapikey011')->with([
     'space' => [' '],
     'tab' => ["\t"],
     'line feed' => ["\n"],
@@ -58,45 +58,45 @@ test('bhv authapikey 011 rejects a key made only of ASCII whitespace such as a v
     'mixed' => [" \t\f\v "],
 ]);
 
-test('bhv authapikey 001 a Unicode space is not blank and is a valid query key', function (string $key): void {
+test('a Unicode space is not blank and is a valid query key', function (string $key): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', $key, ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => $key]);
-})->with([
+})->group('authapikey001')->with([
     'no break space' => ["\u{00A0}"],
     'em space' => ["\u{2003}"],
 ]);
 
-test('bhv authapikey 003 crlf in query key throws at construction', function (): void {
+test('crlf in query key throws at construction', function (): void {
     // CR/LF/NUL are forbidden control characters in ALL locations.
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'api_key', "abc\r\n", ApiKeyLocation::QUERY))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey003');
 
-test('bhv authapikey 002 crlf in cookie key throws at construction', function (): void {
+test('crlf in cookie key throws at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'session', "abc\n", ApiKeyLocation::COOKIE))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey002');
 
-test('bhv authapikey 018 rejects a CR in a header API key value at construction', function (): void {
+test('rejects a CR in a header API key value at construction', function (): void {
     // RFC 7230 §3.2.6 — header field-value is HTAB / SP / VCHAR.
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', "abc\r\nInjected: yes", ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey018');
 
-test('bhv authapikey 008 HEADER location rejects a non ASCII key', function (): void {
+test('HEADER location rejects a non ASCII key', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', 'kéy', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('authapikey008');
 
-test('bhv authapikey 013 valid cookie key passes', function (): void {
+test('valid cookie key passes', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'session', 'abc123', ApiKeyLocation::COOKIE);
 
     expect($auth->getCookieParams())->toBe(['session' => 'abc123']);
     expect($auth->getAuthHeaders())->toBe([]);
     expect($auth->getQueryParams())->toBe([]);
-});
+})->group('authapikey013');
 
-test('bhv authapikey 012 the redacted repr shows the non secret fields and masks the key', function (): void {
+test('the redacted repr shows the non secret fields and masks the key', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', 'abc123', ApiKeyLocation::HEADER);
 
     $printR = print_r($auth, true);
@@ -105,9 +105,9 @@ test('bhv authapikey 012 the redacted repr shows the non secret fields and masks
     expect($printR)->toContain('[keyParamName] => X-API-Key');
     expect($printR)->toContain('[apiKey] => ***');
     expect($printR)->toContain('[location] => HEADER');
-});
+})->group('authapikey012');
 
-test('bhv authapikey 007 generated scheme wrappers emit their key at their spec location', function (): void {
+test('generated scheme wrappers emit their key at their spec location', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -133,9 +133,9 @@ test('bhv authapikey 007 generated scheme wrappers emit their key at their spec 
             ->toThrow(\InvalidArgumentException::class);
     }
     expect($wrappers)->toBeGreaterThan(0);
-});
+})->group('authapikey007');
 
-test('bhv authapikey 019 wrappers reject an empty key at construction', function (): void {
+test('wrappers reject an empty key at construction', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -149,9 +149,9 @@ test('bhv authapikey 019 wrappers reject an empty key at construction', function
             ->toThrow(\InvalidArgumentException::class, 'must not be empty');
     }
     expect($wrappers)->toBeGreaterThan(0);
-});
+})->group('authapikey019');
 
-test('bhv authapikey 020 every API key wrapper validates eagerly and redacts the key', function (): void {
+test('every API key wrapper validates eagerly and redacts the key', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -171,7 +171,7 @@ test('bhv authapikey 020 every API key wrapper validates eagerly and redacts the
         expect($dump)->not->toContain('wrapper-key-2');
     }
     expect($wrappers)->toBeGreaterThan(0);
-});
+})->group('authapikey020');
 
 {{#apiKeyScheme}}
 /**
@@ -199,28 +199,28 @@ function sentApiKeys(\{{invokerPackage}}\Auth\Authenticator $auth): array
     return array_values(array_merge($auth->getAuthHeaders(), $auth->getQueryParams(), $auth->getCookieParams()));
 }
 
-test('bhv authscheme 009 a credential passed explicitly wins over its environment variable', function (): void {
+test('a credential passed explicitly wins over its environment variable', function (): void {
     withApiKeyEnvironment('from-environment', function (): void {
         $auth = new {{className}}('https://api.example.com', 'explicit');
         expect(sentApiKeys($auth))->toBe(['explicit']);
     });
-});
+})->group('authscheme009');
 
-test('bhv serializationobject 187 an explicit key wins over the environment', function (): void {
+test('an explicit key wins over the environment', function (): void {
     withApiKeyEnvironment('from-environment', function (): void {
         $auth = new {{className}}('https://api.example.com', 'explicit');
         expect(sentApiKeys($auth))->toBe(['explicit']);
     });
-});
+})->group('serializationobject187');
 
-test('bhv authscheme 001 a scheme reads its own credential variables from the environment', function (): void {
+test('a scheme reads its own credential variables from the environment', function (): void {
     withApiKeyEnvironment('from-environment', function (): void {
         $auth = new {{className}}('https://api.example.com');
         expect(sentApiKeys($auth))->toBe(['from-environment']);
     });
-});
+})->group('authscheme001');
 
-test('bhv lifecycle 025 reads the environment once when the authenticator is built', function (): void {
+test('reads the environment once when the authenticator is built', function (): void {
     withApiKeyEnvironment('first', function (): void {
         $auth = new {{className}}('https://api.example.com');
         putenv('{{apiKeyEnv}}=second');
@@ -238,19 +238,19 @@ test('bhv lifecycle 025 reads the environment once when the authenticator is bui
         putenv($bearerPrevious === false ? $bearerName : $bearerName . '=' . $bearerPrevious);
     }
 {{/bearerScheme}}
-});
+})->group('lifecycle025');
 
-test('bhv authscheme 012 an empty API key scheme environment variable counts as unset and fails naming it', function (?string $value): void {
+test('an empty API key scheme environment variable counts as unset and fails naming it', function (?string $value): void {
     withApiKeyEnvironment($value, function (): void {
         expect(fn () => new {{className}}('https://api.example.com'))
             ->toThrow(\InvalidArgumentException::class, '{{apiKeyEnv}}');
     });
-})->with([
+})->group('authscheme012')->with([
     'unset' => [null],
     'empty' => [''],
 ]);
 
-test('bhv auth 003 an empty or unset environment variable counts as no value', function (): void {
+test('an empty or unset environment variable counts as no value', function (): void {
     withApiKeyEnvironment('', function (): void {
         expect(fn () => new {{className}}('https://api.example.com'))
             ->toThrow(\InvalidArgumentException::class, '{{apiKeyEnv}}');
@@ -259,9 +259,9 @@ test('bhv auth 003 an empty or unset environment variable counts as no value', f
         expect(fn () => new {{className}}('https://api.example.com'))
             ->toThrow(\InvalidArgumentException::class, '{{apiKeyEnv}}');
     });
-});
+})->group('auth003');
 
-test('bhv langphp 049 an explicit API key takes precedence over the environment variable and a key provider', function (): void {
+test('an explicit API key takes precedence over the environment variable and a key provider', function (): void {
     withApiKeyEnvironment('from-environment', function (): void {
         expect(sentApiKeys(new {{className}}('https://api.example.com', 'explicit')))->toBe(['explicit']);
         expect(sentApiKeys(new {{className}}('https://api.example.com')))->toBe(['from-environment']);
@@ -274,16 +274,16 @@ test('bhv langphp 049 an explicit API key takes precedence over the environment 
         fn (): string => 'from-provider'
     );
     expect(sentApiKeys($auth))->toBe(['from-provider']);
-});
+})->group('langphp049');
 
-test('bhv authscheme 002 explicit arguments need no environment', function (): void {
+test('explicit arguments need no environment', function (): void {
     withApiKeyEnvironment(null, function (): void {
         $auth = new {{className}}('https://api.example.com', 'explicit');
         expect(sentApiKeys($auth))->toBe(['explicit']);
     });
-});
+})->group('authscheme002');
 
-test('bhv auth 007 an authenticator reads only the environment variables it is told to read', function (): void {
+test('an authenticator reads only the environment variables it is told to read', function (): void {
     withApiKeyEnvironment('from-environment', function (): void {
         $message = '';
         try {
@@ -293,31 +293,31 @@ test('bhv auth 007 an authenticator reads only the environment variables it is t
         }
         expect($message)->toBe("API key for 'X-API-Key' is required: pass a key or a key provider");
     });
-});
+})->group('auth007');
 
-test('bhv auth 040 an environment variable that is set but empty is treated as unset', function (): void {
+test('an environment variable that is set but empty is treated as unset', function (): void {
     withApiKeyEnvironment('', function (): void {
         expect(fn () => new {{className}}('https://api.example.com'))
             ->toThrow(\InvalidArgumentException::class, '{{apiKeyEnv}}');
         expect(sentApiKeys(new {{className}}('https://api.example.com', 'explicit')))->toBe(['explicit']);
     });
-});
+})->group('auth040');
 
-test('bhv auth 041 a value passed to a constructor takes precedence over the same environment variable', function (): void {
+test('a value passed to a constructor takes precedence over the same environment variable', function (): void {
     withApiKeyEnvironment('from-environment', function (): void {
         expect(sentApiKeys(new {{className}}('https://api.example.com', 'explicit')))->toBe(['explicit']);
     });
-});
+})->group('auth041');
 
-test('bhv auth 042 an explicitly passed empty value is rejected by its own validation not the environment', function (): void {
+test('an explicitly passed empty value is rejected by its own validation not the environment', function (): void {
     withApiKeyEnvironment('from-environment', function (): void {
         expect(fn () => new {{className}}('https://api.example.com', ''))
             ->toThrow(\InvalidArgumentException::class, 'must not be empty');
     });
-});
+})->group('auth042');
 
 {{/apiKeyScheme}}
-test('bhv auth 005 a key from a provider function is obtained again for each request', function (): void {
+test('a key from a provider function is obtained again for each request', function (): void {
     $calls = 0;
     $auth = new ApiKeyAuthenticator(
         'https://api.example.com',
@@ -333,9 +333,9 @@ test('bhv auth 005 a key from a provider function is obtained again for each req
 
     expect($auth->getQueryParams())->toBe(['api_key' => 'rotated-1']);
     expect($auth->getQueryParams())->toBe(['api_key' => 'rotated-2']);
-});
+})->group('auth005');
 
-test('bhv misc 060 supplying both an API key and an API key provider is refused', function (): void {
+test('supplying both an API key and an API key provider is refused', function (): void {
     expect(fn () => new ApiKeyAuthenticator(
         'https://api.example.com',
         'X-API-Key',
@@ -343,18 +343,18 @@ test('bhv misc 060 supplying both an API key and an API key provider is refused'
         ApiKeyLocation::HEADER,
         fn (): string => 'b'
     ))->toThrow(\InvalidArgumentException::class, 'not both');
-});
+})->group('misc060');
 
-test('bhv authapikey 010 redacts the API key in to String', function (): void {
+test('redacts the API key in to String', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', 'key-secret-xyz', ApiKeyLocation::HEADER);
     expect(json_encode($auth))->not->toContain('key-secret-xyz');
     expect(print_r($auth, true))->not->toContain('key-secret-xyz');
-});
+})->group('authapikey010');
 
-test('bhv authapikey 015 valid query key is exposed in query params', function (): void {
+test('valid query key is exposed in query params', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
-});
+})->group('authapikey015');
 
 /**
  * Runs $body with each variable of $values set (null unsets it), then restores the previous values.
@@ -418,7 +418,7 @@ function assertApiKeyWrappersRefuseEmptyVariable(string $where): void
     expect($matched)->toBeGreaterThan(0);
 }
 
-test('bhv authapikey 021 an API key is read from the environment when none is passed and a passed key wins', function (): void {
+test('an API key is read from the environment when none is passed and a passed key wins', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -433,29 +433,29 @@ test('bhv authapikey 021 an API key is read from the environment when none is pa
         });
     }
     expect($wrappers)->toBeGreaterThan(0);
-});
+})->group('authapikey021');
 
-test('bhv authapikey 022 an API key is sent only at its own location and not at the other two', function (ApiKeyLocation $location): void {
+test('an API key is sent only at its own location and not at the other two', function (ApiKeyLocation $location): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', $location);
 
     expect($auth->getAuthHeaders() !== [])->toBe($location === ApiKeyLocation::HEADER);
     expect($auth->getQueryParams() !== [])->toBe($location === ApiKeyLocation::QUERY);
     expect($auth->getCookieParams() !== [])->toBe($location === ApiKeyLocation::COOKIE);
-})->with([
+})->group('authapikey022')->with([
     'header' => [ApiKeyLocation::HEADER],
     'query' => [ApiKeyLocation::QUERY],
     'cookie' => [ApiKeyLocation::COOKIE],
 ]);
 
-test('bhv authapikey 023 a cookie key accepts a non ASCII value', function (): void {
+test('a cookie key accepts a non ASCII value', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'session', 'kéy', ApiKeyLocation::COOKIE);
 
     expect($auth->getCookieParams())->toBe(['session' => 'kéy']);
     expect($auth->getAuthHeaders())->toBe([]);
     expect($auth->getQueryParams())->toBe([]);
-});
+})->group('authapikey023');
 
-test('bhv authapikey 025 generated API key scheme wrappers mask the key in their debug output', function (): void {
+test('generated API key scheme wrappers mask the key in their debug output', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -470,33 +470,33 @@ test('bhv authapikey 025 generated API key scheme wrappers mask the key in their
         expect(json_encode($auth))->not->toContain('wrapper-key-3');
     }
     expect($wrappers)->toBeGreaterThan(0);
-});
+})->group('authapikey025');
 
-test('bhv authscheme 005 an empty environment variable for the Api Key Header scheme counts as unset', function (): void {
+test('an empty environment variable for the Api Key Header scheme counts as unset', function (): void {
     assertApiKeyWrappersRefuseEmptyVariable('header');
-});
+})->group('authscheme005');
 
-test('bhv authscheme 006 an empty environment variable for the Api Key Query scheme counts as unset', function (): void {
+test('an empty environment variable for the Api Key Query scheme counts as unset', function (): void {
     assertApiKeyWrappersRefuseEmptyVariable('query');
-});
+})->group('authscheme006');
 
-test('bhv authscheme 007 an empty environment variable for the Session Cookie scheme counts as unset', function (): void {
+test('an empty environment variable for the Session Cookie scheme counts as unset', function (): void {
     assertApiKeyWrappersRefuseEmptyVariable('cookie');
-});
+})->group('authscheme007');
 
-test('bhv auth 006 an API key in a header is sent under the header name the spec declares', function (): void {
+test('an API key in a header is sent under the header name the spec declares', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Custom-Key', 'abc123', ApiKeyLocation::HEADER);
     expect($auth->getAuthHeaders())->toBe(['X-Custom-Key' => 'abc123']);
-});
+})->group('auth006');
 
-test('bhv auth 004 an authenticator with no credential source is refused at construction', function (): void {
+test('an authenticator with no credential source is refused at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', null, ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', null, ApiKeyLocation::HEADER, null))
         ->toThrow(\InvalidArgumentException::class);
-});
+})->group('auth004');
 
-test('bhv auth 016 every debug or repr form of an authenticator masks its secrets and names its own type', function (): void {
+test('every debug or repr form of an authenticator masks its secrets and names its own type', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', 'key-secret-789', ApiKeyLocation::HEADER);
 
     ob_start();
@@ -506,7 +506,7 @@ test('bhv auth 016 every debug or repr form of an authenticator masks its secret
     expect($varDump)->toContain('ApiKeyAuthenticator');
     expect($varDump)->not->toContain('key-secret-789');
     expect(print_r($auth, true))->toContain('ApiKeyAuthenticator');
-});
+})->group('auth016');
 
 /**
  * Builds a generated api key wrapper by its class name. The wrappers take their arguments
@@ -535,45 +535,45 @@ function apiKeyWrapperEnvVariable(string $class): string
     return $first;
 }
 
-test('bhv auth 031 an API key sender puts its key in the fixed header name and value exactly on the wire', function (): void {
+test('an API key sender puts its key in the fixed header name and value exactly on the wire', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', 'abc123', ApiKeyLocation::HEADER);
 
     expect($auth->getAuthHeaders())->toBe(['X-API-Key' => 'abc123']);
-});
+})->group('auth031');
 
-test('bhv auth 032 the session cookie authenticator sends the SESSION ID cookie with exact name and value', function (): void {
+test('the session cookie authenticator sends the SESSION ID cookie with exact name and value', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'SESSION_ID', 'abc123', ApiKeyLocation::COOKIE);
 
     expect($auth->getCookieParams())->toBe(['SESSION_ID' => 'abc123']);
-});
+})->group('auth032');
 
-test('bhv auth 034 an API key authenticator rejects an empty or blank key at construction', function (string $key): void {
+test('an API key authenticator rejects an empty or blank key at construction', function (string $key): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', $key, ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-})->with([
+})->group('auth034')->with([
     'empty' => [''],
     'blank' => ['   '],
 ]);
 
-test('bhv auth 035 a header value with a control or non ASCII character is rejected with an error', function (string $key): void {
+test('a header value with a control or non ASCII character is rejected with an error', function (string $key): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', $key, ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
-})->with([
+})->group('auth035')->with([
     'nul' => ["abc\0def"],
     'carriage return' => ["abc\rdef"],
     'line feed' => ["abc\ndef"],
     'non ascii' => ['kéy'],
 ]);
 
-test('bhv misc 057 an API key configured for one location is never sent at another location', function (): void {
+test('an API key configured for one location is never sent at another location', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', 'abc123', ApiKeyLocation::HEADER);
 
     expect($auth->getAuthHeaders())->toBe(['X-Api-Key' => 'abc123']);
     expect($auth->getQueryParams())->toBe([]);
     expect($auth->getCookieParams())->toBe([]);
-});
+})->group('misc057');
 
-test('bhv misc 189 the API key query wrapper sends its key as the api key query parameter on the wire', function (): void {
+test('the API key query wrapper sends its key as the api key query parameter on the wire', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
-});
+})->group('misc189');

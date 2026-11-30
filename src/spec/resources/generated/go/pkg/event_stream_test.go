@@ -125,17 +125,20 @@ func wantStrings(t *testing.T, got []string, want ...string) {
 	}
 }
 
-func TestBhvStreaming002_EventStream_AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines(t *testing.T) {
+// bhv: streaming002
+func TestEventStream_AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines(t *testing.T) {
 	t.Parallel()
 	wantStrings(t, linesOf(t, "a\n\n  \nb\nc\n"), "a", "b", "c")
 }
 
-func TestBhvStreaming003_EventStream_AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline(t *testing.T) {
+// bhv: streaming003
+func TestEventStream_AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline(t *testing.T) {
 	t.Parallel()
 	wantStrings(t, linesOf(t, "a\r\nb\r\nc"), "a", "b", "c")
 }
 
-func TestBhvStreaming004_EventStream_AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine(t *testing.T) {
+// bhv: streaming004
+func TestEventStream_AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine(t *testing.T) {
 	t.Parallel()
 	decode := func(line string) (int, error) {
 		number, err := strconv.Atoi(line)
@@ -165,7 +168,8 @@ func TestBhvStreaming004_EventStream_AJSONLinesLineThatDoesNotDecodeRaisesASeria
 	}
 }
 
-func TestBhvStreaming005_EventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream(t *testing.T) {
+// bhv: streaming005
+func TestEventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream(t *testing.T) {
 	t.Parallel()
 	lineStream := newJsonLinesStream(eventsResponse("ok\n"+strings.Repeat("x", 50)+"\nlater\n"), decodeText, 10, "GET", "/items")
 	var items []string
@@ -191,7 +195,8 @@ func TestBhvStreaming005_EventStream_ALineOrEventLongerThanTheLimitRaisesASerial
 	}
 }
 
-func TestBhvSse001_EventStream_AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault(t *testing.T) {
+// bhv: sse001
+func TestEventStream_AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault(t *testing.T) {
 	t.Parallel()
 	events := parseEvents(t, "id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n")
 	if len(events) != 2 {
@@ -216,7 +221,8 @@ func TestBhvSse001_EventStream_AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEven
 	}
 }
 
-func TestBhvSse002_EventStream_AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines(t *testing.T) {
+// bhv: sse002
+func TestEventStream_AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines(t *testing.T) {
 	t.Parallel()
 	events := parseEvents(t, ": a comment\ndata: one\n: another\ndata: two\n\n")
 	if len(events) != 1 || events[0].data != "one\ntwo" {
@@ -224,7 +230,8 @@ func TestBhvSse002_EventStream_AnSSEStreamJoinsConsecutiveDataLinesWithANewlineA
 	}
 }
 
-func TestBhvSse003_EventStream_AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds(t *testing.T) {
+// bhv: sse003
+func TestEventStream_AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds(t *testing.T) {
 	t.Parallel()
 	for name, end := range map[string]string{"LF": "\n", "CR": "\r", "CRLF": "\r\n"} {
 		events := parseEvents(t, "\xef\xbb\xbfdata: a"+end+"data:  b"+end+end)
@@ -237,7 +244,8 @@ func TestBhvSse003_EventStream_AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCR
 	}
 }
 
-func TestBhvSse004_EventStream_AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept(t *testing.T) {
+// bhv: sse004
+func TestEventStream_AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept(t *testing.T) {
 	t.Parallel()
 	parser := newSseParser(strings.NewReader("id: 9\n\n"), 1024, "")
 
@@ -251,7 +259,8 @@ func TestBhvSse004_EventStream_AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButI
 	}
 }
 
-func TestBhvSse005_EventStream_AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream(t *testing.T) {
+// bhv: sse005
+func TestEventStream_AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream(t *testing.T) {
 	t.Parallel()
 	number := func(data string) (int, error) {
 		parsed, err := strconv.Atoi(data)
@@ -284,7 +293,8 @@ func TestBhvSse005_EventStream_AnSSEDataPayloadThatDoesNotDecodeRaisesASerializa
 	}
 }
 
-func TestBhvSse008_EventStream_AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap(t *testing.T) {
+// bhv: sse008
+func TestEventStream_AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap(t *testing.T) {
 	t.Parallel()
 	retry, retryAfter := int64(250), 5*time.Second
 	for _, row := range []struct {
@@ -308,7 +318,8 @@ func TestBhvSse008_EventStream_AnSSEReconnectWaitsTheServerRetryValueElseADelayT
 	}
 }
 
-func TestBhvSse009_EventStream_AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure(t *testing.T) {
+// bhv: sse009
+func TestEventStream_AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure(t *testing.T) {
 	t.Parallel()
 	script := scripted("")
 	stream := sseOf(t, script.open, fast())
@@ -324,7 +335,8 @@ func TestBhvSse009_EventStream_AnSSEGETStreamStopsAfterFiveFailedReconnectsByDef
 	}
 }
 
-func TestBhvSse010_EventStream_AnSSEReconnectCounterResetsAfterAnEventIsReceived(t *testing.T) {
+// bhv: sse010
+func TestEventStream_AnSSEReconnectCounterResetsAfterAnEventIsReceived(t *testing.T) {
 	t.Parallel()
 	script := scripted("data: a\n\n", "data: b\n\n", "data: c\n\n", "")
 	stream := sseOf(t, script.open, withReconnects(fast(), 1))
@@ -338,7 +350,8 @@ func TestBhvSse010_EventStream_AnSSEReconnectCounterResetsAfterAnEventIsReceived
 	wantStrings(t, data, "a", "b", "c")
 }
 
-func TestBhvSse011_EventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse(t *testing.T) {
+// bhv: sse011
+func TestEventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse(t *testing.T) {
 	t.Parallel()
 	none := scripted(noContentResponse())
 	if data, err := dataOf(sseOf(t, none.open, fast())); err != nil || len(data) != 0 || len(none.lastIDs) != 1 {
@@ -360,7 +373,8 @@ func TestBhvSse011_EventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEve
 	}
 }
 
-func TestBhvSse014_EventStream_AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored(t *testing.T) {
+// bhv: sse014
+func TestEventStream_AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored(t *testing.T) {
 	t.Parallel()
 	parser := newSseParser(strings.NewReader("retry: 12x\nid: a\x00b\ndata: x\n\n"), 1024, "")
 
@@ -371,7 +385,8 @@ func TestBhvSse014_EventStream_AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNU
 	}
 }
 
-func TestBhvSse016_EventStream_AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody(t *testing.T) {
+// bhv: sse016
+func TestEventStream_AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody(t *testing.T) {
 	t.Parallel()
 	off := scripted("data: a\n\n", "data: b\n\n")
 	stream, err := openSse(context.Background(), off.open, decodeText, nil, fast(), true, false, "POST", "/events")
@@ -407,7 +422,8 @@ func TestBhvSse016_EventStream_AnSSERequestWithABodyIsReconnectedOnlyWhenReconne
 	}
 }
 
-func TestBhvSse017_EventStream_AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId(t *testing.T) {
+// bhv: sse017
+func TestEventStream_AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId(t *testing.T) {
 	t.Parallel()
 	script := scripted("data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", noContentResponse())
 
@@ -419,7 +435,8 @@ func TestBhvSse017_EventStream_AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpda
 	}
 }
 
-func TestBhvSse019_EventStream_AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded(t *testing.T) {
+// bhv: sse019
+func TestEventStream_AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded(t *testing.T) {
 	t.Parallel()
 	events := parseEvents(t, "data: whole\n\ndata: cut off\n")
 	if len(events) != 1 || events[0].data != "whole" {
@@ -430,7 +447,8 @@ func TestBhvSse019_EventStream_AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarde
 	}
 }
 
-func TestBhvSse021_EventStream_TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered(t *testing.T) {
+// bhv: sse021
+func TestEventStream_TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered(t *testing.T) {
 	t.Parallel()
 	terminator := "[DONE]"
 	stream, err := openSse(context.Background(), scripted("data: a\n\ndata: [DONE]\n\ndata: b\n\n").open, decodeText, &terminator, fast(), false, false, "GET", "/events")
@@ -446,7 +464,8 @@ func TestBhvSse021_EventStream_TheConfiguredSSETerminatorEndsTheStreamAndIsNotDe
 	}
 }
 
-func TestBhvSse022_EventStream_AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected(t *testing.T) {
+// bhv: sse022
+func TestEventStream_AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected(t *testing.T) {
 	t.Parallel()
 	script := scripted("event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n")
 	stream := sseOf(t, script.open, fast())
@@ -471,7 +490,8 @@ func TestBhvSse022_EventStream_AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndD
 	}
 }
 
-func TestBhvSse023_EventStream_AnUnknownSSEFieldIsIgnored(t *testing.T) {
+// bhv: sse023
+func TestEventStream_AnUnknownSSEFieldIsIgnored(t *testing.T) {
 	t.Parallel()
 	events := parseEvents(t, "mystery: 1\ndata: x\nanother\n\n")
 	if len(events) != 1 || events[0].data != "x" {

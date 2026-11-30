@@ -11,7 +11,8 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('ServerVariable', () {
     test(
-      'bhv servers 017 exposes the default value description and enum values',
+      'exposes the default value description and enum values',
+      tags: ['servers017'],
       () {
         // The default value is what ServerConfiguration falls back to when a
         // variable is left unset, so it must be carried through verbatim.
@@ -25,14 +26,14 @@ void main() {
       },
     );
 
-    test('bhv servers 016 empty enum values means any value allowed', () {
+    test('empty enum values means any value allowed', tags: ['servers016'], () {
       const variable = ServerVariable(defaultValue: 'prod');
 
       expect(variable.enumValues, isEmpty);
       expect(variable.description, isEmpty);
     });
 
-    test('bhv servers 018 enum Values are exposed for validation', () {
+    test('enum Values are exposed for validation', tags: ['servers018'], () {
       // ServerConfiguration validates overrides against this set, so the
       // enum list must surface exactly the allowed values.
       const variable = ServerVariable(
@@ -47,7 +48,8 @@ void main() {
     });
 
     test(
-      'bhv servers 019 enum does not contain a value outside the allowed set',
+      'enum does not contain a value outside the allowed set',
+      tags: ['servers019'],
       () {
         // An out-of-set value (e.g. "dev") is absent from the enum, which is
         // what drives ServerConfiguration to reject it.
@@ -61,7 +63,8 @@ void main() {
     );
 
     test(
-      'bhv servers 024 a server variable freezes its enum values so they cannot be mutated',
+      'a server variable freezes its enum values so they cannot be mutated',
+      tags: ['servers024'],
       () {
         // The list is passed growable on purpose: the SDK must freeze it itself.
         final variable = ServerVariable(
@@ -74,7 +77,8 @@ void main() {
     );
 
     test(
-      'bhv servers 027 two server variables built with the same default description and allowed values are equal',
+      'two server variables built with the same default description and allowed values are equal',
+      tags: ['servers027'],
       () {
         const first = ServerVariable(
           defaultValue: 'prod',

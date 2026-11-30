@@ -15,7 +15,7 @@ namespace PetstoreClient\Test;
 
 use PetstoreClient\Auth\CompositeAuthenticator;
 
-test('bhv langphp 058 a composite authenticator applies the headers query parameters and cookies of every member', function (): void {
+test('a composite authenticator applies the headers query parameters and cookies of every member', function (): void {
     $auth = new CompositeAuthenticator([
         new TestAuthenticator(headers: ['X-Key' => 'k'], queryParams: ['a' => '1'], cookies: ['s' => 'x']),
         new TestAuthenticator(headers: ['Authorization' => 'Bearer t'], queryParams: ['b' => '2']),
@@ -24,18 +24,18 @@ test('bhv langphp 058 a composite authenticator applies the headers query parame
     expect($auth->getAuthHeaders())->toBe(['X-Key' => 'k', 'Authorization' => 'Bearer t']);
     expect($auth->getQueryParams())->toBe(['a' => '1', 'b' => '2']);
     expect($auth->getCookieParams())->toBe(['s' => 'x']);
-});
+})->group('langphp058');
 
-test('bhv langphp 059 a composite authenticator takes its host from its first member', function (): void {
+test('a composite authenticator takes its host from its first member', function (): void {
     $auth = new CompositeAuthenticator([
         new \PetstoreClient\Auth\BearerAuthenticator('https://first.example.com', 'a'),
         new \PetstoreClient\Auth\BearerAuthenticator('https://second.example.com', 'b'),
     ]);
 
     expect($auth->getHost())->toBe('https://first.example.com');
-});
+})->group('langphp059');
 
-test('bhv langphp 060 a composite authenticator with no members is refused', function (): void {
+test('a composite authenticator with no members is refused', function (): void {
     expect(fn () => new CompositeAuthenticator([]))
         ->toThrow(\InvalidArgumentException::class, 'at least one authenticator');
-});
+})->group('langphp060');

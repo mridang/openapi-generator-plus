@@ -114,7 +114,8 @@ fn new_pet_api_for_mock(status: u16, content_type: &str, body: &str) -> (PetApi,
 }
 
 #[tokio::test]
-async fn test_bhv_operations_018_the_with_http_info_variant_returns_a_result_with_status_data_headers_and_raw_body() {
+/* bhv: operations018 */
+async fn the_with_http_info_variant_returns_a_result_with_status_data_headers_and_raw_body() {
     let body = r#"{"id":1,"name":"x","photoUrls":[]}"#;
     let (api, _) = new_pet_api_for_mock(200, "application/json", body);
     let result = api
@@ -132,7 +133,8 @@ async fn test_bhv_operations_018_the_with_http_info_variant_returns_a_result_wit
 }
 
 #[tokio::test]
-async fn test_bhv_operations_022_adding_a_pet_sends_the_pet_and_returns_the_stored_pet() {
+/* bhv: operations022 */
+async fn adding_a_pet_sends_the_pet_and_returns_the_stored_pet() {
     let api = new_pet_api_for_integration_with(Some(Arc::new(bearer_auth())));
     let pet = Pet::new("Fido".to_string(), HashSet::from(["http://example.com/fido.jpg".to_string()]));
     let opts = AddPetOptions::new();
@@ -141,7 +143,8 @@ async fn test_bhv_operations_022_adding_a_pet_sends_the_pet_and_returns_the_stor
 }
 
 #[tokio::test]
-async fn test_bhv_operations_025_add_pet_with_http_info() {
+/* bhv: operations025 */
+async fn add_pet_with_http_info() {
     let api = new_pet_api_for_integration_with(Some(Arc::new(bearer_auth())));
     let pet = Pet::new("Buddy".to_string(), HashSet::from(["http://example.com/buddy.jpg".to_string()]));
     let opts = AddPetOptions::new();
@@ -152,14 +155,16 @@ async fn test_bhv_operations_025_add_pet_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_047_getting_a_pet_by_id_returns_that_pet() {
+/* bhv: operations047 */
+async fn getting_a_pet_by_id_returns_that_pet() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_by_id(1, None, None).await;
     assert!(result.is_ok(), "GetPetById failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_048_get_pet_by_id_with_http_info() {
+/* bhv: operations048 */
+async fn get_pet_by_id_with_http_info() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_by_id_with_http_info(1, None, None).await;
     assert!(result.is_ok(), "get_pet_by_id_with_http_info failed: {:?}", result.err());
@@ -168,7 +173,8 @@ async fn test_bhv_operations_048_get_pet_by_id_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_087_updating_a_pet_sends_the_pet_and_returns_the_updated_pet() {
+/* bhv: operations087 */
+async fn updating_a_pet_sends_the_pet_and_returns_the_updated_pet() {
     let api = new_pet_api_for_integration();
     let pet = Pet::new(
         "UpdatedFido".to_string(),
@@ -179,7 +185,8 @@ async fn test_bhv_operations_087_updating_a_pet_sends_the_pet_and_returns_the_up
 }
 
 #[tokio::test]
-async fn test_bhv_operations_088_update_pet_with_http_info() {
+/* bhv: operations088 */
+async fn update_pet_with_http_info() {
     let api = new_pet_api_for_integration();
     let pet = Pet::new(
         "UpdatedFido".to_string(),
@@ -190,7 +197,8 @@ async fn test_bhv_operations_088_update_pet_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_027_deleting_a_pet_sends_the_delete_request_and_returns_nothing() {
+/* bhv: operations027 */
+async fn deleting_a_pet_sends_the_delete_request_and_returns_nothing() {
     let api = new_pet_api_for_integration_with(Some(Arc::new(basic_auth())));
     let opts = DeletePetOptions::new();
     let result = api.delete_pet(1, Some(&opts)).await;
@@ -198,7 +206,8 @@ async fn test_bhv_operations_027_deleting_a_pet_sends_the_delete_request_and_ret
 }
 
 #[tokio::test]
-async fn test_bhv_operations_132_a_missing_required_options_object_or_body_names_the_first_required_field() {
+/* bhv: operations132 */
+async fn a_missing_required_options_object_or_body_names_the_first_required_field() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let photos = api
@@ -225,7 +234,8 @@ async fn test_bhv_operations_132_a_missing_required_options_object_or_body_names
 }
 
 #[tokio::test]
-async fn test_bhv_operations_028_delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_before_sending() {
+/* bhv: operations028 */
+async fn delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_before_sending() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     for value in ["a;b", "a\0b"] {
@@ -246,7 +256,8 @@ async fn test_bhv_operations_028_delete_pet_cookie_param_with_a_character_outsid
 }
 
 #[tokio::test]
-async fn test_bhv_operations_029_delete_pet_cookie_param_with_crlf_fails_closed() {
+/* bhv: operations029 */
+async fn delete_pet_cookie_param_with_crlf_fails_closed() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     for value in ["a\r\nInjected: yes", "a\nb"] {
@@ -267,7 +278,8 @@ async fn test_bhv_operations_029_delete_pet_cookie_param_with_crlf_fails_closed(
 }
 
 #[tokio::test]
-async fn test_bhv_operations_030_delete_pet_sends_a_legal_cookie_value_raw() {
+/* bhv: operations030 */
+async fn delete_pet_sends_a_legal_cookie_value_raw() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = DeletePetOptions::new().api_key("abc-DEF_123.~".to_string());
     let _ = api.delete_pet(1, Some(&opts)).await;
@@ -280,7 +292,8 @@ async fn test_bhv_operations_030_delete_pet_sends_a_legal_cookie_value_raw() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_031_delete_pet_with_http_info() {
+/* bhv: operations031 */
+async fn delete_pet_with_http_info() {
     let api = new_pet_api_for_integration_with(Some(Arc::new(basic_auth())));
     let opts = DeletePetOptions::new();
     let result = api.delete_pet_with_http_info(1, Some(&opts)).await;
@@ -288,7 +301,8 @@ async fn test_bhv_operations_031_delete_pet_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_039_finding_pets_by_status_returns_the_matching_pets() {
+/* bhv: operations039 */
+async fn finding_pets_by_status_returns_the_matching_pets() {
     let api = new_pet_api_for_integration();
     let opts = FindPetsByStatusOptions::new().status("available".to_string());
     let result = api.find_pets_by_status(Some(&opts)).await;
@@ -300,7 +314,8 @@ async fn test_bhv_operations_039_finding_pets_by_status_returns_the_matching_pet
 }
 
 #[tokio::test]
-async fn test_bhv_operations_042_find_pets_by_status_with_http_info() {
+/* bhv: operations042 */
+async fn find_pets_by_status_with_http_info() {
     let api = new_pet_api_for_integration();
     let opts = FindPetsByStatusOptions::new().status("available".to_string());
     let result = api.find_pets_by_status_with_http_info(Some(&opts)).await;
@@ -308,7 +323,8 @@ async fn test_bhv_operations_042_find_pets_by_status_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_053_getting_a_pet_passport_returns_the_passport_with_its_fields() {
+/* bhv: operations053 */
+async fn getting_a_pet_passport_returns_the_passport_with_its_fields() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_passport(1, None).await;
     assert!(
@@ -319,14 +335,16 @@ async fn test_bhv_operations_053_getting_a_pet_passport_returns_the_passport_wit
 }
 
 #[tokio::test]
-async fn test_bhv_operations_054_get_pet_passport_with_http_info() {
+/* bhv: operations054 */
+async fn get_pet_passport_with_http_info() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_passport_with_http_info(1, None).await;
     assert!(result.is_ok(), "get_pet_passport_with_http_info failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_070_setting_a_pet_avatar_uploads_the_avatar_bytes() {
+/* bhv: operations070 */
+async fn setting_a_pet_avatar_uploads_the_avatar_bytes() {
     let api = new_pet_api_for_integration();
     let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF, 0xE0];
     let result = api.set_pet_avatar(1, BodySource::from(image_bytes), None, None).await;
@@ -334,7 +352,8 @@ async fn test_bhv_operations_070_setting_a_pet_avatar_uploads_the_avatar_bytes()
 }
 
 #[tokio::test]
-async fn test_bhv_operations_076_set_pet_avatar_rejects_an_unrecognised_request_content_type() {
+/* bhv: operations076 */
+async fn set_pet_avatar_rejects_an_unrecognised_request_content_type() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF];
@@ -355,7 +374,8 @@ declared types are [image/jpeg, image/png, application/json]"
 }
 
 #[tokio::test]
-async fn test_bhv_operations_093_upload_pet_document_rejects_an_undeclared_request_content_type() {
+/* bhv: operations093 */
+async fn upload_pet_document_rejects_an_undeclared_request_content_type() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into());
@@ -374,21 +394,24 @@ declared types are [multipart/form-data, application/octet-stream]"
 }
 
 #[tokio::test]
-async fn test_bhv_operations_045_getting_a_pet_avatar_returns_the_avatar_bytes() {
+/* bhv: operations045 */
+async fn getting_a_pet_avatar_returns_the_avatar_bytes() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_avatar(1, None).await;
     assert!(result.is_ok(), "get_pet_avatar failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_046_getting_a_pet_avatar_thumbnail_returns_the_thumbnail_bytes() {
+/* bhv: operations046 */
+async fn getting_a_pet_avatar_thumbnail_returns_the_thumbnail_bytes() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_avatar_thumbnail(1, None).await;
     assert!(result.is_ok(), "get_pet_avatar_thumbnail failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_074_setting_a_pet_avatar_thumbnail_uploads_the_thumbnail_bytes() {
+/* bhv: operations074 */
+async fn setting_a_pet_avatar_thumbnail_uploads_the_thumbnail_bytes() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let body = SetPetAvatarThumbnailRequest::VecU8(vec![0xFF, 0xD8, 0xFF, 0xE0]);
     api.set_pet_avatar_thumbnail(1, body, None)
@@ -405,7 +428,8 @@ async fn test_bhv_operations_074_setting_a_pet_avatar_thumbnail_uploads_the_thum
 }
 
 #[tokio::test]
-async fn test_bhv_operations_077_set_pet_avatar_thumbnail_still_sends_a_byte_body_as_a_base64_json_string() {
+/* bhv: operations077 */
+async fn set_pet_avatar_thumbnail_still_sends_a_byte_body_as_a_base64_json_string() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let body = SetPetAvatarThumbnailRequest::VecU8(vec![0xFF, 0xD8, 0xFF, 0xE0]);
     api.set_pet_avatar_thumbnail(1, body, None)
@@ -429,7 +453,8 @@ async fn test_bhv_operations_077_set_pet_avatar_thumbnail_still_sends_a_byte_bod
 }
 
 #[tokio::test]
-async fn test_bhv_operations_090_uploading_a_pet_certificate_sends_the_certificate_and_returns_the_result() {
+/* bhv: operations090 */
+async fn uploading_a_pet_certificate_sends_the_certificate_and_returns_the_result() {
     let api = new_pet_api_for_integration();
     let opts = UploadPetCertificateOptions::new(b"certificate-content".to_vec().into());
     let result = api.upload_pet_certificate(1, Some(&opts)).await;
@@ -437,7 +462,8 @@ async fn test_bhv_operations_090_uploading_a_pet_certificate_sends_the_certifica
 }
 
 #[tokio::test]
-async fn test_bhv_operations_091_uploading_a_pet_document_sends_the_document_and_returns_the_result() {
+/* bhv: operations091 */
+async fn uploading_a_pet_document_sends_the_document_and_returns_the_result() {
     let api = new_pet_api_for_integration();
     let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into())
         .document_type("vaccination_record".to_string())
@@ -447,7 +473,8 @@ async fn test_bhv_operations_091_uploading_a_pet_document_sends_the_document_and
 }
 
 #[tokio::test]
-async fn test_bhv_operations_023_adding_pet_photos_sends_the_photos_and_returns_the_pet() {
+/* bhv: operations023 */
+async fn adding_pet_photos_sends_the_photos_and_returns_the_pet() {
     let (api, _) = new_pet_api_for_mock(
         200,
         "application/json",
@@ -467,7 +494,8 @@ async fn test_bhv_operations_023_adding_pet_photos_sends_the_photos_and_returns_
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_009_a_stream_exposes_the_status_and_the_lower_cased_response_headers() {
+/* bhv: streaming009 */
+async fn a_stream_exposes_the_status_and_the_lower_cased_response_headers() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_avatar_with_http_info(1, None).await.expect("get_pet_avatar_with_http_info failed");
     let stream = result.data().expect("the stream");
@@ -480,21 +508,24 @@ async fn test_bhv_streaming_009_a_stream_exposes_the_status_and_the_lower_cased_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_035_downloading_a_pet_document_returns_the_document_stream() {
+/* bhv: operations035 */
+async fn downloading_a_pet_document_returns_the_document_stream() {
     let api = new_pet_api_for_integration();
     let result = api.download_pet_document(1, 1, None).await;
     assert!(result.is_ok(), "download_pet_document failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_serializationwire_060_a_binary_return_type_gets_the_raw_bytes_of_a_json_body() {
+/* bhv: serializationwire060 */
+async fn a_binary_return_type_gets_the_raw_bytes_of_a_json_body() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", r#"{"a":1}"#);
     let mut stream = api.download_pet_document(1, 1, None).await.expect("download failed");
     assert_eq!(stream.read_all().await.expect("the body"), br#"{"a":1}"#.to_vec());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_055_getting_a_pet_photo_returns_the_photo_bytes() {
+/* bhv: operations055 */
+async fn getting_a_pet_photo_returns_the_photo_bytes() {
     let (api, _) = new_pet_api_for_mock(200, "image/jpeg", "FAKE_JPEG_BYTES");
     let mut photo = api.get_pet_photo(1, 1, None).await.expect("get_pet_photo failed");
     assert_eq!(photo.read_all().await.expect("the body"), b"FAKE_JPEG_BYTES".to_vec());
@@ -502,7 +533,8 @@ async fn test_bhv_operations_055_getting_a_pet_photo_returns_the_photo_bytes() {
 
 
 #[tokio::test]
-async fn test_bhv_operations_063_get_pet_avatar_thumbnail_rejects_malformed_base64_with_a_serialization_error() {
+/* bhv: operations063 */
+async fn get_pet_avatar_thumbnail_rejects_malformed_base64_with_a_serialization_error() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "\"!!not*base64??\"");
     let err = api
         .get_pet_avatar_thumbnail(1, None)
@@ -517,7 +549,8 @@ async fn test_bhv_operations_063_get_pet_avatar_thumbnail_rejects_malformed_base
 /* A 2xx body that is valid JSON but breaks the declared model fails loud with a
  * SerializationError; the partial object is never returned. */
 #[tokio::test]
-async fn test_bhv_operations_127_a_malformed_2xx_body_fails_with_a_serialization_error_instead_of_returning_the_raw_string() {
+/* bhv: operations127 */
+async fn a_malformed_2xx_body_fails_with_a_serialization_error_instead_of_returning_the_raw_string() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", r#"{"id":1}"#);
     let err = api
         .get_pet_by_id(1, None, None)
@@ -531,7 +564,8 @@ async fn test_bhv_operations_127_a_malformed_2xx_body_fails_with_a_serialization
 
 /* A 2xx body that is not JSON at all propagates the deserialization error. */
 #[tokio::test]
-async fn test_bhv_operations_130_a_malformed_2xx_json_body_propagates_the_deserialization_error() {
+/* bhv: operations130 */
+async fn a_malformed_2xx_json_body_propagates_the_deserialization_error() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "{not valid json");
     let err = api
         .get_pet_by_id(1, None, None)
@@ -546,7 +580,8 @@ async fn test_bhv_operations_130_a_malformed_2xx_json_body_propagates_the_deseri
 /* An error status is thrown as the class of that status through the typed
  * route, not as a generic ApiError. */
 #[tokio::test]
-async fn test_bhv_operations_138_an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes() {
+/* bhv: operations138 */
+async fn an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes() {
     let (api, _) = new_pet_api_for_mock(500, "application/json", r#"{"message":"boom"}"#);
     let err = api.get_pet_by_id(1, None, None).await.expect_err("a 500 must fail");
     assert!(
@@ -563,7 +598,8 @@ async fn test_bhv_operations_138_an_error_response_is_thrown_as_the_exception_cl
 }
 
 #[tokio::test]
-async fn test_bhv_operations_062_get_pet_avatar_thumbnail_decodes_a_json_string_literal_as_base64_bytes() {
+/* bhv: operations062 */
+async fn get_pet_avatar_thumbnail_decodes_a_json_string_literal_as_base64_bytes() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "\"AQID\"");
     let bytes = api
         .get_pet_avatar_thumbnail(1, None)
@@ -573,7 +609,8 @@ async fn test_bhv_operations_062_get_pet_avatar_thumbnail_decodes_a_json_string_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_058_getting_a_pet_tag_returns_the_tag() {
+/* bhv: operations058 */
+async fn getting_a_pet_tag_returns_the_tag() {
     let api = new_pet_api_for_integration();
     let opts = GetPetTagOptions::new()
         .colors(vec!["blue".to_string(), "black".to_string()])
@@ -594,7 +631,8 @@ impl GetExternalPetInfoServer for MockExternalPetInfoServer {
 
 /* An operation with no server passed is sent to the client's base URL. */
 #[tokio::test]
-async fn test_bhv_operations_153_an_operation_with_no_chosen_server_is_sent_to_the_client_base_url() {
+/* bhv: operations153 */
+async fn an_operation_with_no_chosen_server_is_sent_to_the_client_base_url() {
     let (api, client) = new_pet_api_recording_urls();
     let _ = api.get_external_pet_info(7, None, None).await;
 
@@ -607,7 +645,8 @@ async fn test_bhv_operations_153_an_operation_with_no_chosen_server_is_sent_to_t
  * that the client holds. The api key header scheme is listed first and is held,
  * so the bearer credential the client also holds does not go out. */
 #[tokio::test]
-async fn test_bhv_operations_148_an_operation_uses_the_first_scheme_of_its_security_requirement_that_the_client_holds() {
+/* bhv: operations148 */
+async fn an_operation_uses_the_first_scheme_of_its_security_requirement_that_the_client_holds() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let host = format!("http://{}", listener.local_addr().unwrap());
     let (tx, rx) = std::sync::mpsc::channel::<String>();
@@ -639,7 +678,8 @@ async fn test_bhv_operations_148_an_operation_uses_the_first_scheme_of_its_secur
 
 /* A requirement that names two schemes together sends both credentials. */
 #[tokio::test]
-async fn test_bhv_misc_074_an_alternative_whose_requirement_names_two_schemes_sends_the_credentials_of_both() {
+/* bhv: misc074 */
+async fn an_alternative_whose_requirement_names_two_schemes_sends_the_credentials_of_both() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let host = format!("http://{}", listener.local_addr().unwrap());
     let (tx, rx) = std::sync::mpsc::channel::<String>();
@@ -671,7 +711,8 @@ async fn test_bhv_misc_074_an_alternative_whose_requirement_names_two_schemes_se
 
 /* A declared multipart type other than form-data reaches the transport. */
 #[tokio::test]
-async fn test_bhv_misc_178_a_declared_multipart_content_type_other_than_form_data_reaches_the_transport_unchanged() {
+/* bhv: misc178 */
+async fn a_declared_multipart_content_type_other_than_form_data_reaches_the_transport_unchanged() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let options = AttachPetFilesOptions::new(vec![1, 2, 3].into()).caption("note".to_string());
     let _ = api.attach_pet_files(1, Some(&options)).await;
@@ -686,7 +727,8 @@ async fn test_bhv_misc_178_a_declared_multipart_content_type_other_than_form_dat
 /* The caption part carries its declared Content-Type and part header; the
  * file part keeps the Content-Type the client detects. */
 #[tokio::test]
-async fn test_bhv_serializationwire_503_a_multipart_part_whose_encoding_declares_a_content_type_sends_it_after_its_disposition() {
+/* bhv: serializationwire503 */
+async fn a_multipart_part_whose_encoding_declares_a_content_type_sends_it_after_its_disposition() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let options = AttachPetFilesOptions::new(vec![1, 2, 3].into()).caption("hello".to_string());
     let _ = api.attach_pet_files(1, Some(&options)).await;
@@ -712,7 +754,8 @@ async fn test_bhv_serializationwire_503_a_multipart_part_whose_encoding_declares
 /// A file part given as a single-use stream is read as the request is sent and
 /// arrives byte for byte, beside the caption.
 #[tokio::test]
-async fn test_bhv_operations_900_a_multipart_file_part_is_streamed_from_a_single_use_source() {
+/* bhv: operations900 */
+async fn a_multipart_file_part_is_streamed_from_a_single_use_source() {
     let (api, rx) = new_pet_api_for_full_capture();
     let payload: Vec<u8> = (0..3 * 1024 * 1024).map(|i| (i % 251) as u8).collect();
     let chunks: Vec<std::io::Result<bytes::Bytes>> = payload
@@ -731,7 +774,8 @@ async fn test_bhv_operations_900_a_multipart_file_part_is_streamed_from_a_single
 }
 
 #[tokio::test]
-async fn test_bhv_misc_036_a_callers_body_part_stays_readable_after_the_request_it_was_sent_with_fails() {
+/* bhv: misc036 */
+async fn a_callers_body_part_stays_readable_after_the_request_it_was_sent_with_fails() {
     let (api, _) = new_pet_api_for_mock(500, "application/json", "{}");
     let options = AttachPetFilesOptions::new(vec![9, 8, 7].into()).caption("note".to_string());
 
@@ -743,7 +787,8 @@ async fn test_bhv_misc_036_a_callers_body_part_stays_readable_after_the_request_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_061_get_external_pet_info_uses_the_per_operation_server() {
+/* bhv: operations061 */
+async fn get_external_pet_info_uses_the_per_operation_server() {
     let api = new_pet_api_for_integration();
     let pet = api
         .get_external_pet_info(1, Some(&MockExternalPetInfoServer), None)
@@ -753,7 +798,8 @@ async fn test_bhv_operations_061_get_external_pet_info_uses_the_per_operation_se
 }
 
 #[tokio::test]
-async fn test_bhv_operations_037_error_handling_returns_a_not_found_error_for_a_missing_pet() {
+/* bhv: operations037 */
+async fn error_handling_returns_a_not_found_error_for_a_missing_pet() {
     let (api, _) = new_pet_api_for_mock(
         404,
         "application/json",
@@ -776,7 +822,8 @@ async fn test_bhv_operations_037_error_handling_returns_a_not_found_error_for_a_
 /// and not a bare string error. The `with_http_info` variant still surfaces
 /// the empty result with `data == None`.
 #[tokio::test]
-async fn test_bhv_operations_036_empty_body_on_a_body_returning_op_throws_api_error() {
+/* bhv: operations036 */
+async fn empty_body_on_a_body_returning_op_throws_api_error() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "");
 
     let result = api.get_pet_by_id(1, None, None).await;
@@ -801,7 +848,8 @@ async fn test_bhv_operations_036_empty_body_on_a_body_returning_op_throws_api_er
 /// same typed ApiError as for an empty body rather than a SerializationError,
 /// and `with_http_info` reports no data.
 #[tokio::test]
-async fn test_bhv_operations_136_a_bare_json_null_body_from_a_model_operation_raises_an_api_error_naming_the_operation() {
+/* bhv: operations136 */
+async fn a_bare_json_null_body_from_a_model_operation_raises_an_api_error_naming_the_operation() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "null");
 
     let err = api.get_pet_by_id(1, None, None).await.unwrap_err();
@@ -972,7 +1020,8 @@ fn split_http_request(raw: &[u8]) -> (&[u8], &[u8]) {
 /// application/octet-stream or application/json). This asserts BOTH the exact
 /// body bytes and the Content-Type header.
 #[tokio::test]
-async fn test_bhv_operations_073_set_pet_avatar_streams_raw_bytes_with_declared_content_type() {
+/* bhv: operations073 */
+async fn set_pet_avatar_streams_raw_bytes_with_declared_content_type() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
 
     // JPEG SOI marker + APP0 — a known, non-trivial payload that is NOT valid
@@ -1029,7 +1078,8 @@ async fn test_bhv_operations_073_set_pet_avatar_streams_raw_bytes_with_declared_
 ///   (1) no selector  -> Content-Type: image/jpeg (first declared, backward compatible);
 ///   (2) selector "image/png" -> Content-Type: image/png (NOT image/jpeg).
 #[tokio::test]
-async fn test_bhv_operations_071_set_pet_avatar_honours_the_selected_request_content_type() {
+/* bhv: operations071 */
+async fn set_pet_avatar_honours_the_selected_request_content_type() {
     // PNG signature bytes — a known, non-trivial payload that is NOT valid UTF-8,
     // identical for both calls so only the selected Content-Type differs.
     let image_bytes: Vec<u8> = vec![0x89, 0x50, 0x4E, 0x47];
@@ -1113,7 +1163,8 @@ fn new_pet_api_for_scan_capture() -> (PetApi, std::sync::mpsc::Receiver<Vec<u8>>
 /// the declared `*/*`, the bytes go out and come back verbatim, and a type
 /// outside the range or a range itself is refused.
 #[tokio::test]
-async fn test_bhv_operations_850_pet_api_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media_range() {
+/* bhv: operations850 */
+async fn pet_api_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media_range() {
     let payload: Vec<u8> = vec![0x52, 0x49, 0x46, 0x46];
     let mut content_types = Vec::new();
     let mut accepts = Vec::new();
@@ -1162,7 +1213,8 @@ async fn test_bhv_operations_850_pet_api_upload_pet_scan_sends_the_chosen_type_i
 /// The `application/json` selector on setPetAvatar does not JSON-encode a binary
 /// body: the raw bytes reach the wire unchanged with the selected Content-Type.
 #[tokio::test]
-async fn test_bhv_operations_072_set_pet_avatar_sends_the_bytes_verbatim_under_the_json_selector() {
+/* bhv: operations072 */
+async fn set_pet_avatar_sends_the_bytes_verbatim_under_the_json_selector() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF, 0xE0];
     let _ = api
@@ -1204,7 +1256,8 @@ async fn add_pet_request_with(credentials: Credentials) -> String {
 /// With no default header and a configured client authenticator, add_pet sends
 /// the configured credential and no per-call one.
 #[tokio::test]
-async fn test_bhv_operations_081_test_add_pet_using_configured_credentials() {
+/* bhv: operations081 */
+async fn test_add_pet_using_configured_credentials() {
     let (_api, rx, base_url) = new_pet_api_for_capture();
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let api = PetApi::new(
@@ -1226,7 +1279,8 @@ async fn test_bhv_operations_081_test_add_pet_using_configured_credentials() {
 /// add_pet lists apiKeyHeader and petStoreBearer; with only the bearer held, the
 /// bearer is sent.
 #[tokio::test]
-async fn test_bhv_operations_079_test_add_pet_uses_the_credential_of_the_scheme_the_spec_requires() {
+/* bhv: operations079 */
+async fn test_add_pet_uses_the_credential_of_the_scheme_the_spec_requires() {
     let credentials = Credentials::new().with_pet_store_bearer(bearer_auth());
     let request = add_pet_request_with(credentials).await;
     assert!(request.contains("bearer test-token"), "request: {}", request);
@@ -1234,7 +1288,8 @@ async fn test_bhv_operations_079_test_add_pet_uses_the_credential_of_the_scheme_
 
 /// F857: with only the API key held, the API key is sent and no bearer is.
 #[tokio::test]
-async fn test_bhv_misc_221_a_credential_is_sent_with_the_security_scheme_the_operation_declares_such_as_an_api_key_header() {
+/* bhv: misc221 */
+async fn a_credential_is_sent_with_the_security_scheme_the_operation_declares_such_as_an_api_key_header() {
     let key = ApiKeyHeaderAuthenticator::new("http://localhost", Some("key-one")).unwrap();
     let request = add_pet_request_with(Credentials::new().with_api_key_header(key)).await;
     assert!(request.contains("key-one"), "request: {}", request);
@@ -1244,7 +1299,8 @@ async fn test_bhv_misc_221_a_credential_is_sent_with_the_security_scheme_the_ope
 /// F857: when the client holds both schemes the operation lists, exactly one
 /// credential is sent, never both.
 #[tokio::test]
-async fn test_bhv_operations_080_test_add_pet_uses_the_first_declared_scheme_the_client_holds_a_credential_for() {
+/* bhv: operations080 */
+async fn test_add_pet_uses_the_first_declared_scheme_the_client_holds_a_credential_for() {
     let key = ApiKeyHeaderAuthenticator::new("http://localhost", Some("key-one")).unwrap();
     let credentials = Credentials::new()
         .with_api_key_header(key)
@@ -1256,7 +1312,8 @@ async fn test_bhv_operations_080_test_add_pet_uses_the_first_declared_scheme_the
 
 /// F857: a credential for a scheme the operation does not list is not sent.
 #[tokio::test]
-async fn test_bhv_operations_020_a_credential_held_for_a_scheme_the_operation_does_not_name_is_never_sent() {
+/* bhv: operations020 */
+async fn a_credential_held_for_a_scheme_the_operation_does_not_name_is_never_sent() {
     let credentials = Credentials::new().with_admin_basic(basic_auth());
     let request = add_pet_request_with(credentials).await;
     assert!(!request.contains("basic ywrtaw46"), "request: {}", request);
@@ -1266,7 +1323,8 @@ async fn test_bhv_operations_020_a_credential_held_for_a_scheme_the_operation_do
 /// Options is passed at all), the request must fall back to the Configuration's
 /// configured credentials rather than sending no auth.
 #[tokio::test]
-async fn test_bhv_operations_078_test_add_pet_uses_configured_credentials_when_no_scheme_credential_is_held() {
+/* bhv: operations078 */
+async fn test_add_pet_uses_configured_credentials_when_no_scheme_credential_is_held() {
     let (api, rx, _) = new_pet_api_for_capture();
     let pet = Pet::new(
         "DefaultAuthDog".to_string(),
@@ -1289,7 +1347,8 @@ async fn test_bhv_operations_078_test_add_pet_uses_configured_credentials_when_n
 /// Server arg instead. This compile-time check asserts that calling it with a
 /// plain server arg (and no authenticator anywhere) works.
 #[tokio::test]
-async fn test_bhv_operations_086_unsecured_operation_options_has_no_auth_field() {
+/* bhv: operations086 */
+async fn unsecured_operation_options_has_no_auth_field() {
     let api = new_pet_api_for_integration();
     let server: Option<&dyn GetPetByIdServer> = None;
     let result = api.get_pet_by_id(1, server, None).await;
@@ -1305,7 +1364,8 @@ async fn test_bhv_operations_086_unsecured_operation_options_has_no_auth_field()
 /// Calling the operation without Options (where the required value lives) must
 /// surface an error rather than silently omitting the parameter.
 #[tokio::test]
-async fn test_bhv_operations_125_a_nil_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter() {
+/* bhv: operations125 */
+async fn a_nil_required_query_parameter_raises_the_languages_argument_error_naming_the_parameter() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_by_name("rex".to_string(), None).await;
     assert!(
@@ -1323,7 +1383,8 @@ async fn test_bhv_operations_125_a_nil_required_query_parameter_raises_the_langu
 }
 
 #[tokio::test]
-async fn test_bhv_misc_050_per_call_headers_override_the_options_object_and_unset_falls_through() {
+/* bhv: misc050 */
+async fn per_call_headers_override_the_options_object_and_unset_falls_through() {
     fn correlation_id(raw: &str) -> Option<String> {
         raw.lines()
             .find(|line| line.to_ascii_lowercase().starts_with("x-correlation-id:"))
@@ -1348,7 +1409,8 @@ async fn test_bhv_misc_050_per_call_headers_override_the_options_object_and_unse
 /// present value, so it is rejected with the same canonical message as a wholly
 /// missing one, matching the other SDKs (never sent to the wire as `category=`).
 #[tokio::test]
-async fn test_bhv_operations_049_get_pet_by_name_empty_required_string_query_param_throws() {
+/* bhv: operations049 */
+async fn get_pet_by_name_empty_required_string_query_param_throws() {
     let api = new_pet_api_for_integration();
     let opts = GetPetByNameOptions::new(String::new(), "corr-1".to_string());
     let result = api.get_pet_by_name("rex".to_string(), Some(&opts)).await;
@@ -1367,7 +1429,8 @@ async fn test_bhv_operations_049_get_pet_by_name_empty_required_string_query_par
 /// A required path parameter must not be empty: an empty string is not a present
 /// value, so the call is refused with the canonical message before sending.
 #[tokio::test]
-async fn test_bhv_operations_052_get_pet_by_name_throws_when_required_path_param_is_empty() {
+/* bhv: operations052 */
+async fn get_pet_by_name_throws_when_required_path_param_is_empty() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let err = api
@@ -1384,7 +1447,8 @@ async fn test_bhv_operations_052_get_pet_by_name_throws_when_required_path_param
 
 /// required query parameter is serialized on the wire when supplied via Options.
 #[tokio::test]
-async fn test_bhv_operations_065_get_pet_by_name_sends_the_required_query_param_on_the_wire() {
+/* bhv: operations065 */
+async fn get_pet_by_name_sends_the_required_query_param_on_the_wire() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetByNameOptions::new("cats".to_string(), "corr-1".to_string());
     let _ = api.get_pet_by_name("rex".to_string(), Some(&opts)).await;
@@ -1399,7 +1463,8 @@ async fn test_bhv_operations_065_get_pet_by_name_sends_the_required_query_param_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_157_a_null_required_nullable_query_parameter_is_sent_as_the_key_with_an_empty_value() {
+/* bhv: operations157 */
+async fn a_null_required_nullable_query_parameter_is_sent_as_the_key_with_an_empty_value() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetByNoteOptions::new(None, Some(3));
     let _ = api.get_pet_by_note(Some(&opts)).await;
@@ -1426,7 +1491,8 @@ async fn test_bhv_operations_157_a_null_required_nullable_query_parameter_is_sen
 }
 
 #[tokio::test]
-async fn test_bhv_operations_158_every_null_required_nullable_query_parameter_is_sent_as_an_empty_value_in_declaration_order() {
+/* bhv: operations158 */
+async fn every_null_required_nullable_query_parameter_is_sent_as_an_empty_value_in_declaration_order() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetByNoteOptions::new(None, None);
     let _ = api.get_pet_by_note(Some(&opts)).await;
@@ -1451,7 +1517,8 @@ async fn test_bhv_operations_158_every_null_required_nullable_query_parameter_is
 }
 
 #[tokio::test]
-async fn test_bhv_operations_159_a_non_null_required_nullable_query_parameter_is_sent_with_its_value() {
+/* bhv: operations159 */
+async fn a_non_null_required_nullable_query_parameter_is_sent_with_its_value() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetByNoteOptions::new(Some("a b".to_string()), Some(3));
     let _ = api.get_pet_by_note(Some(&opts)).await;
@@ -1481,7 +1548,8 @@ async fn test_bhv_operations_159_a_non_null_required_nullable_query_parameter_is
 /* D28: the REQUIRED header `X-Correlation-Id` is guarded like the required
  * query parameter: an empty value is refused before any request is sent. */
 #[tokio::test]
-async fn test_bhv_operations_050_get_pet_by_name_refuses_an_empty_required_header_before_sending() {
+/* bhv: operations050 */
+async fn get_pet_by_name_refuses_an_empty_required_header_before_sending() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let opts = GetPetByNameOptions::new("cats".to_string(), String::new());
@@ -1501,7 +1569,8 @@ async fn test_bhv_operations_050_get_pet_by_name_refuses_an_empty_required_heade
 /* The REQUIRED cookie `session` of get_pet_summary: an empty value is refused,
  * and so is a value holding a character outside the RFC 6265 cookie-octet set. */
 #[tokio::test]
-async fn test_bhv_operations_056_get_pet_summary_refuses_an_empty_required_cookie_before_sending() {
+/* bhv: operations056 */
+async fn get_pet_summary_refuses_an_empty_required_cookie_before_sending() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let as_of = chrono::NaiveDate::from_ymd_opt(2024, 1, 31).expect("a valid date");
@@ -1532,7 +1601,8 @@ async fn test_bhv_operations_056_get_pet_summary_refuses_an_empty_required_cooki
 /* D47, F1143: object-valued query and header parameters are expanded per
  * property in their declared styles. */
 #[tokio::test]
-async fn test_bhv_operations_067_get_pet_tag_sends_object_valued_query_and_header_parameters_in_their_styles() {
+/* bhv: operations067 */
+async fn get_pet_tag_sends_object_valued_query_and_header_parameters_in_their_styles() {
     let (api, rx, _) = new_pet_api_for_capture();
     let mut criteria = PetCriteria::new();
     criteria.breed = Some("lab".to_string());
@@ -1563,7 +1633,8 @@ async fn test_bhv_operations_067_get_pet_tag_sends_object_valued_query_and_heade
 /* F1113: a digit-leading query parameter keeps its original wire name even
  * though its Rust identifier needs a letter prefix. */
 #[tokio::test]
-async fn test_bhv_operations_021_a_digit_leading_query_parameter_keeps_its_wire_name() {
+/* bhv: operations021 */
+async fn a_digit_leading_query_parameter_keeps_its_wire_name() {
     let (api, rx, _) = new_pet_api_for_capture();
     let _ = api
         .find_pets_by_status(Some(&FindPetsByStatusOptions::new().n2nd_page(2)))
@@ -1577,7 +1648,8 @@ async fn test_bhv_operations_021_a_digit_leading_query_parameter_keeps_its_wire_
 /* F1142: an operation whose request body is an anyOf wrapper puts exactly the
  * variant the caller passed on the wire, with its path parameter resolved. */
 #[tokio::test]
-async fn test_bhv_operations_024_add_pet_treatment_sends_the_chosen_any_of_variant_as_the_body() {
+/* bhv: operations024 */
+async fn add_pet_treatment_sends_the_chosen_any_of_variant_as_the_body() {
     let (api, rx, _) = new_pet_api_for_capture();
     let input = serde_json::json!({"drugName": "Amoxicillin", "dosage": "500mg"});
     let treatment: PetTreatment =
@@ -1598,7 +1670,8 @@ async fn test_bhv_operations_024_add_pet_treatment_sends_the_chosen_any_of_varia
 /// client points at a closed port, so any request would fail with a network
 /// error instead of this ConfigurationError.
 #[tokio::test]
-async fn test_bhv_operations_051_get_pet_by_name_rejects_a_dot_segment_before_dispatch() {
+/* bhv: operations051 */
+async fn get_pet_by_name_rejects_a_dot_segment_before_dispatch() {
     let config = ConfigurationBuilder::new().base_url("http://127.0.0.1:1").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let opts = GetPetByNameOptions::new("cats".to_string(), "corr-1".to_string());
@@ -1619,7 +1692,8 @@ async fn test_bhv_operations_051_get_pet_by_name_rejects_a_dot_segment_before_di
 }
 
 #[tokio::test]
-async fn test_bhv_serializationparam_029_dot_segment_path_values_raise_argument_error() {
+/* bhv: serializationparam029 */
+async fn dot_segment_path_values_raise_argument_error() {
     let config = ConfigurationBuilder::new().base_url("http://127.0.0.1:1").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let opts = GetPetByNameOptions::new("cats".to_string(), "corr-1".to_string());
@@ -1641,7 +1715,8 @@ async fn test_bhv_serializationparam_029_dot_segment_path_values_raise_argument_
 
 /// Dots inside a longer segment are not dot segments and go out unchanged.
 #[tokio::test]
-async fn test_bhv_operations_064_get_pet_by_name_keeps_a_name_that_only_contains_dots() {
+/* bhv: operations064 */
+async fn get_pet_by_name_keeps_a_name_that_only_contains_dots() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetByNameOptions::new("cats".to_string(), "corr-1".to_string());
     let _ = api.get_pet_by_name("a..b".to_string(), Some(&opts)).await;
@@ -1661,7 +1736,8 @@ async fn test_bhv_operations_064_get_pet_by_name_keeps_a_name_that_only_contains
 /// always send the key. So when the caller OMITS status (passes no value), the
 /// wire query string must carry no `status=` key at all.
 #[tokio::test]
-async fn test_bhv_operations_041_find_pets_by_status_omitting_status_sends_no_status_key_in_query() {
+/* bhv: operations041 */
+async fn find_pets_by_status_omitting_status_sends_no_status_key_in_query() {
     let (api, rx, _) = new_pet_api_for_capture();
     let _ = api.find_pets_by_status(None).await;
 
@@ -1679,7 +1755,8 @@ async fn test_bhv_operations_041_find_pets_by_status_omitting_status_sends_no_st
 /// wire with an empty value (`status=`). This is the case allowEmptyValue exists
 /// for, and it must be distinguishable from the omitted case above.
 #[tokio::test]
-async fn test_bhv_operations_040_find_pets_by_status_explicit_empty_status_sends_status_key_in_query() {
+/* bhv: operations040 */
+async fn find_pets_by_status_explicit_empty_status_sends_status_key_in_query() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = FindPetsByStatusOptions::new().status(String::new());
     let _ = api.find_pets_by_status(Some(&opts)).await;
@@ -1703,7 +1780,8 @@ async fn test_bhv_operations_040_find_pets_by_status_explicit_empty_status_sends
 /// `%5Bblue%2C+black%5D`), which is what a naive `{:?}`/Debug formatting of the
 /// underlying `Vec` would produce.
 #[tokio::test]
-async fn test_bhv_operations_068_get_pet_tag_serializes_optional_array_query_params_as_styled_values() {
+/* bhv: operations068 */
+async fn get_pet_tag_serializes_optional_array_query_params_as_styled_values() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetTagOptions::new()
         .colors(vec!["blue".to_string(), "black".to_string()])
@@ -1744,7 +1822,8 @@ async fn test_bhv_operations_068_get_pet_tag_serializes_optional_array_query_par
 /// literal, but a `#` is percent-encoded so it cannot start a fragment and cut
 /// the rest of the query off the wire.
 #[tokio::test]
-async fn test_bhv_operations_066_an_allow_reserved_tag_value_keeps_reserved_characters_and_percent_encodes_the_hash_sign() {
+/* bhv: operations066 */
+async fn an_allow_reserved_tag_value_keeps_reserved_characters_and_percent_encodes_the_hash_sign() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetTagOptions::new()
         .revision("v1.0/beta:rc1#frag".to_string())
@@ -1764,7 +1843,8 @@ async fn test_bhv_operations_066_an_allow_reserved_tag_value_keeps_reserved_char
 /// bytes go on the wire as padded standard-alphabet base64, never as a serde
 /// number array.
 #[tokio::test]
-async fn test_bhv_operations_059_get_pet_tag_sends_byte_parameters_as_standard_padded_base64() {
+/* bhv: operations059 */
+async fn get_pet_tag_sends_byte_parameters_as_standard_padded_base64() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = GetPetTagOptions::new()
         .fingerprint(b"hi".to_vec())
@@ -1783,7 +1863,8 @@ async fn test_bhv_operations_059_get_pet_tag_sends_byte_parameters_as_standard_p
 
 
 #[tokio::test]
-async fn test_bhv_operations_038_error_handling_raises_the_server_error_for_a_failing_pet_call() {
+/* bhv: operations038 */
+async fn error_handling_raises_the_server_error_for_a_failing_pet_call() {
     let (api, _) = new_pet_api_for_mock(
         500,
         "application/json",
@@ -1801,7 +1882,8 @@ async fn test_bhv_operations_038_error_handling_raises_the_server_error_for_a_fa
 }
 
 #[tokio::test]
-async fn test_bhv_operations_034_downloading_a_binary_mock_returns_the_bytes() {
+/* bhv: operations034 */
+async fn downloading_a_binary_mock_returns_the_bytes() {
     let (api, _) = new_pet_api_for_mock(
         200,
         "application/octet-stream",
@@ -1813,7 +1895,8 @@ async fn test_bhv_operations_034_downloading_a_binary_mock_returns_the_bytes() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_089_uploading_a_multipart_mock_sends_the_parts_and_returns_the_result() {
+/* bhv: operations089 */
+async fn uploading_a_multipart_mock_sends_the_parts_and_returns_the_result() {
     let (api, _) = new_pet_api_for_mock(
         200,
         "application/json",
@@ -1832,7 +1915,8 @@ async fn test_bhv_operations_089_uploading_a_multipart_mock_sends_the_parts_and_
 /// With no request content-type selected, uploadPetDocument sends its first
 /// declared body, multipart/form-data, with the file as a named part.
 #[tokio::test]
-async fn test_bhv_operations_094_upload_pet_document_default_selection_still_sends_a_multipart_body() {
+/* bhv: operations094 */
+async fn upload_pet_document_default_selection_still_sends_a_multipart_body() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into());
     let _ = api.upload_pet_document(1, Some(&opts), None).await;
@@ -1868,7 +1952,8 @@ async fn test_bhv_operations_094_upload_pet_document_default_selection_still_sen
 ///   (2) the default entry point (multipart/form-data) -> a multipart envelope
 ///       (boundary present, the raw bytes embedded inside a part).
 #[tokio::test]
-async fn test_bhv_operations_092_upload_pet_document_octet_stream_selection_sends_raw_bytes_not_multipart() {
+/* bhv: operations092 */
+async fn upload_pet_document_octet_stream_selection_sends_raw_bytes_not_multipart() {
     // A known, non-trivial payload that is NOT valid UTF-8, so any base64 or
     // JSON re-encoding (or a multipart wrapper) would be detectable on the wire.
     let doc_bytes: Vec<u8> = vec![0x00, 0x01, 0xFF, 0xFE, 0xD8, 0x0A];
@@ -1941,7 +2026,8 @@ async fn test_bhv_operations_092_upload_pet_document_octet_stream_selection_send
 /* D36, F1125: the scalar multipart parts of upload_pet_document are plain text
  * parts with no part Content-Type of their own. */
 #[tokio::test]
-async fn test_bhv_operations_095_upload_pet_document_sends_primitive_fields_as_plain_text_parts() {
+/* bhv: operations095 */
+async fn upload_pet_document_sends_primitive_fields_as_plain_text_parts() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let taken_at: {{packageName}}::date_time::DateTime = "2024-01-15T10:30:00+00:00"
         .parse()
@@ -1970,7 +2056,8 @@ async fn test_bhv_operations_095_upload_pet_document_sends_primitive_fields_as_p
 
 /* F1158: the matrix `petId` and label `tagName` path styles reach the URL. */
 #[tokio::test]
-async fn test_bhv_operations_060_get_pet_tag_uses_the_matrix_and_label_path_styles() {
+/* bhv: operations060 */
+async fn get_pet_tag_uses_the_matrix_and_label_path_styles() {
     let (api, client) = new_pet_api_recording_urls();
     let _ = api.get_pet_tag(5, "cute".to_string(), None).await;
 
@@ -1981,7 +2068,8 @@ async fn test_bhv_operations_060_get_pet_tag_uses_the_matrix_and_label_path_styl
 
 /* F1158: the deepObject `filter` map is expanded per key in key order. */
 #[tokio::test]
-async fn test_bhv_operations_044_find_pets_by_status_sends_the_deep_object_filter_as_bracketed_pairs() {
+/* bhv: operations044 */
+async fn find_pets_by_status_sends_the_deep_object_filter_as_bracketed_pairs() {
     let (api, client) = new_pet_api_recording_urls();
     let mut filter = HashMap::new();
     filter.insert("size".to_string(), "large".to_string());
@@ -2002,7 +2090,8 @@ async fn test_bhv_operations_044_find_pets_by_status_sends_the_deep_object_filte
 /* F1155: the deprecation markers sit on the declarations the spec deprecates:
  * an operation, an Options parameter, a model and a property. */
 #[test]
-fn test_bhv_operations_032_deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
+/* bhv: operations032 */
+fn deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
     let squash = |text: &str| text.split_whitespace().collect::<String>();
     let api = squash(include_str!("../src/api/pet_api.rs"));
     for operation in ["find_pets_by_status", "get_pet_by_id"] {
@@ -2040,7 +2129,8 @@ fn is_marked_deprecated(source: &str, signature: &str) -> bool {
 /* Every variant of a deprecated operation (the plain call and the
  * `_with_http_info` call) carries the deprecation marker. */
 #[test]
-fn test_bhv_operations_033_deprecation_markers_sit_on_every_variant_of_a_deprecated_operation() {
+/* bhv: operations033 */
+fn deprecation_markers_sit_on_every_variant_of_a_deprecated_operation() {
     let source = include_str!("../src/api/pet_api.rs");
     for signature in [
         "pub async fn find_pets_by_status(",
@@ -2055,7 +2145,8 @@ fn test_bhv_operations_033_deprecation_markers_sit_on_every_variant_of_a_depreca
 /* F1068: a matrix-style `format: date` path segment and a date-array query
  * reach the URL as dates. */
 #[tokio::test]
-async fn test_bhv_operations_057_a_call_sends_the_matrix_date_segment_the_session_cookie_and_the_date_array() {
+/* bhv: operations057 */
+async fn a_call_sends_the_matrix_date_segment_the_session_cookie_and_the_date_array() {
     let (api, client) = new_pet_api_recording_urls();
     let as_of = chrono::NaiveDate::from_ymd_opt(2024, 1, 31).expect("a valid date");
     let days = vec![
@@ -2078,9 +2169,10 @@ fn query_sent(url: &str) -> &str {
     url.split_once('?').map(|(_, query)| query).unwrap_or("")
 }
 
-/* misc083: a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written. */
+/* a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written. */
 #[tokio::test]
-async fn test_bhv_misc_083_a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exactly_as_written() {
+/* bhv: misc083 */
+async fn a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exactly_as_written() {
     let (api, client) = new_pet_api_recording_urls();
     let opts = FindPetsByStatusOptions::new().status("sold".to_string()).raw_query("a=1&a=2&b=%20x%2B&c=%7E");
 
@@ -2091,9 +2183,10 @@ async fn test_bhv_misc_083_a_raw_query_given_per_call_is_appended_after_the_enco
     assert_eq!("status=sold&a=1&a=2&b=%20x%2B&c=%7E", query_sent(&urls[0]));
 }
 
-/* options800: a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
+/* a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
 #[tokio::test]
-async fn test_bhv_options_800_pet_api_a_raw_query_with_a_character_not_allowed_in_a_query_is_refused() {
+/* bhv: options800 */
+async fn pet_api_a_raw_query_with_a_character_not_allowed_in_a_query_is_refused() {
     for raw_query in ["a b", "a#b", "%zz", "caf\u{e9}"] {
         let (api, client) = new_pet_api_recording_urls();
         let opts = FindPetsByStatusOptions::new().raw_query(raw_query);
@@ -2109,9 +2202,10 @@ async fn test_bhv_options_800_pet_api_a_raw_query_with_a_character_not_allowed_i
     }
 }
 
-/* options801: a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing. */
+/* a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing. */
 #[tokio::test]
-async fn test_bhv_options_801_a_raw_query_on_a_call_with_no_query_parameters_starts_the_query_and_an_empty_one_adds_nothing() {
+/* bhv: options801 */
+async fn a_raw_query_on_a_call_with_no_query_parameters_starts_the_query_and_an_empty_one_adds_nothing() {
     let (api, client) = new_pet_api_recording_urls();
 
     let _ = api.find_pets_by_status(Some(&FindPetsByStatusOptions::new().raw_query("a=1"))).await;
@@ -2156,7 +2250,8 @@ fn new_pet_api_recording_urls() -> (PetApi, Arc<UrlRecordingApiClient>) {
 }
 
 #[test]
-fn test_bhv_operations_083_the_generated_staging_server_variant_resolves_its_variables_into_the_request_url() {
+/* bhv: operations083 */
+fn the_generated_staging_server_variant_resolves_its_variables_into_the_request_url() {
     assert_eq!(
         GetExternalPetInfoServerServer0 {}.get_url(),
         "https://external-api.example.com/v1"
@@ -2197,7 +2292,8 @@ fn test_bhv_operations_083_the_generated_staging_server_variant_resolves_its_var
 
 /* F1147: a Mirror server reaches the request as its host and path prefix. */
 #[tokio::test]
-async fn test_bhv_operations_084_the_mirror_operation_server_resolves_reserved_characters_raw() {
+/* bhv: operations084 */
+async fn the_mirror_operation_server_resolves_reserved_characters_raw() {
     let (api, client) = new_pet_api_recording_urls();
     let mirror = GetMultiServerPetInfoServerMirror {
         region: GetMultiServerPetInfoServerMirrorRegion::EU,
@@ -2214,7 +2310,8 @@ async fn test_bhv_operations_084_the_mirror_operation_server_resolves_reserved_c
  * cookie and the date array reach the wire, and the text/plain answer comes
  * back as the text. */
 #[tokio::test]
-async fn test_bhv_langrust_045_a_text_plain_reply_is_returned_as_text() {
+/* bhv: langrust045 */
+async fn a_text_plain_reply_is_returned_as_text() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let base_url = format!("http://{}", listener.local_addr().unwrap());
     let (tx, rx) = std::sync::mpsc::channel::<String>();
@@ -2257,7 +2354,8 @@ async fn test_bhv_langrust_045_a_text_plain_reply_is_returned_as_text() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_085_the_multi_server_operation_offers_a_fixed_and_a_templated_server() {
+/* bhv: operations085 */
+async fn the_multi_server_operation_offers_a_fixed_and_a_templated_server() {
     let (api, client) = new_pet_api_recording_urls();
     let staging = GetStagingPetInfoServerStagingServer {
         environment: GetStagingPetInfoServerEnvironment::SANDBOX,
@@ -2278,7 +2376,8 @@ async fn test_bhv_operations_085_the_multi_server_operation_offers_a_fixed_and_a
 /// A `format: date` path parameter is serialized as `YYYY-MM-DD`, with no time
 /// component and no second layer of percent-encoding.
 #[tokio::test]
-async fn test_bhv_operations_043_a_date_format_path_parameter_serializes_as_yyyy_mm_dd() {
+/* bhv: operations043 */
+async fn a_date_format_path_parameter_serializes_as_yyyy_mm_dd() {
     let (api, client) = new_pet_api_recording_urls();
     let _ = api
         .find_pets_born_on(chrono::NaiveDate::from_ymd_opt(2024, 1, 31).unwrap(), None)
@@ -2292,14 +2391,16 @@ async fn test_bhv_operations_043_a_date_format_path_parameter_serializes_as_yyyy
 /// The API group can be built without wiring a client, configuration or
 /// authenticator, like the no-argument constructors in the other SDKs.
 #[test]
-fn test_bhv_misc_276_the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification() {
+/* bhv: misc276 */
+fn the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification() {
     let _api = PetApi::default();
 }
 
 /// The `options` argument is documented on every operation that takes one, and
 /// never mentions an authenticator: a call cannot pick another scheme.
 #[test]
-fn test_bhv_operations_082_test_no_operation_options_offers_a_per_call_authenticator() {
+/* bhv: operations082 */
+fn test_no_operation_options_offers_a_per_call_authenticator() {
     let source = include_str!("../src/api/pet_api.rs");
     let add_pet = source.find("pub async fn add_pet(").expect("add_pet is generated");
     let doc_block: Vec<&str> = source[..add_pet]
@@ -2320,7 +2421,8 @@ fn test_bhv_operations_082_test_no_operation_options_offers_a_per_call_authentic
 /// written: no HTML entity, no leaked backslash-quote, and the angle brackets
 /// rustdoc reads as HTML tags are escaped so `cargo doc -D warnings` passes.
 #[test]
-fn test_bhv_langrust_046_operation_documentation_text_is_emitted_without_escaping() {
+/* bhv: langrust046 */
+fn operation_documentation_text_is_emitted_without_escaping() {
     let source = include_str!("../src/api/pet_api.rs");
     let expected = "    /// Get a \\<plain\\> \"text\" summary & it's short\n    \
 /// Returns '''plain''' text for /pets/#{id} and \\<b\\> & \"c\" it's done\n";
@@ -2339,7 +2441,8 @@ fn test_bhv_langrust_046_operation_documentation_text_is_emitted_without_escapin
 /* F823: the default transport retries a 503 and sends the call again as a
  * fresh request. */
 #[tokio::test]
-async fn test_bhv_retries_048_the_default_client_retries_a_503_over_a_real_connection_and_returns_the_later_success() {
+/* bhv: retries048 */
+async fn the_default_client_retries_a_503_over_a_real_connection_and_returns_the_later_success() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let addr = listener.local_addr().unwrap();
     let served = Arc::new(std::sync::atomic::AtomicUsize::new(0));
@@ -2391,7 +2494,8 @@ fn classify(err: &(dyn std::error::Error + Send + Sync + 'static)) -> &'static s
 }
 
 #[tokio::test]
-async fn test_bhv_mocking_003_a_hand_written_fake_of_a_group_is_accepted_wherever_the_group_interface_is() {
+/* bhv: mocking003 */
+async fn a_hand_written_fake_of_a_group_is_accepted_wherever_the_group_interface_is() {
     let fake = FakePetApi::new();
 
     let _ = look_up(&fake, 42).await;
@@ -2402,7 +2506,8 @@ async fn test_bhv_mocking_003_a_hand_written_fake_of_a_group_is_accepted_whereve
 }
 
 #[tokio::test]
-async fn test_bhv_mocking_004_a_fake_raises_the_sdk_typed_error_from_an_operation_as_the_real_client_does() {
+/* bhv: mocking004 */
+async fn a_fake_raises_the_sdk_typed_error_from_an_operation_as_the_real_client_does() {
     let fake = FakePetApi::new();
     let (real, _) = new_pet_api_for_mock(404, "application/json", r#"{"message":"Pet not found"}"#);
 
@@ -2414,7 +2519,8 @@ async fn test_bhv_mocking_004_a_fake_raises_the_sdk_typed_error_from_an_operatio
 }
 
 #[tokio::test]
-async fn test_bhv_mocking_005_an_operation_called_through_the_interface_sends_the_same_request_and_returns_the_same_result() {
+/* bhv: mocking005 */
+async fn an_operation_called_through_the_interface_sends_the_same_request_and_returns_the_same_result() {
     let body = r#"{"id":1,"name":"x","photoUrls":[]}"#;
     let (direct_api, _) = new_pet_api_for_mock(200, "application/json", body);
     let (trait_api, _) = new_pet_api_for_mock(200, "application/json", body);
@@ -2427,7 +2533,8 @@ async fn test_bhv_mocking_005_an_operation_called_through_the_interface_sends_th
 }
 
 #[tokio::test]
-async fn test_bhv_mocking_006_calling_an_operation_without_per_call_options_reaches_the_fake_with_the_options_absent() {
+/* bhv: mocking006 */
+async fn calling_an_operation_without_per_call_options_reaches_the_fake_with_the_options_absent() {
     let fake = FakePetApi::new();
 
     let _ = look_up(&fake, 7).await;
@@ -2436,18 +2543,20 @@ async fn test_bhv_mocking_006_calling_an_operation_without_per_call_options_reac
     assert_eq!(calls.len(), 1);
     assert!(!calls[0].contains("options=true"), "unexpected call {}", calls[0]);
 }
-/// auth043: an operation sends the credential of the scheme it names and no other scheme's credential.
+/// an operation sends the credential of the scheme it names and no other scheme's credential.
 #[tokio::test]
-async fn test_bhv_auth_043_each_operation_sends_only_the_credential_of_the_scheme_it_names() {
+/* bhv: auth043 */
+async fn each_operation_sends_only_the_credential_of_the_scheme_it_names() {
     let key = ApiKeyHeaderAuthenticator::new("http://localhost", Some("key-one")).unwrap();
     let request = add_pet_request_with(Credentials::new().with_api_key_header(key)).await;
     assert!(request.contains("key-one"), "request: {}", request);
     assert!(!request.contains("authorization:"), "request: {}", request);
 }
 
-/// auth044: an operation that declares no security requirement sends no credential, even when the client holds one.
+/// an operation that declares no security requirement sends no credential, even when the client holds one.
 #[tokio::test]
-async fn test_bhv_auth_044_an_operation_that_declares_no_security_requirement_sends_no_credential_on_the_wire() {
+/* bhv: auth044 */
+async fn an_operation_that_declares_no_security_requirement_sends_no_credential_on_the_wire() {
     let (_api, rx, base_url) = new_pet_api_for_capture();
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let store = StoreApi::new(
@@ -2461,9 +2570,10 @@ async fn test_bhv_auth_044_an_operation_that_declares_no_security_requirement_se
     assert!(!request.contains("bearer test-token"), "request: {}", request);
 }
 
-/// auth045: a credential supplied for the operation's scheme replaces a default Authorization header set on the client.
+/// a credential supplied for the operation's scheme replaces a default Authorization header set on the client.
 #[tokio::test]
-async fn test_bhv_auth_045_an_operations_scheme_credential_replaces_the_default_authorization_header() {
+/* bhv: auth045 */
+async fn an_operations_scheme_credential_replaces_the_default_authorization_header() {
     let (_api, rx, base_url) = new_pet_api_for_capture();
     let config = ConfigurationBuilder::new()
         .base_url(&base_url)
@@ -2484,9 +2594,10 @@ async fn test_bhv_auth_045_an_operations_scheme_credential_replaces_the_default_
     assert!(!request.contains("default-token"), "request: {}", request);
 }
 
-/// auth046: an operation with no security of its own inherits the document-level security, so the client's credential is sent.
+/// an operation with no security of its own inherits the document-level security, so the client's credential is sent.
 #[tokio::test]
-async fn test_bhv_auth_046_an_operation_that_inherits_document_level_security_sends_the_clients_authenticator() {
+/* bhv: auth046 */
+async fn an_operation_that_inherits_document_level_security_sends_the_clients_authenticator() {
     let (_api, rx, base_url) = new_pet_api_for_capture();
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let api = PetApi::new(
@@ -2499,9 +2610,10 @@ async fn test_bhv_auth_046_an_operation_that_inherits_document_level_security_se
     assert!(request.contains("authorization: bearer test-token"), "request: {}", request);
 }
 
-/// auth047: with none of an operation's schemes held, no scheme credential is sent on the wire.
+/// with none of an operation's schemes held, no scheme credential is sent on the wire.
 #[tokio::test]
-async fn test_bhv_auth_047_with_several_schemes_the_client_uses_the_first_it_holds_and_sends_none_when_it_holds_none() {
+/* bhv: auth047 */
+async fn with_several_schemes_the_client_uses_the_first_it_holds_and_sends_none_when_it_holds_none() {
     let request = add_pet_request_with(Credentials::new()).await;
     assert!(!request.contains("authorization:"), "request: {}", request);
     assert!(!request.contains("key-one"), "request: {}", request);
@@ -2525,9 +2637,10 @@ fn start_empty_ok_server() -> String {
     base_url
 }
 
-/// operations160: an operation whose server is an external variant is sent to that variant's URL.
+/// an operation whose server is an external variant is sent to that variant's URL.
 #[tokio::test]
-async fn test_bhv_operations_160_a_call_to_an_external_variant_operation_is_sent_to_the_url_of_the_generated_server_variant() {
+/* bhv: operations160 */
+async fn a_call_to_an_external_variant_operation_is_sent_to_the_url_of_the_generated_server_variant() {
     let (api, client) = new_pet_api_recording_urls();
     let _ = api
         .get_external_pet_info(7, Some(&GetExternalPetInfoServerServer0 {}), None)
@@ -2537,9 +2650,10 @@ async fn test_bhv_operations_160_a_call_to_an_external_variant_operation_is_sent
     assert!(urls[0].starts_with("https://external-api.example.com/v1/pet/7/external"), "{}", urls[0]);
 }
 
-/// operations162: a date-only parameter is written as a bare date in the path and the query, with no time component.
+/// a date-only parameter is written as a bare date in the path and the query, with no time component.
 #[tokio::test]
-async fn test_bhv_operations_162_a_date_only_parameter_is_sent_as_a_bare_date_in_form_query_header_and_path_positions() {
+/* bhv: operations162 */
+async fn a_date_only_parameter_is_sent_as_a_bare_date_in_form_query_header_and_path_positions() {
     let (api, client) = new_pet_api_recording_urls();
     let as_of = chrono::NaiveDate::from_ymd_opt(2024, 1, 31).expect("a valid date");
     let days = vec![
@@ -2554,9 +2668,10 @@ async fn test_bhv_operations_162_a_date_only_parameter_is_sent_as_a_bare_date_in
     assert!(!urls[0].contains('T') && !urls[0].contains(":00"), "a date must carry no time: {}", urls[0]);
 }
 
-/// operations165: a path parameter with a matrix style is written into the path as `;name=value`.
+/// a path parameter with a matrix style is written into the path as `;name=value`.
 #[tokio::test]
-async fn test_bhv_operations_165_a_path_parameter_is_written_using_the_serialization_style_the_operation_declares() {
+/* bhv: operations165 */
+async fn a_path_parameter_is_written_using_the_serialization_style_the_operation_declares() {
     let (api, client) = new_pet_api_recording_urls();
     let as_of = chrono::NaiveDate::from_ymd_opt(2024, 1, 31).expect("a valid date");
     let opts = GetPetSummaryOptions::new("s".to_string());
@@ -2566,9 +2681,10 @@ async fn test_bhv_operations_165_a_path_parameter_is_written_using_the_serializa
     assert!(urls[0].contains("/pet/1/summary/;asOf=2024-01-31"), "{}", urls[0]);
 }
 
-/// operations163: a request with no body sends no Content-Type, even when the default header is supplied in lower case.
+/// a request with no body sends no Content-Type, even when the default header is supplied in lower case.
 #[tokio::test]
-async fn test_bhv_operations_163_a_request_with_no_body_sends_no_content_type_header_whatever_the_default_headers_case() {
+/* bhv: operations163 */
+async fn a_request_with_no_body_sends_no_content_type_header_whatever_the_default_headers_case() {
     let (_api, rx, base_url) = new_pet_api_for_capture();
     let config = ConfigurationBuilder::new()
         .base_url(&base_url)
@@ -2582,7 +2698,8 @@ async fn test_bhv_operations_163_a_request_with_no_body_sends_no_content_type_he
 
 
 #[tokio::test]
-async fn test_bhv_misc_003_an_operation_whose_parameters_are_all_optional_runs_with_no_arguments_and_sends_none() {
+/* bhv: misc003 */
+async fn an_operation_whose_parameters_are_all_optional_runs_with_no_arguments_and_sends_none() {
     let (api, rx, _) = new_pet_api_for_capture();
     let _ = api.find_pets_by_status(None).await;
 
@@ -2592,14 +2709,16 @@ async fn test_bhv_misc_003_an_operation_whose_parameters_are_all_optional_runs_w
 }
 
 #[tokio::test]
-async fn test_bhv_misc_005_a_list_operation_that_receives_a_bare_json_null_body_raises_an_api_error() {
+/* bhv: misc005 */
+async fn a_list_operation_that_receives_a_bare_json_null_body_raises_an_api_error() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "null");
     let err = api.find_pets_by_status(None).await.unwrap_err();
     assert!(err.downcast_ref::<{{packageName}}::ApiError>().is_some(), "got: {}", err);
 }
 
 #[tokio::test]
-async fn test_bhv_misc_006_a_bare_json_null_response_gives_no_data_through_the_variant_that_also_returns_headers() {
+/* bhv: misc006 */
+async fn a_bare_json_null_response_gives_no_data_through_the_variant_that_also_returns_headers() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "null");
     let result = api.get_pet_by_id_with_http_info(1, None, None).await.expect("a null body is a result");
     assert!(result.data().is_none());
@@ -2607,7 +2726,8 @@ async fn test_bhv_misc_006_a_bare_json_null_response_gives_no_data_through_the_v
 }
 
 #[tokio::test]
-async fn test_bhv_misc_008_a_supplied_required_cookie_parameter_is_sent_in_the_cookie_header() {
+/* bhv: misc008 */
+async fn a_supplied_required_cookie_parameter_is_sent_in_the_cookie_header() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = DeletePetOptions::new().api_key("session-abc".to_string());
     let _ = api.delete_pet(1, Some(&opts)).await;
@@ -2620,7 +2740,8 @@ async fn test_bhv_misc_008_a_supplied_required_cookie_parameter_is_sent_in_the_c
 }
 
 #[tokio::test]
-async fn test_bhv_misc_014_a_success_response_with_a_literal_null_body_for_an_operation_that_must_return_one_raises_an_error() {
+/* bhv: misc014 */
+async fn a_success_response_with_a_literal_null_body_for_an_operation_that_must_return_one_raises_an_error() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "null");
     let err = api
         .get_pet_by_id(1, None, None)
@@ -2630,7 +2751,8 @@ async fn test_bhv_misc_014_a_success_response_with_a_literal_null_body_for_an_op
 }
 
 #[tokio::test]
-async fn test_bhv_misc_021_the_request_path_an_error_reports_keeps_the_base_url_path_prefix_and_drops_the_query() {
+/* bhv: misc021 */
+async fn the_request_path_an_error_reports_keeps_the_base_url_path_prefix_and_drops_the_query() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let addr = listener.local_addr().unwrap();
     thread::spawn(move || {
@@ -2659,7 +2781,8 @@ async fn test_bhv_misc_021_the_request_path_an_error_reports_keeps_the_base_url_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_025_a_typed_operation_call_fails_when_the_server_answers_with_a_client_error_status() {
+/* bhv: misc025 */
+async fn a_typed_operation_call_fails_when_the_server_answers_with_a_client_error_status() {
     let (api, _) = new_pet_api_for_mock(404, "application/json", r#"{"message":"gone"}"#);
     let err = api
         .get_pet_by_id(1, None, None)
@@ -2669,7 +2792,8 @@ async fn test_bhv_misc_025_a_typed_operation_call_fails_when_the_server_answers_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_123_a_cookie_value_already_percent_encoded_by_the_caller_reaches_the_wire_unchanged() {
+/* bhv: misc123 */
+async fn a_cookie_value_already_percent_encoded_by_the_caller_reaches_the_wire_unchanged() {
     let (api, rx, _) = new_pet_api_for_capture();
     let opts = DeletePetOptions::new().api_key("abc%20def%3d".to_string());
     let _ = api.delete_pet(1, Some(&opts)).await;
@@ -2682,7 +2806,8 @@ async fn test_bhv_misc_123_a_cookie_value_already_percent_encoded_by_the_caller_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_220_a_call_returning_the_full_response_keeps_the_status_code_and_decodes_the_bodys_union_type() {
+/* bhv: misc220 */
+async fn a_call_returning_the_full_response_keeps_the_status_code_and_decodes_the_bodys_union_type() {
     let body = r#"{"id":1,"name":"x","photoUrls":[]}"#;
     let (api, _) = new_pet_api_for_mock(200, "application/json", body);
     let result = api
@@ -2700,7 +2825,8 @@ async fn test_bhv_misc_220_a_call_returning_the_full_response_keeps_the_status_c
 }
 
 #[tokio::test]
-async fn test_bhv_misc_216_a_binary_response_is_returned_as_decoded_bytes_while_the_raw_body_keeps_the_encoded_text() {
+/* bhv: misc216 */
+async fn a_binary_response_is_returned_as_decoded_bytes_while_the_raw_body_keeps_the_encoded_text() {
     let (api, _) = new_pet_api_for_mock(200, "application/octet-stream", "hello");
     let result = api
         .get_pet_avatar_with_http_info(1, None)

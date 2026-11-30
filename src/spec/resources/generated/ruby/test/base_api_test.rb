@@ -339,7 +339,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Exception dispatch ──
 
-  it 'bhv_errors_037 throws correct exception' do
+  # bhv: errors037
+  it 'throws correct exception' do
     {
       400 => Petstore::Client::Errors::BadRequestError,
       401 => Petstore::Client::Errors::UnauthorizedError,
@@ -367,7 +368,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # The typed status routes answer on the path of a real operation, so the
   # error type is chosen from the status alone, whatever the route.
-  it 'bhv_errors_027 an absolute URL in a path bypasses the client base URL' do
+  # bhv: errors027
+  it 'an absolute URL in a path bypasses the client base URL' do
     {
       '/test/status/400/pet/1' => Petstore::Client::Errors::BadRequestError,
       '/test/status/401/pet/1' => Petstore::Client::Errors::UnauthorizedError,
@@ -392,42 +394,48 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_errors_097 an unrecognised 4xx status raises the generic client error' do
+  # bhv: errors097
+  it 'an unrecognised 4xx status raises the generic client error' do
     err = assert_raises(Petstore::Client::Errors::ClientError) do
       api.call('GET', '/test/status/418', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 418
   end
 
-  it 'bhv_errors_048 a 418 throws Client Exception' do
+  # bhv: errors048
+  it 'a 418 throws Client Exception' do
     err = assert_raises(Petstore::Client::Errors::ClientError) do
       api.call('GET', '/test/status/418', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 418
   end
 
-  it 'bhv_errors_058 a 400 response maps to the bad request error' do
+  # bhv: errors058
+  it 'a 400 response maps to the bad request error' do
     err = assert_raises(Petstore::Client::Errors::BadRequestError) do
       api.call('GET', '/test/status/400', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 400
   end
 
-  it 'bhv_errors_059 a 403 response maps to the forbidden error' do
+  # bhv: errors059
+  it 'a 403 response maps to the forbidden error' do
     err = assert_raises(Petstore::Client::Errors::ForbiddenError) do
       api.call('GET', '/test/status/403', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 403
   end
 
-  it 'bhv_errors_060 a 404 response maps to the not found error' do
+  # bhv: errors060
+  it 'a 404 response maps to the not found error' do
     err = assert_raises(Petstore::Client::Errors::NotFoundError) do
       api.call('GET', '/test/status/404', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 404
   end
 
-  it 'bhv_errors_066 a 429 response becomes a too many requests error that is a client error' do
+  # bhv: errors066
+  it 'a 429 response becomes a too many requests error that is a client error' do
     err = assert_raises(Petstore::Client::Errors::TooManyRequestsError) do
       api.call('GET', '/test/status/429', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
@@ -435,35 +443,40 @@ describe Petstore::Client::Api::BaseApi do
     assert_kind_of Petstore::Client::Errors::ClientError, err
   end
 
-  it 'bhv_errors_067 a 409 response becomes a conflict error' do
+  # bhv: errors067
+  it 'a 409 response becomes a conflict error' do
     err = assert_raises(Petstore::Client::Errors::ConflictError) do
       api.call('GET', '/test/status/409', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 409
   end
 
-  it 'bhv_errors_068 a 422 response becomes an unprocessable entity error' do
+  # bhv: errors068
+  it 'a 422 response becomes an unprocessable entity error' do
     err = assert_raises(Petstore::Client::Errors::UnprocessableEntityError) do
       api.call('GET', '/test/status/422', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 422
   end
 
-  it 'bhv_errors_069 a 500 response becomes an internal server error' do
+  # bhv: errors069
+  it 'a 500 response becomes an internal server error' do
     err = assert_raises(Petstore::Client::Errors::InternalServerError) do
       api.call('GET', '/test/status/500', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 500
   end
 
-  it 'bhv_errors_070 a 502 response becomes a server error' do
+  # bhv: errors070
+  it 'a 502 response becomes a server error' do
     err = assert_raises(Petstore::Client::Errors::ServerError) do
       api.call('GET', '/test/status/502', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 502
   end
 
-  it 'bhv_errors_061 a bad request error is a client error an API error and an Open API error' do
+  # bhv: errors061
+  it 'a bad request error is a client error an API error and an Open API error' do
     err = assert_raises(Petstore::Client::Errors::BadRequestError) do
       api.call('GET', '/test/status/400', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
@@ -474,7 +487,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Error body parsing ──
 
-  it 'bhv_errors_034 parses JSON error body' do
+  # bhv: errors034
+  it 'parses JSON error body' do
     err = assert_raises(Petstore::Client::Errors::BadRequestError) do
       api.call('GET', '/test/status/400', {}, {}, nil,
                ['application/json'], 'application/json', nil)
@@ -484,7 +498,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Exception hierarchy ──
 
-  it 'bhv_errors_033 not Found Error is Client Error is Api Error' do
+  # bhv: errors033
+  it 'not Found Error is Client Error is Api Error' do
     err = assert_raises(Petstore::Client::Errors::NotFoundError) do
       api.call('GET', '/test/status/404', {}, {}, nil,
                ['application/json'], 'application/json', nil)
@@ -494,7 +509,8 @@ describe Petstore::Client::Api::BaseApi do
     assert_kind_of ::Petstore::Client::Errors::OpenAPIError, err
   end
 
-  it 'bhv_misc_022 a server error is an SDK root error whose cause is the API error it wraps' do
+  # bhv: misc022
+  it 'a server error is an SDK root error whose cause is the API error it wraps' do
     err = assert_raises(Petstore::Client::Errors::InternalServerError) do
       api.call('GET', '/test/status/500', {}, {}, nil,
                ['application/json'], 'application/json', nil)
@@ -504,7 +520,8 @@ describe Petstore::Client::Api::BaseApi do
     assert_kind_of ::Petstore::Client::Errors::OpenAPIError, err
   end
 
-  it 'bhv_errors_031 internal Server Error Exception is a Server Exception' do
+  # bhv: errors031
+  it 'internal Server Error Exception is a Server Exception' do
     err = assert_raises(Petstore::Client::Errors::InternalServerError) do
       api.call('GET', '/test/status/500', {}, {}, nil,
                ['application/json'], 'application/json', nil)
@@ -516,14 +533,16 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Success deserialization ──
 
-  it 'bhv_serializationwire_004 deserializes JSON response' do
+  # bhv: serializationwire004
+  it 'deserializes JSON response' do
     result = api.call('GET', '/test/echo', {}, {}, nil,
                       ['application/json'], 'application/json', 'Object')
     _(result).wont_be_nil
     _(result[:method]).must_equal 'GET'
   end
 
-  it 'bhv_serializationwire_003 an application json response is parsed to an object' do
+  # bhv: serializationwire003
+  it 'an application json response is parsed to an object' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '{"id":1,"name":"Dogs"}',
                                             headers: { 'Content-Type' => 'application/json' })
@@ -534,14 +553,16 @@ describe Petstore::Client::Api::BaseApi do
     _(result).must_equal(id: 1, name: 'Dogs')
   end
 
-  it 'bhv_serializationwire_019 returns raw string for non JSON response' do
+  # bhv: serializationwire019
+  it 'returns raw string for non JSON response' do
     result = api.call('GET', '/test/text-plain', {}, {}, nil,
                       ['text/plain'], 'application/json', 'String')
     _(result).wont_be_nil
     _(result).must_include 'hello world'
   end
 
-  it 'bhv_operations_015 returns nil when the return type is nil' do
+  # bhv: operations015
+  it 'returns nil when the return type is nil' do
     result = api.call('GET', '/test/echo', {}, {}, nil,
                       ['application/json'], 'application/json', nil)
     assert_nil result
@@ -549,13 +570,15 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Query parameters ──
 
-  it 'bhv_serializationwire_002 appends query params to URL' do
+  # bhv: serializationwire002
+  it 'appends query params to URL' do
     result = api.call('GET', '/test/echo', { 'foo' => 'bar' }, {}, nil,
                       ['application/json'], 'application/json', nil)
     assert_nil result
   end
 
-  it 'bhv_serializationwire_016 includes empty value param in query string when value is empty string' do
+  # bhv: serializationwire016
+  it 'includes empty value param in query string when value is empty string' do
     result = api.call('GET', '/test/echo', { 'filter' => '' }, {}, nil,
                       ['application/json'], 'application/json', nil)
     assert_nil result
@@ -563,7 +586,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Auth injection ──
 
-  it 'bhv_authintegration_010 forwards auth headers' do
+  # bhv: authintegration010
+  it 'forwards auth headers' do
     auth = TestAuthenticator.new(headers: { 'X-Custom' => 'auth-value' })
     result = api.call('GET', '/test/echo', {}, {}, nil,
                       ['application/json'], 'application/json', 'Object', auth)
@@ -571,7 +595,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result[:headers][:'x-custom']).must_equal 'auth-value'
   end
 
-  it 'bhv_misc_008 a supplied required cookie parameter is sent in the Cookie header' do
+  # bhv: misc008
+  it 'a supplied required cookie parameter is sent in the Cookie header' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -581,7 +606,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Cookie']).must_equal 'session=abc123'
   end
 
-  it 'bhv_misc_236 a date only value is written as yyyy mm dd with no time in any location' do
+  # bhv: misc236
+  it 'a date only value is written as yyyy mm dd with no time in any location' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -593,7 +619,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Report-Date']).must_equal '2024-01-01'
   end
 
-  it 'bhv_misc_239 an operations query parameter is serialized when no authenticator is configured' do
+  # bhv: misc239
+  it 'an operations query parameter is serialized when no authenticator is configured' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -602,7 +629,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_equal 'http://localhost/test/echo?q=a%20b'
   end
 
-  it 'bhv_misc_262 cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped' do
+  # bhv: misc262
+  it 'cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped' do
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(InterruptingApiClient.new, config)
     _(proc {
@@ -610,7 +638,8 @@ describe Petstore::Client::Api::BaseApi do
     }).must_raise Interrupt
   end
 
-  it 'bhv_misc_263 a per call timeout longer than the client timeout lets a slow response complete' do
+  # bhv: misc263
+  it 'a per call timeout longer than the client timeout lets a slow response complete' do
     response = Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '{}', headers: { 'content-type' => 'application/json' })
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(FixedResponseApiClient.new(response), config)
@@ -620,7 +649,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result.status_code).must_equal 200
   end
 
-  it 'bhv_misc_264 each listed error status from the server raises the SDK API error with that status' do
+  # bhv: misc264
+  it 'each listed error status from the server raises the SDK API error with that status' do
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     [400, 404, 500].each do |status|
       response = Petstore::Client::ApiHttpResponse.new(status_code: status, body: '{}', headers: { 'content-type' => 'application/json' })
@@ -632,7 +662,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_misc_265 a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status' do
+  # bhv: misc265
+  it 'a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status' do
     response = Petstore::Client::ApiHttpResponse.new(status_code: 302, body: '',
                                                      headers: { 'location' => 'ftp://example.com/x' })
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
@@ -644,7 +675,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.status_code).must_equal 302
   end
 
-  it 'bhv_authintegration_017 sets Cookie header from auth cookies' do
+  # bhv: authintegration017
+  it 'sets Cookie header from auth cookies' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -654,7 +686,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Cookie']).must_equal 'session=abc123'
   end
 
-  it 'bhv_authintegration_004 appends auth cookies to a Cookie header the operation already set' do
+  # bhv: authintegration004
+  it 'appends auth cookies to a Cookie header the operation already set' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -664,7 +697,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Cookie']).must_equal 'theme=dark; session=abc123'
   end
 
-  it 'bhv_authintegration_009 falls back to client level authenticator when no per call auth is supplied' do
+  # bhv: authintegration009
+  it 'falls back to client level authenticator when no per call auth is supplied' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     client_auth = TestAuthenticator.new(headers: { 'X-Client-Auth' => 'client-level-token' })
@@ -674,7 +708,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['X-Client-Auth']).must_equal 'client-level-token'
   end
 
-  it 'bhv_authintegration_002 a per call HTTP aware authenticator is given the APIs client' do
+  # bhv: authintegration002
+  it 'a per call HTTP aware authenticator is given the APIs client' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     per_call = PerCallHttpAwareAuthenticator.new
@@ -684,7 +719,8 @@ describe Petstore::Client::Api::BaseApi do
     _(per_call.injected).must_be_same_as client
   end
 
-  it 'bhv_authintegration_013 a per call auth option overrides the client level authenticator' do
+  # bhv: authintegration013
+  it 'a per call auth option overrides the client level authenticator' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     client_auth = TestAuthenticator.new(headers: { 'X-Client-Auth' => 'client-level-token' })
@@ -715,7 +751,8 @@ describe Petstore::Client::Api::BaseApi do
       # Response handling is irrelevant; the assertions read the captured request.
     end
 
-    it 'bhv_authintegration_014 resolves the credential of the first listed scheme the client holds' do
+    # bhv: authintegration014
+    it 'resolves the credential of the first listed scheme the client holds' do
       api, client = api_with({ 'petStoreBearer' => credential('bearer'), 'apiKeyHeader' => credential('key') })
 
       add_pet(api)
@@ -723,7 +760,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'key'
     end
 
-    it 'bhv_operations_148 an operation uses the first scheme of its security requirement that the client holds' do
+    # bhv: operations148
+    it 'an operation uses the first scheme of its security requirement that the client holds' do
       api, client = api_with({ 'petStoreBearer' => credential('bearer'), 'apiKeyHeader' => credential('key') })
 
       add_pet(api)
@@ -731,7 +769,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'key'
     end
 
-    it 'bhv_misc_074 an alternative whose requirement names two schemes sends the credentials of both' do
+    # bhv: misc074
+    it 'an alternative whose requirement names two schemes sends the credentials of both' do
       client = CapturingApiClient.new
       config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
       schemes = {
@@ -749,7 +788,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Key']).must_equal 'api-key-cred'
     end
 
-    it 'bhv_misc_197 an operation whose schemes the client does not hold is served by the default authenticator' do
+    # bhv: misc197
+    it 'an operation whose schemes the client does not hold is served by the default authenticator' do
       api, client = api_with({ 'adminBasic' => credential('admin') }, credential('default'))
 
       add_pet(api)
@@ -757,7 +797,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'default'
     end
 
-    it 'bhv_misc_221 a credential is sent with the security scheme the operation declares such as an API key header' do
+    # bhv: misc221
+    it 'a credential is sent with the security scheme the operation declares such as an API key header' do
       api, client = api_with({ 'petStoreBearer' => credential('bearer') })
 
       add_pet(api)
@@ -765,7 +806,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'bearer'
     end
 
-    it 'bhv_auth_047 with several schemes the client uses the first it holds and sends none when it holds none' do
+    # bhv: auth047
+    it 'with several schemes the client uses the first it holds and sends none when it holds none' do
       api, client = api_with({ 'petStoreBearer' => credential('bearer') })
 
       add_pet(api)
@@ -773,7 +815,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'bearer'
     end
 
-    it 'bhv_authintegration_008 a call with no scheme credential falls back to the client level authenticator' do
+    # bhv: authintegration008
+    it 'a call with no scheme credential falls back to the client level authenticator' do
       api, client = api_with({ 'adminBasic' => credential('admin') }, credential('default'))
 
       add_pet(api)
@@ -781,7 +824,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'default'
     end
 
-    it 'bhv_misc_072 each API group of a client holds the default and scheme credentials it was built with' do
+    # bhv: misc072
+    it 'each API group of a client holds the default and scheme credentials it was built with' do
       api, client = api_with({ 'apiKeyHeader' => credential('key') }, credential('default'))
 
       add_pet(api)
@@ -789,7 +833,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'key'
     end
 
-    it 'bhv_authintegration_003 a scheme credential wins over the client authenticator which is the fallback' do
+    # bhv: authintegration003
+    it 'a scheme credential wins over the client authenticator which is the fallback' do
       api, client = api_with({ 'apiKeyHeader' => credential('key') }, credential('default'))
 
       add_pet(api)
@@ -797,7 +842,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'key'
     end
 
-    it 'bhv_auth_021 a request with no credential is sent with no Authorization header and is not refused' do
+    # bhv: auth021
+    it 'a request with no credential is sent with no Authorization header and is not refused' do
       api, client = api_with({ 'adminBasic' => credential('admin') })
 
       add_pet(api)
@@ -805,7 +851,8 @@ describe Petstore::Client::Api::BaseApi do
       refute client.captured_headers.key?('X-Credential')
     end
 
-    it 'bhv_authintegration_007 each operation sends the credential of its own scheme' do
+    # bhv: authintegration007
+    it 'each operation sends the credential of its own scheme' do
       api, client = api_with({ 'adminBasic' => credential('admin'), 'apiKeyHeader' => credential('key') })
 
       begin
@@ -817,7 +864,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'admin'
     end
 
-    it 'bhv_misc_064 an operation that declares no security never sends the clients default credential' do
+    # bhv: misc064
+    it 'an operation that declares no security never sends the clients default credential' do
       client = CapturingApiClient.new
       store_api = Petstore::Client::Api::StoreApi.new(
         client, Petstore::Client::Configuration.builder.base_url('http://localhost').build, credential('default'),
@@ -833,7 +881,8 @@ describe Petstore::Client::Api::BaseApi do
       refute client.captured_headers.key?('X-Credential')
     end
 
-    it 'bhv_authintegration_016 an operation with empty security sends no scheme credential' do
+    # bhv: authintegration016
+    it 'an operation with empty security sends no scheme credential' do
       client = CapturingApiClient.new
       store_api = Petstore::Client::Api::StoreApi.new(
         client, Petstore::Client::Configuration.builder.base_url('http://localhost').build, credential('default'),
@@ -849,7 +898,8 @@ describe Petstore::Client::Api::BaseApi do
       refute client.captured_headers.key?('X-Credential')
     end
 
-    it 'bhv_auth_043 each operation sends only the credential of the scheme it names' do
+    # bhv: auth043
+    it 'each operation sends only the credential of the scheme it names' do
       api, client = api_with({ 'petStoreBearer' => credential('bearer') })
 
       begin
@@ -861,7 +911,8 @@ describe Petstore::Client::Api::BaseApi do
       refute client.captured_headers.key?('X-Credential')
     end
 
-    it 'bhv_auth_044 an operation that declares no security requirement sends no credential on the wire' do
+    # bhv: auth044
+    it 'an operation that declares no security requirement sends no credential on the wire' do
       client = CapturingApiClient.new
       store_api = Petstore::Client::Api::StoreApi.new(
         client, Petstore::Client::Configuration.builder.base_url('http://localhost').build, credential('default')
@@ -876,7 +927,8 @@ describe Petstore::Client::Api::BaseApi do
       refute client.captured_headers.key?('X-Credential')
     end
 
-    it 'bhv_auth_045 an operations scheme credential replaces the default Authorization header' do
+    # bhv: auth045
+    it 'an operations scheme credential replaces the default Authorization header' do
       api, client = api_with(
         { 'petStoreBearer' => TestAuthenticator.new(headers: { 'Authorization' => 'Bearer scheme' }) },
         TestAuthenticator.new(headers: { 'Authorization' => 'Bearer default' })
@@ -887,7 +939,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['Authorization']).must_equal 'Bearer scheme'
     end
 
-    it 'bhv_auth_046 an operation that inherits document level security sends the clients authenticator' do
+    # bhv: auth046
+    it 'an operation that inherits document level security sends the clients authenticator' do
       client = CapturingApiClient.new
       pet_api = Petstore::Client::Api::PetApi.new(
         client, Petstore::Client::Configuration.builder.base_url('http://localhost').build, credential('default')
@@ -902,7 +955,8 @@ describe Petstore::Client::Api::BaseApi do
       _(client.captured_headers['X-Credential']).must_equal 'default'
     end
 
-    it 'bhv_authintegration_011 has no per call authenticator on any Options object' do
+    # bhv: authintegration011
+    it 'has no per call authenticator on any Options object' do
       %w[AddPetOptions DeletePetOptions GetPetByIdOptions].each do |name|
         _(Petstore::Client::Api::Options.const_get(name).new).wont_respond_to :auth
       end
@@ -917,7 +971,8 @@ describe Petstore::Client::Api::BaseApi do
   # authenticator. We configure the client with an authenticator that injects a
   # header, a query param, AND a cookie, then assert NONE of them are present on
   # the captured outbound request.
-  it 'bhv_authintegration_005 the client authenticator is suppressed on an operation with empty security' do
+  # bhv: authintegration005
+  it 'the client authenticator is suppressed on an operation with empty security' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     client_auth = TestAuthenticator.new(
@@ -947,7 +1002,8 @@ describe Petstore::Client::Api::BaseApi do
   # NO_AUTH sentinel) into invoke_api, which must fall back to the client-level
   # authenticator. A configured client credential MUST reach the wire — the
   # regression that silently dropped auth on every inherited-security operation.
-  it 'bhv_authintegration_018 a configured client authenticator is applied to a secured operation' do
+  # bhv: authintegration018
+  it 'a configured client authenticator is applied to a secured operation' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     client_auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
@@ -958,7 +1014,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['X-Api-Key']).must_equal 'configured-key'
   end
 
-  it 'bhv_authintegration_019 an invalid auth cookie fails the call before any request is sent' do
+  # bhv: authintegration019
+  it 'an invalid auth cookie fails the call before any request is sent' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -967,7 +1024,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_be_nil
   end
 
-  it 'bhv_authintegration_012 inherited security operation applies the configured client authenticator' do
+  # bhv: authintegration012
+  it 'inherited security operation applies the configured client authenticator' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     client_auth = TestAuthenticator.new(
@@ -986,7 +1044,8 @@ describe Petstore::Client::Api::BaseApi do
   # invoke path when the operation passes the NO_AUTH sentinel explicitly, even
   # though a client-level authenticator is configured. Guards the three-state
   # resolution directly (sentinel beats client fallback).
-  it 'bhv_authintegration_015 an operation with empty security suppresses a configured API key authenticator' do
+  # bhv: authintegration015
+  it 'an operation with empty security suppresses a configured API key authenticator' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     client_auth = TestAuthenticator.new(headers: { 'Authorization' => 'Bearer client-token' })
@@ -1000,7 +1059,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Body serialization ──
 
-  it 'bhv_serializationwire_022 serializes JSON body for POST' do
+  # bhv: serializationwire022
+  it 'serializes JSON body for POST' do
     result = api.call('POST', '/test/echo', {}, {}, { 'key' => 'value' },
                       ['application/json'], 'application/json', 'Object')
     _(result).wont_be_nil
@@ -1008,7 +1068,8 @@ describe Petstore::Client::Api::BaseApi do
     _(body[:key]).must_equal 'value'
   end
 
-  it 'bhv_operations_016 sends no body when null' do
+  # bhv: operations016
+  it 'sends no body when null' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1019,7 +1080,8 @@ describe Petstore::Client::Api::BaseApi do
     refute client.captured_headers.key?('Content-Length'), 'Content-Length must NOT be set by the SDK when body is nil'
   end
 
-  it 'bhv_operations_163 a request with no body sends no Content Type header whatever the default headers case' do
+  # bhv: operations163
+  it 'a request with no body sends no Content Type header whatever the default headers case' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1028,7 +1090,8 @@ describe Petstore::Client::Api::BaseApi do
     refute client.captured_headers.key?('Content-Type'), 'Content-Type must NOT be sent for a request with no body'
   end
 
-  it 'bhv_operations_131 a request with no body sends no Content Type header' do
+  # bhv: operations131
+  it 'a request with no body sends no Content Type header' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1039,14 +1102,16 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Server variable overrides via Configuration ──
 
-  it 'bhv_options_003 server variable overrides resolve in base URL' do
+  # bhv: options003
+  it 'server variable overrides resolve in base URL' do
     config = Petstore::Client::Configuration.builder
       .server(Petstore::Client::Servers::SERVER_1, 'environment' => 'staging')
       .build
     _(config.base_url).must_equal('https://staging.example.com/api/v3')
   end
 
-  it 'bhv_operations_009 default server variables produce correct base URL' do
+  # bhv: operations009
+  it 'default server variables produce correct base URL' do
     config = Petstore::Client::Configuration.builder
       .server(Petstore::Client::Servers::SERVER_1)
       .build
@@ -1055,7 +1120,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # The third declared server carries quotes and an ampersand in its values:
   # they reach the URL exactly as written.
-  it 'bhv_servers_029 a placeholder introduced by a substituted value stays literal and is never expanded again' do
+  # bhv: servers029
+  it 'a placeholder introduced by a substituted value stays literal and is never expanded again' do
     default_config = Petstore::Client::Configuration.builder.server(Petstore::Client::Servers::SERVER_2).build
     _(default_config.base_url).must_equal("https://o'neil.example.com/api")
 
@@ -1065,7 +1131,8 @@ describe Petstore::Client::Api::BaseApi do
     _(other_config.base_url).must_equal('https://a&b.example.com/api')
   end
 
-  it 'bhv_servers_021 a server URL with special characters in its defaults and enum values resolves them raw' do
+  # bhv: servers021
+  it 'a server URL with special characters in its defaults and enum values resolves them raw' do
     default_config = Petstore::Client::Configuration.builder.server(Petstore::Client::Servers::SERVER_2).build
     _(default_config.base_url).must_equal("https://o'neil.example.com/api")
 
@@ -1075,7 +1142,8 @@ describe Petstore::Client::Api::BaseApi do
     _(other_config.base_url).must_equal('https://a&b.example.com/api')
   end
 
-  it 'bhv_errors_032 invalid enum value throws error' do
+  # bhv: errors032
+  it 'invalid enum value throws error' do
     assert_raises(ArgumentError) do
       Petstore::Client::Configuration.builder
         .server(Petstore::Client::Servers::SERVER_1, 'environment' => 'invalid')
@@ -1083,7 +1151,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_operations_005 API request uses resolved server URL' do
+  # bhv: operations005
+  it 'API request uses resolved server URL' do
     config = Petstore::Client::Configuration.builder
       .server(Petstore::Client::Servers::SERVER_1, 'environment' => 'staging')
       .build
@@ -1092,7 +1161,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── allowEmptyValue query params ──
 
-  it 'bhv_serialization_110 an absent or nil value is sent as null in the query and as an empty value elsewhere' do
+  # bhv: serialization110
+  it 'an absent or nil value is sent as null in the query and as an empty value elsewhere' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
@@ -1105,7 +1175,8 @@ describe Petstore::Client::Api::BaseApi do
                                         "Expected no status param when options is nil, got: #{client.captured_url}"
   end
 
-  it 'bhv_options_002 null options omits allow Empty Value param' do
+  # bhv: options002
+  it 'null options omits allow Empty Value param' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
@@ -1118,7 +1189,8 @@ describe Petstore::Client::Api::BaseApi do
                                         "Expected no status param when options is nil, got: #{client.captured_url}"
   end
 
-  it 'bhv_serializationwire_001 allow Empty Value param omitted when value is null in options' do
+  # bhv: serializationwire001
+  it 'allow Empty Value param omitted when value is null in options' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
@@ -1132,7 +1204,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).wont_include 'status=', msg
   end
 
-  it 'bhv_operations_003 allow Empty Value param included when value is empty string' do
+  # bhv: operations003
+  it 'allow Empty Value param included when value is empty string' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
@@ -1150,7 +1223,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Query serialization ──
 
-  it 'bhv_serialization_107 an exploded array or set query parameter repeats its key once for each element' do
+  # bhv: serialization107
+  it 'an exploded array or set query parameter repeats its key once for each element' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1159,7 +1233,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_include 'tags=a&tags=b'
   end
 
-  it 'bhv_serializationwire_009 expands array query params' do
+  # bhv: serializationwire009
+  it 'expands array query params' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1168,7 +1243,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_include 'tags=a&tags=b'
   end
 
-  it 'bhv_serializationwire_020 serializes boolean query params' do
+  # bhv: serializationwire020
+  it 'serializes boolean query params' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1177,7 +1253,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_include 'active=true'
   end
 
-  it 'bhv_serializationwire_023 serializes number query params' do
+  # bhv: serializationwire023
+  it 'serializes number query params' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1187,7 +1264,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).wont_include 'limit=10.0'
   end
 
-  it 'bhv_serializationwire_015 handles empty query params' do
+  # bhv: serializationwire015
+  it 'handles empty query params' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1196,7 +1274,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).wont_include '?'
   end
 
-  it 'bhv_operations_007 collapses double slash when base Url has trailing slash' do
+  # bhv: operations007
+  it 'collapses double slash when base Url has trailing slash' do
     # Gap Z — base_url='http://x/' + path='/y' must produce
     # 'http://x/y', not 'http://x//y' which most servers route to 404.
     client = CapturingApiClient.new
@@ -1209,7 +1288,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Body serialization by content type ──
 
-  it 'bhv_serializationwire_024 a text plain body is serialized as text' do
+  # bhv: serializationwire024
+  it 'a text plain body is serialized as text' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1219,7 +1299,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).must_include 'hello world'
   end
 
-  it 'bhv_serializationwire_021 serializes form urlencoded body' do
+  # bhv: serializationwire021
+  it 'serializes form urlencoded body' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1229,7 +1310,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).must_include 'name=alice'
   end
 
-  it 'bhv_serializationwire_012 a form urlencoded body encodes a space as plus not 20' do
+  # bhv: serializationwire012
+  it 'a form urlencoded body encodes a space as plus not 20' do
     # form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
     # mandates '+' for a space (WHATWG/HTML form-encoding), not '%20'.
     # URI.encode_www_form emits '+', matching the other SDKs.
@@ -1242,7 +1324,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).wont_include '%20'
   end
 
-  it 'bhv_serialization_109 a string path parameter is percent encoded exactly once in the final request URL' do
+  # bhv: serialization109
+  it 'a string path parameter is percent encoded exactly once in the final request URL' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1251,7 +1334,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_equal 'http://localhost/test?a%26b=x%26y%3Dz%201'
   end
 
-  it 'bhv_serialization_006 query names and values percent encode reserved and space characters so a value cannot add a parameter' do
+  # bhv: serialization006
+  it 'query names and values percent encode reserved and space characters so a value cannot add a parameter' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1260,7 +1344,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_equal 'http://localhost/test?a%26b=x%26y%3Dz%201'
   end
 
-  it 'bhv_serialization_125 form keys and values percent encode reserved characters and a literal plus sign is encoded' do
+  # bhv: serialization125
+  it 'form keys and values percent encode reserved characters and a literal plus sign is encoded' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1272,7 +1357,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).must_equal 'q=1%2B1+%C3%A9'
   end
 
-  it 'bhv_serialization_007 a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes' do
+  # bhv: serialization007
+  it 'a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1284,7 +1370,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).must_equal 'q=1%2B1+%C3%A9'
   end
 
-  it 'bhv_serialization_008 a content typed parameter is JSON encoded once then encoded by its location only as needed' do
+  # bhv: serialization008
+  it 'a content typed parameter is JSON encoded once then encoded by its location only as needed' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1294,7 +1381,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_equal 'http://localhost/test?filter=%7B%22a%22%3A%22b%20c%22%7D'
   end
 
-  it 'bhv_serialization_010 a body is sent with exactly the content type the caller declared with no charset added' do
+  # bhv: serialization010
+  it 'a body is sent with exactly the content type the caller declared with no charset added' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1302,7 +1390,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Content-Type']).must_equal 'text/plain'
   end
 
-  it 'bhv_serializationwire_057 a form urlencoded body keeps only the unreserved set literal and escapes the rest' do
+  # bhv: serializationwire057
+  it 'a form urlencoded body keeps only the unreserved set literal and escapes the rest' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1315,7 +1404,8 @@ describe Petstore::Client::Api::BaseApi do
   # repeated keys (`tags=a&tags=b`), not a single comma-joined value or a
   # `tags[]` bracket form. URI.encode_www_form repeats the key for each
   # array element, matching the other SDKs.
-  it 'bhv_serialization_122 a form urlencoded body repeats the key for each array element keeping the pairs order' do
+  # bhv: serialization122
+  it 'a form urlencoded body repeats the key for each array element keeping the pairs order' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1330,7 +1420,8 @@ describe Petstore::Client::Api::BaseApi do
   # is omitted from the encoded body entirely. The operation method only
   # inserts non-nil optional form params into request_body, so a hash that
   # never received the key produces no `note=` pair at all.
-  it 'bhv_serializationwire_011 form optional null field is omitted' do
+  # bhv: serializationwire011
+  it 'form optional null field is omitted' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1342,7 +1433,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).wont_include 'note'
   end
 
-  it 'bhv_serializationwire_013 form urlencoded body keeps a well formed surrogate pair' do
+  # bhv: serializationwire013
+  it 'form urlencoded body keeps a well formed surrogate pair' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1351,7 +1443,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).must_equal 'tags=a&tags=b'
   end
 
-  it 'bhv_serialization_040 a form encoded body writes date times durations numbers and booleans in canonical text' do
+  # bhv: serialization040
+  it 'a form encoded body writes date times durations numbers and booleans in canonical text' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1361,7 +1454,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).must_equal 'remindAt=2024-01-15T10%3A30%3A00.000%2B00%3A00'
   end
 
-  it 'bhv_serializationwire_014 form urlencoded body rejects a nested object field' do
+  # bhv: serializationwire014
+  it 'form urlencoded body rejects a nested object field' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1373,7 +1467,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body).must_be_nil
   end
 
-  it 'bhv_misc_217 a binary upload accepts in memory bytes and a stream without writing a temporary file' do
+  # bhv: misc217
+  it 'a binary upload accepts in memory bytes and a stream without writing a temporary file' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
@@ -1386,7 +1481,8 @@ describe Petstore::Client::Api::BaseApi do
     _([first, second]).must_equal [[1, 2, 3].pack('C*'), [4, 5, 6].pack('C*')]
   end
 
-  it 'bhv_operations_014 passes binary body as is' do
+  # bhv: operations014
+  it 'passes binary body as is' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1397,7 +1493,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Content-type deserialization ──
 
-  it 'bhv_serialization_128 a response declared as bytes or string is returned unchanged whatever its content type' do
+  # bhv: serialization128
+  it 'a response declared as bytes or string is returned unchanged whatever its content type' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'hello', headers: { 'Content-Type' => 'text/plain' })
     )
@@ -1408,7 +1505,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result).must_equal 'hello'
   end
 
-  it 'bhv_serializationwire_025 skips deserialization for non json content type' do
+  # bhv: serializationwire025
+  it 'skips deserialization for non json content type' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'hello', headers: { 'Content-Type' => 'text/plain' })
     )
@@ -1419,7 +1517,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result).must_equal 'hello'
   end
 
-  it 'bhv_errors_035 a text plain body for a model return is rejected naming the content type' do
+  # bhv: errors035
+  it 'a text plain body for a model return is rejected naming the content type' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'hello', headers: { 'Content-Type' => 'text/plain' })
     )
@@ -1431,7 +1530,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.message).must_include 'expected a JSON body'
   end
 
-  it 'bhv_errors_054 an unexpected content type error names the operation rather than the HTTP verb' do
+  # bhv: errors054
+  it 'an unexpected content type error names the operation rather than the HTTP verb' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'hello', headers: { 'Content-Type' => 'text/plain' })
     )
@@ -1445,7 +1545,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.message).wont_include 'get:'
   end
 
-  it 'bhv_serializationwire_005 vendor JSON media types such as application problem json are parsed as JSON' do
+  # bhv: serializationwire005
+  it 'vendor JSON media types such as application problem json are parsed as JSON' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(
         status_code: 200,
@@ -1463,7 +1564,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Header flow-through ──
 
-  it 'bhv_serializationwire_007 an empty content type defaults to application json' do
+  # bhv: serializationwire007
+  it 'an empty content type defaults to application json' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1472,7 +1574,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Content-Type']).must_equal 'application/json'
   end
 
-  it 'bhv_operations_002 all headers from selector flow through' do
+  # bhv: operations002
+  it 'all headers from selector flow through' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1488,7 +1591,8 @@ describe Petstore::Client::Api::BaseApi do
   # operation-negotiated Accept. select_headers runs first, then
   # config.default_headers is merged OVER it (matching java putAll, python,
   # elixir). RED before the merge-order fix, GREEN after.
-  it 'bhv_operations_008 a default Accept header from the configuration wins over the operation negotiated Accept' do
+  # bhv: operations008
+  it 'a default Accept header from the configuration wins over the operation negotiated Accept' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder
       .base_url('http://localhost')
@@ -1500,7 +1604,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Accept']).must_equal 'application/xml'
   end
 
-  it 'bhv_headers_030 a default header in another case replaces the negotiated one instead of joining it' do
+  # bhv: headers030
+  it 'a default header in another case replaces the negotiated one instead of joining it' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder
       .base_url('http://localhost')
@@ -1514,7 +1619,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['accept']).must_equal 'application/vnd.x+json'
   end
 
-  it 'bhv_options_001 config default header overrides operation negotiated Accept' do
+  # bhv: options001
+  it 'config default header overrides operation negotiated Accept' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder
       .base_url('http://localhost')
@@ -1526,7 +1632,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['X-Custom']).must_equal 'v'
   end
 
-  it 'bhv_operations_004 an explicit Accept header parameter beats the config default and the negotiated Accept' do
+  # bhv: operations004
+  it 'an explicit Accept header parameter beats the config default and the negotiated Accept' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder
       .base_url('http://localhost')
@@ -1540,7 +1647,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── BinaryResponseTests ──
 
-  it 'bhv_misc_216 a binary response is returned as decoded bytes while the raw body keeps the encoded text' do
+  # bhv: misc216
+  it 'a binary response is returned as decoded bytes while the raw body keeps the encoded text' do
     require 'base64'
     original_bytes = "\x00\xFF\x42".b
     encoded = Base64.strict_encode64(original_bytes)
@@ -1554,7 +1662,8 @@ describe Petstore::Client::Api::BaseApi do
     assert_equal original_bytes, result.b, 'binary roundtrip must preserve bytes exactly'
   end
 
-  it 'bhv_misc_081 a string result under a binary content type is the decoded body never base64 text' do
+  # bhv: misc081
+  it 'a string result under a binary content type is the decoded body never base64 text' do
     require 'base64'
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: Base64.strict_encode64('hello'), headers: { 'Content-Type' => 'application/pdf' })
@@ -1565,7 +1674,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result).must_equal 'hello'
   end
 
-  it 'bhv_serializationwire_017 octet stream binary response roundtrips exactly via base64 decode' do
+  # bhv: serializationwire017
+  it 'octet stream binary response roundtrips exactly via base64 decode' do
     require 'base64'
     original_bytes = "\x00\xFF\x42".b
     encoded = Base64.strict_encode64(original_bytes)
@@ -1579,7 +1689,8 @@ describe Petstore::Client::Api::BaseApi do
     assert_equal original_bytes, result.b, 'binary roundtrip must preserve bytes exactly'
   end
 
-  it 'bhv_operations_012 image png response decoded as bytes' do
+  # bhv: operations012
+  it 'image png response decoded as bytes' do
     require 'base64'
     original_bytes = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR".b
     encoded = Base64.strict_encode64(original_bytes)
@@ -1593,7 +1704,8 @@ describe Petstore::Client::Api::BaseApi do
     assert_equal original_bytes, result.b, 'binary roundtrip must preserve bytes exactly'
   end
 
-  it 'bhv_serializationwire_060 a binary return type gets the raw bytes of a JSON body' do
+  # bhv: serializationwire060
+  it 'a binary return type gets the raw bytes of a JSON body' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '{"id":7,"label":"scan"}', headers: { 'Content-Type' => 'application/json' })
     )
@@ -1604,7 +1716,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result.read).must_equal('{"id":7,"label":"scan"}')
   end
 
-  it 'bhv_serializationwire_006 empty binary body yields null' do
+  # bhv: serializationwire006
+  it 'empty binary body yields null' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1613,7 +1726,8 @@ describe Petstore::Client::Api::BaseApi do
     assert_nil result
   end
 
-  it 'bhv_operations_017 a text plain response returns a string' do
+  # bhv: operations017
+  it 'a text plain response returns a string' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'hello world', headers: { 'Content-Type' => 'text/plain' })
     )
@@ -1624,7 +1738,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result).must_equal 'hello world'
   end
 
-  it 'bhv_operations_161 a text plain response is returned as raw text and never decoded even if it looks like base64' do
+  # bhv: operations161
+  it 'a text plain response is returned as raw text and never decoded even if it looks like base64' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'aGVsbG8gd29ybGQ=', headers: { 'Content-Type' => 'text/plain' })
     )
@@ -1634,7 +1749,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result).must_equal 'aGVsbG8gd29ybGQ='
   end
 
-  it 'bhv_operations_010 empty body yields null' do
+  # bhv: operations010
+  it 'empty body yields null' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '', headers: { 'Content-Type' => 'application/octet-stream' })
     )
@@ -1647,7 +1763,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── apiresult-rawbody-nullability: raw_body is always a non-nil String ──
 
-  it 'bhv_operations_006 the raw body is a non nil string even for an empty body' do
+  # bhv: operations006
+  it 'the raw body is a non nil string even for an empty body' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 204, body: '', headers: { 'Content-Type' => 'application/json' })
     )
@@ -1659,7 +1776,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result.raw_body).must_equal ''
   end
 
-  it 'bhv_results_007 a result returns the payload raw body and response headers together exactly as supplied' do
+  # bhv: results007
+  it 'a result returns the payload raw body and response headers together exactly as supplied' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1671,7 +1789,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result.raw_body).must_equal '{}'
   end
 
-  it 'bhv_operations_018 the with http info variant returns a result with status data headers and raw body' do
+  # bhv: operations018
+  it 'the with http info variant returns a result with status data headers and raw body' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1683,7 +1802,8 @@ describe Petstore::Client::Api::BaseApi do
     _(result.raw_body).must_equal '{}'
   end
 
-  it 'bhv_misc_220 a call returning the full response keeps the status code and decodes the bodys union type' do
+  # bhv: misc220
+  it 'a call returning the full response keeps the status code and decodes the bodys union type' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 201, body: '{"foodType":"dry","weightKg":2.5}',
                                             headers: { 'content-type' => 'application/json' })
@@ -1699,7 +1819,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── NullBodyContentTypeTests ──
 
-  it 'bhv_operations_013 null body POST does not send Content Type' do
+  # bhv: operations013
+  it 'null body POST does not send Content Type' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1710,7 +1831,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body).must_be_nil
   end
 
-  it 'bhv_operations_011 empty string body includes content type' do
+  # bhv: operations011
+  it 'empty string body includes content type' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1720,7 +1842,8 @@ describe Petstore::Client::Api::BaseApi do
            'Content-Type must be sent when body is empty string'
   end
 
-  it 'bhv_serializationwire_008 empty json object body includes content type' do
+  # bhv: serializationwire008
+  it 'empty json object body includes content type' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1733,7 +1856,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Empty array in query is omitted entirely (#20) ──
 
-  it 'bhv_serializationwire_010 omitting an optional status array sends no status key in the query' do
+  # bhv: serializationwire010
+  it 'omitting an optional status array sends no status key in the query' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1743,7 +1867,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).wont_include '?'
   end
 
-  it 'bhv_serialization_014 a query parameter whose value is empty or unset produces no query entry at all' do
+  # bhv: serialization014
+  it 'a query parameter whose value is empty or unset produces no query entry at all' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1755,7 +1880,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Typed error body (#7) ──
 
-  it 'bhv_errors_029 get Typed Error Body deserializes the raw body into the requested type' do
+  # bhv: errors029
+  it 'get Typed Error Body deserializes the raw body into the requested type' do
     err = Petstore::Client::Errors::ApiError.new(
       status_code: 400,
       response_body: '{"id":42,"name":"BadCategory"}',
@@ -1767,7 +1893,8 @@ describe Petstore::Client::Api::BaseApi do
     _(body.name).must_equal 'BadCategory'
   end
 
-  it 'bhv_errors_028 get typed error body returns null for empty body' do
+  # bhv: errors028
+  it 'get typed error body returns null for empty body' do
     err = Petstore::Client::Errors::ApiError.new(
       status_code: 500,
       response_body: '',
@@ -1794,7 +1921,8 @@ describe Petstore::Client::Api::BaseApi do
     api.call('POST', '/items', {}, {}, body, ['application/json'], content_type, nil, auth)
   end
 
-  it 'bhv_misc_159 a 401 is replayed once even with retries off when an authenticator can refresh' do
+  # bhv: misc159
+  it 'a 401 is replayed once even with retries off when an authenticator can refresh' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
 
@@ -1802,7 +1930,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 2
   end
 
-  it 'bhv_misc_176 a required cookie parameter is sent in the Cookie header with its value' do
+  # bhv: misc176
+  it 'a required cookie parameter is sent in the Cookie header with its value' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1812,7 +1941,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Cookie']).must_equal 'session=abc'
   end
 
-  it 'bhv_misc_191 an auth cookie with a character RFC 6265 forbids raises an argument error not an API error' do
+  # bhv: misc191
+  it 'an auth cookie with a character RFC 6265 forbids raises an argument error not an API error' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1823,7 +1953,8 @@ describe Petstore::Client::Api::BaseApi do
     _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
   end
 
-  it 'bhv_misc_192 an auth cookie made only of legal cookie octets is sent exactly as given' do
+  # bhv: misc192
+  it 'an auth cookie made only of legal cookie octets is sent exactly as given' do
     value = 'a~!#$%&\'()*+-./:<=>?@[]^_`{|}'
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
@@ -1834,7 +1965,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Cookie']).must_equal "session=#{value}"
   end
 
-  it 'bhv_misc_209 a void operation ignores a success body of any kind and returns no data' do
+  # bhv: misc209
+  it 'a void operation ignores a success body of any kind and returns no data' do
     [['text/plain', 'some text'], ['application/json', '42']].each do |content_type, body|
       client = FixedResponseApiClient.new(
         Petstore::Client::ApiHttpResponse.new(status_code: 200, body: body.to_s, headers: { 'content-type' => content_type.to_s })
@@ -1846,7 +1978,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_misc_210 a date time form field is encoded in canonical form with colons and plus sign escaped' do
+  # bhv: misc210
+  it 'a date time form field is encoded in canonical form with colons and plus sign escaped' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1857,14 +1990,16 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_body.to_s).must_include 'renewalDate=2024-01-15T10%3A30%3A00.000%2B00%3A00'
   end
 
-  it 'bhv_misc_211 a date time inside a JSON query parameter keeps its wire date time form' do
+  # bhv: misc211
+  it 'a date time inside a JSON query parameter keeps its wire date time form' do
     when_at = Time.new(2024, 1, 15, 10, 30, 0, '+00:00')
     result = Petstore::Client::ValueSerializer.serialize_styled('at', when_at, :query, 'Time', nil, 'form', true)
 
     _(result).must_include '2024-01-15T10:30:00'
   end
 
-  it 'bhv_misc_212 a 404 or 500 response raises the corresponding error through the API layer' do
+  # bhv: misc212
+  it 'a 404 or 500 response raises the corresponding error through the API layer' do
     [404, 500].each_case do |status|
       error_class = status == 404 ? Petstore::Client::Errors::NotFoundError : Petstore::Client::Errors::InternalServerError
       api = replay_api(ReplayApiClient.new([status]), client_credentials_auth)
@@ -1873,7 +2008,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_misc_213 an optional array query parameter is serialized in its declared style never bracketed' do
+  # bhv: misc213
+  it 'an optional array query parameter is serialized in its declared style never bracketed' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1885,7 +2021,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).wont_include 'blue%2Cblack'
   end
 
-  it 'bhv_misc_254 an unmarked query value percent encodes reserved characters such as slash and colon' do
+  # bhv: misc254
+  it 'an unmarked query value percent encodes reserved characters such as slash and colon' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1893,7 +2030,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_equal 'http://localhost/test/echo?q=a%2Fb%3Ac'
   end
 
-  it 'bhv_misc_214 an unserializable query content value raises a serialization error before any request' do
+  # bhv: misc214
+  it 'an unserializable query content value raises a serialization error before any request' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1906,7 +2044,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_be_nil
   end
 
-  it 'bhv_misc_222 a success response with a 201 status and an empty body returns no data without an error' do
+  # bhv: misc222
+  it 'a success response with a 201 status and an empty body returns no data without an error' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 201, body: '', headers: { 'content-type' => 'application/json' })
     )
@@ -1916,7 +2055,8 @@ describe Petstore::Client::Api::BaseApi do
     _(test_api.call('POST', '/items', {}, {}, nil, ['application/json'], 'application/json', nil)).must_be_nil
   end
 
-  it 'bhv_retries_001 a 401 drops the token and replays the request once with fresh headers' do
+  # bhv: retries001
+  it 'a 401 drops the token and replays the request once with fresh headers' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
 
@@ -1925,7 +2065,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.map { |r| r[:body] }.uniq.length).must_equal 1
   end
 
-  it 'bhv_auth_058 a request that needs a new token uses the refresh grant first when a refresh token is held' do
+  # bhv: auth058
+  it 'a request that needs a new token uses the refresh grant first when a refresh token is held' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
 
@@ -1935,7 +2076,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.token_requests.last).must_include 'refresh_token=ref'
   end
 
-  it 'bhv_retries_008 reports a second 401 as Unauthorized after exactly one replay' do
+  # bhv: retries008
+  it 'reports a second 401 as Unauthorized after exactly one replay' do
     client = ReplayApiClient.new([401, 401, 200])
     api = replay_api(client, client_credentials_auth)
 
@@ -1943,7 +2085,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 2
   end
 
-  it 'bhv_retries_045 a streamed request body is sent once so after a 401 that invalidates the token it is not replayed' do
+  # bhv: retries045
+  it 'a streamed request body is sent once so after a 401 that invalidates the token it is not replayed' do
     client = ReplayApiClient.new([401])
     api = replay_api(client, client_credentials_auth)
     body = Petstore::Client::BodySource.once(StringIO.new('payload'))
@@ -1955,7 +2098,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 1
   end
 
-  it 'bhv_retries_006 does not replay a multipart body with a single use file part' do
+  # bhv: retries006
+  it 'does not replay a multipart body with a single-use file part' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
     body = { 'a' => 'b', 'file' => Petstore::Client::BodySource.once(StringIO.new('file-bytes')) }
@@ -1966,7 +2110,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 1
   end
 
-  it 'bhv_authintegration_001 a failed re authentication leaves the 401 as it is' do
+  # bhv: authintegration001
+  it 'a failed re authentication leaves the 401 as it is' do
     client = ReplayApiClient.new([401, 200], token_statuses: [200, 500, 500])
     api = replay_api(client, client_credentials_auth)
 
@@ -1974,7 +2119,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 1
   end
 
-  it 'bhv_retries_002 a bearer authenticator never replays' do
+  # bhv: retries002
+  it 'a bearer authenticator never replays' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, TestAuthenticator.new(headers: { 'Authorization' => 'Bearer fixed' }))
 
@@ -1982,7 +2128,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 1
   end
 
-  it 'bhv_retries_043 an unauthorized response is returned after one request when no authenticator can refresh' do
+  # bhv: retries043
+  it 'an unauthorized response is returned after one request when no authenticator can refresh' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
 
@@ -1992,7 +2139,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 1
   end
 
-  it 'bhv_retries_007 does not replay other statuses' do
+  # bhv: retries007
+  it 'does not replay other statuses' do
     client = ReplayApiClient.new([403, 200])
     api = replay_api(client, client_credentials_auth)
 
@@ -2016,7 +2164,8 @@ describe Petstore::Client::Api::BaseApi do
       "qop=auth, nc=#{count}, cnonce=\"0a4f113b\""
   end
 
-  it 'bhv_authdigest_702 a Digest 401 is answered once and a second 401 is returned as is' do
+  # bhv: authdigest702
+  it 'a Digest 401 is answered once and a second 401 is returned as is' do
     client = DigestChallengeApiClient.new(401, 200)
     api = replay_api(client, digest_auth)
     api.call('GET', '/items', { 'page' => '2' }, {}, nil, ['application/json'], 'application/json', nil)
@@ -2037,7 +2186,8 @@ describe Petstore::Client::Api::BaseApi do
     _(refused.sent_headers.length).must_equal 2
   end
 
-  it 'bhv_authdigest_703 a later request answers the remembered challenge up front with the nonce count incremented' do
+  # bhv: authdigest703
+  it 'a later request answers the remembered challenge up front with the nonce count incremented' do
     client = DigestChallengeApiClient.new(401, 200, 200)
     api = replay_api(client, digest_auth)
     replay_call(api)
@@ -2049,7 +2199,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Request context on errors ──
 
-  it 'bhv_errors_036 the error carries the method and the path without the query string' do
+  # bhv: errors036
+  it 'the error carries the method and the path without the query string' do
     response = Petstore::Client::ApiHttpResponse.new(status_code: 404, body: '', headers: {})
     config = Petstore::Client::Configuration.builder.base_url('https://example.test/v1').build
     test_api = TestableApi.new(FixedResponseApiClient.new(response), config)
@@ -2064,7 +2215,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.message).wont_include('secret')
   end
 
-  it 'bhv_errors_205 a decode failure of a response carries the status the headers and the raw body' do
+  # bhv: errors205
+  it 'a decode failure of a response carries the status the headers and the raw body' do
     response = Petstore::Client::ApiHttpResponse.new(
       status_code: 200, body: 'not json', headers: { 'Content-Type' => 'text/plain', 'X-Trace' => 'abc' }
     )
@@ -2082,7 +2234,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.request_path).must_equal '/v1/items/7'
   end
 
-  it 'bhv_errors_091 the rendered error message includes the method and path with path parameters substituted' do
+  # bhv: errors091
+  it 'the rendered error message includes the method and path with path parameters substituted' do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
@@ -2095,7 +2248,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.status_code).must_equal 0
   end
 
-  it 'bhv_errors_092 every request error including network and timeout failures carries method and path' do
+  # bhv: errors092
+  it 'every request error including network and timeout failures carries method and path' do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
@@ -2107,7 +2261,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.request_path).must_equal '/items/7'
   end
 
-  it 'bhv_transport_087 a connection that cannot be established raises the SDKs network error' do
+  # bhv: transport087
+  it 'a connection that cannot be established raises the SDKs network error' do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
@@ -2119,7 +2274,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.request_path).must_equal '/items/7'
   end
 
-  it 'bhv_misc_027 a transport failure with no response becomes a timeout or network error with its cause' do
+  # bhv: misc027
+  it 'a transport failure with no response becomes a timeout or network error with its cause' do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
@@ -2131,7 +2287,8 @@ describe Petstore::Client::Api::BaseApi do
     _(err.request_path).must_equal '/items/7'
   end
 
-  it 'bhv_errors_057 a network failure error carries the request method and path' do
+  # bhv: errors057
+  it 'a network failure error carries the request method and path' do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
@@ -2145,7 +2302,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # ── Per-call request options ──
 
-  it 'bhv_operations_001 a per call header replaces a default header of the same name' do
+  # bhv: operations001
+  it 'a per call header replaces a default header of the same name' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost')
                                           .default_headers({ 'X-Trace' => 'client', 'Accept-Language' => 'en' }).build
@@ -2160,7 +2318,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Accept-Language']).must_equal 'en'
   end
 
-  it 'bhv_retries_009 timeout and max Retries reach the transport' do
+  # bhv: retries009
+  it 'timeout and max Retries reach the transport' do
     client = RecordingDefaultApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -2172,7 +2331,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_kwargs[:max_retries]).must_equal 4
   end
 
-  it 'bhv_misc_055 an invalid per call timeout retry count or header set is refused with an argument error' do
+  # bhv: misc055
+  it 'an invalid per call timeout retry count or header set is refused with an argument error' do
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(RecordingDefaultApiClient.new, config)
 
@@ -2184,7 +2344,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_transport_002 the timeout reaches the transport for this call only' do
+  # bhv: transport002
+  it 'the timeout reaches the transport for this call only' do
     client = RecordingDefaultApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -2195,7 +2356,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_kwargs.keys).must_equal([:retry_headers])
   end
 
-  it 'bhv_misc_053 a per call retry budget of zero is accepted and a negative or fractional budget is refused' do
+  # bhv: misc053
+  it 'a per call retry budget of zero is accepted and a negative or fractional budget is refused' do
     client = RecordingDefaultApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -2208,7 +2370,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_kwargs[:max_retries]).must_be_nil
   end
 
-  it 'bhv_retries_004 a per call max retries replaces the transport setting for that call only' do
+  # bhv: retries004
+  it 'a per call max retries replaces the transport setting for that call only' do
     client = RecordingDefaultApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -2221,7 +2384,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_kwargs[:max_retries]).must_be_nil
   end
 
-  it 'bhv_authintegration_006 configured bearer authenticator is applied to a secured operation' do
+  # bhv: authintegration006
+  it 'configured bearer authenticator is applied to a secured operation' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     client_auth = Petstore::Client::Auth::BearerAuthenticator.new('http://localhost', 'configured-token')
@@ -2230,7 +2394,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Authorization']).must_equal 'Bearer configured-token'
   end
 
-  it 'bhv_tracing_013 an operation sends the traceparent of the span active in the callers context' do
+  # bhv: tracing013
+  it 'an operation sends the traceparent of the span active in the callers context' do
     tracer = base_api_sdk_tracer
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
@@ -2241,7 +2406,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_tracing_014 the span still reaches the traceparent when headers are built before credentials are waited on' do
+  # bhv: tracing014
+  it 'the span still reaches the traceparent when headers are built before credentials are waited on' do
     tracer = base_api_sdk_tracer
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
@@ -2259,7 +2425,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_misc_030 a request whose deadline has already passed raises a timeout error and sends nothing' do
+  # bhv: misc030
+  it 'a request whose deadline has already passed raises a timeout error and sends nothing' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     slow = Class.new(TestAuthenticator) do
@@ -2278,7 +2445,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).must_be_nil
   end
 
-  it 'bhv_misc_061 an authenticator that makes a request receives the callers cancellation and context values' do
+  # bhv: misc061
+  it 'an authenticator that makes a request receives the callers cancellation and context values' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     contextual = Class.new(TestAuthenticator) do
@@ -2295,7 +2463,8 @@ describe Petstore::Client::Api::BaseApi do
     Thread.current[:caller_context] = nil
   end
 
-  it 'bhv_tracing_015 concurrent operations each send the traceparent of their own callers span' do
+  # bhv: tracing015
+  it 'concurrent operations each send the traceparent of their own callers span' do
     tracer = base_api_sdk_tracer
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     results = Array.new(8) do
@@ -2313,7 +2482,8 @@ describe Petstore::Client::Api::BaseApi do
     _(results.map(&:first).uniq.size).must_equal 8
   end
 
-  it 'bhv_tracing_016 an operation called with no active span sends no traceparent even with a propagator set' do
+  # bhv: tracing016
+  it 'an operation called with no active span sends no traceparent even with a propagator set' do
     tracer = base_api_sdk_tracer
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
@@ -2363,7 +2533,8 @@ describe Petstore::Client::Api::BaseApi do
     SeamDefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).build)
   end
 
-  it 'bhv_retries_032 a stream body is never retried' do
+  # bhv: retries032
+  it 'a stream body is never retried' do
     sent = []
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       10.times do
@@ -2388,7 +2559,8 @@ describe Petstore::Client::Api::BaseApi do
     _(sent.length).must_equal 1
   end
 
-  it 'bhv_hooks_001 without a hook set a call sends the same headers and returns the same result as before' do
+  # bhv: hooks001
+  it 'without a hook set a call sends the same headers and returns the same result as before' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
     _(config.call_hook).must_be_nil
@@ -2400,7 +2572,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers).must_equal({ 'Accept' => 'application/json' })
   end
 
-  it 'bhv_hooks_002 start is called once per call with the operation id method and URL without its query' do
+  # bhv: hooks002
+  it 'start is called once per call with the operation id method and URL without its query' do
     hook = RecordingCallHook.new
 
     hooked_call(hooked_api(hook), method: :get, query: { 'a' => '1' })
@@ -2413,7 +2586,8 @@ describe Petstore::Client::Api::BaseApi do
     _(info.url).must_equal 'https://api.example.com/items/7'
   end
 
-  it 'bhv_hooks_003 server Address is the host without port and without the brackets of an IPv6 literal' do
+  # bhv: hooks003
+  it 'server Address is the host without port and without the brackets of an IPv6 literal' do
     {
       'https://API.Example.COM:8443/x' => 'api.example.com',
       'http://[::1]:8080/x' => '::1',
@@ -2427,7 +2601,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_hooks_004 a header the hook sets reaches the server' do
+  # bhv: hooks004
+  it 'a header the hook sets reaches the server' do
     client = CapturingApiClient.new
     hook = RecordingCallHook.new { |headers| headers['X-Hook'] = 'set' }
 
@@ -2436,7 +2611,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['X-Hook']).must_equal 'set'
   end
 
-  it 'bhv_hooks_005 start sees the final header set and can replace one of its headers' do
+  # bhv: hooks005
+  it 'start sees the final header set and can replace one of its headers' do
     client = CapturingApiClient.new
     hook = RecordingCallHook.new { |headers| headers['Authorization'] = 'Bearer replaced' }
     config = Petstore::Client::Configuration.builder.base_url('https://api.example.com')
@@ -2452,7 +2628,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_headers['Authorization']).must_equal 'Bearer replaced'
   end
 
-  it 'bhv_hooks_006 a header set by a hook is sent on every attempt of the call including retries and replays' do
+  # bhv: hooks006
+  it 'a header set by a hook is sent on every attempt of the call including retries and replays' do
     seen = []
     hook = RecordingCallHook.new { |headers| headers['X-Hook'] = 'set' }
     client = retrying_client([[503, { 'Retry-After' => '0' }, 'busy'], [200, { 'content-type' => 'application/json' }, '{}']], seen)
@@ -2472,7 +2649,8 @@ describe Petstore::Client::Api::BaseApi do
     _(replay.api_requests.map { |request| request[:headers]['X-Hook'] }).must_equal %w[set set]
   end
 
-  it 'bhv_hooks_007 fresh authentication headers of a replay replace a hook header of the same name' do
+  # bhv: hooks007
+  it 'fresh authentication headers of a replay replace a hook header of the same name' do
     client = ReplayApiClient.new([401, 200])
     auth = client_credentials_auth
     auth.api_client = client
@@ -2483,7 +2661,8 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.map { |request| request[:headers]['Authorization'] }).must_equal ['Bearer hook', 'Bearer tok2']
   end
 
-  it 'bhv_hooks_008 a call that is retried by the transport calls start once and finish once' do
+  # bhv: hooks008
+  it 'a call that is retried by the transport calls start once and finish once' do
     seen = []
     hook = RecordingCallHook.new
     client = retrying_client([[503, { 'Retry-After' => '0' }, 'busy'], [200, { 'content-type' => 'application/json' }, '{}']], seen)
@@ -2496,7 +2675,8 @@ describe Petstore::Client::Api::BaseApi do
     _(hook.outcomes.first.status_code).must_equal 200
   end
 
-  it 'bhv_hooks_010 a hook set on the configuration still fires when the caller supplied the transport' do
+  # bhv: hooks010
+  it 'a hook set on the configuration still fires when the caller supplied the transport' do
     seen = []
     hook = RecordingCallHook.new { |headers| headers['X-Hook'] = 'set' }
     client = retrying_client([[200, { 'content-type' => 'application/json' }, '{}']], seen)
@@ -2507,7 +2687,8 @@ describe Petstore::Client::Api::BaseApi do
     _(seen.first['X-Hook']).must_equal 'set'
   end
 
-  it 'bhv_hooks_011 finish gets the status and lower cased response headers with no error on a 2xx' do
+  # bhv: hooks011
+  it 'finish gets the status and lower cased response headers with no error on a 2xx' do
     hook = RecordingCallHook.new
     client = FixedResponseApiClient.new(json_response(200, { 'X-Trace' => 'abc' }))
 
@@ -2520,7 +2701,8 @@ describe Petstore::Client::Api::BaseApi do
     _(outcome.error).must_be_nil
   end
 
-  it 'bhv_hooks_012 finish gets the status headers and the same typed API error the caller receives' do
+  # bhv: hooks012
+  it 'finish gets the status headers and the same typed API error the caller receives' do
     hook = RecordingCallHook.new
     client = FixedResponseApiClient.new(json_response(404, { 'X-Trace' => 'abc' }))
 
@@ -2532,7 +2714,8 @@ describe Petstore::Client::Api::BaseApi do
     _(outcome.error).must_be_same_as err
   end
 
-  it 'bhv_hooks_013 finish gets status 0 null headers and the network error when no response arrived' do
+  # bhv: hooks013
+  it 'finish gets status 0 null headers and the network error when no response arrived' do
     hook = RecordingCallHook.new
 
     err = assert_raises(Petstore::Client::Errors::NetworkError) { hooked_call(hooked_api(hook, RaisingApiClient.new)) }
@@ -2543,7 +2726,8 @@ describe Petstore::Client::Api::BaseApi do
     _(outcome.error).must_be_same_as err
   end
 
-  it 'bhv_hooks_014 finish gets the timeout error when the end to end budget runs out' do
+  # bhv: hooks014
+  it 'finish gets the timeout error when the end to end budget runs out' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/items/7') { raise Faraday::TimeoutError }
     end
@@ -2559,7 +2743,8 @@ describe Petstore::Client::Api::BaseApi do
     _(hook.outcomes.first.status_code).must_equal 0
   end
 
-  it 'bhv_hooks_015 finish gets the cancellation and the call rethrows it never as the timeout error' do
+  # bhv: hooks015
+  it 'finish gets the cancellation and the call rethrows it never as the timeout error' do
     hook = RecordingCallHook.new
 
     err = assert_raises(Interrupt) { hooked_call(hooked_api(hook, InterruptingApiClient.new)) }
@@ -2569,7 +2754,8 @@ describe Petstore::Client::Api::BaseApi do
     _(hook.outcomes.first.error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
   end
 
-  it 'bhv_hooks_016 finish gets the serialization error with the status that arrived when decoding fails' do
+  # bhv: hooks016
+  it 'finish gets the serialization error with the status that arrived when decoding fails' do
     hook = RecordingCallHook.new
     response = Petstore::Client::ApiHttpResponse.new(
       status_code: 200, body: 'not json', headers: { 'Content-Type' => 'text/plain', 'X-Trace' => 'abc' }
@@ -2585,7 +2771,8 @@ describe Petstore::Client::Api::BaseApi do
     _(outcome.error).must_be_same_as err
   end
 
-  it 'bhv_hooks_017 finish is called when the request body cannot be encoded and nothing is sent' do
+  # bhv: hooks017
+  it 'finish is called when the request body cannot be encoded and nothing is sent' do
     client = CapturingApiClient.new
     hook = RecordingCallHook.new
 
@@ -2599,7 +2786,8 @@ describe Petstore::Client::Api::BaseApi do
     _(hook.outcomes.first.status_code).must_equal 0
   end
 
-  it 'bhv_hooks_018 an error thrown by start reaches the caller unchanged with nothing sent' do
+  # bhv: hooks018
+  it 'an error thrown by start reaches the caller unchanged with nothing sent' do
     client = CapturingApiClient.new
     refusal = RuntimeError.new('refused by the hook')
     hook = RecordingCallHook.new { |_headers| raise refusal }
@@ -2611,7 +2799,8 @@ describe Petstore::Client::Api::BaseApi do
     _(hook.outcomes).must_be_empty
   end
 
-  it 'bhv_hooks_019 an error thrown by finish is swallowed and the caller still gets its own result or error' do
+  # bhv: hooks019
+  it 'an error thrown by finish is swallowed and the caller still gets its own result or error' do
     hook = FailingFinishCallHook.new
 
     result = hooked_call(hooked_api(hook))
@@ -2621,7 +2810,8 @@ describe Petstore::Client::Api::BaseApi do
     assert_raises(Petstore::Client::Errors::NotFoundError) { hooked_call(hooked_api(hook, client)) }
   end
 
-  it 'bhv_hooks_021 the url given to the hook never carries the query string or the fragment' do
+  # bhv: hooks021
+  it 'the url given to the hook never carries the query string or the fragment' do
     hook = RecordingCallHook.new
 
     hooked_call(hooked_api(hook), path: '/items/7#section', query: { 'token' => 'secret', 'a' => '1' })
@@ -2629,7 +2819,8 @@ describe Petstore::Client::Api::BaseApi do
     _(hook.infos.first.url).must_equal 'https://api.example.com/items/7'
   end
 
-  it 'bhv_langruby_017 a call hook can delete a header and the deletion survives a transport retry' do
+  # bhv: langruby017
+  it 'a call hook can delete a header and the deletion survives a transport retry' do
     seen = []
     hook = RecordingCallHook.new { |headers| headers.delete('Accept') }
     client = retrying_client([[503, { 'Retry-After' => '0' }, 'busy'], [200, { 'content-type' => 'application/json' }, '{}']], seen)
@@ -2640,7 +2831,8 @@ describe Petstore::Client::Api::BaseApi do
     _(seen.map { |headers| headers.key?('Accept') }).must_equal [false, false]
   end
 
-  it 'bhv_langruby_018 a call that names no spec operation falls back to the operation name and request path' do
+  # bhv: langruby018
+  it 'a call that names no spec operation falls back to the operation name and request path' do
     hook = RecordingCallHook.new
 
     hooked_api(hook).call_for_result(:get, '/items/7', {}, {}, nil, ['application/json'], 'application/json', nil,
@@ -2659,7 +2851,8 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  it 'bhv_streaming_008 a non 2xx streaming call raises the typed error with the status and body never a stream' do
+  # bhv: streaming008
+  it 'a non 2xx streaming call raises the typed error with the status and body never a stream' do
     client = ScriptedStreamingClient.new('application/json', '{"message":"gone"}', 404)
     api = TestableApi.new(client, Petstore::Client::Configuration.builder.base_url('http://localhost').build)
     failure = assert_raises(Petstore::Client::Errors::NotFoundError) { api.stream('GET', '/items/blob') }
@@ -2674,7 +2867,8 @@ describe Petstore::Client::Api::BaseApi do
     _(bounded.response_body.length).must_equal 64 * 1024
   end
 
-  it 'bhv_streaming_017 a streaming call sends the same User Agent request id trace and auth headers as buffered' do
+  # bhv: streaming017
+  it 'a streaming call sends the same User Agent request id trace and auth headers as buffered' do
     server = RawServer.serve { |*args| RawHttp.reply_ok(*args) }
     config = Petstore::Client::Configuration.builder.base_url(server.url('')).call_hook(TraceContextHook.new).build
     transport = Petstore::Client::DefaultApiClient.new(
@@ -2698,7 +2892,8 @@ describe Petstore::Client::Api::BaseApi do
     server&.close
   end
 
-  it 'bhv_streaming_018 a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream returns' do
+  # bhv: streaming018
+  it 'a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream returns' do
     client = ReplayApiClient.new([401, 200])
     stream = replay_api(client, client_credentials_auth).stream('GET', '/items/blob').data
     _(client.api_requests.map { |r| r[:headers]['Authorization'] }).must_equal ['Bearer tok1', 'Bearer tok2']
@@ -2712,7 +2907,8 @@ describe Petstore::Client::Api::BaseApi do
     _(refused.api_requests.length).must_equal 2
   end
 
-  it 'bhv_streaming_030 a transport without a streaming method fails a stream call as unsupported buffered calls work' do
+  # bhv: streaming030
+  it 'a transport without a streaming method fails a stream call as unsupported buffered calls work' do
     [BufferedOnlyClient.new, SubclassedBufferedClient.new].each_case do |transport|
       api = TestableApi.new(transport, Petstore::Client::Configuration.builder.base_url('http://localhost').build)
       refused = assert_raises(NotImplementedError) { api.stream('GET', '/items/blob') }
@@ -2735,7 +2931,8 @@ describe Petstore::Client::Api::BaseApi do
     TestableApi.new(client, config, auth)
   end
 
-  it 'bhv_sse_006 an SSE request sends the event stream Accept header no cache and identity encoding' do
+  # bhv: sse006
+  it 'an SSE request sends the event stream Accept header no cache and identity encoding' do
     client = EventStreamClient.new("data: a
 
 ", '')
@@ -2757,7 +2954,8 @@ describe Petstore::Client::Api::BaseApi do
     _(chosen.keys.count { |name| name.casecmp?('accept-encoding') }).must_equal 1
   end
 
-  it 'bhv_sse_012 an SSE stream sends the initial last event id of the call on its first request' do
+  # bhv: sse012
+  it 'an SSE stream sends the initial last event id of the call on its first request' do
     client = EventStreamClient.new("data: a
 
 ", '')
@@ -2765,7 +2963,8 @@ describe Petstore::Client::Api::BaseApi do
     _(header_named(client.sent_headers.first, 'Last-Event-ID')).must_equal '42'
   end
 
-  it 'bhv_sse_013 an SSE reconnect rebuilds the headers so a refreshed token is the one sent' do
+  # bhv: sse013
+  it 'an SSE reconnect rebuilds the headers so a refreshed token is the one sent' do
     client = EventStreamClient.new("data: a
 
 ", '')
@@ -2776,7 +2975,8 @@ describe Petstore::Client::Api::BaseApi do
     _(header_named(client.sent_headers[1], 'Authorization')).must_equal 'Bearer t2'
   end
 
-  it 'bhv_sse_020 an SSE reconnect sends Last Event ID only when the last event id is not empty' do
+  # bhv: sse020
+  it 'an SSE reconnect sends Last Event ID only when the last event id is not empty' do
     client = EventStreamClient.new("data: a
 
 ", "id: 5

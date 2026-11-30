@@ -5,9 +5,8 @@ from petstore_client.api_result import ApiResult
 
 
 class TestApiResult:
-    def test_bhv_results_003_exposes_status_code_data_raw_body_and_headers(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("results003")
+    def test_exposes_status_code_data_raw_body_and_headers(self) -> None:
         result = ApiResult(
             status_code=200,
             data={"id": 1},
@@ -20,7 +19,8 @@ class TestApiResult:
         assert result.raw_body == '{"id": 1}'
         assert result.headers == {"Content-Type": "application/json"}
 
-    def test_bhv_results_007_a_result_returns_the_payload_raw_body_and_response_headers_together_exactly_as_supplied(
+    @pytest.mark.bhv("results007")
+    def test_a_result_returns_the_payload_raw_body_and_response_headers_together_exactly_as_supplied(
         self,
     ) -> None:
         result = ApiResult(
@@ -36,19 +36,22 @@ class TestApiResult:
             {"Content-Type": "application/json"},
         )
 
-    def test_bhv_results_004_an_api_result_exposes_the_deserialized_data(self) -> None:
+    @pytest.mark.bhv("results004")
+    def test_an_api_result_exposes_the_deserialized_data(self) -> None:
         result = ApiResult(status_code=200, data={"id": 2}, raw_body="", headers={})
 
         assert result.data == {"id": 2}
 
-    def test_bhv_results_005_a_result_exposes_the_raw_response_body(self) -> None:
+    @pytest.mark.bhv("results005")
+    def test_a_result_exposes_the_raw_response_body(self) -> None:
         result: ApiResult[None] = ApiResult(
             status_code=200, data=None, raw_body='{"id": 2}', headers={}
         )
 
         assert result.raw_body == '{"id": 2}'
 
-    def test_bhv_results_001_allows_nil_data_for_empty_responses(self) -> None:
+    @pytest.mark.bhv("results001")
+    def test_allows_nil_data_for_empty_responses(self) -> None:
         # A 204 No Content carries no deserialized payload, but raw_body is
         # always populated (an empty string when the server sent no body).
         result: ApiResult[None] = ApiResult(
@@ -60,7 +63,8 @@ class TestApiResult:
         assert result.raw_body == ""
         assert result.headers == {}
 
-    def test_bhv_results_002_exposes_headers(self) -> None:
+    @pytest.mark.bhv("results002")
+    def test_exposes_headers(self) -> None:
         source = {"Content-Type": "application/json"}
         result: ApiResult[None] = ApiResult(
             status_code=200, data=None, raw_body="", headers=source
@@ -71,7 +75,8 @@ class TestApiResult:
         with pytest.raises(TypeError):
             cast(Any, result.headers)["X-New"] = "1"
 
-    def test_bhv_lang_python_008_is_frozen(self) -> None:
+    @pytest.mark.bhv("langpython008")
+    def test_is_frozen(self) -> None:
         # ApiResult is an immutable @dataclass(frozen=True); attribute
         # assignment must raise.
         result: ApiResult[None] = ApiResult(
@@ -83,7 +88,8 @@ class TestApiResult:
 
 
 class TestApiResultHeadersAreACopy:
-    def test_bhv_results_006_the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_built(
+    @pytest.mark.bhv("results006")
+    def test_the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_built(
         self,
     ) -> None:
         source = {"Content-Type": "application/json"}

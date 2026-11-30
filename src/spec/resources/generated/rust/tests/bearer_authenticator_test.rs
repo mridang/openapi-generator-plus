@@ -12,7 +12,8 @@ use petstore::auth::{BearerAuthenticator, ServiceTokenAuthenticator};
 use petstore::ConfigurationError;
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_009_raw_token_is_prefixed_with_bearer() {
+/* bhv: authbearer009 */
+async fn raw_token_is_prefixed_with_bearer() {
     let auth = BearerAuthenticator::new("https://api.example.com", "xyz").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -22,7 +23,8 @@ async fn test_bhv_authbearer_009_raw_token_is_prefixed_with_bearer() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_003_already_prefixed_token_is_not_doubled() {
+/* bhv: authbearer003 */
+async fn already_prefixed_token_is_not_doubled() {
     let auth = BearerAuthenticator::new("https://api.example.com", "Bearer xyz").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -32,7 +34,8 @@ async fn test_bhv_authbearer_003_already_prefixed_token_is_not_doubled() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_007_lowercase_bearer_prefix_is_stripped() {
+/* bhv: authbearer007 */
+async fn lowercase_bearer_prefix_is_stripped() {
     let auth = BearerAuthenticator::new("https://api.example.com", "bearer xyz").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -42,7 +45,8 @@ async fn test_bhv_authbearer_007_lowercase_bearer_prefix_is_stripped() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_008_mixed_case_bearer_prefix_is_stripped() {
+/* bhv: authbearer008 */
+async fn mixed_case_bearer_prefix_is_stripped() {
     let auth = BearerAuthenticator::new("https://api.example.com", "BeArEr xyz").unwrap();
     let headers = auth.auth_headers().await;
     assert_eq!(
@@ -55,7 +59,8 @@ async fn test_bhv_authbearer_008_mixed_case_bearer_prefix_is_stripped() {
 /// at construction, never a panic, so no bare `Authorization: Bearer ` header
 /// is emitted (bearer-no-empty-token-guard).
 #[test]
-fn test_bhv_authbearer_005_empty_token_is_rejected_at_construction() {
+/* bhv: authbearer005 */
+fn empty_token_is_rejected_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "") {
         Err(ConfigurationError::InvalidArgument(reason)) => {
             assert!(
@@ -74,7 +79,8 @@ fn test_bhv_authbearer_005_empty_token_is_rejected_at_construction() {
 /// A bearer token containing CR/LF is rejected at construction, before any
 /// header is built from it.
 #[test]
-fn test_bhv_authbearer_028_a_bearer_token_containing_crlf_is_rejected_at_construction() {
+/* bhv: authbearer028 */
+fn a_bearer_token_containing_crlf_is_rejected_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "tok\r\nInjected: yes") {
         Err(ConfigurationError::InvalidArgument(_)) => {}
         other => panic!(
@@ -88,7 +94,8 @@ fn test_bhv_authbearer_028_a_bearer_token_containing_crlf_is_rejected_at_constru
 /// non-ASCII bytes are mangled, so both fail closed with
 /// `ConfigurationError::InvalidArgument` (RFC 7230 section 3.2.6).
 #[test]
-fn test_bhv_authbearer_012_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230() {
+/* bhv: authbearer012 */
+fn rejects_cr_lf_and_non_ascii_characters_per_rfc_7230() {
     for token in ["tok\r\nInjected: yes", "ñoño"] {
         match BearerAuthenticator::new("https://api.example.com", token) {
             Err(ConfigurationError::InvalidArgument(reason)) => {
@@ -105,7 +112,8 @@ fn test_bhv_authbearer_012_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230()
 /// A whitespace-only token is rejected at construction, the same way as an
 /// empty one, so it never produces a bare `Authorization: Bearer ` header.
 #[test]
-fn test_bhv_authbearer_017_whitespace_only_token_is_rejected_at_construction() {
+/* bhv: authbearer017 */
+fn whitespace_only_token_is_rejected_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "   ") {
         Err(ConfigurationError::InvalidArgument(reason)) => {
             assert!(
@@ -124,7 +132,8 @@ fn test_bhv_authbearer_017_whitespace_only_token_is_rejected_at_construction() {
 /// A token made only of Unicode spaces is not "empty" (the empty rule covers
 /// ASCII whitespace); the printable-ASCII rule rejects it instead.
 #[test]
-fn test_bhv_authbearer_016_unicode_space_is_not_blank_so_the_printable_ascii_check_rejects_it() {
+/* bhv: authbearer016 */
+fn unicode_space_is_not_blank_so_the_printable_ascii_check_rejects_it() {
     for token in ["\u{00A0}", "\u{2003}", " \u{00A0} "] {
         match BearerAuthenticator::new("https://api.example.com", token) {
             Err(ConfigurationError::InvalidArgument(reason)) => {
@@ -141,7 +150,8 @@ fn test_bhv_authbearer_016_unicode_space_is_not_blank_so_the_printable_ascii_che
 
 /// The `Bearer ` prefix is removed once, not repeatedly.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_004_doubled_bearer_prefix_is_stripped_only_once() {
+/* bhv: authbearer004 */
+async fn doubled_bearer_prefix_is_stripped_only_once() {
     let twice = BearerAuthenticator::new("https://api.example.com", "Bearer Bearer xyz").unwrap();
     assert_eq!(
         twice
@@ -156,7 +166,8 @@ async fn test_bhv_authbearer_004_doubled_bearer_prefix_is_stripped_only_once() {
 /// A token that merely starts with the letters `bearer` is kept whole: the
 /// prefix is only removed as a whole word.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_015_token_that_merely_begins_with_the_word_bearer_is_kept_whole() {
+/* bhv: authbearer015 */
+async fn token_that_merely_begins_with_the_word_bearer_is_kept_whole() {
     let lookalike = BearerAuthenticator::new("https://api.example.com", "bearerxyz").unwrap();
     assert_eq!(
         lookalike
@@ -171,7 +182,8 @@ async fn test_bhv_authbearer_015_token_that_merely_begins_with_the_word_bearer_i
 /// The default Debug representation must mask the stored token: the secret
 /// value must be absent and a `***` redaction marker present.
 #[test]
-fn test_bhv_authbearer_011_redacts_the_token_in_to_string() {
+/* bhv: authbearer011 */
+fn redacts_the_token_in_to_string() {
     let auth = BearerAuthenticator::new("https://api.example.com", "xyz").unwrap();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("token: \"xyz\""));
@@ -179,7 +191,8 @@ fn test_bhv_authbearer_011_redacts_the_token_in_to_string() {
 }
 
 #[test]
-fn test_bhv_authbearer_001_the_bearer_authenticator_names_itself_with_the_token_masked() {
+/* bhv: authbearer001 */
+fn the_bearer_authenticator_names_itself_with_the_token_masked() {
     let auth =
         ServiceTokenAuthenticator::new("https://api.example.com", Some("wrapper-tok")).unwrap();
     let debug = format!("{:?}", auth);
@@ -190,7 +203,8 @@ fn test_bhv_authbearer_001_the_bearer_authenticator_names_itself_with_the_token_
 
 /// A token outside printable ASCII is refused when the authenticator is built.
 #[test]
-fn test_bhv_authbearer_022_a_bearer_authenticator_rejects_a_non_ascii_token_at_construction() {
+/* bhv: authbearer022 */
+fn a_bearer_authenticator_rejects_a_non_ascii_token_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "tökén") {
         Err(ConfigurationError::InvalidArgument(reason)) => {
             assert!(reason.contains("printable ASCII"), "{}", reason)
@@ -204,7 +218,8 @@ fn test_bhv_authbearer_022_a_bearer_authenticator_rejects_a_non_ascii_token_at_c
 
 /// A token made only of whitespace is refused when the authenticator is built.
 #[test]
-fn test_bhv_authbearer_027_a_bearer_authenticator_rejects_a_whitespace_only_token() {
+/* bhv: authbearer027 */
+fn a_bearer_authenticator_rejects_a_whitespace_only_token() {
     match BearerAuthenticator::new("https://api.example.com", "   ") {
         Err(ConfigurationError::InvalidArgument(reason)) => {
             assert!(reason.contains("must not be empty"), "{}", reason)
@@ -218,7 +233,8 @@ fn test_bhv_authbearer_027_a_bearer_authenticator_rejects_a_whitespace_only_toke
 
 /// The redacted representation shows the host and masks only the token.
 #[test]
-fn test_bhv_authbearer_013_the_redacted_repr_shows_the_host_and_masks_the_token() {
+/* bhv: authbearer013 */
+fn the_redacted_repr_shows_the_host_and_masks_the_token() {
     let auth = BearerAuthenticator::new("https://api.example.com", "xyz").unwrap();
     assert_eq!(
         "BearerAuthenticator { host: \"https://api.example.com\", token: \"***\" }",
@@ -229,8 +245,8 @@ fn test_bhv_authbearer_013_the_redacted_repr_shows_the_host_and_masks_the_token(
 /// The scheme wrapper emits the same header as the authenticator it wraps and
 /// validates the token as eagerly.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_006_generated_scheme_wrapper_emits_a_bearer_header_and_masks_the_token(
-) {
+/* bhv: authbearer006 */
+async fn generated_scheme_wrapper_emits_a_bearer_header_and_masks_the_token() {
     let host = "https://api.example.com";
     let service = ServiceTokenAuthenticator::new(host, Some("bEaReR xyz")).unwrap();
     assert_eq!(
@@ -254,7 +270,8 @@ async fn test_bhv_authbearer_006_generated_scheme_wrapper_emits_a_bearer_header_
 /* F862: a token provider is called for every request, so a renewed token is
  * picked up, and a token it returns that is not usable fails that request. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_014_token_provider_is_called_for_every_request() {
+/* bhv: authbearer014 */
+async fn token_provider_is_called_for_every_request() {
     let calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let counter = calls.clone();
     let provider: petstore::auth::TokenProvider = std::sync::Arc::new(move || {
@@ -279,7 +296,8 @@ async fn test_bhv_authbearer_014_token_provider_is_called_for_every_request() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authbearer_002_a_provider_result_is_validated_like_a_fixed_token() {
+/* bhv: authbearer002 */
+async fn a_provider_result_is_validated_like_a_fixed_token() {
     let provider: petstore::auth::TokenProvider = std::sync::Arc::new(|| Ok("   ".to_string()));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
@@ -297,7 +315,8 @@ async fn test_bhv_authbearer_002_a_provider_result_is_validated_like_a_fixed_tok
 }
 
 #[test]
-fn test_bhv_lifecycle_005_bearer_rejects_empty_token() {
+/* bhv: lifecycle005 */
+fn bearer_rejects_empty_token() {
     for token in ["", " \t "] {
         match BearerAuthenticator::new("https://api.example.com", token) {
             Err(ConfigurationError::InvalidArgument(reason)) => {
@@ -312,8 +331,8 @@ fn test_bhv_lifecycle_005_bearer_rejects_empty_token() {
 }
 
 #[test]
-fn test_bhv_lifecycle_006_the_bearer_authenticator_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230(
-) {
+/* bhv: lifecycle006 */
+fn the_bearer_authenticator_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230() {
     for token in ["tok\r\n", "tokén"] {
         match BearerAuthenticator::new("https://api.example.com", token) {
             Err(ConfigurationError::InvalidArgument(reason)) => {
@@ -329,7 +348,8 @@ fn test_bhv_lifecycle_006_the_bearer_authenticator_rejects_cr_lf_and_non_ascii_c
 
 /// A token provider is asked again on every request, so the token it returns can change between calls.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_005_a_key_from_a_provider_function_is_obtained_again_for_each_request() {
+/* bhv: auth005 */
+async fn a_key_from_a_provider_function_is_obtained_again_for_each_request() {
     use std::sync::atomic::{AtomicUsize, Ordering};
     let calls = std::sync::Arc::new(AtomicUsize::new(0));
     let counter = calls.clone();
@@ -354,7 +374,8 @@ async fn test_bhv_auth_005_a_key_from_a_provider_function_is_obtained_again_for_
 
 /// Each refused bearer token states why it was refused.
 #[test]
-fn test_bhv_auth_012_each_rejected_credential_raises_a_message_that_states_why_it_was_refused() {
+/* bhv: auth012 */
+fn each_rejected_credential_raises_a_message_that_states_why_it_was_refused() {
     for (token, reason) in [
         ("", "must not be empty"),
         ("   ", "must not be empty"),
@@ -371,7 +392,8 @@ fn test_bhv_auth_012_each_rejected_credential_raises_a_message_that_states_why_i
 
 /// The token provider is read again for every request, so a value that changes between requests is the one sent.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_037_a_token_or_credentials_provider_is_asked_again_for_each_request() {
+/* bhv: auth037 */
+async fn a_token_or_credentials_provider_is_asked_again_for_each_request() {
     let current = std::sync::Arc::new(std::sync::Mutex::new("first".to_string()));
     let source = current.clone();
     let provider: petstore::auth::TokenProvider =
@@ -393,8 +415,8 @@ async fn test_bhv_auth_037_a_token_or_credentials_provider_is_asked_again_for_ea
 }
 
 #[test]
-fn test_bhv_misc_017_a_construction_error_for_rejected_credentials_never_includes_the_rejected_value(
-) {
+/* bhv: misc017 */
+fn a_construction_error_for_rejected_credentials_never_includes_the_rejected_value() {
     let secret = "bad-token-value-42";
     match BearerAuthenticator::new("https://api.example.com", &format!("bad\n{}", secret)) {
         Err(err) => assert!(
@@ -407,8 +429,8 @@ fn test_bhv_misc_017_a_construction_error_for_rejected_credentials_never_include
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_066_a_token_providers_value_is_sent_as_the_bearer_credential_on_the_authenticated_request(
-) {
+/* bhv: misc066 */
+async fn a_token_providers_value_is_sent_as_the_bearer_credential_on_the_authenticated_request() {
     let provider: petstore::auth::TokenProvider = std::sync::Arc::new(|| Ok("live".to_string()));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
@@ -433,8 +455,8 @@ impl std::fmt::Display for ProviderUnavailable {
 impl std::error::Error for ProviderUnavailable {}
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_067_when_a_token_provider_raises_an_error_the_request_fails_with_that_same_error(
-) {
+/* bhv: misc067 */
+async fn when_a_token_provider_raises_an_error_the_request_fails_with_that_same_error() {
     let provider: petstore::auth::TokenProvider =
         std::sync::Arc::new(|| Err(Box::new(ProviderUnavailable)));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
@@ -451,14 +473,16 @@ async fn test_bhv_misc_067_when_a_token_provider_raises_an_error_the_request_fai
 }
 
 #[test]
-fn test_bhv_misc_190_printed_output_of_the_authenticator_hides_the_secret() {
+/* bhv: misc190 */
+fn printed_output_of_the_authenticator_hides_the_secret() {
     let auth = BearerAuthenticator::new("https://api.example.com", "tok-secret-190").unwrap();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("tok-secret-190"), "{}", debug);
 }
 
 #[tokio::test]
-async fn test_bhv_misc_193_the_basic_and_bearer_scheme_authenticators_send_the_same_header_as_their_base_authenticators(
+/* bhv: misc193 */
+async fn the_basic_and_bearer_scheme_authenticators_send_the_same_header_as_their_base_authenticators(
 ) {
     let auth = BearerAuthenticator::new("https://api.example.com", "tok193").unwrap();
     let headers = auth.auth_headers().await;
@@ -469,8 +493,8 @@ async fn test_bhv_misc_193_the_basic_and_bearer_scheme_authenticators_send_the_s
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_195_a_whitespace_only_token_from_a_token_provider_is_rejected_when_the_request_is_made(
-) {
+/* bhv: misc195 */
+async fn a_whitespace_only_token_from_a_token_provider_is_rejected_when_the_request_is_made() {
     let provider: petstore::auth::TokenProvider = std::sync::Arc::new(|| Ok("   ".to_string()));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
@@ -488,8 +512,9 @@ async fn test_bhv_misc_195_a_whitespace_only_token_from_a_token_provider_is_reje
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_194_a_token_from_a_token_provider_is_sent_under_the_same_bearer_prefix_rule_as_a_static_token(
-) {
+/* bhv: misc194 */
+async fn a_token_from_a_token_provider_is_sent_under_the_same_bearer_prefix_rule_as_a_static_token()
+{
     let raw: petstore::auth::TokenProvider = std::sync::Arc::new(|| Ok("xyz".to_string()));
     let prefixed: petstore::auth::TokenProvider =
         std::sync::Arc::new(|| Ok("Bearer xyz".to_string()));
@@ -513,8 +538,8 @@ async fn test_bhv_misc_194_a_token_from_a_token_provider_is_sent_under_the_same_
 }
 
 #[test]
-fn test_bhv_misc_196_a_scheme_wrapper_with_no_token_from_its_argument_or_environment_fails_with_an_error(
-) {
+/* bhv: misc196 */
+fn a_scheme_wrapper_with_no_token_from_its_argument_or_environment_fails_with_an_error() {
     match ServiceTokenAuthenticator::new("https://api.example.com", None) {
         Err(ConfigurationError::InvalidArgument(reason)) => {
             assert!(reason.contains("The credential is required"), "{}", reason)

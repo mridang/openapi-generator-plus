@@ -37,7 +37,8 @@ fn server_with_vars() -> ServerConfiguration {
 }
 
 #[test]
-fn test_bhv_servers_010_substitutes_variables_with_their_default_values() {
+/* bhv: servers010 */
+fn substitutes_variables_with_their_default_values() {
     let server = server_with_vars();
 
     let mut overrides = HashMap::new();
@@ -48,8 +49,8 @@ fn test_bhv_servers_010_substitutes_variables_with_their_default_values() {
 }
 
 #[test]
-fn test_bhv_misc_297_server_url_template_variables_are_replaced_with_the_supplied_values_when_the_url_is_built(
-) {
+/* bhv: misc297 */
+fn server_url_template_variables_are_replaced_with_the_supplied_values_when_the_url_is_built() {
     let server = server_with_vars();
 
     let mut overrides = HashMap::new();
@@ -61,7 +62,8 @@ fn test_bhv_misc_297_server_url_template_variables_are_replaced_with_the_supplie
 }
 
 #[test]
-fn test_bhv_servers_001_a_partial_override_keeps_the_other_variables_defaults() {
+/* bhv: servers001 */
+fn a_partial_override_keeps_the_other_variables_defaults() {
     let server = server_with_vars();
 
     let mut overrides = HashMap::new();
@@ -72,7 +74,8 @@ fn test_bhv_servers_001_a_partial_override_keeps_the_other_variables_defaults() 
 }
 
 #[test]
-fn test_bhv_servers_009_resolves_url_template_using_default_variable_values() {
+/* bhv: servers009 */
+fn resolves_url_template_using_default_variable_values() {
     let server = server_with_vars();
 
     let url = server.url(&HashMap::new()).expect("defaults resolve");
@@ -80,7 +83,8 @@ fn test_bhv_servers_009_resolves_url_template_using_default_variable_values() {
 }
 
 #[test]
-fn test_bhv_servers_008_rejects_override_value_outside_the_variable_enum() {
+/* bhv: servers008 */
+fn rejects_override_value_outside_the_variable_enum() {
     let server = server_with_vars();
 
     let mut overrides = HashMap::new();
@@ -95,7 +99,8 @@ fn test_bhv_servers_008_rejects_override_value_outside_the_variable_enum() {
 }
 
 #[test]
-fn test_bhv_servers_006_exposes_the_raw_template_and_description() {
+/* bhv: servers006 */
+fn exposes_the_raw_template_and_description() {
     let server = server_with_vars();
 
     assert_eq!(
@@ -108,7 +113,8 @@ fn test_bhv_servers_006_exposes_the_raw_template_and_description() {
 }
 
 #[test]
-fn test_bhv_servers_003_accepts_an_override_value_that_is_in_the_variable_enum() {
+/* bhv: servers003 */
+fn accepts_an_override_value_that_is_in_the_variable_enum() {
     let mut variables = HashMap::new();
     variables.insert(
         "tenant".to_string(),
@@ -130,7 +136,8 @@ fn test_bhv_servers_003_accepts_an_override_value_that_is_in_the_variable_enum()
 }
 
 #[test]
-fn test_bhv_servers_014_variable_without_an_enum_accepts_any_override() {
+/* bhv: servers014 */
+fn variable_without_an_enum_accepts_any_override() {
     let mut variables = HashMap::new();
     variables.insert(
         "tenant".to_string(),
@@ -152,8 +159,8 @@ fn test_bhv_servers_014_variable_without_an_enum_accepts_any_override() {
 }
 
 #[test]
-fn test_bhv_servers_501_a_server_keeps_the_name_it_was_built_with_and_a_server_built_without_a_name_has_none(
-) {
+/* bhv: servers501 */
+fn a_server_keeps_the_name_it_was_built_with_and_a_server_built_without_a_name_has_none() {
     let named = ServerConfiguration::new(
         "https://api.example.com".to_string(),
         String::new(),
@@ -171,8 +178,8 @@ fn test_bhv_servers_501_a_server_keeps_the_name_it_was_built_with_and_a_server_b
 }
 
 #[test]
-fn test_bhv_servers_502_looking_up_a_server_by_a_name_that_no_server_has_fails_listing_the_known_names(
-) {
+/* bhv: servers502 */
+fn looking_up_a_server_by_a_name_that_no_server_has_fails_listing_the_known_names() {
     let result = petstore::servers::by_name("missing");
 
     assert_eq!(
@@ -184,7 +191,8 @@ fn test_bhv_servers_502_looking_up_a_server_by_a_name_that_no_server_has_fails_l
 }
 
 #[test]
-fn test_bhv_servers_012_the_rejection_names_the_value_the_variable_and_the_allowed_values() {
+/* bhv: servers012 */
+fn the_rejection_names_the_value_the_variable_and_the_allowed_values() {
     let server = server_with_vars();
 
     let mut overrides = HashMap::new();
@@ -200,7 +208,8 @@ fn test_bhv_servers_012_the_rejection_names_the_value_the_variable_and_the_allow
 }
 
 #[test]
-fn test_bhv_servers_004_default_value_outside_the_enum_is_rejected() {
+/* bhv: servers004 */
+fn default_value_outside_the_enum_is_rejected() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -226,7 +235,8 @@ fn test_bhv_servers_004_default_value_outside_the_enum_is_rejected() {
 }
 
 #[test]
-fn test_bhv_servers_011_template_without_variables_is_returned_unchanged() {
+/* bhv: servers011 */
+fn template_without_variables_is_returned_unchanged() {
     let server = ServerConfiguration::new(
         "https://api.example.com/v1".to_string(),
         "Fixed server".to_string(),
@@ -242,8 +252,8 @@ fn test_bhv_servers_011_template_without_variables_is_returned_unchanged() {
 /// F1118: a placeholder that a substituted value introduces is not expanded
 /// again, whatever order the variables are held in.
 #[test]
-fn test_bhv_servers_029_a_placeholder_introduced_by_a_substituted_value_stays_literal_and_is_never_expanded_again(
-) {
+/* bhv: servers029 */
+fn a_placeholder_introduced_by_a_substituted_value_stays_literal_and_is_never_expanded_again() {
     for _ in 0..32 {
         let mut variables = HashMap::new();
         variables.insert(
@@ -270,7 +280,8 @@ fn test_bhv_servers_029_a_placeholder_introduced_by_a_substituted_value_stays_li
 /// Every occurrence of a variable is substituted, an unknown placeholder and a
 /// stray brace stay as written, and a value is taken literally.
 #[test]
-fn test_bhv_servers_002_a_variable_repeated_in_the_template_is_replaced_everywhere() {
+/* bhv: servers002 */
+fn a_variable_repeated_in_the_template_is_replaced_everywhere() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -291,7 +302,8 @@ fn test_bhv_servers_002_a_variable_repeated_in_the_template_is_replaced_everywhe
 /// F1124: the third global server keeps its hostile text unchanged: the
 /// description, the variable default and description, and the enum values.
 #[test]
-fn test_bhv_servers_013_the_third_global_server_keeps_its_hostile_text_unchanged() {
+/* bhv: servers013 */
+fn the_third_global_server_keeps_its_hostile_text_unchanged() {
     let server = petstore::servers::server_2();
 
     assert_eq!("https://{tenant}.example.com/api", server.url_template());
@@ -321,8 +333,8 @@ fn test_bhv_servers_013_the_third_global_server_keeps_its_hostile_text_unchanged
 /// The default and an enum value of a server with quotes and an ampersand reach
 /// the URL exactly as written.
 #[test]
-fn test_bhv_servers_021_a_server_url_with_special_characters_in_its_defaults_and_enum_values_resolves_them_raw(
-) {
+/* bhv: servers021 */
+fn a_server_url_with_special_characters_in_its_defaults_and_enum_values_resolves_them_raw() {
     let server = petstore::servers::server_2();
 
     assert_eq!(
@@ -339,8 +351,8 @@ fn test_bhv_servers_021_a_server_url_with_special_characters_in_its_defaults_and
 
 /// A variable value holding replacement patterns is substituted literally.
 #[test]
-fn test_bhv_servers_023_a_server_variable_value_containing_replacement_patterns_is_substituted_literally(
-) {
+/* bhv: servers023 */
+fn a_server_variable_value_containing_replacement_patterns_is_substituted_literally() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -361,7 +373,8 @@ fn test_bhv_servers_023_a_server_variable_value_containing_replacement_patterns_
 /// SKILLS.md documents the `all_servers()` list next to the `server_N()`
 /// functions, like the other SDKs' Servers section.
 #[test]
-fn test_bhv_langrust_047_the_skills_guide_documents_every_server() {
+/* bhv: langrust047 */
+fn the_skills_guide_documents_every_server() {
     let skills = include_str!("../SKILLS.md");
     assert!(
         skills.contains("returning a `ServerConfiguration`, plus an `all_servers()` function returning a `Vec` of them."),
@@ -372,7 +385,8 @@ fn test_bhv_langrust_047_the_skills_guide_documents_every_server() {
 /// A server without a description (null in the specification) is allowed: the
 /// description is empty and the URL still resolves.
 #[test]
-fn test_bhv_servers_015_allows_a_null_description() {
+/* bhv: servers015 */
+fn allows_a_null_description() {
     let server = ServerConfiguration::new(
         "https://api.example.com/v1".to_string(),
         String::new(),
@@ -387,8 +401,8 @@ fn test_bhv_servers_015_allows_a_null_description() {
 }
 
 #[test]
-fn test_bhv_servers_025_changing_the_variables_map_a_server_configuration_was_built_from_does_not_change_it(
-) {
+/* bhv: servers025 */
+fn changing_the_variables_map_a_server_configuration_was_built_from_does_not_change_it() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -415,8 +429,8 @@ fn test_bhv_servers_025_changing_the_variables_map_a_server_configuration_was_bu
 }
 
 #[test]
-fn test_bhv_servers_026_changing_the_allowed_values_a_server_variable_was_built_from_does_not_change_them(
-) {
+/* bhv: servers026 */
+fn changing_the_allowed_values_a_server_variable_was_built_from_does_not_change_them() {
     let mut values = vec!["a".to_string()];
     let variable = ServerVariable::new("a".to_string(), "letter".to_string(), values.clone());
     values.push("b".to_string());
@@ -424,8 +438,8 @@ fn test_bhv_servers_026_changing_the_allowed_values_a_server_variable_was_built_
 }
 
 #[test]
-fn test_bhv_servers_027_two_server_variables_built_with_the_same_default_description_and_allowed_values_are_equal(
-) {
+/* bhv: servers027 */
+fn two_server_variables_built_with_the_same_default_description_and_allowed_values_are_equal() {
     let first = ServerVariable::new("a".to_string(), "letter".to_string(), vec!["a".to_string()]);
     let same = ServerVariable::new("a".to_string(), "letter".to_string(), vec!["a".to_string()]);
     let other = ServerVariable::new("b".to_string(), "letter".to_string(), vec!["a".to_string()]);
@@ -434,8 +448,8 @@ fn test_bhv_servers_027_two_server_variables_built_with_the_same_default_descrip
 }
 
 #[test]
-fn test_bhv_servers_028_the_generated_server_list_and_its_variables_cannot_be_changed_after_creation(
-) {
+/* bhv: servers028 */
+fn the_generated_server_list_and_its_variables_cannot_be_changed_after_creation() {
     let mut first = petstore::servers::all_servers();
     let count = first.len();
     first.clear();
@@ -448,8 +462,8 @@ fn test_bhv_servers_028_the_generated_server_list_and_its_variables_cannot_be_ch
 }
 
 #[test]
-fn test_bhv_misc_155_a_server_url_with_an_unset_enum_variable_is_refused_naming_the_variable_and_its_values(
-) {
+/* bhv: misc155 */
+fn a_server_url_with_an_unset_enum_variable_is_refused_naming_the_variable_and_its_values() {
     let variables = HashMap::from([(
         "region".to_string(),
         ServerVariable::new(
@@ -472,8 +486,8 @@ fn test_bhv_misc_155_a_server_url_with_an_unset_enum_variable_is_refused_naming_
 }
 
 #[test]
-fn test_bhv_misc_157_a_server_built_with_explicit_variable_values_resolves_those_values_into_its_url(
-) {
+/* bhv: misc157 */
+fn a_server_built_with_explicit_variable_values_resolves_those_values_into_its_url() {
     let variables = HashMap::from([
         (
             "env".to_string(),
@@ -500,7 +514,8 @@ fn test_bhv_misc_157_a_server_built_with_explicit_variable_values_resolves_those
 }
 
 #[test]
-fn test_bhv_misc_158_a_server_built_with_a_fixed_url_reports_exactly_that_url_unchanged() {
+/* bhv: misc158 */
+fn a_server_built_with_a_fixed_url_reports_exactly_that_url_unchanged() {
     let server = ServerConfiguration::new(
         "https://fixed.example.com/v1/items".to_string(),
         String::new(),
@@ -513,8 +528,8 @@ fn test_bhv_misc_158_a_server_built_with_a_fixed_url_reports_exactly_that_url_un
 }
 
 #[test]
-fn test_bhv_misc_156_the_list_of_all_generated_servers_keeps_the_order_in_which_they_are_declared()
-{
+/* bhv: misc156 */
+fn the_list_of_all_generated_servers_keeps_the_order_in_which_they_are_declared() {
     let all = petstore::servers::all_servers();
     assert_eq!(
         all[0].url_template(),
@@ -541,8 +556,8 @@ fn server_from_template(
 }
 
 #[test]
-fn test_bhv_misc_257_a_variable_declared_with_an_empty_enum_accepts_any_value_and_the_url_uses_it()
-{
+/* bhv: misc257 */
+fn a_variable_declared_with_an_empty_enum_accepts_any_value_and_the_url_uses_it() {
     let server = server_from_template(
         "https://{env}.example.com",
         vec![(
@@ -558,8 +573,8 @@ fn test_bhv_misc_257_a_variable_declared_with_an_empty_enum_accepts_any_value_an
 }
 
 #[test]
-fn test_bhv_misc_258_when_no_override_is_supplied_for_a_variable_its_default_value_is_used_in_the_url(
-) {
+/* bhv: misc258 */
+fn when_no_override_is_supplied_for_a_variable_its_default_value_is_used_in_the_url() {
     let server = server_from_template(
         "https://{env}.example.com",
         vec![(
@@ -574,7 +589,8 @@ fn test_bhv_misc_258_when_no_override_is_supplied_for_a_variable_its_default_val
 }
 
 #[test]
-fn test_bhv_misc_259_a_placeholder_with_no_declared_variable_stays_in_the_url_exactly_as_written() {
+/* bhv: misc259 */
+fn a_placeholder_with_no_declared_variable_stays_in_the_url_exactly_as_written() {
     let server = server_from_template(
         "https://{env}.{region}.example.com",
         vec![(
@@ -594,8 +610,8 @@ fn test_bhv_misc_259_a_placeholder_with_no_declared_variable_stays_in_the_url_ex
 /// passed; the nearest rejection is an override outside the enum, which must
 /// fail with an error and never be substituted into the URL.
 #[test]
-fn test_bhv_misc_260_passing_nil_for_an_enum_variable_is_rejected_with_an_error_instead_of_being_substituted(
-) {
+/* bhv: misc260 */
+fn passing_nil_for_an_enum_variable_is_rejected_with_an_error_instead_of_being_substituted() {
     let server = server_from_template(
         "https://{env}.example.com",
         vec![(
@@ -615,8 +631,8 @@ fn test_bhv_misc_260_passing_nil_for_an_enum_variable_is_rejected_with_an_error_
 }
 
 #[test]
-fn test_bhv_misc_261_a_value_containing_backslash_sequences_is_inserted_into_the_url_exactly_as_given(
-) {
+/* bhv: misc261 */
+fn a_value_containing_backslash_sequences_is_inserted_into_the_url_exactly_as_given() {
     let server = server_from_template(
         "https://example.com/{path}",
         vec![(
@@ -632,8 +648,8 @@ fn test_bhv_misc_261_a_value_containing_backslash_sequences_is_inserted_into_the
 }
 
 #[test]
-fn test_bhv_misc_278_a_templated_server_url_resolves_from_each_variables_default_when_no_overrides_are_given(
-) {
+/* bhv: misc278 */
+fn a_templated_server_url_resolves_from_each_variables_default_when_no_overrides_are_given() {
     let server = server_from_template(
         "https://{env}.example.com/v{version}",
         vec![
@@ -654,8 +670,8 @@ fn test_bhv_misc_278_a_templated_server_url_resolves_from_each_variables_default
 }
 
 #[test]
-fn test_bhv_servers_030_a_value_outside_a_server_variables_declared_enum_values_is_rejected_with_an_error(
-) {
+/* bhv: servers030 */
+fn a_value_outside_a_server_variables_declared_enum_values_is_rejected_with_an_error() {
     let mut variables = HashMap::new();
     variables.insert(
         "env".to_string(),
@@ -685,8 +701,8 @@ fn test_bhv_servers_030_a_value_outside_a_server_variables_declared_enum_values_
 
 /* A copy of the variables map can be edited without changing the configuration. */
 #[test]
-fn test_bhv_misc_154_editing_the_variables_map_from_a_server_configuration_does_not_change_the_configuration(
-) {
+/* bhv: misc154 */
+fn editing_the_variables_map_from_a_server_configuration_does_not_change_the_configuration() {
     let server = server_with_vars();
     let mut copy = server.variables().clone();
     copy.insert(

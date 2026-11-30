@@ -14,7 +14,8 @@ import (
 	"testing"
 )
 
-func TestBhvServers015_ServerVariable_AllowsANullDescription(t *testing.T) {
+// bhv: servers015
+func TestServerVariable_AllowsANullDescription(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("api", "", nil)
 
@@ -23,7 +24,8 @@ func TestBhvServers015_ServerVariable_AllowsANullDescription(t *testing.T) {
 	}
 }
 
-func TestBhvLanggo095_ServerVariable_ServerVariableConstructorCopiesEnumSlice(t *testing.T) {
+// bhv: langgo095
+func TestServerVariable_ServerVariableConstructorCopiesEnumSlice(t *testing.T) {
 	t.Parallel()
 	source := []string{"v2", "v3"}
 	v := petstore.NewServerVariable("v3", "", source)
@@ -40,7 +42,8 @@ func TestBhvLanggo095_ServerVariable_ServerVariableConstructorCopiesEnumSlice(t 
 
 // Go has no frozen slice, so the accessor hands out a copy: a caller that
 // changes the slice it read does not change the variable's enum values.
-func TestBhvServers024_ServerVariable_AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated(t *testing.T) {
+// bhv: servers024
+func TestServerVariable_AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("v3", "", []string{"v2", "v3"})
 
@@ -52,7 +55,8 @@ func TestBhvServers024_ServerVariable_AServerVariableFreezesItsEnumValuesSoTheyC
 }
 
 // A variable exposes its default value, its description and its enum values.
-func TestBhvServers017_ServerVariable_ExposesTheDefaultValueDescriptionAndEnumValues(t *testing.T) {
+// bhv: servers017
+func TestServerVariable_ExposesTheDefaultValueDescriptionAndEnumValues(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("v3", "API version", []string{"v2", "v3"})
 
@@ -68,7 +72,8 @@ func TestBhvServers017_ServerVariable_ExposesTheDefaultValueDescriptionAndEnumVa
 }
 
 // The enum values are exposed so a caller can validate a value against them.
-func TestBhvServers018_ServerVariable_EnumValuesAreExposedForValidation(t *testing.T) {
+// bhv: servers018
+func TestServerVariable_EnumValuesAreExposedForValidation(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("prod", "", []string{"prod", "staging"})
 
@@ -79,7 +84,8 @@ func TestBhvServers018_ServerVariable_EnumValuesAreExposedForValidation(t *testi
 }
 
 // A value outside the allowed set is absent from the enum values.
-func TestBhvServers019_ServerVariable_EnumDoesNotContainAValueOutsideTheAllowedSet(t *testing.T) {
+// bhv: servers019
+func TestServerVariable_EnumDoesNotContainAValueOutsideTheAllowedSet(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("prod", "", []string{"prod", "staging"})
 

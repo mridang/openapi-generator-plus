@@ -38,6 +38,8 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -94,7 +96,9 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry001TheSpanIsNamedWithTheSpecOperationIdAndHasKindClient() {
+  @Tag("telemetry001")
+  @DisplayName("the span is named with the spec operation id and has kind client")
+  void theSpanIsNamedWithTheSpecOperationIdAndHasKindClient() {
     run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(200, Map.of(), null));
 
     assertEquals("echo_operation", onlySpan().getName());
@@ -102,7 +106,10 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry002A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset() {
+  @Tag("telemetry002")
+  @DisplayName(
+      "a 2 xx response sets the method URL template server address and status code span unset")
+  void a2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset() {
     run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(200, Map.of(), null));
 
     SpanData span = onlySpan();
@@ -115,7 +122,11 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry003A4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError() {
+  @Tag("telemetry003")
+  @DisplayName(
+      "a 4 xx or 5 xx response sets the error type to the status code and marks the span as an"
+          + " error")
+  void a4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError() {
     run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(503, Map.of(), null));
 
     SpanData span = onlySpan();
@@ -124,8 +135,10 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void
-      bhvTelemetry004TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched() {
+  @Tag("telemetry004")
+  @DisplayName(
+      "the error type is timeout network error serialization error cancelled or OTHER as matched")
+  void theErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched() {
     OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
     run(
         hook,
@@ -162,7 +175,9 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry005ACallWithNoResponseSetsNoStatusCodeOnTheSpan() {
+  @Tag("telemetry005")
+  @DisplayName("a call with no response sets no status code on the span")
+  void callWithNoResponseSetsNoStatusCodeOnTheSpan() {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
@@ -179,7 +194,10 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry006TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent() {
+  @Tag("telemetry006")
+  @DisplayName(
+      "the span is a child of the callers active span and the traceparent names it as parent")
+  void theSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent() {
     Span parent = otel.getTracer("test").spanBuilder("parent").startSpan();
     Map<String, String> headers = new HashMap<>();
     Scope scope = parent.makeCurrent();
@@ -205,7 +223,9 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry007ACallRetriedByTheTransportRecordsOneSpanAndOneCount() {
+  @Tag("telemetry007")
+  @DisplayName("a call retried by the transport records one span and one count")
+  void callRetriedByTheTransportRecordsOneSpanAndOneCount() {
     run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(200, Map.of(), null));
 
     assertEquals(1, spans.getFinishedSpanItems().size());
@@ -216,7 +236,10 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry008TheRequestCountIsIncrementedOncePerCallWithTheSameAttributesAsTheSpan() {
+  @Tag("telemetry008")
+  @DisplayName(
+      "the request count is incremented once per call with the same attributes as the span")
+  void theRequestCountIsIncrementedOncePerCallWithTheSameAttributesAsTheSpan() {
     run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(404, Map.of(), null));
 
     MetricData count = metric("http.client.request.count");
@@ -226,7 +249,10 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry009TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes()
+  @Tag("telemetry009")
+  @DisplayName(
+      "the duration histogram records one value in seconds per call with the spans attributes")
+  void theDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes()
       throws InterruptedException {
     OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
     CallObserver observer = hook.start(INFO, new HashMap<>());
@@ -243,8 +269,10 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void
-      bhvTelemetry010TheInstrumentationScopeIsNamedAfterThePublishedPackageAndCarriesTheSDKVersion() {
+  @Tag("telemetry010")
+  @DisplayName(
+      "the instrumentation scope is named after the published package and carries the SDK version")
+  void theInstrumentationScopeIsNamedAfterThePublishedPackageAndCarriesTheSDKVersion() {
     run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(200, Map.of(), null));
 
     assertEquals("petstore-client", onlySpan().getInstrumentationScopeInfo().getName());
@@ -257,7 +285,9 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry011AProviderHandedToTheAdapterIsUsedInsteadOfTheGlobalOne() {
+  @Tag("telemetry011")
+  @DisplayName("a provider handed to the adapter is used instead of the global one")
+  void providerHandedToTheAdapterIsUsedInsteadOfTheGlobalOne() {
     InMemorySpanExporter other = InMemorySpanExporter.create();
     OpenTelemetrySdk global =
         OpenTelemetrySdk.builder()
@@ -277,7 +307,9 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry012WithNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged() {
+  @Tag("telemetry012")
+  @DisplayName("with no provider configured the adapter does nothing and the call is unchanged")
+  void withNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged() {
     Map<String, String> headers = new HashMap<>();
     CallObserver observer = OpenTelemetryCallHook.create().start(INFO, headers);
     observer.finish(new CallOutcome(200, Map.of(), null));
@@ -288,7 +320,9 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry013TheSpanEndsExactlyOnceAlsoWhenTheCallThrows() {
+  @Tag("telemetry013")
+  @DisplayName("the span ends exactly once also when the call throws")
+  void theSpanEndsExactlyOnceAlsoWhenTheCallThrows() {
     BaseApiTest.RecordingHook inner = new BaseApiTest.RecordingHook();
     CallHook hook = CallHook.chain(OpenTelemetryCallHook.create(otel), inner);
     Configuration config = new Configuration("http://localhost", Map.of(), hook);
@@ -309,7 +343,9 @@ class OpenTelemetryCallHookTest {
   }
 
   @Test
-  void bhvTelemetry014NoAttributeCarriesAQueryStringAHeaderValueOrACredential() {
+  @Tag("telemetry014")
+  @DisplayName("no attribute carries a query string a header value or a credential")
+  void noAttributeCarriesAQueryStringAHeaderValueOrACredential() {
     Map<String, String> headers = new HashMap<>();
     headers.put("Authorization", "Bearer secret-credential");
     headers.put("Cookie", "session=secret-cookie");

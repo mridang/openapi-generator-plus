@@ -98,11 +98,13 @@ function numberOf(text: string): number {
 }
 
 describe('the line splitter and the JSON Lines stream', () => {
-  test('bhv streaming 002 a JSON Lines stream yields one decoded item per line and skips blank lines', async () => {
+  // bhv: streaming002
+  test('a JSON Lines stream yields one decoded item per line and skips blank lines', async () => {
     expect(await lines('a\n\n  \nb\nc\n')).toEqual(['a', 'b', 'c']);
   });
 
-  test('bhv streaming 003 a JSON Lines stream accepts CRLF line ends and a last line without a newline', async () => {
+  // bhv: streaming003
+  test('a JSON Lines stream accepts CRLF line ends and a last line without a newline', async () => {
     expect(await lines('a\r\nb\r\nc')).toEqual(['a', 'b', 'c']);
 
     const split = new LineReader(sourceOf('a\r', '\nb\r', '\n', 'c').getReader(), 1024);
@@ -113,7 +115,8 @@ describe('the line splitter and the JSON Lines stream', () => {
     expect(read).toEqual(['a', 'b', 'c']);
   });
 
-  test('bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming its line', async () => {
+  // bhv: streaming004
+  test('a JSON Lines line that does not decode raises a serialization error naming its line', async () => {
     const stream = new JsonLinesStream<number>(bytes('1\n2\nnope\n4\n'), numberOf, 1024, 'GET', '/items');
 
     expect((await stream.next()).value).toBe(1);
@@ -125,7 +128,8 @@ describe('the line splitter and the JSON Lines stream', () => {
     expect((await stream.next()).done).toBe(true);
   });
 
-  test('bhv streaming 005 a line or event longer than the limit raises a serialization error and ends the stream', async () => {
+  // bhv: streaming005
+  test('a line or event longer than the limit raises a serialization error and ends the stream', async () => {
     const lineStream = new JsonLinesStream<string>(bytes(`ok\n${'x'.repeat(50)}\nlater\n`), (line) => line, 10, 'GET', '/items');
     expect((await lineStream.next()).value).toBe('ok');
     await expect(lineStream.next()).rejects.toBeInstanceOf(SerializationError);
@@ -138,7 +142,8 @@ describe('the line splitter and the JSON Lines stream', () => {
 });
 
 describe('the server-sent events parser and stream', () => {
-  test('bhv sse 001 an SSE stream yields the id event data and retry of each event with message as default', async () => {
+  // bhv: sse001
+  test('an SSE stream yields the id event data and retry of each event with message as default', async () => {
     const events = await parse('id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n');
     expect(events).toHaveLength(2);
     expect(events[0]).toEqual({ id: '7', event: 'tick', data: 'one', retry: 250 });
@@ -155,13 +160,15 @@ describe('the server-sent events parser and stream', () => {
     expect(event.raw).toBe('one');
   });
 
-  test('bhv sse 002 an SSE stream joins consecutive data lines with a newline and skips comment lines', async () => {
+  // bhv: sse002
+  test('an SSE stream joins consecutive data lines with a newline and skips comment lines', async () => {
     const events = await parse(': a comment\ndata: one\n: another\ndata: two\n\n');
     expect(events).toHaveLength(1);
     expect(events[0]!.data).toBe('one\ntwo');
   });
 
-  test('bhv sse 003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends', async () => {
+  // bhv: sse003
+  test('an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends', async () => {
     for (const end of ['\n', '\r', '\r\n']) {
       const events = await parse(`${String.fromCharCode(0xfeff)}data: a${end}data:  b${end}${end}`);
       expect(events).toHaveLength(1);
@@ -170,13 +177,15 @@ describe('the server-sent events parser and stream', () => {
     expect((await parse('data:x\n\n'))[0]!.data).toBe('x');
   });
 
-  test('bhv sse 004 an SSE event with an empty data buffer is not delivered but its id is kept', async () => {
+  // bhv: sse004
+  test('an SSE event with an empty data buffer is not delivered but its id is kept', async () => {
     const parser = new SseParser(sourceOf('id: 9\n\n').getReader(), 1024, null);
     expect(await parser.next()).toBeNull();
     expect(parser.lastEventId).toBe('9');
   });
 
-  test('bhv sse 005 an SSE data payload that does not decode raises a serialization error and ends the stream', async () => {
+  // bhv: sse005
+  test('an SSE data payload that does not decode raises a serialization error and ends the stream', async () => {
     const stream = await sse<number>(new Script('data: 1\n\ndata: oops\n\ndata: 3\n\n'), fast, false, numberOf);
 
     expect((await stream.next()).value!.data).toBe(1);
@@ -184,7 +193,8 @@ describe('the server-sent events parser and stream', () => {
     expect((await stream.next()).done).toBe(true);
   });
 
-  test('bhv sse 008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap', () => {
+  // bhv: sse008
+  test('an SSE reconnect waits the server retry value else a delay that doubles up to a cap', () => {
     expect(reconnectWaitMillis(3, 1000, 250, null, 0)).toBe(250);
     expect(reconnectWaitMillis(1, 1000, null, null, 0)).toBe(1000);
     expect(reconnectWaitMillis(2, 1000, null, null, 0)).toBe(2000);
@@ -194,7 +204,8 @@ describe('the server-sent events parser and stream', () => {
     expect(reconnectWaitMillis(1, 1000, null, 5000, 0)).toBe(5000);
   });
 
-  test('bhv sse 009 an SSE GET stream stops after five failed reconnects by default and raises the last failure', async () => {
+  // bhv: sse009
+  test('an SSE GET stream stops after five failed reconnects by default and raises the last failure', async () => {
     const script = new Script('');
     const stream = await sse(script, fast);
 
@@ -202,7 +213,8 @@ describe('the server-sent events parser and stream', () => {
     expect(script.lastIds).toHaveLength(6);
   });
 
-  test('bhv sse 010 an SSE reconnect counter resets after an event is received', async () => {
+  // bhv: sse010
+  test('an SSE reconnect counter resets after an event is received', async () => {
     const script = new Script('data: a\n\n', 'data: b\n\n', 'data: c\n\n', '');
     const stream = await sse(script, { reconnectDelay: 1, maxReconnects: 1 });
     const seen: string[] = [];
@@ -218,7 +230,8 @@ describe('the server-sent events parser and stream', () => {
     expect(seen).toEqual(['a', 'b', 'c']);
   });
 
-  test('bhv sse 011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response', async () => {
+  // bhv: sse011
+  test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream response', async () => {
     const none = new Script(noContent());
     expect(await dataOf(await sse(none, fast))).toEqual([]);
     expect(none.lastIds).toHaveLength(1);
@@ -232,7 +245,8 @@ describe('the server-sent events parser and stream', () => {
     expect(wrongType.lastIds).toHaveLength(2);
   });
 
-  test('bhv sse 014 an SSE retry field that is not digits and an id containing NUL are ignored', async () => {
+  // bhv: sse014
+  test('an SSE retry field that is not digits and an id containing NUL are ignored', async () => {
     const parser = new SseParser(sourceOf('retry: 12x\nid: a\0b\ndata: x\n\n').getReader(), 1024, null);
     const event = (await parser.next())!;
 
@@ -241,7 +255,8 @@ describe('the server-sent events parser and stream', () => {
     expect(parser.retry).toBeNull();
   });
 
-  test('bhv sse 016 an SSE request with a body is reconnected only when reconnect is on never a single use body', async () => {
+  // bhv: sse016
+  test('an SSE request with a body is reconnected only when reconnect is on never a single use body', async () => {
     const off = new Script('data: a\n\n', 'data: b\n\n');
     expect(await dataOf(await sse(off, fast, true))).toEqual(['a']);
     expect(off.lastIds).toHaveLength(1);
@@ -254,7 +269,8 @@ describe('the server-sent events parser and stream', () => {
     expect(onceBody.lastIds).toHaveLength(1);
   });
 
-  test('bhv sse 017 an SSE event with an id and no data is not dispatched but updates the last event id', async () => {
+  // bhv: sse017
+  test('an SSE event with an id and no data is not dispatched but updates the last event id', async () => {
     const script = new Script('data: a\nid: 1\n\nid: 2\n\n', 'data: b\nid: 3\n\n', noContent());
     const stream = await sse(script, fast);
 
@@ -262,20 +278,23 @@ describe('the server-sent events parser and stream', () => {
     expect(script.lastIds.slice(0, 2)).toEqual(['', '2']);
   });
 
-  test('bhv sse 019 an SSE event cut off by the end of the connection is discarded', async () => {
+  // bhv: sse019
+  test('an SSE event cut off by the end of the connection is discarded', async () => {
     const events = await parse('data: whole\n\ndata: cut off\n');
     expect(events).toHaveLength(1);
     expect(events[0]!.data).toBe('whole');
     expect(await parse('data: no newline at all')).toEqual([]);
   });
 
-  test('bhv sse 021 the configured SSE terminator ends the stream and is not delivered', async () => {
+  // bhv: sse021
+  test('the configured SSE terminator ends the stream and is not delivered', async () => {
     const stream = await sse(new Script('data: a\n\ndata: [DONE]\n\ndata: b\n\n'), fast, false, null, '[DONE]');
 
     expect(await dataOf(stream)).toEqual(['a']);
   });
 
-  test('bhv sse 022 an SSE error event raises the API error with the status and data and is not reconnected', async () => {
+  // bhv: sse022
+  test('an SSE error event raises the API error with the status and data and is not reconnected', async () => {
     const script = new Script('event: update\ndata: fine\n\nevent: error\ndata: {"why":"bad"}\n\n', 'data: again\n\n');
     const stream = await sse(script, fast);
 
@@ -288,7 +307,8 @@ describe('the server-sent events parser and stream', () => {
     expect(script.lastIds).toHaveLength(1);
   });
 
-  test('bhv sse 023 an unknown SSE field is ignored', async () => {
+  // bhv: sse023
+  test('an unknown SSE field is ignored', async () => {
     const events = await parse('mystery: 1\ndata: x\nanother\n\n');
     expect(events).toHaveLength(1);
     expect(events[0]!.data).toBe('x');

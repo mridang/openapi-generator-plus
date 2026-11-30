@@ -18,8 +18,9 @@ public class MetadataTest
 
     private static object? NoObject() => null;
 
-    [Fact]
-    public void BhvModels008SerializeEmptyMetadata()
+    [Fact(DisplayName = "serialize empty metadata")]
+    [Trait("bhv", "models008")]
+    public void SerializeEmptyMetadata()
     {
         var metadata = new Metadata();
 
@@ -28,8 +29,9 @@ public class MetadataTest
         Assert.NotNull(json);
     }
 
-    [Fact]
-    public void BhvModels003DeserializeEmptyObject()
+    [Fact(DisplayName = "deserialize empty object")]
+    [Trait("bhv", "models003")]
+    public void DeserializeEmptyObject()
     {
         var json = "{}";
 
@@ -38,8 +40,11 @@ public class MetadataTest
         Assert.NotNull(metadata);
     }
 
-    [Fact]
-    public void BhvMisc093AdditionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields()
+    [Fact(
+        DisplayName = "additional properties with numeric names are written as members beside the named fields"
+    )]
+    [Trait("bhv", "misc093")]
+    public void AdditionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields()
     {
         var metadata = new Metadata();
         metadata.AdditionalProperties["404"] = "missing";
@@ -50,24 +55,31 @@ public class MetadataTest
         );
     }
 
-    [Fact]
-    public void BhvLangcsharp029ANewModelStartsWithAnEmptyAdditionalPropertiesCollectionNeverANullOne()
+    [Fact(
+        DisplayName = "a new model starts with an empty additional properties collection never a null one"
+    )]
+    [Trait("bhv", "langcsharp029")]
+    public void ANewModelStartsWithAnEmptyAdditionalPropertiesCollectionNeverANullOne()
     {
         var metadata = new Metadata();
         Assert.NotNull(metadata.AdditionalProperties);
         Assert.Empty(metadata.AdditionalProperties);
     }
 
-    [Fact]
-    public void BhvModels001UndeclaredKeysAreCapturedIntoAdditionalProperties()
+    [Fact(DisplayName = "undeclared keys are captured into additional properties")]
+    [Trait("bhv", "models001")]
+    public void UndeclaredKeysAreCapturedIntoAdditionalProperties()
     {
         var metadata = _serializer.Deserialize<Metadata>("{}");
         Assert.NotNull(metadata!.AdditionalProperties);
         Assert.Empty(metadata.AdditionalProperties);
     }
 
-    [Fact]
-    public void BhvLangcsharp030AnAdditionalPropertyEntryIsWrittenFlatAtTheTopLevelOfTheBody()
+    [Fact(
+        DisplayName = "an additional property entry is written flat at the top level of the body"
+    )]
+    [Trait("bhv", "langcsharp030")]
+    public void AnAdditionalPropertyEntryIsWrittenFlatAtTheTopLevelOfTheBody()
     {
         var metadata = new Metadata();
         metadata.AdditionalProperties["customField"] = "hello";
@@ -76,8 +88,9 @@ public class MetadataTest
         Assert.DoesNotContain("AdditionalProperties", json, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvModels004DeserializesAdditionalStringProperties()
+    [Fact(DisplayName = "deserializes additional string properties")]
+    [Trait("bhv", "models004")]
+    public void DeserializesAdditionalStringProperties()
     {
         var json = "{\"createdAt\":\"2024-01-01T00:00:00Z\",\"customField\":\"hello\"}";
         var metadata = _serializer.Deserialize<Metadata>(json);
@@ -86,8 +99,9 @@ public class MetadataTest
         Assert.True(metadata.AdditionalProperties!.ContainsKey("customField"));
     }
 
-    [Fact]
-    public void BhvModels011TestRoundTripPreservesAdditionalProperties()
+    [Fact(DisplayName = "test round trip preserves additional properties")]
+    [Trait("bhv", "models011")]
+    public void TestRoundTripPreservesAdditionalProperties()
     {
         var metadata = new Metadata
         {
@@ -104,8 +118,11 @@ public class MetadataTest
         Assert.Equal(2, deserialized.AdditionalProperties!.Count);
     }
 
-    [Fact]
-    public void BhvModels009AdditionalPropertiesWithADeclaredValueTypeAreExposedAsAStringKeyedMapOfIt()
+    [Fact(
+        DisplayName = "additional properties with a declared value type are exposed as a string keyed map of it"
+    )]
+    [Trait("bhv", "models009")]
+    public void AdditionalPropertiesWithADeclaredValueTypeAreExposedAsAStringKeyedMapOfIt()
     {
         var metadata = _serializer.Deserialize<Metadata>("{\"key\":\"value\"}");
 
@@ -113,8 +130,11 @@ public class MetadataTest
         Assert.Equal("value", extras["key"]);
     }
 
-    [Fact]
-    public void BhvModels704APatternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding()
+    [Fact(
+        DisplayName = "a pattern properties value schema types the extra properties and a wrong type fails decoding"
+    )]
+    [Trait("bhv", "models704")]
+    public void APatternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding()
     {
         var sensors = _serializer.Deserialize<Sensors>("{\"site\":\"north\",\"s1\":3,\"s2\":4}");
 
@@ -126,11 +146,14 @@ public class MetadataTest
         );
     }
 
-    [Theory]
+    [Theory(
+        DisplayName = "an additional property with the wrong JSON type fails the decode and extras affect equality"
+    )]
+    [Trait("bhv", "models025")]
     [InlineData("{\"a\":2.5}")]
     [InlineData("{\"a\":\"2\"}")]
     [InlineData("{\"a\":3000000000}")]
-    public void BhvModels025AnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality(
+    public void AnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality(
         string body
     )
     {
@@ -142,8 +165,11 @@ public class MetadataTest
         );
     }
 
-    [Fact]
-    public void BhvModels026ATypedAdditionalPropertyDecodesToItsModelAndUndeclaredKeysSurviveARoundTrip()
+    [Fact(
+        DisplayName = "a typed additional property decodes to its model and undeclared keys survive a round trip"
+    )]
+    [Trait("bhv", "models026")]
+    public void ATypedAdditionalPropertyDecodesToItsModelAndUndeclaredKeysSurviveARoundTrip()
     {
         var roster = _serializer.Deserialize<Roster>(
             "{\"label\":\"l\",\"a\":{\"id\":1,\"name\":\"x\"}}"
@@ -157,8 +183,11 @@ public class MetadataTest
         );
     }
 
-    [Fact]
-    public void BhvModels027ANullAdditionalPropertyValueIsRejectedUnlessTheValueSchemaIsNullable()
+    [Fact(
+        DisplayName = "a null additional property value is rejected unless the value schema is nullable"
+    )]
+    [Trait("bhv", "models027")]
+    public void ANullAdditionalPropertyValueIsRejectedUnlessTheValueSchemaIsNullable()
     {
         Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
             _serializer.Deserialize<Counters>("{\"a\":null}")
@@ -169,8 +198,11 @@ public class MetadataTest
         Assert.Null(sparse.AdditionalProperties["a"]);
     }
 
-    [Fact]
-    public void BhvModels028ATypedAdditionalPropertyIsWrittenBackAtTheTopLevelAfterTheDeclaredProperties()
+    [Fact(
+        DisplayName = "a typed additional property is written back at the top level after the declared properties"
+    )]
+    [Trait("bhv", "models028")]
+    public void ATypedAdditionalPropertyIsWrittenBackAtTheTopLevelAfterTheDeclaredProperties()
     {
         var moments = _serializer.Deserialize<Moments>(
             "{\"label\":\"l\",\"at\":\"2024-01-01T00:00:00Z\"}"
@@ -189,8 +221,11 @@ public class MetadataTest
         Assert.Equal("{\"b\":\"aGk=\"}", _serializer.Serialize(blobs));
     }
 
-    [Fact]
-    public void BhvModels029AFreeFormAdditionalPropertiesKeepsAcceptingAndReturningAnyJSONValue()
+    [Fact(
+        DisplayName = "a free form additional properties keeps accepting and returning any JSON value"
+    )]
+    [Trait("bhv", "models029")]
+    public void AFreeFormAdditionalPropertiesKeepsAcceptingAndReturningAnyJSONValue()
     {
         var freeform = _serializer.Deserialize<Freeform>(
             "{\"a\":1,\"b\":\"x\",\"c\":[true],\"d\":null}"
@@ -200,8 +235,11 @@ public class MetadataTest
         Assert.True(freeform.AdditionalProperties.ContainsKey("d"));
     }
 
-    [Fact]
-    public void BhvLangcsharp031EveryDevDependencyTheTestSuiteUsesIsDeclaredInTheProjectManifest()
+    [Fact(
+        DisplayName = "every dev dependency the test suite uses is declared in the project manifest"
+    )]
+    [Trait("bhv", "langcsharp031")]
+    public void EveryDevDependencyTheTestSuiteUsesIsDeclaredInTheProjectManifest()
     {
         // A generated test may reference a package that only the generator knows
         // about, and every real client keep-lists its own test project file, so
@@ -256,8 +294,9 @@ public class MetadataTest
         return root!;
     }
 
-    [Fact]
-    public void BhvModels006FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuotes()
+    [Fact(DisplayName = "file header prints the info description without backslash escaped quotes")]
+    [Trait("bhv", "models006")]
+    public void FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuotes()
     {
         /* The description is escaped for string literals when it is read; a
            comment must show the prose, so no backslash may sit before a quote. */
@@ -275,8 +314,9 @@ public class MetadataTest
         Assert.DoesNotContain("\\\"", header, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvModels002DeclaresANonEmptyDescription()
+    [Fact(DisplayName = "declares a non empty description")]
+    [Trait("bhv", "models002")]
+    public void DeclaresANonEmptyDescription()
     {
         /* The package manifest must carry a description, wired from the spec's
            description with a generated fallback, so the NuGet listing is never blank. */
@@ -299,16 +339,18 @@ public class MetadataTest
         Assert.NotEmpty(text);
     }
 
-    [Fact]
-    public void BhvMetadata001TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata()
+    [Fact(DisplayName = "the README carries an API information section with the spec metadata")]
+    [Trait("bhv", "metadata001")]
+    public void TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata()
     {
         var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvOptions044READMENamesTheBuilderSetterThatRejectsASOCKSProxy()
+    [Fact(DisplayName = "README names the builder setter that rejects ASOCKS proxy")]
+    [Trait("bhv", "options044")]
+    public void READMENamesTheBuilderSetterThatRejectsASOCKSProxy()
     {
         var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
@@ -320,8 +362,11 @@ public class MetadataTest
         Assert.DoesNotContain("`TransportOptions.Proxy(...)`", readme, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvSerializationobject227AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities()
+    [Fact(
+        DisplayName = "a model external docs description is documented verbatim without HTML entities"
+    )]
+    [Trait("bhv", "serializationobject227")]
+    public void AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities()
     {
         var account = File.ReadAllText(
             Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "Models", "Account.cs")
@@ -334,8 +379,11 @@ public class MetadataTest
         );
     }
 
-    [Fact]
-    public void BhvLangcsharp032TheProjectFileWritesTheDocumentationFileAndPacksTheReadmeAndSymbols()
+    [Fact(
+        DisplayName = "the project file writes the documentation file and packs the readme and symbols"
+    )]
+    [Trait("bhv", "langcsharp032")]
+    public void TheProjectFileWritesTheDocumentationFileAndPacksTheReadmeAndSymbols()
     {
         var projectFolder = Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient");
         var manifest = File.ReadAllText(Path.Combine(projectFolder, "PetstoreClient.csproj"));
@@ -368,7 +416,8 @@ public class MetadataTest
         );
     }
 
-    [Theory]
+    [Theory(DisplayName = "the readme documents the behaviour that most surprises callers")]
+    [Trait("bhv", "langcsharp033")]
     [InlineData("### Per-call options")]
     [InlineData("### Error details")]
     [InlineData("### Immutable models")]
@@ -381,17 +430,18 @@ public class MetadataTest
     [InlineData("### Response headers")]
     [InlineData("### Streaming")]
     [InlineData("### Configuration and transport options")]
-    public void BhvLangcsharp033TheReadmeDocumentsTheBehaviourThatMostSurprisesCallers(
-        string heading
-    )
+    public void TheReadmeDocumentsTheBehaviourThatMostSurprisesCallers(string heading)
     {
         var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains(heading, readme, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvMocking009TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake()
+    [Fact(
+        DisplayName = "the README has a testing your code section that names the interfaces and shows a fake"
+    )]
+    [Trait("bhv", "mocking009")]
+    public void TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake()
     {
         var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
         int start = readme.IndexOf("\n### Testing your code\n", StringComparison.Ordinal);
@@ -403,16 +453,20 @@ public class MetadataTest
         Assert.Contains("IClient", section, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvLangcsharp034TheReadmeNamesTheVersioningPolicyThePackageFollows()
+    [Fact(DisplayName = "the readme names the versioning policy the package follows")]
+    [Trait("bhv", "langcsharp034")]
+    public void TheReadmeNamesTheVersioningPolicyThePackageFollows()
     {
         var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains("follows semantic versioning", readme, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvLangcsharp035TheSkillsModelSampleCopiesAModelWithAWithExpressionInsteadOfBuildingOne()
+    [Fact(
+        DisplayName = "the skills model sample copies a model with a with expression instead of building one"
+    )]
+    [Trait("bhv", "langcsharp035")]
+    public void TheSkillsModelSampleCopiesAModelWithAWithExpressionInsteadOfBuildingOne()
     {
         /* The first model has a required property, so a bare constructor call would
            not compile; the sample copies a model it is given with a with expression. */
@@ -422,8 +476,9 @@ public class MetadataTest
         Assert.DoesNotContain("new Account(", skills, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvLangcsharp036TheMakefileCarriesADependencyAuditTarget()
+    [Fact(DisplayName = "the makefile carries a dependency audit target")]
+    [Trait("bhv", "langcsharp036")]
+    public void TheMakefileCarriesADependencyAuditTarget()
     {
         var makefile = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "Makefile"));
 
@@ -435,8 +490,9 @@ public class MetadataTest
         );
     }
 
-    [Fact]
-    public void BhvModels007NoGeneratedModelCarriesALiteralExampleNullDocLine()
+    [Fact(DisplayName = "no generated model carries a literal example null doc line")]
+    [Trait("bhv", "models007")]
+    public void NoGeneratedModelCarriesALiteralExampleNullDocLine()
     {
         /* A property that declares no example leaves the codegen example as the
            string "null", which is truthy in Mustache; Tag carries no example, so it
@@ -454,8 +510,11 @@ public class MetadataTest
         Assert.DoesNotContain("<example>null</example>", source, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvSkills001TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
+    [Fact(
+        DisplayName = "the skills guide names the root error and the error types that are siblings of the API error"
+    )]
+    [Trait("bhv", "skills001")]
+    public void TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
     {
         var skills = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
 
@@ -465,8 +524,9 @@ public class MetadataTest
         Assert.Contains("OAuth2TokenException", skills, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvSkills002TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection()
+    [Fact(DisplayName = "the skills guide documents the retries in its configuration section")]
+    [Trait("bhv", "skills002")]
+    public void TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection()
     {
         var skills = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
 
@@ -478,8 +538,9 @@ public class MetadataTest
         Assert.Contains("### Retries", section, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvModels005EqualityIncludesAdditionalProperties()
+    [Fact(DisplayName = "equality includes additional properties")]
+    [Trait("bhv", "models005")]
+    public void EqualityIncludesAdditionalProperties()
     {
         var plain = new Metadata();
         var withExtra = new Metadata
@@ -501,8 +562,11 @@ public class MetadataTest
         Assert.Equal(withExtra.GetHashCode(), sameExtra.GetHashCode());
     }
 
-    [Fact]
-    public void BhvEquality001ModelsBuiltFromTheSameValuesAreEqualAndANestedChangeMakesThemUnequal()
+    [Fact(
+        DisplayName = "models built from the same values are equal and a nested change makes them unequal"
+    )]
+    [Trait("bhv", "equality001")]
+    public void ModelsBuiltFromTheSameValuesAreEqualAndANestedChangeMakesThemUnequal()
     {
         var created = new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero);
         var left = new Metadata
@@ -528,8 +592,11 @@ public class MetadataTest
         Assert.False(left.Equals((new object?[1])[0]));
     }
 
-    [Fact]
-    public void BhvEquality002ModelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThemUnequal()
+    [Fact(
+        DisplayName = "models decoded from the same JSON are equal and a nested change makes them unequal"
+    )]
+    [Trait("bhv", "equality002")]
+    public void ModelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThemUnequal()
     {
         const string pet =
             "{\"name\":\"Rex\",\"photoUrls\":[\"a\"],\"category\":{\"id\":1,\"name\":\"Dogs\"},"
@@ -558,8 +625,9 @@ public class MetadataTest
         Assert.False(first.Equals(NoObject()));
     }
 
-    [Fact]
-    public void BhvModels012ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap()
+    [Fact(DisplayName = "to string dumps the fields and the additional properties map")]
+    [Trait("bhv", "models012")]
+    public void ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap()
     {
         var metadata = new Metadata
         {
@@ -571,8 +639,9 @@ public class MetadataTest
         Assert.Contains("AdditionalProperties={customField=hello}", text, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvModels010TestDeclaredPropertyWinsOverCollidingAdditionalProperty()
+    [Fact(DisplayName = "test declared property wins over colliding additional property")]
+    [Trait("bhv", "models010")]
+    public void TestDeclaredPropertyWinsOverCollidingAdditionalProperty()
     {
         var metadata = new Metadata
         {
@@ -590,8 +659,11 @@ public class MetadataTest
         Assert.Equal(2, metadata.AdditionalProperties!.Count);
     }
 
-    [Fact]
-    public void BhvModels013ANewlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull()
+    [Fact(
+        DisplayName = "a newly built models additional properties start as an empty collection never null"
+    )]
+    [Trait("bhv", "models013")]
+    public void ANewlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull()
     {
         var metadata = new Metadata();
 
@@ -599,8 +671,11 @@ public class MetadataTest
         Assert.Empty(metadata.AdditionalProperties);
     }
 
-    [Fact]
-    public void BhvModels015AChangedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal()
+    [Fact(
+        DisplayName = "a changed copy of a model keeps the additional properties of the original"
+    )]
+    [Trait("bhv", "models015")]
+    public void AChangedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal()
     {
         var original = _serializer.Deserialize<Metadata>("{\"k\":\"1\"}")!;
 
@@ -610,8 +685,11 @@ public class MetadataTest
         Assert.Contains("k", copy.AdditionalProperties.Keys);
     }
 
-    [Fact]
-    public void BhvModels016ACopyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt()
+    [Fact(
+        DisplayName = "a copy clears an optional field only when null is passed explicitly else keeps it"
+    )]
+    [Trait("bhv", "models016")]
+    public void ACopyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt()
     {
         var original = new Metadata { CreatedAt = DateTimeOffset.UnixEpoch };
 
@@ -622,8 +700,11 @@ public class MetadataTest
         Assert.Null(cleared.CreatedAt);
     }
 
-    [Fact]
-    public void BhvModels017ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue()
+    [Fact(
+        DisplayName = "a copy can set or clear an optional field and the original model keeps its value"
+    )]
+    [Trait("bhv", "models017")]
+    public void ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue()
     {
         var original = new Metadata { CreatedAt = DateTimeOffset.UnixEpoch };
         var later = DateTimeOffset.UnixEpoch.AddDays(1);
@@ -636,14 +717,20 @@ public class MetadataTest
         Assert.Equal(DateTimeOffset.UnixEpoch, original.CreatedAt);
     }
 
-    [Fact]
-    public void BhvModels022AGeneratedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes()
+    [Fact(
+        DisplayName = "a generated model whose schema allows undeclared properties reports that it does"
+    )]
+    [Trait("bhv", "models022")]
+    public void AGeneratedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes()
     {
         Assert.NotNull(typeof(Metadata).GetProperty(nameof(Metadata.AdditionalProperties)));
     }
 
-    [Fact]
-    public void BhvModels023UndeclaredKeysNamedLikeTheSDKsOwnMethodsAreKeptAsAdditionalProperties()
+    [Fact(
+        DisplayName = "undeclared keys named like the SD ks own methods are kept as additional properties"
+    )]
+    [Trait("bhv", "models023")]
+    public void UndeclaredKeysNamedLikeTheSDKsOwnMethodsAreKeptAsAdditionalProperties()
     {
         var metadata = _serializer.Deserialize<Metadata>(
             "{\"ToString\":\"1\",\"GetHashCode\":\"2\"}"
@@ -653,16 +740,22 @@ public class MetadataTest
         Assert.Contains("GetHashCode", metadata.AdditionalProperties.Keys);
     }
 
-    [Fact]
-    public void BhvSerialization052UndeclaredKeysAreKeptAsAdditionalPropertiesOnEveryNestedModelReadFromTheWire()
+    [Fact(
+        DisplayName = "undeclared keys are kept as additional properties on every nested model read from the wire"
+    )]
+    [Trait("bhv", "serialization052")]
+    public void UndeclaredKeysAreKeptAsAdditionalPropertiesOnEveryNestedModelReadFromTheWire()
     {
         var items = _serializer.Deserialize<List<Metadata>>("[{\"k\":\"1\"}]")!;
 
         Assert.Contains("k", items[0].AdditionalProperties.Keys);
     }
 
-    [Fact]
-    public void BhvSerialization053UndeclaredKeysHeldByANestedModelAreWrittenBackUnderThatModelWhenSerialized()
+    [Fact(
+        DisplayName = "undeclared keys held by a nested model are written back under that model when serialized"
+    )]
+    [Trait("bhv", "serialization053")]
+    public void UndeclaredKeysHeldByANestedModelAreWrittenBackUnderThatModelWhenSerialized()
     {
         var metadata = _serializer.Deserialize<Metadata>("{\"k\":\"2\"}");
 
@@ -692,8 +785,11 @@ public class MetadataTest
     private static string WithoutWhitespace(string text) =>
         string.Concat(text.Where(character => !char.IsWhiteSpace(character)));
 
-    [Fact]
-    public void BhvLangcsharp075AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
+    [Fact(
+        DisplayName = "a generated SDK ships a quickstart example that builds a client and calls one operation"
+    )]
+    [Trait("bhv", "langcsharp075")]
+    public void AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
     {
         var quickstart = Quickstart();
 
@@ -709,8 +805,11 @@ public class MetadataTest
         );
     }
 
-    [Fact]
-    public void BhvLangcsharp076TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
+    [Fact(
+        DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential"
+    )]
+    [Trait("bhv", "langcsharp076")]
+    public void TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
     {
         var quickstart = Quickstart();
         var readme = ReadRootFile("README.md");
@@ -733,8 +832,11 @@ public class MetadataTest
         Assert.DoesNotContain("your-token", quickstart, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvLangcsharp077TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
+    [Fact(
+        DisplayName = "the README usage fence and the quickstart hold the same statements line for line"
+    )]
+    [Trait("bhv", "langcsharp077")]
+    public void TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
     {
         /* The quickstart is formatted by CSharpier and the README is not, so the
            statements are compared with the whitespace taken out. */
@@ -764,8 +866,11 @@ public class MetadataTest
         }
     }
 
-    [Fact]
-    public void BhvLangcsharp078EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
+    [Fact(
+        DisplayName = "every fence in the README and SKILLS tagged with the SDK language declares its kind"
+    )]
+    [Trait("bhv", "langcsharp078")]
+    public void EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
         {
@@ -776,8 +881,9 @@ public class MetadataTest
         }
     }
 
-    [Fact]
-    public void BhvLangcsharp079NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine()
+    [Fact(DisplayName = "no fence tagged with the SDK language holds a placeholder line")]
+    [Trait("bhv", "langcsharp079")]
+    public void NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
         {
@@ -807,8 +913,11 @@ public class MetadataTest
         }
     }
 
-    [Fact]
-    public void BhvLangcsharp080TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
+    [Fact(
+        DisplayName = "the SDK makefile has an examples target that builds every file under examples"
+    )]
+    [Trait("bhv", "langcsharp080")]
+    public void TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
     {
         var makefile = ReadRootFile("Makefile");
 

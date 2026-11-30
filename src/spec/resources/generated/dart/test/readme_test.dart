@@ -14,7 +14,8 @@ String _readme() => File('README.md').readAsStringSync();
 void main() {
   group('README', () {
     test(
-      'bhv mocking 009 the README has a Testing your code section that names the interfaces and shows a fake',
+      'the README has a Testing your code section that names the interfaces and shows a fake',
+      tags: ['mocking009'],
       () {
         final readme = _readme();
         final start = readme.indexOf('\n### Testing your code\n');

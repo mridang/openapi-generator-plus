@@ -18,7 +18,8 @@ fn sample_headers() -> HashMap<String, String> {
 }
 
 #[test]
-fn test_bhv_results_003_exposes_status_code_data_raw_body_and_headers() {
+/* bhv: results003 */
+fn exposes_status_code_data_raw_body_and_headers() {
     let result: ApiResult<String> = ApiResult::new(
         200,
         Some("ok".to_string()),
@@ -29,7 +30,8 @@ fn test_bhv_results_003_exposes_status_code_data_raw_body_and_headers() {
 }
 
 #[test]
-fn test_bhv_results_004_an_api_result_exposes_the_deserialized_data() {
+/* bhv: results004 */
+fn an_api_result_exposes_the_deserialized_data() {
     let result: ApiResult<String> = ApiResult::new(
         200,
         Some("payload".to_string()),
@@ -40,14 +42,15 @@ fn test_bhv_results_004_an_api_result_exposes_the_deserialized_data() {
 }
 
 #[test]
-fn test_bhv_results_001_allows_nil_data_for_empty_responses() {
+/* bhv: results001 */
+fn allows_nil_data_for_empty_responses() {
     let result: ApiResult<String> = ApiResult::new(204, None, String::new(), HashMap::new());
     assert!(result.data().is_none());
 }
 
 #[test]
-fn test_bhv_langrust_016_taking_the_data_out_of_a_result_consumes_the_result_and_returns_the_payload(
-) {
+/* bhv: langrust016 */
+fn taking_the_data_out_of_a_result_consumes_the_result_and_returns_the_payload() {
     let result: ApiResult<String> = ApiResult::new(
         200,
         Some("payload".to_string()),
@@ -58,7 +61,8 @@ fn test_bhv_langrust_016_taking_the_data_out_of_a_result_consumes_the_result_and
 }
 
 #[test]
-fn test_bhv_results_005_a_result_exposes_the_raw_response_body() {
+/* bhv: results005 */
+fn a_result_exposes_the_raw_response_body() {
     let result: ApiResult<String> = ApiResult::new(
         200,
         Some("ok".to_string()),
@@ -69,7 +73,8 @@ fn test_bhv_results_005_a_result_exposes_the_raw_response_body() {
 }
 
 #[test]
-fn test_bhv_results_002_exposes_headers() {
+/* bhv: results002 */
+fn exposes_headers() {
     let result: ApiResult<String> = ApiResult::new(
         200,
         Some("ok".to_string()),
@@ -83,8 +88,8 @@ fn test_bhv_results_002_exposes_headers() {
 }
 
 #[test]
-fn test_bhv_results_006_the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_built(
-) {
+/* bhv: results006 */
+fn the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_built() {
     let mut source = HashMap::new();
     source.insert("X-Trace".to_string(), "one".to_string());
     let result: ApiResult<String> = ApiResult::new(200, None, String::new(), source.clone());
@@ -96,8 +101,8 @@ fn test_bhv_results_006_the_headers_of_an_api_result_are_a_read_only_copy_taken_
 }
 
 #[test]
-fn test_bhv_results_007_a_result_returns_the_payload_raw_body_and_response_headers_together_exactly_as_supplied(
-) {
+/* bhv: results007 */
+fn a_result_returns_the_payload_raw_body_and_response_headers_together_exactly_as_supplied() {
     let mut headers = HashMap::new();
     headers.insert("Content-Type".to_string(), "application/json".to_string());
     let data = serde_json::json!({"id": 1});

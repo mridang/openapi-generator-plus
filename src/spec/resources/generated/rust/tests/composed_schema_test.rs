@@ -14,29 +14,32 @@ use petstore::models::*;
 // -- String enums render as their wire value (F869) --
 
 #[test]
-fn test_bhv_serialization_001_the_text_form_of_an_enum_member_is_exactly_its_declared_wire_value() {
+/* bhv: serialization001 */
+fn the_text_form_of_an_enum_member_is_exactly_its_declared_wire_value() {
     assert_eq!("green", Color::Green.to_string());
     assert_eq!("a-b", Separator::AB.to_string());
     assert_eq!("a_b", Separator::AB2.to_string());
 }
 
 #[test]
-fn test_bhv_langrust_031_a_string_enum_displays_its_wire_value() {
+/* bhv: langrust031 */
+fn a_string_enum_displays_its_wire_value() {
     assert_eq!("pending", PetStatusEnum::Pending.to_string());
 }
 
 // -- unions: wrappers, declaration order and scalar byte variants --
 
 #[test]
-fn test_bhv_unions_001_a_factory_wraps_its_variant_and_only_its_is_accessor_answers_true() {
+/* bhv: unions001 */
+fn a_factory_wraps_its_variant_and_only_its_is_accessor_answers_true() {
     let value = SetPetAvatarThumbnailRequest::VecU8(vec![1, 2]);
     assert!(matches!(value, SetPetAvatarThumbnailRequest::VecU8(_)));
     assert!(!matches!(value, SetPetAvatarThumbnailRequest::VecVecU8(_)));
 }
 
 #[test]
-fn test_bhv_unions_002_a_shared_property_keeps_the_value_of_the_later_declared_variant_emitted_once(
-) {
+/* bhv: unions002 */
+fn a_shared_property_keeps_the_value_of_the_later_declared_variant_emitted_once() {
     // TreatmentRecord declares Surgery first and Medication second, so the
     // Medication value of the shared `notes` property wins the collision.
     let record = TreatmentRecord {
@@ -65,7 +68,8 @@ fn test_bhv_unions_002_a_shared_property_keeps_the_value_of_the_later_declared_v
 }
 
 #[test]
-fn test_bhv_unions_003_a_single_variant_any_of_is_its_own_actual_and_matched_instance() {
+/* bhv: unions003 */
+fn a_single_variant_any_of_is_its_own_actual_and_matched_instance() {
     let treatment: PetTreatment =
         serde_json::from_str(r#"{"drugName":"Amoxicillin"}"#).expect("a medication-only payload");
 
@@ -75,7 +79,8 @@ fn test_bhv_unions_003_a_single_variant_any_of_is_its_own_actual_and_matched_ins
 }
 
 #[test]
-fn test_bhv_unions_005_an_any_of_keeps_its_variants_in_declaration_order_not_alphabetical_order() {
+/* bhv: unions005 */
+fn an_any_of_keeps_its_variants_in_declaration_order_not_alphabetical_order() {
     // TreatmentRecord declares Surgery before Medication, which is not
     // alphabetical; the merged object keeps the declared order.
     let record = TreatmentRecord {
@@ -100,7 +105,8 @@ fn test_bhv_unions_005_an_any_of_keeps_its_variants_in_declaration_order_not_alp
 }
 
 #[test]
-fn test_bhv_unions_018_scalar_base64_string_resolves_to_the_scalar_variant_not_a_list() {
+/* bhv: unions018 */
+fn scalar_base64_string_resolves_to_the_scalar_variant_not_a_list() {
     let value: SetPetAvatarThumbnailRequest =
         serde_json::from_str(r#""AQIDBA==""#).expect("a base64 string");
 
@@ -111,8 +117,8 @@ fn test_bhv_unions_018_scalar_base64_string_resolves_to_the_scalar_variant_not_a
 }
 
 #[test]
-fn test_bhv_unions_019_a_scalar_byte_variant_serializes_to_a_base64_string_not_raw_bytes_or_an_integer_array(
-) {
+/* bhv: unions019 */
+fn a_scalar_byte_variant_serializes_to_a_base64_string_not_raw_bytes_or_an_integer_array() {
     let value = SetPetAvatarThumbnailRequest::VecU8(vec![0xFF]);
     let json: serde_json::Value = serde_json::to_value(&value).expect("failed to serialize");
 
@@ -126,7 +132,8 @@ fn test_bhv_unions_019_a_scalar_byte_variant_serializes_to_a_base64_string_not_r
 // -- oneOf with discriminator: PetFood --
 
 #[test]
-fn test_bhv_unions_012_pet_food_deserialize_dry_food() {
+/* bhv: unions012 */
+fn pet_food_deserialize_dry_food() {
     let json_data = r#"{"foodType":"dry","weightKg":2.5}"#;
 
     let food: PetFood =
@@ -139,7 +146,8 @@ fn test_bhv_unions_012_pet_food_deserialize_dry_food() {
 }
 
 #[test]
-fn test_bhv_unions_013_pet_food_deserialize_wet_food() {
+/* bhv: unions013 */
+fn pet_food_deserialize_wet_food() {
     let json_data = r#"{"foodType":"wet","volumeMl":400}"#;
 
     let food: PetFood =
@@ -154,8 +162,8 @@ fn test_bhv_unions_013_pet_food_deserialize_wet_food() {
 /* F129 / D59: a subtype payload that leaves out its required discriminator is
  * filled with the value its mapping declares, as in the other SDKs. */
 #[test]
-fn test_bhv_unions_030_a_subtype_whose_discriminator_key_is_absent_is_filled_with_the_mapping_default(
-) {
+/* bhv: unions030 */
+fn a_subtype_whose_discriminator_key_is_absent_is_filled_with_the_mapping_default() {
     let dry: DryFood =
         serde_json::from_str(r#"{"weightKg":2.5}"#).expect("failed to decode DryFood");
     let wet: WetFood =
@@ -170,8 +178,8 @@ fn test_bhv_unions_030_a_subtype_whose_discriminator_key_is_absent_is_filled_wit
 }
 
 #[test]
-fn test_bhv_misc_294_a_subtype_payload_without_its_discriminator_decodes_as_the_variant_its_mapping_names(
-) {
+/* bhv: misc294 */
+fn a_subtype_payload_without_its_discriminator_decodes_as_the_variant_its_mapping_names() {
     let dry: DryFood =
         serde_json::from_str(r#"{"weightKg":4.0}"#).expect("failed to decode DryFood");
     let wet: WetFood =
@@ -182,8 +190,8 @@ fn test_bhv_misc_294_a_subtype_payload_without_its_discriminator_decodes_as_the_
 }
 
 #[test]
-fn test_bhv_misc_295_a_one_of_with_a_byte_string_variant_round_trips_through_base64_and_a_non_list_is_refused(
-) {
+/* bhv: misc295 */
+fn a_one_of_with_a_byte_string_variant_round_trips_through_base64_and_a_non_list_is_refused() {
     let value = SetPetAvatarThumbnailRequest::VecU8(vec![1, 2, 3]);
 
     let data = serde_json::to_string(&value).expect("failed to serialize");
@@ -199,7 +207,8 @@ fn test_bhv_misc_295_a_one_of_with_a_byte_string_variant_round_trips_through_bas
 }
 
 #[test]
-fn test_bhv_langrust_032_a_subtypes_default_discriminator_value_is_its_mapped_value() {
+/* bhv: langrust032 */
+fn a_subtypes_default_discriminator_value_is_its_mapped_value() {
     /* Struct-update syntax over `Default::default()` must keep the discriminator
      * `new()` promises, so the payload still routes through the parent oneOf. */
     let dry = DryFood {
@@ -222,7 +231,8 @@ fn test_bhv_langrust_032_a_subtypes_default_discriminator_value_is_its_mapped_va
 }
 
 #[test]
-fn test_bhv_unions_035_a_discriminator_value_not_listed_in_the_mapping_fails_to_deserialize() {
+/* bhv: unions035 */
+fn a_discriminator_value_not_listed_in_the_mapping_fails_to_deserialize() {
     let json_data = r#"{"foodType":"raw","calories":300}"#;
 
     let result = serde_json::from_str::<PetFood>(json_data);
@@ -233,7 +243,8 @@ fn test_bhv_unions_035_a_discriminator_value_not_listed_in_the_mapping_fails_to_
 }
 
 #[test]
-fn test_bhv_unions_026_unknown_discriminator_error_names_the_offending_value() {
+/* bhv: unions026 */
+fn unknown_discriminator_error_names_the_offending_value() {
     /* Gap 4.7 — a discriminator value not listed in the spec mapping
      * must surface as a real deserialization error, not a silent fall
      * through to an untagged-style first-match. The error message
@@ -250,7 +261,8 @@ fn test_bhv_unions_026_unknown_discriminator_error_names_the_offending_value() {
 }
 
 #[test]
-fn test_bhv_unions_015_raises_serialization_error_for_missing_discriminator() {
+/* bhv: unions015 */
+fn raises_serialization_error_for_missing_discriminator() {
     /* When the discriminator property is absent entirely, dispatch
      * cannot proceed — the hand-rolled Deserialize impl must report
      * the missing field rather than trying variants speculatively. */
@@ -265,7 +277,8 @@ fn test_bhv_unions_015_raises_serialization_error_for_missing_discriminator() {
 }
 
 #[test]
-fn test_bhv_unions_024_throws_when_discriminator_value_is_empty() {
+/* bhv: unions024 */
+fn throws_when_discriminator_value_is_empty() {
     /* An empty discriminator value matches no listed variant and must be
      * rejected rather than dispatched to a structurally-fitting struct. */
     let json_data = r#"{"foodType":"","weightKg":2.5}"#;
@@ -277,7 +290,8 @@ fn test_bhv_unions_024_throws_when_discriminator_value_is_empty() {
 }
 
 #[test]
-fn test_bhv_unions_020_serializes_dry_food_back_to_json() {
+/* bhv: unions020 */
+fn serializes_dry_food_back_to_json() {
     let json_data = r#"{"foodType":"dry","weightKg":2.5}"#;
     let food: PetFood = serde_json::from_str(json_data).expect("failed to set up test");
 
@@ -289,7 +303,8 @@ fn test_bhv_unions_020_serializes_dry_food_back_to_json() {
 }
 
 #[test]
-fn test_bhv_unions_029_one_of_wrappers_have_value_equality() {
+/* bhv: unions029 */
+fn one_of_wrappers_have_value_equality() {
     let dry = PetFood::DryFood(DryFood::new(2.5));
     assert_eq!(dry, PetFood::DryFood(DryFood::new(2.5)));
     assert_ne!(dry, PetFood::DryFood(DryFood::new(3.5)));
@@ -297,8 +312,8 @@ fn test_bhv_unions_029_one_of_wrappers_have_value_equality() {
 }
 
 #[test]
-fn test_bhv_unions_032_a_one_of_wrapper_built_from_a_variant_holds_it_and_serializes_it_with_its_discriminator(
-) {
+/* bhv: unions032 */
+fn a_one_of_wrapper_built_from_a_variant_holds_it_and_serializes_it_with_its_discriminator() {
     let food = PetFood::WetFood(WetFood::new(400));
     let data = serde_json::to_string(&food).expect("failed to serialize PetFood");
     let parsed: serde_json::Value =
@@ -308,8 +323,8 @@ fn test_bhv_unions_032_a_one_of_wrapper_built_from_a_variant_holds_it_and_serial
 }
 
 #[test]
-fn test_bhv_unions_034_a_one_of_wrappers_typed_accessor_returns_the_held_variant_and_nothing_for_the_other(
-) {
+/* bhv: unions034 */
+fn a_one_of_wrappers_typed_accessor_returns_the_held_variant_and_nothing_for_the_other() {
     let food = PetFood::DryFood(DryFood::new(2.5));
     assert!(matches!(food, PetFood::DryFood(_)));
     assert!(!matches!(food, PetFood::WetFood(_)));
@@ -327,7 +342,8 @@ fn test_bhv_unions_034_a_one_of_wrappers_typed_accessor_returns_the_held_variant
 // variants' fields.
 
 #[test]
-fn test_bhv_unions_014_pet_treatment_deserialize_medication() {
+/* bhv: unions014 */
+fn pet_treatment_deserialize_medication() {
     let json_data = r#"{"drugName":"Amoxicillin","dosage":"500mg"}"#;
 
     let treatment: PetTreatment =
@@ -346,7 +362,8 @@ fn test_bhv_unions_014_pet_treatment_deserialize_medication() {
 }
 
 #[test]
-fn test_bhv_unions_006_any_of_deserializes_surgery() {
+/* bhv: unions006 */
+fn any_of_deserializes_surgery() {
     let json_data = r#"{"procedureName":"Spay","durationMinutes":45}"#;
 
     let treatment: PetTreatment =
@@ -365,7 +382,8 @@ fn test_bhv_unions_006_any_of_deserializes_surgery() {
 }
 
 #[test]
-fn test_bhv_unions_009_an_any_of_keeps_all_matching_variants_medication_and_surgery_losslessly() {
+/* bhv: unions009 */
+fn an_any_of_keeps_all_matching_variants_medication_and_surgery_losslessly() {
     /* anyOf is RETAIN-ALL: a payload satisfying BOTH Medication and Surgery
      * at once must keep the data of EVERY matched variant, not just the first.
      * Re-serializing must emit the UNION of all retained fields so the
@@ -413,8 +431,8 @@ fn test_bhv_unions_009_an_any_of_keeps_all_matching_variants_medication_and_surg
 }
 
 #[test]
-fn test_bhv_misc_291_when_a_payload_matches_several_union_variants_decoding_picks_the_first_declared_variant(
-) {
+/* bhv: misc291 */
+fn when_a_payload_matches_several_union_variants_decoding_picks_the_first_declared_variant() {
     let both = r#"{"reservationId":1,"quantity":2,"receiptCode":"r","expiresAt":"2024-01-01T00:00:00.000+00:00"}"#;
     let decoded: ReserveStockResponse =
         serde_json::from_str(both).expect("an ambiguous payload decodes");
@@ -426,8 +444,8 @@ fn test_bhv_misc_291_when_a_payload_matches_several_union_variants_decoding_pick
 }
 
 #[test]
-fn test_bhv_misc_293_resolving_an_any_of_value_returns_every_matching_variant_and_skips_the_others()
-{
+/* bhv: misc293 */
+fn resolving_an_any_of_value_returns_every_matching_variant_and_skips_the_others() {
     let surgery_only: PetTreatment =
         serde_json::from_str(r#"{"procedureName":"Spay"}"#).expect("a surgery-only payload");
     assert!(
@@ -453,7 +471,8 @@ fn test_bhv_misc_293_resolving_an_any_of_value_returns_every_matching_variant_an
 }
 
 #[test]
-fn test_bhv_unions_010_any_of_shared_property_collision_keeps_the_last_variant_emitted_once() {
+/* bhv: unions010 */
+fn any_of_shared_property_collision_keeps_the_last_variant_emitted_once() {
     /* anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
      * When a PetTreatment retains both members with DIFFERENT `notes` values,
      * the merged encoding must keep the LAST-declared member's value (Surgery)
@@ -490,7 +509,8 @@ fn test_bhv_unions_010_any_of_shared_property_collision_keeps_the_last_variant_e
 }
 
 #[test]
-fn test_bhv_unions_025_treatment_record_tries_variants_in_declaration_order() {
+/* bhv: unions025 */
+fn treatment_record_tries_variants_in_declaration_order() {
     /* TreatmentRecord lists Surgery before Medication, the reverse of
      * PetTreatment. A payload satisfying both keeps both members, and on
      * re-serialisation the LATER-declared member (Medication) wins the shared
@@ -534,7 +554,8 @@ fn test_bhv_unions_025_treatment_record_tries_variants_in_declaration_order() {
 }
 
 #[test]
-fn test_bhv_unions_007_any_of_no_matching_variant_throws() {
+/* bhv: unions007 */
+fn any_of_no_matching_variant_throws() {
     /* oneof-nondiscriminator-no-match-silent: a payload matching neither
      * Medication nor Surgery must surface as a deserialization error. anyOf
      * requires AT LEAST ONE member to match, so the hand-rolled Deserialize
@@ -548,7 +569,8 @@ fn test_bhv_unions_007_any_of_no_matching_variant_throws() {
 }
 
 #[test]
-fn test_bhv_unions_008_any_of_serialize_round_trip() {
+/* bhv: unions008 */
+fn any_of_serialize_round_trip() {
     let json_data = r#"{"drugName":"Amoxicillin","dosage":"500mg"}"#;
 
     let treatment: PetTreatment = serde_json::from_str(json_data).expect("failed to deserialize");
@@ -560,7 +582,8 @@ fn test_bhv_unions_008_any_of_serialize_round_trip() {
 // -- allOf: PetWithOwner extends Pet fields --
 
 #[test]
-fn test_bhv_unions_004_an_all_of_composite_deserializes_all_of_its_properties() {
+/* bhv: unions004 */
+fn an_all_of_composite_deserializes_all_of_its_properties() {
     let json_data = r#"{
         "name": "Fido",
         "photoUrls": ["http://example.com/fido.jpg"],
@@ -574,7 +597,8 @@ fn test_bhv_unions_004_an_all_of_composite_deserializes_all_of_its_properties() 
 }
 
 #[test]
-fn test_bhv_unions_021_serializes_pet_with_owner_to_json() {
+/* bhv: unions021 */
+fn serializes_pet_with_owner_to_json() {
     let pet = PetWithOwner::new(
         "Fido".to_string(),
         HashSet::from(["http://example.com/fido.jpg".to_string()]),
@@ -591,7 +615,8 @@ fn test_bhv_unions_021_serializes_pet_with_owner_to_json() {
 }
 
 #[test]
-fn test_bhv_unions_017_round_trip_preserves_all_fields() {
+/* bhv: unions017 */
+fn round_trip_preserves_all_fields() {
     let json_data = r#"{
         "name": "Buddy",
         "photoUrls": ["http://example.com/buddy.jpg"],
@@ -617,7 +642,8 @@ fn test_bhv_unions_017_round_trip_preserves_all_fields() {
 // deserialization.
 
 #[test]
-fn test_bhv_unions_016_raises_serialization_error_for_unknown_discriminator_value() {
+/* bhv: unions016 */
+fn raises_serialization_error_for_unknown_discriminator_value() {
     // `Pet.status` is a `PetStatusEnum` whose only values are
     // available/pending/sold. A `status` of "teleported" is not in the schema.
     let payload = r#"{
@@ -633,7 +659,8 @@ fn test_bhv_unions_016_raises_serialization_error_for_unknown_discriminator_valu
 }
 
 #[test]
-fn test_bhv_serializationobject_193_an_unknown_integer_enum_value_is_rejected_on_decode() {
+/* bhv: serializationobject193 */
+fn an_unknown_integer_enum_value_is_rejected_on_decode() {
     assert_eq!(
         Priority::Number2,
         serde_json::from_str::<Priority>("2").expect("2 is a declared value")
@@ -645,8 +672,8 @@ fn test_bhv_serializationobject_193_an_unknown_integer_enum_value_is_rejected_on
 }
 
 #[test]
-fn test_bhv_serializationobject_194_a_hyphenated_enum_wire_value_is_serialized_exactly_as_declared()
-{
+/* bhv: serializationobject194 */
+fn a_hyphenated_enum_wire_value_is_serialized_exactly_as_declared() {
     assert_eq!(
         r#""a-b""#,
         serde_json::to_string(&Separator::AB).expect("serializes")
@@ -658,8 +685,8 @@ fn test_bhv_serializationobject_194_a_hyphenated_enum_wire_value_is_serialized_e
 }
 
 #[test]
-fn test_bhv_serializationobject_208_hostile_enum_member_wire_strings_are_kept_exactly_through_serialize_and_decode(
-) {
+/* bhv: serializationobject208 */
+fn hostile_enum_member_wire_strings_are_kept_exactly_through_serialize_and_decode() {
     assert_eq!(
         r#""a\\b""#,
         serde_json::to_string(&Availability::AB).expect("serializes")
@@ -676,7 +703,8 @@ fn test_bhv_serializationobject_208_hostile_enum_member_wire_strings_are_kept_ex
 }
 
 #[test]
-fn test_bhv_serializationobject_069_deserializes_an_inline_model_enum_with_a_known_value() {
+/* bhv: serializationobject069 */
+fn deserializes_an_inline_model_enum_with_a_known_value() {
     // Control: a declared enum value still deserializes cleanly, so the
     // strictness above does not break valid payloads.
     let payload = r#"{
@@ -689,7 +717,8 @@ fn test_bhv_serializationobject_069_deserializes_an_inline_model_enum_with_a_kno
 }
 
 #[test]
-fn test_bhv_serializationobject_192_an_unknown_enum_string_fails_at_decode() {
+/* bhv: serializationobject192 */
+fn an_unknown_enum_string_fails_at_decode() {
     let result: Result<PetStatusEnum, _> = serde_json::from_str("\"teleported\"");
     assert!(
         result.is_err(),
@@ -704,7 +733,8 @@ fn test_bhv_serializationobject_192_an_unknown_enum_string_fails_at_decode() {
 // (`"status":"placed"`) rather than omitting the field, matching the other
 // SDKs that seed the default variant.
 #[test]
-fn test_bhv_langrust_033_a_variant_with_a_default_value_serializes_with_that_default() {
+/* bhv: langrust033 */
+fn a_variant_with_a_default_value_serializes_with_that_default() {
     let order = Order::new();
     assert_eq!(order.status, Some(OrderStatusEnum::Placed));
 
@@ -724,7 +754,8 @@ fn test_bhv_langrust_033_a_variant_with_a_default_value_serializes_with_that_def
 // `#[serde(default = ...)]` seeds the default variant for the absent
 // property, matching the other SDKs.
 #[test]
-fn test_bhv_serializationobject_050_decoding_a_payload_without_the_property_gives_the_default() {
+/* bhv: serializationobject050 */
+fn decoding_a_payload_without_the_property_gives_the_default() {
     let json_data = r#"{"id":10,"petId":198772}"#;
 
     let order: Order = serde_json::from_str(json_data).expect("failed to deserialize Order");
@@ -744,7 +775,8 @@ fn test_bhv_serializationobject_050_decoding_a_payload_without_the_property_give
 // payload must decode the child into a typed `TreeNode`, not leave it raw,
 // and a missing grandchild must be `None`.
 #[test]
-fn test_bhv_serializationobject_068_deserializes_a_self_referential_model_preserving_nesting() {
+/* bhv: serializationobject068 */
+fn deserializes_a_self_referential_model_preserving_nesting() {
     let json_data = r#"{"value":"root","child":{"value":"leaf"}}"#;
 
     let top: TreeNode = serde_json::from_str(json_data).expect("failed to deserialize TreeNode");
@@ -768,7 +800,8 @@ fn test_bhv_serializationobject_068_deserializes_a_self_referential_model_preser
 // decode each level into a typed value, and the terminating edge must be
 // `None`. `Box` derefs transparently for field access.
 #[test]
-fn test_bhv_serializationobject_189_mutually_recursive_models_decode_from_nested_json() {
+/* bhv: serializationobject189 */
+fn mutually_recursive_models_decode_from_nested_json() {
     let json_data = r#"{"name":"Eng","lead":{"name":"Ada","department":{"name":"Core"}}}"#;
 
     let dept: Department =
@@ -800,7 +833,8 @@ fn test_bhv_serializationobject_189_mutually_recursive_models_decode_from_nested
 // by the default.
 
 #[test]
-fn test_bhv_serializationobject_056_deserialize_preserves_an_explicit_null_over_the_default() {
+/* bhv: serializationobject056 */
+fn deserialize_preserves_an_explicit_null_over_the_default() {
     let json_data = r#"{"label":null,"retries":7}"#;
 
     let defaults: Defaults =
@@ -826,7 +860,8 @@ fn test_bhv_serializationobject_056_deserialize_preserves_an_explicit_null_over_
 // matching member. `StockItem.priority` is a REQUIRED field of this type, so
 // the round-trip is exercised both bare and nested inside its owning model.
 #[test]
-fn test_bhv_serializationobject_093_integer_backed_enum_serializes_as_a_json_number_not_a_string() {
+/* bhv: serializationobject093 */
+fn integer_backed_enum_serializes_as_a_json_number_not_a_string() {
     let data = serde_json::to_string(&Priority::Number2).expect("failed to serialize Priority");
     assert_eq!(
         data, "2",
@@ -848,8 +883,8 @@ fn test_bhv_serializationobject_093_integer_backed_enum_serializes_as_a_json_num
 }
 
 #[test]
-fn test_bhv_serializationobject_092_integer_backed_enum_deserializes_from_a_json_number_to_the_member(
-) {
+/* bhv: serializationobject092 */
+fn integer_backed_enum_deserializes_from_a_json_number_to_the_member() {
     let priority: Priority =
         serde_json::from_str("2").expect("failed to deserialize Priority from number");
     assert_eq!(priority, Priority::Number2);
@@ -866,8 +901,8 @@ fn test_bhv_serializationobject_092_integer_backed_enum_deserializes_from_a_json
 // casing, deserialization of a declared value must yield the right member,
 // and an unknown value must be rejected (no silent fallback).
 #[test]
-fn test_bhv_serializationobject_076_every_availability_member_hostile_ones_included_round_trips_its_wire_value(
-) {
+/* bhv: serializationobject076 */
+fn every_availability_member_hostile_ones_included_round_trips_its_wire_value() {
     for (member, wire) in [
         (Availability::Available, "\"Available\""),
         (Availability::Sold, "\"Sold\""),
@@ -890,7 +925,8 @@ fn test_bhv_serializationobject_076_every_availability_member_hostile_ones_inclu
 }
 
 #[test]
-fn test_bhv_serializationobject_059_deserialize_rejects_an_unknown_availability_wire_value() {
+/* bhv: serializationobject059 */
+fn deserialize_rejects_an_unknown_availability_wire_value() {
     let result: Result<Availability, _> = serde_json::from_str("\"available\"");
     assert!(
         result.is_err(),
@@ -910,8 +946,8 @@ fn test_bhv_serializationobject_059_deserialize_rejects_an_unknown_availability_
 // decode that leaves the key out all start from it; a present value replaces it
 // and an explicit null stays `None`.
 #[test]
-fn test_bhv_serializationobject_001_a_reference_property_with_a_sibling_default_starts_at_that_default(
-) {
+/* bhv: serializationobject001 */
+fn a_reference_property_with_a_sibling_default_starts_at_that_default() {
     assert_eq!(
         StockItem::new(Priority::Number1).availability,
         Some(Availability::OnHold)
@@ -923,8 +959,8 @@ fn test_bhv_serializationobject_001_a_reference_property_with_a_sibling_default_
 }
 
 #[test]
-fn test_bhv_serialization_097_an_enum_field_with_a_schema_default_is_written_with_that_default_when_serialized(
-) {
+/* bhv: serialization097 */
+fn an_enum_field_with_a_schema_default_is_written_with_that_default_when_serialized() {
     let data = serde_json::to_string(&StockItem::new(Priority::Number1))
         .expect("failed to serialize StockItem");
     let parsed: serde_json::Value =
@@ -938,7 +974,8 @@ fn test_bhv_serialization_097_an_enum_field_with_a_schema_default_is_written_wit
 }
 
 #[test]
-fn test_bhv_serializationobject_196_an_explicit_value_on_the_wire_replaces_the_declared_default() {
+/* bhv: serializationobject196 */
+fn an_explicit_value_on_the_wire_replaces_the_declared_default() {
     let item: StockItem = serde_json::from_str(r#"{"priority":1,"availability":"Sold"}"#)
         .expect("failed to deserialize StockItem");
     assert_eq!(item.availability, Some(Availability::Sold));
@@ -953,7 +990,8 @@ fn test_bhv_serializationobject_196_an_explicit_value_on_the_wire_replaces_the_d
 // `PetPassport.scans` is an array of `format: byte`. Both must serialize as
 // base64 strings on the wire and decode back to the original raw bytes.
 #[test]
-fn test_bhv_unions_022_set_pet_avatar_thumbnail_array_byte_one_of_round_trips_through_base64() {
+/* bhv: unions022 */
+fn set_pet_avatar_thumbnail_array_byte_one_of_round_trips_through_base64() {
     let mut passport = PetPassport::new();
     passport.thumbnail = Some(vec![0xDE, 0xAD, 0xBE, 0xEF]);
     passport.scans = Some(vec![vec![0x01, 0x02, 0x03], vec![0xFF, 0xFE]]);
@@ -1003,7 +1041,8 @@ fn test_bhv_unions_022_set_pet_avatar_thumbnail_array_byte_one_of_round_trips_th
 // to the SCALAR variant (one value), never be mis-parsed element-by-element
 // into the array variant.
 #[test]
-fn test_bhv_unions_023_set_pet_avatar_thumbnail_byte_one_of_round_trips_through_base64() {
+/* bhv: unions023 */
+fn set_pet_avatar_thumbnail_byte_one_of_round_trips_through_base64() {
     // (1) Scalar variant: raw bytes serialize to the base64 string "AQIDBA==".
     let scalar = SetPetAvatarThumbnailRequest::VecU8(vec![0x01, 0x02, 0x03, 0x04]);
     let scalar_json = serde_json::to_string(&scalar).expect("failed to serialize scalar variant");
@@ -1061,8 +1100,8 @@ fn test_bhv_unions_023_set_pet_avatar_thumbnail_byte_one_of_round_trips_through_
 // integral value (`{"lat":5}`, not `5.0`) must deserialize without crashing
 // and yield the equivalent float.
 #[test]
-fn test_bhv_serialization_115_an_integral_json_number_decoded_into_a_floating_point_field_becomes_a_float(
-) {
+/* bhv: serialization115 */
+fn an_integral_json_number_decoded_into_a_floating_point_field_becomes_a_float() {
     let json_data = r#"{"lat":5,"lng":-7}"#;
 
     let location: PhotoMetadataLocation =
@@ -1078,7 +1117,8 @@ fn test_bhv_serialization_115_an_integral_json_number_decoded_into_a_floating_po
 // payload must decode all the way down to typed `i32` leaves and re-serialize
 // to the same nested shape.
 #[test]
-fn test_bhv_serializationobject_108_nested_array_of_array_deep_round_trips_to_typed_int_leaves() {
+/* bhv: serializationobject108 */
+fn nested_array_of_array_deep_round_trips_to_typed_int_leaves() {
     let json_data = r#"{"priority":1,"matrix":[[1,2,3],[4,5]]}"#;
 
     let item: StockItem =
@@ -1111,7 +1151,8 @@ fn test_bhv_serializationobject_108_nested_array_of_array_deep_round_trips_to_ty
 /* -- an inline enum with non-identifier wire values (F1146) -- */
 
 #[test]
-fn test_bhv_serializationobject_022_an_inline_enum_round_trips_its_non_identifier_wire_values() {
+/* bhv: serializationobject022 */
+fn an_inline_enum_round_trips_its_non_identifier_wire_values() {
     for (wire, member) in [
         ("In-Stock", EdgeCasesPhaseEnum::InStock),
         ("on-hold", EdgeCasesPhaseEnum::OnHold),
@@ -1135,8 +1176,8 @@ fn test_bhv_serializationobject_022_an_inline_enum_round_trips_its_non_identifie
 /* -- unevaluatedProperties: false rejects an extra key (F1111) -- */
 
 #[test]
-fn test_bhv_serializationobject_058_deserialize_rejects_an_undeclared_key_on_a_model_that_forbids_unevaluated_properties(
-) {
+/* bhv: serializationobject058 */
+fn deserialize_rejects_an_undeclared_key_on_a_model_that_forbids_unevaluated_properties() {
     let err = serde_json::from_str::<StrictTag>(r#"{"id":1,"name":"x","unexpected":true}"#)
         .expect_err("a model with unevaluatedProperties:false must reject an extra key");
     assert!(err.to_string().contains("unexpected"), "got: {err}");
@@ -1150,7 +1191,8 @@ fn test_bhv_serializationobject_058_deserialize_rejects_an_undeclared_key_on_a_m
  * `Result` would shadow the prelude type inside the models module, so it is
  * generated as `ModelResult`; `Error` shadows nothing and keeps its name. */
 #[test]
-fn test_bhv_serializationobject_104_models_named_error_and_result_nest_and_round_trip() {
+/* bhv: serializationobject104 */
+fn models_named_error_and_result_nest_and_round_trip() {
     let body = r#"{"lastError":{"code":7,"message":"m"},"outcome":{"ok":true}}"#;
     let decoded: EdgeCases = serde_json::from_str(body).expect("failed to decode EdgeCases");
     let error: Error = decoded.last_error.clone().expect("lastError must decode");
@@ -1172,8 +1214,8 @@ fn test_bhv_serializationobject_104_models_named_error_and_result_nest_and_round
  * a nickname that breaks its look-around pattern and a quantity above its
  * maximum all decode as given, and the slug re-encodes unchanged. */
 #[test]
-fn test_bhv_serializationobject_032_constraint_keywords_are_not_enforced_so_the_constrained_fields_decode_as_given(
-) {
+/* bhv: serializationobject032 */
+fn constraint_keywords_are_not_enforced_so_the_constrained_fields_decode_as_given() {
     let edge: EdgeCases =
         serde_json::from_str(r#"{"slug":"12/ab"}"#).expect("failed to decode EdgeCases");
     assert_eq!(edge.slug.as_deref(), Some("12/ab"));
@@ -1194,7 +1236,8 @@ fn test_bhv_serializationobject_032_constraint_keywords_are_not_enforced_so_the_
 /* -- numeric schema defaults are exact typed values (F1115) -- */
 
 #[test]
-fn test_bhv_serializationobject_111_numeric_schema_defaults_are_exact_typed_values() {
+/* bhv: serializationobject111 */
+fn numeric_schema_defaults_are_exact_typed_values() {
     let defaults: Defaults = serde_json::from_str("{}").expect("failed to decode Defaults");
     assert_eq!(Some(1.5_f64), defaults.ratio);
     assert_eq!(Some(0.25_f32), defaults.scale);
@@ -1205,8 +1248,8 @@ fn test_bhv_serializationobject_111_numeric_schema_defaults_are_exact_typed_valu
 /* -- a uuid property is written lowercase and decoded from either case (F1130) -- */
 
 #[test]
-fn test_bhv_serializationobject_016_a_uuid_property_is_written_lowercase_and_decoded_from_uppercase(
-) {
+/* bhv: serializationobject016 */
+fn a_uuid_property_is_written_lowercase_and_decoded_from_uppercase() {
     let decoded: Order =
         serde_json::from_str(r#"{"trackingId":"E621E1F8-C36C-495A-93FC-0C247A3E6E5F"}"#)
             .expect("an uppercase uuid must decode");
@@ -1224,7 +1267,8 @@ fn test_bhv_serializationobject_016_a_uuid_property_is_written_lowercase_and_dec
 /* -- OAS 3.1 contentEncoding property is a base64 byte field (F1116) -- */
 
 #[test]
-fn test_bhv_langrust_034_a_content_encoded_property_is_written_as_base64_on_the_wire() {
+/* bhv: langrust034 */
+fn a_content_encoded_property_is_written_as_base64_on_the_wire() {
     let decoded: PetPassport =
         serde_json::from_str(r#"{"biometricChip":"AAEC"}"#).expect("failed to decode PetPassport");
     assert_eq!(Some(vec![0u8, 1, 2]), decoded.biometric_chip);
@@ -1237,7 +1281,8 @@ fn test_bhv_langrust_034_a_content_encoded_property_is_written_as_base64_on_the_
 /* -- a prefixItems tuple degrades to an open list that round-trips (F1175) -- */
 
 #[test]
-fn test_bhv_serializationobject_012_a_tuple_of_prefix_items_keeps_its_mixed_items_in_order() {
+/* bhv: serializationobject012 */
+fn a_tuple_of_prefix_items_keeps_its_mixed_items_in_order() {
     let body = r#"{"name":"n","photoUrls":[],"location":[1.5,2.5,"label"]}"#;
     let decoded: Pet = serde_json::from_str(body).expect("failed to decode Pet");
     assert_eq!(
@@ -1257,8 +1302,8 @@ fn test_bhv_serializationobject_012_a_tuple_of_prefix_items_keeps_its_mixed_item
 /* -- an OAS 3.1 type array of scalars is a union of its types (#98) -- */
 
 #[test]
-fn test_bhv_models_700_an_oas_3_1_type_array_of_scalar_types_decodes_each_type_and_writes_the_value_back_unchanged(
-) {
+/* bhv: models700 */
+fn an_oas_3_1_type_array_of_scalar_types_decodes_each_type_and_writes_the_value_back_unchanged() {
     let text: Reading = serde_json::from_str(r#"{"level":"high","inlineLevel":3}"#)
         .expect("failed to decode Reading");
     assert_eq!(Some("high".to_string()), text.level.string);
@@ -1284,8 +1329,8 @@ fn test_bhv_models_700_an_oas_3_1_type_array_of_scalar_types_decodes_each_type_a
 /* -- an OAS 3.1 type array of array and object decodes both shapes (#98) -- */
 
 #[test]
-fn test_bhv_models_701_an_oas_3_1_type_array_of_array_and_object_decodes_both_kinds_and_writes_each_back_unchanged(
-) {
+/* bhv: models701 */
+fn an_oas_3_1_type_array_of_array_and_object_decodes_both_kinds_and_writes_each_back_unchanged() {
     let list: Reading =
         serde_json::from_str(r#"{"level":1,"shape":["a","b"]}"#).expect("failed to decode Reading");
     assert_eq!(
@@ -1315,7 +1360,8 @@ fn test_bhv_models_701_an_oas_3_1_type_array_of_array_and_object_decodes_both_ki
 /* -- a property of type null accepts null (#98) -- */
 
 #[test]
-fn test_bhv_models_702_a_property_of_the_oas_3_1_null_type_accepts_null() {
+/* bhv: models702 */
+fn a_property_of_the_oas_3_1_null_type_accepts_null() {
     let reading: Reading =
         serde_json::from_str(r#"{"level":1,"nothing":null}"#).expect("failed to decode Reading");
     assert!(reading.nothing.is_none());
@@ -1324,8 +1370,8 @@ fn test_bhv_models_702_a_property_of_the_oas_3_1_null_type_accepts_null() {
 /* -- a missing or unlisted discriminator value is the defaultMapping variant (#87) -- */
 
 #[test]
-fn test_bhv_unions_700_a_discriminated_union_decodes_a_missing_or_unmapped_discriminator_as_the_default_variant(
-) {
+/* bhv: unions700 */
+fn a_discriminated_union_decodes_a_missing_or_unmapped_discriminator_as_the_default_variant() {
     let unlisted: Parcel =
         serde_json::from_str(r#"{"kind":"postcard","pages":2}"#).expect("failed to decode Parcel");
     assert!(matches!(unlisted, Parcel::Letter(ref letter) if letter.pages == Some(2)));
@@ -1339,8 +1385,8 @@ fn test_bhv_unions_700_a_discriminated_union_decodes_a_missing_or_unmapped_discr
 /* -- the then and else properties are optional properties (#86) -- */
 
 #[test]
-fn test_bhv_models_705_the_then_and_else_properties_are_optional_and_write_back_and_the_if_condition_is_not_enforced(
-) {
+/* bhv: models705 */
+fn the_then_and_else_properties_are_optional_and_write_back_and_the_if_condition_is_not_enforced() {
     let shipment: Shipment =
         serde_json::from_str(r#"{"kind":"domestic","customsCode":"C2","postcode":"2000"}"#)
             .expect("failed to decode Shipment");
@@ -1355,8 +1401,8 @@ fn test_bhv_models_705_the_then_and_else_properties_are_optional_and_write_back_
 /* -- the validation-only JSON Schema keywords are not enforced (#82) -- */
 
 #[test]
-fn test_bhv_models_703_validation_only_json_schema_2020_12_keywords_are_not_enforced_so_the_value_decodes_as_given(
-) {
+/* bhv: models703 */
+fn validation_only_json_schema_2020_12_keywords_are_not_enforced_so_the_value_decodes_as_given() {
     let audit: Audit =
         serde_json::from_str(r#"{"tags":["a","b"],"score":-5,"payload":"not json"}"#)
             .expect("failed to decode Audit");
@@ -1372,8 +1418,8 @@ fn test_bhv_models_703_validation_only_json_schema_2020_12_keywords_are_not_enfo
 /* -- a protobuf-JSON duration decodes and re-encodes (F1149) -- */
 
 #[test]
-fn test_bhv_serializationobject_013_a_protobuf_json_duration_decodes_encodes_back_and_keeps_its_sign(
-) {
+/* bhv: serializationobject013 */
+fn a_protobuf_json_duration_decodes_encodes_back_and_keeps_its_sign() {
     for (wire, expected) in [
         ("3600s", chrono::TimeDelta::seconds(3600)),
         (
@@ -1395,8 +1441,8 @@ fn test_bhv_serializationobject_013_a_protobuf_json_duration_decodes_encodes_bac
 }
 
 #[test]
-fn test_bhv_serializationobject_010_a_nickname_longer_than_its_declared_maximum_still_decodes_and_round_trips(
-) {
+/* bhv: serializationobject010 */
+fn a_nickname_longer_than_its_declared_maximum_still_decodes_and_round_trips() {
     let body = r#"{"name":"n","photoUrls":[],"nickname":"ZZZZZZZZZZ"}"#;
     let pet: Pet = serde_json::from_str(body).expect("failed to decode Pet");
     assert_eq!(pet.nickname.as_deref(), Some("ZZZZZZZZZZ"));
@@ -1405,7 +1451,8 @@ fn test_bhv_serializationobject_010_a_nickname_longer_than_its_declared_maximum_
 }
 
 #[test]
-fn test_bhv_serializationobject_023_an_optional_nullable_field_still_drops_its_null() {
+/* bhv: serializationobject023 */
+fn an_optional_nullable_field_still_drops_its_null() {
     let reading: Reading = serde_json::from_str(r#"{"level":1,"nothing":null}"#)
         .expect("failed to deserialize Reading");
     assert!(
@@ -1420,7 +1467,8 @@ fn test_bhv_serializationobject_023_an_optional_nullable_field_still_drops_its_n
 }
 
 #[test]
-fn test_bhv_serializationobject_024_an_unknown_inline_enum_value_is_rejected() {
+/* bhv: serializationobject024 */
+fn an_unknown_inline_enum_value_is_rejected() {
     let result = serde_json::from_str::<EdgeCases>(r#"{"phase":"never-a-phase"}"#);
     assert!(
         result.is_err(),
@@ -1429,8 +1477,8 @@ fn test_bhv_serializationobject_024_an_unknown_inline_enum_value_is_rejected() {
 }
 
 #[test]
-fn test_bhv_serializationobject_025_applies_defaults_only_for_absent_fields_preserving_explicit_null(
-) {
+/* bhv: serializationobject025 */
+fn applies_defaults_only_for_absent_fields_preserving_explicit_null() {
     let absent: Defaults = serde_json::from_str("{}").expect("failed to deserialize Defaults");
     assert_eq!(Some(3), absent.retries);
     let explicit_null: Defaults =
@@ -1442,8 +1490,8 @@ fn test_bhv_serializationobject_025_applies_defaults_only_for_absent_fields_pres
 }
 
 #[test]
-fn test_bhv_serializationobject_850_a_boolean_array_or_object_default_applies_to_an_absent_property(
-) {
+/* bhv: serializationobject850 */
+fn a_boolean_array_or_object_default_applies_to_an_absent_property() {
     let filled: Defaults = serde_json::from_str("{}").expect("failed to deserialize Defaults");
     assert_eq!(Some(true), filled.enabled);
     assert_eq!(
@@ -1496,7 +1544,8 @@ fn test_bhv_serializationobject_850_a_boolean_array_or_object_default_applies_to
 }
 
 #[test]
-fn test_bhv_serializationobject_029_building_a_model_never_validates_the_values_it_is_given() {
+/* bhv: serializationobject029 */
+fn building_a_model_never_validates_the_values_it_is_given() {
     let order = Order {
         quantity: Some(-1),
         ..Order::default()
@@ -1506,7 +1555,8 @@ fn test_bhv_serializationobject_029_building_a_model_never_validates_the_values_
 }
 
 #[test]
-fn test_bhv_serializationobject_047_declared_keys_decode() {
+/* bhv: serializationobject047 */
+fn declared_keys_decode() {
     let order: Order = serde_json::from_str(r#"{"id":10,"petId":198772,"quantity":2}"#)
         .expect("failed to decode Order");
     assert_eq!(Some(10), order.id);
@@ -1514,7 +1564,8 @@ fn test_bhv_serializationobject_047_declared_keys_decode() {
 }
 
 #[test]
-fn test_bhv_serializationobject_048_decode_rejects_a_malformed_uuid() {
+/* bhv: serializationobject048 */
+fn decode_rejects_a_malformed_uuid() {
     assert!(
         serde_json::from_str::<Order>(r#"{"trackingId":"not-a-uuid"}"#).is_err(),
         "a malformed uuid must be rejected on decode"
@@ -1522,8 +1573,8 @@ fn test_bhv_serializationobject_048_decode_rejects_a_malformed_uuid() {
 }
 
 #[test]
-fn test_bhv_serializationobject_052_deserialize_accepts_a_strict_model_when_every_key_is_declared()
-{
+/* bhv: serializationobject052 */
+fn deserialize_accepts_a_strict_model_when_every_key_is_declared() {
     let tag: StrictTag =
         serde_json::from_str(r#"{"id":1,"name":"x"}"#).expect("the declared keys are accepted");
     assert_eq!(Some(1), tag.id);
@@ -1531,8 +1582,9 @@ fn test_bhv_serializationobject_052_deserialize_accepts_a_strict_model_when_ever
 }
 
 #[test]
-fn test_bhv_unions_038_a_union_body_that_cannot_be_decoded_raises_the_serialization_error_such_as_a_bad_discriminator(
-) {
+/* bhv: unions038 */
+fn a_union_body_that_cannot_be_decoded_raises_the_serialization_error_such_as_a_bad_discriminator()
+{
     use petstore::models::PetFood;
     assert!(
         serde_json::from_str::<PetFood>(r#"{"foodType":5,"weightKg":1.0}"#).is_err(),
@@ -1549,8 +1601,8 @@ fn test_bhv_unions_038_a_union_body_that_cannot_be_decoded_raises_the_serializat
 }
 
 #[test]
-fn test_bhv_unions_041_a_one_of_without_a_discriminator_decodes_each_json_shape_to_the_variant_that_describes_it(
-) {
+/* bhv: unions041 */
+fn a_one_of_without_a_discriminator_decodes_each_json_shape_to_the_variant_that_describes_it() {
     use petstore::models::SetPetAvatarThumbnailRequest;
     let scalar: SetPetAvatarThumbnailRequest =
         serde_json::from_str(r#""AQI=""#).expect("a string decodes");
@@ -1563,8 +1615,8 @@ fn test_bhv_unions_041_a_one_of_without_a_discriminator_decodes_each_json_shape_
 }
 
 #[test]
-fn test_bhv_unions_043_a_discriminator_value_set_on_a_subtype_is_written_as_given_not_replaced_by_the_default(
-) {
+/* bhv: unions043 */
+fn a_discriminator_value_set_on_a_subtype_is_written_as_given_not_replaced_by_the_default() {
     use petstore::models::{DryFood, PetFood};
     let food = DryFood {
         food_type: "custom".to_string(),
@@ -1577,8 +1629,8 @@ fn test_bhv_unions_043_a_discriminator_value_set_on_a_subtype_is_written_as_give
 // -- allOf with a discriminator: Vehicle and Shape --
 
 #[test]
-fn test_bhv_unions_301_an_all_of_base_decodes_to_the_subtype_its_explicit_discriminator_mapping_names(
-) {
+/* bhv: unions301 */
+fn an_all_of_base_decodes_to_the_subtype_its_explicit_discriminator_mapping_names() {
     let vehicle: Vehicle =
         serde_json::from_str(r#"{"vehicleType":"car","plate":"AB-12","doorCount":4}"#)
             .expect("failed to deserialize Vehicle as Car");
@@ -1601,8 +1653,8 @@ fn test_bhv_unions_301_an_all_of_base_decodes_to_the_subtype_its_explicit_discri
 }
 
 #[test]
-fn test_bhv_unions_302_an_all_of_base_decodes_to_the_subtype_its_implicit_schema_name_mapping_names(
-) {
+/* bhv: unions302 */
+fn an_all_of_base_decodes_to_the_subtype_its_implicit_schema_name_mapping_names() {
     let shape: Shape = serde_json::from_str(r#"{"shapeType":"Circle","radius":1.5}"#)
         .expect("failed to deserialize Shape as Circle");
 
@@ -1613,7 +1665,8 @@ fn test_bhv_unions_302_an_all_of_base_decodes_to_the_subtype_its_implicit_schema
 }
 
 #[test]
-fn test_bhv_unions_303_an_unknown_all_of_discriminator_value_fails_and_the_error_names_the_value() {
+/* bhv: unions303 */
+fn an_unknown_all_of_discriminator_value_fails_and_the_error_names_the_value() {
     let err = serde_json::from_str::<Vehicle>(r#"{"vehicleType":"boat","plate":"B-1"}"#)
         .expect_err("an unknown discriminator value must fail");
 
@@ -1624,7 +1677,8 @@ fn test_bhv_unions_303_an_unknown_all_of_discriminator_value_fails_and_the_error
 }
 
 #[test]
-fn test_bhv_unions_304_an_all_of_base_payload_without_its_discriminator_fails() {
+/* bhv: unions304 */
+fn an_all_of_base_payload_without_its_discriminator_fails() {
     assert!(
         serde_json::from_str::<Vehicle>(r#"{"plate":"AB-12"}"#).is_err(),
         "a payload without its discriminator must fail"
@@ -1632,8 +1686,8 @@ fn test_bhv_unions_304_an_all_of_base_payload_without_its_discriminator_fails() 
 }
 
 #[test]
-fn test_bhv_serializationobject_301_an_all_of_subtype_writes_its_discriminator_value_when_serialized(
-) {
+/* bhv: serializationobject301 */
+fn an_all_of_subtype_writes_its_discriminator_value_when_serialized() {
     let car = Car::new("AB-12".to_string(), 4);
     let json = serde_json::to_string(&car).expect("failed to serialize Car");
 
@@ -1641,8 +1695,8 @@ fn test_bhv_serializationobject_301_an_all_of_subtype_writes_its_discriminator_v
 }
 
 #[test]
-fn test_bhv_misc_045_a_payload_that_breaks_a_variants_schema_is_not_accepted_as_that_variant_and_fails(
-) {
+/* bhv: misc045 */
+fn a_payload_that_breaks_a_variants_schema_is_not_accepted_as_that_variant_and_fails() {
     for json in [
         r#"{"foodType":"dry"}"#,
         r#"{"foodType":"dry","weightKg":"heavy"}"#,
@@ -1656,8 +1710,8 @@ fn test_bhv_misc_045_a_payload_that_breaks_a_variants_schema_is_not_accepted_as_
 }
 
 #[test]
-fn test_bhv_misc_046_unions_with_equal_content_compare_and_hash_equally_and_unequal_content_compares_unequal(
-) {
+/* bhv: misc046 */
+fn unions_with_equal_content_compare_and_hash_equally_and_unequal_content_compares_unequal() {
     let first = PetTreatment {
         surgery: Some(Surgery::new("Spay".to_string())),
         ..Default::default()
@@ -1675,8 +1729,8 @@ fn test_bhv_misc_046_unions_with_equal_content_compare_and_hash_equally_and_uneq
 }
 
 #[test]
-fn test_bhv_misc_049_a_binary_value_or_a_list_of_binary_values_is_written_as_a_list_of_base64_text_items(
-) {
+/* bhv: misc049 */
+fn a_binary_value_or_a_list_of_binary_values_is_written_as_a_list_of_base64_text_items() {
     let json = serde_json::to_string(&SetPetAvatarThumbnailRequest::VecVecU8(vec![
         vec![1, 2],
         vec![4],
@@ -1686,8 +1740,8 @@ fn test_bhv_misc_049_a_binary_value_or_a_list_of_binary_values_is_written_as_a_l
 }
 
 #[test]
-fn test_bhv_misc_292_a_union_wrapper_serializes_to_the_bare_variant_payload_and_reading_it_back_restores_the_value(
-) {
+/* bhv: misc292 */
+fn a_union_wrapper_serializes_to_the_bare_variant_payload_and_reading_it_back_restores_the_value() {
     let value = SetPetAvatarThumbnailRequest::VecU8(b"hi".to_vec());
 
     let data = serde_json::to_string(&value).expect("failed to serialize");
@@ -1701,8 +1755,8 @@ fn test_bhv_misc_292_a_union_wrapper_serializes_to_the_bare_variant_payload_and_
 }
 
 #[test]
-fn test_bhv_serialization_076_decoding_a_union_value_that_matches_none_of_its_candidates_raises_a_serialization_error(
-) {
+/* bhv: serialization076 */
+fn decoding_a_union_value_that_matches_none_of_its_candidates_raises_a_serialization_error() {
     let result = serde_json::from_str::<PetTreatment>(r#"{"unrelatedKey":"value"}"#);
     assert!(
         result.is_err(),
@@ -1711,8 +1765,8 @@ fn test_bhv_serialization_076_decoding_a_union_value_that_matches_none_of_its_ca
 }
 
 #[test]
-fn test_bhv_serialization_082_a_missing_or_null_discriminator_property_makes_decoding_fail_naming_the_missing_key(
-) {
+/* bhv: serialization082 */
+fn a_missing_or_null_discriminator_property_makes_decoding_fail_naming_the_missing_key() {
     let err = serde_json::from_str::<PetFood>(r#"{"weightKg":2.5}"#)
         .expect_err("a missing discriminator must fail");
     let msg = err.to_string();
@@ -1723,8 +1777,8 @@ fn test_bhv_serialization_082_a_missing_or_null_discriminator_property_makes_dec
 }
 
 #[test]
-fn test_bhv_unions_044_each_union_variant_has_a_typed_constructor_or_factory_and_a_typed_accessor_that_identify_it(
-) {
+/* bhv: unions044 */
+fn each_union_variant_has_a_typed_constructor_or_factory_and_a_typed_accessor_that_identify_it() {
     let built = PetFood::WetFood(WetFood::new(400));
     let decoded: PetFood = serde_json::from_str(r#"{"foodType":"wet","volumeMl":400}"#)
         .expect("a wet payload decodes");
@@ -1735,8 +1789,8 @@ fn test_bhv_unions_044_each_union_variant_has_a_typed_constructor_or_factory_and
 }
 
 #[test]
-fn test_bhv_unions_045_two_union_values_built_from_the_same_data_compare_equal_decoded_or_built_by_a_factory(
-) {
+/* bhv: unions045 */
+fn two_union_values_built_from_the_same_data_compare_equal_decoded_or_built_by_a_factory() {
     let decoded_first: PetFood = serde_json::from_str(r#"{"foodType":"dry","weightKg":2.5}"#)
         .expect("a dry payload decodes");
     let decoded_second: PetFood = serde_json::from_str(r#"{"foodType":"dry","weightKg":2.5}"#)
@@ -1748,8 +1802,8 @@ fn test_bhv_unions_045_two_union_values_built_from_the_same_data_compare_equal_d
 }
 
 #[test]
-fn test_bhv_unions_046_when_a_payload_matches_several_any_of_variants_each_matching_variant_reports_itself(
-) {
+/* bhv: unions046 */
+fn when_a_payload_matches_several_any_of_variants_each_matching_variant_reports_itself() {
     let both: PetTreatment = serde_json::from_str(
         r#"{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}"#,
     )
@@ -1774,8 +1828,9 @@ fn test_bhv_unions_046_when_a_payload_matches_several_any_of_variants_each_match
 }
 
 #[test]
-fn test_bhv_unions_047_a_discriminator_value_that_is_not_a_listed_mapping_name_raises_a_clear_error_not_a_fall_through(
-) {
+/* bhv: unions047 */
+fn a_discriminator_value_that_is_not_a_listed_mapping_name_raises_a_clear_error_not_a_fall_through()
+{
     for (value, shown) in [("raw", "`raw`"), ("", "``")] {
         let json = String::from(r#"{"foodType":""#) + value + r#"","weightKg":2.5}"#;
         let err = serde_json::from_str::<PetFood>(&json)

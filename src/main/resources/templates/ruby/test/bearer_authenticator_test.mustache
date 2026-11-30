@@ -8,7 +8,8 @@ require '{{gemName}}'
 describe {{moduleName}}::Auth::BearerAuthenticator do
   parallelize_me!
 
-  it 'bhv_misc_017 a construction error for rejected credentials never includes the rejected value' do
+  # bhv: misc017
+  it 'a construction error for rejected credentials never includes the rejected value' do
     secret = 'bad-token-value-42'
     err = assert_raises(ArgumentError) do
       {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', "bad\n#{secret}")
@@ -16,36 +17,42 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
     _(err.message).wont_include secret
   end
 
-  it 'bhv_authbearer_009 raw token is prefixed with bearer' do
+  # bhv: authbearer009
+  it 'raw token is prefixed with bearer' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'xyz')
     headers = auth.auth_headers
     _(headers['Authorization']).must_equal 'Bearer xyz'
   end
 
-  it 'bhv_authbearer_003 already prefixed token is not doubled' do
+  # bhv: authbearer003
+  it 'already prefixed token is not doubled' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'Bearer xyz')
     headers = auth.auth_headers
     _(headers['Authorization']).must_equal 'Bearer xyz'
   end
 
-  it 'bhv_authbearer_007 lowercase bearer prefix is stripped' do
+  # bhv: authbearer007
+  it 'lowercase bearer prefix is stripped' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'bearer xyz')
     headers = auth.auth_headers
     _(headers['Authorization']).must_equal 'Bearer xyz'
   end
 
-  it 'bhv_authbearer_008 mixed case bearer prefix is stripped' do
+  # bhv: authbearer008
+  it 'mixed case bearer prefix is stripped' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'BeArEr xyz')
     headers = auth.auth_headers
     _(headers['Authorization']).must_equal 'Bearer xyz'
   end
 
-  it 'bhv_authbearer_015 token that merely begins with the word bearer is kept whole' do
+  # bhv: authbearer015
+  it 'token that merely begins with the word bearer is kept whole' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'bearerxyz')
     _(auth.auth_headers['Authorization']).must_equal 'Bearer bearerxyz'
   end
 
-  it 'bhv_authbearer_004 doubled bearer prefix is stripped only once' do
+  # bhv: authbearer004
+  it 'doubled bearer prefix is stripped only once' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'Bearer Bearer xyz')
     _(auth.auth_headers['Authorization']).must_equal 'Bearer Bearer xyz'
   end
@@ -53,18 +60,21 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
   # bearer-no-empty-token-guard: an empty/whitespace token would emit a bare
   # "Authorization: Bearer " header, sending the request unauthenticated, so
   # the constructor must reject it.
-  it 'bhv_authbearer_005 empty token is rejected at construction' do
+  # bhv: authbearer005
+  it 'empty token is rejected at construction' do
     error = _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', '') }).must_raise ArgumentError
     _(error.message).must_include 'Bearer token must not be empty'
   end
 
-  it 'bhv_authbearer_017 whitespace only token is rejected at construction' do
+  # bhv: authbearer017
+  it 'whitespace only token is rejected at construction' do
     _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', '   ') }).must_raise ArgumentError
   end
 
   # A Unicode space is not ASCII blank, so the printable-ASCII rule rejects it
   # rather than the empty-token rule.
-  it 'bhv_authbearer_016 unicode space is not blank so the printable ascii check rejects it' do
+  # bhv: authbearer016
+  it 'unicode space is not blank so the printable ascii check rejects it' do
     error = _(-> {
       {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', "\u00A0")
     }).must_raise ArgumentError
@@ -74,19 +84,22 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
   # RFC 7230 §3.2.6 — Bearer tokens commonly arrive with trailing newlines
   # from .env / file reads, which would CRLF-inject the Authorization header.
   # Also reject non-ASCII.
-  it 'bhv_authbearer_012 rejects CR LF and non ASCII characters per RFC 7230' do
+  # bhv: authbearer012
+  it 'rejects CR LF and non ASCII characters per RFC 7230' do
     _(-> {
       {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', "tok\r\nInjected: yes")
     }).must_raise ArgumentError
   end
 
-  it 'bhv_authbearer_028 a bearer token containing CRLF is rejected at construction' do
+  # bhv: authbearer028
+  it 'a bearer token containing CRLF is rejected at construction' do
     _(-> {
       {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', "tok\r\nInjected: yes")
     }).must_raise ArgumentError
   end
 
-  it 'bhv_authbearer_022 a bearer authenticator rejects a non ASCII token at construction' do
+  # bhv: authbearer022
+  it 'a bearer authenticator rejects a non ASCII token at construction' do
     _(-> {
       {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'ñoño')
     }).must_raise ArgumentError
@@ -95,13 +108,15 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
   # authenticator-secret-in-default-string-repr: the default object
   # representation must mask the stored token — the secret value must be absent
   # and a *** redaction marker present.
-  it 'bhv_auth_033 printing dumping or debugging an authenticator never reveals its secret' do
+  # bhv: auth033
+  it 'printing dumping or debugging an authenticator never reveals its secret' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
     _(auth.inspect).wont_include 'super-secret-token'
     _(auth.to_s).wont_include 'super-secret-token'
   end
 
-  it 'bhv_authbearer_011 redacts the token in to String' do
+  # bhv: authbearer011
+  it 'redacts the token in to String' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
     _(auth.inspect).wont_include 'super-secret-token'
     _(auth.to_s).wont_include 'super-secret-token'
@@ -110,7 +125,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
     _(auth.inspect).must_include 'host='
   end
 
-  it 'bhv_authbearer_001 the bearer authenticator names itself with the token masked' do
+  # bhv: authbearer001
+  it 'the bearer authenticator names itself with the token masked' do
     cases = {
       '' => 'Bearer token must not be empty',
       "tok\r\nInjected: yes" => 'Bearer token must contain only printable ASCII characters (RFC 7230 §3.2.6)',
@@ -122,7 +138,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
     end
   end
 
-  it 'bhv_authbearer_013 the redacted repr shows the host and masks the token' do
+  # bhv: authbearer013
+  it 'the redacted repr shows the host and masks the token' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
     _(auth.inspect).must_equal "#<#{auth.class.name} host=\"https://api.example.com\" token=\"***\">"
   end
@@ -130,23 +147,27 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
   describe 'credential sources' do
     let(:prefix) { {{moduleName}}::Auth::BaseAuthenticator::ENV_PREFIX }
 
-    it 'bhv_misc_204 a client built without a required host or token fails at once with a missing credential error' do
+    # bhv: misc204
+    it 'a client built without a required host or token fails at once with a missing credential error' do
       _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: {}) }).must_raise ArgumentError
     end
 
-    it 'bhv_misc_207 a credential not passed to the constructor is read from the matching environment variable' do
+    # bhv: misc207
+    it 'a credential not passed to the constructor is read from the matching environment variable' do
       auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => 'from-env' })
 
       _(auth.auth_headers['Authorization']).must_equal 'Bearer from-env'
     end
 
-    it 'bhv_misc_187 a client built without a host or token takes each from the environment when not passed' do
+    # bhv: misc187
+    it 'a client built without a host or token takes each from the environment when not passed' do
       auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => 'from-env' })
 
       _(auth.auth_headers['Authorization']).must_equal 'Bearer from-env'
     end
 
-    it 'bhv_misc_194 a token from a token provider is sent under the same Bearer prefix rule as a static token' do
+    # bhv: misc194
+    it 'a token from a token provider is sent under the same Bearer prefix rule as a static token' do
       ['bearer abc', 'BEARER xyz', 'Bearer Bearer xyz', 'bearerxyz'].each do |token|
         from_static = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', token, env: {})
         from_provider = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com',
@@ -156,7 +177,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       end
     end
 
-    it 'bhv_misc_195 a whitespace only token from a token provider is rejected when the request is made' do
+    # bhv: misc195
+    it 'a whitespace only token from a token provider is rejected when the request is made' do
       error = _(-> do
         {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', token_provider: -> { '   ' }, env: {})
           .auth_headers
@@ -165,7 +187,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(error.message).must_equal 'Bearer token must not be empty'
     end
 
-    it 'bhv_misc_196 a scheme wrapper with no token from its argument or environment fails with an error' do
+    # bhv: misc196
+    it 'a scheme wrapper with no token from its argument or environment fails with an error' do
       [{}, { "#{prefix}_TOKEN" => '' }].each do |env|
         error = _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: env) }).must_raise ArgumentError
 
@@ -173,13 +196,15 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       end
     end
 
-    it 'bhv_authbearer_010 reads the token from the environment when none is passed' do
+    # bhv: authbearer010
+    it 'reads the token from the environment when none is passed' do
       auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => 'from-env' })
 
       _(auth.auth_headers['Authorization']).must_equal 'Bearer from-env'
     end
 
-    it 'bhv_authbearer_018 an explicit token wins over the environment' do
+    # bhv: authbearer018
+    it 'an explicit token wins over the environment' do
       auth = {{moduleName}}::Auth::BearerAuthenticator.new(
         'https://api.example.com', 'explicit', env: { "#{prefix}_TOKEN" => 'from-env' }
       )
@@ -187,34 +212,39 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer explicit'
     end
 
-    it 'bhv_authscheme_003 a scheme authenticator fails at construction naming its variable when it is empty' do
+    # bhv: authscheme003
+    it 'a scheme authenticator fails at construction naming its variable when it is empty' do
       error = _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => '' }) })
               .must_raise ArgumentError
 
       _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{prefix}_TOKEN"
     end
 
-    it 'bhv_misc_068 an environment credential that is set but empty counts as unset and an empty value is refused' do
+    # bhv: misc068
+    it 'an environment credential that is set but empty counts as unset and an empty value is refused' do
       error = _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => '' }) })
               .must_raise ArgumentError
 
       _(error.message).must_include "#{prefix}_TOKEN"
     end
 
-    it 'bhv_authbearer_019 an empty environment token counts as unset and construction fails naming the variable' do
+    # bhv: authbearer019
+    it 'an empty environment token counts as unset and construction fails naming the variable' do
       error = _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => '' }) })
               .must_raise ArgumentError
 
       _(error.message).must_include "#{prefix}_TOKEN"
     end
 
-    it 'bhv_lifecycle_013 fails when the client is built with no token and no variable' do
+    # bhv: lifecycle013
+    it 'fails when the client is built with no token and no variable' do
       error = _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: {}) }).must_raise ArgumentError
 
       _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{prefix}_TOKEN"
     end
 
-    it 'bhv_authbearer_025 the environment variable is read once at construction' do
+    # bhv: authbearer025
+    it 'the environment variable is read once at construction' do
       env = { "#{prefix}_TOKEN" => 'first' }
       auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: env)
       env["#{prefix}_TOKEN"] = 'second'
@@ -222,7 +252,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer first'
     end
 
-    it 'bhv_misc_067 when a token provider raises an error the request fails with that same error' do
+    # bhv: misc067
+    it 'when a token provider raises an error the request fails with that same error' do
       boom = IOError.new('vault unavailable')
       auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', nil, token_provider: -> { raise boom })
 
@@ -230,26 +261,30 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(err).must_be_same_as boom
     end
 
-    it 'bhv_misc_060 supplying both an API key and an API key provider is refused' do
+    # bhv: misc060
+    it 'supplying both an API key and an API key provider is refused' do
       _(-> {
         {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'p' })
       }).must_raise ArgumentError
     end
 
-    it 'bhv_auth_039 passing both a token and a token provider is rejected with an error' do
+    # bhv: auth039
+    it 'passing both a token and a token provider is rejected with an error' do
       _(-> {
         {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'p' })
       }).must_raise ArgumentError
     end
 
-    it 'bhv_auth_040 an environment variable that is set but empty is treated as unset' do
+    # bhv: auth040
+    it 'an environment variable that is set but empty is treated as unset' do
       prefix = {{moduleName}}::Auth::BaseAuthenticator::ENV_PREFIX
       _(-> {
         {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => '' })
       }).must_raise ArgumentError
     end
 
-    it 'bhv_auth_037 a token or credentials provider is asked again for each request' do
+    # bhv: auth037
+    it 'a token or credentials provider is asked again for each request' do
       calls = 0
       auth = {{moduleName}}::Auth::BearerAuthenticator.new(
         'https://api.example.com', token_provider: -> { "token-#{calls += 1}" }, env: {}
@@ -258,7 +293,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer token-2'
     end
 
-    it 'bhv_auth_038 a passed token provider is used even when the environment holds a token' do
+    # bhv: auth038
+    it 'a passed token provider is used even when the environment holds a token' do
       auth = {{moduleName}}::Auth::BearerAuthenticator.new(
         'https://api.example.com', token_provider: -> { 'from-provider' }, env: { "#{prefix}_TOKEN" => 'from-env' }
       )
@@ -266,7 +302,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer from-provider'
     end
 
-    it 'bhv_auth_022 an explicit argument wins over the token provider which wins over the environment' do
+    # bhv: auth022
+    it 'an explicit argument wins over the token provider which wins over the environment' do
       auth = {{moduleName}}::Auth::BearerAuthenticator.new(
         'https://api.example.com', token_provider: -> { 'from-provider' }, env: { "#{prefix}_TOKEN" => 'from-env' }
       )
@@ -274,7 +311,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer from-provider'
     end
 
-    it 'bhv_misc_066 a token providers value is sent as the bearer credential on the authenticated request' do
+    # bhv: misc066
+    it 'a token providers value is sent as the bearer credential on the authenticated request' do
       calls = 0
       provider = -> { "token-#{calls += 1}" }
       auth = {{moduleName}}::Auth::BearerAuthenticator.new(
@@ -285,7 +323,8 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer token-2'
     end
 
-    it 'bhv_auth_005 a key from a provider function is obtained again for each request' do
+    # bhv: auth005
+    it 'a key from a provider function is obtained again for each request' do
       calls = 0
       provider = -> { "token-#{calls += 1}" }
       auth = {{moduleName}}::Auth::BearerAuthenticator.new(
@@ -297,20 +336,23 @@ describe {{moduleName}}::Auth::BearerAuthenticator do
     end
 
 
-    it 'bhv_authbearer_014 token provider is called for every request' do
+    # bhv: authbearer014
+    it 'token provider is called for every request' do
       auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', token_provider: -> { '' })
 
       _(-> { auth.auth_headers }).must_raise ArgumentError
     end
   end
 
-  it 'bhv_authbearer_026 a token and a token provider passed together are refused' do
+  # bhv: authbearer026
+  it 'a token and a token provider passed together are refused' do
     _(-> {
       {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'from-provider' })
     }).must_raise ArgumentError
   end
 
-  it 'bhv_authbearer_002 a provider result is validated like a fixed token' do
+  # bhv: authbearer002
+  it 'a provider result is validated like a fixed token' do
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', token_provider: -> { "bad\ntoken" })
 
     _(-> { auth.auth_headers }).must_raise ArgumentError
@@ -320,13 +362,15 @@ end
 describe 'BearerAuthenticator', 'token refusal at construction' do
   parallelize_me!
 
-  it 'bhv_auth_009 an empty or control character key or token is refused however it is supplied' do
+  # bhv: auth009
+  it 'an empty or control character key or token is refused however it is supplied' do
     _(lambda {
       {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', "xy\r\nz")
     }).must_raise ArgumentError
   end
 
-  it 'bhv_auth_023 an explicitly passed empty credential is refused and not replaced by the environment value' do
+  # bhv: auth023
+  it 'an explicitly passed empty credential is refused and not replaced by the environment value' do
     prefix = {{moduleName}}::Auth::BaseAuthenticator::ENV_PREFIX
     error = _(-> { {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', '', env: { "#{prefix}_TOKEN" => 'from-env' }) })
             .must_raise ArgumentError

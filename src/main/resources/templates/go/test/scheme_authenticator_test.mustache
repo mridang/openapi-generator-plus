@@ -267,19 +267,22 @@ func scheme{{className}}ReadsTheEnvironmentOnce(t *testing.T) {
 {{! One test per id: the scheme that owns a different id on the same behaviour keeps that id on its own test, and every other scheme is run as a subtest of the single test that carries the id. }}
 {{#schemeAuthTests}}{{#firstBasic}}
 
-func TestBhvAuthbasic001_SchemeAuthenticator_{{className}}BasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed(t *testing.T) {
+// bhv: authbasic001
+func TestSchemeAuthenticator_{{className}}BasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed(t *testing.T) {
 	scheme{{className}}ReadsEveryCredential(t)
 }
 {{/firstBasic}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstEnvScheme}}
 
-func TestBhvAuthscheme001_SchemeAuthenticator_{{className}}ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment(t *testing.T) {
+// bhv: authscheme001
+func TestSchemeAuthenticator_{{className}}ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment(t *testing.T) {
 	scheme{{className}}ReadsEveryCredential(t)
 }
 {{/firstEnvScheme}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo116_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo116
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsEveryCredentialFromItsOwnVariables(t *testing.T) {
 {{/-first}}{{^firstBasic}}{{^firstEnvScheme}}
 	t.Run("{{className}}", scheme{{className}}ReadsEveryCredential)
 {{/firstEnvScheme}}{{/firstBasic}}{{#-last}}
@@ -287,25 +290,29 @@ func TestBhvLanggo116_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstBasic}}
 
-func TestBhvAuthbasic013_SchemeAuthenticator_{{className}}ExplicitCredentialsWinOverTheEnvironment(t *testing.T) {
+// bhv: authbasic013
+func TestSchemeAuthenticator_{{className}}ExplicitCredentialsWinOverTheEnvironment(t *testing.T) {
 	scheme{{className}}PrefersTheArguments(t)
 }
 {{/firstBasic}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstBearer}}
 
-func TestBhvAuthbearer018_SchemeAuthenticator_{{className}}AnExplicitTokenWinsOverTheEnvironment(t *testing.T) {
+// bhv: authbearer018
+func TestSchemeAuthenticator_{{className}}AnExplicitTokenWinsOverTheEnvironment(t *testing.T) {
 	scheme{{className}}PrefersTheArguments(t)
 }
 {{/firstBearer}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstApiKey}}
 
-func TestBhvSerializationobject187_SchemeAuthenticator_{{className}}AnExplicitKeyWinsOverTheEnvironment(t *testing.T) {
+// bhv: serializationobject187
+func TestSchemeAuthenticator_{{className}}AnExplicitKeyWinsOverTheEnvironment(t *testing.T) {
 	scheme{{className}}PrefersTheArguments(t)
 }
 {{/firstApiKey}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo117_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo117
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstOfItsKindPrefersTheArguments(t *testing.T) {
 {{/-first}}{{^firstBasic}}{{^firstBearer}}{{^firstApiKey}}
 	t.Run("{{className}}", scheme{{className}}PrefersTheArguments)
 {{/firstApiKey}}{{/firstBearer}}{{/firstBasic}}{{#-last}}
@@ -313,13 +320,15 @@ func TestBhvLanggo117_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstEnvScheme}}
 
-func TestBhvAuthscheme009_SchemeAuthenticator_{{className}}ACredentialPassedExplicitlyWinsOverItsEnvironmentVariable(t *testing.T) {
+// bhv: authscheme009
+func TestSchemeAuthenticator_{{className}}ACredentialPassedExplicitlyWinsOverItsEnvironmentVariable(t *testing.T) {
 	scheme{{className}}PrefersTheArguments(t)
 }
 {{/firstEnvScheme}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo118_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo118
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstEnvironmentSchemePrefersTheArguments(t *testing.T) {
 {{/-first}}{{^firstEnvScheme}}
 	t.Run("{{className}}", scheme{{className}}PrefersTheArguments)
 {{/firstEnvScheme}}{{#-last}}
@@ -327,19 +336,22 @@ func TestBhvLanggo118_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstBasic}}
 
-func TestBhvAuthbasic012_SchemeAuthenticator_{{className}}AnEmptyVariableCountsAsUnset(t *testing.T) {
+// bhv: authbasic012
+func TestSchemeAuthenticator_{{className}}AnEmptyVariableCountsAsUnset(t *testing.T) {
 	scheme{{className}}EmptyVariableIsUnset(t)
 }
 {{/firstBasic}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstEnvScheme}}
 
-func TestBhvAuth003_SchemeAuthenticator_{{className}}AnEmptyOrUnsetEnvironmentVariableCountsAsNoValue(t *testing.T) {
+// bhv: auth003
+func TestSchemeAuthenticator_{{className}}AnEmptyOrUnsetEnvironmentVariableCountsAsNoValue(t *testing.T) {
 	scheme{{className}}EmptyVariableIsUnset(t)
 }
 {{/firstEnvScheme}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo119_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo119
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorTreatsAnEmptyVariableAsUnset(t *testing.T) {
 {{/-first}}{{^firstBasic}}{{^firstEnvScheme}}
 	t.Run("{{className}}", scheme{{className}}EmptyVariableIsUnset)
 {{/firstEnvScheme}}{{/firstBasic}}{{#-last}}
@@ -347,14 +359,16 @@ func TestBhvLanggo119_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#isApiKey}}{{#firstApiKey}}
 
-func TestBhvAuthapikey019_SchemeAuthenticator_{{className}}WrappersRejectAnEmptyKeyAtConstruction(t *testing.T) {
+// bhv: authapikey019
+func TestSchemeAuthenticator_{{className}}WrappersRejectAnEmptyKeyAtConstruction(t *testing.T) {
 	scheme{{className}}RejectsAnEmptyKey(t)
 }
 {{/firstApiKey}}{{/isApiKey}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstApiKey}}
 
 // With no key passed the environment supplies it, and a passed key wins over the environment.
-func TestBhvAuthapikey021_SchemeAuthenticator_{{className}}AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins(t *testing.T) {
+// bhv: authapikey021
+func TestSchemeAuthenticator_{{className}}AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins(t *testing.T) {
 	setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
 
 	fromEnvironment, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
@@ -371,7 +385,8 @@ func TestBhvAuthapikey021_SchemeAuthenticator_{{className}}AnAPIKeyIsReadFromThe
 }
 
 // The per-scheme wrapper never prints its key in its default string form.
-func TestBhvAuthapikey025_SchemeAuthenticator_{{className}}GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput(t *testing.T) {
+// bhv: authapikey025
+func TestSchemeAuthenticator_{{className}}GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput(t *testing.T) {
 	setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
 
 	a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, ""{{/envVars}})
@@ -387,7 +402,8 @@ func TestBhvAuthapikey025_SchemeAuthenticator_{{className}}GeneratedAPIKeyScheme
 {{#hasSchemeApiKey}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo120_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo120
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorRejectsAnEmptyKey(t *testing.T) {
 {{/-first}}{{#isApiKey}}{{^firstApiKey}}
 	t.Run("{{className}}", scheme{{className}}RejectsAnEmptyKey)
 {{/firstApiKey}}{{/isApiKey}}{{#-last}}
@@ -396,25 +412,29 @@ func TestBhvLanggo120_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/hasSchemeApiKey}}
 {{#schemeAuthTests}}{{#firstBasic}}
 
-func TestBhvAuthbasic003_SchemeAuthenticator_{{className}}MissingOrEmptyCredentialsFailAtConstruction(t *testing.T) {
+// bhv: authbasic003
+func TestSchemeAuthenticator_{{className}}MissingOrEmptyCredentialsFailAtConstruction(t *testing.T) {
 	scheme{{className}}FailsNamingVariable(t)
 }
 {{/firstBasic}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstBearer}}
 
-func TestBhvAuthbearer019_SchemeAuthenticator_{{className}}AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable(t *testing.T) {
+// bhv: authbearer019
+func TestSchemeAuthenticator_{{className}}AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable(t *testing.T) {
 	scheme{{className}}FailsNamingVariable(t)
 }
 {{/firstBearer}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#failsNamingId}}
 
-func Test{{.}}SchemeAuthenticator_{{className}}_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
+// bhv: {{.}}
+func TestSchemeAuthenticator_{{className}}_FailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 	scheme{{className}}FailsNamingVariable(t)
 }
 {{/failsNamingId}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo121_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo121
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 {{/-first}}{{^firstBasic}}{{^firstBearer}}{{^failsNamingId}}
 	t.Run("{{className}}", scheme{{className}}FailsNamingVariable)
 {{/failsNamingId}}{{/firstBearer}}{{/firstBasic}}{{#-last}}
@@ -422,13 +442,15 @@ func TestBhvLanggo121_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#failsId}}
 
-func Test{{.}}SchemeAuthenticator_{{className}}_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+// bhv: {{.}}
+func TestSchemeAuthenticator_{{className}}_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	scheme{{className}}FailsByIdentifier(t)
 }
 {{/failsId}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo122_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo122
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingItsIdentifierVariable(t *testing.T) {
 {{/-first}}{{^failsId}}
 	t.Run("{{className}}", scheme{{className}}FailsByIdentifier)
 {{/failsId}}{{#-last}}
@@ -436,13 +458,15 @@ func TestBhvLanggo122_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#firstBearer}}
 
-func TestBhvAuthscheme010_SchemeAuthenticator_{{className}}AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt(t *testing.T) {
+// bhv: authscheme010
+func TestSchemeAuthenticator_{{className}}AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt(t *testing.T) {
 	scheme{{className}}FailsByMode(t)
 }
 {{/firstBearer}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo123_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo123
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingTheVariableOfItsMode(t *testing.T) {
 {{/-first}}{{^firstBearer}}
 	t.Run("{{className}}", scheme{{className}}FailsByMode)
 {{/firstBearer}}{{#-last}}
@@ -451,7 +475,8 @@ func TestBhvLanggo123_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{#schemeAuthTests}}{{#firstBasic}}
 
 // An empty environment variable fails construction without arguments, and the error names that variable.
-func TestBhvAuthscheme003_SchemeAuthenticator_{{className}}ASchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty(t *testing.T) {
+// bhv: authscheme003
+func TestSchemeAuthenticator_{{className}}ASchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty(t *testing.T) {
 	for i, variable := range scheme{{className}}Variables {
 		t.Run(scheme{{className}}Fields[i], func(t *testing.T) {
 			setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, variable, "empty")
@@ -467,7 +492,8 @@ func TestBhvAuthscheme003_SchemeAuthenticator_{{className}}ASchemeAuthenticatorF
 }
 
 // A per-scheme basic wrapper emits the same Authorization header as the base authenticator it wraps.
-func TestBhvAuthbasic019_SchemeAuthenticator_{{className}}GeneratedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator(t *testing.T) {
+// bhv: authbasic019
+func TestSchemeAuthenticator_{{className}}GeneratedBasicSchemeWrappersEmitTheSameBasicHeaderAsTheBaseAuthenticator(t *testing.T) {
 	a, err := {{package}}.New{{className}}(schemeHost{{#envVars}}, schemeArgValue("{{field}}"){{/envVars}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -484,7 +510,8 @@ func TestBhvAuthbasic019_SchemeAuthenticator_{{className}}GeneratedBasicSchemeWr
 {{#hasSchemeBearer}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvAuthscheme002_SchemeAuthenticator_ExplicitArgumentsNeedNoEnvironment(t *testing.T) {
+// bhv: authscheme002
+func TestSchemeAuthenticator_ExplicitArgumentsNeedNoEnvironment(t *testing.T) {
 {{/-first}}{{#isBearer}}
 	t.Run("{{className}}", func(t *testing.T) {
 		setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "", "")
@@ -504,20 +531,23 @@ func TestBhvAuthscheme002_SchemeAuthenticator_ExplicitArgumentsNeedNoEnvironment
 {{/hasSchemeBearer}}
 {{#schemeAuthTests}}{{#firstBearer}}
 
-func TestBhvLifecycle025_SchemeAuthenticator_{{className}}ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt(t *testing.T) {
+// bhv: lifecycle025
+func TestSchemeAuthenticator_{{className}}ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt(t *testing.T) {
 	scheme{{className}}ReadsTheEnvironmentOnce(t)
 }
 {{/firstBearer}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#isBearer}}{{^firstBearer}}
 
-func TestBhvAuthbearer025_SchemeAuthenticator_{{className}}TheEnvironmentVariableIsReadOnceAtConstruction(t *testing.T) {
+// bhv: authbearer025
+func TestSchemeAuthenticator_{{className}}TheEnvironmentVariableIsReadOnceAtConstruction(t *testing.T) {
 	scheme{{className}}ReadsTheEnvironmentOnce(t)
 }
 {{/firstBearer}}{{/isBearer}}{{/schemeAuthTests}}
 {{#hasSchemeBearer}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvLanggo124_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSameWayForItsScheme(t *testing.T) {
+// bhv: langgo124
+func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsTheEnvironmentOnce(t *testing.T) {
 {{/-first}}{{#isBearer}}
 	t.Run("{{className}}", scheme{{className}}ReadsTheEnvironmentOnce)
 {{/isBearer}}{{#-last}}
@@ -526,7 +556,8 @@ func TestBhvLanggo124_SchemeAuthenticator_EachPerSchemeAuthenticatorBehavesTheSa
 {{/hasSchemeBearer}}
 {{#schemeAuthTests}}{{#isBearer}}
 
-func Test{{#firstBearer}}BhvAuth004_{{/firstBearer}}BhvLanggo125_SchemeAuthenticator_{{className}}_WithProviderRejectsANilProvider(t *testing.T) {
+{{#firstBearer}}// bhv: auth004{{/firstBearer}}{{^firstBearer}}// bhv: langgo125{{/firstBearer}}
+func TestSchemeAuthenticator_{{className}}_WithProviderRejectsANilProvider(t *testing.T) {
 	a, err := {{package}}.New{{className}}WithProvider(schemeHost, nil)
 
 	if !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -539,7 +570,8 @@ func Test{{#firstBearer}}BhvAuth004_{{/firstBearer}}BhvLanggo125_SchemeAuthentic
 {{/isBearer}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvMisc196_SchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError(t *testing.T) {
+// bhv: misc196
+func TestSchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError(t *testing.T) {
 {{/-first}}
 	t.Run("{{className}}", func(t *testing.T) {
 		setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "*", "")
@@ -553,7 +585,8 @@ func TestBhvMisc196_SchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgument
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-func TestBhvMisc205_SchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt(t *testing.T) {
+// bhv: misc205
+func TestSchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt(t *testing.T) {
 {{/-first}}
 	t.Run("{{className}}", func(t *testing.T) {
 		setSchemeEnvironment(t, scheme{{className}}Variables, scheme{{className}}Fields, "*", "")
@@ -566,7 +599,8 @@ func TestBhvMisc205_SchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNam
 {{/-last}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#metadataUrlTest}}
 
-func TestBhvAuthscheme700_SchemeAuthenticator_{{className}}ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper(t *testing.T) {
+// bhv: authscheme700
+func TestSchemeAuthenticator_{{className}}ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper(t *testing.T) {
 	if got := {{package}}.{{className}}MetadataURL; got != "{{{oauth2MetadataUrl}}}" {
 		t.Errorf("{{className}}MetadataURL = %q, want %q", got, "{{{oauth2MetadataUrl}}}")
 	}

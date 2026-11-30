@@ -48,7 +48,8 @@ fn invalid_argument_text<T>(result: Result<T, ConfigurationError>) -> String {
     }
 }
 #[test]
-fn test_bhv_auth_007_an_authenticator_reads_only_the_environment_variables_it_is_told_to_read() {
+/* bhv: auth007 */
+fn an_authenticator_reads_only_the_environment_variables_it_is_told_to_read() {
     with_variables(
         &[("AUTH_UNREAD_TOKEN", Some("value-that-must-not-be-read"))],
         || {
@@ -101,15 +102,16 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authbasic_001_basic_credentials_are_read_from_the_environment_when_none_are_passed()
-    {
+    /* bhv: authbasic001 */
+    fn basic_credentials_are_read_from_the_environment_when_none_are_passed() {
         with_variables(&set_all(), || {
             assert!(PetStoreBasicAuthenticator::new("https://api.example.com", None, None).is_ok());
         });
     }
 
     #[test]
-    fn test_bhv_authscheme_002_explicit_arguments_need_no_environment() {
+    /* bhv: authscheme002 */
+    fn explicit_arguments_need_no_environment() {
         with_variables(&unset_all(), || {
             assert!(PetStoreBasicAuthenticator::new(
                 "https://api.example.com",
@@ -121,7 +123,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_009_a_credential_passed_explicitly_wins_over_its_environment_variable() {
+    /* bhv: authscheme009 */
+    fn a_credential_passed_explicitly_wins_over_its_environment_variable() {
         let unusable: Vec<(&str, Option<&str>)> = vec![
             (
                 "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",
@@ -143,7 +146,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_auth_003_an_empty_or_unset_environment_variable_counts_as_no_value() {
+    /* bhv: auth003 */
+    fn an_empty_or_unset_environment_variable_counts_as_no_value() {
         with_variables(&empty_all(), || {
             assert!(PetStoreBasicAuthenticator::new(
                 "https://api.example.com",
@@ -155,7 +159,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_auth_004_an_authenticator_with_no_credential_source_is_refused_at_construction() {
+    /* bhv: auth004 */
+    fn an_authenticator_with_no_credential_source_is_refused_at_construction() {
         with_variables(&unset_all(), || {
             assert!(
                 PetStoreBasicAuthenticator::new("https://api.example.com", None, None).is_err()
@@ -164,8 +169,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_auth_024_each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable(
-    ) {
+    /* bhv: auth024 */
+    fn each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable() {
         let rest: Vec<(&str, Option<&str>)> = vec![(
             "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD",
             Some("value-password"),
@@ -197,7 +202,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_001_a_scheme_reads_its_own_credential_variables_from_the_environment() {
+    /* bhv: authscheme001 */
+    fn a_scheme_reads_its_own_credential_variables_from_the_environment() {
         with_variables(&unset_all(), || {
             let text = invalid_argument_text(PetStoreBasicAuthenticator::new(
                 "https://api.example.com",
@@ -213,7 +219,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authbasic_003_missing_or_empty_credentials_fail_at_construction() {
+    /* bhv: authbasic003 */
+    fn missing_or_empty_credentials_fail_at_construction() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(PetStoreBasicAuthenticator::new(
                 "https://api.example.com",
@@ -229,7 +236,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authbasic_013_explicit_credentials_win_over_the_environment() {
+    /* bhv: authbasic013 */
+    fn explicit_credentials_win_over_the_environment() {
         let unusable: Vec<(&str, Option<&str>)> = vec![
             (
                 "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",
@@ -251,7 +259,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authbasic_012_an_empty_variable_counts_as_unset() {
+    /* bhv: authbasic012 */
+    fn an_empty_variable_counts_as_unset() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(PetStoreBasicAuthenticator::new(
                 "https://api.example.com",
@@ -267,8 +276,8 @@ mod pet_store_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_003_a_scheme_authenticator_fails_at_construction_naming_its_variable_when_it_is_empty(
-    ) {
+    /* bhv: authscheme003 */
+    fn a_scheme_authenticator_fails_at_construction_naming_its_variable_when_it_is_empty() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(PetStoreBasicAuthenticator::new(
                 "https://api.example.com",
@@ -325,7 +334,8 @@ mod admin_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_004_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme004 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(AdminBasicAuthenticator::new(
                 "https://api.example.com",
@@ -341,7 +351,8 @@ mod admin_basic_authenticator {
     }
 
     #[test]
-    fn test_bhv_auth_041_a_value_passed_explicitly_to_a_constructor_takes_precedence_over_the_same_environment_variable(
+    /* bhv: auth041 */
+    fn a_value_passed_explicitly_to_a_constructor_takes_precedence_over_the_same_environment_variable(
     ) {
         /* The variables hold values no authenticator accepts, so the call can
          * only succeed when they were never consulted. */
@@ -392,8 +403,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_010_an_empty_bearer_scheme_environment_variable_counts_as_unset_and_fails_naming_it(
-    ) {
+    /* bhv: authscheme010 */
+    fn an_empty_bearer_scheme_environment_variable_counts_as_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(PetStoreBearerAuthenticator::new(
                 "https://api.example.com",
@@ -409,8 +420,8 @@ mod pet_store_bearer_authenticator {
 
     /// A token provider takes the place of the token the environment would supply, so the provider's value is sent.
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_auth_038_a_passed_token_provider_is_used_even_when_the_environment_holds_a_token(
-    ) {
+    /* bhv: auth038 */
+    async fn a_passed_token_provider_is_used_even_when_the_environment_holds_a_token() {
         let auth = with_variables(&set_all(), || {
             PetStoreBearerAuthenticator::with_token_provider(
                 "https://api.example.com",
@@ -426,7 +437,8 @@ mod pet_store_bearer_authenticator {
 
     /// An environment variable that is set but empty counts as unset, and the refusal names it.
     #[test]
-    fn test_bhv_auth_040_an_environment_variable_that_is_set_but_empty_is_treated_as_unset() {
+    /* bhv: auth040 */
+    fn an_environment_variable_that_is_set_but_empty_is_treated_as_unset() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(PetStoreBearerAuthenticator::new(
                 "https://api.example.com",
@@ -442,8 +454,8 @@ mod pet_store_bearer_authenticator {
 
     /// An explicitly passed empty token is kept and refused by the authenticator, not replaced by the environment.
     #[test]
-    fn test_bhv_auth_042_an_explicitly_passed_empty_value_is_rejected_by_its_own_validation_not_the_environment(
-    ) {
+    /* bhv: auth042 */
+    fn an_explicitly_passed_empty_value_is_rejected_by_its_own_validation_not_the_environment() {
         with_variables(&set_all(), || {
             let text = invalid_argument_text(PetStoreBearerAuthenticator::new(
                 "https://api.example.com",
@@ -458,7 +470,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_lifecycle_025_reads_the_environment_once_when_the_authenticator_is_built() {
+    /* bhv: lifecycle025 */
+    async fn reads_the_environment_once_when_the_authenticator_is_built() {
         let auth = with_variables(&set_all(), || {
             let auth = PetStoreBearerAuthenticator::new("https://api.example.com", None).unwrap();
             std::env::set_var(
@@ -475,7 +488,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_authbearer_018_an_explicit_token_wins_over_the_environment() {
+    /* bhv: authbearer018 */
+    async fn an_explicit_token_wins_over_the_environment() {
         let auth = with_variables(&set_all(), || {
             PetStoreBearerAuthenticator::new("https://api.example.com", Some("explicit-token"))
                 .unwrap()
@@ -488,8 +502,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[test]
-    fn test_bhv_authbearer_019_an_empty_environment_token_counts_as_unset_and_construction_fails_naming_the_variable(
-    ) {
+    /* bhv: authbearer019 */
+    fn an_empty_environment_token_counts_as_unset_and_construction_fails_naming_the_variable() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(PetStoreBearerAuthenticator::new(
                 "https://api.example.com",
@@ -504,8 +518,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_authbearer_023_generated_bearer_scheme_wrappers_emit_a_bearer_header_and_keep_their_own_name(
-    ) {
+    /* bhv: authbearer023 */
+    async fn generated_bearer_scheme_wrappers_emit_a_bearer_header_and_keep_their_own_name() {
         let auth =
             PetStoreBearerAuthenticator::new("https://api.example.com", Some("explicit-token"))
                 .unwrap();
@@ -523,7 +537,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_authbearer_025_the_environment_variable_is_read_once_at_construction() {
+    /* bhv: authbearer025 */
+    async fn the_environment_variable_is_read_once_at_construction() {
         let auth = with_variables(&set_all(), || {
             let auth = PetStoreBearerAuthenticator::new("https://api.example.com", None).unwrap();
             std::env::set_var(
@@ -542,8 +557,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_langrust_082_the_explicit_token_is_the_one_sent_never_one_read_from_the_environment(
-    ) {
+    /* bhv: langrust082 */
+    async fn the_explicit_token_is_the_one_sent_never_one_read_from_the_environment() {
         let auth = with_variables(&set_all(), || {
             PetStoreBearerAuthenticator::new("https://api.example.com", Some("explicit-token"))
                 .unwrap()
@@ -556,8 +571,9 @@ mod pet_store_bearer_authenticator {
     }
 
     #[test]
-    fn test_bhv_auth_023_an_explicitly_passed_empty_credential_is_refused_and_not_replaced_by_the_environment_value(
-    ) {
+    /* bhv: auth023 */
+    fn an_explicitly_passed_empty_credential_is_refused_and_not_replaced_by_the_environment_value()
+    {
         with_variables(&set_all(), || {
             let text = invalid_argument_text(PetStoreBearerAuthenticator::new(
                 "https://api.example.com",
@@ -572,8 +588,8 @@ mod pet_store_bearer_authenticator {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_langrust_083_a_token_provider_is_called_for_every_request_not_once_at_construction(
-    ) {
+    /* bhv: langrust083 */
+    async fn a_token_provider_is_called_for_every_request_not_once_at_construction() {
         let auth = PetStoreBearerAuthenticator::with_token_provider(
             "https://api.example.com",
             std::sync::Arc::new(|| Ok("from-provider".to_string())),
@@ -612,7 +628,8 @@ mod service_token_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_011_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme011 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(ServiceTokenAuthenticator::new(
                 "https://api.example.com",
@@ -653,7 +670,8 @@ mod api_key_header_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_005_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme005 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(ApiKeyHeaderAuthenticator::new(
                 "https://api.example.com",
@@ -668,7 +686,8 @@ mod api_key_header_authenticator {
     }
 
     #[test]
-    fn test_bhv_serializationobject_187_an_explicit_key_wins_over_the_environment() {
+    /* bhv: serializationobject187 */
+    fn an_explicit_key_wins_over_the_environment() {
         let unusable: Vec<(&str, Option<&str>)> = vec![(
             "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
             Some("bad\r\nvalue"),
@@ -683,8 +702,8 @@ mod api_key_header_authenticator {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn test_bhv_authapikey_021_an_api_key_is_read_from_the_environment_when_none_is_passed_and_a_passed_key_wins(
-    ) {
+    /* bhv: authapikey021 */
+    async fn an_api_key_is_read_from_the_environment_when_none_is_passed_and_a_passed_key_wins() {
         let from_environment = with_variables(&set_all(), || {
             ApiKeyHeaderAuthenticator::new("https://api.example.com", None).unwrap()
         });
@@ -748,7 +767,8 @@ mod internal_api_key_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_012_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme012 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(InternalApiKeyAuthenticator::new(
                 "https://api.example.com",
@@ -789,7 +809,8 @@ mod api_key_query_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_006_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme006 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(ApiKeyQueryAuthenticator::new(
                 "https://api.example.com",
@@ -830,7 +851,8 @@ mod session_cookie_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_007_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme007 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(SessionCookieAuthenticator::new(
                 "https://api.example.com",
@@ -889,8 +911,8 @@ mod machine_auth_client_credentials_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_700_a_scheme_that_declares_a_metadata_url_exposes_it_as_a_constant_on_its_wrapper(
-    ) {
+    /* bhv: authscheme700 */
+    fn a_scheme_that_declares_a_metadata_url_exposes_it_as_a_constant_on_its_wrapper() {
         assert_eq!(
             MachineAuthClientCredentialsAuthenticator::METADATA_URL,
             "https://auth.example.com/.well-known/oauth-authorization-server"
@@ -898,7 +920,8 @@ mod machine_auth_client_credentials_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_013_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme013 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(MachineAuthClientCredentialsAuthenticator::new(
                 "https://api.example.com",
@@ -976,7 +999,8 @@ mod legacy_auth_password_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_014_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme014 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(LegacyAuthPasswordAuthenticator::new(
                 "https://api.example.com",
@@ -1047,7 +1071,8 @@ mod user_auth_authorization_code_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_015_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme015 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(UserAuthAuthorizationCodeAuthenticator::new(
                 "https://api.example.com",
@@ -1090,7 +1115,8 @@ mod browser_auth_implicit_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_016_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme016 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(BrowserAuthImplicitAuthenticator::new(
                 "https://api.example.com",
@@ -1152,7 +1178,8 @@ mod sso_auth_authenticator {
     }
 
     #[test]
-    fn test_bhv_authscheme_008_an_empty_variable_is_unset_and_fails_naming_it() {
+    /* bhv: authscheme008 */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
         with_variables(&empty_all(), || {
             let text = invalid_argument_text(SsoAuthAuthenticator::new(
                 "https://api.example.com",

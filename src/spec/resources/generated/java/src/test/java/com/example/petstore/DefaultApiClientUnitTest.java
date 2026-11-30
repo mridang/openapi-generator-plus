@@ -36,6 +36,7 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -643,7 +644,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport040InjectedHttpClientReceivesTheRequestWithSdkDefaultsApplied() {
+  @Tag("transport040")
+  @DisplayName("injected http client receives the request with sdk defaults applied")
+  void injectedHttpClientReceivesTheRequestWithSdkDefaultsApplied() {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
@@ -655,7 +658,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava001ClosingAClientLeavesACallerInjectedTransportOpenSoAnotherClientCanReuseIt() {
+  @Tag("langjava001")
+  @DisplayName(
+      "closing a client leaves a caller injected transport open so another client can reuse it")
+  void closingAClientLeavesACallerInjectedTransportOpenSoAnotherClientCanReuseIt() {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
@@ -687,7 +693,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects048A301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs() {
+  @Tag("redirects048")
+  @DisplayName(
+      "a 301 or 302 turns APOST follow up into AGET with no body other methods keep theirs")
+  void a301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs() {
     for (int status : new int[] {301, 302}) {
       assertEquals(echoed("GET", ""), methodAndBodyAfterRedirect("POST", status));
       for (String method : new String[] {"PUT", "PATCH", "DELETE"}) {
@@ -697,14 +706,19 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects036A303RedirectTurnsEveryMethodExceptHEADIntoGET() {
+  @Tag("redirects036")
+  @DisplayName("a 303 redirect turns every method except HEAD into GET")
+  void a303RedirectTurnsEveryMethodExceptHEADIntoGET() {
     for (String method : new String[] {"POST", "PUT", "PATCH", "DELETE"}) {
       assertEquals(echoed("GET", ""), methodAndBodyAfterRedirect(method, 303));
     }
   }
 
   @Test
-  void bhvRedirects038A307Or308RedirectKeepsTheMethodAndResendsTheOriginalBodyWithItsContentType() {
+  @Tag("redirects038")
+  @DisplayName(
+      "a 307 or 308 redirect keeps the method and resends the original body with its content type")
+  void a307Or308RedirectKeepsTheMethodAndResendsTheOriginalBodyWithItsContentType() {
     for (int status : new int[] {307, 308}) {
       assertEquals(echoed("PUT", "payload"), methodAndBodyAfterRedirect("PUT", status));
     }
@@ -739,7 +753,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects029ARedirectRewritesTheMethodOnlyAsRFC9110Section154Allows() {
+  @Tag("redirects029")
+  @DisplayName("a redirect rewrites the method only as RFC 9110 section 154 allows")
+  void redirectRewritesTheMethodOnlyAsRFC9110Section154Allows() {
     assertEquals(echoed("GET", ""), methodAndBodyAfterRedirect("POST", 301));
     assertEquals(echoed("PUT", "payload"), methodAndBodyAfterRedirect("PUT", 301));
     assertEquals(echoed("PATCH", "payload"), methodAndBodyAfterRedirect("PATCH", 301));
@@ -759,7 +775,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects030AnExplicitDefaultPortIsTheSameOriginAsTheImplicitOne() {
+  @Tag("redirects030")
+  @DisplayName("an explicit default port is the same origin as the implicit one")
+  void anExplicitDefaultPortIsTheSameOriginAsTheImplicitOne() {
     assertEquals(
         java.util.Optional.of("Bearer secret"),
         authorizationOnSecondHop(
@@ -771,7 +789,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects033ARedirectToADifferentPortIsADifferentOriginAndDropsTheCredentials() {
+  @Tag("redirects033")
+  @DisplayName("a redirect to a different port is a different origin and drops the credentials")
+  void redirectToADifferentPortIsADifferentOriginAndDropsTheCredentials() {
     assertEquals(
         java.util.Optional.empty(),
         authorizationOnSecondHop(
@@ -787,7 +807,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects034OriginComparisonSeparatesADifferentSchemeHostOrPort() {
+  @Tag("redirects034")
+  @DisplayName("origin comparison separates a different scheme host or port")
+  void originComparisonSeparatesADifferentSchemeHostOrPort() {
     assertEquals(
         java.util.Optional.empty(),
         authorizationOnSecondHop(
@@ -803,7 +825,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport054SendsGetRequestAndReturnsResponse() throws Exception {
+  @Tag("transport054")
+  @DisplayName("sends get request and returns response")
+  void sendsGetRequestAndReturnsResponse() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -811,7 +835,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire052SendsPostWithJsonBody() throws Exception {
+  @Tag("serializationwire052")
+  @DisplayName("sends post with json body")
+  void sendsPostWithJsonBody() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     Map<String, String> headers = new HashMap<>();
     headers.put("Content-Type", "application/json");
@@ -823,7 +849,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport051ReturnsResponseHeaders() throws Exception {
+  @Tag("transport051")
+  @DisplayName("returns response headers")
+  void returnsResponseHeaders() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo", Map.of(), null);
     assertNotNull(response.headers());
@@ -838,7 +866,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport050ReturnsNon2xxStatusCode() throws Exception {
+  @Tag("transport050")
+  @DisplayName("returns non 2 xx status code")
+  void returnsNon2xxStatusCode() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/not-found", Map.of(), null);
     assertEquals(404, response.statusCode());
@@ -846,7 +876,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport055SendsPutRequest() throws Exception {
+  @Tag("transport055")
+  @DisplayName("sends put request")
+  void sendsPutRequest() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("PUT", baseUrl + "/echo", Map.of(), "update");
     assertEquals(200, response.statusCode());
@@ -854,7 +886,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport053SendsDeleteRequest() throws Exception {
+  @Tag("transport053")
+  @DisplayName("sends delete request")
+  void sendsDeleteRequest() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("DELETE", baseUrl + "/echo", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -862,7 +896,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire051ReturnsJsonBodyForVendorJsonContentType() throws Exception {
+  @Tag("serializationwire051")
+  @DisplayName("returns json body for vendor json content type")
+  void returnsJsonBodyForVendorJsonContentType() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/vendor-json", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -870,7 +906,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport044JoinsMultiValueResponseHeaders() throws Exception {
+  @Tag("transport044")
+  @DisplayName("joins multi value response headers")
+  void joinsMultiValueResponseHeaders() throws Exception {
     server.createContext(
         "/multi-header",
         exchange -> {
@@ -895,7 +933,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport022RepeatedResponseHeadersAreJoinedInOrder() throws Exception {
+  @Tag("transport022")
+  @DisplayName("repeated response headers are joined in order")
+  void repeatedResponseHeadersAreJoinedInOrder() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/repeated-header", Map.of(), null);
@@ -910,7 +950,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport052SendsAnEmptyUserAgentHeaderWhenTheOptionIsTheEmptyString() throws Exception {
+  @Tag("transport052")
+  @DisplayName("sends an empty user agent header when the option is the empty string")
+  void sendsAnEmptyUserAgentHeaderWhenTheOptionIsTheEmptyString() throws Exception {
     TransportOptions transport = TransportOptions.builder().userAgent("").build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
@@ -919,7 +961,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc100AMultipartRequestKeepsItsDeclaredSubtypeWithABoundaryOrFallsBackToFormData()
+  @Tag("misc100")
+  @DisplayName(
+      "a multipart request keeps its declared subtype with a boundary or falls back to form data")
+  void multipartRequestKeepsItsDeclaredSubtypeWithABoundaryOrFallsBackToFormData()
       throws Exception {
     String[][] cases = {
       {null, "multipart/form-data; boundary="},
@@ -942,7 +987,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvHeaders031ARequestHeaderValueWithACarriageReturnOrLineFeedIsRefusedBeforeSending() {
+  @Tag("headers031")
+  @DisplayName(
+      "a request header value with a carriage return or line feed is refused before sending")
+  void requestHeaderValueWithACarriageReturnOrLineFeedIsRefusedBeforeSending() {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
@@ -955,8 +1003,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvSerialization010ABodyIsSentWithExactlyTheContentTypeTheCallerDeclaredWithNoCharsetAdded() {
+  @Tag("serialization010")
+  @DisplayName(
+      "a body is sent with exactly the content type the caller declared with no charset added")
+  void bodyIsSentWithExactlyTheContentTypeTheCallerDeclaredWithNoCharsetAdded() {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
@@ -967,7 +1017,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors078ATransportFailureMessageNeverShowsTheQueryStringOfTheRequestURL() {
+  @Tag("errors078")
+  @DisplayName("a transport failure message never shows the query string of the request URL")
+  void transportFailureMessageNeverShowsTheQueryStringOfTheRequestURL() {
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
     com.example.petstore.errors.NetworkException ex =
@@ -983,7 +1035,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors083AnUnreadableCACertificatePathFailsAtConstructionWithAnErrorThatNamesThePath() {
+  @Tag("errors083")
+  @DisplayName(
+      "an unreadable CA certificate path fails at construction with an error that names the path")
+  void anUnreadableCACertificatePathFailsAtConstructionWithAnErrorThatNamesThePath() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -996,7 +1051,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport041InjectsCustomUserAgent() throws Exception {
+  @Tag("transport041")
+  @DisplayName("injects custom user agent")
+  void injectsCustomUserAgent() throws Exception {
     TransportOptions transport = TransportOptions.builder().userAgent("MyApp/1.0").build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
@@ -1005,7 +1062,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport042InjectsDefaultUserAgentWhenNotExplicitlySet() throws Exception {
+  @Tag("transport042")
+  @DisplayName("injects default user agent when not explicitly set")
+  void injectsDefaultUserAgentWhenNotExplicitlySet() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -1013,7 +1072,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport043InjectsRequestId() throws Exception {
+  @Tag("transport043")
+  @DisplayName("injects request id")
+  void injectsRequestId() throws Exception {
     TransportOptions transport = TransportOptions.builder().injectRequestId(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
@@ -1028,7 +1089,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport036DoesNotInjectRequestIdWhenDisabled() throws Exception {
+  @Tag("transport036")
+  @DisplayName("does not inject request id when disabled")
+  void doesNotInjectRequestIdWhenDisabled() throws Exception {
     TransportOptions transport = TransportOptions.builder().injectRequestId(false).build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
@@ -1037,7 +1100,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvOptions006DoesNotOverrideCallerRequestId() throws Exception {
+  @Tag("options006")
+  @DisplayName("does not override caller request id")
+  void doesNotOverrideCallerRequestId() throws Exception {
     TransportOptions transport = TransportOptions.builder().injectRequestId(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
     Map<String, String> headers = new HashMap<>();
@@ -1048,7 +1113,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport047LetsACallerHeaderReplaceADefaultOfAnotherCase() throws Exception {
+  @Tag("transport047")
+  @DisplayName("lets a caller header replace a default of another case")
+  void letsACallerHeaderReplaceADefaultOfAnotherCase() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().defaultHeader("Accept", "text/plain").build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -1061,8 +1128,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava002ADefaultHeaderTheCallerSetsWinsOverTheSDKHeaderOfTheSameNameInAnyCase()
-      throws Exception {
+  @Tag("langjava002")
+  @DisplayName(
+      "a default header the caller sets wins over the SDK header of the same name in any case")
+  void defaultHeaderTheCallerSetsWinsOverTheSDKHeaderOfTheSameNameInAnyCase() throws Exception {
     TransportOptions transport =
         TransportOptions.builder()
             .injectRequestId(true)
@@ -1079,7 +1148,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport038GeneratesUniqueRequestIds() throws Exception {
+  @Tag("transport038")
+  @DisplayName("sends a different request id with every request")
+  void sendsADifferentRequestIdWithEveryRequest() throws Exception {
     TransportOptions transport = TransportOptions.builder().injectRequestId(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response1 =
@@ -1097,7 +1168,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport039IncludesTransportDefaultHeaders() throws Exception {
+  @Tag("transport039")
+  @DisplayName("sends the transport default headers to the server")
+  void sendsTheTransportDefaultHeadersToTheServer() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -1107,8 +1180,11 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvRetries044WhenRequestIdsAreSuppliedEachRetryIsSentWithAnIdentifierThatDiffersFromEarlierOnes() {
+  @Tag("retries044")
+  @DisplayName(
+      "when request ids are supplied each retry is sent with an identifier that differs from"
+          + " earlier ones")
+  void whenRequestIdsAreSuppliedEachRetryIsSentWithAnIdentifierThatDiffersFromEarlierOnes() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder =
         request ->
@@ -1131,7 +1207,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries015DoesNotReplayASetCookieResponseHeaderOnTheNextRequest() throws Exception {
+  @Tag("retries015")
+  @DisplayName("does not replay a set cookie response header on the next request")
+  void doesNotReplayASetCookieResponseHeaderOnTheNextRequest() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     client.sendRequest("GET", baseUrl + "/set-cookie", Map.of(), null);
     ApiHttpResponse echoed = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
@@ -1140,7 +1218,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvAuth010TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders() throws Exception {
+  @Tag("auth010")
+  @DisplayName("the token endpoint request never carries the transports default headers")
+  void theTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -1152,9 +1232,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvTransport076PercentEscapesInAProxyURLsUserInformationAreDecodedBeforeTheCredentialsAreSent()
-          throws Exception {
+  @Tag("transport076")
+  @DisplayName(
+      "percent escapes in a proxy UR ls user information are decoded before the credentials are"
+          + " sent")
+  void percentEscapesInAProxyURLsUserInformationAreDecodedBeforeTheCredentialsAreSent()
+      throws Exception {
     // F901: userinfo is percent-decoded, but a literal '+' is not a space.
     String credentials = "svc" + ":" + "p" + "+" + "q%20r";
     TransportOptions transport =
@@ -1169,8 +1252,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects016NoDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest()
-      throws Exception {
+  @Tag("redirects016")
+  @DisplayName("no default headers leaves the transport default headers off a request")
+  void noDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest() throws Exception {
     TransportOptions transport = TransportOptions.builder().proxy("http://127.0.0.1:9999").build();
     DefaultApiClient client = new DefaultApiClient(transport);
 
@@ -1180,7 +1264,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport046LeavesProxyAuthHeaderNullWhenNoProxyConfigured() throws Exception {
+  @Tag("transport046")
+  @DisplayName("leaves proxy auth header null when no proxy configured")
+  void leavesProxyAuthHeaderNullWhenNoProxyConfigured() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
 
     Field field = DefaultApiClient.class.getDeclaredField("proxyAuthHeader");
@@ -1189,7 +1275,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvOptions005CallerHeadersOverrideDefaults() throws Exception {
+  @Tag("options005")
+  @DisplayName("caller headers override defaults")
+  void callerHeadersOverrideDefaults() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().defaultHeader("Accept", "text/plain").build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -1207,14 +1295,19 @@ class DefaultApiClientUnitTest {
    * schemes, their names (lowercased) are added at codegen time.
    */
   @Test
-  void bhvTransport057SensitiveHeaderNamesIncludesStaticTriple() {
+  @Tag("transport057")
+  @DisplayName("sensitive header names includes static triple")
+  void sensitiveHeaderNamesIncludesStaticTriple() {
     assertTrue(DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("authorization"));
     assertTrue(DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("cookie"));
     assertTrue(DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("proxy-authorization"));
   }
 
   @Test
-  void bhvLangjava003TheSensitiveHeaderNamesTheSDKMasksAreStoredLowercasedSoLookupsIgnoreCase() {
+  @Tag("langjava003")
+  @DisplayName(
+      "the sensitive header names the SDK masks are stored lowercased so lookups ignore case")
+  void theSensitiveHeaderNamesTheSDKMasksAreStoredLowercasedSoLookupsIgnoreCase() {
     for (String name : DefaultApiClient.SENSITIVE_HEADER_NAMES) {
       assertEquals(
           name.toLowerCase(java.util.Locale.ROOT),
@@ -1230,7 +1323,9 @@ class DefaultApiClientUnitTest {
    * request bodies to attacker-controlled redirect targets.
    */
   @Test
-  void bhvRedirects015NoRedirectReturns307Response() throws Exception {
+  @Tag("redirects015")
+  @DisplayName("no redirect returns 307 response")
+  void noRedirectReturns307Response() throws Exception {
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response =
@@ -1242,7 +1337,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects014NoRedirectFalseFollowsRedirectsAsBefore() throws Exception {
+  @Tag("redirects014")
+  @DisplayName("no redirect false follows redirects as before")
+  void noRedirectFalseFollowsRedirectsAsBefore() throws Exception {
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response =
@@ -1252,7 +1349,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects017Psr18FollowsRedirectWhenNotSuppressed() throws Exception {
+  @Tag("redirects017")
+  @DisplayName("psr 18 follows redirect when not suppressed")
+  void psr18FollowsRedirectWhenNotSuppressed() throws Exception {
     // The 4-arg overload (no noRedirect flag) must keep the historical
     // behaviour of honouring TransportOptions.followRedirects().
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
@@ -1271,7 +1370,9 @@ class DefaultApiClientUnitTest {
    * Chasm HTTPS server.
    */
   @Test
-  void bhvRetries020RefusesToReplayPOSTBodyWhenRedirectedFromHTTPSToHTTP() {
+  @Tag("retries020")
+  @DisplayName("refuses to replay POST body when redirected from HTTPS to HTTP")
+  void refusesToReplayPOSTBodyWhenRedirectedFromHTTPSToHTTP() {
     java.net.URI original = java.net.URI.create("https://api.example.com/secret");
     java.net.URI target = java.net.URI.create("http://attacker.example/take");
     assertTrue(DefaultApiClient.shouldRefuseHttpsToHttpBodyReplay(original, target, 307, true));
@@ -1279,14 +1380,20 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries016ABodyIsReplayedAcrossAnHttpsToHttpsRedirectBecauseNoSecurityIsDowngraded() {
+  @Tag("retries016")
+  @DisplayName(
+      "a body is replayed across an https to https redirect because no security is downgraded")
+  void bodyIsReplayedAcrossAnHttpsToHttpsRedirectBecauseNoSecurityIsDowngraded() {
     java.net.URI original = java.net.URI.create("https://api.example.com/secret");
     java.net.URI target = java.net.URI.create("http://attacker.example/take");
     assertFalse(DefaultApiClient.shouldRefuseHttpsToHttpBodyReplay(original, target, 307, false));
   }
 
   @Test
-  void bhvRedirects040A303FromHttpsToHttpIsFollowedWhileA301Or302ThatCarriesABodyIsRefused() {
+  @Tag("redirects040")
+  @DisplayName(
+      "a 303 from https to http is followed while a 301 or 302 that carries a body is refused")
+  void a303FromHttpsToHttpIsFollowedWhileA301Or302ThatCarriesABodyIsRefused() {
     java.net.URI original = java.net.URI.create("https://api.example.com/secret");
     java.net.URI target = java.net.URI.create("http://attacker.example/take");
     // 301/302 refuse a body that would be replayed over cleartext; 303 coerces to GET
@@ -1297,7 +1404,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport067ASuccessfulResponseWithNoBodyIsReturnedAsASuccessWithAnEmptyBody() {
+  @Tag("transport067")
+  @DisplayName("a successful response with no body is returned as a success with an empty body")
+  void successfulResponseWithNoBodyIsReturnedAsASuccessWithAnEmptyBody() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder = request -> RecordingHttpClient.redirect(204, null, request);
     DefaultApiClient client =
@@ -1308,8 +1417,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc029ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError()
-      throws Exception {
+  @Tag("misc029")
+  @DisplayName("a cancellation or deadline set by the caller surfaces as the callers own error")
+  void cancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
       DefaultApiClient client = new DefaultApiClient();
@@ -1325,8 +1435,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc031AProxyCredentialIsSentToTheProxyExactlyWhenTheProxyURLHasUserInformation()
-      throws Exception {
+  @Tag("misc031")
+  @DisplayName(
+      "a proxy credential is sent to the proxy exactly when the proxy URL has user information")
+  void proxyCredentialIsSentToTheProxyExactlyWhenTheProxyURLHasUserInformation() throws Exception {
     DefaultApiClient withCredentials =
         new DefaultApiClient(
             TransportOptions.builder().proxy("http://alice:s3cret@127.0.0.1:3128").build());
@@ -1342,8 +1454,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc032TheRawHTTPResponseExposesItsStatusCodeBodyAndHeadersUnderPublicNames()
-      throws Exception {
+  @Tag("misc032")
+  @DisplayName("the raw HTTP response exposes its status code body and headers under public names")
+  void theRawHTTPResponseExposesItsStatusCodeBodyAndHeadersUnderPublicNames() throws Exception {
     ApiHttpResponse response =
         new DefaultApiClient().sendRequest("GET", baseUrl + "/echo", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -1354,7 +1467,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc034SupplyingBothACallerHTTPClientAndACallerTransportIsRefusedAtConstruction() {
+  @Tag("misc034")
+  @DisplayName(
+      "supplying both a caller HTTP client and a caller transport is refused at construction")
+  void supplyingBothACallerHTTPClientAndACallerTransportIsRefusedAtConstruction() {
     java.net.http.HttpClient caller = java.net.http.HttpClient.newHttpClient();
     assertThrowsExactly(
         IllegalArgumentException.class,
@@ -1362,8 +1478,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc035ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout()
-      throws Exception {
+  @Tag("misc035")
+  @DisplayName(
+      "a call whose signal is already aborted is rejected with an abort error not a timeout")
+  void callWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
       DefaultApiClient client =
@@ -1380,7 +1498,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc036ACallersBodyPartStaysReadableAfterTheRequestItWasSentWithFails() throws Exception {
+  @Tag("misc036")
+  @DisplayName("a callers body part stays readable after the request it was sent with fails")
+  void callersBodyPartStaysReadableAfterTheRequestItWasSentWithFails() throws Exception {
     String url;
     try (java.net.ServerSocket probe = new java.net.ServerSocket(0)) {
       url = "http://127.0.0.1:" + probe.getLocalPort() + "/gone";
@@ -1403,7 +1523,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc037AResponseBodyThatIsNotDecodedKeepsItsContentLengthHeader() throws Exception {
+  @Tag("misc037")
+  @DisplayName("a response body that is not decoded keeps its content length header")
+  void responseBodyThatIsNotDecodedKeepsItsContentLengthHeader() throws Exception {
     ApiHttpResponse response =
         new DefaultApiClient().sendRequest("GET", baseUrl + "/echo", Map.of(), null);
     String length =
@@ -1416,8 +1538,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc039AWellFormedGzipOrDeflateStreamOfEmptyOrZeroContentIsReturnedAsThatContent()
-      throws Exception {
+  @Tag("misc039")
+  @DisplayName(
+      "a well formed gzip or deflate stream of empty or zero content is returned as that content")
+  void wellFormedGzipOrDeflateStreamOfEmptyOrZeroContentIsReturnedAsThatContent() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     assertEquals(
         "0",
@@ -1428,7 +1552,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc040ResponseHeaderNamesAreReturnedInLowerCase() throws Exception {
+  @Tag("misc040")
+  @DisplayName("response header names are returned in lower case")
+  void responseHeaderNamesAreReturnedInLowerCase() throws Exception {
     ApiHttpResponse response =
         new DefaultApiClient().sendRequest("GET", baseUrl + "/echo", Map.of(), null);
     assertFalse(response.headers().isEmpty());
@@ -1438,8 +1564,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc041ARequestWithAnHTTPMethodOutsideTheStandardSetIsSentWithItsBodyIntact()
-      throws Exception {
+  @Tag("misc041")
+  @DisplayName(
+      "a request with an HTTP method outside the standard set is sent with its body intact")
+  void requestWithAnHTTPMethodOutsideTheStandardSetIsSentWithItsBodyIntact() throws Exception {
     ApiHttpResponse response =
         new DefaultApiClient()
             .sendRequest(
@@ -1452,7 +1580,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc042ACustomHTTPConnectionWithTLSVerificationDisabledIsRefusedWhenOptionsAreBuilt() {
+  @Tag("misc042")
+  @DisplayName(
+      "a custom HTTP connection with TLS verification disabled is refused when options are built")
+  void customHTTPConnectionWithTLSVerificationDisabledIsRefusedWhenOptionsAreBuilt() {
     java.net.http.HttpClient caller = java.net.http.HttpClient.newHttpClient();
     IllegalArgumentException ex =
         assertThrowsExactly(
@@ -1462,8 +1593,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc043AUserAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely()
-      throws Exception {
+  @Tag("misc043")
+  @DisplayName("a user agent that is explicitly cleared is omitted from the request entirely")
+  void userAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely() throws Exception {
     RecordingHttpClient recorder = new RecordingHttpClient();
     DefaultApiClient client =
         new DefaultApiClient(
@@ -1473,9 +1605,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvTransport068ACallWhoseCancellationHasAlreadyHappenedRaisesTheCancellationErrorAndSendsNothing()
-          throws Exception {
+  @Tag("transport068")
+  @DisplayName(
+      "a call whose cancellation has already happened raises the cancellation error and sends"
+          + " nothing")
+  void callWhoseCancellationHasAlreadyHappenedRaisesTheCancellationErrorAndSendsNothing()
+      throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
       DefaultApiClient client = new DefaultApiClient();
@@ -1491,9 +1626,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvTransport069CancellationAndContextValuesGivenToACallReachTheTransportAndCancellingCancelsIt()
-          throws Exception {
+  @Tag("transport069")
+  @DisplayName(
+      "cancellation and context values given to a call reach the transport and cancelling cancels"
+          + " it")
+  void cancellationAndContextValuesGivenToACallReachTheTransportAndCancellingCancelsIt()
+      throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
       DefaultApiClient client = new DefaultApiClient();
@@ -1521,7 +1659,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport070APerCallTimeoutIsPassedToTheTransportAndNeverExceededByTheRequestDeadline() {
+  @Tag("transport070")
+  @DisplayName(
+      "a per call timeout is passed to the transport and never exceeded by the request deadline")
+  void perCallTimeoutIsPassedToTheTransportAndNeverExceededByTheRequestDeadline() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder = request -> RecordingHttpClient.redirect(200, null, request);
     DefaultApiClient client =
@@ -1534,8 +1675,11 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvTransport071ASingleConfiguredTimeoutAppliesToEveryTimedPhaseOfARequestAndTheOverallDeadline() {
+  @Tag("transport071")
+  @DisplayName(
+      "a single configured timeout applies to every timed phase of a request and the overall"
+          + " deadline")
+  void singleConfiguredTimeoutAppliesToEveryTimedPhaseOfARequestAndTheOverallDeadline() {
     DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().timeout(300).build());
     long started = System.nanoTime();
     assertThrowsExactly(
@@ -1550,8 +1694,11 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvTransport072ADeadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError() {
+  @Tag("transport072")
+  @DisplayName(
+      "a deadline that expires during connection or body send raises the timeout error not a"
+          + " connection error")
+  void deadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError() {
     DefaultApiClient timed =
         new DefaultApiClient(TransportOptions.builder().timeout(300).maxRetries(0).build());
     assertThrowsExactly(
@@ -1569,7 +1716,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport073AResponseClaimingACompressionEncodingWithACorruptStreamRaisesTheAPIError() {
+  @Tag("transport073")
+  @DisplayName(
+      "a response claiming a compression encoding with a corrupt stream raises the API error")
+  void responseClaimingACompressionEncodingWithACorruptStreamRaisesTheAPIError() {
     DefaultApiClient client = new DefaultApiClient();
     ApiException ex =
         assertThrowsExactly(
@@ -1579,7 +1729,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport081ACallerSuppliedHTTPClientIsTheOneEveryRequestIsSentThroughUnchanged() {
+  @Tag("transport081")
+  @DisplayName("a caller supplied HTTP client is the one every request is sent through unchanged")
+  void callerSuppliedHTTPClientIsTheOneEveryRequestIsSentThroughUnchanged() {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
@@ -1590,7 +1742,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport082AClientBuiltWithDefaultConfigurationOrOnlyATimeoutCompletesARequest() {
+  @Tag("transport082")
+  @DisplayName("a client built with default configuration or only a timeout completes a request")
+  void clientBuiltWithDefaultConfigurationOrOnlyATimeoutCompletesARequest() {
     assertEquals(
         200,
         new DefaultApiClient().sendRequest("GET", baseUrl + "/echo", Map.of(), null).statusCode());
@@ -1602,7 +1756,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport032ConnectionRefusedRaisesNetworkError() {
+  @Tag("transport032")
+  @DisplayName("connection refused raises network error")
+  void connectionRefusedRaisesNetworkError() {
     // A send-phase transport failure (connection refused on a closed port)
     // must surface as a NetworkException (an ApiException with status 0)
     // whose getCause() is the underlying IOException.
@@ -1624,7 +1780,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport031ConnectDeadlineRaisesNetworkTimeoutException() {
+  @Tag("transport031")
+  @DisplayName("connect deadline raises network timeout exception")
+  void connectDeadlineRaisesNetworkTimeoutException() {
     // The `timeout` option arms two deadlines: the connect timeout on the
     // HttpClient and the read timeout on the HttpRequest. Both expire on the
     // same configured budget, so both must classify as NetworkTimeoutException
@@ -1645,7 +1803,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport029AResponseBodyThatStallsAfterTheHeadersThrowsNetworkTimeoutException() {
+  @Tag("transport029")
+  @DisplayName("a response body that stalls after the headers throws network timeout exception")
+  void responseBodyThatStallsAfterTheHeadersThrowsNetworkTimeoutException() {
     // The request timeout is documented as end-to-end, so a server that sends
     // the headers and then stalls the body must time out, not block until it
     // gives up (the JDK stops its own request timer once headers arrive).
@@ -1666,7 +1826,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava004TheHttpsToHttpBodyRefusalAppliesOnlyToADowngradeNotToOtherRedirects() {
+  @Tag("langjava004")
+  @DisplayName("the https to http body refusal applies only to a downgrade not to other redirects")
+  void theHttpsToHttpBodyRefusalAppliesOnlyToADowngradeNotToOtherRedirects() {
     java.net.URI httpOrig = java.net.URI.create("http://api.example.com/x");
     java.net.URI httpTarg = java.net.URI.create("http://api.example.com/y");
     java.net.URI httpsOrig = java.net.URI.create("https://api.example.com/x");
@@ -1679,7 +1841,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors041NonExistentCaCertPathThrowsArgumentErrorAtConstruction() {
+  @Tag("errors041")
+  @DisplayName("non existent ca cert path throws argument error at construction")
+  void nonExistentCaCertPathThrowsArgumentErrorAtConstruction() {
     // ca-cert-fail-fast: an explicitly configured CA certificate path that
     // cannot be read or parsed must fail fast at construction rather than
     // silently falling back to the system trust store (security theater).
@@ -1701,14 +1865,18 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport048NonexistentCaCertPathFailsEvenWhenVerifySslIsFalse() {
+  @Tag("transport048")
+  @DisplayName("nonexistent ca cert path fails even when verify ssl is false")
+  void nonexistentCaCertPathFailsEvenWhenVerifySslIsFalse() {
     TransportOptions transport =
         TransportOptions.builder().verifySsl(false).caCertPath("/nonexistent/ca.pem").build();
     assertThrowsExactly(IllegalArgumentException.class, () -> new DefaultApiClient(transport));
   }
 
   @Test
-  void bhvErrors039GarbagePEMCaCertPathThrowsArgumentErrorAtConstruction() throws Exception {
+  @Tag("errors039")
+  @DisplayName("garbage PEM ca cert path throws argument error at construction")
+  void garbagePEMCaCertPathThrowsArgumentErrorAtConstruction() throws Exception {
     // A CA cert file that exists but contains invalid/garbage PEM content
     // must also fail as IllegalArgumentException, never a leaked
     // IOException/CertificateException.
@@ -1728,8 +1896,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport077AnUnreadableDirectoryOrEmptyCACertificatePathFailsAtBuildNamingTheFile()
-      throws Exception {
+  @Tag("transport077")
+  @DisplayName(
+      "an unreadable directory or empty CA certificate path fails at build naming the file")
+  void anUnreadableDirectoryOrEmptyCACertificatePathFailsAtBuildNamingTheFile() throws Exception {
     java.io.File empty = java.io.File.createTempFile("empty-ca", ".pem");
     empty.deleteOnExit();
     TransportOptions transport =
@@ -1744,7 +1914,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport066ACABundleFileTrustsEveryCertificateItContains() throws Exception {
+  @Tag("transport066")
+  @DisplayName("ACA bundle file trusts every certificate it contains")
+  void acaBundleFileTrustsEveryCertificateItContains() throws Exception {
     // Two distinct certificates (taken from the JDK's own trust anchors) in
     // one PEM bundle: a root plus an intermediate, or two roots during a CA
     // rotation, must all be trusted, not just the first.
@@ -1780,8 +1952,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport065AConfiguredCABundleReplacesTheSystemTrustStoreInsteadOfAddingToIt()
-      throws Exception {
+  @Tag("transport065")
+  @DisplayName("a configured CA bundle replaces the system trust store instead of adding to it")
+  void configuredCABundleReplacesTheSystemTrustStoreInsteadOfAddingToIt() throws Exception {
     javax.net.ssl.TrustManagerFactory system =
         javax.net.ssl.TrustManagerFactory.getInstance(
             javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
@@ -1810,22 +1983,30 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire039MultipartFileWithPngExtensionSetsImagePngContentType() {
+  @Tag("serializationwire039")
+  @DisplayName("multipart file with png extension sets image png content type")
+  void multipartFileWithPngExtensionSetsImagePngContentType() {
     assertEquals("image/png", DefaultApiClient.guessMimeTypeFromName("image.png"));
   }
 
   @Test
-  void bhvSerializationWire036IsCaseInsensitiveOnTheExtension() {
+  @Tag("serializationwire036")
+  @DisplayName("is case insensitive on the extension")
+  void isCaseInsensitiveOnTheExtension() {
     assertEquals("image/png", DefaultApiClient.guessMimeTypeFromName("IMAGE.PNG"));
   }
 
   @Test
-  void bhvSerializationWire038MultipartFileWithPdfExtensionSetsApplicationPdfContentType() {
+  @Tag("serializationwire038")
+  @DisplayName("multipart file with pdf extension sets application pdf content type")
+  void multipartFileWithPdfExtensionSetsApplicationPdfContentType() {
     assertEquals("application/pdf", DefaultApiClient.guessMimeTypeFromName("doc.pdf"));
   }
 
   @Test
-  void bhvSerializationWire040MultipartFileWithoutExtensionDefaultsToOctetStream() {
+  @Tag("serializationwire040")
+  @DisplayName("multipart file without extension defaults to octet stream")
+  void multipartFileWithoutExtensionDefaultsToOctetStream() {
     assertEquals("application/octet-stream", DefaultApiClient.guessMimeTypeFromName("blob"));
   }
 
@@ -1849,8 +2030,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire037MultipartFilePartContentTypeFollowsTheFilenameExtension()
-      throws Exception {
+  @Tag("serializationwire037")
+  @DisplayName("multipart file part content type follows the filename extension")
+  void multipartFilePartContentTypeFollowsTheFilenameExtension() throws Exception {
     byte[] raw = new byte[] {(byte) 0x89, 'P', 'N', 'G'};
     String part = renderMultipartPart("avatar.png", raw);
     assertTrue(
@@ -1862,8 +2044,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc098ACallerStreamUsedAsAMultipartPartIsReadIntoTheBodyAndNeverClosedByTheSDK()
-      throws Exception {
+  @Tag("misc098")
+  @DisplayName(
+      "a caller stream used as a multipart part is read into the body and never closed by the SDK")
+  void callerStreamUsedAsAMultipartPartIsReadIntoTheBodyAndNeverClosedByTheSDK() throws Exception {
     java.util.concurrent.atomic.AtomicBoolean closed =
         new java.util.concurrent.atomic.AtomicBoolean();
     java.io.InputStream stream =
@@ -1880,7 +2064,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport061ACallerSuppliedStreamIsLeftOpenAfterTheRequestBodyIsSent() throws Exception {
+  @Tag("transport061")
+  @DisplayName("a caller supplied stream is left open after the request body is sent")
+  void callerSuppliedStreamIsLeftOpenAfterTheRequestBodyIsSent() throws Exception {
     java.util.concurrent.atomic.AtomicBoolean closed =
         new java.util.concurrent.atomic.AtomicBoolean();
     java.io.InputStream body =
@@ -1905,8 +2091,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire056AnUnknownFileExtensionFallsBackToApplicationOctetStream()
-      throws Exception {
+  @Tag("serializationwire056")
+  @DisplayName("an unknown file extension falls back to application octet stream")
+  void anUnknownFileExtensionFallsBackToApplicationOctetStream() throws Exception {
     String part = renderMultipartPart("blob", new byte[] {1, 2, 3});
     assertTrue(
         part.contains("Content-Type: application/octet-stream"),
@@ -1914,8 +2101,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerialization057AMultipartFieldOrFileNameWithANULByteOrLineBreakIsRefusedBeforeSending()
-      throws Exception {
+  @Tag("serialization057")
+  @DisplayName(
+      "a multipart field or file name with ANUL byte or line break is refused before sending")
+  void multipartFieldOrFileNameWithANULByteOrLineBreakIsRefusedBeforeSending() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(200, ""), hits);
     try {
@@ -1936,8 +2125,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerialization058AMultipartPartWithNoFilenameIsSentAsApplicationOctetStream()
-      throws Exception {
+  @Tag("serialization058")
+  @DisplayName("a multipart part with no filename is sent as application octet stream")
+  void multipartPartWithNoFilenameIsSentAsApplicationOctetStream() throws Exception {
     java.io.File blob = java.io.File.createTempFile("blob", "");
     blob.deleteOnExit();
     java.nio.file.Files.write(blob.toPath(), new byte[] {1, 2, 3});
@@ -1950,9 +2140,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvSerialization059AByteStreamOrRawBinaryValueSentAsAMultipartPartIsAFilePartWithExactlyItsBytes()
-          throws Exception {
+  @Tag("serialization059")
+  @DisplayName(
+      "a byte stream or raw binary value sent as a multipart part is a file part with exactly its"
+          + " bytes")
+  void byteStreamOrRawBinaryValueSentAsAMultipartPartIsAFilePartWithExactlyItsBytes()
+      throws Exception {
     byte[] payload = new byte[] {0, (byte) 0xFF, '\r', '\n', 'A'};
     DefaultApiClient client = new DefaultApiClient();
     java.lang.reflect.Method method =
@@ -1973,8 +2166,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerialization060AModelSentAsAMultipartPartDeclaresTheApplicationJsonMediaType()
-      throws Exception {
+  @Tag("serialization060")
+  @DisplayName("a model sent as a multipart part declares the application json media type")
+  void modelSentAsAMultipartPartDeclaresTheApplicationJsonMediaType() throws Exception {
     MultipartModelPart metadata = new MultipartModelPart();
     metadata.isEnabled = false;
 
@@ -1986,8 +2180,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire049MultipartRawBytesPartReusesFieldNameAsFilenameWithOctetStream()
-      throws Exception {
+  @Tag("serializationwire049")
+  @DisplayName("multipart raw bytes part reuses field name as filename with octet stream")
+  void multipartRawBytesPartReusesFieldNameAsFilenameWithOctetStream() throws Exception {
     String part = renderMultipartPart("file", new byte[] {0x00, 0x01, 0x02});
     assertTrue(
         part.contains("name=\"file\""),
@@ -2001,8 +2196,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire048MultipartPrimitivePartsArePlainTextAndOnlyModelsAreJson()
-      throws Exception {
+  @Tag("serializationwire048")
+  @DisplayName("multipart primitive parts are plain text and only models are json")
+  void multipartPrimitivePartsArePlainTextAndOnlyModelsAreJson() throws Exception {
     assertEquals(
         "--BOUNDARY\r\nContent-Disposition: form-data; name=\"flag\"\r\n\r\ntrue\r\n",
         renderMultipartPart("flag", true));
@@ -2030,8 +2226,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire045MultipartModelPartUsesWirePropertyNamesAndDateTimeFormat()
-      throws Exception {
+  @Tag("serializationwire045")
+  @DisplayName("multipart model part uses wire property names and date time format")
+  void multipartModelPartUsesWirePropertyNamesAndDateTimeFormat() throws Exception {
     MultipartModelPart metadata = new MultipartModelPart();
     metadata.isEnabled = true;
     metadata.recordedAt = java.time.OffsetDateTime.parse("2020-01-02T03:04:05.123Z");
@@ -2058,7 +2255,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire046MultipartNonAsciiFieldNamePreservedAsUtf8() throws Exception {
+  @Tag("serializationwire046")
+  @DisplayName("multipart non ascii field name preserved as utf 8")
+  void multipartNonAsciiFieldNamePreservedAsUtf8() throws Exception {
     String fieldName = "imágé";
     String part = renderMultipartPart(fieldName, "value");
     assertTrue(
@@ -2067,7 +2266,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire044MultipartFilenameNonAsciiEmitsRfc5987() {
+  @Tag("serializationwire044")
+  @DisplayName("multipart filename non ascii emits rfc 5987")
+  void multipartFilenameNonAsciiEmitsRfc5987() {
     String directive = DefaultApiClient.buildFilenameDirective("日本.pdf");
     assertTrue(directive.contains("filename*=UTF-8''"));
     assertTrue(directive.contains("%E6%97%A5%E6%9C%AC"));
@@ -2075,21 +2276,27 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava005ANonASCIIMultipartFilenameGetsAnRFC5987FilenameStar() {
+  @Tag("langjava005")
+  @DisplayName("a non ASCII multipart filename gets an RFC 5987 filename star")
+  void nonASCIIMultipartFilenameGetsAnRFC5987FilenameStar() {
     String directive = DefaultApiClient.buildFilenameDirective("日本 *~.pdf");
     assertEquals(
         "filename=\"__ *~.pdf\"; filename*=UTF-8''%E6%97%A5%E6%9C%AC%20%2A~.pdf", directive);
   }
 
   @Test
-  void bhvSerializationWire041MultipartFilenameAsciiOnlyOmitsFilenameStar() {
+  @Tag("serializationwire041")
+  @DisplayName("multipart filename ascii only omits filename star")
+  void multipartFilenameAsciiOnlyOmitsFilenameStar() {
     String directive = DefaultApiClient.buildFilenameDirective("file.png");
     assertEquals("filename=\"file.png\"", directive);
     assertFalse(directive.contains("filename*="));
   }
 
   @Test
-  void bhvSerializationWire028ANonBMPCharacterInAMultipartFilenameBecomesOneUnderscore() {
+  @Tag("serializationwire028")
+  @DisplayName("a non BMP character in a multipart filename becomes one underscore")
+  void nonBMPCharacterInAMultipartFilenameBecomesOneUnderscore() {
     {
       assertEquals(
           "filename=\"_.png\"; filename*=UTF-8''%F0%9F%98%80.png",
@@ -2112,15 +2319,19 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvSerialization056QuotesAndBackslashesInMultipartNamesAreEscapedSoThePartHeaderStaysWellFormed()
-          throws Exception {
+  @Tag("serialization056")
+  @DisplayName(
+      "quotes and backslashes in multipart names are escaped so the part header stays well formed")
+  void quotesAndBackslashesInMultipartNamesAreEscapedSoThePartHeaderStaysWellFormed()
+      throws Exception {
     String part = renderMultipartPart("a\"b\\c", "x");
     assertTrue(part.contains("name=\"a\\\"b\\\\c\""), part);
   }
 
   @Test
-  void bhvSerializationWire042MultipartFilenameBackslashEscapesQuotes() {
+  @Tag("serializationwire042")
+  @DisplayName("multipart filename backslash escapes quotes")
+  void multipartFilenameBackslashEscapesQuotes() {
     String directive = DefaultApiClient.buildFilenameDirective("a\"b.txt");
     assertTrue(directive.contains("a\\\"b.txt"));
   }
@@ -2137,7 +2348,10 @@ class DefaultApiClientUnitTest {
         "plain.txt | filename=\"plain.txt\""
       })
   @Test
-  void bhvRedirects039ABodylessRequestIsFollowedAcrossARedirectFromHttpsToHttpSinceNoBodyIsSent() {
+  @Tag("redirects039")
+  @DisplayName(
+      "a bodyless request is followed across a redirect from https to http since no body is sent")
+  void bodylessRequestIsFollowedAcrossARedirectFromHttpsToHttpSinceNoBodyIsSent() {
     java.net.URI https = java.net.URI.create("https://api.example.com/start");
     java.net.URI http = java.net.URI.create("http://api.example.com/next");
     assertFalse(DefaultApiClient.shouldRefuseHttpsToHttpBodyReplay(https, http, 307, false));
@@ -2145,7 +2359,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects041A301302Or303ThatTurnsAPOSTIntoAGETSendsNoContentLengthOrContentType() {
+  @Tag("redirects041")
+  @DisplayName("a 301302 or 303 that turns APOST into AGET sends no content length or content type")
+  void a301302Or303ThatTurnsAPOSTIntoAGETSendsNoContentLengthOrContentType() {
     for (int status : new int[] {301, 302, 303}) {
       RecordingHttpClient transport = redirectingOnceTo(status, "/landed");
       DefaultApiClient client =
@@ -2161,7 +2377,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects042A307RedirectOfABodylessPOSTStaysAPOSTAndSendsContentLengthZero() {
+  @Tag("redirects042")
+  @DisplayName("a 307 redirect of a bodyless POST stays APOST and sends content length zero")
+  void a307RedirectOfABodylessPOSTStaysAPOSTAndSendsContentLengthZero() {
     RecordingHttpClient transport = redirectingOnceTo(307, "/landed");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -2173,8 +2391,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvRedirects043ARelativeLocationIsResolvedAgainstTheURLOfTheRequestThatReceivedTheRedirect() {
+  @Tag("redirects043")
+  @DisplayName(
+      "a relative location is resolved against the URL of the request that received the redirect")
+  void relativeLocationIsResolvedAgainstTheURLOfTheRequestThatReceivedTheRedirect() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder =
         request ->
@@ -2189,9 +2409,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvRedirects044OnACrossOriginRedirectTheSDKKeepsItsOwnProxyCredentialAndDropsAuthorizationHeaders()
-          throws Exception {
+  @Tag("redirects044")
+  @DisplayName(
+      "on a cross origin redirect the SDK keeps its own proxy credential and drops authorization"
+          + " headers")
+  void onACrossOriginRedirectTheSDKKeepsItsOwnProxyCredentialAndDropsAuthorizationHeaders()
+      throws Exception {
     final java.util.concurrent.atomic.AtomicReference<String> seenProxyAuth =
         new java.util.concurrent.atomic.AtomicReference<>("__unset__");
     final java.util.concurrent.atomic.AtomicReference<String> seenAuth =
@@ -2249,7 +2472,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire043MultipartFilenameCrlfRejected() {
+  @Tag("serializationwire043")
+  @DisplayName("multipart filename crlf rejected")
+  void multipartFilenameCrlfRejected() {
     assertThrows(
         IllegalArgumentException.class,
         () -> DefaultApiClient.validateMultipartFilename("a\rb.pdf"));
@@ -2264,14 +2489,18 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire050RejectsMultipartFilenameContainingNUL() {
+  @Tag("serializationwire050")
+  @DisplayName("rejects multipart filename containing NUL")
+  void rejectsMultipartFilenameContainingNUL() {
     assertThrows(
         IllegalArgumentException.class,
         () -> DefaultApiClient.validateMultipartFilename("a\0b.pdf"));
   }
 
   @Test
-  void bhvTransport056SensitiveHeaderNamesIncludesApiKeyHeaderNames() {
+  @Tag("transport056")
+  @DisplayName("sensitive header names includes api key header names")
+  void sensitiveHeaderNamesIncludesApiKeyHeaderNames() {
     assertTrue(
         DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("x-api-key"),
         "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-api-key'");
@@ -2284,7 +2513,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects011ApiKeyHeaderStrippedOnCrossOriginRedirect() throws Exception {
+  @Tag("redirects011")
+  @DisplayName("api key header stripped on cross origin redirect")
+  void apiKeyHeaderStrippedOnCrossOriginRedirect() throws Exception {
     // A spec-declared apiKey-in-header credential must be dropped when the
     // manual redirect loop follows a cross-origin 307. Use the first harvested
     // apiKey header name for the assertion.
@@ -2333,7 +2564,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects008ReturnsRedirectWhenDisabled() throws Exception {
+  @Tag("redirects008")
+  @DisplayName("returns redirect when disabled")
+  void returnsRedirectWhenDisabled() throws Exception {
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().followRedirects(false).build());
     ApiHttpResponse response =
@@ -2343,8 +2576,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects010A3xxWhoseLocationIsAbsentOrUnparseableComesBackAsTheRedirectResponse()
-      throws Exception {
+  @Tag("redirects010")
+  @DisplayName("a 3 xx whose location is absent or unparseable comes back as the redirect response")
+  void a3xxWhoseLocationIsAbsentOrUnparseableComesBackAsTheRedirectResponse() throws Exception {
     // A Location that cannot be parsed leaves nothing to follow, exactly like a
     // missing one: the 3xx is the terminal response.
     DefaultApiClient client =
@@ -2355,7 +2589,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects013KeepsAuthorizationAndCookieOnASameOriginRedirect() throws Exception {
+  @Tag("redirects013")
+  @DisplayName("keeps authorization and cookie on a same origin redirect")
+  void keepsAuthorizationAndCookieOnASameOriginRedirect() throws Exception {
     final Map<String, String> seen = new java.util.concurrent.ConcurrentHashMap<>();
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -2395,7 +2631,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects019RedirectRefusalMessagesNeverCarryAQueryParameterCredential() {
+  @Tag("redirects019")
+  @DisplayName("redirect refusal messages never carry a query parameter credential")
+  void redirectRefusalMessagesNeverCarryAQueryParameterCredential() {
     String url = "https://api.example.invalid/x?api_key=secret-value";
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.scripted =
@@ -2420,7 +2658,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects021A307IsReturnedVerbatimWhenRedirectsAreTurnedOffForTheCall() throws Exception {
+  @Tag("redirects021")
+  @DisplayName("a 307 is returned verbatim when redirects are turned off for the call")
+  void a307IsReturnedVerbatimWhenRedirectsAreTurnedOffForTheCall() throws Exception {
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().followRedirects(true).build());
     ApiHttpResponse response =
@@ -2429,8 +2669,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects025StripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect()
-      throws Exception {
+  @Tag("redirects025")
+  @DisplayName("strips default headers and credential named headers on a cross origin redirect")
+  void stripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect() throws Exception {
     final Map<String, String> seen = new java.util.concurrent.ConcurrentHashMap<>();
     HttpServer target = HttpServer.create(new InetSocketAddress(0), 0);
     target.createContext(
@@ -2480,7 +2721,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors038ABodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0() {
+  @Tag("errors038")
+  @DisplayName("a body truncated after the headers throws network error with status 0")
+  void bodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0() {
     DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
     com.example.petstore.errors.NetworkException ex =
         assertThrowsExactly(
@@ -2490,7 +2733,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors043WrapsABodyReadFailureInNetworkException() {
+  @Tag("errors043")
+  @DisplayName("wraps a body read failure in network exception")
+  void wrapsABodyReadFailureInNetworkException() {
     DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
     com.example.petstore.errors.NetworkException ex =
         assertThrowsExactly(
@@ -2500,7 +2745,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors057ANetworkFailureErrorCarriesTheRequestMethodAndPath() {
+  @Tag("errors057")
+  @DisplayName("a network failure error carries the request method and path")
+  void networkFailureErrorCarriesTheRequestMethodAndPath() {
     DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
     com.example.petstore.errors.NetworkException ex =
         assertThrowsExactly(
@@ -2511,7 +2758,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors040MalformedRequestURLRaisesArgumentError() {
+  @Tag("errors040")
+  @DisplayName("malformed request URL raises argument error")
+  void malformedRequestURLRaisesArgumentError() {
     DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
     assertThrowsExactly(
         IllegalArgumentException.class,
@@ -2519,7 +2768,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects022A308IsReturnedVerbatimWhenRedirectsAreTurnedOffForTheCall() throws Exception {
+  @Tag("redirects022")
+  @DisplayName("a 308 is returned verbatim when redirects are turned off for the call")
+  void a308IsReturnedVerbatimWhenRedirectsAreTurnedOffForTheCall() throws Exception {
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response =
@@ -2531,8 +2782,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects023ReturnsTheLast3xxWithoutALocationWhenTheRedirectBudgetIsUsedUp()
-      throws Exception {
+  @Tag("redirects023")
+  @DisplayName("returns the last 3 xx without a location when the redirect budget is used up")
+  void returnsTheLast3xxWithoutALocationWhenTheRedirectBudgetIsUsedUp() throws Exception {
     // A 3xx with no Location header leaves the loop with budget to spare: it
     // is a terminal response, not an exhausted redirect budget.
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
@@ -2544,8 +2796,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc127ALocationHoldingOnlyAQueryKeepsTheRedirectedPathAndReplacesItsQuery()
-      throws Exception {
+  @Tag("misc127")
+  @DisplayName("a location holding only a query keeps the redirected path and replaces its query")
+  void locationHoldingOnlyAQueryKeepsTheRedirectedPathAndReplacesItsQuery() throws Exception {
     // RFC 3986 section 5.2: a query-only reference swaps the query and keeps the
     // path; java.net.URI.resolve (RFC 2396) would have requested the directory.
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
@@ -2557,7 +2810,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects018RaisesApiErrorWhenTheRedirectBudgetIsExhausted() throws Exception {
+  @Tag("redirects018")
+  @DisplayName("raises api error when the redirect budget is exhausted")
+  void raisesApiErrorWhenTheRedirectBudgetIsExhausted() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().followRedirects(true).maxRedirects(2).build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -2571,7 +2826,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries017HttpsToHttpDowngradeRefusesBodyReplayOn307() {
+  @Tag("retries017")
+  @DisplayName("https to http downgrade refuses body replay on 307")
+  void httpsToHttpDowngradeRefusesBodyReplayOn307() {
     // D16: a 307 from https to http would send the body in cleartext.
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.scripted =
@@ -2598,12 +2855,18 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries010A307FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed() {
+  @Tag("retries010")
+  @DisplayName(
+      "a 307 from https to http with a body raises an error since the body is never replayed")
+  void a307FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed() {
     assertHttpsToHttpBodyIsRefused(307);
   }
 
   @Test
-  void bhvRetries011A308FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed() {
+  @Tag("retries011")
+  @DisplayName(
+      "a 308 from https to http with a body raises an error since the body is never replayed")
+  void a308FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyIsNeverReplayed() {
     assertHttpsToHttpBodyIsRefused(308);
   }
 
@@ -2630,8 +2893,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects031A3xxResponseWithoutALocationHeaderIsReturnedUnchangedInsteadOfFailing()
-      throws Exception {
+  @Tag("redirects031")
+  @DisplayName("a 3 xx response without a location header is returned unchanged instead of failing")
+  void a3xxResponseWithoutALocationHeaderIsReturnedUnchangedInsteadOfFailing() throws Exception {
     // D70: "too many redirects" needs a Location to follow; a bare 3xx is returned.
     TransportOptions transport =
         TransportOptions.builder().followRedirects(true).maxRedirects(0).build();
@@ -2642,7 +2906,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects026ThrowsApiExceptionWhenMaxRedirectsIsExceeded() throws Exception {
+  @Tag("redirects026")
+  @DisplayName("throws api exception when max redirects is exceeded")
+  void throwsApiExceptionWhenMaxRedirectsIsExceeded() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().followRedirects(true).maxRedirects(0).build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -2654,7 +2920,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects020ARedirectToANonHttpOrHttpsSchemeRaisesAnAPIException() throws ApiException {
+  @Tag("redirects020")
+  @DisplayName("a redirect to a non http or https scheme raises an API exception")
+  void redirectToANonHttpOrHttpsSchemeRaisesAnAPIException() throws ApiException {
     // A refused redirect is a response that arrived but could not be used:
     // ApiException carrying the redirect's real status, never NetworkException.
     TransportOptions transport = TransportOptions.builder().followRedirects(true).build();
@@ -2673,7 +2941,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava006AnInterruptedCallerThreadSurfacesAsACancellationExceptionNeverAsAnSDKError()
+  @Tag("langjava006")
+  @DisplayName(
+      "an interrupted caller thread surfaces as a cancellation exception never as an SDK error")
+  void anInterruptedCallerThreadSurfacesAsACancellationExceptionNeverAsAnSDKError()
       throws Exception {
     // Thread interruption is Java's cancellation signal: it must surface as
     // the platform's CancellationException (the InterruptedException as its
@@ -2701,7 +2972,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLifecycle023CallingSendAfterCloseThrowsTheInvalidStateError() throws Exception {
+  @Tag("lifecycle023")
+  @DisplayName("calling send after close throws the invalid state error")
+  void callingSendAfterCloseThrowsTheInvalidStateError() throws Exception {
     // Using a client after close() is a wrong call order: the built-in
     // invalid-state error, not an SDK error.
     DefaultApiClient client = new DefaultApiClient();
@@ -2716,9 +2989,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvRetries047AllAttemptsAndTheirWaitsStayWithinTheCallersTimeoutAndAnOverrunningWaitIsSkipped()
-          throws Exception {
+  @Tag("retries047")
+  @DisplayName(
+      "all attempts and their waits stay within the callers timeout and an overrunning wait is"
+          + " skipped")
+  void allAttemptsAndTheirWaitsStayWithinTheCallersTimeoutAndAnOverrunningWaitIsSkipped()
+      throws Exception {
     // D76: the one retry after "header parser received no bytes" shares the end-to-end
     // budget. The first connection is held 1.5 s and dropped without a byte; the second is
     // never answered. With a 2 s budget the call ends near 2 s, not near 3.5 s.
@@ -2753,7 +3029,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava007OnlyIdempotentMethodsIncludingQUERYAreReplayableOnADroppedConnection() {
+  @Tag("langjava007")
+  @DisplayName("only idempotent methods including QUERY are replayable on a dropped connection")
+  void onlyIdempotentMethodsIncludingQUERYAreReplayableOnADroppedConnection() {
     assertTrue(DefaultApiClient.isIdempotentMethod("QUERY"));
     assertTrue(DefaultApiClient.isIdempotentMethod("put"));
     assertFalse(DefaultApiClient.isIdempotentMethod("POST"));
@@ -2761,7 +3039,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport026ACallersLowerCaseAcceptEncodingSuppressesTheSDKsOwn() throws Exception {
+  @Tag("transport026")
+  @DisplayName("a callers lower case accept encoding suppresses the SD ks own")
+  void callersLowerCaseAcceptEncodingSuppressesTheSDKsOwn() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest(
@@ -2772,7 +3052,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport045KeepsACallerSuppliedAcceptEncoding() throws Exception {
+  @Tag("transport045")
+  @DisplayName("keeps a caller supplied accept encoding")
+  void keepsACallerSuppliedAcceptEncoding() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest(
@@ -2783,15 +3065,18 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire033DecodesResponseBodyUsingDeclaredCharset() throws Exception {
+  @Tag("serializationwire033")
+  @DisplayName("decodes response body using declared charset")
+  void decodesResponseBodyUsingDeclaredCharset() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/latin1", Map.of(), null);
     assertEquals("é", response.body());
   }
 
   @Test
-  void bhvSerialization055TheCharsetInAResponseContentTypeIsHonouredMatchedByParameterNameOnly()
-      throws Exception {
+  @Tag("serialization055")
+  @DisplayName("the charset in a response content type is honoured matched by parameter name only")
+  void theCharsetInAResponseContentTypeIsHonouredMatchedByParameterNameOnly() throws Exception {
     // A parameter that only ends in "charset" is not the charset, so the UTF-8 body decodes as
     // UTF-8.
     HttpServer suffixed = HttpServer.create(new InetSocketAddress(0), 0);
@@ -2821,14 +3106,18 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire034DefaultsToUTF8WhenNoCharsetIsDeclared() throws Exception {
+  @Tag("serializationwire034")
+  @DisplayName("defaults to UTF 8 when no charset is declared")
+  void defaultsToUTF8WhenNoCharsetIsDeclared() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/utf8-default", Map.of(), null);
     assertEquals("héllo", response.body());
   }
 
   @Test
-  void bhvSerializationWire035FallsBackToUtf8WhenCharsetIsUnknown() throws Exception {
+  @Tag("serializationwire035")
+  @DisplayName("falls back to utf 8 when charset is unknown")
+  void fallsBackToUtf8WhenCharsetIsUnknown() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     // Must not throw despite the unknown charset.
     ApiHttpResponse response =
@@ -2837,7 +3126,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire030DecodesABigEndianBOMUtf16BodyAsBigEndian() throws Exception {
+  @Tag("serializationwire030")
+  @DisplayName("decodes a big endian BOM utf 16 body as big endian")
+  void decodesABigEndianBOMUtf16BodyAsBigEndian() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/utf16-bom", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -2845,7 +3136,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire031DecodesBomLessUtf16BodyAsBigEndian() throws Exception {
+  @Tag("serializationwire031")
+  @DisplayName("decodes bom less utf 16 body as big endian")
+  void decodesBomLessUtf16BodyAsBigEndian() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/utf16-no-bom", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -2860,7 +3153,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire054DecodesALittleEndianBOMUtf16BodyAsLittleEndian() throws Exception {
+  @Tag("serializationwire054")
+  @DisplayName("decodes a little endian BOM utf 16 body as little endian")
+  void decodesALittleEndianBOMUtf16BodyAsLittleEndian() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/utf16-le-bom", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -2869,7 +3164,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationObject183HandlesNull() throws Exception {
+  @Tag("serializationobject183")
+  @DisplayName("handles null")
+  void handlesNull() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/utf8-default", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -2877,7 +3174,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport030AGzipContentEncodingOverAPlaintextBodySurfacesAnAPIError() {
+  @Tag("transport030")
+  @DisplayName("a gzip content encoding over a plaintext body surfaces an API error")
+  void gzipContentEncodingOverAPlaintextBodySurfacesAnAPIError() {
     // Gap AL: a response that advertises `Content-Encoding: gzip` but carries
     // non-gzip plain bytes must surface a typed ApiException — never crash
     // unconditionally and never silently hand back corrupted/garbage bytes.
@@ -2904,7 +3203,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors042SurfacesApiErrorForAnUnsupportedContentEncoding() {
+  @Tag("errors042")
+  @DisplayName("surfaces api error for an unsupported content encoding")
+  void surfacesApiErrorForAnUnsupportedContentEncoding() {
     // An unrecognised Content-Encoding the client cannot decode must surface a
     // typed ApiException (carrying the real status 200), not hand back the body
     // still encoded. Matches csharp/elixir and the documented ApiException
@@ -2979,7 +3280,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava008APOSTWhoseConnectionDropsBeforeAnyResponseIsSentOnceAndRaisesANetworkError()
+  @Tag("langjava008")
+  @DisplayName(
+      "APOST whose connection drops before any response is sent once and raises a network error")
+  void apostWhoseConnectionDropsBeforeAnyResponseIsSentOnceAndRaisesANetworkError()
       throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       java.util.concurrent.atomic.AtomicInteger accepted = dropConnections(silent);
@@ -2994,7 +3298,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava009AGETWhoseConnectionDropsBeforeAnyResponseIsReplayedOnce() throws Exception {
+  @Tag("langjava009")
+  @DisplayName("AGET whose connection drops before any response is replayed once")
+  void agetWhoseConnectionDropsBeforeAnyResponseIsReplayedOnce() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       java.util.concurrent.atomic.AtomicInteger accepted = dropConnections(silent);
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/read";
@@ -3008,7 +3314,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport075ZstdFrameWithoutContentSizeDecodesBeyondFourToOne() throws Exception {
+  @Tag("transport075")
+  @DisplayName("zstd frame without content size decodes beyond four to one")
+  void zstdFrameWithoutContentSizeDecodesBeyondFourToOne() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/zstd-streaming", Map.of(), null);
@@ -3017,9 +3325,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvTransport801ARegisteredDecoderIsAdvertisedInAcceptEncodingAfterTheBuiltInCodecsAndDecodesIt()
-          throws Exception {
+  @Tag("transport801")
+  @DisplayName(
+      "a registered decoder is advertised in accept encoding after the built in codecs and decodes"
+          + " it")
+  void registeredDecoderIsAdvertisedInAcceptEncodingAfterTheBuiltInCodecsAndDecodesIt()
+      throws Exception {
     TransportOptions options =
         TransportOptions.builder()
             .contentDecoder(
@@ -3040,7 +3351,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport035DecompressesAZlibWrappedDeflateResponse() throws Exception {
+  @Tag("transport035")
+  @DisplayName("decompresses a zlib wrapped deflate response")
+  void decompressesAZlibWrappedDeflateResponse() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/content-encoding-deflate", Map.of(), null);
@@ -3051,7 +3364,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport034DecompressesAValidGzipEncodedResponseBody() throws Exception {
+  @Tag("transport034")
+  @DisplayName("decompresses a valid gzip encoded response body")
+  void decompressesAValidGzipEncodedResponseBody() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/content-encoding-gzip", Map.of(), null);
@@ -3060,8 +3375,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport027ADecodedBodyDropsTheContentEncodingAndContentLengthHeaders()
-      throws Exception {
+  @Tag("transport027")
+  @DisplayName("a decoded body drops the content encoding and content length headers")
+  void decodedBodyDropsTheContentEncodingAndContentLengthHeaders() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/content-encoding-gzip", Map.of(), null);
@@ -3071,7 +3387,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport049RawHeaderlessDeflateSurfacesApiExceptionWithTheRealStatus() {
+  @Tag("transport049")
+  @DisplayName("raw headerless deflate surfaces api exception with the real status")
+  void rawHeaderlessDeflateSurfacesApiExceptionWithTheRealStatus() {
     DefaultApiClient client = new DefaultApiClient();
     ApiException ex =
         assertThrowsExactly(
@@ -3086,8 +3404,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSerializationWire029AdvertisesTheCodecsItCanDecodeInAcceptEncodingByDefault()
-      throws Exception {
+  @Tag("serializationwire029")
+  @DisplayName("advertises the codecs it can decode in accept encoding by default")
+  void advertisesTheCodecsItCanDecodeInAcceptEncodingByDefault() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
     assertEquals(200, response.statusCode());
@@ -3097,7 +3416,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava010AConnectionClosedAfterTheHeadersRaisesANetworkExceptionWithTheOriginalCause()
+  @Tag("langjava010")
+  @DisplayName(
+      "a connection closed after the headers raises a network exception with the original cause")
+  void connectionClosedAfterTheHeadersRaisesANetworkExceptionWithTheOriginalCause()
       throws Exception {
     // The status line and headers arrive, promising 100 bytes; three follow
     // and the connection closes. That is a transport failure with no usable
@@ -3146,7 +3468,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport074AResponseCompressedWithAnUninstalledCodecRaisesAnErrorNotTheEncodedBody() {
+  @Tag("transport074")
+  @DisplayName(
+      "a response compressed with an uninstalled codec raises an error not the encoded body")
+  void responseCompressedWithAnUninstalledCodecRaisesAnErrorNotTheEncodedBody() {
     IOException ex =
         assertThrowsExactly(
             IOException.class,
@@ -3159,7 +3484,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava011AZstdBodyWithAMissingDecoderLibraryNamesTheLibraryNotTheEncodedBytes() {
+  @Tag("langjava011")
+  @DisplayName("a zstd body with a missing decoder library names the library not the encoded bytes")
+  void zstdBodyWithAMissingDecoderLibraryNamesTheLibraryNotTheEncodedBytes() {
     IOException ex =
         assertThrowsExactly(
             IOException.class,
@@ -3171,7 +3498,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava012ACorruptZstdBodyRaisesADecodingErrorThatDoesNotBlameAMissingLibrary() {
+  @Tag("langjava012")
+  @DisplayName("a corrupt zstd body raises a decoding error that does not blame a missing library")
+  void corruptZstdBodyRaisesADecodingErrorThatDoesNotBlameAMissingLibrary() {
     IOException ex =
         assertThrows(
             IOException.class,
@@ -3185,7 +3514,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport037EmptyGzipBodyPassesThroughAsEmpty() throws Exception {
+  @Tag("transport037")
+  @DisplayName("empty gzip body passes through as empty")
+  void emptyGzipBodyPassesThroughAsEmpty() throws Exception {
     // Gap AL: a zero-byte body declared `Content-Encoding: gzip` has nothing to
     // inflate. The decompressor must return the empty body unchanged, never
     // raise on the absent gzip stream.
@@ -3197,7 +3528,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport033AContentEncodingOfIdentityPassesTheBodyThroughUndecoded() throws Exception {
+  @Tag("transport033")
+  @DisplayName("a content encoding of identity passes the body through undecoded")
+  void contentEncodingOfIdentityPassesTheBodyThroughUndecoded() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/content-encoding-identity", Map.of(), null);
@@ -3208,7 +3541,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects012CrossOriginRedirectStripsSensitiveHeaders() throws Exception {
+  @Tag("redirects012")
+  @DisplayName("cross origin redirect strips sensitive headers")
+  void crossOriginRedirectStripsSensitiveHeaders() throws Exception {
     // A second server on a different port is a different origin, so the
     // manual redirect loop must drop every credential header but keep
     // non-sensitive headers when following the 307 to it.
@@ -3263,7 +3598,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects024SameOriginRedirectKeepsSensitiveHeaders() throws Exception {
+  @Tag("redirects024")
+  @DisplayName("same origin redirect keeps sensitive headers")
+  void sameOriginRedirectKeepsSensitiveHeaders() throws Exception {
     final Map<String, String> seen = new java.util.concurrent.ConcurrentHashMap<>();
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -3332,7 +3669,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries038A503IsSentAgainUntilItSucceeds() throws Exception {
+  @Tag("retries038")
+  @DisplayName("a 503 is sent again until it succeeds")
+  void a503IsSentAgainUntilItSucceeds() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n <= 2 ? new Reply(503, "0") : new Reply(200, ""), hits);
@@ -3347,7 +3686,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries024StopsAfterMaxRetriesAndReturnsTheLastResponse() throws Exception {
+  @Tag("retries024")
+  @DisplayName("stops after max retries and returns the last response")
+  void stopsAfterMaxRetriesAndReturnsTheLastResponse() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
@@ -3361,7 +3702,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries018MaxRetries0SendsTheRequestOnce() throws Exception {
+  @Tag("retries018")
+  @DisplayName("max retries 0 sends the request once")
+  void maxRetries0SendsTheRequestOnce() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
@@ -3375,7 +3718,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries021RetriesExactlyTheRetryableStatuses() throws Exception {
+  @Tag("retries021")
+  @DisplayName("retries exactly the retryable statuses")
+  void retriesExactlyTheRetryableStatuses() throws Exception {
     for (int status : new int[] {408, 409, 429, 500, 502, 503, 504, 599}) {
       var hits = new java.util.concurrent.atomic.AtomicInteger();
       HttpServer scripted =
@@ -3404,7 +3749,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries026WaitsForARetryAfterGivenInSeconds() throws Exception {
+  @Tag("retries026")
+  @DisplayName("waits for a retry after given in seconds")
+  void waitsForARetryAfterGivenInSeconds() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(429, "1") : new Reply(200, ""), hits);
@@ -3422,7 +3769,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries029FallsBackToTheBackoffWhenRetryAfterIsNotUnderstood() throws Exception {
+  @Tag("retries029")
+  @DisplayName("falls back to the backoff when retry after is not understood")
+  void fallsBackToTheBackoffWhenRetryAfterIsNotUnderstood() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "soon") : new Reply(200, ""), hits);
@@ -3444,7 +3793,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries023RetryAfterIsCappedAt60Seconds() {
+  @Tag("retries023")
+  @DisplayName("retry after is capped at 60 seconds")
+  void retryAfterIsCappedAt60Seconds() {
     java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
     assertEquals(0L, DefaultApiClient.retryAfterMillis("0", now));
     assertEquals(7000L, DefaultApiClient.retryAfterMillis(" 7 ", now));
@@ -3459,13 +3810,17 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries022RetryAfterAsAnHTTPDateIsHonoured() {
+  @Tag("retries022")
+  @DisplayName("retry after as an HTTP date is honoured")
+  void retryAfterAsAnHTTPDateIsHonoured() {
     java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
     assertEquals(5000L, DefaultApiClient.retryAfterMillis("Thu, 01 Jan 2026 00:00:05 GMT", now));
   }
 
   @Test
-  void bhvRetries030TheRetryBackoffJitterTakesAtMostAQuarterOffTheDelay() {
+  @Tag("retries030")
+  @DisplayName("the retry backoff jitter takes at most a quarter off the delay")
+  void theRetryBackoffJitterTakesAtMostAQuarterOffTheDelay() {
     assertEquals(500L, DefaultApiClient.backoffMillis(0, 0.0));
     assertEquals(375L, DefaultApiClient.backoffMillis(0, 1.0));
     assertEquals(8000L, DefaultApiClient.backoffMillis(9, 0.0));
@@ -3476,8 +3831,11 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvRetries041TheRetryBackoffStartsAtHalfASecondDoublesUpToEightSecondsAndHasUpTo25PercentJitter() {
+  @Tag("retries041")
+  @DisplayName(
+      "the retry backoff starts at half a second doubles up to eight seconds and has up to 25"
+          + " percent jitter")
+  void theRetryBackoffStartsAtHalfASecondDoublesUpToEightSecondsAndHasUpTo25PercentJitter() {
     long[] bases = {500L, 1000L, 2000L, 4000L, 8000L, 8000L};
     for (int retry = 0; retry < bases.length; retry++) {
       assertEquals(bases[retry], DefaultApiClient.backoffMillis(retry, 0.0), "retry " + retry);
@@ -3487,7 +3845,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries027BackoffDoublesFromHalfASecondToEightSecondsWithQuarterJitter() {
+  @Tag("retries027")
+  @DisplayName("backoff doubles from half a second to eight seconds with quarter jitter")
+  void backoffDoublesFromHalfASecondToEightSecondsWithQuarterJitter() {
     assertEquals(500L, DefaultApiClient.backoffMillis(0, 0.0));
     assertEquals(1000L, DefaultApiClient.backoffMillis(1, 0.0));
     assertEquals(2000L, DefaultApiClient.backoffMillis(2, 0.0));
@@ -3499,7 +3859,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries025TheRetriesNeverExtendTheEndToEndTimeout() throws Exception {
+  @Tag("retries025")
+  @DisplayName("the retries never extend the end to end timeout")
+  void theRetriesNeverExtendTheEndToEndTimeout() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "30"), hits);
     try {
@@ -3516,7 +3878,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries019Psr18TimeoutBudgetStartsAfreshForEveryCall() throws Exception {
+  @Tag("retries019")
+  @DisplayName("psr 18 timeout budget starts afresh for every call")
+  void psr18TimeoutBudgetStartsAfreshForEveryCall() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     /* Odd requests succeed and even ones answer 503 with a one-second Retry-After, so
      * each call sends one failing attempt, waits, and sends its retry. The first call is
@@ -3538,7 +3902,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries033TheLastNetworkErrorIsReportedOnceTheRetriesAreSpent() throws Exception {
+  @Tag("retries033")
+  @DisplayName("the last network error is reported once the retries are spent")
+  void theLastNetworkErrorIsReportedOnceTheRetriesAreSpent() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       java.util.concurrent.atomic.AtomicInteger accepted = dropConnections(silent);
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/resource";
@@ -3554,7 +3920,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries034AStringBodyIsSentAgainUnchangedOnEveryRetry() throws Exception {
+  @Tag("retries034")
+  @DisplayName("a string body is sent again unchanged on every retry")
+  void stringBodyIsSentAgainUnchangedOnEveryRetry() throws Exception {
     List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = HttpServer.create(new InetSocketAddress(0), 0);
@@ -3577,7 +3945,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries013ANetworkErrorBeforeAResponseIsRetried() throws Exception {
+  @Tag("retries013")
+  @DisplayName("a network error before a response is retried")
+  void networkErrorBeforeAResponseIsRetried() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       java.util.concurrent.atomic.AtomicInteger accepted = dropConnections(silent);
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/resource";
@@ -3591,7 +3961,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries042ATimeoutIsNotRetried() throws Exception {
+  @Tag("retries042")
+  @DisplayName("a timeout is not retried")
+  void timeoutIsNotRetried() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       var accepted = new java.util.concurrent.atomic.AtomicInteger();
       List<java.net.Socket> held = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -3626,7 +3998,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc163AOneShotStreamBodyIsNotReplayedOnRetryWhileTextBytesAndAbsentBodiesAre() {
+  @Tag("misc163")
+  @DisplayName(
+      "a one shot stream body is not replayed on retry while text bytes and absent bodies are")
+  void oneShotStreamBodyIsNotReplayedOnRetryWhileTextBytesAndAbsentBodiesAre() {
     assertTrue(DefaultApiClient.isReplayableBody(null));
     assertTrue(DefaultApiClient.isReplayableBody("text"));
     assertTrue(DefaultApiClient.isReplayableBody(new byte[] {1}));
@@ -3648,8 +4023,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries039EveryRetryIsAFreshRequestThatCarriesTheSameAuthenticationHeadersAgain()
-      throws Exception {
+  @Tag("retries039")
+  @DisplayName("every retry is a fresh request that carries the same authentication headers again")
+  void everyRetryIsAFreshRequestThatCarriesTheSameAuthenticationHeadersAgain() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(500, "0") : new Reply(200, ""), hits);
@@ -3669,7 +4045,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries028CancellingTheCallerDuringTheWaitStopsTheRetrying() throws Exception {
+  @Tag("retries028")
+  @DisplayName("cancelling the caller during the wait stops the retrying")
+  void cancellingTheCallerDuringTheWaitStopsTheRetrying() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "30"), hits);
     Thread caller = Thread.currentThread();
@@ -3704,8 +4082,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries004APerCallMaxRetriesReplacesTheTransportSettingForThatCallOnly()
-      throws Exception {
+  @Tag("retries004")
+  @DisplayName("a per call max retries replaces the transport setting for that call only")
+  void perCallMaxRetriesReplacesTheTransportSettingForThatCallOnly() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
@@ -3726,7 +4105,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries014APerCallMaxRetriesOf0DisablesTheRetriesTheTransportAllows() throws Exception {
+  @Tag("retries014")
+  @DisplayName("a per call max retries of 0 disables the retries the transport allows")
+  void perCallMaxRetriesOf0DisablesTheRetriesTheTransportAllows() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
@@ -3741,7 +4122,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport028APerCallTimeoutReplacesTheTransportTimeout() throws Exception {
+  @Tag("transport028")
+  @DisplayName("a per call timeout replaces the transport timeout")
+  void perCallTimeoutReplacesTheTransportTimeout() throws Exception {
     HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
     slow.createContext(
         "/",
@@ -3767,9 +4150,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvTransport094APerCallTimeoutBoundsTheWholeCallIncludingTheBodyAndATricklingBodyFailsInBudget()
-          throws Exception {
+  @Tag("transport094")
+  @DisplayName(
+      "a per call timeout bounds the whole call including the body and a trickling body fails in"
+          + " budget")
+  void perCallTimeoutBoundsTheWholeCallIncludingTheBodyAndATricklingBodyFailsInBudget()
+      throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -3797,8 +4183,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport095WithAResponseSizeLimitALargerBufferedBodyFailsWithTheTooLargeError()
-      throws Exception {
+  @Tag("transport095")
+  @DisplayName("with a response size limit a larger buffered body fails with the too large error")
+  void withAResponseSizeLimitALargerBufferedBodyFailsWithTheTooLargeError() throws Exception {
     byte[] body = new byte[4096];
     java.util.Arrays.fill(body, (byte) 'a');
     try (RawServer server =
@@ -3832,7 +4219,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport096WithAResponseSizeLimitASmallCompressedBodyThatInflatesPastItFailsTheSameWay()
+  @Tag("transport096")
+  @DisplayName(
+      "with a response size limit a small compressed body that inflates past it fails the same way")
+  void withAResponseSizeLimitASmallCompressedBodyThatInflatesPastItFailsTheSameWay()
       throws Exception {
     java.io.ByteArrayOutputStream compressed = new java.io.ByteArrayOutputStream();
     try (java.util.zip.GZIPOutputStream gzip = new java.util.zip.GZIPOutputStream(compressed)) {
@@ -3867,7 +4257,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLangjava013ARequestSentWithoutDefaultHeadersCarriesOnlyTheHeadersTheCallerPassedForIt()
+  @Tag("langjava013")
+  @DisplayName(
+      "a request sent without default headers carries only the headers the caller passed for it")
+  void requestSentWithoutDefaultHeadersCarriesOnlyTheHeadersTheCallerPassedForIt()
       throws Exception {
     var seen = new java.util.concurrent.atomic.AtomicReference<String>("unset");
     HttpServer echo = HttpServer.create(new InetSocketAddress(0), 0);
@@ -3893,7 +4286,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLifecycle021ClosingTheClientLetsARunningRequestFinish() throws Exception {
+  @Tag("lifecycle021")
+  @DisplayName("closing the client lets a running request finish")
+  void closingTheClientLetsARunningRequestFinish() throws Exception {
     var entered = new java.util.concurrent.CountDownLatch(1);
     var release = new java.util.concurrent.CountDownLatch(1);
     HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
@@ -3943,7 +4338,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLifecycle019CloseLetsAnInFlightRequestFinishAndRefusesANewOne() throws Exception {
+  @Tag("lifecycle019")
+  @DisplayName("close lets an in flight request finish and refuses a new one")
+  void closeLetsAnInFlightRequestFinishAndRefusesANewOne() throws Exception {
     var entered = new java.util.concurrent.CountDownLatch(1);
     var release = new java.util.concurrent.CountDownLatch(1);
     var hits = new java.util.concurrent.atomic.AtomicInteger();
@@ -3989,7 +4386,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLifecycle037ClosingDuringInFlightRequestsReleasesResourcesOnlyAfterTheLastOneFinishes()
+  @Tag("lifecycle037")
+  @DisplayName(
+      "closing during in flight requests releases resources only after the last one finishes")
+  void closingDuringInFlightRequestsReleasesResourcesOnlyAfterTheLastOneFinishes()
       throws Exception {
     // Two requests are in flight when the client closes. The transport is released only
     // when the last of them finishes, and a second close releases nothing further.
@@ -4080,7 +4480,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLifecycle022ClosingReleasesTheTransportAtOnceWhenIdleAndASecondCloseIsANoOp() {
+  @Tag("lifecycle022")
+  @DisplayName("closing releases the transport at once when idle and a second close is a no op")
+  void closingReleasesTheTransportAtOnceWhenIdleAndASecondCloseIsANoOp() {
     DefaultApiClient client = new DefaultApiClient();
     assertFalse(client.isTransportReleased());
 
@@ -4092,7 +4494,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLifecycle035ARequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
+  @Tag("lifecycle035")
+  @DisplayName(
+      "a request after close fails with the closed client error and never reaches the transport")
+  void requestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
       throws Exception {
     java.util.concurrent.atomic.AtomicInteger hits =
         new java.util.concurrent.atomic.AtomicInteger();
@@ -4125,7 +4530,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvLifecycle020CloseNeverClosesACallerSuppliedHttpClient() throws Exception {
+  @Tag("lifecycle020")
+  @DisplayName("close never closes a caller supplied http client")
+  void closeNeverClosesACallerSuppliedHttpClient() throws Exception {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       DefaultApiClient client =
@@ -4144,7 +4551,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects049A307Or308RepeatsTheRequestWithTheSameMethodAndBodyAndRedirectsAreFollowed() {
+  @Tag("redirects049")
+  @DisplayName(
+      "a 307 or 308 repeats the request with the same method and body and redirects are followed")
+  void a307Or308RepeatsTheRequestWithTheSameMethodAndBodyAndRedirectsAreFollowed() {
     for (int status : new int[] {307, 308}) {
       RecordingHttpClient transport = redirectingOnceTo(status, "http://localhost/landed");
       DefaultApiClient client =
@@ -4156,7 +4566,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects050ForRedirects301302303307And308TheFollowUpMethodAndBodyMatchRFC9110() {
+  @Tag("redirects050")
+  @DisplayName("for redirects 301302303307 and 308 the follow up method and body match RFC 9110")
+  void forRedirects301302303307And308TheFollowUpMethodAndBodyMatchRFC9110() {
     String[][] rows = {
       {"301", "POST", "GET"},
       {"301", "PUT", "PUT"},
@@ -4182,7 +4594,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects051A303TurnsAFollowUpRequestIntoAGETExceptThatAHEADRequestStaysHEAD() {
+  @Tag("redirects051")
+  @DisplayName("a 303 turns a follow up request into AGET except that AHEAD request stays HEAD")
+  void a303TurnsAFollowUpRequestIntoAGETExceptThatAHEADRequestStaysHEAD() {
     RecordingHttpClient transport = redirectingOnceTo(303, "http://localhost/landed");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4192,7 +4606,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects052ARedirectToADifferentOriginRemovesAuthorizationCookieAndSecretHeaders() {
+  @Tag("redirects052")
+  @DisplayName("a redirect to a different origin removes authorization cookie and secret headers")
+  void redirectToADifferentOriginRemovesAuthorizationCookieAndSecretHeaders() {
     RecordingHttpClient transport = redirectingOnceTo(307, "http://other.example.com/landed");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4211,13 +4627,17 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries046ARequestBodyIsResentUnchangedWhenA307RedirectKeepsTheSameScheme() {
+  @Tag("retries046")
+  @DisplayName("a request body is resent unchanged when a 307 redirect keeps the same scheme")
+  void requestBodyIsResentUnchangedWhenA307RedirectKeepsTheSameScheme() {
     assertEquals(echoed("POST", "payload"), methodAndBodyAfterRedirect("POST", 307));
   }
 
   @Test
-  void bhvRetries048TheDefaultClientRetriesA503OverARealConnectionAndReturnsTheLaterSuccess()
-      throws Exception {
+  @Tag("retries048")
+  @DisplayName(
+      "the default client retries a 503 over a real connection and returns the later success")
+  void theDefaultClientRetriesA503OverARealConnectionAndReturnsTheLaterSuccess() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "0") : new Reply(200, ""), hits);
@@ -4232,9 +4652,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvRetries049TheMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptThenTheLastFailure()
-          throws Exception {
+  @Tag("retries049")
+  @DisplayName(
+      "the max retries setting allows that many retries after the first attempt then the last"
+          + " failure")
+  void theMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptThenTheLastFailure()
+      throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
@@ -4248,8 +4671,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries050ARetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate()
-      throws Exception {
+  @Tag("retries050")
+  @DisplayName(
+      "a retry after header given as an HTTP date is honoured as the time left until that date")
+  void retryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(
@@ -4266,12 +4691,17 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries051ARequestWithABodyFailsWithStatus307WhenARedirectDowngradesHttpsToHttp() {
+  @Tag("retries051")
+  @DisplayName(
+      "a request with a body fails with status 307 when a redirect downgrades https to http")
+  void requestWithABodyFailsWithStatus307WhenARedirectDowngradesHttpsToHttp() {
     assertHttpsToHttpBodyIsRefused(307);
   }
 
   @Test
-  void bhvRedirects055ARedirectToASchemeOtherThanHttpOrHttpsIsRefusedWithAnError() {
+  @Tag("redirects055")
+  @DisplayName("a redirect to a scheme other than http or https is refused with an error")
+  void redirectToASchemeOtherThanHttpOrHttpsIsRefusedWithAnError() {
     RecordingHttpClient transport = redirectingOnceTo(302, "ftp://example.com/x");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4283,8 +4713,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects056ARequestOptingOutOfDefaultHeadersSendsNoneAndTheNextRequestSendsThemAgain()
-      throws Exception {
+  @Tag("redirects056")
+  @DisplayName(
+      "a request opting out of default headers sends none and the next request sends them again")
+  void requestOptingOutOfDefaultHeadersSendsNoneAndTheNextRequestSendsThemAgain() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -4296,7 +4728,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRedirects054ARedirectChainPastTheTimeoutBudgetFailsWithATimeoutErrorSharedAcrossAllHops()
+  @Tag("redirects054")
+  @DisplayName(
+      "a redirect chain past the timeout budget fails with a timeout error shared across all hops")
+  void redirectChainPastTheTimeoutBudgetFailsWithATimeoutErrorSharedAcrossAllHops()
       throws Exception {
     HttpServer hops = HttpServer.create(new InetSocketAddress(0), 0);
     String base = "http://localhost:" + hops.getAddress().getPort();
@@ -4344,7 +4779,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvErrors098ACACertificatePathThatDoesNotExistFailsConstructionNamingTheCertificate() {
+  @Tag("errors098")
+  @DisplayName("ACA certificate path that does not exist fails construction naming the certificate")
+  void acaCertificatePathThatDoesNotExistFailsConstructionNamingTheCertificate() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -4361,15 +4798,19 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc203CallingCloseOnAClientThatIsAlreadyClosedDoesNothingAndRaisesNoError() {
+  @Tag("misc203")
+  @DisplayName("calling close on a client that is already closed does nothing and raises no error")
+  void callingCloseOnAClientThatIsAlreadyClosedDoesNothingAndRaisesNoError() {
     DefaultApiClient apiClient = new DefaultApiClient();
     apiClient.close();
     org.junit.jupiter.api.Assertions.assertDoesNotThrow(apiClient::close);
   }
 
   @Test
-  void bhvTransport091TheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingTheRequest()
-      throws Exception {
+  @Tag("transport091")
+  @DisplayName(
+      "the SDK leaves a caller supplied file or upload stream open after sending the request")
+  void theSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingTheRequest() throws Exception {
     class TrackingStream extends java.io.ByteArrayInputStream {
       boolean closed;
 
@@ -4431,37 +4872,47 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc095AResponseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToUFFFD()
-      throws Exception {
+  @Tag("misc095")
+  @DisplayName("a response body with bytes invalid in its charset decodes each bad byte to UFFFD")
+  void responseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToUFFFD() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     assertEquals(
         "a�b", client.sendRequest("GET", baseUrl + "/invalid-utf8", Map.of(), null).body());
   }
 
   @Test
-  void bhvMisc096AMultipartPartHasNoContentTransferEncodingAndATextPartOnlyItsDisposition()
-      throws Exception {
+  @Tag("misc096")
+  @DisplayName(
+      "a multipart part has no content transfer encoding and a text part only its disposition")
+  void multipartPartHasNoContentTransferEncodingAndATextPartOnlyItsDisposition() throws Exception {
     String part = renderMultipartPart("file", "payload".getBytes(StandardCharsets.UTF_8));
     assertFalse(
         part.contains("Content-Transfer-Encoding"), "part must not carry the header, got: " + part);
   }
 
   @Test
-  void bhvMisc097EachElementOfAMultipartArrayFieldIsSentAsItsOwnPartInOrder() throws Exception {
+  @Tag("misc097")
+  @DisplayName("each element of a multipart array field is sent as its own part in order")
+  void eachElementOfAMultipartArrayFieldIsSentAsItsOwnPartInOrder() throws Exception {
     String body = renderMultipartBody(Map.of("tag", List.of("first", "second")));
     assertEquals(2, body.split("name=\"tag\"", -1).length - 1, body);
     assertTrue(body.indexOf("first") < body.indexOf("second"), body);
   }
 
   @Test
-  void bhvMisc099EveryMultipartFilenameBecomesOneCanonicalContentDisposition() throws Exception {
+  @Tag("misc099")
+  @DisplayName("every multipart filename becomes one canonical content disposition")
+  void everyMultipartFilenameBecomesOneCanonicalContentDisposition() throws Exception {
     String part = renderMultipartPart("avatar.png", "x".getBytes(StandardCharsets.UTF_8));
     assertTrue(part.contains("filename=\"avatar.png\""), part);
     assertFalse(part.contains("filename*="), part);
   }
 
   @Test
-  void bhvMisc101ABodyOrMultipartFileThatCanNoLongerBeReadFailsTheCallNotSendingEmpty() {
+  @Tag("misc101")
+  @DisplayName(
+      "a body or multipart file that can no longer be read fails the call not sending empty")
+  void bodyOrMultipartFileThatCanNoLongerBeReadFailsTheCallNotSendingEmpty() {
     java.io.File missing = new java.io.File("does-not-exist/source.bin");
     java.lang.reflect.InvocationTargetException thrown =
         org.junit.jupiter.api.Assertions.assertThrows(
@@ -4472,7 +4923,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc124ARequestBodyIsNotReplayedAcrossA301FromHTTPSToHTTPAndTheCallFails() {
+  @Tag("misc124")
+  @DisplayName("a request body is not replayed across a 301 from HTTPS to HTTP and the call fails")
+  void requestBodyIsNotReplayedAcrossA301FromHTTPSToHTTPAndTheCallFails() {
     RecordingHttpClient transport = redirectingOnceTo(301, "http://api.example.invalid/plain");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4489,7 +4942,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc125A307RedirectThatStaysOnOneSchemeOrUpgradesToHTTPSIsNotRefused() {
+  @Tag("misc125")
+  @DisplayName("a 307 redirect that stays on one scheme or upgrades to HTTPS is not refused")
+  void a307RedirectThatStaysOnOneSchemeOrUpgradesToHTTPSIsNotRefused() {
     RecordingHttpClient transport = redirectingOnceTo(307, "https://api.example.invalid/upgraded");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4505,7 +4960,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc126AHEADRequestRedirectedWithA303IsFollowedAsHEADRatherThanConvertedToGET() {
+  @Tag("misc126")
+  @DisplayName(
+      "AHEAD request redirected with a 303 is followed as HEAD rather than converted to GET")
+  void aheadRequestRedirectedWithA303IsFollowedAsHEADRatherThanConvertedToGET() {
     RecordingHttpClient transport = redirectingOnceTo(303, "https://api.example.invalid/elsewhere");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4516,7 +4974,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc128ACrossOriginRedirectKeepsTheTransportProxyCredential() throws IOException {
+  @Tag("misc128")
+  @DisplayName("a cross origin redirect keeps the transport proxy credential")
+  void crossOriginRedirectKeepsTheTransportProxyCredential() throws IOException {
     List<String> credentials = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     HttpServer proxy =
         HttpServer.create(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
@@ -4552,7 +5012,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc129AProxyCredentialTheSdkAddsIsNotSentAgainOnAnHttpsCrossOriginHop() {
+  @Tag("misc129")
+  @DisplayName("a proxy credential the sdk adds is not sent again on an https cross origin hop")
+  void proxyCredentialTheSdkAddsIsNotSentAgainOnAnHttpsCrossOriginHop() {
     RecordingHttpClient transport = redirectingOnceTo(302, "https://other.example.invalid/landed");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4570,7 +5032,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc130CredentialsRemovedByACrossOriginRedirectAreNotRestoredOnALaterReturn() {
+  @Tag("misc130")
+  @DisplayName("credentials removed by a cross origin redirect are not restored on a later return")
+  void credentialsRemovedByACrossOriginRedirectAreNotRestoredOnALaterReturn() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder =
         request -> {
@@ -4594,7 +5058,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc131ASessionTheCallerSuppliesStillHasTheSDKsRedirectRulesApplied() {
+  @Tag("misc131")
+  @DisplayName("a session the caller supplies still has the SD ks redirect rules applied")
+  void sessionTheCallerSuppliesStillHasTheSDKsRedirectRulesApplied() {
     RecordingHttpClient transport = redirectingOnceTo(302, "https://api.example.invalid/landing");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4606,7 +5072,11 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc132AHeaderSetForASingleCallIsTreatedAsACredentialHeaderWhenARedirectIsFollowed() {
+  @Tag("misc132")
+  @DisplayName(
+      "a header set for a single call is treated as a credential header when a redirect is"
+          + " followed")
+  void headerSetForASingleCallIsTreatedAsACredentialHeaderWhenARedirectIsFollowed() {
     RecordingHttpClient transport = redirectingOnceTo(302, "https://other.example.invalid/end");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4620,7 +5090,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc133A300Or305ResponseIsReturnedAsItIsEvenWhenItCarriesALocationHeader() {
+  @Tag("misc133")
+  @DisplayName("a 300 or 305 response is returned as it is even when it carries a location header")
+  void a300Or305ResponseIsReturnedAsItIsEvenWhenItCarriesALocationHeader() {
     for (int status : new int[] {300, 305}) {
       RecordingHttpClient transport =
           redirectingOnceTo(status, "https://api.example.invalid/elsewhere");
@@ -4635,8 +5107,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc152ACallWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing()
-      throws Exception {
+  @Tag("misc152")
+  @DisplayName("a call whose cancel signal is already aborted rejects at once and sends nothing")
+  void callWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing() throws Exception {
     java.util.concurrent.atomic.AtomicInteger hits =
         new java.util.concurrent.atomic.AtomicInteger();
     HttpServer server =
@@ -4668,8 +5141,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc153ACancelSignalSetOnTheClientOrOnACallCancelsTheSameInFlightRequest()
-      throws Exception {
+  @Tag("misc153")
+  @DisplayName("a cancel signal set on the client or on a call cancels the same in flight request")
+  void cancelSignalSetOnTheClientOrOnACallCancelsTheSameInFlightRequest() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
       DefaultApiClient client = new DefaultApiClient();
@@ -4696,8 +5170,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvTransport083ACancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInFlight()
-      throws Exception {
+  @Tag("transport083")
+  @DisplayName("a cancellation supplied at client level aborts a request that is already in flight")
+  void cancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInFlight() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
       CancellationToken token = new CancellationToken();
@@ -4728,7 +5203,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc160AnErrorThatIsNotANetworkFailureIsNeverRetried() throws Exception {
+  @Tag("misc160")
+  @DisplayName("an error that is not a network failure is never retried")
+  void anErrorThatIsNotANetworkFailureIsNeverRetried() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(400, "{}"), hits);
     try {
@@ -4742,8 +5219,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc161AfterADroppedConnectionAPOSTOrPATCHIsSentOnceWhileQUERYIsReplayed()
-      throws Exception {
+  @Tag("misc161")
+  @DisplayName("after a dropped connection APOST or PATCH is sent once while QUERY is replayed")
+  void afterADroppedConnectionAPOSTOrPATCHIsSentOnceWhileQUERYIsReplayed() throws Exception {
     for (String method : List.of("POST", "PATCH")) {
       try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
         java.util.concurrent.atomic.AtomicInteger accepted = dropConnections(silent);
@@ -4767,8 +5245,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc162AfterADroppedConnectionAnIdempotentRequestIsSentAgainExactlyOnce()
-      throws Exception {
+  @Tag("misc162")
+  @DisplayName("after a dropped connection an idempotent request is sent again exactly once")
+  void afterADroppedConnectionAnIdempotentRequestIsSentAgainExactlyOnce() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       java.util.concurrent.atomic.AtomicInteger accepted = dropConnections(silent);
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/read";
@@ -4782,7 +5261,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc164ARetryWhoseWaitFitsWithinTheRemainingTimeoutBudgetIsSent() throws Exception {
+  @Tag("misc164")
+  @DisplayName("a retry whose wait fits within the remaining timeout budget is sent")
+  void retryWhoseWaitFitsWithinTheRemainingTimeoutBudgetIsSent() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "0") : new Reply(200, ""), hits);
@@ -4797,7 +5278,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc165ARequestBodyIsReplayedAcrossARedirectThatKeepsTheSamePlainTextScheme() {
+  @Tag("misc165")
+  @DisplayName("a request body is replayed across a redirect that keeps the same plain text scheme")
+  void requestBodyIsReplayedAcrossARedirectThatKeepsTheSamePlainTextScheme() {
     RecordingHttpClient transport = redirectingOnceTo(307, "http://api.example.invalid/landed");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -4814,7 +5297,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc166ACallThatDisablesItsDeadlineIsNotCutShortWhileItWaitsToRetry() throws Exception {
+  @Tag("misc166")
+  @DisplayName("a call that disables its deadline is not cut short while it waits to retry")
+  void callThatDisablesItsDeadlineIsNotCutShortWhileItWaitsToRetry() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "0") : new Reply(200, ""), hits);
@@ -4829,8 +5314,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc167ARequestStillReceivingARetryableStatusIsAttemptedUpToTheLimitThenFails()
-      throws Exception {
+  @Tag("misc167")
+  @DisplayName(
+      "a request still receiving a retryable status is attempted up to the limit then fails")
+  void requestStillReceivingARetryableStatusIsAttemptedUpToTheLimitThenFails() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
@@ -4844,8 +5331,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc168WithNoRetrySettingAFailingRequestIsSentThreeTimesWithPausesBetween()
-      throws Exception {
+  @Tag("misc168")
+  @DisplayName("with no retry setting a failing request is sent three times with pauses between")
+  void withNoRetrySettingAFailingRequestIsSentThreeTimesWithPausesBetween() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, ""), hits);
     try {
@@ -4865,7 +5353,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc169TheRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAtEightSeconds() {
+  @Tag("misc169")
+  @DisplayName(
+      "the retry pause starts at half a second doubles each attempt and caps at eight seconds")
+  void theRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAtEightSeconds() {
     assertEquals(500, DefaultApiClient.backoffMillis(0, 0.0));
     assertEquals(1000, DefaultApiClient.backoffMillis(1, 0.0));
     assertEquals(8000, DefaultApiClient.backoffMillis(4, 0.0));
@@ -4873,7 +5364,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc170ATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried()
+  @Tag("misc170")
+  @DisplayName(
+      "ATLS or certificate failure is a network error on the first attempt and is never retried")
+  void atlsOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried()
       throws Exception {
     try (java.net.ServerSocket plain = new java.net.ServerSocket(0)) {
       java.util.concurrent.atomic.AtomicInteger accepted = replyInPlaintext(plain);
@@ -4895,8 +5389,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc171APerCallRetryCountAboveTheTransportLimitAppliesToThatCallAndAllowsMore()
-      throws Exception {
+  @Tag("misc171")
+  @DisplayName(
+      "a per call retry count above the transport limit applies to that call and allows more")
+  void perCallRetryCountAboveTheTransportLimitAppliesToThatCallAndAllowsMore() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n <= 2 ? new Reply(503, "0") : new Reply(200, ""), hits);
@@ -4914,7 +5410,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc173ABodyIsReplayedAcrossA307Or308FromHTTPSToHTTPOnlyWhenItIsEmpty() {
+  @Tag("misc173")
+  @DisplayName("a body is replayed across a 307 or 308 from HTTPS to HTTP only when it is empty")
+  void bodyIsReplayedAcrossA307Or308FromHTTPSToHTTPOnlyWhenItIsEmpty() {
     RecordingHttpClient emptyTransport = redirectingOnceTo(307, "http://api.example.invalid/plain");
     DefaultApiClient emptyClient =
         new DefaultApiClient(
@@ -4945,7 +5443,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc174AHeaderValueRefusedForALineBreakOrNULByteIsNotRepeatedInTheError() {
+  @Tag("misc174")
+  @DisplayName("a header value refused for a line break or NUL byte is not repeated in the error")
+  void headerValueRefusedForALineBreakOrNULByteIsNotRepeatedInTheError() {
     DefaultApiClient client =
         new DefaultApiClient(
             TransportOptions.builder().httpClient(new RecordingHttpClient()).build());
@@ -4961,7 +5461,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc177ADefaultContentTypeHeaderInAnyLetterCaseIsNotSentWhenTheRequestHasNoBody() {
+  @Tag("misc177")
+  @DisplayName(
+      "a default content type header in any letter case is not sent when the request has no body")
+  void defaultContentTypeHeaderInAnyLetterCaseIsNotSentWhenTheRequestHasNoBody() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder = request -> RecordingHttpClient.redirect(200, null, request);
     DefaultApiClient client =
@@ -4975,7 +5478,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc181ContentPlacedInAHeaderIsSentExactlyAsSerialisedWithNoPercentEncodingApplied() {
+  @Tag("misc181")
+  @DisplayName(
+      "content placed in a header is sent exactly as serialised with no percent encoding applied")
+  void contentPlacedInAHeaderIsSentExactlyAsSerialisedWithNoPercentEncodingApplied() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder = request -> RecordingHttpClient.redirect(200, null, request);
     DefaultApiClient client =
@@ -4986,7 +5492,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc182RemovingAHeaderMatchesItsNameInAnyLetterCaseSoEverySpellingOfItIsRemoved() {
+  @Tag("misc182")
+  @DisplayName(
+      "removing a header matches its name in any letter case so every spelling of it is removed")
+  void removingAHeaderMatchesItsNameInAnyLetterCaseSoEverySpellingOfItIsRemoved() {
     for (String spelling : List.of("Authorization", "authorization", "AUTHORIZATION")) {
       RecordingHttpClient transport = redirectingOnceTo(307, "http://other.example.test/landed");
       DefaultApiClient client =
@@ -5005,13 +5514,17 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc183ClosingAClientWhoseCredentialsHoldNothingThatNeedsReleasingSucceeds() {
+  @Tag("misc183")
+  @DisplayName("closing a client whose credentials hold nothing that needs releasing succeeds")
+  void closingAClientWhoseCredentialsHoldNothingThatNeedsReleasingSucceeds() {
     new DefaultApiClient().close();
   }
 
   @Test
-  void bhvMisc184ClosingAClientReturnsWithoutWaitingForARunningRequestAndDoesNotCancelIt()
-      throws Exception {
+  @Tag("misc184")
+  @DisplayName(
+      "closing a client returns without waiting for a running request and does not cancel it")
+  void closingAClientReturnsWithoutWaitingForARunningRequestAndDoesNotCancelIt() throws Exception {
     java.util.concurrent.ExecutorService pool =
         java.util.concurrent.Executors.newSingleThreadExecutor();
     try {
@@ -5042,7 +5555,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc188AClientReportsItselfAsClosedOnlyAfterCloseHasBeenCalledOnIt() {
+  @Tag("misc188")
+  @DisplayName("a client reports itself as closed only after close has been called on it")
+  void clientReportsItselfAsClosedOnlyAfterCloseHasBeenCalledOnIt() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder = request -> RecordingHttpClient.redirect(200, null, request);
     DefaultApiClient client =
@@ -5056,8 +5571,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc218APerCallHeaderIsSentAndTakesPrecedenceOverAConfiguredHeaderOfTheSameName()
-      throws Exception {
+  @Tag("misc218")
+  @DisplayName(
+      "a per call header is sent and takes precedence over a configured header of the same name")
+  void perCallHeaderIsSentAndTakesPrecedenceOverAConfiguredHeaderOfTheSameName() throws Exception {
     RecordingHttpClient transport = redirectingOnceTo(200, null);
     DefaultApiClient client =
         new DefaultApiClient(
@@ -5070,7 +5587,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc223ARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength() throws Exception {
+  @Tag("misc223")
+  @DisplayName("a redirect that turns the follow up into AGET drops the body and its length")
+  void redirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength() throws Exception {
     RecordingHttpClient transport = redirectingOnceTo(303, "/landed");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -5082,7 +5601,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc224TransportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() throws Exception {
+  @Tag("misc224")
+  @DisplayName("transport default headers are not sent to another origin after a redirect")
+  void transportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() throws Exception {
     RecordingHttpClient transport = redirectingOnceTo(302, "https://other.example.test/");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -5098,8 +5619,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc225A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse()
-      throws Exception {
+  @Tag("misc225")
+  @DisplayName(
+      "a 3 xx response with no location header is returned to the caller as the final response")
+  void a3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse() throws Exception {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder = request -> RecordingHttpClient.redirect(302, null, request);
     DefaultApiClient client =
@@ -5109,8 +5632,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc226WithRedirectsFollowedA302IsFollowedToItsTargetAndTheFinal200IsReturned()
-      throws Exception {
+  @Tag("misc226")
+  @DisplayName(
+      "with redirects followed a 302 is followed to its target and the final 200 is returned")
+  void withRedirectsFollowedA302IsFollowedToItsTargetAndTheFinal200IsReturned() throws Exception {
     RecordingHttpClient transport = redirectingOnceTo(302, "/landed");
     DefaultApiClient client =
         new DefaultApiClient(
@@ -5121,8 +5646,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc227ANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain()
-      throws Exception {
+  @Tag("misc227")
+  @DisplayName("a network error before any response is retried so a dropped connection sends again")
+  void networkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       java.util.concurrent.atomic.AtomicInteger accepted = dropConnections(silent);
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/read";
@@ -5136,7 +5662,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc228AnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay()
+  @Tag("misc228")
+  @DisplayName(
+      "an unparseable retry after header is ignored and the retry uses the normal backoff delay")
+  void anUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay()
       throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
@@ -5159,7 +5688,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc229APerCallMaxRetriesValueOverridesTheClientSettingForThatCall() throws Exception {
+  @Tag("misc229")
+  @DisplayName("a per call max retries value overrides the client setting for that call")
+  void perCallMaxRetriesValueOverridesTheClientSettingForThatCall() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n <= 2 ? new Reply(503, "0") : new Reply(200, ""), hits);
@@ -5175,12 +5706,11 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  @Tag("serialization120")
   @DisplayName(
-      "bhvSerialization120 a multipart file part takes its content type from its extension or octet"
-          + " stream if unknown")
-  void
-      bhvSerialization120AMultipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStreamIfUnknown()
-          throws Exception {
+      "a multipart file part takes its content type from its extension or octet stream if unknown")
+  void multipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStreamIfUnknown()
+      throws Exception {
     assertTrue(
         renderMultipartPart("picture.png", new byte[] {1}).contains("Content-Type: image/png"));
     assertTrue(
@@ -5189,11 +5719,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  @Tag("serialization121")
   @DisplayName(
-      "bhvSerialization121 a model sent as a multipart part uses its wire property names and the"
-          + " SDK date format")
-  void bhvSerialization121AModelSentAsAMultipartPartUsesItsWirePropertyNamesAndTheSDKDateFormat()
-      throws Exception {
+      "a model sent as a multipart part uses its wire property names and the SDK date format")
+  void modelSentAsAMultipartPartUsesItsWirePropertyNamesAndTheSDKDateFormat() throws Exception {
     MultipartModelPart metadata = new MultipartModelPart();
     metadata.recordedAt = OffsetDateTime.of(2026, 1, 2, 3, 4, 5, 0, ZoneOffset.UTC);
     String part = renderMultipartPart("metadata", metadata);
@@ -5201,11 +5730,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  @Tag("serialization123")
   @DisplayName(
-      "bhvSerialization123 a multipart name with a carriage return line feed or NUL is refused and"
-          + " a quote is escaped")
-  void
-      bhvSerialization123AMultipartNameWithACarriageReturnLineFeedOrNULIsRefusedAndAQuoteIsEscaped() {
+      "a multipart name with a carriage return line feed or NUL is refused and a quote is escaped")
+  void multipartNameWithACarriageReturnLineFeedOrNULIsRefusedAndAQuoteIsEscaped() {
     for (String name : List.of("a\r\nb", "a\nb", "a\0b")) {
       assertThrows(
           IllegalArgumentException.class, () -> DefaultApiClient.validateMultipartFieldName(name));
@@ -5216,38 +5744,36 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  @Tag("serialization124")
   @DisplayName(
-      "bhvSerialization124 a non ASCII multipart filename is sent with an ASCII fallback and an RFC"
-          + " 5987 encoded form")
-  void
-      bhvSerialization124ANonASCIIMultipartFilenameIsSentWithAnASCIIFallbackAndAnRFC5987EncodedForm()
-          throws Exception {
+      "a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form")
+  void nonASCIIMultipartFilenameIsSentWithAnASCIIFallbackAndAnRFC5987EncodedForm()
+      throws Exception {
     String part = renderMultipartPart("naïve.txt", new byte[] {1});
     assertTrue(part.contains("filename*=UTF-8''na%C3%AFve.txt"), part);
   }
 
   @Test
-  @DisplayName(
-      "bhvSerialization126 a non ASCII multipart field name is preserved as UTF 8 in the part"
-          + " header")
-  void bhvSerialization126ANonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader()
-      throws Exception {
+  @Tag("serialization126")
+  @DisplayName("a non ASCII multipart field name is preserved as UTF 8 in the part header")
+  void nonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader() throws Exception {
     assertTrue(renderMultipartPart("nom-é", "x").contains("name=\"nom-é\""));
   }
 
   @Test
+  @Tag("serialization127")
   @DisplayName(
-      "bhvSerialization127 primitive multipart parts are sent as plain text and only model parts"
-          + " are sent as JSON")
-  void bhvSerialization127PrimitiveMultipartPartsAreSentAsPlainTextAndOnlyModelPartsAreSentAsJSON()
-      throws Exception {
+      "primitive multipart parts are sent as plain text and only model parts are sent as JSON")
+  void primitiveMultipartPartsAreSentAsPlainTextAndOnlyModelPartsAreSentAsJSON() throws Exception {
     String primitive = renderMultipartPart("n", 5);
     assertTrue(primitive.contains("name=\"n\"\r\n\r\n5\r\n"), primitive);
     assertFalse(primitive.contains("Content-Type: application/json"), primitive);
   }
 
   @Test
-  void bhvMisc237AnISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() throws Exception {
+  @Tag("misc237")
+  @DisplayName("an ISO 88591 error response body decodes to UTF 8 text in the error")
+  void anISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() throws Exception {
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
         "/fail",
@@ -5274,7 +5800,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc262CancellingRequestsOnTheUnderlyingHTTPClientSurfacesTheCancellationUnwrapped()
+  @Tag("misc262")
+  @DisplayName(
+      "cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped")
+  void cancellingRequestsOnTheUnderlyingHTTPClientSurfacesTheCancellationUnwrapped()
       throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
@@ -5303,8 +5832,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc263APerCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete()
-      throws Exception {
+  @Tag("misc263")
+  @DisplayName("a per call timeout longer than the client timeout lets a slow response complete")
+  void perCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete() throws Exception {
     HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
     slow.createContext(
         "/slow",
@@ -5338,8 +5868,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvMisc265ARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus()
-      throws Exception {
+  @Tag("misc265")
+  @DisplayName(
+      "a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status")
+  void redirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus() throws Exception {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder =
         request -> RecordingHttpClient.redirect(302, "file:///etc/passwd", request);
@@ -5505,8 +6037,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming001ABinaryStreamCallDeliversTheBytesInOrderAndReturnsBeforeTheBodyHasEnded()
-      throws Exception {
+  @Tag("streaming001")
+  @DisplayName(
+      "a binary stream call delivers the bytes in order and returns before the body has ended")
+  void binaryStreamCallDeliversTheBytesInOrderAndReturnsBeforeTheBodyHasEnded() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5530,8 +6064,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming010TheCallTimeoutBoundsOnlyTheWaitForTheResponseHeadersNotTheBody()
-      throws Exception {
+  @Tag("streaming010")
+  @DisplayName("the call timeout bounds only the wait for the response headers not the body")
+  void theCallTimeoutBoundsOnlyTheWaitForTheResponseHeadersNotTheBody() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5550,8 +6085,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming011TheIdleTimeoutRaisesANetworkTimeoutErrorWhenTheServerStallsMidBody()
-      throws Exception {
+  @Tag("streaming011")
+  @DisplayName("the idle timeout raises a network timeout error when the server stalls mid body")
+  void theIdleTimeoutRaisesANetworkTimeoutErrorWhenTheServerStallsMidBody() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5578,8 +6114,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming012AConnectionResetInTheMiddleOfTheBodyRaisesANetworkErrorAndIsNotRetried()
-      throws Exception {
+  @Tag("streaming012")
+  @DisplayName(
+      "a connection reset in the middle of the body raises a network error and is not retried")
+  void connectionResetInTheMiddleOfTheBodyRaisesANetworkErrorAndIsNotRetried() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5596,7 +6134,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming013ABodyShorterThanItsContentLengthRaisesANetworkErrorNeverASilentShortSuccess()
+  @Tag("streaming013")
+  @DisplayName(
+      "a body shorter than its content length raises a network error never a silent short success")
+  void bodyShorterThanItsContentLengthRaisesANetworkErrorNeverASilentShortSuccess()
       throws Exception {
     try (RawServer server =
         RawServer.serve(
@@ -5612,8 +6153,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming014AStreamingCallRetriesA503BeforeTheHeadersAndThenStreamsTheRetriedResponse()
-      throws Exception {
+  @Tag("streaming014")
+  @DisplayName(
+      "a streaming call retries a 503 before the headers and then streams the retried response")
+  void streamingCallRetriesA503BeforeTheHeadersAndThenStreamsTheRetriedResponse() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5633,8 +6176,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming015AStreamingCallNeverRetriesAfterTheFirstBodyByteWasDelivered()
-      throws Exception {
+  @Tag("streaming015")
+  @DisplayName("a streaming call never retries after the first body byte was delivered")
+  void streamingCallNeverRetriesAfterTheFirstBodyByteWasDelivered() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5654,7 +6198,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming016AStreamingCallFollowsARedirectBeforeTheBodyAndStripsCredentialsAcrossOrigins()
+  @Tag("streaming016")
+  @DisplayName(
+      "a streaming call follows a redirect before the body and strips credentials across origins")
+  void streamingCallFollowsARedirectBeforeTheBodyAndStripsCredentialsAcrossOrigins()
       throws Exception {
     try (RawServer target =
             RawServer.serve(
@@ -5694,7 +6241,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming019ClosingAStreamTwiceIsSafeAndAbortsTheConnection() throws Exception {
+  @Tag("streaming019")
+  @DisplayName("closing a stream twice is safe and aborts the connection")
+  void closingAStreamTwiceIsSafeAndAbortsTheConnection() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5723,8 +6272,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming020CancellingTheCallAbortsTheStreamAndIsNeverRaisedAsATimeout()
-      throws Exception {
+  @Tag("streaming020")
+  @DisplayName("cancelling the call aborts the stream and is never raised as a timeout")
+  void cancellingTheCallAbortsTheStreamAndIsNeverRaisedAsATimeout() throws Exception {
     try (RawServer silent = RawServer.serve((self, socket, hit, head) -> self.awaitRelease());
         RawServer stalled =
             RawServer.serve(
@@ -5774,9 +6324,12 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void
-      bhvStreaming800CancellingTheClientCancellationTokenMidStreamAbortsTheNextReadWithTheCancellationError()
-          throws Exception {
+  @Tag("streaming800")
+  @DisplayName(
+      "cancelling the client cancellation token mid stream aborts the next read with the"
+          + " cancellation error")
+  void cancellingTheClientCancellationTokenMidStreamAbortsTheNextReadWithTheCancellationError()
+      throws Exception {
     try (RawServer stalled =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5816,7 +6369,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming022TheStringFormOfAStreamHidesCredentialsTheQueryAndTheData() throws Exception {
+  @Tag("streaming022")
+  @DisplayName("the string form of a stream hides credentials the query and the data")
+  void theStringFormOfAStreamHidesCredentialsTheQueryAndTheData() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5847,7 +6402,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming031ClosingALiveEndlessStreamReturnsPromptlyWithoutWaitingForTheServerToFinish()
+  @Tag("streaming031")
+  @DisplayName(
+      "closing a live endless stream returns promptly without waiting for the server to finish")
+  void closingALiveEndlessStreamReturnsPromptlyWithoutWaitingForTheServerToFinish()
       throws Exception {
     try (RawServer server =
         RawServer.serve(
@@ -5867,8 +6425,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming032AResetOrTruncationAfterTheHeadersRaisesAStreamErrorWhichIsANetworkError()
-      throws Exception {
+  @Tag("streaming032")
+  @DisplayName(
+      "a reset or truncation after the headers raises a stream error which is a network error")
+  void resetOrTruncationAfterTheHeadersRaisesAStreamErrorWhichIsANetworkError() throws Exception {
     try (RawServer reset =
             RawServer.serve(
                 (self, socket, hit, head) -> {
@@ -5896,8 +6456,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming033StoppingAStreamEarlyWithoutReadingItToTheEndReleasesTheConnection()
-      throws Exception {
+  @Tag("streaming033")
+  @DisplayName("stopping a stream early without reading it to the end releases the connection")
+  void stoppingAStreamEarlyWithoutReadingItToTheEndReleasesTheConnection() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -5921,8 +6482,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming029TheReadAllHelperOfAByteStreamReturnsEveryByteInOrderAndClosesTheStream()
-      throws Exception {
+  @Tag("streaming029")
+  @DisplayName(
+      "the read all helper of a byte stream returns every byte in order and closes the stream")
+  void theReadAllHelperOfAByteStreamReturnsEveryByteInOrderAndClosesTheStream() throws Exception {
     byte[] payload = new byte[100_000];
     for (int i = 0; i < payload.length; i++) {
       payload[i] = (byte) (i * 31);
@@ -5970,8 +6533,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming006AGzipEncodedStreamIsDecodedIncrementallySoTheFirstItemArrivesEarly()
-      throws Exception {
+  @Tag("streaming006")
+  @DisplayName("a gzip encoded stream is decoded incrementally so the first item arrives early")
+  void gzipEncodedStreamIsDecodedIncrementallySoTheFirstItemArrivesEarly() throws Exception {
     java.io.ByteArrayOutputStream sink = new java.io.ByteArrayOutputStream();
     java.util.zip.GZIPOutputStream gzip = new java.util.zip.GZIPOutputStream(sink, true);
     gzip.write("first\n".getBytes(StandardCharsets.UTF_8));
@@ -6006,8 +6570,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming007ACorruptCompressedStreamRaisesAnAPIErrorWithTheRealStatusAndIsNotRetried()
-      throws Exception {
+  @Tag("streaming007")
+  @DisplayName(
+      "a corrupt compressed stream raises an API error with the real status and is not retried")
+  void corruptCompressedStreamRaisesAnAPIErrorWithTheRealStatusAndIsNotRetried() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, request) -> {
@@ -6031,8 +6597,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSse007AnSSEStreamReconnectsAfterTheConnectionDropsAndSendsTheLastEventId()
-      throws Exception {
+  @Tag("sse007")
+  @DisplayName("an SSE stream reconnects after the connection drops and sends the last event id")
+  void anSSEStreamReconnectsAfterTheConnectionDropsAndSendsTheLastEventId() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, request) -> {
@@ -6066,7 +6633,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSse015AnIdleTimeoutOnAnSSEStreamCountsAsALostConnectionAndReconnects() throws Exception {
+  @Tag("sse015")
+  @DisplayName("an idle timeout on an SSE stream counts as a lost connection and reconnects")
+  void anIdleTimeoutOnAnSSEStreamCountsAsALostConnectionAndReconnects() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, request) -> {
@@ -6096,8 +6665,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvSse018AnSSECommentLineSuchAsAHeartbeatIsSkippedButCountsAsIdleTimeoutActivity()
-      throws Exception {
+  @Tag("sse018")
+  @DisplayName(
+      "an SSE comment line such as a heartbeat is skipped but counts as idle timeout activity")
+  void anSSECommentLineSuchAsAHeartbeatIsSkippedButCountsAsIdleTimeoutActivity() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, request) -> {
@@ -6217,8 +6788,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming023AStreamedUploadOfUnknownLengthIsSentChunkedAndArrivesIntact()
-      throws Exception {
+  @Tag("streaming023")
+  @DisplayName("a streamed upload of unknown length is sent chunked and arrives intact")
+  void streamedUploadOfUnknownLengthIsSentChunkedAndArrivesIntact() throws Exception {
     byte[] data = patterned(300_000);
     java.util.concurrent.CountDownLatch firstSeen = new java.util.concurrent.CountDownLatch(1);
     java.util.concurrent.atomic.AtomicReference<Upload> seen =
@@ -6275,7 +6847,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming024AStreamedUploadWithAKnownLengthSendsContentLength() throws Exception {
+  @Tag("streaming024")
+  @DisplayName("a streamed upload with a known length sends content length")
+  void streamedUploadWithAKnownLengthSendsContentLength() throws Exception {
     byte[] data = patterned(100_000);
     java.nio.file.Path file = java.nio.file.Files.createTempFile("upload", ".bin");
     java.nio.file.Files.write(file, data);
@@ -6317,7 +6891,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming025ACallerSuppliedUploadStreamIsNeverClosedByTheSDK() throws Exception {
+  @Tag("streaming025")
+  @DisplayName("a caller supplied upload stream is never closed by the SDK")
+  void callerSuppliedUploadStreamIsNeverClosedByTheSDK() throws Exception {
     try (RawServer server =
         RawServer.serve(
             (self, socket, hit, head) -> {
@@ -6357,8 +6933,10 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming026AReplayableUploadIsRewoundAndRetriedAfterA503AndASingleUseUploadIsNot()
-      throws Exception {
+  @Tag("streaming026")
+  @DisplayName(
+      "a replayable upload is rewound and retried after a 503 and a single use upload is not")
+  void replayableUploadIsRewoundAndRetriedAfterA503AndASingleUseUploadIsNot() throws Exception {
     byte[] data = patterned(20_000);
     java.util.List<Upload> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
     try (RawServer server =
@@ -6408,8 +6986,9 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvStreaming027A307Or308WithASingleUseUploadIsRefusedAndTheBodyIsNeverBuffered()
-      throws Exception {
+  @Tag("streaming027")
+  @DisplayName("a 307 or 308 with a single use upload is refused and the body is never buffered")
+  void a307Or308WithASingleUseUploadIsRefusedAndTheBodyIsNeverBuffered() throws Exception {
     byte[] data = patterned(20_000);
     for (int status : new int[] {307, 308}) {
       java.util.List<Upload> landed = new java.util.concurrent.CopyOnWriteArrayList<>();

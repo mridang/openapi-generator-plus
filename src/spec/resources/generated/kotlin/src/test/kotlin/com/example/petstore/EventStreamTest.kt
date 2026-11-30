@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 /** A body that hands out its bytes [chunk] at a time. */
@@ -98,20 +99,23 @@ class EventStreamTest {
         }
 
     @Test
-    @DisplayName("bhvStreaming002 a JSON Lines stream yields one decoded item per line and skips blank lines")
-    fun bhvStreaming002AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines() {
+    @Tag("streaming002")
+    @DisplayName("a JSON Lines stream yields one decoded item per line and skips blank lines")
+    fun ajsonLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines() {
         assertEquals(listOf("a", "b", "c"), lines("a\n\n  \nb\nc\n"))
     }
 
     @Test
-    @DisplayName("bhvStreaming003 a JSON Lines stream accepts CRLF line ends and a last line without a newline")
-    fun bhvStreaming003AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline() {
+    @Tag("streaming003")
+    @DisplayName("a JSON Lines stream accepts CRLF line ends and a last line without a newline")
+    fun ajsonLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline() {
         assertEquals(listOf("a", "b", "c"), lines("a\r\nb\r\nc"))
     }
 
     @Test
-    @DisplayName("bhvStreaming004 a JSON Lines line that does not decode raises a serialization error naming its line")
-    fun bhvStreaming004AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine() {
+    @Tag("streaming004")
+    @DisplayName("a JSON Lines line that does not decode raises a serialization error naming its line")
+    fun ajsonLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine() {
         val stream =
             JsonLinesStream(
                 bytes("1\n2\nnope\n4\n"),
@@ -132,8 +136,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvStreaming005 a line or event longer than the limit raises a serialization error and ends the stream")
-    fun bhvStreaming005ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream() {
+    @Tag("streaming005")
+    @DisplayName("a line or event longer than the limit raises a serialization error and ends the stream")
+    fun aLineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream() {
         runBlocking {
             val lineStream = JsonLinesStream(bytes("ok\n" + "x".repeat(50) + "\nlater\n"), { it }, 10, "GET", "/items")
             assertEquals("ok", lineStream.next())
@@ -147,8 +152,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse001 an SSE stream yields the id event data and retry of each event with message as default")
-    fun bhvSse001AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault() {
+    @Tag("sse001")
+    @DisplayName("an SSE stream yields the id event data and retry of each event with message as default")
+    fun anSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault() {
         val events = parse("id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n")
         assertEquals(2, events.size)
         assertEquals(RawEvent("7", "tick", "one", 250L), events[0])
@@ -167,16 +173,18 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse002 an SSE stream joins consecutive data lines with a newline and skips comment lines")
-    fun bhvSse002AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines() {
+    @Tag("sse002")
+    @DisplayName("an SSE stream joins consecutive data lines with a newline and skips comment lines")
+    fun anSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines() {
         val events = parse(": a comment\ndata: one\n: another\ndata: two\n\n")
         assertEquals(1, events.size)
         assertEquals("one\ntwo", events[0].data)
     }
 
     @Test
-    @DisplayName("bhvSse003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends")
-    fun bhvSse003AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds() {
+    @Tag("sse003")
+    @DisplayName("an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends")
+    fun anSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds() {
         for (end in listOf("\n", "\r", "\r\n")) {
             val events = parse("data: a${end}data:  b$end$end")
             assertEquals(1, events.size, "line end " + end.replace("\r", "CR").replace("\n", "LF"))
@@ -186,8 +194,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse004 an SSE event with an empty data buffer is not delivered but its id is kept")
-    fun bhvSse004AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept() {
+    @Tag("sse004")
+    @DisplayName("an SSE event with an empty data buffer is not delivered but its id is kept")
+    fun anSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept() {
         runBlocking {
             val parser = SseParser(bytes("id: 9\n\n"), 1024, null)
             assertNull(parser.next())
@@ -196,8 +205,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse005 an SSE data payload that does not decode raises a serialization error and ends the stream")
-    fun bhvSse005AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream() {
+    @Tag("sse005")
+    @DisplayName("an SSE data payload that does not decode raises a serialization error and ends the stream")
+    fun anSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream() {
         runBlocking {
             val stream =
                 SseStream.open<Int>(
@@ -216,8 +226,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap")
-    fun bhvSse008AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap() {
+    @Tag("sse008")
+    @DisplayName("an SSE reconnect waits the server retry value else a delay that doubles up to a cap")
+    fun anSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap() {
         assertEquals(250L, SseStream.reconnectWaitMillis(3, 1000, 250L, null, 0.0))
         assertEquals(1000L, SseStream.reconnectWaitMillis(1, 1000, null, null, 0.0))
         assertEquals(2000L, SseStream.reconnectWaitMillis(2, 1000, null, null, 0.0))
@@ -228,8 +239,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse009 an SSE GET stream stops after five failed reconnects by default and raises the last failure")
-    fun bhvSse009AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure() {
+    @Tag("sse009")
+    @DisplayName("an SSE GET stream stops after five failed reconnects by default and raises the last failure")
+    fun anSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure() {
         runBlocking {
             val script = EventScript("")
             val stream = sse(script)
@@ -239,8 +251,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse010 an SSE reconnect counter resets after an event is received")
-    fun bhvSse010AnSSEReconnectCounterResetsAfterAnEventIsReceived() {
+    @Tag("sse010")
+    @DisplayName("an SSE reconnect counter resets after an event is received")
+    fun anSSEReconnectCounterResetsAfterAnEventIsReceived() {
         runBlocking {
             val stream =
                 sse(EventScript("data: a\n\n", "data: b\n\n", "data: c\n\n", ""), StreamOptions(reconnectDelay = 1, maxReconnects = 1))
@@ -253,8 +266,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response")
-    fun bhvSse011AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() {
+    @Tag("sse011")
+    @DisplayName("an SSE stream does not reconnect after a 204 a 4xx or a non event stream response")
+    fun anSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() {
         runBlocking {
             val none = EventScript(noContent())
             assertEquals(emptyList<String?>(), dataOf(sse(none)))
@@ -272,8 +286,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse014 an SSE retry field that is not digits and an id containing NUL are ignored")
-    fun bhvSse014AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored() {
+    @Tag("sse014")
+    @DisplayName("an SSE retry field that is not digits and an id containing NUL are ignored")
+    fun anSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored() {
         runBlocking {
             val parser = SseParser(bytes("retry: 12x\nid: a\u0000b\ndata: x\n\n"), 1024, null)
             val event = parser.next()!!
@@ -284,8 +299,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse016 an SSE request with a body is reconnected only when reconnect is on never a single use body")
-    fun bhvSse016AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody() {
+    @Tag("sse016")
+    @DisplayName("an SSE request with a body is reconnected only when reconnect is on never a single use body")
+    fun anSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody() {
         runBlocking {
             val off = EventScript("data: a\n\n", "data: b\n\n")
             assertEquals(listOf<String?>("a"), dataOf(sse(off, fast(), hasBody = true)))
@@ -313,8 +329,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse017 an SSE event with an id and no data is not dispatched but updates the last event id")
-    fun bhvSse017AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId() {
+    @Tag("sse017")
+    @DisplayName("an SSE event with an id and no data is not dispatched but updates the last event id")
+    fun anSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId() {
         runBlocking {
             val script = EventScript("data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", noContent())
             assertEquals(listOf<String?>("a", "b"), dataOf(sse(script)))
@@ -323,8 +340,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse019 an SSE event cut off by the end of the connection is discarded")
-    fun bhvSse019AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded() {
+    @Tag("sse019")
+    @DisplayName("an SSE event cut off by the end of the connection is discarded")
+    fun anSSEEventCutOffByTheEndOfTheConnectionIsDiscarded() {
         val events = parse("data: whole\n\ndata: cut off\n")
         assertEquals(1, events.size)
         assertEquals("whole", events[0].data)
@@ -332,8 +350,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse021 the configured SSE terminator ends the stream and is not delivered")
-    fun bhvSse021TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered() {
+    @Tag("sse021")
+    @DisplayName("the configured SSE terminator ends the stream and is not delivered")
+    fun theConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered() {
         runBlocking {
             val stream = sse(EventScript("data: a\n\ndata: [DONE]\n\ndata: b\n\n"), terminator = "[DONE]")
             assertEquals(listOf<String?>("a"), dataOf(stream))
@@ -341,8 +360,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse022 an SSE error event raises the API error with the status and data and is not reconnected")
-    fun bhvSse022AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected() {
+    @Tag("sse022")
+    @DisplayName("an SSE error event raises the API error with the status and data and is not reconnected")
+    fun anSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected() {
         runBlocking {
             val script = EventScript("event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n")
             val stream = sse(script)
@@ -355,8 +375,9 @@ class EventStreamTest {
     }
 
     @Test
-    @DisplayName("bhvSse023 an unknown SSE field is ignored")
-    fun bhvSse023AnUnknownSSEFieldIsIgnored() {
+    @Tag("sse023")
+    @DisplayName("an unknown SSE field is ignored")
+    fun anUnknownSSEFieldIsIgnored() {
         val events = parse("mystery: 1\ndata: x\nanother\n\n")
         assertEquals(1, events.size)
         assertEquals("x", events[0].data)

@@ -111,18 +111,21 @@ async def _data_of(stream: SseStream[Any]) -> list[Any]:
 
 
 class TestJsonLines:
-    async def test_bhv_streaming_002_a_json_lines_stream_yields_one_decoded_item_per_line_and_skips_blank_lines(
+    @pytest.mark.bhv("streaming002")
+    async def test_a_json_lines_stream_yields_one_decoded_item_per_line_and_skips_blank_lines(
         self,
     ) -> None:
         assert await _lines("a\n\n  \nb\nc\n") == ["a", "b", "c"]
 
-    async def test_bhv_streaming_003_a_json_lines_stream_accepts_crlf_line_ends_and_a_last_line_without_a_newline(
+    @pytest.mark.bhv("streaming003")
+    async def test_a_json_lines_stream_accepts_crlf_line_ends_and_a_last_line_without_a_newline(
         self,
     ) -> None:
         assert await _lines("a\r\nb\r\nc") == ["a", "b", "c"]
         assert await _lines("a\r\nb\r\nc", chunk=1) == ["a", "b", "c"]
 
-    async def test_bhv_streaming_004_a_json_lines_line_that_does_not_decode_raises_a_serialization_error_naming_its_line(
+    @pytest.mark.bhv("streaming004")
+    async def test_a_json_lines_line_that_does_not_decode_raises_a_serialization_error_naming_its_line(
         self,
     ) -> None:
         def number(line: str) -> int:
@@ -143,7 +146,8 @@ class TestJsonLines:
         with pytest.raises(StopAsyncIteration):
             await stream.__anext__()
 
-    async def test_bhv_streaming_005_a_line_or_event_longer_than_the_limit_raises_a_serialization_error_and_ends_the_stream(
+    @pytest.mark.bhv("streaming005")
+    async def test_a_line_or_event_longer_than_the_limit_raises_a_serialization_error_and_ends_the_stream(
         self,
     ) -> None:
         line_stream = JsonLinesStream(
@@ -169,7 +173,8 @@ class TestJsonLines:
 
 
 class TestSseParser:
-    async def test_bhv_sse_001_an_sse_stream_yields_the_id_event_data_and_retry_of_each_event_with_message_as_default(
+    @pytest.mark.bhv("sse001")
+    async def test_an_sse_stream_yields_the_id_event_data_and_retry_of_each_event_with_message_as_default(
         self,
     ) -> None:
         events = await _parse(
@@ -192,13 +197,15 @@ class TestSseParser:
             "one",
         )
 
-    async def test_bhv_sse_002_an_sse_stream_joins_consecutive_data_lines_with_a_newline_and_skips_comment_lines(
+    @pytest.mark.bhv("sse002")
+    async def test_an_sse_stream_joins_consecutive_data_lines_with_a_newline_and_skips_comment_lines(
         self,
     ) -> None:
         events = await _parse(": a comment\ndata: one\n: another\ndata: two\n\n")
         assert [event.data for event in events] == ["one\ntwo"]
 
-    async def test_bhv_sse_003_an_sse_stream_drops_a_leading_byte_order_mark_and_accepts_cr_lf_and_crlf_line_ends(
+    @pytest.mark.bhv("sse003")
+    async def test_an_sse_stream_drops_a_leading_byte_order_mark_and_accepts_cr_lf_and_crlf_line_ends(
         self,
     ) -> None:
         for end in ("\n", "\r", "\r\n"):
@@ -207,14 +214,16 @@ class TestSseParser:
                 assert [event.data for event in events] == ["a\n b"], repr(end)
         assert [event.data for event in await _parse("data:x\n\n")] == ["x"]
 
-    async def test_bhv_sse_004_an_sse_event_with_an_empty_data_buffer_is_not_delivered_but_its_id_is_kept(
+    @pytest.mark.bhv("sse004")
+    async def test_an_sse_event_with_an_empty_data_buffer_is_not_delivered_but_its_id_is_kept(
         self,
     ) -> None:
         parser = SseParser(_bytes("id: 9\n\n"), 1024, None)
         assert await parser.next() is None
         assert parser.last_event_id == "9"
 
-    async def test_bhv_sse_014_an_sse_retry_field_that_is_not_digits_and_an_id_containing_nul_are_ignored(
+    @pytest.mark.bhv("sse014")
+    async def test_an_sse_retry_field_that_is_not_digits_and_an_id_containing_nul_are_ignored(
         self,
     ) -> None:
         parser = SseParser(_bytes("retry: 12x\nid: a\0b\ndata: x\n\n"), 1024, None)
@@ -224,7 +233,8 @@ class TestSseParser:
         assert event.id is None
         assert parser.retry is None
 
-    async def test_bhv_sse_019_an_sse_event_cut_off_by_the_end_of_the_connection_is_discarded(
+    @pytest.mark.bhv("sse019")
+    async def test_an_sse_event_cut_off_by_the_end_of_the_connection_is_discarded(
         self,
     ) -> None:
         assert [
@@ -232,14 +242,16 @@ class TestSseParser:
         ] == ["whole"]
         assert await _parse("data: no newline at all") == []
 
-    async def test_bhv_sse_023_an_unknown_sse_field_is_ignored(self) -> None:
+    @pytest.mark.bhv("sse023")
+    async def test_an_unknown_sse_field_is_ignored(self) -> None:
         assert [
             event.data for event in await _parse("mystery: 1\ndata: x\nanother\n\n")
         ] == ["x"]
 
 
 class TestSseStream:
-    async def test_bhv_sse_005_an_sse_data_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
+    @pytest.mark.bhv("sse005")
+    async def test_an_sse_data_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
         self,
     ) -> None:
         def number(data: str) -> int:
@@ -257,7 +269,8 @@ class TestSseStream:
         with pytest.raises(StopAsyncIteration):
             await stream.__anext__()
 
-    def test_bhv_sse_008_an_sse_reconnect_waits_the_server_retry_value_else_a_delay_that_doubles_up_to_a_cap(
+    @pytest.mark.bhv("sse008")
+    def test_an_sse_reconnect_waits_the_server_retry_value_else_a_delay_that_doubles_up_to_a_cap(
         self,
     ) -> None:
         assert reconnect_wait_millis(3, 1000, 250, None, 0.0) == 250
@@ -272,7 +285,8 @@ class TestSseStream:
             "Retry-After replaces it"
         )
 
-    async def test_bhv_sse_009_an_sse_get_stream_stops_after_five_failed_reconnects_by_default_and_raises_the_last_failure(
+    @pytest.mark.bhv("sse009")
+    async def test_an_sse_get_stream_stops_after_five_failed_reconnects_by_default_and_raises_the_last_failure(
         self,
     ) -> None:
         script = _Script("")
@@ -281,7 +295,8 @@ class TestSseStream:
             await stream.__anext__()
         assert len(script.last_ids) == 6, "one request and five reconnects"
 
-    async def test_bhv_sse_010_an_sse_reconnect_counter_resets_after_an_event_is_received(
+    @pytest.mark.bhv("sse010")
+    async def test_an_sse_reconnect_counter_resets_after_an_event_is_received(
         self,
     ) -> None:
         script = _Script("data: a\n\n", "data: b\n\n", "data: c\n\n", "")
@@ -292,7 +307,8 @@ class TestSseStream:
                 seen.append(event.data)
         assert seen == ["a", "b", "c"], "three events survived a limit of one reconnect"
 
-    async def test_bhv_sse_011_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response(
+    @pytest.mark.bhv("sse011")
+    async def test_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response(
         self,
     ) -> None:
         none = _Script(_no_content())
@@ -311,7 +327,8 @@ class TestSseStream:
             await _data_of(await _sse(wrong_type, _fast()))
         assert len(wrong_type.last_ids) == 2, "asked once more, then refused the answer"
 
-    async def test_bhv_sse_016_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(
+    @pytest.mark.bhv("sse016")
+    async def test_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(
         self,
     ) -> None:
         off = _Script("data: a\n\n", "data: b\n\n")
@@ -334,7 +351,8 @@ class TestSseStream:
         ) == ["a"]
         assert len(single_use.last_ids) == 1, "a single use body is never sent again"
 
-    async def test_bhv_sse_017_an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id(
+    @pytest.mark.bhv("sse017")
+    async def test_an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id(
         self,
     ) -> None:
         script = _Script(
@@ -343,7 +361,8 @@ class TestSseStream:
         assert await _data_of(await _sse(script, _fast())) == ["a", "b"]
         assert script.last_ids[:2] == ["", "2"]
 
-    async def test_bhv_sse_021_the_configured_sse_terminator_ends_the_stream_and_is_not_delivered(
+    @pytest.mark.bhv("sse021")
+    async def test_the_configured_sse_terminator_ends_the_stream_and_is_not_delivered(
         self,
     ) -> None:
         stream = await _sse(
@@ -353,7 +372,8 @@ class TestSseStream:
         )
         assert await _data_of(stream) == ["a"]
 
-    async def test_bhv_sse_022_an_sse_error_event_raises_the_api_error_with_the_status_and_data_and_is_not_reconnected(
+    @pytest.mark.bhv("sse022")
+    async def test_an_sse_error_event_raises_the_api_error_with_the_status_and_data_and_is_not_reconnected(
         self,
     ) -> None:
         script = _Script(

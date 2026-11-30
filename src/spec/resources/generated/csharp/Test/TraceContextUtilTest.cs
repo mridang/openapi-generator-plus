@@ -14,8 +14,11 @@ namespace Test;
 
 public class TraceContextUtilTest
 {
-    [Fact]
-    public void BhvMisc002ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders()
+    [Fact(
+        DisplayName = "a trace propagator the caller registers injects trace context and keeps existing headers"
+    )]
+    [Trait("bhv", "misc002")]
+    public void ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders()
     {
         using var listener = new ActivityListener
         {
@@ -49,8 +52,9 @@ public class TraceContextUtilTest
         }
     }
 
-    [Fact]
-    public void BhvTracing007NoOpWithoutTracer()
+    [Fact(DisplayName = "no op without tracer")]
+    [Trait("bhv", "tracing007")]
+    public void NoOpWithoutTracer()
     {
         Activity.Current = null;
 
@@ -60,8 +64,9 @@ public class TraceContextUtilTest
         Assert.Empty(headers);
     }
 
-    [Fact]
-    public void BhvTracing006InjectsTraceparentWhenASpanIsActive()
+    [Fact(DisplayName = "injects traceparent when a span is active")]
+    [Trait("bhv", "tracing006")]
+    public void InjectsTraceparentWhenASpanIsActive()
     {
         using var listener = new ActivityListener
         {
@@ -88,8 +93,9 @@ public class TraceContextUtilTest
         Assert.Equal(2, parts[3].Length);
     }
 
-    [Fact]
-    public void BhvTracing005IncludesTracestateWhenPresentOnTheActiveSpan()
+    [Fact(DisplayName = "includes tracestate when present on the active span")]
+    [Trait("bhv", "tracing005")]
+    public void IncludesTracestateWhenPresentOnTheActiveSpan()
     {
         using var listener = new ActivityListener
         {
@@ -111,8 +117,9 @@ public class TraceContextUtilTest
         Assert.Equal("congo=t61rcWkgMzE", headers["tracestate"]);
     }
 
-    [Fact]
-    public void BhvTracing008OmitsTracestateWhenEmptyOnTheActiveSpan()
+    [Fact(DisplayName = "omits tracestate when empty on the active span")]
+    [Trait("bhv", "tracing008")]
+    public void OmitsTracestateWhenEmptyOnTheActiveSpan()
     {
         using var listener = new ActivityListener
         {
@@ -133,8 +140,9 @@ public class TraceContextUtilTest
         Assert.False(headers.ContainsKey("tracestate"));
     }
 
-    [Fact]
-    public void BhvTracing004FormatsTraceFlagsCorrectlyOnTheActiveSpan()
+    [Fact(DisplayName = "formats trace flags correctly on the active span")]
+    [Trait("bhv", "tracing004")]
+    public void FormatsTraceFlagsCorrectlyOnTheActiveSpan()
     {
         using var listener = new ActivityListener
         {
@@ -159,8 +167,9 @@ public class TraceContextUtilTest
 
     // Universal "no active trace" scenarios — verify existing headers pass through unmodified
 
-    [Fact]
-    public void BhvTracing003EmptyHeadersDoNotCauseException()
+    [Fact(DisplayName = "empty headers do not cause exception")]
+    [Trait("bhv", "tracing003")]
+    public void EmptyHeadersDoNotCauseException()
     {
         Activity.Current = null;
 
@@ -171,8 +180,9 @@ public class TraceContextUtilTest
         Assert.Empty(headers);
     }
 
-    [Fact]
-    public void BhvTracing001DoesNotInjectTraceparentWithoutOTel()
+    [Fact(DisplayName = "does not inject traceparent without o tel")]
+    [Trait("bhv", "tracing001")]
+    public void DoesNotInjectTraceparentWithoutOTel()
     {
         Activity.Current = null;
 
@@ -182,8 +192,9 @@ public class TraceContextUtilTest
         Assert.False(headers.ContainsKey("traceparent"));
     }
 
-    [Fact]
-    public void BhvTracing002DoesNotInjectTracestateWithoutOTel()
+    [Fact(DisplayName = "does not inject tracestate without o tel")]
+    [Trait("bhv", "tracing002")]
+    public void DoesNotInjectTracestateWithoutOTel()
     {
         Activity.Current = null;
 
@@ -193,8 +204,9 @@ public class TraceContextUtilTest
         Assert.False(headers.ContainsKey("tracestate"));
     }
 
-    [Fact]
-    public void BhvTracing010PreservesAuthorizationHeader()
+    [Fact(DisplayName = "preserves authorization header")]
+    [Trait("bhv", "tracing010")]
+    public void PreservesAuthorizationHeader()
     {
         Activity.Current = null;
 
@@ -204,8 +216,9 @@ public class TraceContextUtilTest
         Assert.Equal("Bearer token123", headers["Authorization"]);
     }
 
-    [Fact]
-    public void BhvTracing011PreservesContentTypeHeader()
+    [Fact(DisplayName = "preserves content type header")]
+    [Trait("bhv", "tracing011")]
+    public void PreservesContentTypeHeader()
     {
         Activity.Current = null;
 
@@ -215,8 +228,9 @@ public class TraceContextUtilTest
         Assert.Equal("application/json", headers["Content-Type"]);
     }
 
-    [Fact]
-    public void BhvTracing012PreservesXRequestIDHeader()
+    [Fact(DisplayName = "preserves x request ID header")]
+    [Trait("bhv", "tracing012")]
+    public void PreservesXRequestIDHeader()
     {
         Activity.Current = null;
 
@@ -226,8 +240,9 @@ public class TraceContextUtilTest
         Assert.Equal("req-12345", headers["X-Request-ID"]);
     }
 
-    [Fact]
-    public void BhvTracing009PreservesAllExistingHeaders()
+    [Fact(DisplayName = "preserves all existing headers")]
+    [Trait("bhv", "tracing009")]
+    public void PreservesAllExistingHeaders()
     {
         Activity.Current = null;
 

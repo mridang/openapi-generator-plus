@@ -3,16 +3,19 @@ package io.github.mridang.codegen.spec.parity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Compares the test suites of the languages that ran against the behaviour catalogue, by id.
- * Every test name carries a behaviour id (see {@link BehaviourId}); each language must cover
+ * Every test carries a behaviour id in its metadata (see {@link TestIdIndex}); each language must cover
  * every catalogue behaviour exactly once (a {@code multi} behaviour any number of times), unless
  * the exceptions file excuses it. The comparison covers only the languages present, so a subset
  * run is judged against the same catalogue.
@@ -20,6 +23,15 @@ import org.slf4j.LoggerFactory;
 public final class ParityIdComparison {
 
   private static final int SAMPLE = 20;
+
+  /**
+   * The argument list a runner appends to a parameterised test's display name: the first
+   * parenthesis that opens a {@code name: value} list (or an empty one) and runs to the end of the
+   * name. Quotes are not tracked, so an escaped quote or a value the runner truncated with an
+   * ellipsis cannot unbalance it, and a parenthesis inside the display name (no {@code word:}
+   * follows it) is left alone.
+   */
+  private static final Pattern ARGUMENTS = Pattern.compile("(?s)\\((?:\\)|\\w+:.*\\))$");
 
   private static final Logger LOG = LoggerFactory.getLogger(ParityIdComparison.class);
 
@@ -59,7 +71,7 @@ public final class ParityIdComparison {
       if (summary.total() == 0) {
         problems.add(language + ": the reports hold zero tests");
       }
-      check(language, summary.names(), catalogue, exceptions, problems, strict);
+      check(language, summary.names(), summary.ids(), catalogue, exceptions, problems, strict);
     }
     for (String language : TestCatalogueExceptions.LANGUAGES) {
       for (String id : exceptions.idsOf(language)) {
@@ -91,20 +103,9 @@ public final class ParityIdComparison {
     base = base.replaceFirst("(?<=\\S)\\[[^\\[\\]]*]$", "");
     base = base.replaceFirst("^test_\\d+_", "test_");
     base = base.replaceFirst("^([\\w.$]+)\\(.*$", "$1");
-    if (base.endsWith(")")) {
-      int depth = 0;
-      for (int i = base.length() - 1; i >= 0; i--) {
-        char c = base.charAt(i);
-        if (c == ')') {
-          depth++;
-        } else if (c == '(') {
-          depth--;
-          if (depth == 0) {
-            base = base.substring(0, i);
-            break;
-          }
-        }
-      }
+    Matcher arguments = ARGUMENTS.matcher(base);
+    if (arguments.find()) {
+      base = base.substring(0, arguments.start());
     }
     if (base.endsWith("]")) {
       int open = base.lastIndexOf(" [");
@@ -118,23 +119,26 @@ public final class ParityIdComparison {
   private static void check(
       String language,
       List<String> names,
+      Map<String, String> ids,
       TestCatalogue catalogue,
       TestCatalogueExceptions exceptions,
       List<String> problems,
       boolean strict) {
     SortedMap<String, List<String>> byId = new TreeMap<>();
     List<String> unnumbered = new ArrayList<>();
-    for (String name : names) {
-      BehaviourId.extract(name)
+    for (String reported : names) {
+      String name = ParitySummary.nameOf(reported);
+      String suite = ParitySummary.suiteOf(reported);
+      Optional.ofNullable(ids.get(reported))
           .ifPresentOrElse(
               id -> {
                 List<String> tests = byId.computeIfAbsent(id, k -> new ArrayList<>());
-                String test = withoutInputValues(name);
+                String test = described(suite, withoutInputValues(name));
                 if (!tests.contains(test)) {
                   tests.add(test);
                 }
               },
-              () -> unnumbered.add(name));
+              () -> unnumbered.add(described(suite, name)));
     }
 
     List<String> missing = new ArrayList<>();
@@ -157,7 +161,7 @@ public final class ParityIdComparison {
                 + " test-catalogue-exceptions.txt");
       }
     }
-    softReport(strict, problems, language, "missing behaviours (add a test named from the id)", missing);
+    softReport(strict, problems, language, "missing behaviours (add a test carrying the id in its metadata)", missing);
 
     SortedSet<String> unknown = new TreeSet<>();
     List<String> duplicates = new ArrayList<>();
@@ -186,6 +190,11 @@ public final class ParityIdComparison {
               + TestCatalogueExceptions.UNNUMBERED
               + ": every test carries an id, remove the line from test-catalogue-exceptions.txt");
     }
+  }
+
+  /** A test as the problems name it: its name, then the suite it ran under when known. */
+  private static String described(String suite, String name) {
+    return suite.isEmpty() ? name : name + " in " + suite;
   }
 
   private static void softReport(

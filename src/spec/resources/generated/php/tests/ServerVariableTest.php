@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 use PetstoreClient\ServerVariable;
 
-test('bhv langphp 066 a server variable exposes its default value', function (): void {
+test('a server variable exposes its default value', function (): void {
     $variable = new ServerVariable(defaultValue: 'v3');
 
     expect($variable->defaultValue)->toBe('v3');
-});
+})->group('langphp066');
 
-test('bhv servers 015 allows a null description', function (): void {
+test('allows a null description', function (): void {
     $variable = new ServerVariable(defaultValue: 'v3');
 
     expect($variable->description)->toBeNull();
-});
+})->group('servers015');
 
-test('bhv servers 016 empty enum values means any value allowed', function (): void {
+test('empty enum values means any value allowed', function (): void {
     $variable = new ServerVariable(defaultValue: 'v3');
 
     expect($variable->enumValues)->toBe([]);
-});
+})->group('servers016');
 
-test('bhv servers 017 exposes the default value description and enum values', function (): void {
+test('exposes the default value description and enum values', function (): void {
     $variable = new ServerVariable(
         defaultValue: 'v3',
         description: 'API version',
@@ -32,22 +32,22 @@ test('bhv servers 017 exposes the default value description and enum values', fu
     expect($variable->defaultValue)->toBe('v3');
     expect($variable->description)->toBe('API version');
     expect($variable->enumValues)->toBe(['v2', 'v3']);
-});
+})->group('servers017');
 
-test('bhv servers 018 enum Values are exposed for validation', function (): void {
+test('enum Values are exposed for validation', function (): void {
     $variable = new ServerVariable(defaultValue: 'v3', enumValues: ['v2', 'v3']);
 
     expect($variable->enumValues)->toContain('v2');
     expect($variable->enumValues)->toContain('v3');
-});
+})->group('servers018');
 
-test('bhv servers 019 enum does not contain a value outside the allowed set', function (): void {
+test('enum does not contain a value outside the allowed set', function (): void {
     $variable = new ServerVariable(defaultValue: 'v3', enumValues: ['v2', 'v3']);
 
     expect($variable->enumValues)->not->toContain('v9');
-});
+})->group('servers019');
 
-test('bhv servers 024 a server variable freezes its enum values so they cannot be mutated', function (): void {
+test('a server variable freezes its enum values so they cannot be mutated', function (): void {
     $variable = new ServerVariable(defaultValue: 'v3', enumValues: ['v2', 'v3']);
 
     expect(function () use ($variable): void {
@@ -56,20 +56,20 @@ test('bhv servers 024 a server variable freezes its enum values so they cannot b
         $values[] = 'v4';
         (new \ReflectionProperty(ServerVariable::class, 'enumValues'))->setValue($variable, $values);
     })->toThrow(\Error::class);
-});
+})->group('servers024');
 
-test('bhv servers 026 changing the allowed values a server variable was built from does not change them', function (): void {
+test('changing the allowed values a server variable was built from does not change them', function (): void {
     $values = ['v2', 'v3'];
     $variable = new ServerVariable(defaultValue: 'v3', enumValues: $values);
 
     $values[] = 'v9';
 
     expect($variable->enumValues)->toBe(['v2', 'v3']);
-});
+})->group('servers026');
 
-test('bhv servers 027 two server variables built with the same default description and allowed values are equal', function (): void {
+test('two server variables built with the same default description and allowed values are equal', function (): void {
     $first = new ServerVariable(defaultValue: 'v3', description: 'API version', enumValues: ['v2', 'v3']);
     $second = new ServerVariable(defaultValue: 'v3', description: 'API version', enumValues: ['v2', 'v3']);
 
     expect($first == $second)->toBeTrue();
-});
+})->group('servers027');

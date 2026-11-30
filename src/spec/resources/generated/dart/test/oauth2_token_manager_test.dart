@@ -147,7 +147,8 @@ final Matcher _cancelled = isA<CancelledException>()
 void main() {
   group('OAuth2TokenManager', () {
     test(
-      'bhv authoauthtwotokenmgr 014 extracts access token from response',
+      'extracts access token from response',
+      tags: ['authoauthtwotokenmgr014'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok123","expires_in":3600}');
@@ -165,7 +166,8 @@ void main() {
     );
 
     test(
-      'bhv misc 185 stopping a token manager twice is a no op and a later token request fails with a typed error',
+      'stopping a token manager twice is a no op and a later token request fails with a typed error',
+      tags: ['misc185'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -191,7 +193,7 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwotokenmgr 028 stores refresh token', () async {
+    test('stores refresh token', tags: ['authoauthtwotokenmgr028'], () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}',
@@ -208,7 +210,8 @@ void main() {
     });
 
     test(
-      'bhv authoauthtwotokenmgr 800 an injected clock decides when a cached token expires',
+      'an injected clock decides when a cached token expires',
+      tags: ['authoauthtwotokenmgr800'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"token-1","expires_in":60}');
@@ -237,7 +240,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 025 returns cached token when not expired',
+      'returns cached token when not expired',
+      tags: ['authoauthtwotokenmgr025'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -257,7 +261,8 @@ void main() {
     );
 
     test(
-      'bhv misc 059 a token whose lifetime is not a finite number is not cached so the next call fetches one',
+      'a token whose lifetime is not a finite number is not cached so the next call fetches one',
+      tags: ['misc059'],
       () async {
         for (final value in ['"NaN"', '"Inf"', '"-Inf"']) {
           final client = _FakeApiClient();
@@ -276,26 +281,31 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwotokenmgr 021 refetches token when expired', () async {
-      final client = _FakeApiClient();
-      client.enqueue('{"access_token":"tok1","expires_in":0}');
-      client.enqueue('{"access_token":"tok2","expires_in":3600}');
+    test(
+      'refetches token when expired',
+      tags: ['authoauthtwotokenmgr021'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('{"access_token":"tok1","expires_in":0}');
+        client.enqueue('{"access_token":"tok2","expires_in":3600}');
 
-      final manager = OAuth2TokenManager();
-      manager.setApiClient(client);
+        final manager = OAuth2TokenManager();
+        manager.setApiClient(client);
 
-      final params = {'grant_type': 'client_credentials'};
-      const tokenUrl = 'https://auth.example.com/token';
+        final params = {'grant_type': 'client_credentials'};
+        const tokenUrl = 'https://auth.example.com/token';
 
-      final first = await manager.getAccessToken(tokenUrl, params);
-      final second = await manager.getAccessToken(tokenUrl, params);
+        final first = await manager.getAccessToken(tokenUrl, params);
+        final second = await manager.getAccessToken(tokenUrl, params);
 
-      expect(first, equals('tok1'));
-      expect(second, equals('tok2'));
-    });
+        expect(first, equals('tok1'));
+        expect(second, equals('tok2'));
+      },
+    );
 
     test(
-      'bhv authoauthtwotokenmgr 026 set access token bypasses endpoint',
+      'set access token bypasses endpoint',
+      tags: ['authoauthtwotokenmgr026'],
       () async {
         final manager = OAuth2TokenManager();
         manager.setAccessToken('manual-token');
@@ -310,7 +320,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 018 invalidate access token forces refetch',
+      'invalidate access token forces refetch',
+      tags: ['authoauthtwotokenmgr018'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -332,19 +343,24 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwotokenmgr 030 throws when no api client injected', () {
-      final manager = OAuth2TokenManager();
+    test(
+      'throws when no api client injected',
+      tags: ['authoauthtwotokenmgr030'],
+      () {
+        final manager = OAuth2TokenManager();
 
-      expect(
-        () => manager.getAccessToken('https://auth.example.com/token', {
-          'grant_type': 'client_credentials',
-        }),
-        throwsA(isA<StateError>()),
-      );
-    });
+        expect(
+          () => manager.getAccessToken('https://auth.example.com/token', {
+            'grant_type': 'client_credentials',
+          }),
+          throwsA(isA<StateError>()),
+        );
+      },
+    );
 
     test(
-      'bhv authoauthtwotokenmgr 027 single flight refresh coalesces concurrent callers',
+      'single flight refresh coalesces concurrent callers',
+      tags: ['authoauthtwotokenmgr027'],
       () async {
         final gate = Completer<void>();
         final client = _GatedApiClient(
@@ -381,7 +397,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 013 expires in short lived token does not storm',
+      'expires in short lived token does not storm',
+      tags: ['authoauthtwotokenmgr013'],
       () async {
         // Gap CM: short-lived token (expires_in < buffer) must produce exactly
         // ONE network call from a single getAccessToken call.
@@ -402,7 +419,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 010 expires in long lived token applies full buffer',
+      'expires in long lived token applies full buffer',
+      tags: ['authoauthtwotokenmgr010'],
       () async {
         // Gap CM: long-lived token gets full 30s buffer; second call serves cache.
         final client = _FakeApiClient();
@@ -424,7 +442,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 007 expires in applies one margin capped at half the lifetime',
+      'expires in applies one margin capped at half the lifetime',
+      tags: ['authoauthtwotokenmgr007'],
       () async {
         // A two-second token is still served from cache: an uncapped margin
         // would expire it before the second call.
@@ -447,7 +466,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 004 a token with a 60 second lifetime is reused and not fetched on every call',
+      'a token with a 60 second lifetime is reused and not fetched on every call',
+      tags: ['authoauthtwotokenmgr004'],
       () async {
         // F910: a single margin capped at half the lifetime, so a short-lived
         // token is served from cache instead of re-fetched on every call.
@@ -471,7 +491,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 063 a re grant without expires in clears the earlier expiry',
+      'a re grant without expires in clears the earlier expiry',
+      tags: ['langdart063'],
       () async {
         // F911: no expires_in means no expiry, so the next call is cached.
         final client = _FakeApiClient();
@@ -492,7 +513,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 024 refresh token empty string preserves existing',
+      'refresh token empty string preserves existing',
+      tags: ['authoauthtwotokenmgr024'],
       () async {
         // Gap A3 (RFC 6749 §6): an empty refresh_token in a refresh response
         // MUST NOT clobber the cached refresh_token.
@@ -526,7 +548,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 009 expires in as json string is accepted',
+      'expires in as json string is accepted',
+      tags: ['authoauthtwotokenmgr009'],
       () async {
         // D1: RFC 6749 §5.1 — providers like Salesforce send expires_in as a
         // quoted string. The manager must accept it and cache the token; a
@@ -550,7 +573,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 008 expires in as float is floored',
+      'expires in as float is floored',
+      tags: ['authoauthtwotokenmgr008'],
       () async {
         // D1: some providers send expires_in as a JSON float (e.g. 3600.5).
         // The manager must floor it and cache the token.
@@ -573,7 +597,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 011 expires in negative skips caching',
+      'expires in negative skips caching',
+      tags: ['authoauthtwotokenmgr011'],
       () async {
         // D1: a negative expires_in (e.g. -1) must mark the token as
         // immediately stale so the very next call refetches.
@@ -600,7 +625,8 @@ void main() {
      * arithmetic: the token is cached (one request for two calls) instead of
      * the Duration overflowing into a past expiry or a thrown error. */
     test(
-      'bhv authoauthtwotokenmgr 005 an expires in beyond one year is clamped to one year',
+      'an expires in beyond one year is clamped to one year',
+      tags: ['authoauthtwotokenmgr005'],
       () async {
         for (final lifetime in <String>[
           '1e20',
@@ -633,7 +659,8 @@ void main() {
      * Anything else (hex, exponent, sign, suffix, Infinity, a trailing dot)
      * is unusable, so the token is stale and the next call refetches. */
     test(
-      'bhv authoauthtwotokenmgr 012 expires in of zero is stale at once',
+      'expires in of zero is stale at once',
+      tags: ['authoauthtwotokenmgr012'],
       () async {
         for (final lifetime in <String>[
           '"0x10"',
@@ -675,7 +702,8 @@ void main() {
      * raw 3xx status surfaces here. A 3xx is a non-2xx answer, so it throws
      * OAuth2ServerException carrying the status. */
     test(
-      'bhv authoauthtwotokenmgr 033 token endpoint redirect is rejected',
+      'token endpoint redirect is rejected',
+      tags: ['authoauthtwotokenmgr033'],
       () async {
         for (final status in [301, 302, 303, 307, 308]) {
           final client = _FakeApiClient();
@@ -703,7 +731,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 031 throws when token request fails',
+      'throws when token request fails',
+      tags: ['authoauthtwotokenmgr031'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"error":"invalid_client"}', statusCode: 401);
@@ -726,7 +755,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 036 token response missing access token throws typed error',
+      'token response missing access token throws typed error',
+      tags: ['authoauthtwotokenmgr036'],
       () async {
         // A 2xx response whose body omits access_token must surface as the typed
         // OAuth2TokenException, not silently cache an empty token.
@@ -752,7 +782,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 038 token type other than bearer is refused without echoing it',
+      'token type other than bearer is refused without echoing it',
+      tags: ['authoauthtwotokenmgr038'],
       () async {
         for (final tokenType in ['"DPoP"', '"MAC"', '42']) {
           final client = _FakeApiClient();
@@ -779,7 +810,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 002 a bearer or absent token type is accepted',
+      'a bearer or absent token type is accepted',
+      tags: ['authoauthtwotokenmgr002'],
       () async {
         for (final tokenType in ['bearer', 'Bearer', 'BEARER']) {
           final client = _FakeApiClient();
@@ -800,7 +832,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 040 unusable token response has the canonical message and no cause',
+      'unusable token response has the canonical message and no cause',
+      tags: ['authoauthtwotokenmgr040'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('<html>not json</html>');
@@ -822,7 +855,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 041 a 2xx token response that is not a JSON object is refused and its body is not echoed',
+      'a 2xx token response that is not a JSON object is refused and its body is not echoed',
+      tags: ['authoauthtwotokenmgr041'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('[1]');
@@ -844,7 +878,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 001 a 2xx token response that is not JSON raises OAuth2 Token Error',
+      'a 2xx token response that is not JSON raises OAuth2 Token Error',
+      tags: ['authoauthtwotokenmgr001'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('<html>not json</html>');
@@ -868,7 +903,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 032 token endpoint error response parsed to typed error',
+      'token endpoint error response parsed to typed error',
+      tags: ['authoauthtwotokenmgr032'],
       () async {
         // RFC 6749 §5.2: a 4xx response with a JSON error object must surface as
         // a typed OAuth2ServerException carrying code/description/uri.
@@ -906,7 +942,8 @@ void main() {
     );
 
     test(
-      'bhv misc 018 a token endpoint error with a non JSON body keeps its status and the raw body text',
+      'a token endpoint error with a non JSON body keeps its status and the raw body text',
+      tags: ['misc018'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('plain text failure', statusCode: 400);
@@ -932,7 +969,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 042 a token server error names the status and any error code and description',
+      'a token server error names the status and any error code and description',
+      tags: ['authoauthtwotokenmgr042'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -960,7 +998,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 043 the token request body is serialised with its parameters in one fixed key order',
+      'the token request body is serialised with its parameters in one fixed key order',
+      tags: ['authoauthtwotokenmgr043'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -991,7 +1030,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 045 a padded decimal expires in string is accepted as a lifetime',
+      'a padded decimal expires in string is accepted as a lifetime',
+      tags: ['authoauthtwotokenmgr045'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"pad1","expires_in":" 3600.5\\n"}');
@@ -1008,7 +1048,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 046 an expires in string outside the plain decimal grammar leaves the token stale',
+      'an expires in string outside the plain decimal grammar leaves the token stale',
+      tags: ['authoauthtwotokenmgr046'],
       () async {
         for (final raw in <String>['-5', 'NaN', '1_000', '3600d']) {
           final client = _FakeApiClient();
@@ -1035,7 +1076,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 035 token request is a form post accepting json',
+      'token request is a form post accepting json',
+      tags: ['authoauthtwotokenmgr035'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok","expires_in":3600}');
@@ -1055,7 +1097,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 034 token post requests no redirect from transport',
+      'token post requests no redirect from transport',
+      tags: ['authoauthtwotokenmgr034'],
       () async {
         // Gap 3.2: the token POST carries credentials in the form body; the
         // manager must pass noRedirect: true so the transport refuses any 3xx
@@ -1075,7 +1118,8 @@ void main() {
     );
 
     test(
-      'bhv auth 010 the token endpoint request never carries the transports default headers',
+      'the token endpoint request never carries the transports default headers',
+      tags: ['auth010'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok","expires_in":3600}');
@@ -1091,7 +1135,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 019 invalidate access token triggers single refetch under concurrency',
+      'invalidate access token triggers single refetch under concurrency',
+      tags: ['authoauthtwotokenmgr019'],
       () async {
         // After invalidation, 10 concurrent callers must coalesce into exactly
         // ONE additional HTTP request (single-flight), all observing the
@@ -1132,7 +1177,8 @@ void main() {
     );
 
     test(
-      'bhv errors 094 every SDK error including serialization network and OAuth errors is the root error',
+      'every SDK error including serialization network and OAuth errors is the root error',
+      tags: ['errors094'],
       () {
         final err = OAuth2TokenException('boom');
 
@@ -1144,7 +1190,8 @@ void main() {
     );
 
     test(
-      'bhv errors 045 the OAuth2 errors are rooted at the branded base not at Api Error',
+      'the OAuth2 errors are rooted at the branded base not at Api Error',
+      tags: ['errors045'],
       () {
         final err = OAuth2ServerException(
           400,
@@ -1171,7 +1218,8 @@ void main() {
     };
 
     test(
-      'bhv authoauthtwotokenmgr 022 refresh grant carries the refresh token and the client credentials only',
+      'refresh grant carries the refresh token and the client credentials only',
+      tags: ['authoauthtwotokenmgr022'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1197,7 +1245,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 016 failed refresh falls back to the original grant',
+      'failed refresh falls back to the original grant',
+      tags: ['authoauthtwotokenmgr016'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1222,7 +1271,8 @@ void main() {
     );
 
     test(
-      'bhv auth 026 when refresh and the fallback grant both fail the caller gets the fallback grants error',
+      'when refresh and the fallback grant both fail the caller gets the fallback grants error',
+      tags: ['auth026'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1247,7 +1297,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 029 the refresh grant goes to the refresh Url',
+      'the refresh grant goes to the refresh Url',
+      tags: ['authoauthtwotokenmgr029'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1266,7 +1317,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 023 refresh grant in the params is posted exactly once',
+      'refresh grant in the params is posted exactly once',
+      tags: ['authoauthtwotokenmgr023'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1289,7 +1341,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 006 exchange bypasses the cached token and the refresh token',
+      'exchange bypasses the cached token and the refresh token',
+      tags: ['authoauthtwotokenmgr006'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1318,7 +1371,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 015 failed exchange restores the previous session',
+      'failed exchange restores the previous session',
+      tags: ['authoauthtwotokenmgr015'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1347,7 +1401,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 039 token without expires in is cached indefinitely',
+      'token without expires in is cached indefinitely',
+      tags: ['authoauthtwotokenmgr039'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1"}');
@@ -1364,7 +1419,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 003 a refresh response without expires in clears the stale expiry',
+      'a refresh response without expires in clears the stale expiry',
+      tags: ['authoauthtwotokenmgr003'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1385,7 +1441,8 @@ void main() {
     );
 
     test(
-      'bhv misc 069 a token response with an empty or non string access token or a non object body is refused',
+      'a token response with an empty or non string access token or a non object body is refused',
+      tags: ['misc069'],
       () async {
         final cases = {
           '{"access_token":42}': 'access_token',
@@ -1414,7 +1471,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 020 non string refresh token is ignored',
+      'non string refresh token is ignored',
+      tags: ['authoauthtwotokenmgr020'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1434,7 +1492,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 017 ignores non string refresh token',
+      'ignores non string refresh token',
+      tags: ['authoauthtwotokenmgr017'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -1450,7 +1509,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwotokenmgr 037 token transport failure propagates network exception',
+      'token transport failure propagates network exception',
+      tags: ['authoauthtwotokenmgr037'],
       () async {
         const failure = NetworkException(message: 'connection refused');
         final client = _FakeApiClient();
@@ -1466,7 +1526,8 @@ void main() {
     );
 
     test(
-      'bhv auth 027 a cancelled token refresh is rethrown and the original grant is not run as a fallback',
+      'a cancelled token refresh is rethrown and the original grant is not run as a fallback',
+      tags: ['auth027'],
       () async {
         final grants = <String>[];
         final hold = Completer<void>();
@@ -1521,39 +1582,44 @@ void main() {
   });
 
   group('OAuth2ServerException message', () {
-    test('bhv errors 046 oauth2 server exception message has three forms', () {
-      expect(
-        OAuth2ServerException(
-          502,
-          null,
-          null,
-          null,
-          '<html>bad gateway</html>',
-        ).message,
-        equals(
-          'Token request failed with status 502: <html>bad gateway</html>',
-        ),
-      );
-      expect(
-        OAuth2ServerException(400, 'invalid_grant', null, null, '{}').message,
-        equals('Token request failed with status 400: invalid_grant'),
-      );
-      expect(
-        OAuth2ServerException(
-          400,
-          'invalid_grant',
-          'refresh token expired',
-          null,
-          '{}',
-        ).message,
-        equals(
-          'Token request failed with status 400: invalid_grant -- refresh token expired',
-        ),
-      );
-    });
+    test(
+      'oauth2 server exception message has three forms',
+      tags: ['errors046'],
+      () {
+        expect(
+          OAuth2ServerException(
+            502,
+            null,
+            null,
+            null,
+            '<html>bad gateway</html>',
+          ).message,
+          equals(
+            'Token request failed with status 502: <html>bad gateway</html>',
+          ),
+        );
+        expect(
+          OAuth2ServerException(400, 'invalid_grant', null, null, '{}').message,
+          equals('Token request failed with status 400: invalid_grant'),
+        );
+        expect(
+          OAuth2ServerException(
+            400,
+            'invalid_grant',
+            'refresh token expired',
+            null,
+            '{}',
+          ).message,
+          equals(
+            'Token request failed with status 400: invalid_grant -- refresh token expired',
+          ),
+        );
+      },
+    );
 
     test(
-      'bhv authoauthtwotokenmgr 047 an OAuth2 server error without an error code names the status and the raw body',
+      'an OAuth2 server error without an error code names the status and the raw body',
+      tags: ['authoauthtwotokenmgr047'],
       () {
         final err = OAuth2ServerException(502, null, null, null, 'Bad Gateway');
 
@@ -1565,7 +1631,8 @@ void main() {
     );
 
     test(
-      'bhv errors 049 an OAuth2 server error message names the status and the error code',
+      'an OAuth2 server error message names the status and the error code',
+      tags: ['errors049'],
       () {
         final err = OAuth2ServerException(
           400,
@@ -1585,7 +1652,8 @@ void main() {
 
   group('OAuth2DeviceAuthorizationAuthenticator', () {
     test(
-      'bhv authoauthtwodevice 700 the device authorization request posts the client id and space separated scopes',
+      'the device authorization request posts the client id and space separated scopes',
+      tags: ['authoauthtwodevice700'],
       () async {
         final client = _FakeApiClient()
           ..enqueue(
@@ -1641,7 +1709,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwodevice 701 an unusable device authorization response fails with the exact error',
+      'an unusable device authorization response fails with the exact error',
+      tags: ['authoauthtwodevice701'],
       () async {
         final cases = <String, String>{
           'not json': 'Device authorization response is not valid JSON',
@@ -1684,7 +1753,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwodevice 702 polling posts the device code grant and keeps polling while authorization is pending',
+      'polling posts the device code grant and keeps polling while authorization is pending',
+      tags: ['authoauthtwodevice702'],
       () async {
         final client = _FakeApiClient()
           ..enqueue('{"error":"authorization_pending"}', statusCode: 400)
@@ -1706,7 +1776,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwodevice 703 a slow down answer adds five seconds to the polling interval',
+      'a slow down answer adds five seconds to the polling interval',
+      tags: ['authoauthtwodevice703'],
       () async {
         final client = _FakeApiClient()
           ..enqueue('{"error":"slow_down"}', statusCode: 400)
@@ -1719,7 +1790,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwodevice 704 any other error ends polling and so does the expiry of the device code',
+      'any other error ends polling and so does the expiry of the device code',
+      tags: ['authoauthtwodevice704'],
       () async {
         for (final code in ['access_denied', 'expired_token']) {
           final auth = _InstantDeviceAuthenticator()
@@ -1759,7 +1831,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwodevice 705 before polling completes the authenticator refuses and afterwards sends the token',
+      'before polling completes the authenticator refuses and afterwards sends the token',
+      tags: ['authoauthtwodevice705'],
       () async {
         final auth = _InstantDeviceAuthenticator()
           ..setApiClient(
@@ -1787,7 +1860,8 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwodevice 706 the generated device scheme wrapper passes the spec URLs and scopes in declared order',
+      'the generated device scheme wrapper passes the spec URLs and scopes in declared order',
+      tags: ['authoauthtwodevice706'],
       () async {
         final client = _FakeApiClient()
           ..enqueue(

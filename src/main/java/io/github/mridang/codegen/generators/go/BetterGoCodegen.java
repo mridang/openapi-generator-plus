@@ -80,16 +80,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /**
      * The behaviour id of the environment-failure test of each named scheme authenticator:
-     * authscheme004 to authscheme008 name the scheme, so one test name carries one id.
+     * authscheme004 to authscheme008 name the scheme, so each test carries one id in its `// bhv:` line.
      */
     private static final Map<String, String> FAILS_NAMING_IDS = new HashMap<>();
 
     static {
-        FAILS_NAMING_IDS.put("AdminBasicAuthenticator", "BhvAuthscheme004_");
-        FAILS_NAMING_IDS.put("ApiKeyHeaderAuthenticator", "BhvAuthscheme005_");
-        FAILS_NAMING_IDS.put("ApiKeyQueryAuthenticator", "BhvAuthscheme006_");
-        FAILS_NAMING_IDS.put("SessionCookieAuthenticator", "BhvAuthscheme007_");
-        FAILS_NAMING_IDS.put("SsoAuthAuthenticator", "BhvAuthscheme008_");
+        FAILS_NAMING_IDS.put("AdminBasicAuthenticator", "authscheme004");
+        FAILS_NAMING_IDS.put("ApiKeyHeaderAuthenticator", "authscheme005");
+        FAILS_NAMING_IDS.put("ApiKeyQueryAuthenticator", "authscheme006");
+        FAILS_NAMING_IDS.put("SessionCookieAuthenticator", "authscheme007");
+        FAILS_NAMING_IDS.put("SsoAuthAuthenticator", "authscheme008");
     }
 
     private static final String OPTION_REPOSITORY_URL = "repositoryUrl";
@@ -1576,21 +1576,21 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     private static String failsNamingId(final String baseClass, final boolean secondBearer, final boolean secondApiKey) {
         switch (baseClass) {
             case "OAuth2ClientCredentialsAuthenticator":
-                return "BhvAuthscheme013_";
+                return "authscheme013";
             case "OAuth2PasswordAuthenticator":
-                return "BhvAuthscheme014_";
+                return "authscheme014";
             case "OAuth2AuthorizationCodeAuthenticator":
-                return "BhvAuthscheme015_";
+                return "authscheme015";
             case "OAuth2ImplicitAuthenticator":
-                return "BhvAuthscheme016_";
+                return "authscheme016";
             default:
                 break;
         }
         if (secondBearer) {
-            return "BhvAuthscheme011_";
+            return "authscheme011";
         }
         if (secondApiKey) {
-            return "BhvAuthscheme012_";
+            return "authscheme012";
         }
         return "";
     }

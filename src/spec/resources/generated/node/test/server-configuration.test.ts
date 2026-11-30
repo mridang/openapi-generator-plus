@@ -13,7 +13,8 @@ import {
 import { Servers } from "../src/servers.js";
 
 describe("ServerConfiguration", () => {
-  it("bhv servers 028 the generated server list and its variables cannot be changed after creation", () => {
+  // bhv: servers028
+  it("the generated server list and its variables cannot be changed after creation", () => {
     const config = new ServerConfiguration("https://{env}.example.com", null, {
       env: new ServerVariable("prod", null, ["prod", "staging"]),
     });
@@ -25,7 +26,8 @@ describe("ServerConfiguration", () => {
     expect(Object.keys(config.variables)).toEqual(["env"]);
   });
 
-  it("bhv servers 025 changing the variables map a server configuration was built from does not change it", () => {
+  // bhv: servers025
+  it("changing the variables map a server configuration was built from does not change it", () => {
     const variables: Record<string, ServerVariable> = {
       env: new ServerVariable("prod", null, ["prod", "staging"]),
     };
@@ -41,7 +43,8 @@ describe("ServerConfiguration", () => {
     expect(config.getUrl()).toBe("https://prod.example.com");
   });
 
-  it("bhv servers 011 template without variables is returned unchanged", () => {
+  // bhv: servers011
+  it("template without variables is returned unchanged", () => {
     const config = new ServerConfiguration(
       "https://api.example.com/v1",
       null,
@@ -50,7 +53,8 @@ describe("ServerConfiguration", () => {
     expect(config.getUrl()).toBe("https://api.example.com/v1");
   });
 
-  it("bhv servers 010 substitutes variables with their default values", () => {
+  // bhv: servers010
+  it("substitutes variables with their default values", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com/v{version}",
       null,
@@ -62,7 +66,8 @@ describe("ServerConfiguration", () => {
     expect(config.getUrl()).toBe("https://prod.api.example.com/v2");
   });
 
-  it("bhv misc 297 server URL template variables are replaced with the supplied values when the URL is built", () => {
+  // bhv: misc297
+  it("server URL template variables are replaced with the supplied values when the URL is built", () => {
     const config = new ServerConfiguration(
       "https://{region}.api.example.com:{port}/v{version}",
       null,
@@ -77,7 +82,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 002 a variable repeated in the template is replaced everywhere", () => {
+  // bhv: servers002
+  it("a variable repeated in the template is replaced everywhere", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com/{env}",
       null,
@@ -86,7 +92,8 @@ describe("ServerConfiguration", () => {
     expect(config.getUrl()).toBe("https://prod.api.example.com/prod");
   });
 
-  it("bhv servers 009 resolves url template using default variable values", () => {
+  // bhv: servers009
+  it("resolves url template using default variable values", () => {
     const config = new ServerConfiguration(
       "https://{region}.api.example.com:{port}",
       null,
@@ -98,7 +105,8 @@ describe("ServerConfiguration", () => {
     expect(config.getUrl()).toBe("https://eu.api.example.com:8443");
   });
 
-  it("bhv servers 005 does not expand a placeholder that a substituted value introduces", () => {
+  // bhv: servers005
+  it("does not expand a placeholder that a substituted value introduces", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com/{version}",
       null,
@@ -110,7 +118,8 @@ describe("ServerConfiguration", () => {
     expect(config.getUrl()).toBe("https://{version}.api.example.com/v2");
   });
 
-  it("bhv servers 023 a server variable value containing replacement patterns is substituted literally", () => {
+  // bhv: servers023
+  it("a server variable value containing replacement patterns is substituted literally", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
       null,
@@ -119,7 +128,8 @@ describe("ServerConfiguration", () => {
     expect(config.getUrl()).toBe("https://a$&b.api.example.com");
   });
 
-  it("bhv servers 003 accepts an override value that is in the variable enum", () => {
+  // bhv: servers003
+  it("accepts an override value that is in the variable enum", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
       null,
@@ -130,7 +140,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 016 empty enum values means any value allowed", () => {
+  // bhv: servers016
+  it("empty enum values means any value allowed", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
       null,
@@ -141,7 +152,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 008 rejects override value outside the variable enum", () => {
+  // bhv: servers008
+  it("rejects override value outside the variable enum", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
       null,
@@ -160,7 +172,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 501 a server keeps the name it was built with and a server built without a name has none", () => {
+  // bhv: servers501
+  it("a server keeps the name it was built with and a server built without a name has none", () => {
     const named = new ServerConfiguration(
       "https://api.example.com",
       null,
@@ -172,13 +185,15 @@ describe("ServerConfiguration", () => {
     expect(unnamed.name).toBeNull();
   });
 
-  it("bhv servers 502 looking up a server by a name that no server has fails listing the known names", () => {
+  // bhv: servers502
+  it("looking up a server by a name that no server has fails listing the known names", () => {
     expect(() => Servers.byName("missing")).toThrow(
       new TypeError("Unknown server name 'missing'. Known names: []"),
     );
   });
 
-  it("bhv servers 012 the rejection names the value the variable and the allowed values", () => {
+  // bhv: servers012
+  it("the rejection names the value the variable and the allowed values", () => {
     const config = new ServerConfiguration(
       "https://{region}.api.example.com",
       null,
@@ -195,7 +210,8 @@ describe("ServerConfiguration", () => {
     expect((caught as Error).message).toContain("eu, us, ap");
   });
 
-  it("bhv servers 004 default value outside the enum is rejected", () => {
+  // bhv: servers004
+  it("default value outside the enum is rejected", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
       null,
@@ -207,7 +223,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 014 variable without an enum accepts any override", () => {
+  // bhv: servers014
+  it("variable without an enum accepts any override", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
       null,
@@ -218,7 +235,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 001 a partial override keeps the other variables defaults", () => {
+  // bhv: servers001
+  it("a partial override keeps the other variables defaults", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com/v{version}",
       null,
@@ -232,7 +250,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 007 leaves an unknown placeholder in the template untouched", () => {
+  // bhv: servers007
+  it("leaves an unknown placeholder in the template untouched", () => {
     const config = new ServerConfiguration(
       "https://api.example.com/{unknown}",
       null,
@@ -243,7 +262,8 @@ describe("ServerConfiguration", () => {
     );
   });
 
-  it("bhv servers 006 exposes the raw template and description", () => {
+  // bhv: servers006
+  it("exposes the raw template and description", () => {
     const variables = { env: new ServerVariable("prod", null, []) };
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
@@ -257,7 +277,8 @@ describe("ServerConfiguration", () => {
 });
 
 describe("ServerConfiguration misc behaviours", () => {
-  it("bhv misc 154 editing the variables map from a server configuration does not change the configuration", () => {
+  // bhv: misc154
+  it("editing the variables map from a server configuration does not change the configuration", () => {
     const config = new ServerConfiguration(
       "https://{region}.example.com",
       null,
@@ -275,7 +296,8 @@ describe("ServerConfiguration misc behaviours", () => {
     expect(config.getUrl()).toBe("https://eu.example.com");
   });
 
-  it("bhv misc 155 a server URL with an unset enum variable is refused naming the variable and its values", () => {
+  // bhv: misc155
+  it("a server URL with an unset enum variable is refused naming the variable and its values", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com",
       null,
@@ -288,7 +310,8 @@ describe("ServerConfiguration misc behaviours", () => {
     );
   });
 
-  it("bhv misc 156 the list of all generated servers keeps the order in which they are declared", () => {
+  // bhv: misc156
+  it("the list of all generated servers keeps the order in which they are declared", () => {
     const declared = Servers as unknown as Record<
       string,
       ServerConfiguration | undefined
@@ -298,7 +321,8 @@ describe("ServerConfiguration misc behaviours", () => {
     });
   });
 
-  it("bhv misc 158 a server built with a fixed URL reports exactly that URL unchanged", () => {
+  // bhv: misc158
+  it("a server built with a fixed URL reports exactly that URL unchanged", () => {
     const config = new ServerConfiguration(
       "https://api.example.com/fixed",
       null,
@@ -310,7 +334,8 @@ describe("ServerConfiguration misc behaviours", () => {
 });
 
 describe("ServerConfiguration substitution behaviours", () => {
-  it("bhv servers 029 a placeholder introduced by a substituted value stays literal and is never expanded again", () => {
+  // bhv: servers029
+  it("a placeholder introduced by a substituted value stays literal and is never expanded again", () => {
     const config = new ServerConfiguration(
       "https://{env}.api.example.com/{version}",
       null,
@@ -322,7 +347,8 @@ describe("ServerConfiguration substitution behaviours", () => {
     expect(config.getUrl()).toBe("https://{version}.api.example.com/v2");
   });
 
-  it("bhv servers 030 a value outside a server variables declared enum values is rejected with an error", () => {
+  // bhv: servers030
+  it("a value outside a server variables declared enum values is rejected with an error", () => {
     const config = new ServerConfiguration(
       "https://api.example.com/{env}",
       null,
@@ -338,7 +364,8 @@ describe("ServerConfiguration substitution behaviours", () => {
 });
 
 describe("ServerConfiguration misc substitution behaviours", () => {
-  it("bhv misc 257 a variable declared with an empty enum accepts any value and the URL uses it", () => {
+  // bhv: misc257
+  it("a variable declared with an empty enum accepts any value and the URL uses it", () => {
     const config = new ServerConfiguration("https://{env}.example.com", null, {
       env: new ServerVariable("prod", null, []),
     });
@@ -347,14 +374,16 @@ describe("ServerConfiguration misc substitution behaviours", () => {
     );
   });
 
-  it("bhv misc 258 when no override is supplied for a variable its default value is used in the URL", () => {
+  // bhv: misc258
+  it("when no override is supplied for a variable its default value is used in the URL", () => {
     const config = new ServerConfiguration("https://{env}.example.com", null, {
       env: new ServerVariable("prod", null, ["prod", "dev"]),
     });
     expect(config.getUrl()).toBe("https://prod.example.com");
   });
 
-  it("bhv misc 259 a placeholder with no declared variable stays in the URL exactly as written", () => {
+  // bhv: misc259
+  it("a placeholder with no declared variable stays in the URL exactly as written", () => {
     const config = new ServerConfiguration(
       "https://{host}/{undeclared}",
       null,
@@ -365,7 +394,8 @@ describe("ServerConfiguration misc substitution behaviours", () => {
     expect(config.getUrl()).toBe("https://a/{undeclared}");
   });
 
-  it("bhv misc 260 passing nil for an enum variable is rejected with an error instead of being substituted", () => {
+  // bhv: misc260
+  it("passing nil for an enum variable is rejected with an error instead of being substituted", () => {
     const config = new ServerConfiguration("https://{env}.example.com", null, {
       env: new ServerVariable("prod", null, ["prod", "dev"]),
     });
@@ -374,7 +404,8 @@ describe("ServerConfiguration misc substitution behaviours", () => {
     );
   });
 
-  it("bhv misc 261 a value containing backslash sequences is inserted into the URL exactly as given", () => {
+  // bhv: misc261
+  it("a value containing backslash sequences is inserted into the URL exactly as given", () => {
     const config = new ServerConfiguration("https://{host}.example.com", null, {
       host: new ServerVariable("x", null, []),
     });
@@ -385,7 +416,8 @@ describe("ServerConfiguration misc substitution behaviours", () => {
 });
 
 describe("ServerConfiguration misc default substitution", () => {
-  it("bhv misc 278 a templated server URL resolves from each variables default when no overrides are given", () => {
+  // bhv: misc278
+  it("a templated server URL resolves from each variables default when no overrides are given", () => {
     const config = new ServerConfiguration(
       "https://{env}.example.com/{version}",
       null,

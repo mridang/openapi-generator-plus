@@ -1396,21 +1396,21 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
      */
     private static final java.util.Map<String, String> EMPTY_VARIABLE_BHV =
             java.util.Map.ofEntries(
-                    java.util.Map.entry("PetStoreBasicAuthenticator", "BhvAuthscheme003"),
-                    java.util.Map.entry("AdminBasicAuthenticator", "BhvAuthscheme004"),
-                    java.util.Map.entry("ApiKeyHeaderAuthenticator", "BhvAuthscheme005"),
-                    java.util.Map.entry("ApiKeyQueryAuthenticator", "BhvAuthscheme006"),
-                    java.util.Map.entry("SessionCookieAuthenticator", "BhvAuthscheme007"),
-                    java.util.Map.entry("SsoAuthAuthenticator", "BhvAuthscheme008"),
-                    java.util.Map.entry("PetStoreBearerAuthenticator", "BhvAuthscheme010"),
-                    java.util.Map.entry("ServiceTokenAuthenticator", "BhvAuthscheme011"),
-                    java.util.Map.entry("InternalApiKeyAuthenticator", "BhvAuthscheme012"),
+                    java.util.Map.entry("PetStoreBasicAuthenticator", "authscheme003"),
+                    java.util.Map.entry("AdminBasicAuthenticator", "authscheme004"),
+                    java.util.Map.entry("ApiKeyHeaderAuthenticator", "authscheme005"),
+                    java.util.Map.entry("ApiKeyQueryAuthenticator", "authscheme006"),
+                    java.util.Map.entry("SessionCookieAuthenticator", "authscheme007"),
+                    java.util.Map.entry("SsoAuthAuthenticator", "authscheme008"),
+                    java.util.Map.entry("PetStoreBearerAuthenticator", "authscheme010"),
+                    java.util.Map.entry("ServiceTokenAuthenticator", "authscheme011"),
+                    java.util.Map.entry("InternalApiKeyAuthenticator", "authscheme012"),
                     java.util.Map.entry(
-                            "MachineAuthClientCredentialsAuthenticator", "BhvAuthscheme013"),
-                    java.util.Map.entry("LegacyAuthPasswordAuthenticator", "BhvAuthscheme014"),
+                            "MachineAuthClientCredentialsAuthenticator", "authscheme013"),
+                    java.util.Map.entry("LegacyAuthPasswordAuthenticator", "authscheme014"),
                     java.util.Map.entry(
-                            "UserAuthAuthorizationCodeAuthenticator", "BhvAuthscheme015"),
-                    java.util.Map.entry("BrowserAuthImplicitAuthenticator", "BhvAuthscheme016"));
+                            "UserAuthAuthorizationCodeAuthenticator", "authscheme015"),
+                    java.util.Map.entry("BrowserAuthImplicitAuthenticator", "authscheme016"));
 
     /** {@inheritDoc} */
     @Override

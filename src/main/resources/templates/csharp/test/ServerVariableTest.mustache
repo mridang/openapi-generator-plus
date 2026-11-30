@@ -10,8 +10,9 @@ public class ServerVariableTest
     private static readonly string[] ExpectedEnumValues = ["v2", "v3"];
     private static readonly string[] ExpectedCopiedValues = ["api", "staging"];
 
-    [Fact]
-    public void BhvServers017ExposesTheDefaultValueDescriptionAndEnumValues()
+    [Fact(DisplayName = "exposes the default value description and enum values")]
+    [Trait("bhv", "servers017")]
+    public void ExposesTheDefaultValueDescriptionAndEnumValues()
     {
         var variable = new ServerVariable("v3", "API version", ["v2", "v3"]);
 
@@ -20,8 +21,9 @@ public class ServerVariableTest
         Assert.Equal(ExpectedEnumValues, variable.EnumValues);
     }
 
-    [Fact]
-    public void BhvServers015AllowsANullDescription()
+    [Fact(DisplayName = "allows a null description")]
+    [Trait("bhv", "servers015")]
+    public void AllowsANullDescription()
     {
         var variable = new ServerVariable("api", null, ["api", "staging"]);
 
@@ -29,16 +31,18 @@ public class ServerVariableTest
         Assert.Equal("api", variable.DefaultValue);
     }
 
-    [Fact]
-    public void BhvServers016EmptyEnumValuesMeansAnyValueAllowed()
+    [Fact(DisplayName = "empty enum values means any value allowed")]
+    [Trait("bhv", "servers016")]
+    public void EmptyEnumValuesMeansAnyValueAllowed()
     {
         var variable = new ServerVariable("anything", null, []);
 
         Assert.Empty(variable.EnumValues);
     }
 
-    [Fact]
-    public void BhvServers018EnumValuesAreExposedForValidation()
+    [Fact(DisplayName = "enum values are exposed for validation")]
+    [Trait("bhv", "servers018")]
+    public void EnumValuesAreExposedForValidation()
     {
         var variable = new ServerVariable("v3", null, ["v2", "v3"]);
 
@@ -46,16 +50,18 @@ public class ServerVariableTest
         Assert.Contains("v3", variable.EnumValues);
     }
 
-    [Fact]
-    public void BhvServers019EnumDoesNotContainAValueOutsideTheAllowedSet()
+    [Fact(DisplayName = "enum does not contain a value outside the allowed set")]
+    [Trait("bhv", "servers019")]
+    public void EnumDoesNotContainAValueOutsideTheAllowedSet()
     {
         var variable = new ServerVariable("v3", null, ["v2", "v3"]);
 
         Assert.DoesNotContain("dev", variable.EnumValues);
     }
 
-    [Fact]
-    public void BhvServers024AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated()
+    [Fact(DisplayName = "a server variable freezes its enum values so they cannot be mutated")]
+    [Trait("bhv", "servers024")]
+    public void AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated()
     {
         var variable = new ServerVariable("v3", null, ["v2", "v3"]);
 
@@ -63,8 +69,9 @@ public class ServerVariableTest
         Assert.Throws<NotSupportedException>(() => values.Add("dev"));
     }
 
-    [Fact]
-    public void BhvServers027TwoServerVariablesBuiltWithTheSameDefaultDescriptionAndAllowedValuesAreEqual()
+    [Fact(DisplayName = "two server variables built with the same default description and allowed values are equal")]
+    [Trait("bhv", "servers027")]
+    public void TwoServerVariablesBuiltWithTheSameDefaultDescriptionAndAllowedValuesAreEqual()
     {
         var first = new ServerVariable("v3", "API version", ["v2", "v3"]);
         var second = new ServerVariable("v3", "API version", ["v2", "v3"]);
@@ -76,8 +83,9 @@ public class ServerVariableTest
         Assert.Equal(first.EnumValues, second.EnumValues);
     }
 
-    [Fact]
-    public void BhvServers026ChangingTheAllowedValuesAServerVariableWasBuiltFromDoesNotChangeThem()
+    [Fact(DisplayName = "changing the allowed values a server variable was built from does not change them")]
+    [Trait("bhv", "servers026")]
+    public void ChangingTheAllowedValuesAServerVariableWasBuiltFromDoesNotChangeThem()
     {
         var allowed = new List<string> { "api", "staging" };
         var variable = new ServerVariable("api", null, allowed);

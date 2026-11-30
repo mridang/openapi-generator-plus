@@ -13,7 +13,8 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('TransportOptions', () {
     test(
-      'bhv misc 135 a cancellation handle given to the builder is stored on the built configuration',
+      'a cancellation handle given to the builder is stored on the built configuration',
+      tags: ['misc135'],
       () {
         final cancellation = CancellationToken();
 
@@ -26,7 +27,8 @@ void main() {
     );
 
     test(
-      'bhv misc 134 a zero timeout is refused when the configuration is built with an argument error',
+      'a zero timeout is refused when the configuration is built with an argument error',
+      tags: ['misc134'],
       () {
         expect(
           () => TransportOptions.builder().timeout(0),
@@ -36,7 +38,8 @@ void main() {
     );
 
     test(
-      'bhv misc 175 credential bearing header names are recognised in any letter case others are not',
+      'credential bearing header names are recognised in any letter case others are not',
+      tags: ['misc175'],
       () {
         final text = TransportOptions.builder()
             .defaultHeader('aUtHoRiZaTiOn', 'Bearer hidden-secret')
@@ -48,7 +51,8 @@ void main() {
     );
 
     test(
-      'bhv misc 180 the inspect form shows the values of default headers whose names are not sensitive',
+      'the inspect form shows the values of default headers whose names are not sensitive',
+      tags: ['misc180'],
       () {
         final text = TransportOptions.builder()
             .defaultHeader('X-Visible', 'shown-value')
@@ -62,7 +66,8 @@ void main() {
     );
 
     test(
-      'bhv misc 186 a non connection HTTP connection value or one with a CA bundle is refused when built',
+      'a non connection HTTP connection value or one with a CA bundle is refused when built',
+      tags: ['misc186'],
       () {
         expect(
           () => TransportOptionsBuilder()
@@ -75,7 +80,8 @@ void main() {
     );
 
     test(
-      'bhv misc 026 configuration mistakes and wrong call order produce errors that are not API errors',
+      'configuration mistakes and wrong call order produce errors that are not API errors',
+      tags: ['misc026'],
       () {
         expect(
           () => TransportOptions.builder().timeout(-1),
@@ -85,7 +91,8 @@ void main() {
     );
 
     test(
-      'bhv options 060 the transport options builder entry point carries the values set on it and the same defaults',
+      'the transport options builder entry point carries the values set on it and the same defaults',
+      tags: ['options060'],
       () {
         final builder = TransportOptions.builder();
         expect(builder, isA<TransportOptionsBuilder>());
@@ -97,7 +104,8 @@ void main() {
     );
 
     test(
-      'bhv options 058 an injected HTTP client is none unless supplied and a supplied one is kept as the same instance',
+      'an injected HTTP client is none unless supplied and a supplied one is kept as the same instance',
+      tags: ['options058'],
       () {
         expect(TransportOptionsBuilder().build().httpClient, isNull);
         final custom = MockClient((_) async => http.Response('', 200));
@@ -109,7 +117,8 @@ void main() {
     );
 
     test(
-      'bhv lifecycle 024 a supplied HTTP client conflicts with sdk proxy and tls settings',
+      'a supplied HTTP client conflicts with sdk proxy and tls settings',
+      tags: ['lifecycle024'],
       () {
         final custom = MockClient((_) async => http.Response('', 200));
         expect(
@@ -136,7 +145,7 @@ void main() {
       },
     );
 
-    test('bhv options 026 max Retries defaults to 2', () {
+    test('max Retries defaults to 2', tags: ['options026'], () {
       expect(TransportOptionsBuilder().build().maxRetries, equals(2));
       expect(
         TransportOptionsBuilder().maxRetries(0).build().maxRetries,
@@ -148,7 +157,7 @@ void main() {
       );
     });
 
-    test('bhv options 007 a negative max Retries is rejected', () {
+    test('a negative max Retries is rejected', tags: ['options007'], () {
       expect(
         () => TransportOptionsBuilder().maxRetries(-1),
         throwsArgumentError,
@@ -156,7 +165,8 @@ void main() {
     });
 
     test(
-      'bhv langdart 079 the default client exposes the retry policy of its options',
+      'the default client exposes the retry policy of its options',
+      tags: ['langdart079'],
       () {
         final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder()
@@ -172,46 +182,48 @@ void main() {
       },
     );
 
-    test('bhv options 043 verify Ssl defaults to true', () {
+    test('verify Ssl defaults to true', tags: ['options043'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.verifySsl, isTrue);
     });
 
-    test('bhv options 018 ca Cert Path defaults to null', () {
+    test('ca Cert Path defaults to null', tags: ['options018'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.caCertPath, isNull);
     });
 
-    test('bhv options 032 proxy defaults to null', () {
+    test('proxy defaults to null', tags: ['options032'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.proxy, isNull);
     });
 
     test(
-      'bhv options 039 the timeout defaults to 60000 ms which is 60 seconds',
+      'the timeout defaults to 60000 ms which is 60 seconds',
+      tags: ['options039'],
       () {
         final opts = TransportOptionsBuilder().build();
         expect(opts.timeout, equals(60000));
       },
     );
 
-    test('bhv options 020 follow Redirects defaults to true', () {
+    test('follow Redirects defaults to true', tags: ['options020'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.followRedirects, isTrue);
     });
 
-    test('bhv options 025 max Redirects defaults to null', () {
+    test('max Redirects defaults to null', tags: ['options025'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.maxRedirects, isNull);
     });
 
-    test('bhv options 041 user Agent defaults to non empty string', () {
+    test('user Agent defaults to non empty string', tags: ['options041'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.userAgent, isNotEmpty);
     });
 
     test(
-      'bhv options 042 user Agent defaults to the published artifact name version and language',
+      'user Agent defaults to the published artifact name version and language',
+      tags: ['options042'],
       () {
         final opts = TransportOptionsBuilder().build();
         expect(
@@ -222,24 +234,25 @@ void main() {
     );
 
     test(
-      'bhv options 061 a user agent set on transport options is kept as given and none sends no User Agent header',
+      'a user agent set on transport options is kept as given and none sends no User Agent header',
+      tags: ['options061'],
       () {
         final opts = TransportOptionsBuilder().userAgent(null).build();
         expect(opts.userAgent, isNull);
       },
     );
 
-    test('bhv options 019 default Headers defaults to empty map', () {
+    test('default Headers defaults to empty map', tags: ['options019'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.defaultHeaders, isEmpty);
     });
 
-    test('bhv options 022 inject Request Id defaults to false', () {
+    test('inject Request Id defaults to false', tags: ['options022'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.injectRequestId, isFalse);
     });
 
-    test('bhv options 017 builder sets all fields', () {
+    test('builder sets all fields', tags: ['options017'], () {
       final opts = TransportOptionsBuilder()
           .verifySsl(false)
           .caCertPath('/path/to/ca.pem')
@@ -265,7 +278,8 @@ void main() {
     });
 
     test(
-      'bhv options 021 follow Redirects defaults to true with null max Redirects',
+      'follow Redirects defaults to true with null max Redirects',
+      tags: ['options021'],
       () {
         final opts = TransportOptionsBuilder().followRedirects(true).build();
 
@@ -275,7 +289,8 @@ void main() {
     );
 
     test(
-      'bhv options 045 a negative max Redirects is rejected at configuration',
+      'a negative max Redirects is rejected at configuration',
+      tags: ['options045'],
       () {
         expect(
           () => TransportOptionsBuilder().maxRedirects(-1),
@@ -295,7 +310,8 @@ void main() {
     );
 
     test(
-      'bhv options 051 a proxy URL with a scheme other than http or https is rejected',
+      'a proxy URL with a scheme other than http or https is rejected',
+      tags: ['options051'],
       () {
         expect(
           () => TransportOptionsBuilder()
@@ -312,21 +328,26 @@ void main() {
       },
     );
 
-    test('bhv options 047 a negative timeout is rejected at configuration', () {
-      expect(
-        () => TransportOptionsBuilder().timeout(-1),
-        throwsA(
-          isA<ArgumentError>().having(
-            (e) => e.message,
-            'message',
-            'Invalid timeout: must be a positive number of milliseconds (got -1)',
+    test(
+      'a negative timeout is rejected at configuration',
+      tags: ['options047'],
+      () {
+        expect(
+          () => TransportOptionsBuilder().timeout(-1),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              'Invalid timeout: must be a positive number of milliseconds (got -1)',
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test(
-      'bhv options 033 rejects a non positive timeout with the canonical message',
+      'rejects a non positive timeout with the canonical message',
+      tags: ['options033'],
       () {
         for (final value in [-1, 0]) {
           expect(
@@ -344,7 +365,8 @@ void main() {
     );
 
     test(
-      'bhv options 010 a proxy URL with an unterminated IPv6 literal is rejected',
+      'a proxy URL with an unterminated IPv6 literal is rejected',
+      tags: ['options010'],
       () {
         expect(
           () => TransportOptionsBuilder().proxy('http://[::1:3128').build(),
@@ -359,7 +381,7 @@ void main() {
       },
     );
 
-    test('bhv options 011 a proxy URL with no host is rejected', () {
+    test('a proxy URL with no host is rejected', tags: ['options011'], () {
       expect(
         () => TransportOptionsBuilder().proxy('http://:3128').build(),
         throwsA(
@@ -373,7 +395,8 @@ void main() {
     });
 
     test(
-      'bhv options 023 inspect masks the proxy password and sensitive default headers',
+      'inspect masks the proxy password and sensitive default headers',
+      tags: ['options023'],
       () {
         final opts = TransportOptionsBuilder()
             .proxy('http://user:secret-pw@proxy.test:3128')
@@ -388,7 +411,8 @@ void main() {
     );
 
     test(
-      'bhv options 027 max Retries is set by the builder and by the constructor 0 disabling retries',
+      'max Retries is set by the builder and by the constructor 0 disabling retries',
+      tags: ['options027'],
       () {
         expect(
           TransportOptionsBuilder().maxRetries(5).build().maxRetries,
@@ -401,16 +425,20 @@ void main() {
       },
     );
 
-    test('bhv options 052 a proxy URL carrying credentials is accepted', () {
-      final opts = TransportOptionsBuilder()
-          .proxy('http://user:pass@proxy.test:3128')
-          .build();
+    test(
+      'a proxy URL carrying credentials is accepted',
+      tags: ['options052'],
+      () {
+        final opts = TransportOptionsBuilder()
+            .proxy('http://user:pass@proxy.test:3128')
+            .build();
 
-      expect(opts.proxy, isNotNull);
-      expect(opts.proxy!.userInfo, equals('user:pass'));
-    });
+        expect(opts.proxy, isNotNull);
+        expect(opts.proxy!.userInfo, equals('user:pass'));
+      },
+    );
 
-    test('bhv options 024 invalid proxy URL throws error', () {
+    test('invalid proxy URL throws error', tags: ['options024'], () {
       expect(
         () => TransportOptionsBuilder().proxy('not a valid url').build(),
         throwsA(
@@ -423,32 +451,37 @@ void main() {
       );
     });
 
-    test('bhv options 008 a proxy URL error never carries the user info', () {
-      const rejected = {
-        'a secret@proxy:3128': 'Invalid proxy URL',
-        'ftp://user:secret@proxy:21':
-            'Invalid proxy URL (must use http or https scheme)',
-        'http://user:secret@:3128': 'Invalid proxy URL (missing host)',
-        'http://user:secret@[::1:3128': 'Invalid proxy URL',
-      };
-      rejected.forEach((url, message) {
-        expect(
-          () => TransportOptionsBuilder().proxy(url).build(),
-          throwsA(
-            isA<ArgumentError>()
-                .having((e) => e.message, 'message', equals(message))
-                .having(
-                  (e) => e.toString(),
-                  'toString',
-                  isNot(contains('secret')),
-                ),
-          ),
-        );
-      });
-    });
+    test(
+      'a proxy URL error never carries the user info',
+      tags: ['options008'],
+      () {
+        const rejected = {
+          'a secret@proxy:3128': 'Invalid proxy URL',
+          'ftp://user:secret@proxy:21':
+              'Invalid proxy URL (must use http or https scheme)',
+          'http://user:secret@:3128': 'Invalid proxy URL (missing host)',
+          'http://user:secret@[::1:3128': 'Invalid proxy URL',
+        };
+        rejected.forEach((url, message) {
+          expect(
+            () => TransportOptionsBuilder().proxy(url).build(),
+            throwsA(
+              isA<ArgumentError>()
+                  .having((e) => e.message, 'message', equals(message))
+                  .having(
+                    (e) => e.toString(),
+                    'toString',
+                    isNot(contains('secret')),
+                  ),
+            ),
+          );
+        });
+      },
+    );
 
     test(
-      'bhv options 009 a proxy URL with an IPv6 literal host is accepted and kept verbatim',
+      'a proxy URL with an IPv6 literal host is accepted and kept verbatim',
+      tags: ['options009'],
       () {
         for (final url in [
           'http://user:pw@proxy:3128',
@@ -472,7 +505,8 @@ void main() {
     );
 
     test(
-      'bhv options 013 an invalid proxy URL is rejected at build not in the setter',
+      'an invalid proxy URL is rejected at build not in the setter',
+      tags: ['options013'],
       () {
         final builder = TransportOptionsBuilder();
 
@@ -482,7 +516,8 @@ void main() {
     );
 
     test(
-      'bhv misc 056 clearing the proxy with no value removes a proxy set earlier and an empty string is refused',
+      'clearing the proxy with no value removes a proxy set earlier and an empty string is refused',
+      tags: ['misc056'],
       () {
         final opts = TransportOptionsBuilder()
             .proxy('http://proxy.test:8080')
@@ -493,13 +528,13 @@ void main() {
       },
     );
 
-    test('bhv options 030 null proxy url is accepted', () {
+    test('null proxy url is accepted', tags: ['options030'], () {
       final opts = TransportOptionsBuilder().proxy('').build();
 
       expect(opts.proxy, isNull);
     });
 
-    test('bhv options 015 builder methods return same instance', () {
+    test('builder methods return same instance', tags: ['options015'], () {
       final builder = TransportOptionsBuilder();
 
       final result = builder
@@ -514,18 +549,22 @@ void main() {
       expect(opts.timeout, equals(10000));
     });
 
-    test('bhv options 012 accumulates headers from default Header calls', () {
-      final opts = TransportOptionsBuilder()
-          .defaultHeader('X-First', 'one')
-          .defaultHeader('X-Second', 'two')
-          .build();
+    test(
+      'accumulates headers from default Header calls',
+      tags: ['options012'],
+      () {
+        final opts = TransportOptionsBuilder()
+            .defaultHeader('X-First', 'one')
+            .defaultHeader('X-Second', 'two')
+            .build();
 
-      expect(opts.defaultHeaders.length, equals(2));
-      expect(opts.defaultHeaders['X-First'], equals('one'));
-      expect(opts.defaultHeaders['X-Second'], equals('two'));
-    });
+        expect(opts.defaultHeaders.length, equals(2));
+        expect(opts.defaultHeaders['X-First'], equals('one'));
+        expect(opts.defaultHeaders['X-Second'], equals('two'));
+      },
+    );
 
-    test('bhv options 028 merges headers from default Headers call', () {
+    test('merges headers from default Headers call', tags: ['options028'], () {
       final opts = TransportOptionsBuilder()
           .defaultHeader('X-First', 'one')
           .defaultHeaders({'X-Second': 'two', 'X-Third': 'three'})
@@ -538,7 +577,8 @@ void main() {
     });
 
     test(
-      'bhv options 029 modifying source map does not affect built options',
+      'modifying source map does not affect built options',
+      tags: ['options029'],
       () {
         final opts = TransportOptionsBuilder()
             .defaultHeader('X-Test', 'value')
@@ -552,7 +592,7 @@ void main() {
       },
     );
 
-    test('bhv options 016 builder produces independent instances', () {
+    test('builder produces independent instances', tags: ['options016'], () {
       final builder = TransportOptionsBuilder().verifySsl(false);
       final first = builder.build();
       final second = builder.build();
@@ -563,18 +603,18 @@ void main() {
   });
 
   group('TransportOptions', () {
-    test('bhv options 038 the timeout defaults to 60 seconds', () {
+    test('the timeout defaults to 60 seconds', tags: ['options038'], () {
       // Default TransportOptions applies a 60-second end-to-end request timeout.
       final opts = TransportOptionsBuilder().build();
       expect(opts.timeout, equals(60000));
     });
 
-    test('bhv options 036 setting timeout to 5000 is accessible', () {
+    test('setting timeout to 5000 is accessible', tags: ['options036'], () {
       final opts = TransportOptionsBuilder().timeout(5000).build();
       expect(opts.timeout, equals(5000));
     });
 
-    test('bhv options 040 timeout field is named exactly timeout', () {
+    test('timeout field is named exactly timeout', tags: ['options040'], () {
       // Verify via the property that the field is named 'timeout'
       // (not e.g. 'connectionTimeout').
       final opts = TransportOptionsBuilder().timeout(1000).build();
@@ -584,27 +624,35 @@ void main() {
   });
 
   group('TransportOptions', () {
-    test('bhv options 035 setting proxy URL is preserved on read back', () {
-      final opts = TransportOptionsBuilder()
-          .proxy('http://proxy.example.com:8080')
-          .build();
-      expect(opts.proxy, isNotNull);
-      expect(opts.proxy.toString(), contains('proxy.example.com'));
-    });
-
-    test('bhv options 034 setting proxy is supported on all platforms', () {
-      // Proxy configuration must not throw on any Dart platform.
-      expect(
-        () => TransportOptionsBuilder()
+    test(
+      'setting proxy URL is preserved on read back',
+      tags: ['options035'],
+      () {
+        final opts = TransportOptionsBuilder()
             .proxy('http://proxy.example.com:8080')
-            .build(),
-        returnsNormally,
-      );
-    });
+            .build();
+        expect(opts.proxy, isNotNull);
+        expect(opts.proxy.toString(), contains('proxy.example.com'));
+      },
+    );
+
+    test(
+      'setting proxy is supported on all platforms',
+      tags: ['options034'],
+      () {
+        // Proxy configuration must not throw on any Dart platform.
+        expect(
+          () => TransportOptionsBuilder()
+              .proxy('http://proxy.example.com:8080')
+              .build(),
+          returnsNormally,
+        );
+      },
+    );
   });
 
   group('TransportOptions validation', () {
-    test('bhv options 037 timeout can be explicitly disabled', () {
+    test('timeout can be explicitly disabled', tags: ['options037'], () {
       final opts = TransportOptionsBuilder().timeout(null).build();
 
       expect(opts.timeout, isNull);
@@ -619,7 +667,8 @@ void main() {
       'http://': 'Invalid proxy URL (missing host)',
     };
     test(
-      'bhv options 031 a proxy URL is rejected with the canonical message',
+      'a proxy URL is rejected with the canonical message',
+      tags: ['options031'],
       () {
         rejected.forEach((url, message) {
           expect(
@@ -637,7 +686,7 @@ void main() {
       },
     );
 
-    test('bhv options 014 an upper case proxy scheme is accepted', () {
+    test('an upper case proxy scheme is accepted', tags: ['options014'], () {
       final opts = TransportOptionsBuilder()
           .proxy('HTTP://proxy.example.com:8080')
           .build();
@@ -647,7 +696,8 @@ void main() {
     });
 
     test(
-      'bhv errors 083 an unreadable CA certificate path fails at construction with an error that names the path',
+      'an unreadable CA certificate path fails at construction with an error that names the path',
+      tags: ['errors083'],
       () {
         const path = '/nonexistent/dir/ca-bundle.pem';
 
@@ -669,7 +719,8 @@ void main() {
     );
 
     test(
-      'bhv errors 098 a CA certificate path that does not exist fails construction naming the certificate',
+      'a CA certificate path that does not exist fails construction naming the certificate',
+      tags: ['errors098'],
       () {
         const path = '/nonexistent/ca.pem';
 
@@ -691,7 +742,8 @@ void main() {
     );
 
     test(
-      'bhv transport 078 a caller HTTP client or connection is refused at construction when a proxy is also configured',
+      'a caller HTTP client or connection is refused at construction when a proxy is also configured',
+      tags: ['transport078'],
       () {
         final custom = MockClient((_) async => http.Response('', 200));
 
@@ -706,7 +758,8 @@ void main() {
     );
 
     test(
-      'bhv transport 080 a proxy setting the client cannot apply fails construction rather than being dropped',
+      'a proxy setting the client cannot apply fails construction rather than being dropped',
+      tags: ['transport080'],
       () {
         expect(
           () => TransportOptionsBuilder()
@@ -718,7 +771,8 @@ void main() {
     );
 
     test(
-      'bhv options 059 a caller supplied transport hook is unset unless given and a supplied one is kept unchanged',
+      'a caller supplied transport hook is unset unless given and a supplied one is kept unchanged',
+      tags: ['options059'],
       () {
         expect(TransportOptionsBuilder().build().httpClient, isNull);
         final custom = MockClient((_) async => http.Response('', 200));
@@ -729,7 +783,8 @@ void main() {
     );
 
     test(
-      'bhv options 064 the printable form of transport options shows the configured maximum number of retries',
+      'the printable form of transport options shows the configured maximum number of retries',
+      tags: ['options064'],
       () {
         final text = TransportOptionsBuilder().maxRetries(4).build().toString();
 
@@ -739,7 +794,8 @@ void main() {
     );
 
     test(
-      'bhv options 065 the printable transport options never show a proxy password or caller supplied hook values',
+      'the printable transport options never show a proxy password or caller supplied hook values',
+      tags: ['options065'],
       () {
         final text = TransportOptionsBuilder()
             .proxy('http://user:hunter2@proxy.example.com:3128')
@@ -751,7 +807,8 @@ void main() {
     );
 
     test(
-      'bhv options 066 the printable transport options show a proxy URL with no credentials exactly as configured',
+      'the printable transport options show a proxy URL with no credentials exactly as configured',
+      tags: ['options066'],
       () {
         final text = TransportOptionsBuilder()
             .proxy('http://proxy.example.com:3128')
@@ -763,7 +820,8 @@ void main() {
     );
 
     test(
-      'bhv options 067 transport options built with a valid proxy URL keep it and with no proxy it is unset',
+      'transport options built with a valid proxy URL keep it and with no proxy it is unset',
+      tags: ['options067'],
       () {
         final withProxy = TransportOptionsBuilder()
             .proxy('http://proxy.example.com:3128')
@@ -779,7 +837,8 @@ void main() {
   });
   group('Transport options refusals', () {
     test(
-      'bhv misc 034 supplying both a caller HTTP client and a caller transport is refused at construction',
+      'supplying both a caller HTTP client and a caller transport is refused at construction',
+      tags: ['misc034'],
       () {
         expect(
           () => TransportOptionsBuilder()
@@ -792,7 +851,8 @@ void main() {
     );
 
     test(
-      'bhv misc 042 a custom HTTP connection with TLS verification disabled is refused when options are built',
+      'a custom HTTP connection with TLS verification disabled is refused when options are built',
+      tags: ['misc042'],
       () {
         expect(
           () => TransportOptionsBuilder()
@@ -810,7 +870,8 @@ void main() {
       },
     );
     test(
-      'bhv misc 298 a malformed proxy URL fails construction with an invalid proxy URL error',
+      'a malformed proxy URL fails construction with an invalid proxy URL error',
+      tags: ['misc298'],
       () {
         expect(
           () => TransportOptionsBuilder().proxy('not-a-valid-url').build(),
@@ -826,7 +887,8 @@ void main() {
     );
 
     test(
-      'bhv options 068 a SOCKS proxy scheme fails at construction with the documented error message',
+      'a SOCKS proxy scheme fails at construction with the documented error message',
+      tags: ['options068'],
       () {
         expect(
           () => TransportOptionsBuilder()
@@ -846,7 +908,8 @@ void main() {
 
   group('TransportOptions contentDecoder', () {
     test(
-      'bhv transport 802 a decoder registered under a non token name or under identity is refused naming the name',
+      'a decoder registered under a non token name or under identity is refused naming the name',
+      tags: ['transport802'],
       () {
         for (final name in [
           '',
@@ -877,7 +940,8 @@ void main() {
 
   group('TransportOptions maxResponseBytes', () {
     test(
-      'bhv options 069 the maximum response size is off by default and refuses zero or a negative value',
+      'the maximum response size is off by default and refuses zero or a negative value',
+      tags: ['options069'],
       () {
         expect(TransportOptionsBuilder().build().maxResponseBytes, isNull);
         expect(

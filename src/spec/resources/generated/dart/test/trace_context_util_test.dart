@@ -12,7 +12,8 @@ import 'package:petstore_client/petstore_client.dart';
 
 void main() {
   test(
-    'bhv misc 002 a trace propagator the caller registers injects trace context and keeps existing headers',
+    'a trace propagator the caller registers injects trace context and keeps existing headers',
+    tags: ['misc002'],
     () {
       final previous = TraceContextUtil.propagator;
       addTearDown(() => TraceContextUtil.propagator = previous);
@@ -33,7 +34,7 @@ void main() {
       TraceContextUtil.propagator = null;
     });
 
-    test('bhv tracing 007 no op without tracer', () {
+    test('no op without tracer', tags: ['tracing007'], () {
       final headers = {'X-Existing': 'value'};
 
       // InjectTraceContext should be a no-op when no tracing is configured.
@@ -43,14 +44,14 @@ void main() {
       expect(headers['X-Existing'], equals('value'));
     });
 
-    test('bhv tracing 003 empty headers do not cause exception', () {
+    test('empty headers do not cause exception', tags: ['tracing003'], () {
       final headers = <String, String>{};
 
       // Should not throw with empty headers map
       TraceContextUtil.injectTraceContext(headers);
     });
 
-    test('bhv tracing 001 does not inject traceparent without OTel', () {
+    test('does not inject traceparent without OTel', tags: ['tracing001'], () {
       final headers = <String, String>{};
 
       TraceContextUtil.injectTraceContext(headers);
@@ -58,7 +59,7 @@ void main() {
       expect(headers.containsKey('traceparent'), isFalse);
     });
 
-    test('bhv tracing 002 does not inject tracestate without OTel', () {
+    test('does not inject tracestate without OTel', tags: ['tracing002'], () {
       final headers = <String, String>{};
 
       TraceContextUtil.injectTraceContext(headers);
@@ -66,7 +67,7 @@ void main() {
       expect(headers.containsKey('tracestate'), isFalse);
     });
 
-    test('bhv tracing 010 preserves Authorization header', () {
+    test('preserves Authorization header', tags: ['tracing010'], () {
       final headers = {'Authorization': 'Bearer token123'};
 
       TraceContextUtil.injectTraceContext(headers);
@@ -74,7 +75,7 @@ void main() {
       expect(headers['Authorization'], equals('Bearer token123'));
     });
 
-    test('bhv tracing 011 preserves Content Type header', () {
+    test('preserves Content Type header', tags: ['tracing011'], () {
       final headers = {'Content-Type': 'application/json'};
 
       TraceContextUtil.injectTraceContext(headers);
@@ -82,7 +83,7 @@ void main() {
       expect(headers['Content-Type'], equals('application/json'));
     });
 
-    test('bhv tracing 012 preserves X Request ID header', () {
+    test('preserves X Request ID header', tags: ['tracing012'], () {
       final headers = {'X-Request-ID': 'req-12345'};
 
       TraceContextUtil.injectTraceContext(headers);
@@ -90,7 +91,7 @@ void main() {
       expect(headers['X-Request-ID'], equals('req-12345'));
     });
 
-    test('bhv tracing 009 preserves all existing headers', () {
+    test('preserves all existing headers', tags: ['tracing009'], () {
       final headers = {
         'Authorization': 'Bearer token',
         'Content-Type': 'application/json',
@@ -104,7 +105,7 @@ void main() {
       expect(headers['X-Request-ID'], equals('abc-123'));
     });
 
-    test('bhv tracing 006 injects traceparent when a span is active', () {
+    test('injects traceparent when a span is active', tags: ['tracing006'], () {
       final exporter = _InMemorySpanExporter();
       final tracer = _sdkTracer(exporter);
       final headers = <String, String>{};
@@ -124,7 +125,8 @@ void main() {
     });
 
     test(
-      'bhv tracing 005 includes tracestate when present on the active span',
+      'includes tracestate when present on the active span',
+      tags: ['tracing005'],
       () {
         final tracer = _sdkTracer(_InMemorySpanExporter());
         final headers = <String, String>{};
@@ -141,21 +143,26 @@ void main() {
       },
     );
 
-    test('bhv tracing 008 omits tracestate when empty on the active span', () {
-      final tracer = _sdkTracer(_InMemorySpanExporter());
-      final headers = <String, String>{};
+    test(
+      'omits tracestate when empty on the active span',
+      tags: ['tracing008'],
+      () {
+        final tracer = _sdkTracer(_InMemorySpanExporter());
+        final headers = <String, String>{};
 
-      final span = tracer.startSpan('request');
-      _propagateFrom(otel.contextWithSpan(otel.Context.root, span));
-      TraceContextUtil.injectTraceContext(headers);
-      span.end();
+        final span = tracer.startSpan('request');
+        _propagateFrom(otel.contextWithSpan(otel.Context.root, span));
+        TraceContextUtil.injectTraceContext(headers);
+        span.end();
 
-      expect(headers['traceparent'], isNotNull);
-      expect(headers.containsKey('tracestate'), isFalse);
-    });
+        expect(headers['traceparent'], isNotNull);
+        expect(headers.containsKey('tracestate'), isFalse);
+      },
+    );
 
     test(
-      'bhv tracing 004 formats trace flags correctly on the active span',
+      'formats trace flags correctly on the active span',
+      tags: ['tracing004'],
       () {
         final sampled = _sdkTracer(_InMemorySpanExporter());
         final unsampled = _sdkTracer(

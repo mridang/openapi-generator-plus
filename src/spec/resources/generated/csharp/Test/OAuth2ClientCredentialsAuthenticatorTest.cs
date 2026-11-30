@@ -72,8 +72,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         }
     }
 
-    [Fact]
-    public async Task BhvAuth010TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders()
+    [Fact(DisplayName = "the token endpoint request never carries the transports default headers")]
+    [Trait("bhv", "auth010")]
+    public async Task TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders()
     {
         using var handler = new HeaderRecordingHandler();
         var transport = TransportOptions
@@ -94,8 +95,11 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuth017AFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation()
+    [Fact(
+        DisplayName = "a form token request writes a space as plus and encodes other reserved punctuation"
+    )]
+    [Trait("bhv", "auth017")]
+    public async Task AFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -119,8 +123,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred010SendsClientCredentialsGrantType()
+    [Fact(DisplayName = "sends client credentials grant type")]
+    [Trait("bhv", "authoauthtwoclientcred010")]
+    public async Task SendsClientCredentialsGrantType()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -138,8 +143,11 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred005InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne()
+    [Fact(
+        DisplayName = "invalidate access token drops the cached token so the next call fetches a new one"
+    )]
+    [Trait("bhv", "authoauthtwoclientcred005")]
+    public async Task InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -163,8 +171,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred011SendsClientIdAndSecret()
+    [Fact(DisplayName = "sends client id and secret")]
+    [Trait("bhv", "authoauthtwoclientcred011")]
+    public async Task SendsClientIdAndSecret()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -182,8 +191,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred013SendsScopes()
+    [Fact(DisplayName = "sends scopes")]
+    [Trait("bhv", "authoauthtwoclientcred013")]
+    public async Task SendsScopes()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -196,8 +206,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Contains("scope=read+write", client.LastBody!, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred008ReturnsAuthorizationBearerHeader()
+    [Fact(DisplayName = "returns authorization bearer header")]
+    [Trait("bhv", "authoauthtwoclientcred008")]
+    public async Task ReturnsAuthorizationBearerHeader()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok-abc\",\"expires_in\":3600}");
@@ -212,8 +223,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Equal("Bearer tok-abc", headers["Authorization"]);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred012SendsRequestToTokenUrl()
+    [Fact(DisplayName = "sends request to token url")]
+    [Trait("bhv", "authoauthtwoclientcred012")]
+    public async Task SendsRequestToTokenUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -226,8 +238,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Equal(new Uri("https://auth.example.com/token"), client.LastUrl);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred015TokenFetchErrorIsSurfacedNotSwallowed()
+    [Fact(DisplayName = "token fetch error is surfaced not swallowed")]
+    [Trait("bhv", "authoauthtwoclientcred015")]
+    public async Task TokenFetchErrorIsSurfacedNotSwallowed()
     {
         // oauth-cc-authheaders-error-swallow: a failed client-credentials token
         // exchange must surface to the caller as a thrown error — NOT be
@@ -244,8 +257,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred003CachesTokenAcrossCalls()
+    [Fact(DisplayName = "caches token across calls")]
+    [Trait("bhv", "authoauthtwoclientcred003")]
+    public async Task CachesTokenAcrossCalls()
     {
         // The token manager caches the access token until expiry, so two
         // consecutive header requests must reuse the same token and issue only
@@ -268,16 +282,18 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Equal("Bearer cached-cc-token", headers2["Authorization"]);
     }
 
-    [Fact]
-    public void BhvAuthoauthtwoclientcred004GetHostReturnsConfiguredHost()
+    [Fact(DisplayName = "get host returns configured host")]
+    [Trait("bhv", "authoauthtwoclientcred004")]
+    public void GetHostReturnsConfiguredHost()
     {
         var auth = CreateAuthenticator();
 
         Assert.Equal("https://api.example.com", auth.GetHost());
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred002BasicAuthUrlEncodesClientIdAndSecret()
+    [Fact(DisplayName = "basic auth url encodes client id and secret")]
+    [Trait("bhv", "authoauthtwoclientcred002")]
+    public async Task BasicAuthUrlEncodesClientIdAndSecret()
     {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         // client_id and client_secret MUST be application/x-www-form-
@@ -313,8 +329,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     /// ToString() must redact the client secret: the raw value must be absent
     /// and the masked placeholder present.
     /// </summary>
-    [Fact]
-    public void BhvAuthoauthtwoclientcred007RedactsSecret()
+    [Fact(DisplayName = "redacts secret")]
+    [Trait("bhv", "authoauthtwoclientcred007")]
+    public void RedactsSecret()
     {
         var auth = CreateAuthenticator();
         string repr = auth.ToString();
@@ -322,8 +339,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Contains("***", repr, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BhvAuthoauthtwoclientcred014TheRedactedReprShowsTheNonSecretFields()
+    [Fact(DisplayName = "the redacted repr shows the non secret fields")]
+    [Trait("bhv", "authoauthtwoclientcred014")]
+    public void TheRedactedReprShowsTheNonSecretFields()
     {
         string repr = CreateAuthenticator().ToString();
 
@@ -336,8 +354,11 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred006TheTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
+    [Fact(
+        DisplayName = "the token request body keeps tilde literal and percent encodes reserved punctuation"
+    )]
+    [Trait("bhv", "authoauthtwoclientcred006")]
+    public async Task TheTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -358,8 +379,11 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Contains("scope=a~b+c%2Ad", body, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
+    [Fact(
+        DisplayName = "basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation"
+    )]
+    [Trait("bhv", "authoauthtwoclientcred001")]
+    public async Task BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"at\",\"expires_in\":3600}");
@@ -381,8 +405,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Equal("id~%2A%21%27%28%29:sec~%2A%21%27%28%29", decoded);
     }
 
-    [Fact]
-    public async Task BhvAuthoauthtwoclientcred016TheClientCredentialsTokenRequestBodyUsesAFixedParameterOrder()
+    [Fact(DisplayName = "the client credentials token request body uses a fixed parameter order")]
+    [Trait("bhv", "authoauthtwoclientcred016")]
+    public async Task TheClientCredentialsTokenRequestBodyUsesAFixedParameterOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");

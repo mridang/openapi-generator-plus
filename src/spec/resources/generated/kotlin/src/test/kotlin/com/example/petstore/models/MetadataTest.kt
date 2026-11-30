@@ -12,6 +12,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 
@@ -25,7 +26,8 @@ class MetadataTest {
         }
 
     @Test
-    @DisplayName("bhvModels008 serialize empty metadata")
+    @Tag("models008")
+    @DisplayName("serialize empty metadata")
     fun testSerialize() {
         val metadata = Metadata()
 
@@ -35,7 +37,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels003 deserialize empty object")
+    @Tag("models003")
+    @DisplayName("deserialize empty object")
     fun testDeserializeEmptyObject() {
         val jsonString = "{}"
 
@@ -45,8 +48,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin029 a model additional properties are read and written through its own accessor")
-    fun bhvLangkotlin029AModelAdditionalPropertiesAreReadAndWrittenThroughItsOwnAccessor() {
+    @Tag("langkotlin029")
+    @DisplayName("a model additional properties are read and written through its own accessor")
+    fun aModelAdditionalPropertiesAreReadAndWrittenThroughItsOwnAccessor() {
         val metadata = Metadata()
         metadata.additionalProperties["customField"] = "hello"
         metadata.additionalProperties["anotherField"] = "world"
@@ -57,15 +61,18 @@ class MetadataTest {
     }
 
     @Test
-    fun bhvModels012ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
+    @Tag("models012")
+    @DisplayName("to string dumps the fields and the additional properties map")
+    fun toStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
         val metadata = Metadata()
         metadata.additionalProperties["customField"] = "hello"
         assertEquals("Metadata(createdAt=null, additionalProperties={customField=hello})", metadata.toString())
     }
 
     @Test
-    @DisplayName("bhvLangkotlin030 the additional properties constructor parameter is kept when the model is copied")
-    fun bhvLangkotlin030TheAdditionalPropertiesConstructorParameterIsKeptWhenTheModelIsCopied() {
+    @Tag("langkotlin030")
+    @DisplayName("the additional properties constructor parameter is kept when the model is copied")
+    fun theAdditionalPropertiesConstructorParameterIsKeptWhenTheModelIsCopied() {
         val metadata = Metadata(additionalProperties = mutableMapOf("k" to "v"))
         assertEquals("v", metadata.additionalProperties["k"])
 
@@ -75,7 +82,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels005 equality includes additional properties")
+    @Tag("models005")
+    @DisplayName("equality includes additional properties")
     fun testEqualsIncludesAdditionalProperties() {
         // The overflow bucket is a @Transient property in the class body, which
         // Kotlin's synthesized data-class equals/hashCode would exclude. Two
@@ -93,7 +101,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvEquality001 models built from the same values are equal and a nested change makes them unequal")
+    @Tag("equality001")
+    @DisplayName("models built from the same values are equal and a nested change makes them unequal")
     fun testStructuralEqualityOverNestedValues() {
         val first = Freeform(label = "x")
         first.additionalProperties["nested"] = mutableMapOf<String, Any?>("inner" to listOf("a", "b"))
@@ -115,7 +124,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvEquality002 models decoded from the same JSON are equal and a nested change makes them unequal")
+    @Tag("equality002")
+    @DisplayName("models decoded from the same JSON are equal and a nested change makes them unequal")
     fun testEqualityReachesNestedModelsListsAndMaps() {
         val serializer = ObjectSerializer()
         val pet =
@@ -136,7 +146,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels024 a newly built model leaves its optional properties unset")
+    @Tag("models024")
+    @DisplayName("a newly built model leaves its optional properties unset")
     fun testDefaultValues() {
         val metadata = Metadata()
 
@@ -144,7 +155,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels011 test round trip preserves additional properties")
+    @Tag("models011")
+    @DisplayName("test round trip preserves additional properties")
     fun testRoundTrip() {
         val original = Metadata()
 
@@ -156,7 +168,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels004 deserializes additional string properties")
+    @Tag("models004")
+    @DisplayName("deserializes additional string properties")
     fun testDeserializesAdditionalStringProperties() {
         val serializer = ObjectSerializer()
 
@@ -167,7 +180,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels009 additional properties with a declared value type are exposed as a string keyed map of it")
+    @Tag("models009")
+    @DisplayName("additional properties with a declared value type are exposed as a string keyed map of it")
     fun testAdditionalPropertiesAreTypedAsTheValueType() {
         val serializer = ObjectSerializer()
         val decoded = serializer.deserialize<Metadata>("{\"key\":\"value\"}")
@@ -178,7 +192,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels704 a pattern Properties value schema types the extra properties and a wrong type fails decoding")
+    @Tag("models704")
+    @DisplayName("a pattern Properties value schema types the extra properties and a wrong type fails decoding")
     fun testPatternPropertiesTypeTheExtraProperties() {
         val serializer = ObjectSerializer()
         val sensors = serializer.deserialize<com.example.petstore.models.Sensors>("{\"site\":\"north\",\"s1\":3,\"s2\":4}")!!
@@ -192,7 +207,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels025 an additional property with the wrong JSON type fails the decode and extras affect equality")
+    @Tag("models025")
+    @DisplayName("an additional property with the wrong JSON type fails the decode and extras affect equality")
     fun testWrongTypedAdditionalPropertyFailsTheDecode() {
         val serializer = ObjectSerializer()
         for (body in listOf("{\"a\":2.5}", "{\"a\":\"2\"}", "{\"a\":3000000000}")) {
@@ -209,7 +225,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels026 a typed additional property decodes to its model and undeclared keys survive a round trip")
+    @Tag("models026")
+    @DisplayName("a typed additional property decodes to its model and undeclared keys survive a round trip")
     fun testModelValuedAdditionalPropertyDecodesToTheModel() {
         val serializer = ObjectSerializer()
         val roster = serializer.deserialize<Roster>("{\"label\":\"l\",\"a\":{\"id\":1,\"name\":\"x\"}}")
@@ -224,7 +241,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels027 a null additional property value is rejected unless the value schema is nullable")
+    @Tag("models027")
+    @DisplayName("a null additional property value is rejected unless the value schema is nullable")
     fun testNullAdditionalPropertyIsRejectedUnlessNullable() {
         val serializer = ObjectSerializer()
         assertThrows(
@@ -238,7 +256,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels028 a typed additional property is written back at the top level after the declared properties")
+    @Tag("models028")
+    @DisplayName("a typed additional property is written back at the top level after the declared properties")
     fun testTypedAdditionalPropertyIsWrittenFlatInWireForm() {
         val serializer = ObjectSerializer()
         val moments = serializer.deserialize<Moments>("{\"label\":\"l\",\"at\":\"2024-01-01T00:00:00Z\"}")
@@ -253,7 +272,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels029 a free form additional Properties keeps accepting and returning any JSON value")
+    @Tag("models029")
+    @DisplayName("a free form additional Properties keeps accepting and returning any JSON value")
     fun testFreeFormAdditionalPropertiesKeepAnyValue() {
         val serializer = ObjectSerializer()
         val freeform = serializer.deserialize<Freeform>("{\"a\":1,\"b\":\"x\",\"c\":[true],\"d\":null}")
@@ -265,7 +285,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels010 test declared property wins over colliding additional property")
+    @Tag("models010")
+    @DisplayName("test declared property wins over colliding additional property")
     fun testDeclaredPropertyWinsOverCollidingAdditionalProperty() {
         val serializer = ObjectSerializer()
         val metadata = Metadata(createdAt = OffsetDateTime.parse("2024-01-01T00:00:00Z"))
@@ -278,7 +299,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels001 undeclared keys are captured into additional properties")
+    @Tag("models001")
+    @DisplayName("undeclared keys are captured into additional properties")
     fun testAdditionalPropertiesRoundTripThroughObjectSerializer() {
         // The on-the-wire round-trip must preserve free-form extras: the SDK's
         // ObjectSerializer (not a bare kotlinx Json) writes additionalProperties
@@ -302,7 +324,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels002 declares a non empty description")
+    @Tag("models002")
+    @DisplayName("declares a non empty description")
     fun testBuildManifestHasDescription() {
         // The Maven POM produced for the published artifact must carry a
         // non-empty <description>, wired from the OpenAPI document's
@@ -320,8 +343,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvOperations032 deprecated operations parameters and models carry the deprecation marker")
-    fun bhvOperations032DeprecatedOperationsParametersAndModelsCarryTheDeprecationMarker() {
+    @Tag("operations032")
+    @DisplayName("deprecated operations parameters and models carry the deprecation marker")
+    fun deprecatedOperationsParametersAndModelsCarryTheDeprecationMarker() {
         // F1155: reflection, so the test itself does not call a deprecated member.
         val api = Class.forName("com.example.petstore.api.PetApi")
         for (name in listOf("findPetsByStatus", "getPetById")) {
@@ -336,8 +360,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvOperations033 deprecation markers sit on every variant of a deprecated operation")
-    fun bhvOperations033DeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() {
+    @Tag("operations033")
+    @DisplayName("deprecation markers sit on every variant of a deprecated operation")
+    fun deprecationMarkersSitOnEveryVariantOfADeprecatedOperation() {
         // F1155: reflection, so the test itself does not call a deprecated member.
         val api = Class.forName("com.example.petstore.api.PetApi")
         for (name in listOf("findPetsByStatus", "getPetById")) {
@@ -352,7 +377,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels006 file header prints the info description without backslash escaped quotes")
+    @Tag("models006")
+    @DisplayName("file header prints the info description without backslash escaped quotes")
     fun testFileHeaderDescriptionIsUnescaped() {
         // F1156: the header comment of every generated source file renders the
         // info description; a quote must not reach it as a backslash-quote.
@@ -373,8 +399,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin031 the spec directory of the generated project is compiled run and linted by its own build")
-    fun bhvLangkotlin031TheSpecDirectoryOfTheGeneratedProjectIsCompiledRunAndLintedByItsOwnBuild() {
+    @Tag("langkotlin031")
+    @DisplayName("the spec directory of the generated project is compiled run and linted by its own build")
+    fun theSpecDirectoryOfTheGeneratedProjectIsCompiledRunAndLintedByItsOwnBuild() {
         assertTrue(java.io.File("src/spec/kotlin").isDirectory, "src/spec/kotlin must exist")
         val manifest = java.io.File("build.gradle.kts").readText()
         val testSources = Regex("""val jvmTest by getting \{\s*kotlin\.srcDirs\(([^)]*)\)""").find(manifest)
@@ -396,8 +423,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin032 every development dependency the generated tests use is declared in the project manifest")
-    fun bhvLangkotlin032EveryDevelopmentDependencyTheGeneratedTestsUseIsDeclaredInTheProjectManifest() {
+    @Tag("langkotlin032")
+    @DisplayName("every development dependency the generated tests use is declared in the project manifest")
+    fun everyDevelopmentDependencyTheGeneratedTestsUseIsDeclaredInTheProjectManifest() {
         // A generated test may import a package that only the generator knows
         // about, and every real client keep-lists its own build.gradle.kts, so
         // the two silently drift apart and the suite dies at compile time with
@@ -422,7 +450,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels007 no generated model carries a literal example null doc line")
+    @Tag("models007")
+    @DisplayName("no generated model carries a literal example null doc line")
     fun testNoNullExampleDocPollution() {
         // L1 regression: OpenAPI Generator supplies the literal string "null" as
         // a property's example when the spec declares none, and that string is
@@ -446,8 +475,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin033 generated sources contain no HTML character entities")
-    fun bhvLangkotlin033GeneratedSourcesContainNoHTMLCharacterEntities() {
+    @Tag("langkotlin033")
+    @DisplayName("generated sources contain no HTML character entities")
+    fun generatedSourcesContainNoHTMLCharacterEntities() {
         val sourceDir = java.io.File("src/main/kotlin")
         assertTrue(sourceDir.isDirectory, "generated source directory must exist")
         val entity = Regex("&(?:[A-Za-z]+|#[0-9]+|#[xX][0-9A-Fa-f]+);")
@@ -461,8 +491,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvSkills001 the skills guide names the root error and the error types that are siblings of the API error")
-    fun bhvSkills001TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError() {
+    @Tag("skills001")
+    @DisplayName("the skills guide names the root error and the error types that are siblings of the API error")
+    fun theSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError() {
         val section =
             java.io
                 .File("SKILLS.md")
@@ -476,8 +507,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvSkills002 the skills guide documents the retries in its configuration section")
-    fun bhvSkills002TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection() {
+    @Tag("skills002")
+    @DisplayName("the skills guide documents the retries in its configuration section")
+    fun theSkillsGuideDocumentsTheRetriesInItsConfigurationSection() {
         val section =
             java.io
                 .File("SKILLS.md")
@@ -490,8 +522,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationobject227 a model external Docs description is documented verbatim without HTML entities")
-    fun bhvSerializationobject227AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities() {
+    @Tag("serializationobject227")
+    @DisplayName("a model external Docs description is documented verbatim without HTML entities")
+    fun aModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities() {
         // Gradle runs tests with the project root as the working directory.
         val source =
             java.io
@@ -505,7 +538,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels013 a newly built models additional properties start as an empty collection never null")
+    @Tag("models013")
+    @DisplayName("a newly built models additional properties start as an empty collection never null")
     fun newModelStartsWithEmptyAdditionalProperties() {
         val metadata = Metadata()
         assertNotNull(metadata.additionalProperties)
@@ -513,7 +547,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels014 once a model is built its properties cannot be reassigned")
+    @Tag("models014")
+    @DisplayName("once a model is built its properties cannot be reassigned")
     fun builtModelHasOnlyFinalFields() {
         val fields =
             com.example.petstore.models.Pet::class.java.declaredFields.filter {
@@ -532,7 +567,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels015 a changed copy of a model keeps the additional properties of the original")
+    @Tag("models015")
+    @DisplayName("a changed copy of a model keeps the additional properties of the original")
     fun copyKeepsAdditionalProperties() {
         val original = Metadata(additionalProperties = mutableMapOf("k" to "v"))
         val changed = original.copy(createdAt = java.time.OffsetDateTime.parse("2024-01-01T00:00:00Z"))
@@ -540,7 +576,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels016 a copy clears an optional field only when null is passed explicitly else keeps it")
+    @Tag("models016")
+    @DisplayName("a copy clears an optional field only when null is passed explicitly else keeps it")
     fun copyClearsOnlyOnExplicitNull() {
         val pet =
             com.example.petstore.models.Pet(
@@ -555,7 +592,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels017 a copy can set or clear an optional field and the original model keeps its value")
+    @Tag("models017")
+    @DisplayName("a copy can set or clear an optional field and the original model keeps its value")
     fun copyCanSetOrClearWithoutChangingTheOriginal() {
         val pet =
             com.example.petstore.models.Pet(
@@ -579,7 +617,8 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels020 models with the same field values compare equal and hash alike so a set stores them once")
+    @Tag("models020")
+    @DisplayName("models with the same field values compare equal and hash alike so a set stores them once")
     fun sameFieldValuesCompareEqualAndHashAlike() {
         val a =
             com.example.petstore.models
@@ -593,13 +632,15 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvModels022 a generated model whose schema allows undeclared properties reports that it does")
+    @Tag("models022")
+    @DisplayName("a generated model whose schema allows undeclared properties reports that it does")
     fun modelReportsItsAdditionalPropertiesBucket() {
         assertTrue(Metadata::class.java.declaredFields.any { it.name == "additionalProperties" })
     }
 
     @Test
-    @DisplayName("bhvModels023 undeclared keys named like the SDKs own methods are kept as additional properties")
+    @Tag("models023")
+    @DisplayName("undeclared keys named like the SDKs own methods are kept as additional properties")
     fun keysNamedLikeMethodsAreKeptAsAdditionalProperties() {
         val metadata = ObjectSerializer().deserialize<Metadata>("{\"toString\":\"x\",\"hashCode\":\"y\"}")
         assertEquals("x", metadata!!.additionalProperties["toString"])
@@ -619,8 +660,9 @@ class MetadataTest {
             .toList()
 
     @Test
-    @DisplayName("bhvLangkotlin055 a generated SDK ships a quickstart example that builds a client and calls one operation")
-    fun bhvLangkotlin055AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() {
+    @Tag("langkotlin055")
+    @DisplayName("a generated SDK ships a quickstart example that builds a client and calls one operation")
+    fun aGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() {
         val quickstart = quickstart()
         assertTrue(quickstart.contains("fun main()"), "the quickstart must have a main function")
         assertTrue(quickstart.contains("Client.withToken(host, token).use { client ->"), "the client must be closed by use")
@@ -629,15 +671,17 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvMetadata001 the README carries an API information section with the spec metadata")
-    fun bhvMetadata001TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() {
+    @Tag("metadata001")
+    @DisplayName("the README carries an API information section with the spec metadata")
+    fun theREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() {
         val readme = java.io.File("README.md").readText()
         assertTrue(readme.contains("## API information"), "the README must have the API information section")
     }
 
     @Test
-    @DisplayName("bhvMocking009 the README has a Testing your code section that names the interfaces and shows a fake")
-    fun bhvMocking009TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake() {
+    @Tag("mocking009")
+    @DisplayName("the README has a Testing your code section that names the interfaces and shows a fake")
+    fun theREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake() {
         val readme = java.io.File("README.md").readText()
         val start = readme.indexOf("\n## Testing your code\n")
         assertTrue(start >= 0, "the README must have the heading ## Testing your code")
@@ -649,8 +693,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin056 the quickstart reads the host and token from the environment and holds no literal credential")
-    fun bhvLangkotlin056TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() {
+    @Tag("langkotlin056")
+    @DisplayName("the quickstart reads the host and token from the environment and holds no literal credential")
+    fun theQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() {
         val quickstart = quickstart()
         val readme = java.io.File("README.md").readText()
         for (name in listOf("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")) {
@@ -661,8 +706,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin057 the README usage fence and the quickstart hold the same statements line for line")
-    fun bhvLangkotlin057TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() {
+    @Tag("langkotlin057")
+    @DisplayName("the README usage fence and the quickstart hold the same statements line for line")
+    fun theREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() {
         val usage =
             java.io
                 .File("README.md")
@@ -685,8 +731,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin058 every fence in the README and SKILLS tagged with the SDK language declares its kind")
-    fun bhvLangkotlin058EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() {
+    @Tag("langkotlin058")
+    @DisplayName("every fence in the README and SKILLS tagged with the SDK language declares its kind")
+    fun everyFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() {
         for (name in listOf("README.md", "SKILLS.md")) {
             for ((info, _) in kotlinFences(java.io.File(name).readText())) {
                 assertTrue(info == "kotlin file" || info == "kotlin statements", "$name: $info")
@@ -695,8 +742,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin059 no fence tagged with the SDK language holds a placeholder line")
-    fun bhvLangkotlin059NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() {
+    @Tag("langkotlin059")
+    @DisplayName("no fence tagged with the SDK language holds a placeholder line")
+    fun noFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() {
         for (name in listOf("README.md", "SKILLS.md")) {
             for ((_, body) in kotlinFences(java.io.File(name).readText())) {
                 for (line in body.lines()) {
@@ -711,8 +759,9 @@ class MetadataTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin060 the SDK Makefile has an examples target that builds every file under examples")
-    fun bhvLangkotlin060TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() {
+    @Tag("langkotlin060")
+    @DisplayName("the SDK Makefile has an examples target that builds every file under examples")
+    fun theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() {
         val makefile = java.io.File("Makefile").readText()
         assertTrue(makefile.contains("\nexamples:\n"), "the Makefile must have an examples target")
         assertTrue(makefile.contains("\nexamples-run: examples\n"), "the Makefile must have an examples-run target")

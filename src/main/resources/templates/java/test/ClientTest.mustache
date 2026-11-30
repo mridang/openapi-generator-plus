@@ -15,6 +15,8 @@ import {{invokerPackage}}.auth.ApiKeyLocation;
 import {{invokerPackage}}.auth.Authenticator;
 import {{invokerPackage}}.auth.BearerAuthenticator;
 import {{invokerPackage}}.auth.oauth.OAuth2ClientCredentialsAuthenticator;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import com.sun.net.httpserver.HttpServer;
@@ -30,7 +32,9 @@ class ClientTest {
             new BearerAuthenticator("{{{basePath}}}", "test-token");
 
     @Test
-    void bhvLifecycle012ConstructWithAuthenticatorOnly() throws ApiException {
+    @Tag("lifecycle012")
+    @DisplayName("construct with authenticator only")
+    void constructWithAuthenticatorOnly() throws ApiException {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
 
         assertNotNull(client);
@@ -38,14 +42,18 @@ class ClientTest {
 
     @Test
     @SuppressWarnings("NullAway")
-    void bhvLifecycle026ANullAuthenticatorIsRefusedAtConstruction() {
+    @Tag("lifecycle026")
+    @DisplayName("a null authenticator is refused at construction")
+    void nullAuthenticatorIsRefusedAtConstruction() {
         NullPointerException error = assertThrows(NullPointerException.class,
                 () -> new {{clientClassName}}((Authenticator) null));
         assertEquals("authenticator", error.getMessage());
     }
 
     @Test
-    void bhvLifecycle008ClosedClientRejectsFurtherRequests() {
+    @Tag("lifecycle008")
+    @DisplayName("closed client rejects further requests")
+    void closedClientRejectsFurtherRequests() {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
         client.close();
         client.close();
@@ -56,7 +64,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvStreaming021ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError() throws Exception {
+    @Tag("streaming021")
+    @DisplayName("closing the client cancels open streams and the next read raises the closed client error")
+    void closingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError() throws Exception {
         try (DefaultApiClientUnitTest.RawServer server =
                 DefaultApiClientUnitTest.RawServer.serve(DefaultApiClientUnitTest::oneChunkThenHold)) {
             {{clientClassName}} client = new {{clientClassName}}(authenticator);
@@ -84,7 +94,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle007CloseOnAClientWithASuppliedTransportLeavesThatTransportUsable() {
+    @Tag("lifecycle007")
+    @DisplayName("close on a client with a supplied transport leaves that transport usable")
+    void closeOnAClientWithASuppliedTransportLeavesThatTransportUsable() {
         java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
         {{clientClassName}} client = new {{clientClassName}}(
                 authenticator, TransportOptions.builder().httpClient(supplied).build());
@@ -95,7 +107,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle015TakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt() {
+    @Tag("lifecycle015")
+    @DisplayName("takes one optional keyword credential per security scheme named after it")
+    void takesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt() {
         java.util.List<String> setters = java.util.Arrays.stream({{clientClassName}}.Builder.class.getDeclaredMethods())
                 .filter(m -> java.lang.reflect.Modifier.isPublic(m.getModifiers()))
                 .map(java.lang.reflect.Method::getName)
@@ -109,7 +123,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle043AfterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() {
+    @Tag("lifecycle043")
+    @DisplayName("after close a new request fails with a closed client error and never reaches the network")
+    void afterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() {
         {{clientClassName}} client = {{clientClassName}}.builder("{{{basePath}}}")
                 .transportOptions(TransportOptions.builder().build())
                 .build();
@@ -122,7 +138,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle009ClosingAClientNeverClosesATransportTheCallerSupplied() {
+    @Tag("lifecycle009")
+    @DisplayName("closing a client never closes a transport the caller supplied")
+    void closingAClientNeverClosesATransportTheCallerSupplied() {
         java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
         {{clientClassName}} client = {{clientClassName}}.builder("{{{basePath}}}")
                 .transportOptions(TransportOptions.builder().httpClient(supplied).build())
@@ -133,7 +151,9 @@ class ClientTest {
         supplied.close();
     }
     @Test
-    void bhvLifecycle036ClosingAClientASecondTimeRaisesNoErrorAndReleasesNothingFurther() {
+    @Tag("lifecycle036")
+    @DisplayName("closing a client a second time raises no error and releases nothing further")
+    void closingAClientASecondTimeRaisesNoErrorAndReleasesNothingFurther() {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
         org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> {
             client.close();
@@ -142,13 +162,17 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle039AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() {
+    @Tag("lifecycle039")
+    @DisplayName("a client with no host or an empty token is refused at construction")
+    void clientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() {
         assertThrows(IllegalArgumentException.class, () -> Client.withToken("{{{basePath}}}", ""));
         assertNotNull(Client.withToken("{{{basePath}}}", "valid-token"));
     }
 
     @Test
-    void bhvLifecycle040LeavingTheLanguagesScopedDisposalConstructClosesTheClientAndItsTransport() {
+    @Tag("lifecycle040")
+    @DisplayName("leaving the languages scoped disposal construct closes the client and its transport")
+    void leavingTheLanguagesScopedDisposalConstructClosesTheClientAndItsTransport() {
         {{clientClassName}} client;
         try ({{clientClassName}} scoped = new {{clientClassName}}(authenticator)) {
             client = scoped;
@@ -159,7 +183,9 @@ class ClientTest {
 
 
     @Test
-    void bhvLifecycle038ACallerTransportWithNoCloseOperationIsValidAndClosingRepeatedlySucceeds() {
+    @Tag("lifecycle038")
+    @DisplayName("a caller transport with no close operation is valid and closing repeatedly succeeds")
+    void callerTransportWithNoCloseOperationIsValidAndClosingRepeatedlySucceeds() {
         // F1123: close is on the ApiClient contract with a no-op default, so a
         // transport that implements only the send method is still closable.
         ApiClient transport = (method, url, headers, body) ->
@@ -174,7 +200,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle011ConstructWithAuthenticatorAndTransportOptions() throws ApiException {
+    @Tag("lifecycle011")
+    @DisplayName("construct with authenticator and transport options")
+    void constructWithAuthenticatorAndTransportOptions() throws ApiException {
         TransportOptions transport = TransportOptions.builder().build();
 
         {{clientClassName}} client = new {{clientClassName}}(authenticator, transport);
@@ -183,7 +211,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvAuthBearer028ABearerTokenContainingCRLFIsRejectedAtConstruction() {
+    @Tag("authbearer028")
+    @DisplayName("a bearer token containing CRLF is rejected at construction")
+    void bearerTokenContainingCRLFIsRejectedAtConstruction() {
         // RFC 7230 §3.2.6 — Bearer tokens commonly arrive with trailing
         // newlines from .env / file reads, which would CRLF-inject the
         // Authorization header. Also reject non-ASCII to avoid silent
@@ -195,7 +225,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle005BearerRejectsEmptyToken() {
+    @Tag("lifecycle005")
+    @DisplayName("bearer rejects empty token")
+    void bearerRejectsEmptyToken() {
         // bearer-no-empty-token-guard: an empty or whitespace-only token would
         // emit a bare "Authorization: Bearer " header and send the request
         // unauthenticated. It must be rejected, like the api-key empty guard.
@@ -208,7 +240,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle002ApiKeyHeaderRejectsCrlfAndNonAscii() {
+    @Tag("lifecycle002")
+    @DisplayName("api key header rejects crlf and non ascii")
+    void apiKeyHeaderRejectsCrlfAndNonAscii() {
         // RFC 7230 §3.2.6 — header field-value is HTAB / SP / VCHAR.
         // ApiKeyAuthenticator's HEADER location must reject any value
         // outside printable ASCII + TAB to prevent both header injection
@@ -229,7 +263,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle003ApiKeyQueryAcceptsNonAscii() {
+    @Tag("lifecycle003")
+    @DisplayName("api key query accepts non ascii")
+    void apiKeyQueryAcceptsNonAscii() {
         // The QUERY location is URL-encoded downstream, so it must accept a
         // non-ASCII key value verbatim and surface it through getQueryParams.
         assertEquals(
@@ -239,7 +275,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLangjava057TheProjectManifestDeclaresADescription() throws Exception {
+    @Tag("langjava057")
+    @DisplayName("the project manifest declares a description")
+    void theProjectManifestDeclaresADescription() throws Exception {
         // Publish metadata parity: the generated pom.xml must carry a
         // non-empty <description> so the artifact has a description on
         // Maven Central, matching the python/ruby/dart manifests.
@@ -254,7 +292,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle001ApiGroupsAreAccessible() throws ApiException {
+    @Tag("lifecycle001")
+    @DisplayName("api groups are accessible")
+    void apiGroupsAreAccessible() throws ApiException {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
 
 {{#apiInfo}}
@@ -265,20 +305,26 @@ class ClientTest {
 {{/apis}}
 {{/apiInfo}}
     }    @Test
-    void bhvLifecycle010ConstructWithAuthenticatorAndNilTransportOptions() {
+    @Tag("lifecycle010")
+    @DisplayName("construct with authenticator and nil transport options")
+    void constructWithAuthenticatorAndNilTransportOptions() {
         try (Client client = Client.withToken("{{{basePath}}}", "test-token", null)) {
             assertNotNull(client);
         }
     }
 
     @Test
-    void bhvMisc204AClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
+    @Tag("misc204")
+    @DisplayName("a client built without a required host or token fails at once with a missing credential error")
+    void clientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
         assertThrows(IllegalArgumentException.class, () ->
                 Client.withToken("{{{basePath}}}", null));
     }
 
     @Test
-    void bhvMisc206AClientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator() throws Exception {
+    @Tag("misc206")
+    @DisplayName("a client built with only a default authenticator takes its host from that authenticator")
+    void clientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator() throws Exception {
         java.util.concurrent.atomic.AtomicReference<String> seenPath =
                 new java.util.concurrent.atomic.AtomicReference<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
@@ -300,27 +346,35 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle013FailsWhenTheClientIsBuiltWithNoTokenAndNoVariable() {
+    @Tag("lifecycle013")
+    @DisplayName("fails when the client is built with no token and no variable")
+    void failsWhenTheClientIsBuiltWithNoTokenAndNoVariable() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
                 Client.withToken("{{{basePath}}}", "   "));
         assertEquals("Bearer token must not be empty", ex.getMessage());
     }
 
     @Test
-    void bhvLifecycle016WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne() {
+    @Tag("lifecycle016")
+    @DisplayName("with token fails when no token provider or environment variable gives one")
+    void withTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne() {
         assertThrows(IllegalArgumentException.class, () ->
                 Client.withToken("{{{basePath}}}", ""));
     }
 
     @Test
-    void bhvLifecycle017WithTokenTakesATokenProviderInsteadOfAToken() {
+    @Tag("lifecycle017")
+    @DisplayName("with token takes a token provider instead of a token")
+    void withTokenTakesATokenProviderInsteadOfAToken() {
         BearerAuthenticator provided =
                 new BearerAuthenticator("{{{basePath}}}", () -> "provided-token");
         assertEquals("Bearer provided-token", provided.getAuthHeaders().get("Authorization"));
     }
 
     @Test
-    void bhvLifecycle004TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
+    @Tag("lifecycle004")
+    @DisplayName("the API key authenticator in header mode rejects CRLF and non ASCII characters")
+    void theAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
         for (String key : new String[] {"abc\r\ndef", "töken"}) {
             assertThrows(IllegalArgumentException.class, () ->
                     new ApiKeyAuthenticator("{{{basePath}}}", "X-API-Key", key, ApiKeyLocation.HEADER));
@@ -328,7 +382,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle030TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential() throws Exception {
+    @Tag("lifecycle030")
+    @DisplayName("the base URL comes from the default authenticator then the first scheme credential")
+    void theBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential() throws Exception {
         java.util.concurrent.atomic.AtomicReference<String> seenPath =
                 new java.util.concurrent.atomic.AtomicReference<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
@@ -350,7 +406,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle006TheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230() {
+    @Tag("lifecycle006")
+    @DisplayName("the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230")
+    void theBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230() {
         for (String token : new String[] {"abc\r\ndef", "töken"}) {
             assertThrows(IllegalArgumentException.class, () ->
                     new BearerAuthenticator("{{{basePath}}}", token));
@@ -358,7 +416,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvAuth025ACredentialThatSendsHTTPRequestsUsesTheClientsTransport() throws Exception {
+    @Tag("auth025")
+    @DisplayName("a credential that sends HTTP requests uses the clients transport")
+    void credentialThatSendsHTTPRequestsUsesTheClientsTransport() throws Exception {
         // The credential has no transport of its own: the token request it sends must go
         // through the transport the client was built with, which reaches this server.
         HttpServer tokenServer = HttpServer.create(new InetSocketAddress(0), 0);
@@ -391,7 +451,9 @@ class ClientTest {
 
 
     @Test
-    void bhvMocking001EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() {
+    @Tag("mocking001")
+    @DisplayName("every API group has an interface listing its operations and the with http info variants")
+    void everyAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() {
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
@@ -415,7 +477,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvMocking002TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() {
+    @Tag("mocking002")
+    @DisplayName("the group interface lists exactly the public operations of the group class")
+    void theGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() {
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
@@ -438,7 +502,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvMocking007TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose() throws Exception {
+    @Tag("mocking007")
+    @DisplayName("the top level client interface exposes every group as its group interface plus close")
+    void theTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose() throws Exception {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
         {{clientClassName}}Interface viaInterface = client;
 
@@ -458,7 +524,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvMocking008AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail() {
+    @Tag("mocking008")
+    @DisplayName("a fake client built from fake groups never opens a connection and closing it does not fail")
+    void fakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail() {
         int[] closed = {0};
         {{clientClassName}}Interface fake = new {{clientClassName}}Interface() {
 {{#apiInfo}}
@@ -495,7 +563,9 @@ class ClientTest {
 
 
     @Test
-    void bhvHooks010AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport()
+    @Tag("hooks010")
+    @DisplayName("a hook set on the configuration still fires when the caller supplied the transport")
+    void hookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport()
             throws Exception {
         com.sun.net.httpserver.HttpServer server =
                 com.sun.net.httpserver.HttpServer.create(
@@ -531,7 +601,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle042AClientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt() throws Exception {
+    @Tag("lifecycle042")
+    @DisplayName("a client built with a caller supplied HTTP transport sends its requests through it")
+    void clientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt() throws Exception {
         com.sun.net.httpserver.HttpServer server =
                 com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
         java.util.concurrent.atomic.AtomicInteger hits = new java.util.concurrent.atomic.AtomicInteger();
@@ -556,7 +628,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle044ARequestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes() throws Exception {
+    @Tag("lifecycle044")
+    @DisplayName("a request in flight when the client is closed retries included still completes")
+    void requestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes() throws Exception {
         com.sun.net.httpserver.HttpServer server =
                 com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
         server.createContext("/slow", exchange -> {
@@ -595,7 +669,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvLifecycle045ClosingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied() throws Exception {
+    @Tag("lifecycle045")
+    @DisplayName("closing the SDK client does not close an HTTP client or session the caller supplied")
+    void closingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied() throws Exception {
         com.sun.net.httpserver.HttpServer server =
                 com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
         server.createContext("/after", exchange -> {
@@ -620,7 +696,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvMisc071AClientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport() throws Exception {
+    @Tag("misc071")
+    @DisplayName("a client level credential that needs the HTTP transport receives the clients own transport")
+    void clientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport() throws Exception {
         // The credential has no transport of its own: the token request it sends must go
         // through the transport the client was built with, which reaches this server.
         HttpServer tokenServer = HttpServer.create(new InetSocketAddress(0), 0);
@@ -652,7 +730,9 @@ class ClientTest {
     }
 
     @Test
-    void bhvMisc073TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
+    @Tag("misc073")
+    @DisplayName("the client provides a generated wrapper class for every security scheme the spec declares")
+    void theClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
         java.util.stream.Stream.of({{#clientSchemes}}{{{importName}}}.class, {{/clientSchemes}}Authenticator.class)
                 .forEach(wrapper -> assertTrue(Authenticator.class.isAssignableFrom(wrapper), wrapper.getName()));
     }

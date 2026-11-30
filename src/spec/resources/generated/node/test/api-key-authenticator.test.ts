@@ -16,7 +16,8 @@ import {
 } from "../src/index.js";
 
 describe("ApiKeyAuthenticator", () => {
-  it("bhv authapikey 014 valid header key passes", () => {
+  // bhv: authapikey014
+  it("valid header key passes", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "X-Api-Key",
@@ -26,7 +27,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(auth.getAuthHeaders()).toEqual({ "X-Api-Key": "abc123" });
   });
 
-  it("bhv authapikey 015 valid query key is exposed in query params", () => {
+  // bhv: authapikey015
+  it("valid query key is exposed in query params", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -36,7 +38,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(auth.getQueryParams()).toEqual({ api_key: "abc123" });
   });
 
-  it("bhv authapikey 013 valid cookie key passes", () => {
+  // bhv: authapikey013
+  it("valid cookie key passes", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "SESSION_ID",
@@ -48,7 +51,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(auth.getQueryParams()).toEqual({});
   });
 
-  it("bhv auth 016 every debug or repr form of an authenticator masks its secrets and names its own type", () => {
+  // bhv: auth016
+  it("every debug or repr form of an authenticator masks its secrets and names its own type", () => {
     class PetStoreApiKeyAuthenticator extends ApiKeyAuthenticator {}
     const auth = new PetStoreApiKeyAuthenticator(
       "https://api.example.com",
@@ -62,7 +66,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(util.inspect(auth)).not.toContain("abc123");
   });
 
-  it("bhv authapikey 005 empty key header throws at construction", () => {
+  // bhv: authapikey005
+  it("empty key header throws at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -83,7 +88,8 @@ describe("ApiKeyAuthenticator", () => {
     ).toThrow(TypeError);
   });
 
-  it("bhv authapikey 008 HEADER location rejects a non ASCII key", () => {
+  // bhv: authapikey008
+  it("HEADER location rejects a non ASCII key", () => {
     // HEADER location must reject anything outside printable ASCII +
     // TAB to prevent header injection (\r\n) and silent UTF-8 mangling.
     expect(
@@ -117,7 +123,8 @@ describe("ApiKeyAuthenticator", () => {
     );
   });
 
-  it("bhv authapikey 009 QUERY location accepts a non ASCII key", () => {
+  // bhv: authapikey009
+  it("QUERY location accepts a non ASCII key", () => {
     const queryAuth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -134,7 +141,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(cookieAuth.getCookieParams()).toEqual({ SESSION_ID: "kéy" });
   });
 
-  it("bhv authapikey 002 crlf in cookie key throws at construction", () => {
+  // bhv: authapikey002
+  it("crlf in cookie key throws at construction", () => {
     for (const value of ["abc\rdef", "abc\ndef"]) {
       expect(
         () =>
@@ -148,7 +156,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv authapikey 003 crlf in query key throws at construction", () => {
+  // bhv: authapikey003
+  it("crlf in query key throws at construction", () => {
     for (const value of ["abc\rdef", "abc\ndef"]) {
       expect(
         () =>
@@ -162,7 +171,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv authapikey 018 rejects a CR in a header API key value at construction", () => {
+  // bhv: authapikey018
+  it("rejects a CR in a header API key value at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -174,7 +184,8 @@ describe("ApiKeyAuthenticator", () => {
     ).toThrow(TypeError);
   });
 
-  it("bhv authapikey 004 empty key cookie throws at construction", () => {
+  // bhv: authapikey004
+  it("empty key cookie throws at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -186,7 +197,8 @@ describe("ApiKeyAuthenticator", () => {
     ).toThrow("API key value for 'SESSION_ID' must not be empty");
   });
 
-  it("bhv authapikey 006 empty key query throws at construction", () => {
+  // bhv: authapikey006
+  it("empty key query throws at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -198,7 +210,8 @@ describe("ApiKeyAuthenticator", () => {
     ).toThrow("API key value for 'api_key' must not be empty");
   });
 
-  it("bhv authapikey 017 whitespace only key throws at construction", () => {
+  // bhv: authapikey017
+  it("whitespace only key throws at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -210,7 +223,8 @@ describe("ApiKeyAuthenticator", () => {
     ).toThrow("API key value for 'api_key' must not be empty");
   });
 
-  it("bhv authapikey 011 rejects a key made only of ASCII whitespace such as a vertical tab", () => {
+  // bhv: authapikey011
+  it("rejects a key made only of ASCII whitespace such as a vertical tab", () => {
     for (const location of [ApiKeyLocation.QUERY, ApiKeyLocation.COOKIE]) {
       expect(
         () =>
@@ -233,7 +247,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv auth 006 an API key in a header is sent under the header name the spec declares", () => {
+  // bhv: auth006
+  it("an API key in a header is sent under the header name the spec declares", () => {
     const auth = new ApiKeyHeaderAuthenticator(
       "https://api.example.com",
       "abc123",
@@ -241,7 +256,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(Object.keys(auth.getAuthHeaders())).toEqual(["X-API-Key"]);
   });
 
-  it("bhv authapikey 016 valid query key passes", () => {
+  // bhv: authapikey016
+  it("valid query key passes", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -253,7 +269,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(auth.getCookieParams()).toEqual({});
   });
 
-  it("bhv authapikey 022 an API key is sent only at its own location and not at the other two", () => {
+  // bhv: authapikey022
+  it("an API key is sent only at its own location and not at the other two", () => {
     const header = new ApiKeyAuthenticator(
       "https://api.example.com",
       "k",
@@ -274,7 +291,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(query.getCookieParams()).toEqual({});
   });
 
-  it("bhv authapikey 023 a cookie key accepts a non ASCII value", () => {
+  // bhv: authapikey023
+  it("a cookie key accepts a non ASCII value", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "SESSION_ID",
@@ -284,7 +302,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(auth.getCookieParams()).toEqual({ SESSION_ID: "kéy" });
   });
 
-  it("bhv authapikey 019 wrappers reject an empty key at construction", () => {
+  // bhv: authapikey019
+  it("wrappers reject an empty key at construction", () => {
     for (const Wrapper of [
       ApiKeyHeaderAuthenticator,
       InternalApiKeyAuthenticator,
@@ -297,7 +316,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv authapikey 020 every API key wrapper validates eagerly and redacts the key", () => {
+  // bhv: authapikey020
+  it("every API key wrapper validates eagerly and redacts the key", () => {
     for (const Wrapper of [
       ApiKeyHeaderAuthenticator,
       InternalApiKeyAuthenticator,
@@ -310,7 +330,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv authapikey 025 generated API key scheme wrappers mask the key in their debug output", () => {
+  // bhv: authapikey025
+  it("generated API key scheme wrappers mask the key in their debug output", () => {
     for (const [Wrapper, keyName] of [
       [ApiKeyHeaderAuthenticator, "X-API-Key"],
       [InternalApiKeyAuthenticator, "X-Internal-Key"],
@@ -324,7 +345,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv authapikey 026 an API key authenticator does not leak its key in its default debug output", () => {
+  // bhv: authapikey026
+  it("an API key authenticator does not leak its key in its default debug output", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "X-Api-Key",
@@ -335,7 +357,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(String(auth)).not.toContain("key-secret-026");
   });
 
-  it("bhv authapikey 007 generated scheme wrappers emit their key at their spec location", () => {
+  // bhv: authapikey007
+  it("generated scheme wrappers emit their key at their spec location", () => {
     const wrappers: Array<
       [
         new (host: string, key: string) => ApiKeyAuthenticator,
@@ -362,7 +385,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv langnode 007 a key location rejects a value with a carriage return line feed or NUL", () => {
+  // bhv: langnode007
+  it("a key location rejects a value with a carriage return line feed or NUL", () => {
     for (const [location, name] of [
       [ApiKeyLocation.HEADER, "X-Api-Key"],
       [ApiKeyLocation.QUERY, "api_key"],
@@ -393,7 +417,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv langnode 008 a key location rejects an empty or whitespace only key with a fixed message", () => {
+  // bhv: langnode008
+  it("a key location rejects an empty or whitespace only key with a fixed message", () => {
     for (const [location, name] of [
       [ApiKeyLocation.HEADER, "X-Api-Key"],
       [ApiKeyLocation.QUERY, "api_key"],
@@ -413,7 +438,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv authapikey 001 a Unicode space is not blank and is a valid query key", () => {
+  // bhv: authapikey001
+  it("a Unicode space is not blank and is a valid query key", () => {
     for (const value of ["\u00a0", "\u2003"]) {
       expect(
         () =>
@@ -436,7 +462,8 @@ describe("ApiKeyAuthenticator", () => {
     }
   });
 
-  it("bhv authapikey 012 the redacted repr shows the non secret fields and masks the key", () => {
+  // bhv: authapikey012
+  it("the redacted repr shows the non secret fields and masks the key", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "X-Api-Key",
@@ -454,7 +481,8 @@ describe("ApiKeyAuthenticator", () => {
     });
   });
 
-  it("bhv authapikey 010 redacts the API key in to String", () => {
+  // bhv: authapikey010
+  it("redacts the API key in to String", () => {
     // authenticator-secret-in-default-string-repr: console.log / util.inspect
     // / JSON.stringify must never leak the live credential.
     const auth = new ApiKeyAuthenticator(
@@ -479,7 +507,8 @@ describe("ApiKeyAuthenticator", () => {
       }
     });
 
-    it("bhv authapikey 021 an API key is read from the environment when none is passed and a passed key wins", () => {
+    // bhv: authapikey021
+    it("an API key is read from the environment when none is passed and a passed key wins", () => {
       process.env[variable] = "from-env";
       const auth = new ApiKeyAuthenticator(
         "https://api.example.com",
@@ -490,7 +519,8 @@ describe("ApiKeyAuthenticator", () => {
       expect(auth.getAuthHeaders()).toEqual({ "X-Api-Key": "from-env" });
     });
 
-    it("bhv serializationobject 187 an explicit key wins over the environment", () => {
+    // bhv: serializationobject187
+    it("an explicit key wins over the environment", () => {
       process.env[variable] = "from-env";
       const auth = new ApiKeyAuthenticator(
         "https://api.example.com",
@@ -501,7 +531,8 @@ describe("ApiKeyAuthenticator", () => {
       expect(auth.getAuthHeaders()).toEqual({ "X-Api-Key": "explicit" });
     });
 
-    it("bhv misc 205 when a credential is found nowhere the error names the variable that should supply it", () => {
+    // bhv: misc205
+    it("when a credential is found nowhere the error names the variable that should supply it", () => {
       for (const value of [undefined, ""]) {
         if (value === undefined) {
           delete process.env[variable];
@@ -525,7 +556,8 @@ describe("ApiKeyAuthenticator", () => {
     });
   });
 
-  it("bhv auth 031 an API key sender puts its key in the fixed header name and value exactly on the wire", () => {
+  // bhv: auth031
+  it("an API key sender puts its key in the fixed header name and value exactly on the wire", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "X-Api-Key",
@@ -535,7 +567,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(auth.getAuthHeaders()).toEqual({ "X-Api-Key": "abc123" });
   });
 
-  it("bhv auth 032 the session cookie authenticator sends the SESSION ID cookie with exact name and value", () => {
+  // bhv: auth032
+  it("the session cookie authenticator sends the SESSION ID cookie with exact name and value", () => {
     const auth = new SessionCookieAuthenticator(
       "https://api.example.com",
       "abc123",
@@ -543,7 +576,8 @@ describe("ApiKeyAuthenticator", () => {
     expect(auth.getCookieParams()).toEqual({ SESSION_ID: "abc123" });
   });
 
-  it("bhv auth 034 an API key authenticator rejects an empty or blank key at construction", () => {
+  // bhv: auth034
+  it("an API key authenticator rejects an empty or blank key at construction", () => {
     expect(
       () =>
         new ApiKeyAuthenticator(
@@ -564,7 +598,8 @@ describe("ApiKeyAuthenticator", () => {
     ).toThrow(TypeError);
   });
 
-  it("bhv auth 035 a header value with a control or non ASCII character is rejected with an error", () => {
+  // bhv: auth035
+  it("a header value with a control or non ASCII character is rejected with an error", () => {
     for (const value of ["abc\u0000def", "abc\u0007def"]) {
       expect(
         () =>
@@ -580,7 +615,8 @@ describe("ApiKeyAuthenticator", () => {
 });
 
 describe("API key authenticator misc behaviours", () => {
-  it("bhv misc 189 the API key query wrapper sends its key as the api key query parameter on the wire", () => {
+  // bhv: misc189
+  it("the API key query wrapper sends its key as the api key query parameter on the wire", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -590,7 +626,8 @@ describe("API key authenticator misc behaviours", () => {
     expect(auth.getQueryParams()).toEqual({ api_key: "abc123" });
   });
 
-  it("bhv misc 190 printed output of the authenticator hides the secret", () => {
+  // bhv: misc190
+  it("printed output of the authenticator hides the secret", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "X-API-Key",

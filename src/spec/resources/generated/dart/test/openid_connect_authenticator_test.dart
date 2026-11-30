@@ -124,7 +124,8 @@ OpenIdConnectAuthenticator _createAuthenticator() {
 void main() {
   group('OpenIdConnectAuthenticator', () {
     test(
-      'bhv authoidc 018 omits an empty state from the authorization url',
+      'omits an empty state from the authorization url',
+      tags: ['authoidc018'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -141,7 +142,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 022 the authorization url always requests the openid scope once',
+      'the authorization url always requests the openid scope once',
+      tags: ['authoidc022'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -159,25 +161,29 @@ void main() {
       },
     );
 
-    test('bhv authoidc 002 builds authorization url from discovery', () async {
-      final client = _FakeApiClient();
-      client.enqueue(
-        '{"authorization_endpoint":"https://auth.example.com/authorize",'
-        '"token_endpoint":"https://auth.example.com/token"}',
-      );
+    test(
+      'builds authorization url from discovery',
+      tags: ['authoidc002'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue(
+          '{"authorization_endpoint":"https://auth.example.com/authorize",'
+          '"token_endpoint":"https://auth.example.com/token"}',
+        );
 
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
 
-      final url = await auth.buildAuthorizationUrl('my-state');
+        final url = await auth.buildAuthorizationUrl('my-state');
 
-      expect(url, startsWith('https://auth.example.com/authorize?'));
-      expect(url, contains('response_type=code'));
-      expect(url, contains('client_id=my-client-id'));
-      expect(url, contains('state=my-state'));
-    });
+        expect(url, startsWith('https://auth.example.com/authorize?'));
+        expect(url, contains('response_type=code'));
+        expect(url, contains('client_id=my-client-id'));
+        expect(url, contains('state=my-state'));
+      },
+    );
 
-    test('bhv authoidc 010 fetches discovery document', () async {
+    test('fetches discovery document', tags: ['authoidc010'], () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"authorization_endpoint":"https://auth.example.com/authorize",'
@@ -197,7 +203,8 @@ void main() {
     });
 
     test(
-      'bhv authoidc 008 does not send the transport default headers to the discovery endpoint',
+      'does not send the transport default headers to the discovery endpoint',
+      tags: ['authoidc008'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -213,7 +220,7 @@ void main() {
       },
     );
 
-    test('bhv authoidc 017 obtains token after code exchange', () async {
+    test('obtains token after code exchange', tags: ['authoidc017'], () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"authorization_endpoint":"https://auth.example.com/authorize",'
@@ -231,7 +238,8 @@ void main() {
     });
 
     test(
-      'bhv langdart 076 the synchronous header accessor raises instead of returning no credentials',
+      'the synchronous header accessor raises instead of returning no credentials',
+      tags: ['langdart076'],
       () {
         expect(
           () => _createAuthenticator().authHeaders(),
@@ -247,7 +255,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 013 get auth headers returns bearer after exchange',
+      'get auth headers returns bearer after exchange',
+      tags: ['authoidc013'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -271,7 +280,8 @@ void main() {
     // document missing authorization_endpoint or token_endpoint must fail
     // loudly rather than building a delegate with empty endpoint URLs.
     test(
-      'bhv authoidc 025 throws when discovery missing authorization endpoint',
+      'throws when discovery missing authorization endpoint',
+      tags: ['authoidc025'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"token_endpoint":"https://auth.example.com/token"}');
@@ -295,7 +305,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 026 throws when discovery missing token endpoint',
+      'throws when discovery missing token endpoint',
+      tags: ['authoidc026'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -313,7 +324,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 024 throws when discovery issuer does not match the discovery url',
+      'throws when discovery issuer does not match the discovery url',
+      tags: ['authoidc024'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -339,7 +351,8 @@ void main() {
     );
 
     test(
-      'bhv misc 200 a discovery document whose issuer names another server is rejected',
+      'a discovery document whose issuer names another server is rejected',
+      tags: ['misc200'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -365,7 +378,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 004 discovery accepts a matching issuer with a trailing slash',
+      'discovery accepts a matching issuer with a trailing slash',
+      tags: ['authoidc004'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -384,7 +398,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 032 a discovered endpoint that is not https is rejected',
+      'a discovered endpoint that is not https is rejected',
+      tags: ['authoidc032'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -409,7 +424,8 @@ void main() {
     );
 
     test(
-      'bhv langdart 077 a cleartext authorization endpoint is refused',
+      'a cleartext authorization endpoint is refused',
+      tags: ['langdart077'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -434,7 +450,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 005 discovery rejects a clear text endpoint unless it is loopback',
+      'discovery rejects a clear text endpoint unless it is loopback',
+      tags: ['authoidc005'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -452,7 +469,8 @@ void main() {
     );
 
     test(
-      'bhv misc 070 a discovery document that is not a JSON object raises a serialization error without the body',
+      'a discovery document that is not a JSON object raises a serialization error without the body',
+      tags: ['misc070'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('["leaked-body"]');
@@ -480,7 +498,8 @@ void main() {
     );
 
     test(
-      'bhv misc 078 an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce',
+      'an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce',
+      tags: ['misc078'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -500,7 +519,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 016 malformed discovery document raises serialization exception',
+      'malformed discovery document raises serialization exception',
+      tags: ['authoidc016'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('<html>not json</html>');
@@ -521,13 +541,13 @@ void main() {
       },
     );
 
-    test('bhv authoidc 028 throws when no api client injected', () {
+    test('throws when no api client injected', tags: ['authoidc028'], () {
       final auth = _createAuthenticator();
 
       expect(() => auth.buildAuthorizationUrl(), throwsA(isA<StateError>()));
     });
 
-    test('bhv authoidc 014 get host returns configured host', () {
+    test('get host returns configured host', tags: ['authoidc014'], () {
       final auth = _createAuthenticator();
 
       expect(auth.host(), equals('https://api.example.com'));
@@ -538,7 +558,8 @@ void main() {
     // exception an API call would throw, not a downstream "invalid JSON"
     // parse failure of the body.
     test(
-      'bhv misc 201 a failed OIDC discovery request reports its request path without the query string',
+      'a failed OIDC discovery request reports its request path without the query string',
+      tags: ['misc201'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('', statusCode: 500);
@@ -561,7 +582,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 027 throws when discovery returns a non 2xx status',
+      'throws when discovery returns a non 2xx status',
+      tags: ['authoidc027'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('<html>internal server error</html>', statusCode: 500);
@@ -584,25 +606,30 @@ void main() {
       },
     );
 
-    test('bhv authoidc 007 discovery404 raises not found exception', () async {
-      final client = _FakeApiClient();
-      client.enqueue('<html>not found</html>', statusCode: 404);
+    test(
+      'discovery404 raises not found exception',
+      tags: ['authoidc007'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('<html>not found</html>', statusCode: 404);
 
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
 
-      await expectLater(
-        auth.buildAuthorizationUrl(),
-        throwsA(
-          isA<NotFoundException>()
-              .having((e) => e.runtimeType, 'runtimeType', NotFoundException)
-              .having((e) => e.statusCode, 'statusCode', 404),
-        ),
-      );
-    });
+        await expectLater(
+          auth.buildAuthorizationUrl(),
+          throwsA(
+            isA<NotFoundException>()
+                .having((e) => e.runtimeType, 'runtimeType', NotFoundException)
+                .having((e) => e.statusCode, 'statusCode', 404),
+          ),
+        );
+      },
+    );
 
     test(
-      'bhv authoidc 029 concurrent callers on a cold authenticator share one discovery request',
+      'concurrent callers on a cold authenticator share one discovery request',
+      tags: ['authoidc029'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -624,24 +651,28 @@ void main() {
       },
     );
 
-    test('bhv authoidc 011 fetches discovery document only once', () async {
-      final client = _FakeApiClient();
-      client.enqueue(
-        '{"authorization_endpoint":"https://auth.example.com/authorize",'
-        '"token_endpoint":"https://auth.example.com/token"}',
-      );
+    test(
+      'fetches discovery document only once',
+      tags: ['authoidc011'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue(
+          '{"authorization_endpoint":"https://auth.example.com/authorize",'
+          '"token_endpoint":"https://auth.example.com/token"}',
+        );
 
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
 
-      await auth.buildAuthorizationUrl();
-      await auth.buildAuthorizationUrl();
+        await auth.buildAuthorizationUrl();
+        await auth.buildAuthorizationUrl();
 
-      // The cached discovery document must be reused on the second call.
-      expect(client.getCount, equals(1));
-    });
+        // The cached discovery document must be reused on the second call.
+        expect(client.getCount, equals(1));
+      },
+    );
 
-    test('bhv authoidc 019 redacts secret', () {
+    test('redacts secret', tags: ['authoidc019'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));
@@ -655,7 +686,8 @@ void main() {
         '"token_endpoint":"https://auth.example.com/token"}';
 
     test(
-      'bhv authoidc 031 a cached discovery document is fetched again once its max age has elapsed',
+      'a cached discovery document is fetched again once its max age has elapsed',
+      tags: ['authoidc031'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document, headers: {'Cache-Control': 'max-age=1'});
@@ -672,7 +704,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 033 a failed discovery request reports its method and path in the error',
+      'a failed discovery request reports its method and path in the error',
+      tags: ['authoidc033'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('<html>internal server error</html>', statusCode: 500);
@@ -695,7 +728,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 006 discovery transport failure propagates network exception',
+      'discovery transport failure propagates network exception',
+      tags: ['authoidc006'],
       () async {
         const failure = NetworkException(message: 'connection refused');
         final client = _FakeApiClient();
@@ -708,7 +742,8 @@ void main() {
     );
 
     test(
-      'bhv auth 055 a network failure during a token request reaches the caller unchanged',
+      'a network failure during a token request reaches the caller unchanged',
+      tags: ['auth055'],
       () async {
         const failure = NetworkException(message: 'connection refused');
         final client = _FakeApiClient();
@@ -726,7 +761,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 009 failed rediscovery keeps the old delegate',
+      'failed rediscovery keeps the old delegate',
+      tags: ['authoidc009'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document, headers: {'Cache-Control': 'max-age=0'});
@@ -748,7 +784,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 021 rediscovery keeps the pkce verifier of the authorization url',
+      'rediscovery keeps the pkce verifier of the authorization url',
+      tags: ['authoidc021'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document, headers: {'Cache-Control': 'max-age=0'});
@@ -780,7 +817,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 015 invalidate access token keeps the session and the refresh token',
+      'invalidate access token keeps the session and the refresh token',
+      tags: ['authoidc015'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document);
@@ -802,7 +840,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 030 a discovery document served with max age of zero is fetched again on every use',
+      'a discovery document served with max age of zero is fetched again on every use',
+      tags: ['authoidc030'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -824,7 +863,8 @@ void main() {
     );
 
     test(
-      'bhv misc 199 OIDC discovery runs again when the cached document expires or its max age is zero',
+      'OIDC discovery runs again when the cached document expires or its max age is zero',
+      tags: ['misc199'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -846,7 +886,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 003 caches the discovery document for the Cache Control max age',
+      'caches the discovery document for the Cache Control max age',
+      tags: ['authoidc003'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document, headers: {'cache-control': 'max-age=3600'});
@@ -864,7 +905,8 @@ void main() {
      * overflows an int, is clamped before the expiry arithmetic, so the
      * document stays cached instead of the Duration overflowing. */
     test(
-      'bhv authoidc 001 a max age beyond one year is clamped to one year',
+      'a max age beyond one year is clamped to one year',
+      tags: ['authoidc001'],
       () async {
         for (final maxAge in <String>[
           '9223372036854775807',
@@ -889,7 +931,8 @@ void main() {
     );
 
     test(
-      'bhv auth 011 a discovery response without a usable max age is cached for the default lifetime',
+      'a discovery response without a usable max age is cached for the default lifetime',
+      tags: ['auth011'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document, headers: {'Cache-Control': 'no-transform'});
@@ -904,7 +947,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 020 rediscovery after max age expiry keeps the exchanged session',
+      'rediscovery after max age expiry keeps the exchanged session',
+      tags: ['authoidc020'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document, headers: {'Cache-Control': 'max-age=0'});
@@ -921,17 +965,22 @@ void main() {
       },
     );
 
-    test('bhv authoidc 023 the redacted repr shows the non secret fields', () {
-      expect(
-        _createAuthenticator().toString(),
-        equals(
-          'OpenIdConnectAuthenticator(host: https://api.example.com, openIdConnectUrl: https://auth.example.com/.well-known/openid-configuration, clientId: my-client-id, clientSecret: ***, redirectUri: https://app.example.com/callback, scopes: [openid, profile])',
-        ),
-      );
-    });
+    test(
+      'the redacted repr shows the non secret fields',
+      tags: ['authoidc023'],
+      () {
+        expect(
+          _createAuthenticator().toString(),
+          equals(
+            'OpenIdConnectAuthenticator(host: https://api.example.com, openIdConnectUrl: https://auth.example.com/.well-known/openid-configuration, clientId: my-client-id, clientSecret: ***, redirectUri: https://app.example.com/callback, scopes: [openid, profile])',
+          ),
+        );
+      },
+    );
 
     test(
-      'bhv authoidc 012 generated scheme wrapper discovers from its spec url and sends the open id scope',
+      'generated scheme wrapper discovers from its spec url and sends the open id scope',
+      tags: ['authoidc012'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(document);
@@ -966,7 +1015,8 @@ void main() {
     );
 
     test(
-      'bhv auth 029 after the cached discovery document expires later calls use the newly fetched endpoints',
+      'after the cached discovery document expires later calls use the newly fetched endpoints',
+      tags: ['auth029'],
       () async {
         final moved = document.replaceFirst('/authorize"', '/authorize-v2"');
         final client = _FakeApiClient();
@@ -987,7 +1037,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 034 each authorization url carries a fresh nonce',
+      'each authorization url carries a fresh nonce',
+      tags: ['authoidc034'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(_issuerDiscovery);
@@ -1007,7 +1058,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 035 an id token with the right nonce issuer audience and a future expiry is accepted',
+      'an id token with the right nonce issuer audience and a future expiry is accepted',
+      tags: ['authoidc035'],
       () async {
         final auth = await _authenticatorReturning(
           (nonce) => _idToken(
@@ -1027,7 +1079,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 036 an id token with a different nonce from the authorization URL is rejected',
+      'an id token with a different nonce from the authorization URL is rejected',
+      tags: ['authoidc036'],
       () async {
         final auth = await _authenticatorReturning(
           (nonce) => _idToken(_claims(nonce, {'nonce': 'replayed'})),
@@ -1047,7 +1100,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 037 an id token with a different issuer from the discovered issuer is rejected',
+      'an id token with a different issuer from the discovered issuer is rejected',
+      tags: ['authoidc037'],
       () async {
         final auth = await _authenticatorReturning(
           (nonce) =>
@@ -1068,7 +1122,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 038 an id token whose audience lacks the client id is rejected with the OAuth2 token error',
+      'an id token whose audience lacks the client id is rejected with the OAuth2 token error',
+      tags: ['authoidc038'],
       () async {
         final auth = await _authenticatorReturning(
           (nonce) => _idToken(_claims(nonce, {'aud': 'other-client'})),
@@ -1088,7 +1143,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 039 an id token expired beyond the clock skew is rejected with the OAuth2 token error',
+      'an id token expired beyond the clock skew is rejected with the OAuth2 token error',
+      tags: ['authoidc039'],
       () async {
         final expired = DateTime.now().millisecondsSinceEpoch ~/ 1000 - 120;
         final auth = await _authenticatorReturning(
@@ -1109,7 +1165,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 040 an id token that is not a decodable JWT is rejected with the OAuth2 token error',
+      'an id token that is not a decodable JWT is rejected with the OAuth2 token error',
+      tags: ['authoidc040'],
       () async {
         final auth = await _authenticatorReturning((_) => 'not-a-jwt');
 
@@ -1127,7 +1184,8 @@ void main() {
     );
 
     test(
-      'bhv authoidc 041 a rejected id token leaves no session behind',
+      'a rejected id token leaves no session behind',
+      tags: ['authoidc041'],
       () async {
         final auth = await _authenticatorReturning(
           (nonce) => _idToken(_claims(nonce, {'nonce': 'replayed'})),

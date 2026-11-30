@@ -15,7 +15,8 @@ import (
 	"time"
 )
 
-func TestBhvOptions055_RequestOption_ACallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders(t *testing.T) {
+// bhv: options055
+func TestRequestOption_ACallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders(t *testing.T) {
 	t.Parallel()
 	settings, err := newCallSettings(nil)
 	if err != nil {
@@ -26,7 +27,8 @@ func TestBhvOptions055_RequestOption_ACallMadeWithoutPerCallOptionsKeepsTheClien
 	}
 }
 
-func TestBhvOptions053_RequestOption_PerCallOptionsSuchAsTimeoutRetryLimitAndHeadersTakeEffectOnThatOneCallOnly(t *testing.T) {
+// bhv: options053
+func TestRequestOption_PerCallOptionsSuchAsTimeoutRetryLimitAndHeadersTakeEffectOnThatOneCallOnly(t *testing.T) {
 	t.Parallel()
 	settings, err := newCallSettings([]RequestOption{
 		WithTimeout(1500 * time.Millisecond),
@@ -51,7 +53,8 @@ func TestBhvOptions053_RequestOption_PerCallOptionsSuchAsTimeoutRetryLimitAndHea
 	}
 }
 
-func TestBhvMisc052_RequestOption_WhenTheSamePerCallOptionIsGivenMoreThanOnceTheLastOneGivenTakesEffect(t *testing.T) {
+// bhv: misc052
+func TestRequestOption_WhenTheSamePerCallOptionIsGivenMoreThanOnceTheLastOneGivenTakesEffect(t *testing.T) {
 	t.Parallel()
 	settings, err := newCallSettings([]RequestOption{
 		WithTimeout(time.Second),
@@ -71,7 +74,8 @@ func TestBhvMisc052_RequestOption_WhenTheSamePerCallOptionIsGivenMoreThanOnceThe
 	}
 }
 
-func TestBhvLanggo091_RequestOption_RequestOptionWithHeadersCopiesTheMapWhenTheOptionIsBuilt(t *testing.T) {
+// bhv: langgo091
+func TestRequestOption_RequestOptionWithHeadersCopiesTheMapWhenTheOptionIsBuilt(t *testing.T) {
 	t.Parallel()
 	headers := map[string]string{"X-One": "1"}
 	option := WithHeaders(headers)
@@ -86,7 +90,8 @@ func TestBhvLanggo091_RequestOption_RequestOptionWithHeadersCopiesTheMapWhenTheO
 	}
 }
 
-func TestBhvOptions057_RequestOption_APerCallTimeoutBelowOneMillisecondIsRefused(t *testing.T) {
+// bhv: options057
+func TestRequestOption_APerCallTimeoutBelowOneMillisecondIsRefused(t *testing.T) {
 	t.Parallel()
 	for _, timeout := range []time.Duration{0, -time.Second, time.Microsecond} {
 		if _, err := newCallSettings([]RequestOption{WithTimeout(timeout)}); !errors.Is(err, ErrInvalidTimeout) {
@@ -95,14 +100,16 @@ func TestBhvOptions057_RequestOption_APerCallTimeoutBelowOneMillisecondIsRefused
 	}
 }
 
-func TestBhvLanggo092_RequestOption_RequestOptionNewCallSettingsRejectsAnegativeRetryLimit(t *testing.T) {
+// bhv: langgo092
+func TestRequestOption_RequestOptionNewCallSettingsRejectsAnegativeRetryLimit(t *testing.T) {
 	t.Parallel()
 	if _, err := newCallSettings([]RequestOption{WithMaxRetries(-1)}); !errors.Is(err, ErrInvalidMaxRetries) {
 		t.Errorf("expected ErrInvalidMaxRetries, got %v", err)
 	}
 }
 
-func TestBhvLanggo093_RequestOption_RequestOptionNewCallSettingsReportsTheFirstInvalidOption(t *testing.T) {
+// bhv: langgo093
+func TestRequestOption_RequestOptionNewCallSettingsReportsTheFirstInvalidOption(t *testing.T) {
 	t.Parallel()
 	_, err := newCallSettings([]RequestOption{WithMaxRetries(-1), WithTimeout(0)})
 	if !errors.Is(err, ErrInvalidMaxRetries) || errors.Is(err, ErrInvalidTimeout) {

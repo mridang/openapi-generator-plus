@@ -13,44 +13,52 @@ require 'petstore_client'
 describe Petstore::Client::ServerVariable do
   parallelize_me!
 
-  it 'bhv_servers_017 exposes the default value description and enum values' do
+  # bhv: servers017
+  it 'exposes the default value description and enum values' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod')
     _(var.default_value).must_equal 'prod'
   end
 
-  it 'bhv_servers_016 empty enum values means any value allowed' do
+  # bhv: servers016
+  it 'empty enum values means any value allowed' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod')
     _(var.description).must_be_nil
     _(var.enum_values).must_equal []
   end
 
-  it 'bhv_servers_015 allows a null description' do
+  # bhv: servers015
+  it 'allows a null description' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod', description: 'deployment environment')
     _(var.description).must_equal 'deployment environment'
   end
 
-  it 'bhv_servers_018 enum Values are exposed for validation' do
+  # bhv: servers018
+  it 'enum Values are exposed for validation' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod', enum_values: %w[prod staging dev])
     _(var.enum_values).must_equal %w[prod staging dev]
   end
 
-  it 'bhv_servers_030 a value outside a server variables declared enum values is rejected with an error' do
+  # bhv: servers030
+  it 'a value outside a server variables declared enum values is rejected with an error' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod', enum_values: %w[prod staging])
     _(var.enum_values).wont_include 'dev'
   end
 
-  it 'bhv_servers_019 enum does not contain a value outside the allowed set' do
+  # bhv: servers019
+  it 'enum does not contain a value outside the allowed set' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod', enum_values: %w[prod staging])
     _(var.enum_values).wont_include 'dev'
   end
 
-  it 'bhv_servers_024 a server variable freezes its enum values so they cannot be mutated' do
+  # bhv: servers024
+  it 'a server variable freezes its enum values so they cannot be mutated' do
     var = Petstore::Client::ServerVariable.new(default_value: 'prod', enum_values: %w[prod staging])
     _(var).must_be :frozen?
     _(var.enum_values).must_be :frozen?
   end
 
-  it 'bhv_servers_027 two server variables built with the same default description and allowed values are equal' do
+  # bhv: servers027
+  it 'two server variables built with the same default description and allowed values are equal' do
     first = Petstore::Client::ServerVariable.new(default_value: 'prod', description: 'env', enum_values: %w[prod staging])
     second = Petstore::Client::ServerVariable.new(default_value: 'prod', description: 'env', enum_values: %w[prod staging])
     _(first).must_equal(second)
@@ -61,7 +69,8 @@ end
 describe Petstore::Client::ServerVariable, 'allowed values are not shared with the caller' do
   parallelize_me!
 
-  it 'bhv_servers_026 changing the allowed values a server variable was built from does not change them' do
+  # bhv: servers026
+  it 'changing the allowed values a server variable was built from does not change them' do
     allowed = %w[eu us]
     variable = Petstore::Client::ServerVariable.new(default_value: 'eu', enum_values: allowed)
 

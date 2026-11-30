@@ -14,12 +14,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ApiResultTest {
 
   @Test
-  void bhvResults003ExposesStatusCodeDataRawBodyAndHeaders() {
+  @Tag("results003")
+  @DisplayName("exposes status code data raw body and headers")
+  void exposesStatusCodeDataRawBodyAndHeaders() {
     ApiResult<String> result =
         new ApiResult<>(
             200, "payload", "{\"value\":\"payload\"}", Map.of("content-type", "application/json"));
@@ -31,7 +34,9 @@ class ApiResultTest {
   }
 
   @Test
-  void bhvResults001AllowsNilDataForEmptyResponses() {
+  @Tag("results001")
+  @DisplayName("allows nil data for empty responses")
+  void allowsNilDataForEmptyResponses() {
     // data is @Nullable — void responses carry a null payload but still
     // expose status, raw body, and headers.
     ApiResult<String> result = new ApiResult<>(204, null, "", Map.of());
@@ -43,7 +48,9 @@ class ApiResultTest {
   }
 
   @Test
-  void bhvResults002ExposesHeaders() {
+  @Tag("results002")
+  @DisplayName("exposes headers")
+  void exposesHeaders() {
     ApiResult<String> result =
         new ApiResult<>(200, "payload", "payload", Map.of("x-request-id", "abc"));
 
@@ -51,7 +58,9 @@ class ApiResultTest {
   }
 
   @Test
-  void bhvResults004AnAPIResultExposesTheDeserializedData() {
+  @Tag("results004")
+  @DisplayName("an API result exposes the deserialized data")
+  void anAPIResultExposesTheDeserializedData() {
     Map<String, Object> data = Map.of("id", 1, "name", "example");
     ApiResult<Map<String, Object>> result = new ApiResult<>(200, data, "", Map.of());
 
@@ -59,14 +68,18 @@ class ApiResultTest {
   }
 
   @Test
-  void bhvResults005AResultExposesTheRawResponseBody() {
+  @Tag("results005")
+  @DisplayName("a result exposes the raw response body")
+  void resultExposesTheRawResponseBody() {
     ApiResult<String> result = new ApiResult<>(200, "payload", "{\"value\":\"payload\"}", Map.of());
 
     assertEquals("{\"value\":\"payload\"}", result.rawBody());
   }
 
   @Test
-  void bhvResults006TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt() {
+  @Tag("results006")
+  @DisplayName("the headers of an API result are a read only copy taken when the result is built")
+  void theHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt() {
     // The compact constructor wraps the headers in an unmodifiable copy, so
     // mutation attempts on the exposed map throw.
     ApiResult<String> result = new ApiResult<>(200, "ok", "ok", Map.of("x-trace", "abc"));
@@ -75,10 +88,10 @@ class ApiResultTest {
   }
 
   @Test
+  @Tag("results007")
   @DisplayName(
-      "bhvResults007 a result returns the payload raw body and response headers together exactly as"
-          + " supplied")
-  void bhvResults007AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied() {
+      "a result returns the payload raw body and response headers together exactly as supplied")
+  void resultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied() {
     ApiResult<String> result =
         new ApiResult<>(
             200, "payload", "{\"a\":1}", java.util.Map.of("content-type", "application/json"));

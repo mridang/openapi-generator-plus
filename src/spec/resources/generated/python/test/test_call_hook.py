@@ -1,6 +1,7 @@
 from types import MappingProxyType
 from typing import Optional
 
+import pytest
 from petstore_client.call_hook import (
     CallHook,
     CallInfo,
@@ -45,7 +46,8 @@ _INFO = CallInfo(
 
 
 class TestChain:
-    def test_bhv_hooks_020_chained_hooks_start_in_order_finish_their_observers_in_reverse_and_skip_a_no_op_hook(
+    @pytest.mark.bhv("hooks020")
+    def test_chained_hooks_start_in_order_finish_their_observers_in_reverse_and_skip_a_no_op_hook(
         self,
     ) -> None:
         log = _Log()
@@ -64,9 +66,8 @@ class TestChain:
             "finish a",
         ]
 
-    def test_bhv_lang_python_203_a_hook_that_returns_nothing_is_skipped_when_finishing(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("langpython203")
+    def test_a_hook_that_returns_nothing_is_skipped_when_finishing(self) -> None:
         log = _Log()
         hook = chain(
             _Hook("a", log), _Hook("quiet", log, observe=False), _Hook("c", log)
@@ -84,18 +85,19 @@ class TestChain:
             "finish a",
         ]
 
-    def test_bhv_lang_python_040_a_chain_of_no_hooks_does_nothing(self) -> None:
+    @pytest.mark.bhv("langpython040")
+    def test_a_chain_of_no_hooks_does_nothing(self) -> None:
         observer = chain().start(_INFO, {})
 
         assert observer is not None
         observer.finish(CallOutcome(status_code=0, headers=None, error=None))
 
-    def test_bhv_lang_python_041_a_chain_is_a_call_hook(self) -> None:
+    @pytest.mark.bhv("langpython041")
+    def test_a_chain_is_a_call_hook(self) -> None:
         assert isinstance(chain(), CallHook)
 
-    def test_bhv_lang_python_042_one_failing_observer_does_not_stop_the_others(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("langpython042")
+    def test_one_failing_observer_does_not_stop_the_others(self) -> None:
         log = _Log()
 
         class _Broken:
@@ -115,16 +117,14 @@ class TestChain:
 
 
 class TestCallOutcome:
-    def test_bhv_lang_python_043_the_response_headers_are_lower_cased_and_read_only(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("langpython043")
+    def test_the_response_headers_are_lower_cased_and_read_only(self) -> None:
         outcome = CallOutcome(status_code=200, headers={"X-Mixed": "v"}, error=None)
 
         assert outcome.headers is not None
         assert outcome.headers["x-mixed"] == "v"
         assert isinstance(outcome.headers, MappingProxyType)
 
-    def test_bhv_lang_python_044_no_response_means_no_headers_rather_than_an_empty_map(
-        self,
-    ) -> None:
+    @pytest.mark.bhv("langpython044")
+    def test_no_response_means_no_headers_rather_than_an_empty_map(self) -> None:
         assert CallOutcome(status_code=0, headers=None, error=None).headers is None

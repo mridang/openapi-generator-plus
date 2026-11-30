@@ -25,93 +25,93 @@ function makeOAuth2ImplicitAuthenticator(): OAuth2ImplicitAuthenticator
     );
 }
 
-test('bhv authoauthtwoimplicit 003 builds authorization url with response type token', function (): void {
+test('builds authorization url with response type token', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $url = $authenticator->buildAuthorizationUrl();
 
     expect($url)->toContain('https://auth.example.com/authorize?');
     expect($url)->toContain('response_type=token');
-});
+})->group('authoauthtwoimplicit003');
 
-test('bhv authoauthtwoimplicit 006 generated scheme wrapper uses its spec url and scopes', function (): void {
+test('generated scheme wrapper uses its spec url and scopes', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $url = $authenticator->buildAuthorizationUrl();
 
     expect($url)->toStartWith('https://auth.example.com/authorize?');
     expect($url)->toContain('scope=read%20write');
-});
+})->group('authoauthtwoimplicit006');
 
-test('bhv authoauthtwoimplicit 002 builds authorization url with client id', function (): void {
+test('builds authorization url with client id', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $url = $authenticator->buildAuthorizationUrl();
 
     expect($url)->toContain('client_id=my-client-id');
-});
+})->group('authoauthtwoimplicit002');
 
-test('bhv authoauthtwoimplicit 004 builds authorization url with scopes', function (): void {
+test('builds authorization url with scopes', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $url = $authenticator->buildAuthorizationUrl();
 
     expect($url)->toContain('scope=read%20write');
-});
+})->group('authoauthtwoimplicit004');
 
-test('bhv authoauthtwoimplicit 005 builds authorization url with state', function (): void {
+test('builds authorization url with state', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $url = $authenticator->buildAuthorizationUrl('my-state');
 
     expect($url)->toContain('state=my-state');
-});
+})->group('authoauthtwoimplicit005');
 
-test('bhv authoauthtwoimplicit 009 omits an empty state from the authorization url', function (): void {
+test('omits an empty state from the authorization url', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $url = $authenticator->buildAuthorizationUrl('');
 
     expect($url)->not->toContain('state');
     expect($url)->toBe($authenticator->buildAuthorizationUrl());
-});
+})->group('authoauthtwoimplicit009');
 
-test('bhv authoauthtwoimplicit 007 get auth headers returns bearer after set access token', function (): void {
+test('get auth headers returns bearer after set access token', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $authenticator->setAccessToken('my-access-token');
     $headers = $authenticator->getAuthHeaders();
 
     expect($headers['Authorization'])->toBe('Bearer my-access-token');
-});
+})->group('authoauthtwoimplicit007');
 
-test('bhv authoauthtwoimplicit 012 throws when access token not set', function (): void {
+test('throws when access token not set', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     expect(fn () => $authenticator->getAuthHeaders())
         ->toThrow(\LogicException::class, 'Must set the access token before making API requests');
-});
+})->group('authoauthtwoimplicit012');
 
-test('bhv authoauthtwoimplicit 013 throws when access token set to empty', function (): void {
+test('throws when access token set to empty', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
     $authenticator->setAccessToken('');
 
     expect(fn () => $authenticator->getAuthHeaders())
         ->toThrow(\LogicException::class, 'Must set the access token before making API requests');
-});
+})->group('authoauthtwoimplicit013');
 
-test('bhv authoauthtwoimplicit 008 get host returns configured host', function (): void {
+test('get host returns configured host', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     expect($authenticator->getHost())->toBe('https://api.example.com');
-});
+})->group('authoauthtwoimplicit008');
 
 /**
  * Asserts that the access token never leaks through print_r()'s use of
  * __debugInfo(): once set, the literal token is absent and the masked
  * '***' placeholder is present.
  */
-test('bhv authoauthtwoimplicit 010 redacts secret', function (): void {
+test('redacts secret', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
     $authenticator->setAccessToken('my-access-token');
 
@@ -119,17 +119,17 @@ test('bhv authoauthtwoimplicit 010 redacts secret', function (): void {
 
     expect($printR)->not->toContain('my-access-token');
     expect($printR)->toContain('***');
-});
+})->group('authoauthtwoimplicit010');
 
-test('bhv authoauthtwoimplicit 016 an implicit access token may contain a tab', function (): void {
+test('an implicit access token may contain a tab', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $authenticator->setAccessToken("a\tb");
 
     expect($authenticator->getAuthHeaders()['Authorization'])->toBe("Bearer a\tb");
-});
+})->group('authoauthtwoimplicit016');
 
-test('bhv authoauthtwoimplicit 014 rejects a non ASCII access token with the RFC 7230 message', function (string $token): void {
+test('rejects a non ASCII access token with the RFC 7230 message', function (string $token): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     expect(fn () => $authenticator->setAccessToken($token))
@@ -138,7 +138,7 @@ test('bhv authoauthtwoimplicit 014 rejects a non ASCII access token with the RFC
             'Access token must contain only printable ASCII characters (RFC 7230 §3.2.6)'
         );
     expect(fn () => $authenticator->getAuthHeaders())->toThrow(\LogicException::class);
-})->with([
+})->group('authoauthtwoimplicit014')->with([
     'carriage return and line feed' => ["tok\r\nInjected: yes"],
     'line feed' => ["tok\nen"],
     'nul' => ["tok\0en"],
@@ -146,7 +146,7 @@ test('bhv authoauthtwoimplicit 014 rejects a non ASCII access token with the RFC
     'non ascii' => ['tökén'],
 ]);
 
-test('bhv authoauthtwoimplicit 001 the implicit authorization URL percent encodes reserved punctuation and keeps tilde', function (): void {
+test('the implicit authorization URL percent encodes reserved punctuation and keeps tilde', function (): void {
     /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
      * parentheses are percent-encoded in the authorize URL. */
     $authenticator = new OAuth2ImplicitAuthenticator(
@@ -162,9 +162,9 @@ test('bhv authoauthtwoimplicit 001 the implicit authorization URL percent encode
         . '&scope=a%2Ab%20c~d'
         . '&state=s-._~%2A%21%27%28%29'
     );
-});
+})->group('authoauthtwoimplicit001');
 
-test('bhv authoauthtwoimplicit 011 the redacted repr shows the non secret fields', function (): void {
+test('the redacted repr shows the non secret fields', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
     $authenticator->setAccessToken('my-access-token');
 
@@ -174,9 +174,9 @@ test('bhv authoauthtwoimplicit 011 the redacted repr shows the non secret fields
     expect($printR)->toContain('[clientId] => my-client-id');
     expect($printR)->toContain('[authorizationUrl] => https://auth.example.com/authorize');
     expect($printR)->toContain('[accessToken] => ***');
-});
+})->group('authoauthtwoimplicit011');
 
-test('bhv authscheme 016 an empty implicit scheme environment variable counts as unset and fails naming it', function (): void {
+test('an empty implicit scheme environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
     foreach (glob(__DIR__ . '/../lib/Auth/OAuth/*.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\OAuth\\' . basename($file, '.php');
@@ -208,19 +208,19 @@ test('bhv authscheme 016 an empty implicit scheme environment variable counts as
         }
     }
     expect($wrappers)->toBeGreaterThan(0);
-});
+})->group('authscheme016');
 
-test('bhv auth 049 the implicit flow builds an exact authorize URL with response type token and 20 scopes', function (): void {
+test('the implicit flow builds an exact authorize URL with response type token and 20 scopes', function (): void {
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', ['read', 'write']);
 
     expect($authenticator->buildAuthorizationUrl('csrf-state'))->toBe(
         'https://auth.example.com/authorize?response_type=token&client_id=my-client-id&scope=read%20write&state=csrf-state'
     );
-});
+})->group('auth049');
 
-test('bhv auth 052 an OAuth authenticator with no token refuses to produce headers', function (): void {
+test('an OAuth authenticator with no token refuses to produce headers', function (): void {
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', []);
 
     expect(fn () => $authenticator->getAuthHeaders())
         ->toThrow(\LogicException::class, 'Must set the access token before making API requests');
-});
+})->group('auth052');

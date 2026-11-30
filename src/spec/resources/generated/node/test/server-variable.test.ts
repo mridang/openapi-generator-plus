@@ -8,7 +8,8 @@
 import { ServerVariable } from "../src/server-configuration.js";
 
 describe("ServerVariable", () => {
-  it("bhv servers 017 exposes the default value description and enum values", () => {
+  // bhv: servers017
+  it("exposes the default value description and enum values", () => {
     const variable = new ServerVariable("prod", "the environment", [
       "prod",
       "staging",
@@ -18,7 +19,8 @@ describe("ServerVariable", () => {
     expect(variable.enumValues).toEqual(["prod", "staging"]);
   });
 
-  it("bhv servers 018 enum Values are exposed for validation", () => {
+  // bhv: servers018
+  it("enum Values are exposed for validation", () => {
     const variable = new ServerVariable("prod", "deployment environment", [
       "prod",
       "staging",
@@ -28,18 +30,21 @@ describe("ServerVariable", () => {
     expect(variable.enumValues).toContain("staging");
   });
 
-  it("bhv servers 019 enum does not contain a value outside the allowed set", () => {
+  // bhv: servers019
+  it("enum does not contain a value outside the allowed set", () => {
     const variable = new ServerVariable("prod", null, ["prod", "staging"]);
     expect(variable.enumValues).not.toContain("dev");
   });
 
-  it("bhv servers 015 allows a null description", () => {
+  // bhv: servers015
+  it("allows a null description", () => {
     const variable = new ServerVariable("1", null, []);
     expect(variable.description).toBeNull();
     expect(variable.enumValues).toEqual([]);
   });
 
-  it("bhv servers 027 two server variables built with the same default description and allowed values are equal", () => {
+  // bhv: servers027
+  it("two server variables built with the same default description and allowed values are equal", () => {
     expect(
       new ServerVariable("prod", "the environment", ["prod", "staging"]),
     ).toEqual(
@@ -47,12 +52,14 @@ describe("ServerVariable", () => {
     );
   });
 
-  it("bhv servers 024 a server variable freezes its enum values so they cannot be mutated", () => {
+  // bhv: servers024
+  it("a server variable freezes its enum values so they cannot be mutated", () => {
     const variable = new ServerVariable("prod", null, ["prod", "staging"]);
     expect(Object.isFrozen(variable.enumValues)).toBe(true);
   });
 
-  it("bhv servers 026 changing the allowed values a server variable was built from does not change them", () => {
+  // bhv: servers026
+  it("changing the allowed values a server variable was built from does not change them", () => {
     const source = ["prod"];
     const variable = new ServerVariable("prod", null, source);
     source.push("staging");

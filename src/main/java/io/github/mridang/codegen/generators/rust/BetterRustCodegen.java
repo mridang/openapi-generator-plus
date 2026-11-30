@@ -222,17 +222,17 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     /* Catalogue id of the empty-variable test, keyed by the scheme module it belongs to. */
     private static final Map<String, String> EMPTY_VARIABLE_BHV_IDS =
             Map.ofEntries(
-                    Map.entry("admin_basic_authenticator", "authscheme_004"),
-                    Map.entry("api_key_header_authenticator", "authscheme_005"),
-                    Map.entry("api_key_query_authenticator", "authscheme_006"),
-                    Map.entry("session_cookie_authenticator", "authscheme_007"),
-                    Map.entry("sso_auth_authenticator", "authscheme_008"),
-                    Map.entry("service_token_authenticator", "authscheme_011"),
-                    Map.entry("internal_api_key_authenticator", "authscheme_012"),
-                    Map.entry("machine_auth_client_credentials_authenticator", "authscheme_013"),
-                    Map.entry("legacy_auth_password_authenticator", "authscheme_014"),
-                    Map.entry("user_auth_authorization_code_authenticator", "authscheme_015"),
-                    Map.entry("browser_auth_implicit_authenticator", "authscheme_016"));
+                    Map.entry("admin_basic_authenticator", "authscheme004"),
+                    Map.entry("api_key_header_authenticator", "authscheme005"),
+                    Map.entry("api_key_query_authenticator", "authscheme006"),
+                    Map.entry("session_cookie_authenticator", "authscheme007"),
+                    Map.entry("sso_auth_authenticator", "authscheme008"),
+                    Map.entry("service_token_authenticator", "authscheme011"),
+                    Map.entry("internal_api_key_authenticator", "authscheme012"),
+                    Map.entry("machine_auth_client_credentials_authenticator", "authscheme013"),
+                    Map.entry("legacy_auth_password_authenticator", "authscheme014"),
+                    Map.entry("user_auth_authorization_code_authenticator", "authscheme015"),
+                    Map.entry("browser_auth_implicit_authenticator", "authscheme016"));
 
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override

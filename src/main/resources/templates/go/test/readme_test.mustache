@@ -18,7 +18,8 @@ func readSourceFile(t *testing.T, path string) string {
 	return string(data)
 }
 
-func TestBhvOptions044_Readme_READMENamesTheBuilderSetterThatRejectsASOCKSProxy(t *testing.T) {
+// bhv: options044
+func TestReadme_READMENamesTheBuilderSetterThatRejectsASOCKSProxy(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	if !strings.Contains(readme, "`TransportOptionsBuilder.Proxy(...)` accepts only `http://` and `https://` URLs.") {
@@ -29,7 +30,8 @@ func TestBhvOptions044_Readme_READMENamesTheBuilderSetterThatRejectsASOCKSProxy(
 	}
 }
 
-func TestBhvLanggo084_Readme_ReadmeLintNoteNamesOnlyTheLintersTheConfigRuns(t *testing.T) {
+// bhv: langgo084
+func TestReadme_ReadmeLintNoteNamesOnlyTheLintersTheConfigRuns(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	if !strings.Contains(readme, "# Lint (runs errcheck, govet, ineffassign, staticcheck and unused)") {
@@ -45,7 +47,8 @@ func TestBhvLanggo084_Readme_ReadmeLintNoteNamesOnlyTheLintersTheConfigRuns(t *t
 // Every generated file carries the "Code generated" marker, which golangci-lint
 // skips unless the config turns that exclusion off, so the lint command the
 // README documents would otherwise check nothing.
-func TestBhvLanggo085_Readme_ReadmeLintCommandChecksTheGeneratedSources(t *testing.T) {
+// bhv: langgo085
+func TestReadme_ReadmeLintCommandChecksTheGeneratedSources(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	if !strings.Contains(readme, "over the generated sources as well") {
@@ -57,7 +60,8 @@ func TestBhvLanggo085_Readme_ReadmeLintCommandChecksTheGeneratedSources(t *testi
 	}
 }
 
-func TestBhvLanggo086_Readme_TheREADMESchemaConstraintsSectionSaysWhatGoValidatesAndThatUniqueItemsAreNotSorted(t *testing.T) {
+// bhv: langgo086
+func TestReadme_TheREADMESchemaConstraintsSectionSaysWhatGoValidatesAndThatUniqueItemsAreNotSorted(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	for _, want := range []string{"### Schema constraints", "validated by the server", "uniqueItems", "not sorted"} {
@@ -67,7 +71,8 @@ func TestBhvLanggo086_Readme_TheREADMESchemaConstraintsSectionSaysWhatGoValidate
 	}
 }
 
-func TestBhvLanggo087_Readme_ReadmeCancellationSectionDescribesTheContextParameter(t *testing.T) {
+// bhv: langgo087
+func TestReadme_ReadmeCancellationSectionDescribesTheContextParameter(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	if !strings.Contains(readme, "`ctx context.Context` as its first parameter") {
@@ -75,7 +80,8 @@ func TestBhvLanggo087_Readme_ReadmeCancellationSectionDescribesTheContextParamet
 	}
 }
 
-func TestBhvLanggo088_Readme_ReadmeConfigurationSectionDocumentsTheRetries(t *testing.T) {
+// bhv: langgo088
+func TestReadme_ReadmeConfigurationSectionDocumentsTheRetries(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	for _, want := range []string{"## Configuration", "### Retries", "`MaxRetries(0)` disables retries", "`Retry-After`", "408, 409, 429 and 500-599 except 501", "`InvalidateAccessToken`"} {
@@ -85,7 +91,8 @@ func TestBhvLanggo088_Readme_ReadmeConfigurationSectionDocumentsTheRetries(t *te
 	}
 }
 
-func TestBhvLanggo089_Readme_ReadmeHasTheSharedSectionsInTheSharedOrder(t *testing.T) {
+// bhv: langgo089
+func TestReadme_ReadmeHasTheSharedSectionsInTheSharedOrder(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	position := -1
@@ -110,7 +117,8 @@ func TestBhvLanggo089_Readme_ReadmeHasTheSharedSectionsInTheSharedOrder(t *testi
 	}
 }
 
-func TestBhvMetadata001_Readme_TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata(t *testing.T) {
+// bhv: metadata001
+func TestReadme_TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	if !strings.Contains(readme, "\n## API information\n") {
@@ -118,7 +126,8 @@ func TestBhvMetadata001_Readme_TheREADMECarriesAnAPIInformationSectionWithTheSpe
 	}
 }
 
-func TestBhvLanggo090_Readme_ReadmeSkillsConfigurationHasTheSharedSubsectionsInTheSharedOrder(t *testing.T) {
+// bhv: langgo090
+func TestReadme_ReadmeSkillsConfigurationHasTheSharedSubsectionsInTheSharedOrder(t *testing.T) {
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	position := -1
@@ -135,7 +144,8 @@ func TestBhvLanggo090_Readme_ReadmeSkillsConfigurationHasTheSharedSubsectionsInT
 	}
 }
 
-func TestBhvMocking009_Readme_TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake(t *testing.T) {
+// bhv: mocking009
+func TestReadme_TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	start := strings.Index(readme, "\n### Testing your code\n")
@@ -180,7 +190,8 @@ func goFences(text string) (infos []string, bodies [][]string) {
 	return infos, bodies
 }
 
-func TestBhvLanggo127_Quickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation(t *testing.T) {
+// bhv: langgo127
+func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation(t *testing.T) {
 	t.Parallel()
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
 	for _, want := range []string{"package main", "{{packageName}}.New{{clientClassName}}WithToken(", "defer func() { _ = client.Close() }()"} {
@@ -195,7 +206,8 @@ func TestBhvLanggo127_Quickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsA
 {{/hasExampleOperation}}
 }
 
-func TestBhvLanggo128_Quickstart_TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential(t *testing.T) {
+// bhv: langgo128
+func TestQuickstart_TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential(t *testing.T) {
 	t.Parallel()
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
 	readme := readSourceFile(t, "../README.md")
@@ -212,7 +224,8 @@ func TestBhvLanggo128_Quickstart_TheQuickstartReadsTheHostAndTokenFromTheEnviron
 	}
 }
 
-func TestBhvLanggo129_Readme_TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine(t *testing.T) {
+// bhv: langgo129
+func TestReadme_TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
@@ -245,7 +258,8 @@ func TestBhvLanggo129_Readme_TheREADMEUsageFenceAndTheQuickstartHoldTheSameState
 	}
 }
 
-func TestBhvLanggo130_Fences_EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind(t *testing.T) {
+// bhv: langgo130
+func TestFences_EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"../README.md", "../SKILLS.md"} {
 		infos, _ := goFences(readSourceFile(t, name))
@@ -257,7 +271,8 @@ func TestBhvLanggo130_Fences_EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLangu
 	}
 }
 
-func TestBhvLanggo131_Fences_NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine(t *testing.T) {
+// bhv: langgo131
+func TestFences_NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"../README.md", "../SKILLS.md"} {
 		_, bodies := goFences(readSourceFile(t, name))
@@ -274,7 +289,8 @@ func TestBhvLanggo131_Fences_NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLin
 	}
 }
 
-func TestBhvLanggo132_Makefile_TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples(t *testing.T) {
+// bhv: langgo132
+func TestMakefile_TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples(t *testing.T) {
 	t.Parallel()
 	makefile := readSourceFile(t, "../Makefile")
 	for _, want := range []string{"\nexamples:\n", "\nexamples-run:", "./examples/..."} {
