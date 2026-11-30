@@ -208,6 +208,8 @@ defmodule Retries do
 end
 ```
 
+`PetstoreClient.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `PetstoreClient.Clock` behaviour (by default `PetstoreClient.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `PetstoreClient.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
 `TransportOptions.new(max_response_bytes: n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
 
 ### Per-call options

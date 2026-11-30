@@ -305,6 +305,8 @@ not fit in what is left is skipped. Every retry is a fresh request that asks the
 authenticator for its headers again. A single-use `BodySource` and the OAuth2 token request
 are never retried, and a request that timed out is not retried.
 
+`TransportOptionsBuilder.clock(_:)` injects the clock the SDK reads time from and waits on: a value conforming to `SDKClock` (by default `.system`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptionsBuilder.jitter(_:)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
 `TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
 
 ## Per-call options
