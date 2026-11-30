@@ -554,12 +554,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             invalidated?.finishTasksAndInvalidate()
         }
 
-        /* The call timeout covers the wait for the headers and stops there. */
+        /* The call timeout covers the wait for the headers and stops there. The
+           watchdog waits on the client's clock, so a test clock can end the call. */
+        let watchdogClock: any SDKClock = clock
         let timer: Task<Void, Never>? = budget.map { seconds in
             Task {
-                /* A transport watchdog: it bounds real I/O, so it waits in
-                   real time whatever clock the client reads. */
-                try? await Task.sleep(nanoseconds: UInt64(max(seconds, 0) * 1_000_000_000))
+                await watchdogClock.awaitTransportDeadline(seconds)
                 if !Task.isCancelled { transfer.expire() }
             }
         }
@@ -953,7 +953,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                     on: activeSession, for: next,
                     taskDelegate: onTask,
                     redirects: redirects, redirectsFollowed: followed, source: streamed, deadline: remaining,
-                    bounded: bounded)
+                    clock: clock, bounded: bounded)
                 /* A redirect the delegate left for the caller to send (Linux,
                  * where a body cannot ride on the redirect URLSession follows). */
                 guard let followUp = redirects?.takeFollowUp(for: task) else { break }
@@ -1707,6 +1707,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         redirectsFollowed: Int = 0,
         source: BodySource? = nil,
         deadline: TimeInterval? = nil,
+        clock: any SDKClock = SystemClock(),
         bounded: BoundedBody? = nil
     ) async throws -> (Data, URLResponse, URLSessionTask) {
         /* Box the task so the completion handler, the continuation body and
@@ -1762,9 +1763,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
            the SDK enforces the budget itself and reports it as a timeout. */
         let timer: Task<Void, Never>? = deadline.map { seconds in
             Task {
-                /* A transport watchdog: it bounds real I/O, so it waits in
-                   real time whatever clock the client reads. */
-                try? await Task.sleep(nanoseconds: UInt64(max(seconds, 0) * 1_000_000_000))
+                await clock.awaitTransportDeadline(seconds)
                 if !Task.isCancelled { box.expire() }
             }
         }

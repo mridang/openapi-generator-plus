@@ -236,7 +236,7 @@ func stubBodyBytes(_ body: String, contentType: String?) -> Data {
 /// A value that a script on a server thread and the test body both touch.
 /// A clock that never waits: a sleep moves its time on by the duration at once, so a test
 /// drives the SDK's timers by the time they wait, without sleeping.
-final class ManualClock: SDKClock, @unchecked Sendable {
+final class ManualClock: DeadlineClock, @unchecked Sendable {
   private let lock = NSLock()
   private var elapsed: Duration = .zero
 
@@ -250,6 +250,15 @@ final class ManualClock: SDKClock, @unchecked Sendable {
 
   func sleep(for duration: Duration) async throws {
     try Task.checkCancellation()
+    lock.withLock { elapsed += duration }
+    await Task.yield()
+  }
+
+  /// A transport deadline moves the time on without recording a sleep. It first waits a short
+  /// real grace, so a call that is answered at once (and cancels its watchdog) never sees the
+  /// clock pass its budget; a call still waiting after the grace has its deadline met at once.
+  func deadline(after duration: Duration) async throws {
+    try await Task.sleep(for: .seconds(1))
     lock.withLock { elapsed += duration }
     await Task.yield()
   }
