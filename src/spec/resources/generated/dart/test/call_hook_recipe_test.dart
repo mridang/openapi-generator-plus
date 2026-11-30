@@ -314,22 +314,6 @@ void main() {
     );
 
     test(
-      'the duration is the time the client clock measured, in seconds',
-      tags: ['telemetry015'],
-      () async {
-        final clock = FakeClock();
-        final setup = _Setup(
-          clock: clock,
-          answerAfter: const Duration(milliseconds: 250),
-        );
-
-        await setup.call();
-
-        expect(setup.durations.single.$1, equals(0.25));
-      },
-    );
-
-    test(
       'the duration histogram records one value in seconds per call with the spans attributes',
       tags: ['telemetry009'],
       () async {
@@ -344,6 +328,15 @@ void main() {
           setup.durations.single.$2.map((a) => a.key).toSet(),
           equals(setup.counts.single.map((a) => a.key).toSet()),
         );
+
+        final clocked = _Setup(
+          clock: FakeClock(),
+          answerAfter: const Duration(milliseconds: 250),
+        );
+
+        await clocked.call();
+
+        expect(clocked.durations.single.$1, equals(0.25));
       },
     );
 
