@@ -56,6 +56,28 @@ class Defaults(ApiModel):
     limits: Optional[Dict[str, StrictInt]] = Field(
         default_factory=lambda: {"low": 1, "high": 9}, alias="limits"
     )
+    since: Optional[date] = Field(
+        default_factory=lambda: datetime.date.fromisoformat("2024-01-02"), alias="since"
+    )
+    swatches: Optional[List[Swatch]] = Field(
+        default_factory=lambda: [Swatch.RED, Swatch.BLUE], alias="swatches"
+    )
+    dates: Optional[List[date]] = Field(
+        default_factory=lambda: [
+            datetime.date.fromisoformat("2024-01-02"),
+            datetime.date.fromisoformat("2024-03-04"),
+        ],
+        alias="dates",
+    )
+    stamps: Optional[List[OffsetDateTime]] = Field(
+        default_factory=lambda: [
+            datetime.datetime.fromisoformat("2024-01-02T03:04:05.000+00:00")
+        ],
+        alias="stamps",
+    )
+    categories: Optional[List[Category]] = Field(
+        default_factory=lambda: [Category(id=1, name="first")], alias="categories"
+    )
 
     @model_serializer(mode="wrap")
     def _write_required_nullable(
@@ -85,8 +107,12 @@ class Defaults(ApiModel):
         return hash_model(self)
 
 
+from datetime import date
 from petstore_client._types import JsonNumber
 from petstore_client._types import LaxFloat
+from petstore_client._types import OffsetDateTime
+from petstore_client.models.category import Category
 from petstore_client.models.swatch import Swatch
+import datetime
 
 Defaults.model_rebuild(raise_errors=False)

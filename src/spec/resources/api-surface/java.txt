@@ -2399,7 +2399,9 @@ com.example.petstore.models.Counters: public java.lang.String toString()
 com.example.petstore.models.Counters: public java.util.Map<java.lang.String, java.lang.Integer> getAdditionalProperties()
 com.example.petstore.models.Counters: public static com.example.petstore.models.Counters$Builder builder()
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults build()
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder categories(java.util.List<com.example.petstore.models.Category>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder ceiling(java.lang.Long)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder dates(java.util.List<java.time.LocalDate>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder enabled(java.lang.Boolean)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder greeting(java.lang.String)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder label(java.lang.String)
@@ -2408,7 +2410,10 @@ com.example.petstore.models.Defaults$Builder: public com.example.petstore.models
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder ratio(java.math.BigDecimal)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder retries(java.lang.Integer)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder scale(java.lang.Float)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder since(java.time.LocalDate)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder stamps(java.util.List<java.time.OffsetDateTime>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder swatch(com.example.petstore.models.Swatch)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder swatches(java.util.List<com.example.petstore.models.Swatch>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder tags(java.util.List<java.lang.String>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder weight(java.lang.Double)
 com.example.petstore.models.Defaults$ModeEnum: public java.lang.String getValue()
@@ -2432,7 +2437,12 @@ com.example.petstore.models.Defaults: public final java.lang.Long ceiling
 com.example.petstore.models.Defaults: public final java.lang.String greeting
 com.example.petstore.models.Defaults: public final java.lang.String label
 com.example.petstore.models.Defaults: public final java.math.BigDecimal ratio
+com.example.petstore.models.Defaults: public final java.time.LocalDate since
+com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Category> categories
+com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Swatch> swatches
 com.example.petstore.models.Defaults: public final java.util.List<java.lang.String> tags
+com.example.petstore.models.Defaults: public final java.util.List<java.time.LocalDate> dates
+com.example.petstore.models.Defaults: public final java.util.List<java.time.OffsetDateTime> stamps
 com.example.petstore.models.Defaults: public final java.util.Map<java.lang.String, java.lang.Integer> limits
 com.example.petstore.models.Defaults: public int hashCode()
 com.example.petstore.models.Defaults: public java.lang.String toString()

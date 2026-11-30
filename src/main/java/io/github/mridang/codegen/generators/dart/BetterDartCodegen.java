@@ -742,11 +742,19 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             /* A Decimal has no const constructor, so it cannot be a default of the const model. */
             return null;
         }
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             /* The model is const, so a container default is a const literal (D225); the
-             * nested literals are const through the outer one. */
+             * nested literals are const through the outer one. A literal holding a DateTime
+             * cannot be const, and postProcessModelProperty moves it to the decoder. */
             final String literal = toContainerDefaultValue(resolved);
-            return literal == null ? null : "const " + literal;
+            if (literal == null) {
+                return null;
+            }
+            return literal.contains(DATE_TIME_PARSE) ? literal : "const " + literal;
         }
         if (ModelUtils.isIntegerSchema(resolved)
                 || ModelUtils.isNumberSchema(resolved)
@@ -760,6 +768,55 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return null;
+    }
+
+    /** The call a date or date-time default is written with; it has no const form. */
+    private static final String DATE_TIME_PARSE = "DateTime.parse(";
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "." + member;
+    }
+
+    /** Parses the wire text as the decoder does, so the default equals a decoded value. */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return DATE_TIME_PARSE + "'" + date + "')";
+    }
+
+    /** Parses the wire text as the decoder does, so the default equals a decoded value. */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return DATE_TIME_PARSE + "'" + dateTime + "')";
+    }
+
+    /** Calls the model's const constructor with the properties the default sets. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(field.varName + ": " + field.literal);
+        }
+        return modelType + "(" + String.join(", ", arguments) + ")";
+    }
+
+    /**
+     * Hands the decoder the literal of a default (D225) as {@code vendorExtensions.decodeDefault}.
+     * A Dart parameter default must be a constant and {@code DateTime} has no const
+     * constructor, so a default that holds a date or date-time is applied only when a payload
+     * omits the key: the constructor parameter keeps no default.
+     */
+    private static void tagDecodeDefault(final CodegenProperty property) {
+        final String literal = property.defaultValue;
+        if (literal == null || literal.isEmpty()) {
+            return;
+        }
+        property.vendorExtensions.put("decodeDefault", literal);
+        if (literal.contains(DATE_TIME_PARSE)) {
+            property.defaultValue = null;
+        }
     }
 
     /** {@inheritDoc} */
@@ -804,6 +861,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         tagDecimal(property);
         propagateEnumRefBackingType(property);
         tagRequiredNullable(property);
+        tagDecodeDefault(property);
     }
 
     /**

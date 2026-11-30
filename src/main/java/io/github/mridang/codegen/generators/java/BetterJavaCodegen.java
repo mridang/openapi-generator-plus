@@ -1245,6 +1245,10 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(unaliased);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
             final String containerDefault = toContainerDefaultValue(unaliased);
             if (containerDefault != null) {
@@ -1309,6 +1313,35 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         final String container = Boolean.TRUE.equals(schema.getUniqueItems())
                 ? "new java.util.LinkedHashSet<>(" : "new java.util.ArrayList<>(";
         return container + "java.util.List.of(" + String.join(", ", elements) + "))";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "." + member;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "java.time.LocalDate.parse(\"" + date + "\")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return "java.time.OffsetDateTime.parse(\"" + dateTime + "\")";
+    }
+
+    /** Builds the model with its builder, one setter per property the default sets. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final StringBuilder literal = new StringBuilder(modelType).append(".builder()");
+        for (final ModelDefaultField field : fields) {
+            literal.append('.').append(field.varName).append('(').append(field.literal).append(')');
+        }
+        return literal.append(".build()").toString();
     }
 
     /** {@inheritDoc} */

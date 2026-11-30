@@ -770,6 +770,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         property.vendorExtensions.put("hasTextCodec", scalarText);
         property.vendorExtensions.put("hasTextCodecItems", listText);
         property.vendorExtensions.put("textCodecOptional", !property.required || property.isNullable);
+        /* A date default is already the native DateComponents (D225), not wire text. */
+        property.vendorExtensions.put("defaultIsNative", "date".equals(property.dataFormat));
         if (scalarText || listText) {
             final String codec = scalarText ? textCodec : itemCodec;
             property.vendorExtensions.put("textDecoder", "decode" + codec);
@@ -1133,6 +1135,10 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             return toContainerDefaultValue(resolved);
         }
@@ -1166,6 +1172,46 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
         return "[" + String.join(", ", elements) + "]";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "." + member;
+    }
+
+    /** A {@code date} is the year, month and day, as the SDK decodes one. */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "DateComponents(year: " + date.getYear() + ", month: " + date.getMonthValue()
+                + ", day: " + date.getDayOfMonth() + ")";
+    }
+
+    /** A {@code date-time} is the instant, written as seconds since the Unix epoch. */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        final java.math.BigDecimal seconds = java.math.BigDecimal.valueOf(dateTime.toEpochSecond())
+                .add(java.math.BigDecimal.valueOf(dateTime.getNano(), 9))
+                .stripTrailingZeros();
+        return "Date(timeIntervalSince1970: " + seconds.toPlainString() + ")";
+    }
+
+    /**
+     * Builds the model with its memberwise initializer, which takes the required properties
+     * first and then the optional ones, each in declaration order.
+     */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> arguments = new ArrayList<>();
+        for (final boolean required : new boolean[] {true, false}) {
+            for (final ModelDefaultField field : fields) {
+                if (field.required == required) {
+                    arguments.add(field.varName.replace("`", "") + ": " + field.literal);
+                }
+            }
+        }
+        return modelType + "(" + String.join(", ", arguments) + ")";
     }
 
     /** {@inheritDoc} */

@@ -16,6 +16,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.OffsetDateTime
 import kotlin.collections.List
 import kotlin.collections.Map
 
@@ -88,6 +90,36 @@ data class Defaults(
      */
     @SerialName("limits")
     val limits: Map<String, Int>? = mapOf("low" to 1, "high" to 9),
+    /**
+     * The `since` property.
+     */
+    @SerialName("since")
+    @Contextual
+    val since: LocalDate? = java.time.LocalDate.parse("2024-01-02"),
+    /**
+     * The `swatches` property.
+     */
+    @SerialName("swatches")
+    val swatches: List<Swatch>? = listOf(Swatch.RED, Swatch.BLUE),
+    /**
+     * The `dates` property.
+     */
+    @SerialName("dates")
+    val dates: List<@Contextual LocalDate>? =
+        listOf(
+            java.time.LocalDate.parse("2024-01-02"),
+            java.time.LocalDate.parse("2024-03-04"),
+        ),
+    /**
+     * The `stamps` property.
+     */
+    @SerialName("stamps")
+    val stamps: List<@Contextual OffsetDateTime>? = listOf(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")),
+    /**
+     * The `categories` property.
+     */
+    @SerialName("categories")
+    val categories: List<Category>? = listOf(Category(id = 1L, name = "first")),
 ) {
     @Serializable
     enum class ModeEnum(
@@ -142,6 +174,15 @@ data class Defaults(
         if (enabled != other.enabled) return false
         if (tags != other.tags) return false
         if (limits != other.limits) return false
+        if (since == null) {
+            if (other.since != null) return false
+        } else if (!since.equals(other.since)) {
+            return false
+        }
+        if (swatches != other.swatches) return false
+        if (dates != other.dates) return false
+        if (stamps != other.stamps) return false
+        if (categories != other.categories) return false
         return true
     }
 
@@ -159,6 +200,11 @@ data class Defaults(
         result = 31 * result + (enabled?.hashCode() ?: 0)
         result = 31 * result + (tags?.hashCode() ?: 0)
         result = 31 * result + (limits?.hashCode() ?: 0)
+        result = 31 * result + (since?.hashCode() ?: 0)
+        result = 31 * result + (swatches?.hashCode() ?: 0)
+        result = 31 * result + (dates?.hashCode() ?: 0)
+        result = 31 * result + (stamps?.hashCode() ?: 0)
+        result = 31 * result + (categories?.hashCode() ?: 0)
         return result
     }
 
@@ -182,6 +228,11 @@ data class Defaults(
             "enabled=" + renderForToString(enabled),
             "tags=" + renderForToString(tags),
             "limits=" + renderForToString(limits),
+            "since=" + renderForToString(since),
+            "swatches=" + renderForToString(swatches),
+            "dates=" + renderForToString(dates),
+            "stamps=" + renderForToString(stamps),
+            "categories=" + renderForToString(categories),
         ).joinToString(", ", "Defaults(", ")")
 
     private fun renderForToString(value: Any?): String =

@@ -34,6 +34,11 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
   public let enabled: Bool?
   public let tags: [String]?
   public let limits: [String: Int]?
+  public let since: DateComponents?
+  public let swatches: [Swatch]?
+  public let dates: [DateComponents]?
+  public let stamps: [Date]?
+  public let categories: [Category]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case retries = "retries"
@@ -48,6 +53,11 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     case enabled = "enabled"
     case tags = "tags"
     case limits = "limits"
+    case since = "since"
+    case swatches = "swatches"
+    case dates = "dates"
+    case stamps = "stamps"
+    case categories = "categories"
   }
 
   /// Creates a new Defaults instance.
@@ -57,7 +67,13 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
     swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25,
     weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true,
-    tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9]
+    tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9],
+    since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2),
+    swatches: [Swatch]? = [Swatch.red, Swatch.blue],
+    dates: [DateComponents]? = [
+      DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
+    ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)],
+    categories: [Category]? = [Category(id: 1, name: "first")]
   ) {
     self.retries = retries
     self.mode = mode
@@ -71,6 +87,11 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.enabled = enabled
     self.tags = tags
     self.limits = limits
+    self.since = since
+    self.swatches = swatches
+    self.dates = dates
+    self.stamps = stamps
+    self.categories = categories
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -80,14 +101,18 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     retries: Int?? = .none, mode: DefaultsModeEnum?? = .none, label: String?? = .none,
     greeting: String?? = .none, swatch: Swatch?? = .none, ratio: Double?? = .none,
     scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none,
-    enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none
+    enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none,
+    since: DateComponents?? = .none, swatches: [Swatch]?? = .none,
+    dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none
   ) -> Defaults {
     return Defaults(
       retries: retries ?? self.retries, mode: mode ?? self.mode, label: label ?? self.label,
       greeting: greeting ?? self.greeting, swatch: swatch ?? self.swatch,
       ratio: ratio ?? self.ratio, scale: scale ?? self.scale, weight: weight ?? self.weight,
       ceiling: ceiling ?? self.ceiling, enabled: enabled ?? self.enabled, tags: tags ?? self.tags,
-      limits: limits ?? self.limits)
+      limits: limits ?? self.limits, since: since ?? self.since,
+      swatches: swatches ?? self.swatches, dates: dates ?? self.dates,
+      stamps: stamps ?? self.stamps, categories: categories ?? self.categories)
   }
 
   /// Decodes this instance from the given decoder.
@@ -151,6 +176,33 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.limits)
       ? try container.decodeIfPresent([String: Int].self, forKey: .limits)
       : ["low": 1, "high": 9]
+    self.since =
+      container.contains(.since)
+      ? try container.decodeIfPresent(String.self, forKey: .since).map {
+        try ObjectSerializer.decodeDate($0)
+      }
+      : DateComponents(year: 2024, month: 1, day: 2)
+    self.swatches =
+      container.contains(.swatches)
+      ? try container.decodeIfPresent([Swatch].self, forKey: .swatches)
+      : [Swatch.red, Swatch.blue]
+    /* An absent key takes the schema default (D225); an explicit null stays nil. */
+    self.dates =
+      container.contains(.dates)
+      ? try container.decodeIfPresent([String].self, forKey: .dates).map {
+        try $0.map { try ObjectSerializer.decodeDate($0) }
+      }
+      : [
+        DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
+      ]
+    self.stamps =
+      container.contains(.stamps)
+      ? try container.decodeIfPresent([Date].self, forKey: .stamps)
+      : [Date(timeIntervalSince1970: 1_704_164_645)]
+    self.categories =
+      container.contains(.categories)
+      ? try container.decodeIfPresent([Category].self, forKey: .categories)
+      : [Category(id: 1, name: "first")]
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -173,5 +225,12 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(enabled), forKey: .enabled)
     try container.encodeIfPresent(ObjectSerializer.ordered(tags), forKey: .tags)
     try container.encodeIfPresent(ObjectSerializer.ordered(limits), forKey: .limits)
+    try container.encodeIfPresent(
+      try since.map { try ObjectSerializer.encodeDate($0) }, forKey: .since)
+    try container.encodeIfPresent(ObjectSerializer.ordered(swatches), forKey: .swatches)
+    try container.encodeIfPresent(
+      try dates.map { try $0.map { try ObjectSerializer.encodeDate($0) } }, forKey: .dates)
+    try container.encodeIfPresent(ObjectSerializer.ordered(stamps), forKey: .stamps)
+    try container.encodeIfPresent(ObjectSerializer.ordered(categories), forKey: .categories)
   }
 }

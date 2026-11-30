@@ -1373,6 +1373,8 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#hasEnums}}
 {{#vars}}
 {{#isEnum}}
+{{^items.isEnum}}
+{{^vendorExtensions.prop.itemsComplexTypeIsEnum}}
     if (this.{{name}} != null) {
       {{! Enums are const objects (no numeric reverse mapping), so Object.values() yields exactly the wire values. }}
       const {{name}}Values = Object.values({{classname}}{{enumName}});
@@ -1383,6 +1385,8 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
         );
       }
     }
+{{/vendorExtensions.prop.itemsComplexTypeIsEnum}}
+{{/items.isEnum}}
 {{/isEnum}}
 {{/vars}}
 {{/hasEnums}}
@@ -1398,6 +1402,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#vars}}
 {{^isEnum}}
 {{#vendorExtensions.prop.complexTypeIsEnum}}
+{{^items}}
     if (this.{{name}} != null) {
       const {{name}}Values = Object.values({{complexType}});
       if (!({{name}}Values as readonly unknown[]).includes(this.{{name}})) {
@@ -1407,6 +1412,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
         );
       }
     }
+{{/items}}
 {{/vendorExtensions.prop.complexTypeIsEnum}}
 {{#vendorExtensions.prop.itemsComplexTypeIsEnum}}
     if (this.{{name}} != null && Array.isArray(this.{{name}})) {

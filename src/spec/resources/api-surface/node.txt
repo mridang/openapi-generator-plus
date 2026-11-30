@@ -332,7 +332,9 @@ Defaults.__validate(): void
 Defaults.constructor(data?: Partial<Defaults>)
 Defaults.equals(other: unknown): boolean
 Defaults.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Defaults.readonly categories?: Category[] | undefined
 Defaults.readonly ceiling?: number | undefined
+Defaults.readonly dates?: string[] | undefined
 Defaults.readonly enabled?: boolean | undefined
 Defaults.readonly greeting?: string | undefined
 Defaults.readonly label?: string | null | undefined
@@ -341,7 +343,10 @@ Defaults.readonly mode?: DefaultsModeEnum | undefined
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal]
 Defaults.readonly retries?: number | undefined
 Defaults.readonly scale?: number | undefined
+Defaults.readonly since?: string | undefined
+Defaults.readonly stamps?: Date[] | undefined
 Defaults.readonly swatch?: Swatch | undefined
+Defaults.readonly swatches?: Swatch[] | undefined
 Defaults.readonly tags?: string[] | undefined
 Defaults.readonly weight?: number | undefined
 Defaults.static readonly __decimalFields: ReadonlySet<string>

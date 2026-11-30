@@ -658,7 +658,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#isArray}}
       {{! recursive-container-deserialize (optional): same recursive descent as }}
       {{! the required branch, guarded for an absent/null key. }}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeArray(json['{{baseName}}'] as List, {{#vendorExtensions.isIpv4Items}}(e) => parseIpv4Address(e as String){{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}(e) => parseIpv6Address(e as String){{/vendorExtensions.isIpv6Items}}{{^vendorExtensions.isIpv4Items}}{{^vendorExtensions.isIpv6Items}}{{#items}}{{>deserialize_arg}}{{/items}}{{/vendorExtensions.isIpv6Items}}{{/vendorExtensions.isIpv4Items}}){{#uniqueItems}}.toSet(){{/uniqueItems}} : null{{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeArray(json['{{baseName}}'] as List, {{#vendorExtensions.isIpv4Items}}(e) => parseIpv4Address(e as String){{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}(e) => parseIpv6Address(e as String){{/vendorExtensions.isIpv6Items}}{{^vendorExtensions.isIpv4Items}}{{^vendorExtensions.isIpv6Items}}{{#items}}{{>deserialize_arg}}{{/items}}{{/vendorExtensions.isIpv6Items}}{{/vendorExtensions.isIpv4Items}}){{#uniqueItems}}.toSet(){{/uniqueItems}} : null{{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
 {{/isArray}}
 {{^isArray}}
 {{#isMap}}
@@ -669,18 +669,18 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#items.isByteArray}}
       {{! Optional map-of-byte: each value is a base64 STRING on the wire, decoded
           to native bytes, mirroring the array-of-byte branch above. }}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}(json['{{baseName}}'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String))){{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}(json['{{baseName}}'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String))){{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
 {{/items.isByteArray}}
 {{^items.isByteArray}}
 {{#items.vendorExtensions.isDecimal}}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
 {{/items.vendorExtensions.isDecimal}}
 {{^items.vendorExtensions.isDecimal}}
 {{#items.isPrimitiveType}}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}(json['{{baseName}}'] as Map<String, dynamic>?)?.cast<String, {{#items}}{{{dataType}}}{{/items}}>(){{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}(json['{{baseName}}'] as Map<String, dynamic>?)?.cast<String, {{#items}}{{{dataType}}}{{/items}}>(){{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
 {{/items.isPrimitiveType}}
 {{^items.isPrimitiveType}}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
 {{/items.isPrimitiveType}}
 {{/items.vendorExtensions.isDecimal}}
 {{/items.isByteArray}}
@@ -692,10 +692,10 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{^isByteArray}}
 {{#isPrimitiveType}}
 {{#isDateTime}}
-      {{name}}: json['{{baseName}}'] != null ? parseDateTime(json['{{baseName}}'] as String) : null,
+      {{name}}: {{#vendorExtensions.decodeDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.decodeDefault}}json['{{baseName}}'] != null ? parseDateTime(json['{{baseName}}'] as String) : null{{#vendorExtensions.decodeDefault}}) : {{{.}}}{{/vendorExtensions.decodeDefault}},
 {{/isDateTime}}
 {{#isDate}}
-      {{name}}: json['{{baseName}}'] != null ? DateTime.parse(json['{{baseName}}'] as String) : null,
+      {{name}}: {{#vendorExtensions.decodeDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.decodeDefault}}json['{{baseName}}'] != null ? DateTime.parse(json['{{baseName}}'] as String) : null{{#vendorExtensions.decodeDefault}}) : {{{.}}}{{/vendorExtensions.decodeDefault}},
 {{/isDate}}
 {{#isUuid}}
       {{name}}: json['{{baseName}}'] != null ? UuidValue.fromString(json['{{baseName}}'] as String) : null,
@@ -827,11 +827,13 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
     (DateTime/UuidValue/Duration) that jsonEncode cannot serialise, so each
     leaf must be projected to its wire form here — mirroring the scalar path
     above and the deserialize_arg leaf branches — instead of dumping the raw
-    list. A `date` (format:date) leaf is already a String so it passes through
-    via the plain toList(). }}
+    list. A `date` (format:date) leaf is a DateTime written as its YYYY-MM-DD text. }}
 {{#isDateTime}}
     json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => formatDateTimeOffset(e)));
 {{/isDateTime}}
+{{#isDate}}
+    json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => e.toIso8601String().substring(0, 10)));
+{{/isDate}}
 {{#isUuid}}
     json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => e.toString()));
 {{/isUuid}}
@@ -841,9 +843,9 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => decimalText(e)));
 {{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
+{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = wireList({{name}}, {{name}});
-{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDateTime}}
+{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
 {{/isPrimitiveType}}
 {{^isPrimitiveType}}
     json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => e.toJson()));
@@ -860,14 +862,17 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{! A map whose VALUES are temporal/uuid/duration/byte leaves holds Dart objects
     that jsonEncode cannot serialise, so each value is projected to its wire
     form here — mirroring the scalar/array paths and the deserialize_arg leaf
-    branches. A `date` (format:date) value is already a String, and any other
-    leaf passes through, via the plain assignment. }}
+    branches. A `date` (format:date) value is written as its YYYY-MM-DD text, and any
+    other leaf passes through, via the plain assignment. }}
 {{#items.isByteArray}}
     json['{{baseName}}'] = {{name}}.map((k, v) => MapEntry(k, base64Encode(v)));
 {{/items.isByteArray}}
 {{#items.isDateTime}}
     json['{{baseName}}'] = {{name}}.map((k, v) => MapEntry(k, formatDateTimeOffset(v)));
 {{/items.isDateTime}}
+{{#items.isDate}}
+    json['{{baseName}}'] = {{name}}.map((k, v) => MapEntry(k, v.toIso8601String().substring(0, 10)));
+{{/items.isDate}}
 {{#items.isUuid}}
     json['{{baseName}}'] = {{name}}.map((k, v) => MapEntry(k, v.toString()));
 {{/items.isUuid}}
@@ -877,9 +882,9 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#items.vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = {{name}}.map((k, v) => MapEntry(k, decimalText(v)));
 {{/items.vendorExtensions.isDecimalString}}
-{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
+{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = {{name}};
-{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDateTime}}{{/items.isByteArray}}
+{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}
 {{/isMap}}
 {{^isMap}}
 {{#isPrimitiveType}}
@@ -935,6 +940,9 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#isDateTime}}
       json['{{baseName}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => formatDateTimeOffset(e)));
 {{/isDateTime}}
+{{#isDate}}
+      json['{{baseName}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => e.toIso8601String().substring(0, 10)));
+{{/isDate}}
 {{#isUuid}}
       json['{{baseName}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => e.toString()));
 {{/isUuid}}
@@ -944,9 +952,9 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#vendorExtensions.isDecimalString}}
       json['{{baseName}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => decimalText(e)));
 {{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
+{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
       json['{{baseName}}'] = wireListOrNull({{name}}, {{name}});
-{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDateTime}}
+{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
 {{/isPrimitiveType}}
 {{^isPrimitiveType}}
       json['{{baseName}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => e.toJson()));
@@ -971,6 +979,9 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#items.isDateTime}}
       json['{{baseName}}'] = {{name}}?.map((k, v) => MapEntry(k, formatDateTimeOffset(v)));
 {{/items.isDateTime}}
+{{#items.isDate}}
+      json['{{baseName}}'] = {{name}}?.map((k, v) => MapEntry(k, v.toIso8601String().substring(0, 10)));
+{{/items.isDate}}
 {{#items.isUuid}}
       json['{{baseName}}'] = {{name}}?.map((k, v) => MapEntry(k, v.toString()));
 {{/items.isUuid}}
@@ -980,9 +991,9 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#items.vendorExtensions.isDecimalString}}
       json['{{baseName}}'] = {{name}}?.map((k, v) => MapEntry(k, decimalText(v)));
 {{/items.vendorExtensions.isDecimalString}}
-{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
+{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
       json['{{baseName}}'] = {{name}};
-{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDateTime}}{{/items.isByteArray}}
+{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}
 {{/isMap}}
 {{^isMap}}
 {{#isPrimitiveType}}

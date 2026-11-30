@@ -3712,6 +3712,41 @@ components:
           default:
             low: 1
             high: 9
+        # A date default, and array defaults whose elements are a referenced enum, a date,
+        # a date-time and a referenced model.
+        since:
+          type: string
+          format: date
+          default: "2024-01-02"
+        swatches:
+          type: array
+          items:
+            $ref: '#/components/schemas/Swatch'
+          default:
+            - red
+            - blue
+        dates:
+          type: array
+          items:
+            type: string
+            format: date
+          default:
+            - "2024-01-02"
+            - "2024-03-04"
+        stamps:
+          type: array
+          items:
+            type: string
+            format: date-time
+          default:
+            - "2024-01-02T03:04:05.000+00:00"
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+          default:
+            - id: 1
+              name: first
 
     # Named string enum used as the leaf of a nested container (array<map<enum>>)
     # to exercise enum-leaf deep deserialization (must not be routed through the

@@ -1090,7 +1090,9 @@ Petstore::Client::Models::Counters::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Counters::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Counters::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Counters::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Defaults#attribute categories?: Array<Category>
 Petstore::Client::Models::Defaults#attribute ceiling?: Integer
+Petstore::Client::Models::Defaults#attribute dates?: Array<Date>
 Petstore::Client::Models::Defaults#attribute enabled?: Boolean
 Petstore::Client::Models::Defaults#attribute greeting?: String
 Petstore::Client::Models::Defaults#attribute label?: String
@@ -1099,7 +1101,10 @@ Petstore::Client::Models::Defaults#attribute mode?: Defaults::ModeEnum
 Petstore::Client::Models::Defaults#attribute ratio?: BigDecimal
 Petstore::Client::Models::Defaults#attribute retries?: Integer
 Petstore::Client::Models::Defaults#attribute scale?: Float
+Petstore::Client::Models::Defaults#attribute since?: Date
+Petstore::Client::Models::Defaults#attribute stamps?: Array<Time>
 Petstore::Client::Models::Defaults#attribute swatch?: Swatch
+Petstore::Client::Models::Defaults#attribute swatches?: Array<Swatch>
 Petstore::Client::Models::Defaults#attribute tags?: Array<String>
 Petstore::Client::Models::Defaults#attribute weight?: Float
 Petstore::Client::Models::Defaults#inspect() [doc return: String]

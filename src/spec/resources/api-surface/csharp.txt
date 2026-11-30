@@ -1463,7 +1463,12 @@ PetstoreClient.Models.Defaults: public .ctor()
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Defaults.ModeEnum? Mode { get; init; }
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Swatch? Swatch { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Category>? Categories { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Swatch>? Swatches { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateOnly>? Dates { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateTimeOffset>? Stamps { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<string>? Tags { get; init; }
+PetstoreClient.Models.Defaults: public System.DateOnly? Since { get; init; }
 PetstoreClient.Models.Defaults: public bool? Enabled { get; init; }
 PetstoreClient.Models.Defaults: public decimal? Ratio { get; init; }
 PetstoreClient.Models.Defaults: public double? Weight { get; init; }

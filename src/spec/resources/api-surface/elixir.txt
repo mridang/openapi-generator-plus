@@ -424,7 +424,7 @@
 @type PetstoreClient.Models.Color.t() :: :red | :green | :blue
 @type PetstoreClient.Models.Counters.t() :: %PetstoreClient.Models.Counters{additional_properties: %{required(String.t()) => integer()}, label: String.t() | nil}
 @type PetstoreClient.Models.Defaults.ModeEnum.t() :: :low | :medium | :high
-@type PetstoreClient.Models.Defaults.t() :: %PetstoreClient.Models.Defaults{ceiling: integer() | nil, enabled: boolean() | nil, greeting: String.t() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, mode: PetstoreClient.Models.Defaults.ModeEnum.t() | nil, ratio: float() | nil, retries: integer() | nil, scale: float() | nil, swatch: PetstoreClient.Models.Swatch.t() | nil, tags: [String.t()] | nil, weight: float() | nil}
+@type PetstoreClient.Models.Defaults.t() :: %PetstoreClient.Models.Defaults{categories: [PetstoreClient.Models.Category.t()] | nil, ceiling: integer() | nil, dates: [Date.t()] | nil, enabled: boolean() | nil, greeting: String.t() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, mode: PetstoreClient.Models.Defaults.ModeEnum.t() | nil, ratio: float() | nil, retries: integer() | nil, scale: float() | nil, since: Date.t() | nil, stamps: [DateTime.t()] | nil, swatch: PetstoreClient.Models.Swatch.t() | nil, swatches: [PetstoreClient.Models.Swatch.t()] | nil, tags: [String.t()] | nil, weight: float() | nil}
 @type PetstoreClient.Models.Department.t() :: %PetstoreClient.Models.Department{lead: PetstoreClient.Models.Employee.t() | nil, name: String.t()}
 @type PetstoreClient.Models.DryFood.t() :: %PetstoreClient.Models.DryFood{food_type: String.t(), price_per_kg: Decimal.t() | nil, weight_kg: float()}
 @type PetstoreClient.Models.EdgeCases.PhaseEnum.t() :: :in_stock | :on_hold | :out_of_stock
@@ -1955,6 +1955,7 @@ defstruct PetstoreClient.JsonLinesStream [:counters, :decoder, :headers, :max_by
 defstruct PetstoreClient.Models.Account [:id, :password, :username]
 defstruct PetstoreClient.Models.Allowance [:codes, :count, :label, :limits, :parts, :ratio, :step, :tier]
 defstruct PetstoreClient.Models.AllowanceTier [:level, :name]
+defstruct PetstoreClient.Models.Category [:id, :name]
 defstruct PetstoreClient.Models.DryFood [:food_type, :price_per_kg, :weight_kg]
 defstruct PetstoreClient.Models.EdgeCases [:_and, :_false, :_not, :_or, :_true, :class, :cutoff, :expires_at, :favorite_color, :free_form_any, :last_error, :n2fa, :null, :outcome, :permissions_note, :phase, :retry_after, :return, :separator, :slug]
 defstruct PetstoreClient.Models.Letter [:kind, :pages]

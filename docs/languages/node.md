@@ -184,7 +184,6 @@ The generated test suite round-trips every model in the specification (D220). Ea
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - int64 values beyond 2^53 are not preserved. A `Decimal` you build yourself with `new Decimal('12.50')` drops the trailing zero (decimal.js keeps no scale) and is written as `12.5`; only a decoded value keeps the places it was written with.
 - The fetch-only transport cannot do proxies, a custom CA or disabled TLS verification.
 - Digest authentication needs `node:crypto` and a file request body (`BodySource.ofFile`) needs `node:fs`; both load only at run time, so a browser bundle builds, and in a browser the Digest authenticator throws a `TypeError` at construction and opening a file body rejects with an `Error`.

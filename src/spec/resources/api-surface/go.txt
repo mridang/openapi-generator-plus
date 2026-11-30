@@ -231,7 +231,9 @@ field petstore/pkg/models.Circle.Radius float64 `json:"radius"`
 field petstore/pkg/models.Circle.ShapeType string `json:"shapeType"`
 field petstore/pkg/models.Counters.AdditionalProperties map[string]int32 `json:"-"`
 field petstore/pkg/models.Counters.Label *string `json:"label,omitempty"`
+field petstore/pkg/models.Defaults.Categories *[]petstore/pkg/models.Category `json:"categories,omitempty"`
 field petstore/pkg/models.Defaults.Ceiling *int64 `json:"ceiling,omitempty"`
+field petstore/pkg/models.Defaults.Dates *[]cloud.google.com/go/civil.Date `json:"dates,omitempty"`
 field petstore/pkg/models.Defaults.Enabled *bool `json:"enabled,omitempty"`
 field petstore/pkg/models.Defaults.Greeting *string `json:"greeting,omitempty"`
 field petstore/pkg/models.Defaults.Label *string `json:"label"`
@@ -240,7 +242,10 @@ field petstore/pkg/models.Defaults.Mode *petstore/pkg/models.DefaultsModeEnum `j
 field petstore/pkg/models.Defaults.Ratio *float64 `json:"ratio,omitempty"`
 field petstore/pkg/models.Defaults.Retries *int32 `json:"retries,omitempty"`
 field petstore/pkg/models.Defaults.Scale *float32 `json:"scale,omitempty"`
+field petstore/pkg/models.Defaults.Since *cloud.google.com/go/civil.Date `json:"since,omitempty"`
+field petstore/pkg/models.Defaults.Stamps *[]petstore/pkg/models.DateTime `json:"stamps,omitempty"`
 field petstore/pkg/models.Defaults.Swatch *petstore/pkg/models.Swatch `json:"swatch,omitempty"`
+field petstore/pkg/models.Defaults.Swatches *[]petstore/pkg/models.Swatch `json:"swatches,omitempty"`
 field petstore/pkg/models.Defaults.Tags *[]string `json:"tags,omitempty"`
 field petstore/pkg/models.Defaults.Weight *float64 `json:"weight,omitempty"`
 field petstore/pkg/models.Department.Lead *petstore/pkg/models.Employee `json:"lead,omitempty"`
@@ -1446,7 +1451,9 @@ method (petstore/pkg/models.DateTime).String() string
 method (petstore/pkg/models.DateTime).Time() time.Time
 method (petstore/pkg/models.Defaults).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Defaults).String() string
+method (petstore/pkg/models.Defaults).WithCategories([]petstore/pkg/models.Category) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithCeiling(int64) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithDates([]cloud.google.com/go/civil.Date) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithEnabled(bool) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithGreeting(string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithLabel(string) petstore/pkg/models.Defaults
@@ -1455,10 +1462,15 @@ method (petstore/pkg/models.Defaults).WithMode(petstore/pkg/models.DefaultsModeE
 method (petstore/pkg/models.Defaults).WithRatio(float64) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithRetries(int32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithScale(float32) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithSince(cloud.google.com/go/civil.Date) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithStamps([]petstore/pkg/models.DateTime) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithSwatch(petstore/pkg/models.Swatch) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithSwatches([]petstore/pkg/models.Swatch) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithTags([]string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithWeight(float64) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutCategories() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutCeiling() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutDates() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutEnabled() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutGreeting() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutLabel() petstore/pkg/models.Defaults
@@ -1467,7 +1479,10 @@ method (petstore/pkg/models.Defaults).WithoutMode() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRatio() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRetries() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutScale() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutSince() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutStamps() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutSwatch() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutSwatches() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutTags() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutWeight() petstore/pkg/models.Defaults
 method (petstore/pkg/models.DefaultsModeEnum).IsValid() bool

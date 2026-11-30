@@ -787,6 +787,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             return toContainerDefaultValue(resolved);
         }
@@ -942,6 +946,46 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             return "std::collections::HashSet::from([" + String.join(", ", elements) + "])";
         }
         return "vec![" + String.join(", ", elements) + "]";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "::" + member;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return toRustStringLiteral(date.toString())
+                + ".parse::<chrono::NaiveDate>().expect(\"the default is a date\")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return toRustStringLiteral(dateTime.toString())
+                + ".parse::<crate::date_time::DateTime>().expect(\"the default is a date-time\")";
+    }
+
+    /**
+     * Builds the model with {@code new}, which takes the required properties in order, and one
+     * {@code with_} call per optional property the default sets.
+     */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> required = new ArrayList<>();
+        final StringBuilder optional = new StringBuilder();
+        for (final ModelDefaultField field : fields) {
+            if (field.required) {
+                required.add(field.literal);
+            } else {
+                optional.append(".with_").append(field.varName.replace("r#", ""))
+                        .append('(').append(field.literal).append(')');
+            }
+        }
+        return modelType + "::new(" + String.join(", ", required) + ")" + optional;
     }
 
     /** {@inheritDoc} */

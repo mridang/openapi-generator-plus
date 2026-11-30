@@ -793,6 +793,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (resolved.getDefault() == null) {
             return null;
         }
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             return toContainerDefaultValue(resolved);
         }
@@ -829,6 +833,38 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return resolved.getDefault().toString();
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return "global::" + packageName + ".Models." + enumType + "." + member;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "global::System.DateOnly.Parse(\"" + date
+                + "\", global::System.Globalization.CultureInfo.InvariantCulture)";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return "global::System.DateTimeOffset.Parse(\"" + dateTime
+                + "\", global::System.Globalization.CultureInfo.InvariantCulture)";
+    }
+
+    /** Builds the model with an object initializer, one property per value the default sets. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> assignments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            assignments.add(field.varName + " = " + field.literal);
+        }
+        return "new global::" + packageName + ".Models." + modelType
+                + " { " + String.join(", ", assignments) + " }";
     }
 
     /** {@inheritDoc} */
