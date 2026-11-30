@@ -28,6 +28,7 @@ module Petstore::Client
       TUPLE_TYPES = ['Float', 'Float', 'String'].freeze
 
       # Per-element OpenAPI format, keyed by element name, as on a model.
+      # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {}
       OPENAPI_FORMATS = openapi_formats.freeze
     end

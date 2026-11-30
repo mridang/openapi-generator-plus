@@ -2022,7 +2022,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"name":"Rex","photoUrls":["u"],"location":[1.5,2.5,"depot"]}'
       pet = {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
       _(pet.location).must_be_kind_of({{moduleName}}::Models::GeoPoint)
-      _(pet.location.to_a).must_equal([1.5, 2.5, 'depot'])
+      _([pet.location.item0, pet.location.item1, pet.location.item2]).must_equal([1.5, 2.5, 'depot'])
       _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(pet))['location']).must_equal([1.5, 2.5, 'depot'])
     end
   end

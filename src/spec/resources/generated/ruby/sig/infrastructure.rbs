@@ -19,6 +19,7 @@ module Petstore::Client
     Hash: untyped
     Array: untyped
     Nil: untyped
+    Instance: untyped
   end
 
   interface _CallObserver

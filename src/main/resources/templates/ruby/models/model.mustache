@@ -468,6 +468,7 @@ module {{moduleName}}
       TUPLE_TYPES = [{{#vars}}'{{#isEnum}}{{classname}}::{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}'{{^-last}}, {{/-last}}{{/vars}}].freeze
 
       # Per-element OpenAPI format, keyed by element name, as on a model.
+      # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vars}}
         {{#isByteArray}}
