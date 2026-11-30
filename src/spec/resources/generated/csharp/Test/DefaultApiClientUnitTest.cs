@@ -6451,7 +6451,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
-    public async Task MultipartBodyOfReplayablePartsIsRetriedOn503()
+    public async Task BhvRetries003AMultipartBodyWhoseFilePartsAreReplayableIsRetried()
     {
         var handler = new SequenceHandler(n => n == 0 ? Respond(503) : Respond(200, null));
         var client = new DefaultApiClient(

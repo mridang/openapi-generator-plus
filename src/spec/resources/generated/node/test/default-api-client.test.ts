@@ -13,6 +13,7 @@ import {
   NetworkTimeoutError,
 } from "../src/errors/index.js";
 import { TransportOptions } from "../src/transport-options.js";
+import { BodySource } from "../src/body-source.js";
 import { OAuth2TokenManager } from "../src/auth/oauth/oauth2-token-manager.js";
 import { OAuth2TokenError } from "../src/errors/oauth2-token-error.js";
 import * as dns from "node:dns/promises";
@@ -1344,12 +1345,7 @@ describe("DefaultApiClient retry misc behaviours", () => {
     const streamTransport = scripted([503, 200]);
     const stream = Readable.from(["payload"]);
     await clientFor(streamTransport.fetch)
-      .sendRequest(
-        "POST",
-        url,
-        {},
-        stream as unknown as Record<string, unknown>,
-      )
+      .sendRequest("POST", url, {}, BodySource.once(stream))
       .catch(() => undefined);
     expect(streamTransport.methods).toHaveLength(1);
 

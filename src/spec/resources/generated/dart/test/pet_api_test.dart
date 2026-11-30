@@ -1133,7 +1133,7 @@ void main() {
           // (a Content-Disposition part header precedes them), so the body is
           // strictly larger than the bare payload.
           expect(capturedBody, isNotNull);
-          expect(capturedBody!.length, greaterThan(payload.length));
+          expect(capturedBody!.length, greaterThan(payload.length!));
           final bodyText = String.fromCharCodes(capturedBody!);
           expect(bodyText, contains('Content-Disposition: form-data'));
           expect(bodyText, contains('name="file"'));

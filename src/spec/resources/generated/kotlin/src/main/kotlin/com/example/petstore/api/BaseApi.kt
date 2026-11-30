@@ -1191,7 +1191,7 @@ abstract class BaseApi {
      * declared parts. For a raw-binary upload only the binary part travels on
      * the wire — the auxiliary string parts (classification, notes, ...) belong
      * to the multipart variant and are dropped. This returns the first
-     * binary-typed value (`ByteArray`) so the transport sends its raw bytes
+     * binary-typed value (`ByteArray` or `BodySource`) so the transport sends its raw bytes
      * under the selected Content-Type rather than a multipart envelope.
      *
      * @param formBody the form-style body Map
@@ -1201,7 +1201,7 @@ abstract class BaseApi {
     private fun extractBinaryPart(formBody: Map<*, *>): Any {
         for (wrapped in formBody.values) {
             val value = ValueSerializer.unwrapFormValue(wrapped)
-            if (value is ByteArray) {
+            if (value is ByteArray || value is BodySource) {
                 return value
             }
         }

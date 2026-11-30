@@ -4167,7 +4167,7 @@ func TestBhvMisc163_BaseApi_AOneShotStreamBodyIsNotReplayedOnRetryWhileTextBytes
 	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(2) }, nil)
 
-	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(strings.NewReader("document-bytes"))})
+	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(io.MultiReader(strings.NewReader("document-bytes")))})
 	if got := srv.hits.Load(); got != 1 {
 		t.Errorf("expected the stream sent once, got %d", got)
 	}

@@ -2013,10 +2013,13 @@ describe("BaseApi", () => {
       { file: BodySource.of(payload) },
       "application/octet-stream",
     );
-    // The wire body is the raw Buffer, byte-for-byte — not a Record, not
-    // multipart, not base64.
-    expect(rawClient.capturedBody instanceof Uint8Array).toBe(true);
-    expect(Buffer.from(rawClient.capturedBody as Buffer)).toEqual(payload);
+    // The wire body is the caller's BodySource, whose bytes are the raw
+    // payload byte-for-byte — not a Record, not multipart, not base64.
+    expect(rawClient.capturedBody).toBeInstanceOf(BodySource);
+    const opened = await (rawClient.capturedBody as BodySource).open();
+    const sent = opened.content as Uint8Array;
+    await opened.close();
+    expect(Buffer.from(sent)).toEqual(payload);
     // The declared octet-stream Content-Type reaches the transport intact.
     expect(rawClient.capturedHeaders["Content-Type"]).toBe(
       "application/octet-stream",
@@ -2024,13 +2027,7 @@ describe("BaseApi", () => {
     // Hard negative: no multipart envelope leaked through. A multipart body
     // would arrive as a plain Record (object), and the per-part boundary
     // markers / Content-Disposition lines would appear once encoded.
-    expect(
-      typeof rawClient.capturedBody === "object" &&
-        !(rawClient.capturedBody instanceof Uint8Array),
-    ).toBe(false);
-    const rawAsText = Buffer.from(rawClient.capturedBody as Buffer).toString(
-      "latin1",
-    );
+    const rawAsText = Buffer.from(sent).toString("latin1");
     expect(rawAsText).not.toContain("Content-Disposition");
     expect(rawAsText).not.toContain("boundary");
     expect(rawAsText).not.toContain("form-data");

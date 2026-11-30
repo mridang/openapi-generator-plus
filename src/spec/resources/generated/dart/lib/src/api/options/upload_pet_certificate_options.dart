@@ -1,8 +1,6 @@
 import '../../cancellation_token.dart';
 import '../../body_source.dart';
 
-import '../../models/body_source.dart';
-
 /// Options for the uploadPetCertificate operation.
 class UploadPetCertificateOptions {
   final BodySource file;

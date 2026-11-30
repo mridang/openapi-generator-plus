@@ -4008,7 +4008,8 @@ defmodule PetstoreClient.Api.BaseApiTest do
     }
 
     _result = PetstoreClient.Api.PetApi.attach_pet_files(api, 1, options)
-    wire = captured_body()
+    # A multipart body is streamed: read it as the transport would.
+    wire = captured_body() |> Enum.to_list() |> IO.iodata_to_binary()
 
     assert wire =~
              ~s(Content-Disposition: form-data; name="caption"\r\n) <>

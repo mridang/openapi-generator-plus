@@ -338,9 +338,15 @@ internal enum ObjectSerializer {
     }
     do {
       let numberMark = newOrderMark()
+      let marked = markingDecimals(object, mark: numberMark)
+      /* JSONSerialization traps, rather than throws, on a value it cannot write
+         (a URL, a bare scalar), which would end the process. */
+      guard JSONSerialization.isValidJSONObject(marked) else {
+        throw SerializationError(message: "Failed to serialize object to JSON")
+      }
       let data = removeDecimalMarks(
         try JSONSerialization.data(
-          withJSONObject: markingDecimals(object, mark: numberMark),
+          withJSONObject: marked,
           options: [.withoutEscapingSlashes, .sortedKeys]),
         mark: numberMark)
       guard let string = String(data: data, encoding: .utf8) else {

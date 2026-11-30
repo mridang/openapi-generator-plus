@@ -930,7 +930,9 @@ class TestMultipartFilenameSanitization:
         stream = io.BytesIO(b"hello")
         stream.name = "a.txt"
         _multipart_bytes(
-            DefaultApiClient()._build_multipart_body({"upload": stream}, "boundary")
+            DefaultApiClient()._build_multipart_body(
+                {"upload": _file_part(stream)}, "boundary"
+            )
         )
         assert not stream.closed
 

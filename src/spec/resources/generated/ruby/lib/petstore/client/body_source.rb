@@ -55,8 +55,11 @@ module Petstore::Client
       end
 
       # Reads up to +length+ bytes, or everything that is left when +length+ is
-      # nil; nil at the end when +length+ is given.
-      def read(length = nil, _outbuf = nil)
+      # nil; nil at the end when +length+ is given. Like +IO#read+, the bytes
+      # also replace the content of +outbuf+ when one is given, because
+      # +IO.copy_stream+ (which Net::HTTP sends a streamed body with) writes the
+      # buffer it passed in, not the return value.
+      def read(length = nil, outbuf = nil)
         out = ''.b
         until length && out.bytesize >= length
           fill if @pending.empty?
@@ -66,11 +69,17 @@ module Petstore::Client
           out << @pending.byteslice(0, take).to_s
           @pending = @pending.byteslice(take, @pending.bytesize) || ''.b
         end
+        outbuf&.replace(out)
         return nil if out.empty? && length
 
-        out
+        outbuf || out
       end
-      alias readpartial read
+
+      # Reads at most +length+ bytes, as +IO#readpartial+ does: it raises
+      # +EOFError+ at the end instead of returning nil.
+      def readpartial(length, outbuf = nil)
+        read(length, outbuf) || raise(EOFError, 'end of the multipart body')
+      end
 
       # Ends the send: releases the source that is open, if any.
       def close

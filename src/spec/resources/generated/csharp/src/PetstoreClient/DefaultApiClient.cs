@@ -1046,7 +1046,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                                     StringComparison.OrdinalIgnoreCase
                                 )
                             )
-                            ?.Value
+                            ?.Value?.Trim('"')
                         : null;
                 /* The headers carried from hop to hop. A credential header
                    dropped on a cross-origin hop stays dropped for every later

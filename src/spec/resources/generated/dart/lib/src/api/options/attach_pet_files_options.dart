@@ -1,8 +1,6 @@
 import '../../cancellation_token.dart';
 import '../../body_source.dart';
 
-import '../../models/body_source.dart';
-
 /// Options for the attachPetFiles operation.
 class AttachPetFilesOptions {
   final BodySource file;

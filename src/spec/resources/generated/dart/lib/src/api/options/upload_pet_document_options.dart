@@ -1,7 +1,6 @@
 import '../../cancellation_token.dart';
 import '../../body_source.dart';
 
-import '../../models/body_source.dart';
 import '../../models/swatch.dart';
 
 /// Options for the uploadPetDocument operation.

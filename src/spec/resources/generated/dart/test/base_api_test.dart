@@ -5843,6 +5843,19 @@ void main() {
         expect(client.sentHeaders, hasLength(2));
       },
     );
+
+    test(
+      'bhv misc 101 a body or multipart file that can no longer be read fails the call not sending empty',
+      () async {
+        final body = BodySource.multipart(<Object>[
+          '--b\r\n'.codeUnits,
+          BodySource.ofFile('/nonexistent-dir/source.bin'),
+          '\r\n--b--\r\n'.codeUnits,
+        ]);
+        // The transport reads the body as it sends it: the missing file fails the send.
+        await expectLater(body.open().toList(), throwsA(anything));
+      },
+    );
   });
 
   group('BaseApi cancellation', () {

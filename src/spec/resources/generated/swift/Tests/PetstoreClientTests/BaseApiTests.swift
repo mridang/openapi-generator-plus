@@ -2267,11 +2267,15 @@ import Testing
 
   /* A multipart file whose source can no longer be read fails the call instead of sending an empty payload. */
   @Test func testBhvMisc101ABodyOrMultipartFileThatCanNoLongerBeReadFailsTheCallNotSendingEmpty()
-    async throws
+    throws
   {
     let missing = URL(fileURLWithPath: "/nonexistent-dir/source.bin")
-    await #expect(throws: ConfigurationError.self) {
-      _ = try await self.multipartSend("multipart/form-data", ["file": missing])
+    var fields: OrderedParams<Any> = [:]
+    fields["file"] = BodySource.ofFile(missing)
+    let body = try BaseApi.buildMultipartSource(ordered: fields, boundary: "b")
+    /* The transport opens the body when it sends it: a file part that cannot be read fails there. */
+    #expect(throws: ConfigurationError.self) {
+      _ = try body.open()
     }
   }
 

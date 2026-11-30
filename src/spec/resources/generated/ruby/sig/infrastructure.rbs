@@ -227,7 +227,7 @@ module Petstore::Client
       @pending: String
       def initialize: (Array[String | BodySource]) -> void
       def read: (?Integer? length, ?String? outbuf) -> String?
-      alias readpartial read
+      def readpartial: (Integer length, ?String? outbuf) -> String
       def close: () -> void
       private
       def fill: () -> void

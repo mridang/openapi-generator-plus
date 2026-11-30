@@ -1989,9 +1989,12 @@ class DefaultApiClient:
 
         if isinstance(value, EncodedPart):
             inner = cls._multipart_pieces(name, value.value, boundary)
-            inner[0] = cls._apply_part_encoding(
-                inner[0], value.content_type, value.headers
-            )
+            # The first piece of a part is always its header bytes.
+            head = inner[0]
+            if isinstance(head, bytes):
+                inner[0] = cls._apply_part_encoding(
+                    head, value.content_type, value.headers
+                )
             return inner
         # (filename, content) tuples explicitly carry a filename
         if isinstance(value, tuple) and len(value) == 2:

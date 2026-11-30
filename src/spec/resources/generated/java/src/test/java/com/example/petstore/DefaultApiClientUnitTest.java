@@ -4385,17 +4385,20 @@ class DefaultApiClientUnitTest {
     }
 
     TrackingStream stream = new TrackingStream();
-    renderMultipartBody(Map.of("upload", stream));
+    renderMultipartBody(Map.of("upload", BodySource.once(stream)));
     org.junit.jupiter.api.Assertions.assertFalse(stream.closed);
   }
 
   private static String renderMultipartBody(Map<?, ?> fields) throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     java.lang.reflect.Method method =
-        DefaultApiClient.class.getDeclaredMethod("buildMultipartBody", Map.class, String.class);
+        DefaultApiClient.class.getDeclaredMethod(
+            "buildMultipartBody", Map.class, String.class, List.class);
     method.setAccessible(true);
     java.net.http.HttpRequest.BodyPublisher publisher =
-        (java.net.http.HttpRequest.BodyPublisher) method.invoke(client, fields, "BOUNDARY");
+        (java.net.http.HttpRequest.BodyPublisher)
+            method.invoke(
+                client, fields, "BOUNDARY", new java.util.ArrayList<java.io.InputStream>());
     java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
     java.util.concurrent.CompletableFuture<Void> done =
         new java.util.concurrent.CompletableFuture<>();
