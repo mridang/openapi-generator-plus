@@ -7933,6 +7933,46 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
+        DisplayName = "the idle timeout is armed on the injected clock so a stalled body fails at once on a fake clock"
+    )]
+    public async Task TheIdleTimeoutIsArmedOnTheInjectedClockSoAStalledBodyFailsAtOnceOnAFakeClock()
+    {
+        using RawServer server = RawServer.Serve(
+            async (self, socket, _, _) =>
+            {
+                await RawServer.HeadAsync(socket, 200, "Transfer-Encoding: chunked");
+                _ = await self.AwaitReleaseAsync();
+            }
+        );
+        var time = new FakeTimeProvider();
+        using DefaultApiClient client = new(
+            TransportOptions.Builder().TimeProvider(time).IdleTimeout(60000).Build()
+        );
+        using ApiStreamResponse response = await OpenStreamAsync(client, server, "/items/blob");
+
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(async () =>
+        {
+            _ = await response.Body.ReadAsync(new byte[1]);
+        });
+
+        Assert.Contains(TimeSpan.FromMilliseconds(60000), time.Sleeps);
+    }
+
+    [Fact(DisplayName = "the call timeout is armed on the injected clock and needs no real wait")]
+    public async Task TheCallTimeoutIsArmedOnTheInjectedClockAndNeedsNoRealWait()
+    {
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(new SequenceHandler(_ => Respond(200, null))),
+            TransportOptions.Builder().TimeProvider(time).Timeout(300).Build()
+        );
+
+        _ = await Record.ExceptionAsync(() => SendGet(client));
+
+        Assert.Contains(TimeSpan.FromMilliseconds(300), time.Sleeps);
+    }
+
+    [Fact(
         DisplayName = "a connection reset in the middle of the body raises a network error and is not retried"
     )]
     [Trait("bhv", "streaming012")]

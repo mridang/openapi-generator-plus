@@ -738,8 +738,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
            a retry can reset it. */
         int? effectiveTimeout = timeout ?? _transportOptions.Timeout;
         int effectiveMaxRetries = maxRetries ?? _transportOptions.MaxRetries;
+        System.TimeProvider clock = _transportOptions.TimeProvider;
         using CancellationTokenSource? timeoutSource = effectiveTimeout.HasValue
-            ? new CancellationTokenSource(TimeSpan.FromMilliseconds(effectiveTimeout.Value))
+            ? new CancellationTokenSource(TimeSpan.FromMilliseconds(effectiveTimeout.Value), clock)
             : null;
         /* The caller's per-call token and the client-level token from
            TransportOptions are linked with the timeout, so any of the three
@@ -754,7 +755,6 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             );
         CancellationToken timeoutToken = linkedSource.Token;
 
-        System.TimeProvider clock = _transportOptions.TimeProvider;
         long started = clock.GetTimestamp();
         Dictionary<string, string> attemptHeaders = headers;
         bool canRetry = effectiveMaxRetries > 0 && IsReplayableBody(body);
@@ -1747,6 +1747,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 string.Join(", ", response.Content.Headers.ContentEncoding),
                 effectiveIdle is 0 ? null : effectiveIdle,
                 expected,
+                _transportOptions.TimeProvider,
                 _transportOptions.CancellationToken
             );
             handedOver = true;
@@ -2677,6 +2678,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         private readonly int? _idleMilliseconds;
         private readonly long? _expectedLength;
         private readonly CancellationTokenSource _cancel;
+        private readonly System.TimeProvider _clock;
         private readonly CancellationTokenRegistration _registration;
         private CancellationTokenRegistration _callRegistration;
         private long _delivered;
@@ -2697,9 +2699,11 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             string encoding,
             int? idleMilliseconds,
             long? expectedLength,
+            System.TimeProvider clock,
             CancellationToken clientToken
         )
         {
+            _clock = clock;
             _encoding = encoding;
             _onEnded = onEnded;
             _response = response;
@@ -2761,14 +2765,16 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         )
         {
             ThrowIfUnusable();
-            using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
-                _cancel.Token,
-                cancellationToken
-            );
-            if (_idleMilliseconds is int idle)
-            {
-                linked.CancelAfter(idle);
-            }
+            using CancellationTokenSource? idleSource = _idleMilliseconds is int idle
+                ? new CancellationTokenSource(TimeSpan.FromMilliseconds(idle), _clock)
+                : null;
+            using CancellationTokenSource linked = idleSource is null
+                ? CancellationTokenSource.CreateLinkedTokenSource(_cancel.Token, cancellationToken)
+                : CancellationTokenSource.CreateLinkedTokenSource(
+                    _cancel.Token,
+                    cancellationToken,
+                    idleSource.Token
+                );
             try
             {
                 int count = await _body.ReadAsync(buffer, linked.Token).ConfigureAwait(false);
