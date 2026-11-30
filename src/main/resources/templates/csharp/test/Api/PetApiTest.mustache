@@ -2027,16 +2027,17 @@ public class PetApiTest
 
         Assert.Equal("application/octet-stream", octetClient.CapturedHeaders["Content-Type"]);
         Assert.NotNull(octetClient.CapturedBody);
-        // The body is the raw binary part (a Stream), never the form-style
-        // Dictionary that drives multipart serialisation.
+        // The body is the raw binary part (the caller's BodySource), never the
+        // form-style Dictionary that drives multipart serialisation.
         Assert.False(
             octetClient.CapturedBody is Dictionary<string, object>,
             "octet-stream selection must NOT send a multipart form Dictionary");
-        Assert.IsAssignableFrom<Stream>(octetClient.CapturedBody);
+        BodySource source = Assert.IsType<BodySource>(octetClient.CapturedBody);
 
         // The exact bytes survive verbatim — no multipart boundary, no base64.
         using var captured = new MemoryStream();
-        await ((Stream)octetClient.CapturedBody!).CopyToAsync(captured, TestContext.Current.CancellationToken);
+        await using Stream opened = source.Open();
+        await opened.CopyToAsync(captured, TestContext.Current.CancellationToken);
         Assert.Equal(rawBytes, captured.ToArray());
 
         // (2) Over-correction guard: the default selection (multipart/form-data)

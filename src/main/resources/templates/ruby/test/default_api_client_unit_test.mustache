@@ -113,7 +113,7 @@ describe 'DefaultApiClientUnit' do
 
   it 'bhv_misc_096 a multipart part has no Content Transfer Encoding and a text part only its disposition' do
     client = {{moduleName}}::DefaultApiClient.new
-    body = multipart_bytes(client.send(:build_multipart_body, { 'file' => StringIO.new('payload') }, 'b'))
+    body = multipart_bytes(client.send(:build_multipart_body, { 'file' => {{moduleName}}::BodySource.once(StringIO.new('payload')) }, 'b'))
     _(body).wont_include 'Content-Transfer-Encoding'
   end
 

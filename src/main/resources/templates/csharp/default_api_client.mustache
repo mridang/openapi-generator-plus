@@ -960,6 +960,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 string? multipartBoundary = body is Dictionary<string, object>
                     ? request.Content?.Headers.ContentType?.Parameters
                         .FirstOrDefault(parameter => string.Equals(parameter.Name, "boundary", StringComparison.OrdinalIgnoreCase))?.Value
+                        ?.Trim('"')
                     : null;
                 /* The headers carried from hop to hop. A credential header
                    dropped on a cross-origin hop stays dropped for every later

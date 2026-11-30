@@ -3323,7 +3323,7 @@ func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing
 	once := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
 		{status: 503, retryAfter: "0"},
 	}}
-	params = retryScriptParams()
+	params := retryScriptParams()
 	params.method = "PUT"
 	params.contentType = "application/octet-stream"
 	params.rawBody = true

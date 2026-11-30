@@ -543,10 +543,10 @@ results002 | Exposes headers
 results003 | Exposes statusCode, data, rawBody and headers
 retries001 | A 401 drops the token and replays the request once with fresh headers
 retries002 | A bearer authenticator never replays
-retries003 | A multipart body with a single-use file part is not retried
+retries003 | A multipart body is retried only when every file part is replayable: one with a single-use file part is not retried | multi
 retries004 | A per-call max_retries replaces the transport's for that call only
 retries005 | A retry asks the authenticator for the headers again
-retries006 | Does not replay a multipart body with a single-use file part
+retries006 | A multipart body is replayed after a 401 only when every file part is replayable: one with a single-use file part is not replayed | multi
 retries007 | Does not replay other statuses
 retries008 | Reports a second 401 as Unauthorized after exactly one replay
 retries009 | Timeout and maxRetries reach the transport
@@ -1177,7 +1177,7 @@ operations136 | A bare JSON null body from a model operation throws an API error
 operations138 | An error response is thrown as the exception class specific to its status through the typed routes
 operations139 | A time query parameter keeps its fractional seconds when non-zero
 skills001 | The skills guide names the root error and the error types that are siblings of the API error
-operations147 | Multipart parts are sent in declaration order
+operations147 | Multipart parts are built and sent in declaration order | multi
 operations148 | An operation uses the first scheme of its security requirement that the client holds
 skills002 | The skills guide documents the retries in its configuration section
 operations153 | An operation with no chosen server is sent to the client base URL
@@ -3040,7 +3040,7 @@ langruby098 | Several calls to one host share one kept-alive socket.
 langruby099 | Closing the client closes the kept-alive socket it holds.
 langruby100 | A body shorter than its Content-Length on a kept-alive connection is a network error, not a short success.
 langgo001 | Multipart model part uses wire keys.
-langgo002 | Multipart file part content type from extension.
+langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
 langgo004 | New takes the credentials of each scheme.
 langgo005 | Operation doc comments attach to the method.

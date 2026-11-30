@@ -3353,7 +3353,11 @@ class _ScriptedPool:
     def request(self, *args: Any, **kwargs: Any) -> Any:
         self.calls += 1
         self.seen_headers.append(kwargs.get('headers'))
-        self.seen_bodies.append(kwargs.get('body'))
+        body = kwargs.get('body')
+        # A streamed body arrives as an iterator of chunks; read it as a pool would.
+        if body is not None and not isinstance(body, (bytes, str)):
+            body = b"".join(body)
+        self.seen_bodies.append(body)
         reply = self.replies.pop(0)
         if isinstance(reply, BaseException):
             raise reply

@@ -777,7 +777,7 @@ class TestMultipartFilenameSanitization:
 
         stream = io.BytesIO(b"hello")
         stream.name = "a.txt"
-        _multipart_bytes(DefaultApiClient()._build_multipart_body({'upload': stream}, 'boundary'))
+        _multipart_bytes(DefaultApiClient()._build_multipart_body({'upload': _file_part(stream)}, 'boundary'))
         assert not stream.closed
 
     def test_bhv_serialization_057_a_multipart_field_or_file_name_with_a_nul_byte_or_line_break_is_refused_before_sending(self) -> None:

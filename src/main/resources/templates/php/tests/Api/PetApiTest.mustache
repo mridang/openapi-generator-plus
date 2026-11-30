@@ -1827,7 +1827,13 @@ test('bhv operations 157 a null required nullable query parameter is sent as the
 
         $binaryApi->call('POST', '/test/echo', [], [], $body, ['application/json'], 'application/octet-stream', null);
 
-        expect($binaryClient->capturedBody)->toBe('raw-bytes');
+        /* A string goes out as it is; a stream is a single-use body source read as it is sent. */
+        $captured = $binaryClient->capturedBody;
+        if ($captured instanceof \{{invokerPackage}}\BodySource) {
+            expect($captured->isReplayable())->toBeFalse();
+            $captured = implode('', iterator_to_array($captured->chunks(), false));
+        }
+        expect($captured)->toBe('raw-bytes');
         fclose($resource);
     }
 });

@@ -1758,14 +1758,15 @@ defmodule {{moduleName}}.Api.PetApiTest do
 
     raw_captured = BodyCapturingApiClient.captured(raw_name)
 
-    # The body is the EXACT raw file bytes — not the parts map, not a multipart
-    # envelope, no boundary marker, not base64, not JSON.
-    assert raw_captured.body == payload
-    refute is_map(raw_captured.body)
-    assert is_binary(raw_captured.body)
-    refute raw_captured.body == Base.encode64(payload)
-    refute String.contains?(to_string(raw_captured.body), "Content-Disposition")
-    refute String.contains?(to_string(raw_captured.body), "boundary")
+    # The body is the caller's BodySource, whose bytes are the EXACT raw file
+    # bytes — not the parts map, not a multipart envelope, no boundary marker,
+    # not base64, not JSON.
+    assert %{{moduleName}}.BodySource{} = raw_captured.body
+    sent = {{moduleName}}.BodySource.to_binary!(raw_captured.body)
+    assert sent == payload
+    refute sent == Base.encode64(payload)
+    refute String.contains?(sent, "Content-Disposition")
+    refute String.contains?(sent, "boundary")
     # The Content-Type is exactly the selected octet-stream type.
     assert raw_captured.headers["Content-Type"] == "application/octet-stream"
     refute raw_captured.headers["Content-Type"] == "multipart/form-data"

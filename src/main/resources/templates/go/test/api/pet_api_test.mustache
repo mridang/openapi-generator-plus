@@ -1711,7 +1711,7 @@ func TestBhvLanggo001_PetApi_MultipartModelPartUsesWireKeys(t *testing.T) {
 // SDKs. AddPetPhotos uploads files as the "files" multipart part.
 func TestBhvLanggo002_PetApi_MultipartFilePartContentTypeFromExtension(t *testing.T) {
 	t.Parallel()
-	var filePartContentType string
+	var filePartContentType, filePartFileName string
 	var sawFilePart bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -1726,6 +1726,7 @@ func TestBhvLanggo002_PetApi_MultipartFilePartContentTypeFromExtension(t *testin
 					if part.FormName() == "files" {
 						sawFilePart = true
 						filePartContentType = part.Header.Get("Content-Type")
+						filePartFileName = part.FileName()
 					}
 				}
 			}
@@ -1738,34 +1739,23 @@ func TestBhvLanggo002_PetApi_MultipartFilePartContentTypeFromExtension(t *testin
 
 	api := newPetApiForMock(t, server)
 
-	// A temp file whose name ends in .png so the part Content-Type is derived
-	// from the extension.
-	f, err := os.CreateTemp("", "avatar-*.png")
-	if err != nil {
-		t.Fatalf("CreateTemp failed: %v", err)
-	}
-	if _, err := f.WriteString("fake-png-bytes"); err != nil {
-		t.Fatalf("write temp failed: %v", err)
-	}
-	if _, err := f.Seek(0, 0); err != nil {
-		t.Fatalf("seek temp failed: %v", err)
-	}
-	t.Cleanup(func() {
-		_ = f.Close()
-		_ = os.Remove(f.Name())
-	})
-
+	// A *BodySource carries no file name (D234): the part takes the field name
+	// as its filename, and its Content-Type comes from that name's extension,
+	// application/octet-stream when it has none.
 	metadata := models.NewPhotoMetadata()
 	_, _ = api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
-		Files:    []*{{packageName}}.BodySource{ {{packageName}}.BodyFromReader(f)},
+		Files:    []*{{packageName}}.BodySource{ {{packageName}}.BodyFromBytes([]byte("fake-png-bytes"))},
 		Metadata: *metadata,
 	})
 
 	if !sawFilePart {
 		t.Fatal("expected the multipart body to contain a 'files' part")
 	}
-	if filePartContentType != "image/png" {
-		t.Errorf("expected file part Content-Type image/png, got %q", filePartContentType)
+	if filePartFileName != "files" {
+		t.Errorf("expected file part filename files, got %q", filePartFileName)
+	}
+	if filePartContentType != "application/octet-stream" {
+		t.Errorf("expected file part Content-Type application/octet-stream, got %q", filePartContentType)
 	}
 }
 

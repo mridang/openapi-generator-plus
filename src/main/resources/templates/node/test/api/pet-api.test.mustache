@@ -778,13 +778,14 @@ describe('PetApi', () => {
   // precisely because readonly members are still assignable via object
   // literals; only post-construction mutation is rejected.
   test('bhv options 062 an options object reports the values it was built with and unset fields read back as absent', () => {
+    const file = BodySource.of(Buffer.from('doc'));
     const uploadOptions: UploadPetDocumentOptions = {
-      file: BodySource.of(Buffer.from('doc')),
+      file,
       documentType: 'invoice',
       notes: 'a note',
     };
 
-    expect(uploadOptions.file.toString()).toBe('doc');
+    expect(uploadOptions.file).toBe(file);
     expect(uploadOptions.documentType).toBe('invoice');
     expect(uploadOptions.notes).toBe('a note');
   });

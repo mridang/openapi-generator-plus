@@ -4,6 +4,7 @@ import { DefaultApiClient } from '../src/default-api-client{{importFileExtension
 import { ApiError } from '../src/errors/api-error{{importFileExtension}}';
 import { ClientError, NetworkError, NetworkTimeoutError } from '../src/errors/index{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
+import { BodySource } from '../src/body-source{{importFileExtension}}';
 import { OAuth2TokenManager } from '../src/auth/oauth/oauth2-token-manager{{importFileExtension}}';
 import { OAuth2TokenError } from '../src/errors/oauth2-token-error{{importFileExtension}}';
 import * as dns from 'node:dns/promises';
@@ -1182,7 +1183,7 @@ describe('DefaultApiClient retry misc behaviours', () => {
   test('bhvMisc163 a one shot stream body is not replayed on retry while text bytes and absent bodies are', async () => {
     const streamTransport = scripted([503, 200]);
     const stream = Readable.from(['payload']);
-    await clientFor(streamTransport.fetch).sendRequest('POST', url, {}, stream as unknown as Record<string, unknown>).catch(() => undefined);
+    await clientFor(streamTransport.fetch).sendRequest('POST', url, {}, BodySource.once(stream)).catch(() => undefined);
     expect(streamTransport.methods).toHaveLength(1);
 
     const textTransport = scripted([503, 200]);

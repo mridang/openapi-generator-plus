@@ -106,9 +106,8 @@ describe {{moduleName}}::Api::PetApi do
         header_names << name.to_s.strip.downcase
         headers[name.to_s.strip.downcase] = value.to_s.strip
       end
-      length = headers.fetch('content-length', '0').to_i
       captured << { request_line: request_line, headers: headers, header_names: header_names,
-                    body: length.positive? ? client.read(length).to_s : '' }
+                    body: RawHttp.body_of(client, headers) }
       client.print("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
                    "Content-Length: #{response_body.bytesize}\r\nConnection: close\r\n\r\n#{response_body}")
       client.close
@@ -431,19 +430,16 @@ describe {{moduleName}}::Api::PetApi do
         rescue StandardError
           next
         end
-        content_length = 0
+        head = +''
         request_content_type = ''
         client.gets # request line
         while (line = client.gets)
-          if line.downcase.start_with?('content-length:')
-            content_length = line.split(':', 2).last.strip.to_i
-          elsif line.downcase.start_with?('content-type:')
-            request_content_type = line.split(':', 2).last.strip
-          end
+          head << line
+          request_content_type = line.split(':', 2).last.strip if line.downcase.start_with?('content-type:')
           break if line.strip.empty?
         end
         captured_content_type << request_content_type
-        captured_body << (content_length.positive? ? client.read(content_length).to_s : '')
+        captured_body << RawHttp.read_body(client, head)
         body = '{"code":200,"type":"","message":"ok"}'
         response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
                    "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
@@ -559,8 +555,7 @@ describe {{moduleName}}::Api::PetApi do
           name, value = line.split(':', 2)
           headers[name.to_s.strip.downcase] = value.to_s.strip
         end
-        content_length = headers['content-length'].to_i
-        body = content_length.positive? ? client.read(content_length).to_s : ''
+        body = RawHttp.body_of(client, headers)
         captured << [headers['content-type'], headers['accept'], body]
         scan = 'processed-scan'
         client.print("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\n" \
@@ -780,19 +775,16 @@ describe {{moduleName}}::Api::PetApi do
         rescue StandardError
           next
         end
-        content_length = 0
+        head = +''
         request_content_type = ''
         client.gets # request line
         while (line = client.gets)
-          if line.downcase.start_with?('content-length:')
-            content_length = line.split(':', 2).last.strip.to_i
-          elsif line.downcase.start_with?('content-type:')
-            request_content_type = line.split(':', 2).last.strip
-          end
+          head << line
+          request_content_type = line.split(':', 2).last.strip if line.downcase.start_with?('content-type:')
           break if line.strip.empty?
         end
         captured_content_type << request_content_type
-        captured_body << (content_length.positive? ? client.read(content_length).to_s : '')
+        captured_body << RawHttp.read_body(client, head)
         body = '{"code":200,"type":"","message":"ok"}'
         response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
                    "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"
@@ -1784,15 +1776,13 @@ describe {{moduleName}}::Api::PetApi do
         rescue StandardError
           next
         end
-        content_length = 0
+        head = +''
         client.gets # request line
         while (line = client.gets)
-          if line.downcase.start_with?('content-length:')
-            content_length = line.split(':', 2).last.strip.to_i
-          end
+          head << line
           break if line.strip.empty?
         end
-        captured << (content_length.positive? ? client.read(content_length).to_s : '')
+        captured << RawHttp.read_body(client, head)
         body = '{"code":200,"type":"","message":"ok"}'
         response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" \
                    "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}"

@@ -2158,7 +2158,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         // duplicate import as an analyzer warning/error).
         final Set<String> importedTypes = new HashSet<>();
         for (final CodegenParameter p : optionsParams) {
+            /* A BodySource file part is imported from the body_source library, not models/. */
             if (p.baseType != null
+                    && !"BodySource".equals(p.baseType)
                     && !languageSpecificPrimitives.contains(p.baseType)
                     && !typeMapping.containsValue(p.baseType)
                     && importedTypes.add(p.baseType)) {
