@@ -242,8 +242,6 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     }
     if let end = end {
       finish(end)
-    } else if let idle = idleTimeout {
-      startWatchdog(idle)
     }
   }
 
@@ -325,6 +323,9 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
       &+ UInt64(max(parts.attoseconds, 0) / 1_000_000_000)
   }
 
+  /// Starts the watchdog for one read that waits for data. It runs only while
+  /// the reader waits (``willRead()`` to ``didRead(bytes:)``), so a clock that
+  /// moves on its own is never advanced while nothing is waiting.
   private func startWatchdog(_ idle: TimeInterval) {
     let clock = self.clock
     let timer = Task.detached { [weak self, clock] in
@@ -334,24 +335,29 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
           self?.idleExpired(idle)
           return
         }
+        let before = clock.uptime()
         try? await clock.sleep(for: .seconds(wait))
+        /* A clock whose sleep returns without time passing would make this
+           loop spin, so the wait falls back to real time for that step. */
+        if clock.uptime() == before {
+          try? await Task.sleep(for: .seconds(wait))
+        }
       }
     }
     let stale: Bool = lock.withLock {
       if ended { return true }
+      watchdog?.cancel()
       watchdog = timer
       return false
     }
     if stale { timer.cancel() }
   }
 
-  /// Seconds until the body counts as stalled, or nil when the stream has ended.
-  /// The silence is measured while the reader waits for data, never while the
-  /// transfer is held back by a reader that is not reading.
+  /// Seconds until the body counts as stalled, or nil when the stream has ended
+  /// or the reader is no longer waiting.
   private func idleRemaining(_ idle: TimeInterval) -> TimeInterval? {
     return lock.withLock {
-      if ended { return nil }
-      if !waiting { return idle }
+      if ended || !waiting { return nil }
       let elapsed = Double(now() &- lastActivity) / 1_000_000_000
       return idle - elapsed
     }
@@ -374,10 +380,13 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
       waiting = true
       lastActivity = now()
     }
+    if let idle = idleTimeout {
+      startWatchdog(idle)
+    }
   }
 
   func didRead(bytes: Int) {
-    lock.withLock {
+    let timer: Task<Void, Never>? = lock.withLock {
       waiting = false
       lastActivity = now()
       pending = max(pending - bytes, 0)
@@ -385,7 +394,11 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
         suspended = false
         task?.resume()
       }
+      let running = watchdog
+      watchdog = nil
+      return running
     }
+    timer?.cancel()
   }
 
   func urlSession(
