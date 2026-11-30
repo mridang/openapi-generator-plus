@@ -821,6 +821,7 @@ describe("ApiError", () => {
       expect(seconds).toBeLessThanOrEqual(31);
     });
 
+    // bhv: clock007
     test("the seconds left until an HTTP date are read on the clock the error was built with", () => {
       const clock = new FakeClock(Date.UTC(2024, 0, 1, 0, 0, 0));
       const error = new TooManyRequestsError(

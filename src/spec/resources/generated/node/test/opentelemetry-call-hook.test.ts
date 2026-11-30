@@ -358,6 +358,7 @@ describe("OpenTelemetryCallHook", () => {
     );
   });
 
+  // bhv: clock001
   test("the duration histogram measures the time the injected clock moved during the call", async () => {
     const clock = new FakeClock();
     const { hook, points } = telemetry(clock);

@@ -772,6 +772,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
     expect((caught as Error).constructor).toBe(NetworkTimeoutError);
   });
 
+  // bhv: clock002
   it('the per call deadline is read on the injected clock and ends the call when that clock passes it', async () => {
     const hanging = neverAnsweringFetch();
     const clock = new FakeClock();
@@ -792,6 +793,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
     }
   });
 
+  // bhv: clock006
   it('the response header deadline of a streamed call is read on the injected clock', async () => {
     const hanging = neverAnsweringFetch();
     const clock = new FakeClock();
@@ -807,6 +809,54 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
       expect(await Promise.race([pending, Promise.resolve('still waiting')])).toBe('still waiting');
       clock.advance(1);
       expect(await pending).toBeInstanceOf(NetworkTimeoutError);
+    } finally {
+      await client.close();
+    }
+  });
+
+  // bhv: clock003
+  it('a call that answers before the injected clock passes its timeout is not cancelled', async () => {
+    const seen: { signal?: AbortSignal } = {};
+    const clock = new FakeClock();
+    const client = new DefaultApiClient(
+      TransportOptions.builder()
+        .fetch((async (_input: unknown, init?: RequestInit) => {
+          seen.signal = init?.signal ?? undefined;
+          return new Response('body', { status: 200 });
+        }) as unknown as typeof fetch)
+        .maxRetries(0)
+        .build(),
+      clock
+    );
+    try {
+      const response = await client.sendRequest('GET', 'http://example.test/quick', {}, null, { timeout: 1000 });
+      clock.advance(1000);
+      expect(response.statusCode).toBe(200);
+      expect(seen.signal!.aborted).toBe(false);
+    } finally {
+      await client.close();
+    }
+  });
+
+  // bhv: clock005
+  it('the retry budget is read on the injected clock and a retry whose wait would overrun it is not sent', async () => {
+    const clock = new FakeClock();
+    let attempts = 0;
+    const client = new DefaultApiClient(
+      TransportOptions.builder()
+        .fetch((async () => {
+          attempts++;
+          clock.advance(1500);
+          return new Response('body', { status: 503, headers: { 'Retry-After': '1' } });
+        }) as unknown as typeof fetch)
+        .maxRetries(3)
+        .build(),
+      clock
+    );
+    try {
+      const response = await client.sendRequest('GET', 'http://example.test/busy', {}, null, { timeout: 2000 });
+      expect(response.statusCode).toBe(503);
+      expect(attempts).toBe(1);
     } finally {
       await client.close();
     }
@@ -5150,6 +5200,7 @@ describe('DefaultApiClient streaming', () => {
     expect(server.hits).toBe(1);
   });
 
+  // bhv: clock004
   it('the idle timeout of a streamed body is read on the injected clock', async () => {
     const encoder = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
