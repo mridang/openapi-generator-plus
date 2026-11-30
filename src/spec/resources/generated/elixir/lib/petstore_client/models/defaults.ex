@@ -52,7 +52,6 @@ defmodule PetstoreClient.Models.Defaults do
   end
 
   @type t :: %__MODULE__{
-          modes: :low | :medium | :high | nil,
           retries: integer() | nil,
           mode: ModeEnum.t() | nil,
           label: String.t() | nil,
@@ -70,36 +69,34 @@ defmodule PetstoreClient.Models.Defaults do
           dates: [Date.t()] | nil,
           stamps: [DateTime.t()] | nil,
           categories: [PetstoreClient.Models.Category.t()] | nil,
+          modes: [:low | :medium | :high] | nil,
           amounts: [Decimal.t()] | nil
         }
 
-  defstruct [
-    :modes,
-    retries: 3,
-    mode: :medium,
-    label: "untitled",
-    greeting: "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b",
-    swatch: :green,
-    ratio: 1.5,
-    scale: 0.25,
-    weight: 2,
-    ceiling: 9_000_000_000,
-    enabled: true,
-    tags: ["alpha", "beta"],
-    limits: %{"low" => 1, "high" => 9},
-    since: ~D[2024-01-02],
-    swatches: [:red, :blue],
-    dates: [~D[2024-01-02], ~D[2024-03-04]],
-    stamps: [~U[2024-01-02 03:04:05.000Z]],
-    categories: [%PetstoreClient.Models.Category{id: 1, name: "first"}],
-    amounts: [Decimal.new("1.5"), Decimal.new("2.25")]
-  ]
+  defstruct retries: 3,
+            mode: :medium,
+            label: "untitled",
+            greeting: "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b",
+            swatch: :green,
+            ratio: 1.5,
+            scale: 0.25,
+            weight: 2,
+            ceiling: 9_000_000_000,
+            enabled: true,
+            tags: ["alpha", "beta"],
+            limits: %{"low" => 1, "high" => 9},
+            since: ~D[2024-01-02],
+            swatches: [:red, :blue],
+            dates: [~D[2024-01-02], ~D[2024-03-04]],
+            stamps: [~U[2024-01-02 03:04:05.000Z]],
+            categories: [%PetstoreClient.Models.Category{id: 1, name: "first"}],
+            modes: [:low, :high],
+            amounts: [Decimal.new("1.5"), Decimal.new("2.25")]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
   def attribute_map do
     %{
-      modes: "modes",
       retries: "retries",
       mode: "mode",
       label: "label",
@@ -117,6 +114,7 @@ defmodule PetstoreClient.Models.Defaults do
       dates: "dates",
       stamps: "stamps",
       categories: "categories",
+      modes: "modes",
       amounts: "amounts"
     }
   end
@@ -200,7 +198,6 @@ defmodule PetstoreClient.Models.Defaults do
   @spec openapi_types() :: %{atom() => String.t()}
   def openapi_types do
     %{
-      modes: "Enum<low=low,medium=medium,high=high>",
       retries: "integer()",
       mode: "Enum<low=low,medium=medium,high=high>",
       label: "String.t()",
@@ -218,6 +215,7 @@ defmodule PetstoreClient.Models.Defaults do
       dates: "[Date.t()]",
       stamps: "[DateTime.t()]",
       categories: "[Category]",
+      modes: "Enum<low=low,medium=medium,high=high>",
       amounts: "[Decimal.t()]"
     }
   end

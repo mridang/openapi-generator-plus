@@ -1757,14 +1757,20 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
-  @DisplayName("a language that types an inline enum array as one enum drops its element default")
-  void anInlineEnumArrayDefaultIsDroppedWhereTheArrayIsNotTypedAsAList() {
+  @DisplayName("a language that does not type an inline enum array as a list drops its element default")
+  void anInlineEnumArrayDefaultIsDroppedWhereTheLanguageDoesNotRenderIt() {
     final StringSchema mode = new StringSchema();
     mode.setEnum(List.of("low", "high"));
     final ArraySchema modes = new ArraySchema();
     modes.setItems(mode);
     modes.setDefault(List.of("low", "high"));
-    final AbstractBetterCodegen codegen = codegen("node");
+    final AbstractBetterCodegen codegen =
+        new BetterJavaCodegen() {
+          @Override
+          protected boolean rendersInlineEnumDefaults() {
+            return false;
+          }
+        };
     codegen.setOpenAPI(new OpenAPI());
 
     final CodegenProperty property = codegen.fromProperty("modes", modes, false, false);
