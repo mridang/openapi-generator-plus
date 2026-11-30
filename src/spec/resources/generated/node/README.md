@@ -105,6 +105,8 @@ ask the authenticator for its headers again. A timeout and a failure while readi
 response body that did arrive are not retried, and neither is a request whose body is a
 single-use `BodySource`.
 
+Set `clock` in the `ClientOptions` argument, as `{ clock }`, to inject the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()` and `sleep(ms, signal)` (by default `systemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access
