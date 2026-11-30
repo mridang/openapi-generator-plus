@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,6 +26,10 @@ class NormalizePrefixItemsRuleTest extends BaseRuleTest<NormalizePrefixItemsRule
         return schema;
     }
 
+    private static Schema<?> slot(Schema<?> schema, String name) {
+        return Objects.requireNonNull(schema.getProperties().get(name));
+    }
+
     private Schema<?> run(Schema<?> schema) {
         rule.apply(
                 new OpenAPI().components(new Components().addSchemas("Tuple", schema)),
@@ -35,37 +39,57 @@ class NormalizePrefixItemsRuleTest extends BaseRuleTest<NormalizePrefixItemsRule
     }
 
     @Test
-    @DisplayName("prefixItems becomes an array of any with the layout in the description")
-    void aTupleBecomesAnArrayOfAny() {
+    @DisplayName("prefixItems becomes an object with one required property per index, in order")
+    void aTupleBecomesAnOrderedObject() {
         final Schema<?> schema = run(tuple(new StringSchema(), new IntegerSchema().format("int64")));
 
         assertNull(schema.getPrefixItems());
-        assertEquals("array", schema.getType());
-        assertNotNull(schema.getItems());
-        assertEquals(
-                "Tuple of 2 positional items: [string, integer(int64)]", schema.getDescription());
+        assertNull(schema.getItems());
+        assertEquals("object", schema.getType());
+        assertEquals(List.of("item0", "item1"), List.copyOf(schema.getProperties().keySet()));
+        assertTrue(slot(schema, "item0") instanceof StringSchema);
+        assertEquals("integer", slot(schema, "item1").getType());
+        assertEquals(List.of("item0", "item1"), schema.getRequired());
+        assertEquals(false, schema.getAdditionalProperties());
+        assertEquals(true, schema.getExtensions().get(NormalizePrefixItemsRule.X_TUPLE));
     }
 
     @Test
-    @DisplayName("a $ref item is named by its component and an untyped item is any")
-    void refAndUntypedItemsAreDescribed() {
+    @DisplayName("an item title that is a plain identifier names its slot")
+    void aTitleNamesItsSlot() {
+        final StringSchema latitude = new StringSchema();
+        latitude.setTitle("latitude");
+
+        final Schema<?> schema = run(tuple(latitude, new StringSchema()));
+
+        assertEquals(List.of("latitude", "item1"), List.copyOf(schema.getProperties().keySet()));
+    }
+
+    @Test
+    @DisplayName("a title that is not an identifier or repeats an earlier one falls back to the index")
+    void anUnusableTitleFallsBackToTheIndex() {
+        final StringSchema spaced = new StringSchema();
+        spaced.setTitle("not an identifier");
+        final StringSchema first = new StringSchema();
+        first.setTitle("value");
+        final StringSchema repeat = new StringSchema();
+        repeat.setTitle("value");
+
+        final Schema<?> schema = run(tuple(spaced, first, repeat));
+
+        assertEquals(
+                List.of("item0", "value", "item2"), List.copyOf(schema.getProperties().keySet()));
+    }
+
+    @Test
+    @DisplayName("a $ref item stays a reference to its component")
+    void aRefItemStaysAReference() {
         final Schema<?> reference = new Schema<>();
         reference.set$ref("#/components/schemas/Pet");
 
         final Schema<?> schema = run(tuple(reference, new Schema<>()));
 
-        assertEquals("Tuple of 2 positional items: [Pet, any]", schema.getDescription());
-    }
-
-    @Test
-    @DisplayName("an existing description is kept and the layout is appended once")
-    void theDescriptionIsAppendedOnce() {
-        final Schema<?> schema = tuple(new StringSchema());
-        schema.setDescription("A pair.");
-        run(schema);
-        run(schema);
-
-        assertEquals("A pair.\nTuple of 1 positional items: [string]", schema.getDescription());
+        assertEquals("#/components/schemas/Pet", slot(schema, "item0").get$ref());
     }
 
     @Test
@@ -76,8 +100,10 @@ class NormalizePrefixItemsRuleTest extends BaseRuleTest<NormalizePrefixItemsRule
         schema.setPrefixItems(List.of());
         run(schema);
 
-        assertNull(schema.getDescription());
-        assertNull(schema.getItems());
+        assertEquals("array", schema.getType());
+        assertNull(schema.getProperties());
+        assertFalse(schema.getExtensions() != null
+                && schema.getExtensions().containsKey(NormalizePrefixItemsRule.X_TUPLE));
     }
 
     @Test
@@ -90,7 +116,19 @@ class NormalizePrefixItemsRuleTest extends BaseRuleTest<NormalizePrefixItemsRule
         run(holder);
 
         assertNull(inner.getPrefixItems());
-        assertTrue(Objects.requireNonNull(inner.getDescription()).startsWith("Tuple of 1"));
+        assertEquals("object", inner.getType());
+        assertEquals(List.of("item0"), List.copyOf(inner.getProperties().keySet()));
+    }
+
+    @Test
+    @DisplayName("running the rule twice leaves the tuple as it was after one run")
+    void aSecondRunChangesNothing() {
+        final Schema<?> schema = run(tuple(new StringSchema(), new StringSchema()));
+        final List<String> names = List.copyOf(schema.getProperties().keySet());
+
+        run(schema);
+
+        assertEquals(names, List.copyOf(schema.getProperties().keySet()));
     }
 
     @Test

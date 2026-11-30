@@ -70,12 +70,11 @@ class WarnUnsupportedKeywordsRuleTest {
     }
 
     @Test
-    @DisplayName("a prefixItems tuple warns, so the strict mode refuses its untyped list")
-    void prefixItemsWarns() {
+    @DisplayName("a prefixItems tuple is typed by NormalizePrefixItemsRule, so it does not warn")
+    void prefixItemsDoesNotWarn() {
         final List<String> out = warnings("    T: {type: array, prefixItems: [{type: number}, {type: string}]}\n");
 
-        assertEquals(1, out.size());
-        assertTrue(out.get(0).contains("prefixItems"));
+        assertTrue(out.isEmpty());
     }
 
     @Test

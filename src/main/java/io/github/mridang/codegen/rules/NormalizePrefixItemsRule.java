@@ -14,55 +14,56 @@ import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Normalizes OAS 3.1 / JSON Schema 2020-12 {@code prefixItems} (positional
- * tuple arrays) onto the OAS 3.0 homogeneous-array codepath so that every
- * downstream language generator emits compiling code without per-language
- * template changes.
+ * Rewrites OAS 3.1 / JSON Schema 2020-12 {@code prefixItems} (positional tuples) into a
+ * fixed-arity object model that every language generator already knows how to emit as a
+ * named model (D188, #85).
  *
- * <p>A {@code prefixItems} schema declares a fixed sequence of per-index
- * types, e.g.:
+ * <p>A {@code prefixItems} schema declares one schema per index, e.g.:
  * <pre>
  *   type: array
  *   prefixItems:
+ *     - type: number
+ *     - type: number
  *     - type: string
- *     - type: integer
- *     - type: boolean
  * </pre>
- * No mainstream client codegen has a portable representation for a
- * heterogeneous fixed-arity tuple, so this rule degrades the schema to a
- * plain array of {@code Object}/{@code Any}/{@code interface{}} and appends
- * a description annotation recording the original per-index types so callers
- * (and humans) can still see the intended layout.
  *
- * <p>Translation:
+ * <p>Translation, applied to every schema that has a non-empty {@code prefixItems}:
  * <ul>
- *   <li>{@code prefixItems: [A, B, C]} on an array schema becomes
- *       {@code type: array, items: {}} (an empty object schema, which every
- *       language template maps to its "any" type)</li>
- *   <li>The schema description gains a line:
- *       {@code "Tuple of N positional items: [type1, type2, ...]"}</li>
- *   <li>{@code prefixItems} is then cleared so the rest of the codegen
- *       pipeline never sees it</li>
+ *   <li>{@code type} becomes {@code object}; {@code items} is removed;
+ *       {@code additionalProperties} is {@code false}.</li>
+ *   <li>Each index becomes a required property, in order. The property is named by the
+ *       item schema's {@code title} when that is a plain identifier unique in the tuple,
+ *       otherwise {@code item0}, {@code item1}, ... (the index).</li>
+ *   <li>The schema is marked with the generator-owned extension {@link #X_TUPLE} so that
+ *       the shared model code sets {@code isTuple} and the per-index {@code tupleIndex}
+ *       for the templates. The marker is the only thing the templates read; they never
+ *       read the spec extension directly.</li>
+ *   <li>{@code prefixItems} is then cleared so the rest of the pipeline never sees it.</li>
  * </ul>
  *
- * <p>This is the minimal-impact cross-language strategy. Idiomatic per-lang
- * tuple emission (Python {@code NamedTuple}, Kotlin {@code Pair}/data class,
- * Rust tuple struct, Swift typed tuple, etc.) is a follow-up; see Gap AZ in
- * AGENT.md.
+ * <p>Exact arity: a tuple value is an array of exactly its declared elements. Elements after
+ * the prefix (an {@code items} schema beside {@code prefixItems}) are not modelled, and a
+ * longer or shorter array is rejected when a language decodes it. This is the same in all
+ * twelve SDKs.
  */
 public class NormalizePrefixItemsRule implements CustomNormalizationRule {
 
-    private static final String ARRAY_TYPE = "array";
+    /** Generator-owned marker on a rewritten tuple schema; read by the shared model code. */
+    public static final String X_TUPLE = "x-generator-tuple";
+
+    private static final String OBJECT_TYPE = "object";
 
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
-        logger.info("Starting NORMALIZE_PREFIX_ITEMS rule (OAS 3.1 prefixItems tuple arrays).");
+        logger.info("Starting NORMALIZE_PREFIX_ITEMS rule (OAS 3.1 prefixItems tuples).");
 
         Set<Schema<?>> visited = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -118,7 +119,6 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
 
         logger.info("NORMALIZE_PREFIX_ITEMS rule completed.");
     }
-
     private void walkOperation(Operation operation, Set<Schema<?>> visited, Logger logger) {
         if (operation == null) {
             return;
@@ -197,78 +197,54 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
     }
 
     /**
-     * Degrades a single schema's {@code prefixItems} to a plain array-of-Object,
-     * preserving the original per-index types in the description. Idempotent:
-     * clears {@code prefixItems} so re-running the rule has no effect.
+     * Rewrites one schema's {@code prefixItems} into a required, ordered object model and
+     * marks it with {@link #X_TUPLE}. Idempotent: {@code prefixItems} is cleared, so a second
+     * run finds nothing to rewrite.
      */
-    @SuppressWarnings({"rawtypes"})
+    @SuppressWarnings({"rawtypes", "unchecked"})
     private void applyToSchema(Schema<?> schema, Logger logger) {
         List<Schema> prefixItems = schema.getPrefixItems();
         if (prefixItems == null || prefixItems.isEmpty()) {
             return;
         }
 
-        StringBuilder summary = new StringBuilder("Tuple of ")
-                .append(prefixItems.size())
-                .append(" positional items: [");
+        final List<String> names = propertyNames(prefixItems);
+        final Map<String, Schema> properties = new LinkedHashMap<>();
         for (int i = 0; i < prefixItems.size(); i++) {
-            if (i > 0) {
-                summary.append(", ");
-            }
-            summary.append(describePrefixItem(prefixItems.get(i)));
+            Schema item = prefixItems.get(i);
+            properties.put(names.get(i), item == null ? new ObjectSchema() : item);
         }
-        summary.append("]");
 
-        // Force this schema onto the homogeneous-array codepath. Set both the
-        // singular `type` field (used by most generators) and clear the 3.1
-        // `types` set, then replace `items` with an empty object schema which
-        // every language template maps to its "any" type (Object, Any,
-        // interface{}, etc.).
-        schema.setType(ARRAY_TYPE);
+        schema.setType(OBJECT_TYPE);
         schema.setTypes(null);
-        schema.setItems(new ObjectSchema());
+        schema.setItems(null);
         schema.setPrefixItems(null);
-
-        // Some 3.1 specs also use `items: false` or `items: {}` alongside
-        // prefixItems to forbid extra elements; we don't enforce that here.
-
-        appendDocstring(schema, summary.toString());
-        logger.debug("Normalized prefixItems tuple ({}) on schema '{}'.",
-                summary, schema.getName());
+        schema.setAdditionalProperties(false);
+        schema.setProperties(properties);
+        schema.setRequired(new ArrayList<>(names));
+        schema.addExtension(X_TUPLE, true);
+        logger.debug("Normalized prefixItems tuple ({} items) on schema '{}'.",
+                prefixItems.size(), schema.getName());
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private String describePrefixItem(@Nullable Schema item) {
-        if (item == null) {
-            return "any";
+    /**
+     * Property names for the tuple slots: the item's {@code title} when it is a plain
+     * identifier and unique within the tuple, otherwise {@code item<index>}.
+     */
+    @SuppressWarnings({"rawtypes"})
+    private static List<String> propertyNames(List<Schema> prefixItems) {
+        final List<String> names = new ArrayList<>();
+        final Set<String> used = new HashSet<>();
+        for (int i = 0; i < prefixItems.size(); i++) {
+            final Schema item = prefixItems.get(i);
+            final String title = item == null ? null : item.getTitle();
+            String name = title != null && title.matches("[A-Za-z_][A-Za-z0-9_]*") ? title : "item" + i;
+            if (!used.add(name)) {
+                name = "item" + i;
+                used.add(name);
+            }
+            names.add(name);
         }
-        if (item.get$ref() != null) {
-            String ref = item.get$ref();
-            int slash = ref.lastIndexOf('/');
-            return slash >= 0 ? ref.substring(slash + 1) : ref;
-        }
-        String type = item.getType();
-        Set<String> types = (Set<String>) item.getTypes();
-        if (type == null && types != null && !types.isEmpty()) {
-            // Pick a stable label for union types.
-            type = String.join("|", new java.util.TreeSet<>(types));
-        }
-        if (type == null) {
-            return "any";
-        }
-        String format = item.getFormat();
-        if (format != null && !format.isEmpty()) {
-            return type + "(" + format + ")";
-        }
-        return type;
-    }
-
-    private void appendDocstring(Schema<?> schema, String addition) {
-        String existing = schema.getDescription();
-        if (existing == null || existing.isEmpty()) {
-            schema.setDescription(addition);
-        } else if (!existing.contains(addition)) {
-            schema.setDescription(existing + "\n" + addition);
-        }
+        return names;
     }
 }
