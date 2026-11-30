@@ -297,6 +297,7 @@ class TestDeserializationErrorWrapping:
             ObjectSerializer().deserialize('{', 'Category')
         assert exc_info.value.cause is not None
 
+    @pytest.mark.bhv("serializationobject012")
     def test_a_geo_point_tuple_encodes_to_a_json_array_and_decodes_back_to_an_equal_tuple(self) -> None:
         serializer = ObjectSerializer()
         point = serializer.deserialize('[1.5,2.25,"north"]', 'GeoPoint')
@@ -310,6 +311,7 @@ class TestDeserializationErrorWrapping:
             pytest.param('[1.5,2.25,"north","extra"]', id='too long'),
         ],
     )
+    @pytest.mark.bhv("serializationobject012")
     def test_a_geo_point_array_of_the_wrong_length_is_a_serialization_error(self, wire: str) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize(wire, 'GeoPoint')
