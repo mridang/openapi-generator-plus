@@ -52,7 +52,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
   public let dates: [DateComponents]?
   public let stamps: [Date]?
   public let categories: [Category]?
-  public let modes: DefaultsModesEnum?
+  public let modes: [DefaultsModesEnum]?
   public let amounts: [ExactDecimal]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
@@ -90,7 +90,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     dates: [DateComponents]? = [
       DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
     ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)],
-    categories: [Category]? = [Category(id: 1, name: "first")], modes: DefaultsModesEnum? = nil,
+    categories: [Category]? = [Category(id: 1, name: "first")],
+    modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high],
     amounts: [ExactDecimal]? = nil
   ) {
     self.retries = retries
@@ -124,7 +125,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none,
     since: DateComponents?? = .none, swatches: [Swatch]?? = .none,
     dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none,
-    modes: DefaultsModesEnum?? = .none, amounts: [ExactDecimal]?? = .none
+    modes: [DefaultsModesEnum]?? = .none, amounts: [ExactDecimal]?? = .none
   ) -> Defaults {
     return Defaults(
       retries: retries ?? self.retries, mode: mode ?? self.mode, label: label ?? self.label,
@@ -225,7 +226,10 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.categories)
       ? try container.decodeIfPresent([Category].self, forKey: .categories)
       : [Category(id: 1, name: "first")]
-    self.modes = try container.decodeIfPresent(DefaultsModesEnum.self, forKey: .modes)
+    self.modes =
+      container.contains(.modes)
+      ? try container.decodeIfPresent([DefaultsModesEnum].self, forKey: .modes)
+      : [DefaultsModesEnum.low, DefaultsModesEnum.high]
     self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
   }
 
