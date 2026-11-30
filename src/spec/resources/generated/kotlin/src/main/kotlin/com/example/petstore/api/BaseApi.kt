@@ -690,6 +690,7 @@ abstract class BaseApi {
             urlTemplate.orEmpty(),
             stripped,
             host.removePrefix("[").removeSuffix("]").lowercase(),
+            apiClient.clock,
         )
     }
 

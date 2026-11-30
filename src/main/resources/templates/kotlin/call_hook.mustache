@@ -58,6 +58,8 @@ fun interface CallObserver {
  * @property url the request URL without its query string and fragment
  * @property serverAddress the lower-case host of the request URL, without port and without the
  *   brackets of an IPv6 literal
+ * @property clock the clock the client was built with; a hook that measures a duration takes its
+ *   [Clock.markNow] here, so a fake clock times the call the same way it times retries
  */
 data class CallInfo(
     val operationId: String,
@@ -65,6 +67,7 @@ data class CallInfo(
     val urlTemplate: String,
     val url: String,
     val serverAddress: String,
+    val clock: Clock = SystemClock,
 )
 
 /**
