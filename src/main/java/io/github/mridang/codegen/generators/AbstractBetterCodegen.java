@@ -2799,6 +2799,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     @SuppressWarnings("rawtypes")
     public CodegenModel fromModel(String name, Schema schema) {
+        final String enclosing = currentModel;
+        currentModel = toModelName(name);
+        try {
+            return buildModel(name, schema);
+        } finally {
+            currentModel = enclosing;
+        }
+    }
+
+    /**
+     * The name of the model whose properties are being built, so an inline enum element names the
+     * enum the model declares (D225). Empty outside a model.
+     */
+    private String currentModel = "";
+
+    /** The class name of the model whose properties are being built. */
+    protected final String currentModelClassname() {
+        return currentModel;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private CodegenModel buildModel(String name, Schema schema) {
         if (schema != null && schema.getUnevaluatedProperties() != null) {
             final Schema unevaluated = schema.getUnevaluatedProperties();
             if (Boolean.FALSE.equals(unevaluated.getBooleanSchemaValue())) {

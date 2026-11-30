@@ -1479,6 +1479,43 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return enumType + "." + member;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        return currentModelClassname() + items.datatypeWithEnum;
+    }
+
+    /**
+     * An enum property is emitted as its own enum class ({@code enumClass}). An array whose
+     * elements are an inline enum is typed as a list of that enum, {@code List[<Model><Name>Enum]},
+     * the class the model declares, and is no enum itself, so its field is the container one.
+     */
+    private static void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+        if (!property.isEnum) {
+            return;
+        }
+        property.vendorExtensions.put("enumClass", true);
+        model.hasEnums = true;
+        final CodegenProperty items = property.items;
+        if (!property.isContainer || items == null || items.allowableValues == null
+                || property.enumName == null) {
+            return;
+        }
+        if (property.allowableValues == null) {
+            property.allowableValues = items.allowableValues;
+        }
+        property.isEnum = false;
+        items.isEnum = false;
+        final boolean unique = property.dataType != null && property.dataType.startsWith("Set[");
+        property.dataType = (unique ? "Set[" : "List[") + model.classname + property.enumName + "]";
+    }
+
     /** Parses the date from its text; the model module imports {@code datetime} for it. */
     @Override
     protected String formatDateDefault(final java.time.LocalDate date) {
@@ -1563,6 +1600,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+        typeInlineEnumArray(model, property);
 
         /* A default that names an imported class (a container, a date) is built lazily by a
          * default_factory: the module imports those names after the class body (D225). */

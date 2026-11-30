@@ -252,4 +252,29 @@ class BetterPythonCodegenTest {
         assertFalse(codegen.isReserved("print"));
         assertFalse(codegen.isReserved("exec"));
     }
+
+  @Test
+  void anArrayOfAnInlineEnumIsTypedAsAListOfTheModelsEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    assertFalse(property.isEnum);
+    assertEquals("List[DefaultsModesEnum]", property.dataType);
+    assertEquals("[DefaultsModesEnum.LOW, DefaultsModesEnum.HIGH]", property.defaultValue);
+    assertEquals(true, property.vendorExtensions.get("enumClass"));
+  }
 }

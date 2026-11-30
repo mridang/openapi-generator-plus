@@ -867,30 +867,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 + " { " + String.join(", ", assignments) + " }";
     }
 
-    /**
-     * The model whose properties are being built, so an inline enum element names the enum the
-     * model nests ({@code Model.ItemsEnum}) when its default is rendered.
-     */
-    private String currentModelClassname = "";
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public CodegenModel fromModel(final String name, final Schema schema) {
-        final String enclosing = currentModelClassname;
-        currentModelClassname = toModelName(name);
-        try {
-            return super.fromModel(name, schema);
-        } finally {
-            currentModelClassname = enclosing;
-        }
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String inlineEnumType(final CodegenProperty items) {
         /* The enum is nested in its model, so a default names it through the model. */
-        return currentModelClassname + "." + items.datatypeWithEnum;
+        return currentModelClassname() + "." + items.datatypeWithEnum;
     }
 
     /** {@inheritDoc} */

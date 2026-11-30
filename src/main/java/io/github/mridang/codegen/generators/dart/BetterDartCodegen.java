@@ -924,29 +924,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 ? literal : "const " + literal;
     }
 
-    /**
-     * The model whose properties are being built, so an inline enum element names the enum
-     * the model declares ({@code <Model><Name>Enum}) when its default is rendered.
-     */
-    private String currentModelClassname = "";
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public CodegenModel fromModel(final String name, final Schema schema) {
-        final String enclosing = currentModelClassname;
-        currentModelClassname = toModelName(name);
-        try {
-            return super.fromModel(name, schema);
-        } finally {
-            currentModelClassname = enclosing;
-        }
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname + items.datatypeWithEnum;
+        return currentModelClassname() + items.datatypeWithEnum;
     }
 
     /**

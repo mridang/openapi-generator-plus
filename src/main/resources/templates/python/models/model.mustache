@@ -420,7 +420,7 @@ if TYPE_CHECKING:
 {{/hasChildren}}
 {{#hasEnums}}
 {{#vars}}
-{{#isEnum}}
+{{#vendorExtensions.enumClass}}
 
 
 class {{classname}}{{enumName}}(str, Enum):
@@ -438,7 +438,7 @@ class {{classname}}{{enumName}}(str, Enum):
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
         return str(self.value)
-{{/isEnum}}
+{{/vendorExtensions.enumClass}}
 {{/vars}}
 {{/hasEnums}}
 

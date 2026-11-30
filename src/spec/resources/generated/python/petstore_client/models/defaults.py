@@ -90,7 +90,10 @@ class Defaults(ApiModel):
     categories: Optional[List[Category]] = Field(
         default_factory=lambda: [Category(id=1, name="first")], alias="categories"
     )
-    modes: Optional[DefaultsModesEnum] = Field(default=None, alias="modes")
+    modes: Optional[List[DefaultsModesEnum]] = Field(
+        default_factory=lambda: [DefaultsModesEnum.LOW, DefaultsModesEnum.HIGH],
+        alias="modes",
+    )
     amounts: Optional[List[JsonNumber]] = Field(
         default_factory=lambda: [1.5, 2.25], alias="amounts"
     )
