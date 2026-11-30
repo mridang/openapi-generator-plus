@@ -420,4 +420,30 @@ class BetterPHPCodegenTest {
         assertTrue(api.contains("\\Models\\Thing::class,"), "model return type as ::class");
         assertFalse(api.contains("Models\\Thing',"), "no quoted model class name");
     }
+
+  @Test
+  void anArrayOfAnInlineEnumHoldsTheModelsEnumCases() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    assertFalse(property.isEnum);
+    assertTrue(property.items.isEnumRef);
+    assertTrue(property.items.dataType.endsWith("\\DefaultsModesEnum"), property.items.dataType);
+    assertTrue(property.defaultValue.contains("DefaultsModesEnum::LOW"), property.defaultValue);
+  }
 }
