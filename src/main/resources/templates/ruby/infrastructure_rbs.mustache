@@ -16,7 +16,6 @@
     Hash: untyped
     Array: untyped
     Nil: untyped
-    Instance: untyped
   end
 
   interface _CallObserver
@@ -1237,5 +1236,6 @@ $ERROR_INFO: Exception?
 module MIME
   class Types
     def self.type_for: (String) -> Array[untyped]
+    def self.Instance: (untyped) -> untyped
   end
 end

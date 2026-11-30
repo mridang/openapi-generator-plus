@@ -3522,23 +3522,27 @@ describe Petstore::Client::ObjectSerializer, 'schema defaults, nullable values, 
 end
 
 describe Petstore::Client::ObjectSerializer, 'tuple models' do
+  # bhv: serializationobject012
   it 'a tuple encodes as a JSON array of its elements in index order' do
     tuple = Petstore::Client::Models::TestTupleModel.new(1.5, -2.25, 'north')
     _(Petstore::Client::ObjectSerializer.serialize(tuple)).must_equal('[1.5,-2.25,"north"]')
   end
 
+  # bhv: serializationobject012
   it 'a tuple array decodes to a value equal to the tuple it was encoded from' do
     tuple = Petstore::Client::Models::TestTupleModel.new(1.5, -2.25, 'north')
     decoded = Petstore::Client::ObjectSerializer.deserialize(Petstore::Client::ObjectSerializer.serialize(tuple), 'TestTupleModel')
     _(decoded).must_equal(tuple)
   end
 
+  # bhv: serializationobject012
   it 'a tuple array with fewer elements than the tuple is refused as a serialization error' do
     _(proc {
       Petstore::Client::ObjectSerializer.deserialize('[1.5,-2.25]', 'TestTupleModel')
     }).must_raise Petstore::Client::Errors::SerializationError
   end
 
+  # bhv: serializationobject012
   it 'a tuple array with more elements than the tuple is refused as a serialization error' do
     _(proc {
       Petstore::Client::ObjectSerializer.deserialize('[1.5,-2.25,"north",true]', 'TestTupleModel')

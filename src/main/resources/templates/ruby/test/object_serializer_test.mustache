@@ -3533,23 +3533,27 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
 end
 
 describe {{moduleName}}::ObjectSerializer, 'tuple models' do
+  # bhv: serializationobject012
   it 'a tuple encodes as a JSON array of its elements in index order' do
     tuple = {{moduleName}}::Models::TestTupleModel.new(1.5, -2.25, 'north')
     _({{moduleName}}::ObjectSerializer.serialize(tuple)).must_equal('[1.5,-2.25,"north"]')
   end
 
+  # bhv: serializationobject012
   it 'a tuple array decodes to a value equal to the tuple it was encoded from' do
     tuple = {{moduleName}}::Models::TestTupleModel.new(1.5, -2.25, 'north')
     decoded = {{moduleName}}::ObjectSerializer.deserialize({{moduleName}}::ObjectSerializer.serialize(tuple), 'TestTupleModel')
     _(decoded).must_equal(tuple)
   end
 
+  # bhv: serializationobject012
   it 'a tuple array with fewer elements than the tuple is refused as a serialization error' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('[1.5,-2.25]', 'TestTupleModel')
     }).must_raise {{moduleName}}::Errors::SerializationError
   end
 
+  # bhv: serializationobject012
   it 'a tuple array with more elements than the tuple is refused as a serialization error' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('[1.5,-2.25,"north",true]', 'TestTupleModel')
