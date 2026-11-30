@@ -69,16 +69,31 @@ public final class TestIdIndex {
     private final List<String> keys;
     private final List<String> scopes;
     private final Set<String> displays;
+    private final boolean exactScope;
 
     Entry(String id, List<String> keys, List<String> scopes) {
-      this(id, keys, scopes, Set.of());
+      this(id, keys, scopes, Set.of(), false);
     }
 
-    Entry(String id, List<String> keys, List<String> scopes, Set<String> displays) {
+    Entry(
+        String id,
+        List<String> keys,
+        List<String> scopes,
+        Set<String> displays,
+        boolean exactScope) {
       this.id = id;
       this.keys = List.copyOf(keys);
       this.scopes = List.copyOf(scopes);
       this.displays = Set.copyOf(displays);
+      this.exactScope = exactScope;
+    }
+
+    /**
+     * Whether the test may only match a report from its own enclosing class: a JVM test declared
+     * in a nested class is not the same test as a method of that name in a sibling class.
+     */
+    boolean exactScope() {
+      return exactScope;
     }
 
     /** The keys that come from a display name rather than the declared identifier. */
@@ -178,6 +193,9 @@ public final class TestIdIndex {
       return length;
     }
   }
+
+  /** The languages whose reports name a test by its class's binary name, see {@link #lookup}. */
+  private static final Set<String> JVM = Set.of("java", "kotlin");
 
   private static final Pattern JVM_SCOPE = Pattern.compile("\\b(?:class|object|struct)\\s+(\\w+)");
 
@@ -425,7 +443,7 @@ public final class TestIdIndex {
       String scope = nearestScope(style.scope(), text, at);
       scopes.add(scope == null ? "" : BehaviourId.squash(scope));
       scopes.add(BehaviourId.squash(fileStem));
-      entries.add(new Entry(id, keys, scopes, displayNames));
+      entries.add(new Entry(id, keys, scopes, displayNames, JVM.contains(language)));
     }
     return entries;
   }
@@ -538,6 +556,9 @@ public final class TestIdIndex {
     String context = BehaviourId.squash(suite + " " + name);
     List<Candidate> candidates = new ArrayList<>();
     for (Entry entry : entries) {
+      if (entry.exactScope() && !fromClass(entry, suite)) {
+        continue;
+      }
       int best = -1;
       int display = 0;
       for (String key : entry.keys()) {
@@ -580,6 +601,21 @@ public final class TestIdIndex {
       return new Lookup(Optional.empty(), List.copyOf(tied));
     }
     return new Lookup(Optional.of(top.entry().id()), List.of());
+  }
+
+  /**
+   * Whether the class a JVM report names is the class the declaration sits in. The reported suite
+   * is the binary name of the test's class, {@code Outer$Inner}; only its last segment is the
+   * declaring class, so a method of {@code Inner} never takes the id of a method of {@code Other}.
+   */
+  private static boolean fromClass(Entry entry, String suite) {
+    String declared = entry.scopes().get(0);
+    String name = suite.trim();
+    String simple = name.substring(Math.max(name.lastIndexOf('$'), name.lastIndexOf('.')) + 1);
+    if (declared.isEmpty() || simple.isEmpty()) {
+      return true;
+    }
+    return BehaviourId.squash(simple).equals(declared);
   }
 
   /** The id a reported test resolved to, or the ids it could not choose between. */

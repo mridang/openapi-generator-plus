@@ -117,7 +117,7 @@ class ParityReportParserTest {
         .containsExactly(
             Map.entry(
                 ParitySummary.qualify(
-                    "com.example.ConfigurationTest com.example.ConfigurationTest",
+                    "com.example.ConfigurationTest",
                     "builderIsFluent"),
                 "config007"));
     assertThat(summary.errors()).isEmpty();
@@ -184,5 +184,69 @@ class ParityReportParserTest {
 
     assertThat(summary.total()).isZero();
     assertThat(summary.keys()).isEmpty();
+  }
+
+  @Test
+  void shouldKeyANestedJvmTestByItsClassWhenTheSameTestIsListedUnderSeveralSuites()
+      throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.ObjectSerializerTest$NativeValueFormatTests'>"
+            + "<testcase classname='com.example.ObjectSerializerTest$DeserializationErrorWrappingTests'"
+            + " name='anAbsoluteURIIsAcceptedVerbatim'/>"
+            + "</testsuite>");
+    write(
+        "TEST-b.xml",
+        "<testsuite name='com.example.ObjectSerializerTest$DeserializationErrorWrappingTests'>"
+            + "<testcase classname='com.example.ObjectSerializerTest$DeserializationErrorWrappingTests'"
+            + " name='anAbsoluteURIIsAcceptedVerbatim'/>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ObjectSerializerTest",
+                "class ObjectSerializerTest {\n  class DeserializationErrorWrappingTests {\n"
+                    + "    @Tag(\"serializationobject021\")\n"
+                    + "    void anAbsoluteURIIsAcceptedVerbatim(String uri) {}\n  }\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
+
+    assertThat(summary.ids())
+        .containsExactly(
+            Map.entry(
+                ParitySummary.qualify(
+                    "com.example.ObjectSerializerTest$DeserializationErrorWrappingTests",
+                    "anAbsoluteURIIsAcceptedVerbatim"),
+                "serializationobject021"));
+    assertThat(summary.errors()).isEmpty();
+  }
+
+  @Test
+  void shouldGiveEachNestedJvmClassItsOwnIdForAMethodOfTheSameName() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.SerializerTest$FirstTests'>"
+            + "<testcase classname='com.example.SerializerTest$FirstTests' name='sameName'/>"
+            + "</testsuite>");
+    write(
+        "TEST-b.xml",
+        "<testsuite name='com.example.SerializerTest$SecondTests'>"
+            + "<testcase classname='com.example.SerializerTest$SecondTests' name='sameName'/>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "SerializerTest",
+                "class SerializerTest {\n  class FirstTests {\n    @Tag(\"serialization001\")\n"
+                    + "    void sameName() {}\n  }\n  class SecondTests {\n"
+                    + "    @Tag(\"serialization002\")\n    void sameName() {}\n  }\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
+
+    assertThat(summary.ids().values())
+        .containsExactlyInAnyOrder("serialization001", "serialization002");
+    assertThat(summary.errors()).isEmpty();
   }
 }

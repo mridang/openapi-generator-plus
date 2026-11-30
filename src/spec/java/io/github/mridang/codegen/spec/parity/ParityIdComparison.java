@@ -8,6 +8,8 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,6 +23,15 @@ import org.slf4j.LoggerFactory;
 public final class ParityIdComparison {
 
   private static final int SAMPLE = 20;
+
+  /**
+   * The argument list a runner appends to a parameterised test's display name: the first
+   * parenthesis that opens a {@code name: value} list (or an empty one) and runs to the end of the
+   * name. Quotes are not tracked, so an escaped quote or a value the runner truncated with an
+   * ellipsis cannot unbalance it, and a parenthesis inside the display name (no {@code word:}
+   * follows it) is left alone.
+   */
+  private static final Pattern ARGUMENTS = Pattern.compile("(?s)\\((?:\\)|\\w+:.*\\))$");
 
   private static final Logger LOG = LoggerFactory.getLogger(ParityIdComparison.class);
 
@@ -92,23 +103,9 @@ public final class ParityIdComparison {
     base = base.replaceFirst("(?<=\\S)\\[[^\\[\\]]*]$", "");
     base = base.replaceFirst("^test_\\d+_", "test_");
     base = base.replaceFirst("^([\\w.$]+)\\(.*$", "$1");
-    if (base.endsWith(")")) {
-      int depth = 0;
-      boolean quoted = false;
-      for (int i = base.length() - 1; i >= 0; i--) {
-        char c = base.charAt(i);
-        if (c == '"') {
-          quoted = !quoted;
-        } else if (!quoted && c == ')') {
-          depth++;
-        } else if (!quoted && c == '(') {
-          depth--;
-          if (depth == 0) {
-            base = base.substring(0, i);
-            break;
-          }
-        }
-      }
+    Matcher arguments = ARGUMENTS.matcher(base);
+    if (arguments.find()) {
+      base = base.substring(0, arguments.start());
     }
     if (base.endsWith("]")) {
       int open = base.lastIndexOf(" [");

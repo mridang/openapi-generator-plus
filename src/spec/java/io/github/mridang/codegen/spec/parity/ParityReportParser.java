@@ -91,6 +91,21 @@ public final class ParityReportParser {
     return builder.parse(file.toFile());
   }
 
+  /**
+   * The class, suite or file a test ran under. A JVM test is keyed by its own class: the
+   * {@code classname} of a nested test is the binary name of its class ({@code Outer$Inner}), while
+   * the enclosing suite element of a nested class is not reliable, so the same test can be listed
+   * under several suite elements with different names. Every other runner keeps the class and the
+   * suite element together.
+   */
+  private static String suiteOf(String language, Element testcase, Element suite) {
+    String classname = testcase.getAttribute("classname").trim();
+    if (("java".equals(language) || "kotlin".equals(language)) && !classname.isEmpty()) {
+      return classname;
+    }
+    return (classname + " " + suite.getAttribute("name")).trim();
+  }
+
   private static void collect(String language, Element element, SortedSet<String> keys,
       List<String> names, int[] total, TestIdIndex index, Map<String, String> ids,
       List<String> errors) {
@@ -104,8 +119,7 @@ public final class ParityReportParser {
       if ("testcase".equals(childElement.getTagName()) && "testsuite".equals(element.getTagName())) {
         total[0]++;
         String name = childElement.getAttribute("name");
-        String suite =
-            (childElement.getAttribute("classname") + " " + element.getAttribute("name")).trim();
+        String suite = suiteOf(language, childElement, element);
         String test = ParitySummary.qualify(suite, name);
         names.add(test);
         TestIdIndex.Lookup lookup = index.lookup(suite, name);

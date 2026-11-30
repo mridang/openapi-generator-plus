@@ -393,4 +393,28 @@ class ParityIdComparisonTest {
                 "a path value keeps sub delimiters literal(character: \")\")"))
         .isEqualTo("a path value keeps sub delimiters literal");
   }
+
+  @Test
+  void shouldStripAnArgumentListThatHoldsAnEscapedQuote() {
+    assertThat(
+            ParityIdComparison.withoutInputValues(
+                "path is segment encoded once(character: \"\\\"\", encoded: \"%22\")"))
+        .isEqualTo("path is segment encoded once");
+  }
+
+  @Test
+  void shouldStripAnArgumentListThatTheRunnerTruncated() {
+    assertThat(
+            ParityIdComparison.withoutInputValues(
+                "an unusable device authorization response is a token error(body: \"{\\\"device_code\\\":\\\"\\\"\u00B7\u00B7\u00B7\", expected: \"Device authorization response missing or empty dev\"\u00B7\u00B7\u00B7)"))
+        .isEqualTo("an unusable device authorization response is a token error");
+  }
+
+  @Test
+  void shouldKeepAParenthesisThatIsPartOfTheDisplayName() {
+    assertThat(
+            ParityIdComparison.withoutInputValues(
+                "a value (for example) is rejected(status: 400)"))
+        .isEqualTo("a value (for example) is rejected");
+  }
 }

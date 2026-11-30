@@ -234,4 +234,19 @@ class TestIdIndexTest {
     Files.createDirectories(file.getParent());
     Files.write(file, text.getBytes(StandardCharsets.UTF_8));
   }
+
+  @Test
+  void shouldNotGiveAMethodOfOneNestedJvmClassTheIdOfAnotherClass() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "SerializerTest",
+                "class SerializerTest {\n  class PathTests {\n    @Tag(\"paths001\")\n"
+                    + "    void returnsTheString() {}\n  }\n  class QueryTests {\n  }\n}\n"));
+
+    assertThat(index.lookup("SerializerTest$QueryTests", "returnsTheString()").id()).isEmpty();
+    assertThat(index.lookup("SerializerTest$PathTests", "returnsTheString()").id())
+        .contains("paths001");
+  }
 }
