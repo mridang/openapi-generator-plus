@@ -34,3 +34,16 @@ interface Clock {
      */
     suspend fun sleep(duration: Duration)
 }
+
+/**
+ * A [Clock] that keeps its own deadlines, so a test can expire the stream idle timeout and the wait
+ * for response headers when it advances time. The SDK uses it when the clock implements it, and
+ * waits in real time otherwise. Internal: it is not part of the public API.
+ */
+internal interface DeadlineClock {
+    /** Runs [block] and returns its result, or null when [duration] passes first; the block is then cancelled. */
+    suspend fun <T> withDeadlineOrNull(
+        duration: Duration,
+        block: suspend () -> T,
+    ): T?
+}

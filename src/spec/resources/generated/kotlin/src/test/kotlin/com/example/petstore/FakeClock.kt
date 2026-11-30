@@ -7,6 +7,13 @@
 
 package com.example.petstore
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlin.time.TimeMark
@@ -14,21 +21,46 @@ import kotlin.time.TimeMark
 /**
  * A hand-written [Clock] for tests. It moves only when the test advances it or the SDK waits on it,
  * so a test of expiry, backoff or polling runs at once. Every wait the SDK makes is recorded in
- * [sleeps], in order.
+ * [sleeps], in order. A deadline the SDK sets (an idle timeout or a response header wait) is not a
+ * wait: it expires when the test advances the clock past it, and it is not recorded in [sleeps].
  */
-class FakeClock : Clock {
+internal class FakeClock :
+    Clock,
+    DeadlineClock {
+    private val lock = Any()
     private var current: Instant =
         kotlin.time.Clock.System
             .now()
     private var monotonic: Duration = Duration.ZERO
+    private val deadlines = mutableListOf<Deadline>()
+    private val pending = MutableStateFlow(0)
+
+    /** A deadline the SDK set: it expires once the monotonic time reaches [due]. */
+    private class Deadline(
+        val due: Duration,
+        val expired: CompletableDeferred<Unit>,
+    )
 
     /** The waits the SDK made, in order, in milliseconds. */
     val sleeps: MutableList<Long> = mutableListOf()
 
-    /** Move the clock forward by [duration], as a test does to let time pass. */
+    /** Move the clock forward by [duration], as a test does to let time pass; each deadline passed expires. */
     fun advance(duration: Duration) {
-        current += duration
-        monotonic += duration
+        val expiring =
+            synchronized(lock) {
+                current += duration
+                monotonic += duration
+                val due = deadlines.filter { it.due <= monotonic }
+                deadlines.removeAll(due)
+                pending.value = deadlines.size
+                due
+            }
+        expiring.forEach { it.expired.complete(Unit) }
+    }
+
+    /** Suspends until the SDK has set a deadline on this clock, failing after five seconds. */
+    suspend fun awaitDeadline() {
+        withTimeout(5_000) { pending.first { it > 0 } }
     }
 
     override fun now(): Instant = current
@@ -44,5 +76,41 @@ class FakeClock : Clock {
         val wait = if (duration.isPositive()) duration else Duration.ZERO
         sleeps.add(wait.inWholeMilliseconds)
         advance(wait)
+    }
+
+    override suspend fun <T> withDeadlineOrNull(
+        duration: Duration,
+        block: suspend () -> T,
+    ): T? {
+        val expired = CompletableDeferred<Unit>()
+        val entry =
+            synchronized(lock) {
+                Deadline(monotonic + duration, expired).also {
+                    deadlines.add(it)
+                    pending.value = deadlines.size
+                }
+            }
+        try {
+            return coroutineScope<T?> {
+                val worker = async { block() }
+                val watch =
+                    launch {
+                        expired.await()
+                        worker.cancel()
+                    }
+                try {
+                    worker.await()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    if (expired.isCompleted) null else throw e
+                } finally {
+                    watch.cancel()
+                }
+            }
+        } finally {
+            synchronized(lock) {
+                deadlines.remove(entry)
+                pending.value = deadlines.size
+            }
+        }
     }
 }

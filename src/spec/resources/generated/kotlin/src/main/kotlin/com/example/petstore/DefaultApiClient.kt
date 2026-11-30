@@ -1051,11 +1051,8 @@ class DefaultApiClient internal constructor(
                 if (remaining == null) {
                     ready.await()
                 } else {
-                    try {
-                        kotlinx.coroutines.withTimeout(maxOf(remaining, 1L)) { ready.await() }
-                    } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-                        throw budget.expired(e)
-                    }
+                    withClockDeadline(clock, maxOf(remaining, 1L).milliseconds) { ready.await() }
+                        ?: throw budget.expired(java.util.concurrent.TimeoutException("no response headers"))
                 }
             return Hop(response, handle)
         } catch (e: Throwable) {
@@ -1250,7 +1247,7 @@ class DefaultApiClient internal constructor(
                     if (idleMillis == null) {
                         channel.readAvailable(buffer, offset, length)
                     } else {
-                        kotlinx.coroutines.withTimeoutOrNull(idleMillis) {
+                        withClockDeadline(clock, idleMillis.milliseconds) {
                             channel.readAvailable(buffer, offset, length)
                         } ?: throw IdleTimedOut()
                     }
@@ -1489,6 +1486,21 @@ private class BodySourceContent(
         }
     }
 }
+
+/**
+ * Runs [block] until the clock passes [duration]: a clock that keeps its own deadlines decides when
+ * it expires (a test fake does), any other clock waits in real time. Null when the deadline passes first.
+ */
+private suspend fun <T> withClockDeadline(
+    clock: Clock,
+    duration: kotlin.time.Duration,
+    block: suspend () -> T,
+): T? =
+    if (clock is DeadlineClock) {
+        clock.withDeadlineOrNull(duration, block)
+    } else {
+        kotlinx.coroutines.withTimeoutOrNull(duration) { block() }
+    }
 
 /**
  * The end-to-end `timeout` of one [DefaultApiClient.sendRequest] call, measured

@@ -22,6 +22,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -5840,6 +5841,71 @@ class DefaultApiClientUnitTest {
                     assertEquals("abcd", text(byteStreamOf(response).readAll()), "the body outlived the 400 ms timeout")
                 }
             }
+    }
+
+    @Test
+    @Tag("clock004")
+    @DisplayName("a stalled streamed body fails once the injected clock passes its idle timeout")
+    fun aStalledStreamedBodyFailsOnceTheInjectedClockPassesItsIdleTimeout() {
+        RawServer
+            .serve { self, socket, _, _ ->
+                rawHead(socket, 200, "Transfer-Encoding: chunked")
+                rawChunk(socket, "ab")
+                self.awaitRelease()
+            }.use { server ->
+                runBlocking {
+                    val clock = FakeClock()
+                    val client =
+                        streamingClient(
+                            TransportOptions
+                                .builder()
+                                .clock(clock)
+                                .idleTimeout(300)
+                                .build(),
+                        )
+                    val response = client.sendStreaming("GET", server.url("/items/blob"), emptyMap(), null)
+                    assertEquals("ab", text(readExactly(response.body, 2)))
+                    val outcome = kotlinx.coroutines.CompletableDeferred<Result<Int>>()
+                    launch { outcome.complete(runCatching { response.body.read(ByteArray(8)) }) }
+                    clock.awaitDeadline()
+                    clock.advance(299.milliseconds)
+                    yield()
+                    assertFalse(outcome.isCompleted, "299 ms of silence is inside the 300 ms idle timeout")
+                    clock.advance(1.milliseconds)
+                    val failure = outcome.await().exceptionOrNull()
+                    assertInstanceOf(NetworkTimeoutException::class.java, failure)
+                    assertEquals(1, server.hits.get(), "a stalled body is not retried")
+                }
+            }
+    }
+
+    @Test
+    @Tag("clock006")
+    @DisplayName("the response header deadline of a streamed call fires when the injected clock passes it")
+    fun theResponseHeaderDeadlineOfAStreamedCallFiresWhenTheInjectedClockPassesIt() {
+        RawServer.serve { self, _, _, _ -> self.awaitRelease() }.use { silent ->
+            runBlocking {
+                val clock = FakeClock()
+                val client = streamingClient(TransportOptions.builder().clock(clock).build())
+                val outcome = kotlinx.coroutines.CompletableDeferred<Result<ApiStreamResponse>>()
+                launch {
+                    outcome.complete(
+                        runCatching {
+                            kotlinx.coroutines.withContext(CallSettings(1000L, 0)) {
+                                client.sendStreaming("GET", silent.url("/items/blob"), emptyMap(), null)
+                            }
+                        },
+                    )
+                }
+                clock.awaitDeadline()
+                clock.advance(999.milliseconds)
+                yield()
+                assertFalse(outcome.isCompleted, "999 ms of the 1000 ms header deadline have passed on the clock")
+                clock.advance(1.milliseconds)
+                val failure = outcome.await().exceptionOrNull()
+                assertInstanceOf(NetworkTimeoutException::class.java, failure)
+            }
+        }
     }
 
     @Test
