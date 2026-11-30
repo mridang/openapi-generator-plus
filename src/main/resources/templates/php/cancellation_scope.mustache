@@ -1,6 +1,8 @@
 {{>api_info}}
 namespace {{invokerPackage}};
 
+use Psr\Clock\ClockInterface;
+
 /**
  * The SDK's plumbing around {@see CancellationToken}: the cancellation of the call that is
  * running, the linking of the call and transport tokens, and the check that raises
@@ -18,7 +20,7 @@ final class CancellationScope
     /** @var \WeakMap<\Fiber<mixed, mixed, mixed, mixed>, CancellationToken>|null the token of the call running in each fiber */
     private static ?\WeakMap $inFibers = null;
 
-    /** @var \WeakMap<CancellationToken, float>|null the monotonic instant, in seconds, at which each token is cancelled */
+    /** @var \WeakMap<CancellationToken, array{ClockInterface, float}>|null the clock of each delayed token and the instant, in its seconds, at which it is cancelled */
     private static ?\WeakMap $deadlines = null;
 
     /** @var \WeakMap<CancellationToken, list<CancellationToken>>|null the tokens whose cancellation cancels each linked token */
@@ -35,7 +37,7 @@ final class CancellationScope
     public static function fired(CancellationToken $token): bool
     {
         $deadline = self::$deadlines !== null && isset(self::$deadlines[$token]) ? self::$deadlines[$token] : null;
-        if ($deadline !== null && hrtime(true) / 1e9 >= $deadline) {
+        if ($deadline !== null && (float) $deadline[0]->now()->format('U.u') >= $deadline[1]) {
             return true;
         }
         $sources = self::$sources !== null && isset(self::$sources[$token]) ? self::$sources[$token] : [];
@@ -62,15 +64,16 @@ final class CancellationScope
     }
 
     /**
-     * Cancels $token once $milliseconds have passed, measured on the monotonic clock from now.
-     * A later call replaces the delay. A seam for the SDK's tests, which have no other way to
-     * cancel a request in flight from a single thread.
+     * Cancels $token once $milliseconds have passed on $clock, counted from now. A later call
+     * replaces the delay. A seam for the SDK's tests, which have no other way to cancel a request
+     * in flight from a single thread.
      *
-     * @param int $milliseconds the delay, 0 to cancel at once
+     * @param int                 $milliseconds the delay, 0 to cancel at once
+     * @param ClockInterface|null $clock        the clock the delay is measured on, or null for the system clock
      *
      * @throws \InvalidArgumentException when the delay is negative
      */
-    public static function cancelAfter(CancellationToken $token, int $milliseconds): void
+    public static function cancelAfter(CancellationToken $token, int $milliseconds, ?ClockInterface $clock = null): void
     {
         if ($milliseconds < 0) {
             throw new \InvalidArgumentException(
@@ -78,11 +81,12 @@ final class CancellationScope
             );
         }
         if (self::$deadlines === null) {
-            /** @var \WeakMap<CancellationToken, float> $created */
+            /** @var \WeakMap<CancellationToken, array{ClockInterface, float}> $created */
             $created = new \WeakMap();
             self::$deadlines = $created;
         }
-        self::$deadlines[$token] = hrtime(true) / 1e9 + $milliseconds / 1000;
+        $clock ??= new SystemClock();
+        self::$deadlines[$token] = [$clock, (float) $clock->now()->format('U.u') + $milliseconds / 1000];
     }
 
     /**

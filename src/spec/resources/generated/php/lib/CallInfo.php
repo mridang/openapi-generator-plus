@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient;
 
+use Psr\Clock\ClockInterface;
+
 /**
  * What an operation call is about to do, handed to {@see CallHook::start()}.
  *
@@ -22,12 +24,14 @@ namespace PetstoreClient;
 final readonly class CallInfo
 {
     /**
-     * @param string $operationId   the operation id exactly as written in the OpenAPI document
-     * @param string $method        the upper-case HTTP method
-     * @param string $urlTemplate   the path template of the operation, without the server base path
-     * @param string $url           the request URL without query string and fragment
-     * @param string $serverAddress the host of the request URL, lower-case, without port and
-     *                              without the brackets of an IPv6 literal
+     * @param string               $operationId   the operation id exactly as written in the OpenAPI document
+     * @param string               $method        the upper-case HTTP method
+     * @param string               $urlTemplate   the path template of the operation, without the server base path
+     * @param string               $url           the request URL without query string and fragment
+     * @param string               $serverAddress the host of the request URL, lower-case, without port and
+     *                                            without the brackets of an IPv6 literal
+     * @param ClockInterface|null  $clock         the clock of the client making the call, which a hook reads
+     *                                            its durations from; null when the client has none
      */
     public function __construct(
         public string $operationId,
@@ -35,6 +39,7 @@ final readonly class CallInfo
         public string $urlTemplate,
         public string $url,
         public string $serverAddress,
+        public ?ClockInterface $clock = null,
     ) {
     }
 }

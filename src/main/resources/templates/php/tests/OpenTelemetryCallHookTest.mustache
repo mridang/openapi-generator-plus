@@ -9,6 +9,7 @@ use {{invokerPackage}}\Errors\NetworkTimeoutException;
 use {{invokerPackage}}\Errors\NotFoundException;
 use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\OpenTelemetryCallHook;
+use {{invokerPackage}}\Test\FakeClock;
 use {{invokerPackage}}\Test\HookTelemetry;
 use OpenTelemetry\API\Instrumentation\Configurator;
 use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
@@ -211,6 +212,27 @@ test('the duration histogram records one value in seconds per call with the span
     expect($point->sum)->toBeLessThan(5);
     expect($point->attributes->toArray())->toBe($exported[0]->getAttributes()->toArray());
 })->group('telemetry009');
+
+test('the duration histogram measures the call on the clock of the call, not the wall clock', function (): void {
+    [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
+    $clock = new FakeClock(1000.0);
+    $info = new CallInfo(
+        'findThings',
+        'GET',
+        '/things/{id}',
+        'https://api.example.com/things/7',
+        'api.example.com',
+        $clock
+    );
+    $headers = [];
+
+    $observer = OpenTelemetryCallHook::create($tracer, $meter)->start($info, $headers);
+    $clock->advance(3);
+    $observer?->finish(new CallOutcome(200, [], null));
+
+    $duration = HookTelemetry::histogram(HookTelemetry::metrics($reader, $metrics)['http.client.request.duration']);
+    expect($duration->sum)->toBe(3.0);
+})->group('telemetry015');
 
 test('the instrumentation scope is named after the published package and carries the SDK version', function (): void {
     [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();

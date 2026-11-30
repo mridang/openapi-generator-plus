@@ -127,7 +127,7 @@ These are answers to questions that come up often, each built from what the gene
 
 The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
 
-In PHP the clock is a PSR-20 `Psr\Clock\ClockInterface` and the wait is a `Sleeper`, set with `TransportOptions::builder()->clock(...)` and `->sleeper(...)`; the defaults are `SystemClock` and `SystemSleeper`, and `->jitter(false)` on the same builder turns jitter off. PSR-20 has no monotonic clock, so PHP reads call deadlines and the transport budget from the same injected clock as the wall-clock time.
+In PHP the clock is a PSR-20 `Psr\Clock\ClockInterface` and the wait is a `Sleeper`, set with `TransportOptions::builder()->clock(...)` and `->sleeper(...)`; the defaults are `SystemClock` and `SystemSleeper`, and `->jitter(false)` on the same builder turns jitter off. PSR-20 has no monotonic clock, so PHP reads call deadlines and the transport budget from the same injected clock as the wall-clock time. `CallInfo` takes an optional trailing `$clock`, which the OpenTelemetry hook reads, and `CancellationScope::cancelAfter()` takes an optional clock as its last argument. The Symfony idle timeout of a streamed body stays on real time.
 
 ```php
 use Psr\Clock\ClockInterface;
@@ -204,7 +204,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
-- The injected clock does not reach the deadline of a `CancellationToken` (`CancellationScope` reads `hrtime`), nor the OpenTelemetry hook's call timing. Both keep the system monotonic clock.
+- `CancellationScope::cancelAfter()` measures its delay on the clock passed as its last argument, which defaults to the system clock, so pass the client's clock explicitly to follow it. The OpenTelemetry hook measures on the client's clock when the client has one (`CallInfo::$clock`), and on the system clock otherwise.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - The generated README states that the Symfony serializer takes `int64` values through `float`, so values above 2^53 may lose precision on 64-bit PHP. See Under review.
 - A bare `number` (and `format: float` or `double`) is a `float`, so `0.1 + 0.2` is not exact. `format: decimal` is an exact `BigDecimal`, also inside a `oneOf` or `anyOf` variant decoded from a response (#188); a decimal in a non-discriminated `oneOf` or an `anyOf` held in a model field is still read from its `float`.

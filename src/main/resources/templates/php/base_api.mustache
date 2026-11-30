@@ -988,7 +988,8 @@ class BaseApi
                     $method,
                     $urlTemplate ?? '',
                     self::urlWithoutQuery($url),
-                    self::serverAddress($url)
+                    self::serverAddress($url),
+                    $this->apiClient instanceof AbstractApiClient ? $this->apiClient->clock() : null
                 ),
                 $initialHeaders
             );
