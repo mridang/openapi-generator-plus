@@ -527,6 +527,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
   # Tuple models (a prefixItems array) are a native tuple on the wire as a JSON
   # array of exactly their arity; a length other than that is refused.
   describe "tuple models" do
+    @tag bhv: "serializationobject012"
     test "a GeoPoint tuple encodes to a JSON array and decodes back to an equal tuple" do
       point = {1.5, 2.5, "north"}
       json = point |> PetstoreClient.Models.GeoPoint.serialize() |> Jason.encode!()
@@ -534,18 +535,21 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert PetstoreClient.ObjectSerializer.deserialize(json, "GeoPoint") == point
     end
 
+    @tag bhv: "serializationobject012"
     test "a GeoPoint tuple is written as its elements in index order" do
       json = {1.5, 2.5, "north"} |> PetstoreClient.Models.GeoPoint.serialize() |> Jason.encode!()
 
       assert Jason.decode!(json) == [1.5, 2.5, "north"]
     end
 
+    @tag bhv: "serializationobject012"
     test "a JSON array shorter than the tuple arity is rejected with a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationError, fn ->
         PetstoreClient.ObjectSerializer.deserialize(~s([1.5,2.5]), "GeoPoint")
       end
     end
 
+    @tag bhv: "serializationobject012"
     test "a JSON array longer than the tuple arity is rejected with a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationError, fn ->
         PetstoreClient.ObjectSerializer.deserialize(~s([1.5,2.5,"north","extra"]), "GeoPoint")
@@ -2574,7 +2578,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
           "Pet"
         )
 
-      assert decoded.location == [1.5, 2.5, "label"]
+      assert decoded.location == {1.5, 2.5, "label"}
     end
 
     @tag bhv: "models700"

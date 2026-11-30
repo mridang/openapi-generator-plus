@@ -3088,9 +3088,10 @@ class ObjectSerializerTest {
       assertTrue(serializer.serialize(pet).contains("\"location\":[1.5,2.5,\"north\"]"));
     }
 
+    @Tag("serializationobject012")
     @Test
     @DisplayName("a tuple model encodes as a JSON array in index order and decodes back equal")
-    void aTupleModelEncodesAsAJsonArrayInIndexOrderAndDecodesBackEqual() {
+    void tupleModelEncodesAsAJsonArrayInIndexOrderAndDecodesBackEqual() {
       String json = "[1.5,2.5,\"north\"]";
       com.example.petstore.models.GeoPoint point =
           java.util.Objects.requireNonNull(
@@ -3103,9 +3104,10 @@ class ObjectSerializerTest {
       assertEquals(point, again);
     }
 
+    @Tag("serializationobject012")
     @Test
     @DisplayName("a tuple model rejects a JSON array shorter or longer than its arity")
-    void aTupleModelRejectsAJsonArrayShorterOrLongerThanItsArity() {
+    void tupleModelRejectsAJsonArrayShorterOrLongerThanItsArity() {
       for (String json : new String[] {"[]", "[1.5,2.5]", "[1.5,2.5,\"north\",7]"}) {
         assertThrowsExactly(
             SerializationException.class,

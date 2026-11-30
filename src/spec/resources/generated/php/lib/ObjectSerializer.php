@@ -417,7 +417,7 @@ class ObjectSerializer
             return self::sanitizeForSerialization($items);
         }
 
-        if (self::isTupleValue($data)) {
+        if (is_object($data) && self::isTupleValue($data)) {
             return self::tupleToWire($data);
         }
 

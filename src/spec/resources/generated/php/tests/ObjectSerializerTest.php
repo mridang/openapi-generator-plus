@@ -35,17 +35,17 @@ test('a geo point tuple round-trips through a JSON array with its elements in or
 
     expect(json_decode($json, true, 512, JSON_THROW_ON_ERROR))->toBe([1.5, -2.25, 'north']);
     expect(ObjectSerializer::deserialize($json, GeoPoint::class))->toEqual($point);
-})->group('serializationtuple');
+})->group('serializationobject012');
 
 test('a geo point tuple refuses a JSON array with fewer elements than its arity', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25]', GeoPoint::class))
         ->toThrow(SerializationException::class);
-})->group('serializationtuple');
+})->group('serializationobject012');
 
 test('a geo point tuple refuses a JSON array with more elements than its arity', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25,"north",7]', GeoPoint::class))
         ->toThrow(SerializationException::class);
-})->group('serializationtuple');
+})->group('serializationobject012');
 
 // -- content cookie bytes --
 
@@ -1706,7 +1706,7 @@ test('a tuple of prefix items keeps its mixed items in order', function (): void
         Pet::class
     );
 
-    expect($pet->location)->toBeInstanceOf(\Ds\Vector::class);
+    expect($pet->location)->toBeInstanceOf(GeoPoint::class);
     expect($pet->location?->toArray())->toBe([1.5, 2.5, 'here']);
     expect(ObjectSerializer::serialize($pet))->toContain('"location":[1.5,2.5,"here"]');
 })->group('serializationobject012');

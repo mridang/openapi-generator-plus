@@ -201,6 +201,9 @@ public enum {{classname}} {
  *
 {{/description}}
  * <p>Encoded as a JSON array of exactly {{vendorExtensions.tupleArity}} elements, in index order.
+{{#vars}}
+ * @param {{name}} the element at index {{vendorExtensions.tupleIndex}}
+{{/vars}}
  */
 @com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{classname}}.{{classname}}Serializer.class)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{classname}}.{{classname}}Deserializer.class)

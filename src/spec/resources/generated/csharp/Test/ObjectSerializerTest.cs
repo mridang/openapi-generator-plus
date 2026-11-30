@@ -23,6 +23,7 @@ public static class ObjectSerializerTest
         [Fact(
             DisplayName = "a GeoPoint tuple round-trips through a JSON array of its elements in index order"
         )]
+        [Trait("bhv", "serializationobject012")]
         public void GeoPointTupleRoundTripsThroughAJsonArrayOfItsElementsInIndexOrder()
         {
             var serializer = new ObjectSerializer();
@@ -38,6 +39,7 @@ public static class ObjectSerializerTest
         [Fact(
             DisplayName = "a GeoPoint tuple rejects a JSON array whose length is not its element count"
         )]
+        [Trait("bhv", "serializationobject012")]
         public void GeoPointTupleRejectsAJsonArrayWhoseLengthIsNotItsElementCount()
         {
             var serializer = new ObjectSerializer();

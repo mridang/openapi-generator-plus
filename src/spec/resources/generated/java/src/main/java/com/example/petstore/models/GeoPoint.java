@@ -8,7 +8,13 @@
 
 package com.example.petstore.models;
 
-/** Encoded as a JSON array of exactly 3 elements, in index order. */
+/**
+ * Encoded as a JSON array of exactly 3 elements, in index order.
+ *
+ * @param item0 the element at index 0
+ * @param item1 the element at index 1
+ * @param item2 the element at index 2
+ */
 @com.fasterxml.jackson.databind.annotation.JsonSerialize(using = GeoPoint.GeoPointSerializer.class)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = GeoPoint.GeoPointDeserializer.class)
