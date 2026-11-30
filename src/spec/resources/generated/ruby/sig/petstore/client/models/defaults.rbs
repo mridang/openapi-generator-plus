@@ -42,7 +42,7 @@ module Petstore::Client::Models
     attr_reader dates: Array[Date]?
     attr_reader stamps: Array[Time]?
     attr_reader categories: Array[Category]?
-    attr_reader modes: Array[String]?
+    attr_reader modes: Array[Defaults::ModesEnum]?
     attr_reader amounts: Array[BigDecimal]?
   end
 end

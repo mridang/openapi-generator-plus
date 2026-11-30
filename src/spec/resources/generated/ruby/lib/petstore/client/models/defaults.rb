@@ -118,7 +118,7 @@ module Petstore::Client
         dates: 'Array<Date>',
         stamps: 'Array<Time>',
         categories: 'Array<Category>',
-        modes: 'Defaults::ModesEnum',
+        modes: 'Array<Defaults::ModesEnum>',
         amounts: 'Array<BigDecimal>'
       }.freeze
 
@@ -213,7 +213,7 @@ module Petstore::Client
       attribute :dates, Types::Any.optional.meta(omittable: true).default([Date.iso8601('2024-01-02').freeze, Date.iso8601('2024-03-04').freeze].freeze)
       attribute :stamps, Types::Any.optional.meta(omittable: true).default([Time.iso8601('2024-01-02T03:04:05.000+00:00').freeze].freeze)
       attribute :categories, Types::Any.optional.meta(omittable: true).default([Category.new(id: 1, name: 'first')].freeze)
-      attribute :modes, Types::Any.optional.meta(omittable: true)
+      attribute :modes, Types::Any.optional.meta(omittable: true).default([Defaults::ModesEnum::LOW, Defaults::ModesEnum::HIGH].freeze)
       attribute :amounts, Types::Any.optional.meta(omittable: true).default([1.5, 2.25].freeze)
     end
   end

@@ -1230,6 +1230,33 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return enumType + "::" + member;
     }
 
+    /**
+     * An array of an inline enum is typed as an array of the enum class the model declares
+     * ({@code Array<Model::ModelEnum>}), and the enum class is emitted inside the model.
+     */
+    @Override
+    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
+        super.postProcessModelProperty(model, property);
+        if (markInlineEnumArray(model, property) != null) {
+            /* The enum's members keep the scalar type; the property is the array. */
+            property.vendorExtensions.put("enumMemberType", property.dataType);
+            property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
+                    ? "Set<" : "Array<") + model.classname + "::" + property.enumName + ">";
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        return currentModelClassname() + "::" + items.datatypeWithEnum;
+    }
+
     /** A {@code Date}, as {@code ObjectSerializer} decodes a {@code date}. */
     @Override
     protected String formatDateDefault(final java.time.LocalDate date) {
