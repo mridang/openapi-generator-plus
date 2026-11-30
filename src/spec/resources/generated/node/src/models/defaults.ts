@@ -11,6 +11,7 @@ import { Expose, Type, Transform } from "class-transformer";
 import {
   reattachAdditionalProperties,
   decodePlainNumber,
+  decodePlainNumberArray,
   plainDate,
 } from "../object-serializer.js";
 import { Decimal } from "../brand.js";
@@ -50,6 +51,8 @@ export class Defaults {
     "dates",
     "stamps",
     "categories",
+    "modes",
+    "amounts",
   ]);
 
   /**
@@ -128,6 +131,15 @@ export class Defaults {
   readonly categories?: Array<Category> = [
     new Category({ id: 1, name: "first" }),
   ];
+  @Expose({ name: "modes" })
+  readonly modes?: DefaultsModesEnum;
+  @Expose({ name: "amounts" })
+  /* Each element of an array of decimals is a JSON number: decode keeps its
+   * exact text (no float coercion) and rejects a quoted string. */
+  @Transform(({ obj }) => decodePlainNumberArray(obj, "amounts"), {
+    toClassOnly: true,
+  })
+  readonly amounts?: Array<Decimal>;
 
   constructor(data?: Partial<Defaults>) {
     Object.assign(
@@ -206,6 +218,12 @@ export class Defaults {
       this.categories = Object.freeze([
         ...this.categories,
       ]) as typeof this.categories;
+    }
+    if (Array.isArray(this.modes)) {
+      this.modes = Object.freeze([...this.modes]) as typeof this.modes;
+    }
+    if (Array.isArray(this.amounts)) {
+      this.amounts = Object.freeze([...this.amounts]) as typeof this.amounts;
     }
   }
 
@@ -300,6 +318,15 @@ export class Defaults {
       !((this.dates as unknown) instanceof Set)
     ) {
       throw new TypeError(`dates must be an array, got ${typeof this.dates}`);
+    }
+    if (
+      this.amounts != null &&
+      !Array.isArray(this.amounts) &&
+      !((this.amounts as unknown) instanceof Set)
+    ) {
+      throw new TypeError(
+        `amounts must be an array, got ${typeof this.amounts}`,
+      );
     }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
@@ -470,6 +497,14 @@ export class Defaults {
     ) {
       return false;
     }
+    if (!Defaults.__deepEquals(this.modes, (other as Defaults).modes)) {
+      return false;
+    }
+    if (
+      !Defaults.__deepEquals(this.amounts, (other as Defaults).amounts, true)
+    ) {
+      return false;
+    }
     return true;
   }
 
@@ -563,3 +598,10 @@ export const DefaultsModeEnum = {
 } as const;
 export type DefaultsModeEnum =
   (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum];
+export const DefaultsModesEnum = {
+  Low: "low",
+  Medium: "medium",
+  High: "high",
+} as const;
+export type DefaultsModesEnum =
+  (typeof DefaultsModesEnum)[keyof typeof DefaultsModesEnum];

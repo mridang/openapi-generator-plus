@@ -42,6 +42,35 @@ enum DefaultsModeEnum {
   String toString() => value;
 }
 
+/// Typed enum for Defaults.modes.
+enum DefaultsModesEnum {
+  /// Represents the value 'low'.
+  low('low'),
+
+  /// Represents the value 'medium'.
+  medium('medium'),
+
+  /// Represents the value 'high'.
+  high('high');
+
+  final String value;
+  const DefaultsModesEnum(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static DefaultsModesEnum fromJson(String value) {
+    return DefaultsModesEnum.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () =>
+          throw ArgumentError('Unknown DefaultsModesEnum value: $value'),
+    );
+  }
+
+  String toJson() => value;
+
+  @override
+  String toString() => value;
+}
+
 class Defaults {
   final int? retries;
 
@@ -77,6 +106,10 @@ class Defaults {
 
   final List<Category>? categories;
 
+  final List<DefaultsModesEnum>? modes;
+
+  final List<Decimal>? amounts;
+
   const Defaults({
     this.retries = 3,
     /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
@@ -103,6 +136,11 @@ class Defaults {
     this.dates,
     this.stamps,
     this.categories = const <Category>[Category(id: 1, name: 'first')],
+    this.modes = const <DefaultsModesEnum>[
+      DefaultsModesEnum.low,
+      DefaultsModesEnum.high,
+    ],
+    this.amounts,
   });
 
   /// Creates a [Defaults] from a JSON map.
@@ -238,6 +276,25 @@ class Defaults {
                     )
                   : null)
             : const <Category>[Category(id: 1, name: 'first')],
+        modes: json.containsKey('modes')
+            ? (json['modes'] != null
+                  ? deserializeArray(
+                      json['modes'] as List,
+                      (e) => DefaultsModesEnum.fromJson(e as String),
+                    )
+                  : null)
+            : const <DefaultsModesEnum>[
+                DefaultsModesEnum.low,
+                DefaultsModesEnum.high,
+              ],
+        amounts: json.containsKey('amounts')
+            ? (json['amounts'] != null
+                  ? deserializeArray(
+                      json['amounts'] as List,
+                      (e) => readDecimalValue(e),
+                    )
+                  : null)
+            : <Decimal>[Decimal.parse('1.5'), Decimal.parse('2.25')],
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Defaults: $e', e);
@@ -313,6 +370,12 @@ class Defaults {
         categories?.map((e) => e.toJson()),
       );
     }
+    if (modes != null) {
+      json['modes'] = wireListOrNull(modes, modes?.map((e) => e.toJson()));
+    }
+    if (amounts != null) {
+      json['amounts'] = wireListOrNull(amounts, amounts);
+    }
     return json;
   }
 
@@ -339,6 +402,8 @@ class Defaults {
     Object? dates = copyUnset,
     Object? stamps = copyUnset,
     Object? categories = copyUnset,
+    Object? modes = copyUnset,
+    Object? amounts = copyUnset,
   }) {
     return Defaults(
       retries: copyField<int>(retries, this.retries),
@@ -358,6 +423,8 @@ class Defaults {
       dates: copyField<List<DateTime>>(dates, this.dates),
       stamps: copyField<List<DateTime>>(stamps, this.stamps),
       categories: copyField<List<Category>>(categories, this.categories),
+      modes: copyField<List<DefaultsModesEnum>>(modes, this.modes),
+      amounts: copyField<List<Decimal>>(amounts, this.amounts),
     );
   }
 
@@ -385,7 +452,9 @@ class Defaults {
         const DeepCollectionEquality().equals(swatches, other.swatches) &&
         const DeepCollectionEquality().equals(dates, other.dates) &&
         const DeepCollectionEquality().equals(stamps, other.stamps) &&
-        const DeepCollectionEquality().equals(categories, other.categories);
+        const DeepCollectionEquality().equals(categories, other.categories) &&
+        const DeepCollectionEquality().equals(modes, other.modes) &&
+        const DeepCollectionEquality().equals(amounts, other.amounts);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -412,6 +481,8 @@ class Defaults {
     const DeepCollectionEquality().hash(dates),
     const DeepCollectionEquality().hash(stamps),
     const DeepCollectionEquality().hash(categories),
+    const DeepCollectionEquality().hash(modes),
+    const DeepCollectionEquality().hash(amounts),
   ]);
 
   /// Dumps every field; lists, maps
@@ -420,5 +491,5 @@ class Defaults {
   /// unchanged.
   @override
   String toString() =>
-      'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits, since: $since, swatches: $swatches, dates: $dates, stamps: $stamps, categories: $categories)';
+      'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits, since: $since, swatches: $swatches, dates: $dates, stamps: $stamps, categories: $categories, modes: $modes, amounts: $amounts)';
 }

@@ -769,6 +769,16 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return null;
     }
 
+    /**
+     * Not rendered: Node's decimal.js Decimal class's decimal type has no literal of a bare number, so an element default
+     * would not compile (D225).
+     */
+    @Override
+    @Nullable
+    protected String formatDecimalDefault(final java.math.BigDecimal value) {
+        return null;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String formatEnumDefault(final String enumType, final String member) {

@@ -776,6 +776,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The call a date or date-time default is written with; it has no const form. */
     private static final String DATE_TIME_PARSE = "DateTime.parse(";
 
+    /** The call a decimal default is written with; it has no const form either. */
+    private static final String DECIMAL_PARSE = "Decimal.parse(";
+
     /** {@inheritDoc} */
     @Override
     protected String formatEnumDefault(final String enumType, final String member) {
@@ -817,7 +820,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return;
         }
         property.vendorExtensions.put("decodeDefault", literal);
-        if (literal.contains(DATE_TIME_PARSE)) {
+        if (literal.contains(DATE_TIME_PARSE) || literal.contains(DECIMAL_PARSE)) {
             property.defaultValue = null;
         }
     }
@@ -864,7 +867,86 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         tagDecimal(property);
         propagateEnumRefBackingType(property);
         tagRequiredNullable(property);
+        typeInlineEnumArray(model, property);
         tagDecodeDefault(property);
+    }
+
+    /**
+     * An array whose elements are an inline enum is typed as a list of the enum the model
+     * declares, {@code List<ModelXEnum>}, like an array of a referenced enum (D225). The
+     * container stops being an enum itself, so its field and codec are the container ones and
+     * its items are enum references; the model still declares the enum class, which the
+     * template keys on {@code dartEnumClass}.
+     */
+    private static void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+        if (!property.isEnum) {
+            return;
+        }
+        property.vendorExtensions.put("dartEnumClass", true);
+        final CodegenProperty items = property.items;
+        if (!property.isContainer || items == null || items.allowableValues == null
+                || property.enumName == null) {
+            return;
+        }
+        final String enumType = model.classname + property.enumName;
+        if (property.allowableValues == null) {
+            property.allowableValues = items.allowableValues;
+        }
+        property.isEnum = false;
+        /* Written as a reference to a declared enum, as an array of a referenced enum is. */
+        items.isEnumRef = true;
+        items.isEnum = false;
+        items.isPrimitiveType = false;
+        items.dataType = enumType;
+        final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
+        property.dataType = (unique ? "Set<" : "List<") + enumType + ">";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDecimalDefault(final java.math.BigDecimal value) {
+        /* A Decimal is parsed from its text, so the element keeps the digits the spec wrote. */
+        return DECIMAL_PARSE + "'" + value.toPlainString() + "')";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String containerDefaultLiteral(final String literal) {
+        /* A literal holding a Decimal or a DateTime is parsed, so it cannot be const; the
+         * decoder applies it (tagDecodeDefault). */
+        return literal.contains(DATE_TIME_PARSE) || literal.contains(DECIMAL_PARSE)
+                ? literal : "const " + literal;
+    }
+
+    /**
+     * The model whose properties are being built, so an inline enum element names the enum
+     * the model declares ({@code <Model><Name>Enum}) when its default is rendered.
+     */
+    private String currentModelClassname = "";
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    public CodegenModel fromModel(final String name, final Schema schema) {
+        final String enclosing = currentModelClassname;
+        currentModelClassname = toModelName(name);
+        try {
+            return super.fromModel(name, schema);
+        } finally {
+            currentModelClassname = enclosing;
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        return currentModelClassname + items.datatypeWithEnum;
     }
 
     /**

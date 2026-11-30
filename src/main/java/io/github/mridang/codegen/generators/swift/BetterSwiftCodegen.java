@@ -1206,6 +1206,16 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return "[" + String.join(", ", elements) + "]";
     }
 
+    /**
+     * Not rendered: Swift's ExactDecimal, which takes only integer literals's decimal type has no literal of a bare number, so an element default
+     * would not compile (D225).
+     */
+    @Override
+    @Nullable
+    protected String formatDecimalDefault(final java.math.BigDecimal value) {
+        return null;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String formatEnumDefault(final String enumType, final String member) {

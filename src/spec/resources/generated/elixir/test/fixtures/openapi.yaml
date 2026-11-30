@@ -3747,6 +3747,26 @@ components:
           default:
             - id: 1
               name: first
+        # Array defaults whose elements are an inline enum or a decimal (D225 follow-up).
+        modes:
+          type: array
+          items:
+            type: string
+            enum:
+              - low
+              - medium
+              - high
+          default:
+            - low
+            - high
+        amounts:
+          type: array
+          items:
+            type: number
+            format: decimal
+          default:
+            - 1.5
+            - 2.25
 
     # Named string enum used as the leaf of a nested container (array<map<enum>>)
     # to exercise enum-leaf deep deserialization (must not be routed through the

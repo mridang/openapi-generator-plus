@@ -14,7 +14,11 @@ import (
 	"fmt"
 	"time"
 
+	"petstore/pkg/internal/exactdecimal"
+
 	"cloud.google.com/go/civil"
+
+	"github.com/shopspring/decimal"
 )
 
 // Defaults is a model class generated from the OpenAPI schema.
@@ -80,24 +84,88 @@ func (v DefaultsModeEnum) MarshalJSON() ([]byte, error) {
 	return nil, fmt.Errorf("unexpected value %v for enum DefaultsModeEnum", string(v))
 }
 
+// DefaultsModesEnum is the typed enum for Defaults.Modes.
+type DefaultsModesEnum string
+
+const (
+	DefaultsModesEnumLow    DefaultsModesEnum = "low"
+	DefaultsModesEnumMedium DefaultsModesEnum = "medium"
+	DefaultsModesEnumHigh   DefaultsModesEnum = "high"
+)
+
+// AllDefaultsModesEnumValues returns all allowed values.
+func AllDefaultsModesEnumValues() []DefaultsModesEnum {
+	return []DefaultsModesEnum{
+		DefaultsModesEnumLow,
+		DefaultsModesEnumMedium,
+		DefaultsModesEnumHigh,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values.
+func (v DefaultsModesEnum) IsValid() bool {
+	for _, allowed := range AllDefaultsModesEnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum, so the shared stringify
+// helper renders the value rather than the fmt-default "%v" of a pointer.
+func (v DefaultsModesEnum) String() string {
+	return string(v)
+}
+
+// UnmarshalJSON validates the value is one of the declared
+// enum members at deserialise time.
+func (v *DefaultsModesEnum) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := DefaultsModesEnum(raw)
+	for _, allowed := range AllDefaultsModesEnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum DefaultsModesEnum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v DefaultsModesEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllDefaultsModesEnumValues() {
+		if allowed == v {
+			return marshalJSON(string(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum DefaultsModesEnum", string(v))
+}
+
 type Defaults struct {
-	Retries    *int32            `json:"retries,omitempty"`
-	Mode       *DefaultsModeEnum `json:"mode,omitempty"`
-	Label      *string           `json:"label"`
-	Greeting   *string           `json:"greeting,omitempty"`
-	Swatch     *Swatch           `json:"swatch,omitempty"`
-	Ratio      *float64          `json:"ratio,omitempty"`
-	Scale      *float32          `json:"scale,omitempty"`
-	Weight     *float64          `json:"weight,omitempty"`
-	Ceiling    *int64            `json:"ceiling,omitempty"`
-	Enabled    *bool             `json:"enabled,omitempty"`
-	Tags       *[]string         `json:"tags,omitempty"`
-	Limits     *map[string]int32 `json:"limits,omitempty"`
-	Since      *civil.Date       `json:"since,omitempty"`
-	Swatches   *[]Swatch         `json:"swatches,omitempty"`
-	Dates      *[]civil.Date     `json:"dates,omitempty"`
-	Stamps     *[]DateTime       `json:"stamps,omitempty"`
-	Categories *[]Category       `json:"categories,omitempty"`
+	Retries    *int32             `json:"retries,omitempty"`
+	Mode       *DefaultsModeEnum  `json:"mode,omitempty"`
+	Label      *string            `json:"label"`
+	Greeting   *string            `json:"greeting,omitempty"`
+	Swatch     *Swatch            `json:"swatch,omitempty"`
+	Ratio      *float64           `json:"ratio,omitempty"`
+	Scale      *float32           `json:"scale,omitempty"`
+	Weight     *float64           `json:"weight,omitempty"`
+	Ceiling    *int64             `json:"ceiling,omitempty"`
+	Enabled    *bool              `json:"enabled,omitempty"`
+	Tags       *[]string          `json:"tags,omitempty"`
+	Limits     *map[string]int32  `json:"limits,omitempty"`
+	Since      *civil.Date        `json:"since,omitempty"`
+	Swatches   *[]Swatch          `json:"swatches,omitempty"`
+	Dates      *[]civil.Date      `json:"dates,omitempty"`
+	Stamps     *[]DateTime        `json:"stamps,omitempty"`
+	Categories *[]Category        `json:"categories,omitempty"`
+	Modes      *DefaultsModesEnum `json:"modes,omitempty"`
+	Amounts    *[]decimal.Decimal `json:"amounts,omitempty"`
 }
 
 // Equal reports whether this Defaults is value-equal to other.
@@ -332,6 +400,30 @@ func (o Defaults) WithoutCategories() Defaults {
 	return o
 }
 
+// WithModes returns a copy of the model with Modes replaced; the receiver is unchanged.
+func (o Defaults) WithModes(value DefaultsModesEnum) Defaults {
+	o.Modes = &value
+	return o
+}
+
+// WithoutModes returns a copy of the model with Modes left unset; the receiver is unchanged.
+func (o Defaults) WithoutModes() Defaults {
+	o.Modes = nil
+	return o
+}
+
+// WithAmounts returns a copy of the model with Amounts replaced; the receiver is unchanged.
+func (o Defaults) WithAmounts(value []decimal.Decimal) Defaults {
+	o.Amounts = &value
+	return o
+}
+
+// WithoutAmounts returns a copy of the model with Amounts left unset; the receiver is unchanged.
+func (o Defaults) WithoutAmounts() Defaults {
+	o.Amounts = nil
+	return o
+}
+
 // NewDefaults creates a new Defaults instance.
 func NewDefaults() *Defaults {
 	var defaultRetries int32 = 3
@@ -351,6 +443,7 @@ func NewDefaults() *Defaults {
 	var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
 	var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
 	var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
+	var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
 	return &Defaults{
 		Retries:    &defaultRetries,
 		Mode:       &defaultMode,
@@ -369,13 +462,22 @@ func NewDefaults() *Defaults {
 		Dates:      &defaultDates,
 		Stamps:     &defaultStamps,
 		Categories: &defaultCategories,
+		Amounts:    &defaultAmounts,
 	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Defaults) MarshalJSON() ([]byte, error) {
 	type Alias Defaults
-	return marshalJSON((Alias)(o))
+	b, err := marshalJSON((Alias)(o))
+	if err != nil {
+		return nil, err
+	}
+	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
+	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "amounts", Value: o.Amounts}); err != nil {
+		return nil, err
+	}
+	return b, nil
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
@@ -476,6 +578,16 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
+	if value, ok := members["modes"]; ok {
+		if err := unmarshalValue(value, &out.Modes); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["amounts"]; ok {
+		if err := decodeChecked(value, &out.Amounts, "amounts", checkDecimalNumber); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
 	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
@@ -547,6 +659,10 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	if _, ok := members["categories"]; !ok {
 		var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
 		out.Categories = &defaultCategories
+	}
+	if _, ok := members["amounts"]; !ok {
+		var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
+		out.Amounts = &defaultAmounts
 	}
 	*o = out
 	return nil
