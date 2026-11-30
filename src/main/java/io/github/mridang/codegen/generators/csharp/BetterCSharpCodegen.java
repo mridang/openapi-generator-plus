@@ -1975,6 +1975,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                                     Boolean.TRUE.equals(
                                             modelMap.getModel().vendorExtensions.get("isTuple")));
         }
+        result.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
         final Set<String> tupleTypes = tupleTypeStrings();
 
         final Set<String> deprecatedModels = new HashSet<>();

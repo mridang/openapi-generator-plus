@@ -320,6 +320,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_FILE, "go", "internal/digestseam/digestseam.go", "go digest test seam, internal to the module");
     allow(ALLOWED_EXTRA, "go", "protoduration", "go protobuf-JSON duration codec, internal to the module");
     allow(ALLOWED_EXTRA, "go", "exactdecimal", "go exact decimal codec, internal to the module");
+    allow(ALLOWED_EXTRA, "go", "tuple", "go generic TupleN types with a JSON array codec; go has no native tuple (#85)");
     allow(ALLOWED_EXTRA, "swift", "exactdecimal", "swift exact decimal type that keeps the scale (D204)");
     allow(ALLOWED_EXTRA, "dart", "cancellationtoken", "client-level cancellation (D202)");
     allow(ALLOWED_EXTRA, "elixir", "cancellationtoken", "client-level cancellation (D202)");
