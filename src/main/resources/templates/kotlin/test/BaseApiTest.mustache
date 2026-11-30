@@ -10,8 +10,6 @@ import {{apiPackage}}.options.FindPetsByStatusOptions
 import {{apiPackage}}.options.ListPetCatalogOptions
 import {{apiPackage}}.options.ListPetFeedOptions
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -547,7 +545,7 @@ class BaseApiTest {
     @DisplayName("bhvMisc177 a default Content Type header in any letter case is not sent when the request has no body")
     fun bhvMisc177ADefaultContentTypeHeaderInAnyLetterCaseIsNotSentWhenTheRequestHasNoBody() = runBlocking<Unit> {
         var sent: io.ktor.http.Headers? = null
-        val engine = MockEngine { request ->
+        val engine = FakeEngine { request ->
             sent = request.headers
             respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
         }
@@ -694,7 +692,7 @@ class BaseApiTest {
     @DisplayName("bhvRetries032 a stream body is never retried")
     fun bhvRetries032AStreamBodyIsNeverRetried() {
         var requests = 0
-        val engine = MockEngine { _ ->
+        val engine = FakeEngine { _ ->
             requests++
             respond("{}", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
         }
@@ -766,7 +764,7 @@ class BaseApiTest {
     @DisplayName("bhvMisc227 a network error before any response is retried so a dropped connection sends again")
     fun bhvMisc227ANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain() = runBlocking<Unit> {
         var hits = 0
-        val engine = MockEngine { _ ->
+        val engine = FakeEngine { _ ->
             hits++
             if (hits == 1) throw java.io.IOException("connection dropped")
             respond("ok", HttpStatusCode.OK)
@@ -779,7 +777,7 @@ class BaseApiTest {
     @DisplayName("bhvMisc228 an unparseable Retry After header is ignored and the retry uses the normal backoff delay")
     fun bhvMisc228AnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay() = runBlocking<Unit> {
         var hits = 0
-        val engine = MockEngine { _ ->
+        val engine = FakeEngine { _ ->
             hits++
             if (hits == 1) {
                 respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "soon"))
@@ -823,7 +821,7 @@ class BaseApiTest {
 
     private fun statusClient(vararg statuses: Int, clock: FakeClock = FakeClock()): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
         val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
-        val engine = MockEngine { request ->
+        val engine = FakeEngine { request ->
             seen.add(request)
             val status = statuses[minOf(seen.size - 1, statuses.size - 1)]
             respond("{}", HttpStatusCode.fromValue(status), headersOf("Content-Type", "application/json"))
@@ -1023,7 +1021,7 @@ class BaseApiTest {
         @DisplayName("bhvMisc166 a call that disables its deadline is not cut short while it waits to retry")
         fun bhvMisc166ACallThatDisablesItsDeadlineIsNotCutShortWhileItWaitsToRetry() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
-            val engine = MockEngine { request ->
+            val engine = FakeEngine { request ->
                 seen.add(request)
                 respond(
                     "{}",
@@ -1090,7 +1088,7 @@ class BaseApiTest {
         @DisplayName("bhvOptions055 a call made without per call options keeps the client timeout retry limit and headers")
         fun callWithoutPerCallOptionsKeepsTheClientSettings() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
-            val engine = MockEngine { request ->
+            val engine = FakeEngine { request ->
                 seen.add(request)
                 respond(
                     "{}",
@@ -1120,7 +1118,7 @@ class BaseApiTest {
         fun bhvMisc050PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue() {
             fun retryingClient(): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
                 val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
-                val engine = MockEngine { request ->
+                val engine = FakeEngine { request ->
                     seen.add(request)
                     respond(
                         "{}",
@@ -2984,7 +2982,7 @@ class BaseApiTest {
     /* A transport that retries (two retries, no waiting) over a mock engine with the HttpTimeout plugin. */
     private fun retryingClient(vararg statuses: Int): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
         val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
-        val engine = MockEngine { request ->
+        val engine = FakeEngine { request ->
             seen.add(request)
             val status = statuses[minOf(seen.size - 1, statuses.size - 1)]
             respond("{}", HttpStatusCode.fromValue(status), headersOf("Content-Type", "application/json"))
@@ -3184,7 +3182,7 @@ class BaseApiTest {
         @Test
         @DisplayName("bhvHooks014 finish gets the timeout error when the end to end budget runs out")
         fun finishGetsTheTimeout() {
-            val engine = MockEngine {
+            val engine = FakeEngine {
                 kotlinx.coroutines.delay(10_000)
                 respond("{}")
             }
