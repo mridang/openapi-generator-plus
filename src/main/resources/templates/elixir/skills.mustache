@@ -585,7 +585,7 @@ Each API group is exposed as a typed field on the client (e.g., `client.{{#apiIn
 
 Models are generated as Elixir structs under the `{{moduleName}}.Models` namespace. A property the spec marks required (and that has no default) is an enforced key: the struct cannot be built without it.
 
-{{#models}}{{#model}}{{#-first}}
+{{#models}}{{#model}}{{#-first}}{{^vendorExtensions.isTuple}}
 ```elixir file
 defmodule ModelCopy do
   def copy_of(%{{moduleName}}.Models.{{classname}}{} = model) do
@@ -597,7 +597,7 @@ defmodule ModelCopy do
   end
 end
 ```
-{{/-first}}{{/model}}{{/models}}
+{{/vendorExtensions.isTuple}}{{/-first}}{{/model}}{{/models}}
 
 Models never change in place. Make a changed copy with the struct update syntax: `%{model | name: "new"}`.
 

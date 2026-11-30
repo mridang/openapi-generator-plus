@@ -12,6 +12,31 @@ namespace Test;
 
 public static class ObjectSerializerTest
 {
+{{#tupleTypes}}
+    public class {{classname}}TupleTests
+    {
+        [Fact(DisplayName = "a {{classname}} tuple round-trips through a JSON array of its elements in index order")]
+        public void {{classname}}TupleRoundTripsThroughAJsonArrayOfItsElementsInIndexOrder()
+        {
+            var serializer = new ObjectSerializer();
+            {{{tupleType}}} original = {{{sampleExpr}}};
+
+            var decoded = serializer.Deserialize<{{{tupleType}}}>(serializer.Serialize(original));
+
+            Assert.Equal(original, decoded);
+        }
+
+        [Fact(DisplayName = "a {{classname}} tuple rejects a JSON array whose length is not its element count")]
+        public void {{classname}}TupleRejectsAJsonArrayWhoseLengthIsNotItsElementCount()
+        {
+            var serializer = new ObjectSerializer();
+
+            Assert.Throws<SerializationException>(() => serializer.Deserialize<{{{tupleType}}}>("[]"));
+            Assert.Throws<SerializationException>(() => serializer.Deserialize<{{{tupleType}}}>("{{{wrongLengthJson}}}"));
+        }
+    }
+
+{{/tupleTypes}}
     public class StringifyTests
     {
         [Fact(DisplayName = "models whose decimal fields are numerically equal compare equal whatever their trailing zeros")]

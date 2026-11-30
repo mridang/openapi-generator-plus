@@ -75,7 +75,7 @@ module Petstore::Client
         photo_urls: 'Set<String>',
         tags: 'Array<Tag>',
         status: 'Pet::StatusEnum',
-        location: 'Array<Object>',
+        location: 'GeoPoint',
         homepage_url: 'String',
         thumbnail_ref: 'String',
         link_template: 'String',

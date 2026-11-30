@@ -36,6 +36,9 @@ The package compiles for the Dart VM, for Flutter, and for the web including Web
 | free-form object | `Object` | |
 | nullable or optional | `T?` | |
 | `oneOf`, `anyOf` | a wrapper class | The caller-facing accessor is `actualInstance`, typed `Object?`. |
+| `prefixItems` (a tuple) | a Dart 3 record typedef, such as `typedef GeoPoint = (double, double, String);` | A record, not a class, so the codec is two top-level functions beside the typedef: one reads a JSON array of exactly that length and throws a `SerializationException` otherwise, and one writes the items in order. The public type is the record itself. See the tuple paragraph below. |
+
+A tuple schema (`prefixItems`) maps to a Dart 3 record with one positional field per item, in order, so `[1.5, 2.25, "north"]` is typed as `(double, double, String)`. The record has no `fromJson` factory, so the generated model file holds the typedef and two top-level functions named after the tuple, `geoPointFromJson` and `geoPointToJson`, and the models that hold a tuple call them. The array must have exactly as many items as the schema declares: a shorter or longer array is refused with a `SerializationException`, and extra items beyond the prefix are not modelled. Records compare by value, so two tuples with the same items are equal.
 
 ## Dependencies
 

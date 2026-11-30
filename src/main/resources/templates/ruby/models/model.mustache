@@ -456,6 +456,32 @@ module {{moduleName}}
 {{/anyOf}}
 {{^anyOf}}
 {{#hasVars}}
+{{#vendorExtensions.isTuple}}
+    # Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.tupleArity}} elements, read and written in index order.
+    # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
+    # Errors::SerializationError.
+    {{classname}} = Data.define({{#vars}}:{{{name}}}{{^-last}}, {{/-last}}{{/vars}})
+
+    # Element types and formats of {{classname}}, in index order (read by ObjectSerializer#deserialize_tuple).
+    class {{classname}}
+      # The wire type of each element, in index order.
+      TUPLE_TYPES = [{{#vars}}'{{#isEnum}}{{classname}}::{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}'{{^-last}}, {{/-last}}{{/vars}}].freeze
+
+      # Per-element OpenAPI format, keyed by element name, as on a model.
+      openapi_formats = {
+        {{#vars}}
+        {{#isByteArray}}
+        {{{name}}}: 'byte',
+        {{/isByteArray}}
+        {{#isUuid}}
+        {{{name}}}: 'uuid',
+        {{/isUuid}}
+        {{/vars}}
+      }
+      OPENAPI_FORMATS = openapi_formats.freeze
+    end
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
     {{#description}}
     # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
     {{/description}}
@@ -775,6 +801,7 @@ module {{moduleName}}
       {{/required}}
       {{/vars}}
     end
+{{/vendorExtensions.isTuple}}
 {{/hasVars}}
 {{^hasVars}}
     {{#description}}

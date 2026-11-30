@@ -45,7 +45,7 @@ class PetWithOwner(ApiModel):
         description="pet status in the store",
         deprecated="field 'status' on PetWithOwner is deprecated",
     )
-    location: Optional[List[object]] = Field(default=None, alias="location")
+    location: Optional[GeoPoint] = Field(default=None, alias="location")
     # Example: 'https://example.com/pets/fido'
     homepage_url: Optional[UrlStr] = Field(
         default=None,
@@ -92,6 +92,7 @@ class PetWithOwner(ApiModel):
 from petstore_client._types import JsonNumber
 from petstore_client._types import UrlStr
 from petstore_client.models.category import Category
+from petstore_client.models.geo_point import GeoPoint
 from petstore_client.models.tag import Tag
 
 PetWithOwner.model_rebuild(raise_errors=False)

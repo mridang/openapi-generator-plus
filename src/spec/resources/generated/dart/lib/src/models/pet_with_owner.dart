@@ -10,6 +10,7 @@ import 'package:collection/collection.dart';
 import '../object_serializer.dart';
 
 import 'category.dart';
+import 'geo_point.dart';
 import 'tag.dart';
 
 /// PetWithOwner A pet record extended with owner information
@@ -59,7 +60,7 @@ class PetWithOwner {
   @Deprecated('This property is deprecated.')
   final PetWithOwnerStatusEnum? status;
 
-  final List<Object>? location;
+  final GeoPoint? location;
 
   /// Absolute URL to the pet's public profile page
   /// Example: `https://example.com/pets/fido`
@@ -156,7 +157,7 @@ class PetWithOwner {
             ? PetWithOwnerStatusEnum.fromJson(json['status'] as String)
             : null,
         location: json['location'] != null
-            ? deserializeArray(json['location'] as List, (e) => e as Object)
+            ? geoPointFromJson(json['location'])
             : null,
 
         homepageUrl: json['homepageUrl'] != null
@@ -202,7 +203,7 @@ class PetWithOwner {
       json['status'] = status?.toJson();
     }
     if (location != null) {
-      json['location'] = wireListOrNull(location, location);
+      json['location'] = geoPointToJson(location);
     }
     if (homepageUrl != null) {
       json['homepageUrl'] = homepageUrl;
@@ -256,7 +257,7 @@ class PetWithOwner {
       photoUrls: photoUrls ?? this.photoUrls,
       tags: copyField<List<Tag>>(tags, this.tags),
       status: copyField<PetWithOwnerStatusEnum>(status, this.status),
-      location: copyField<List<Object>>(location, this.location),
+      location: copyField<GeoPoint>(location, this.location),
       homepageUrl: copyField<String>(homepageUrl, this.homepageUrl),
       thumbnailRef: copyField<String>(thumbnailRef, this.thumbnailRef),
       linkTemplate: copyField<String>(linkTemplate, this.linkTemplate),
@@ -281,7 +282,7 @@ class PetWithOwner {
         const DeepCollectionEquality().equals(photoUrls, other.photoUrls) &&
         const DeepCollectionEquality().equals(tags, other.tags) &&
         status == other.status &&
-        const DeepCollectionEquality().equals(location, other.location) &&
+        location == other.location &&
         homepageUrl == other.homepageUrl &&
         thumbnailRef == other.thumbnailRef &&
         linkTemplate == other.linkTemplate &&
@@ -304,7 +305,7 @@ class PetWithOwner {
     const DeepCollectionEquality().hash(photoUrls),
     const DeepCollectionEquality().hash(tags),
     status,
-    const DeepCollectionEquality().hash(location),
+    location,
     homepageUrl,
     thumbnailRef,
     linkTemplate,

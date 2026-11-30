@@ -295,6 +295,12 @@ Why: go enforces its floor as a hard build gate, so an understated README advert
 Where: `readme.mustache`, `go_mod.mustache`.
 Test: `test/readme_test.mustache`.
 
+### Tuples (prefixItems, #85)
+Rule: a tuple of two to eight elements is an alias of `tuple.TupleN[...]` from the internal runtime package `pkg/internal/tuple` (`internal/tuple.mustache`, fields `V0` to `V(N-1)`, `MarshalJSON` and `UnmarshalJSON` through a JSON array of exactly N elements); a tuple of one element or of more than eight is a generated struct with the same array encoding. Arity is `vendorExtensions.goTupleArity`, the alias flags are `goTupleAlias`, `goTupleGeneric` and the file flag `hasTupleAlias`, set by `BetterGoCodegen.markTupleModels`. The internal package is used because `pkg` imports `pkg/models`, so an alias there would be an import cycle.
+Why: the native Go tuple is the public type and a generated struct per tuple would add a name for no benefit; the generic types carry the length check once for every schema. A struct is needed for lengths the generic types do not cover.
+Where: `internal/tuple.mustache`, `models/model.mustache`, `test/object_serializer_test.mustache` (the round-trip loop and the GeoPoint rows), `BetterGoCodegen.markTupleModels`.
+Test: `test/tuple_test.mustache` (mirror of `tuple.go`: the round trip for Tuple2 to Tuple8, the exact wire text, the wrong-length refusal and the unchanged receiver), `object_serializer_test.mustache` (GeoPoint round trip and wrong-length refusal).
+
 ### Decisions where go already conforms
 Rule: no go-specific rule beyond the shared one for D18 and F268 (BOM stripped in the shared helper), D22 and F300 (`User-Agent` token is the module name), D26 and F324 (no default arguments: an optional body is passed as `nil`, forced), F080 (date-time decode is RFC 3339), F174 (numeric default literals), F206, F217 (uuid), F071 and F072, F090, F091, F094, F295, F020 (the `CACertPath` comment is reworded), F155 and F153, F391 (no `*/` in a `/* */` comment).
 Why: confirmed already canonical.

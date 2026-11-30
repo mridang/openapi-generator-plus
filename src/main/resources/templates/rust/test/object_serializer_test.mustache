@@ -2494,3 +2494,22 @@ impl RoundTripFaker<'_> {
         serde_json::Value::Object(result)
     }
 }
+
+#[test]
+fn a_geo_point_tuple_round_trips_as_a_three_element_json_array() {
+    use {{packageName}}::models::GeoPoint;
+
+    let point: GeoPoint = (51.5, -0.12, "London".to_string());
+    let text = serde_json::to_string(&point).expect("failed to encode GeoPoint");
+    assert_eq!(r#"[51.5,-0.12,"London"]"#, text);
+    let decoded: GeoPoint = serde_json::from_str(&text).expect("failed to decode GeoPoint");
+    assert_eq!(point, decoded);
+}
+
+#[test]
+fn a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected() {
+    use {{packageName}}::models::GeoPoint;
+
+    assert!(serde_json::from_str::<GeoPoint>("[51.5,-0.12]").is_err());
+    assert!(serde_json::from_str::<GeoPoint>(r#"[51.5,-0.12,"London",1]"#).is_err());
+}

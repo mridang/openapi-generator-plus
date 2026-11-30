@@ -3228,6 +3228,23 @@ void main() {
    * to the first decode. The schemas come from the generator as one base64
    * JSON document. */
   group('round trip of every model', () {
+{{#roundTripModels}}
+{{#model.vendorExtensions.isTuple}}
+    test('{{classname}} reads its JSON array and writes the same array back', () {
+      final sample = <Object?>[{{#model.vars}}{{#isDouble}}1.5{{/isDouble}}{{#isFloat}}1.5{{/isFloat}}{{#isNumber}}1.5{{/isNumber}}{{#isInteger}}2{{/isInteger}}{{#isLong}}2{{/isLong}}{{#isString}}'sample'{{/isString}}{{#isBoolean}}true{{/isBoolean}}{{^-last}}, {{/-last}}{{/model.vars}}];
+      final decoded = {{model.vendorExtensions.dartTupleCodec}}FromJson(sample);
+      final wire = jsonDecode(jsonEncode({{model.vendorExtensions.dartTupleCodec}}ToJson(decoded)));
+      expect({{model.vendorExtensions.dartTupleCodec}}FromJson(wire), equals(decoded));
+      expect(wire, equals(sample));
+    });
+
+    test('{{classname}} rejects a JSON array of the wrong length', () {
+      final sample = <Object?>[{{#model.vars}}{{#isDouble}}1.5{{/isDouble}}{{#isFloat}}1.5{{/isFloat}}{{#isNumber}}1.5{{/isNumber}}{{#isInteger}}2{{/isInteger}}{{#isLong}}2{{/isLong}}{{#isString}}'sample'{{/isString}}{{#isBoolean}}true{{/isBoolean}}{{^-last}}, {{/-last}}{{/model.vars}}];
+      expect(() => {{model.vendorExtensions.dartTupleCodec}}FromJson(<Object?>[...sample, sample.first]), throwsA(isA<SerializationException>()));
+    });
+{{/model.vendorExtensions.isTuple}}
+{{/roundTripModels}}
+
     test('a nullable property with a default that is null is written as null and reads back as null', tags: ['serialization851'], () {
       final decoded = Defaults.fromJson(jsonDecode('{"label":null}') as Map<String, dynamic>);
       final json = serialize(decoded);
@@ -3241,7 +3258,9 @@ void main() {
       final schemas = jsonDecode(utf8.decode(base64Decode(_roundTripSchemas.join()))) as Map<String, Object?>;
       final models = <String, Object? Function(Object?)>{
 {{#roundTripModels}}
+{{^model.vendorExtensions.isTuple}}
         '{{classname}}': (Object? value) => Function.apply({{classname}}.fromJson, <Object?>[value]),
+{{/model.vendorExtensions.isTuple}}
 {{/roundTripModels}}
       };
       for (final entry in models.entries) {

@@ -301,6 +301,13 @@ Why: a difference without a language feature is a defect hidden.
 ### Mock seam (mocking001 to 009, issue #122 and the Invoker line of #131)
 Rule: every API group has an interface and the client has one where the language can state it, additive next to the existing classes, using only SDK and standard-library types. `I<Group>Api` (file `I<Group>Api.cs`, named by an `apiFilename` override in `BetterCSharpCodegen`) and `IClient : IDisposable`. `Client` implements `IClient` and each group property through an explicit implementation, so `client.Pet` keeps its concrete type. The interface repeats the default parameter values of the class. Tests: ClientTest.mustache (001, 002, 007, 008, a `DispatchProxy` for the fake groups), api/PetApiTest.mustache (003 to 006). Where: the templates named above, `BetterCSharpCodegen`, the README template (`Testing your code`), `docs/languages/csharp.md`.
 
+### Tuples are positional value types (D188, #85)
+Rule: a `prefixItems` tuple has no class; its public type is the positional `ValueTuple`, `(decimal, decimal, string)` (`ValueTuple<T>` for one item), and every property, parameter and response that names it takes that type. Each item keeps the normal mapping of its schema, so a `number` item is `decimal` as elsewhere. The object serializer has one converter per tuple, registered in `CreateDefaultOptions`, that reads and writes a JSON array of exactly the declared element count: a value that is not an array, or an array of another length, is a `JsonException`, which `ObjectSerializer` raises as `SerializationException`. Writing emits exactly the elements in index order.
+Why: the language's own tuple is the type callers already know, with value equality and no extra name to learn; a generated record would add a type that the other eleven SDKs do not have. The same arity rule holds everywhere because the shared model code marks the slots, and csharp reads only those marks.
+Where: `BetterCSharpCodegen` (`toModelName` maps the component to its tuple type, `tupleSpec` and `buildTupleSpec`, `postProcessAllModels` drops the component and sets `valueTypeRef`), `object_serializer.mustache` (the converter and its registration), `models/model.mustache` (a value-type required property gets no null guard).
+Test: `test/ObjectSerializerTest.mustache`, nested `<Component>TupleTests` (`tuples001` round trip, `tuples002` wrong length), emitted once per tuple.
+Limit: a tuple longer than seven items is a nested `ValueTuple` (`TRest`); the converter deconstructs it, but no spec exercises that arity yet.
+
 ## Known limitations and out of scope
 
 - Ambient proxy settings are still honoured because `UseProxy` is not set to false when no proxy is configured (D74,  open).

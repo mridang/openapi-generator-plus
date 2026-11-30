@@ -297,6 +297,23 @@ class TestDeserializationErrorWrapping:
             ObjectSerializer().deserialize('{', 'Category')
         assert exc_info.value.cause is not None
 
+    def test_a_geo_point_tuple_encodes_to_a_json_array_and_decodes_back_to_an_equal_tuple(self) -> None:
+        serializer = ObjectSerializer()
+        point = serializer.deserialize('[1.5,2.25,"north"]', 'GeoPoint')
+        assert point == (1.5, 2.25, 'north')
+        assert serializer.deserialize(serializer.serialize(point), 'GeoPoint') == point
+
+    @pytest.mark.parametrize(
+        'wire',
+        [
+            pytest.param('[1.5,2.25]', id='too short'),
+            pytest.param('[1.5,2.25,"north","extra"]', id='too long'),
+        ],
+    )
+    def test_a_geo_point_array_of_the_wrong_length_is_a_serialization_error(self, wire: str) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize(wire, 'GeoPoint')
+
 
 class TestStrictFloatAcceptsIntegralWireValue:
     """A `format: double`/`float` field decodes an integral JSON number.
@@ -1400,7 +1417,7 @@ class TestFixtureModelsOnTheWire:
             '{"name":"n","photoUrls":[],"location":[1.5,2,"deck"]}', 'Pet'
         )
         assert isinstance(pet, Pet)
-        assert pet.location == [1.5, 2, 'deck']
+        assert pet.location == (1.5, 2, 'deck')
         assert json.loads(ObjectSerializer().serialize(pet))['location'] == [1.5, 2, 'deck']
 
     @pytest.mark.bhv("models700")
@@ -3828,7 +3845,9 @@ _ROUND_TRIP_SCHEMAS = (
 )
 _ROUND_TRIP_MODELS = [
 {{#roundTripModels}}
+{{^model.vendorExtensions.isTuple}}
     '{{classname}}',
+{{/model.vendorExtensions.isTuple}}
 {{/roundTripModels}}
 ]
 

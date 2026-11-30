@@ -194,6 +194,67 @@ public enum {{classname}} {
 {{/isInteger}}
 {{/isEnum}}
 {{^isEnum}}
+{{#vendorExtensions.isTuple}}
+/**
+{{#description}}
+ * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+ *
+{{/description}}
+ * <p>Encoded as a JSON array of exactly {{vendorExtensions.tupleArity}} elements, in index order.
+ */
+@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{classname}}.{{classname}}Serializer.class)
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{classname}}.{{classname}}Deserializer.class)
+public record {{classname}}(
+{{#vars}}
+    {{{dataType}}} {{name}}{{^-last}},{{/-last}}
+{{/vars}}
+) {
+
+  /** Writes the tuple as a JSON array, one element per index in order. */
+  static final class {{classname}}Serializer
+      extends com.fasterxml.jackson.databind.JsonSerializer<{{classname}}> {
+    @Override
+    public void serialize(
+        {{classname}} value,
+        com.fasterxml.jackson.core.JsonGenerator gen,
+        com.fasterxml.jackson.databind.SerializerProvider provider)
+        throws java.io.IOException {
+      gen.writeStartArray();
+{{#vars}}
+      provider.defaultSerializeValue(value.{{name}}(), gen);
+{{/vars}}
+      gen.writeEndArray();
+    }
+  }
+
+  /** Reads the tuple from a JSON array of exactly {{vendorExtensions.tupleArity}} elements. */
+  static final class {{classname}}Deserializer
+      extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
+    @Override
+    public {{classname}} deserialize(
+        com.fasterxml.jackson.core.JsonParser p,
+        com.fasterxml.jackson.databind.DeserializationContext ctxt)
+        throws java.io.IOException {
+      com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
+      if (!node.isArray() || node.size() != {{vendorExtensions.tupleArity}}) {
+        throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+            p,
+            {{classname}}.class,
+            "{{classname}} must be a JSON array of {{vendorExtensions.tupleArity}} elements");
+      }
+      return new {{classname}}(
+{{#vars}}
+          ctxt.readTreeAsValue(
+              node.get({{vendorExtensions.tupleIndex}}),
+              ctxt.getTypeFactory().constructType(
+                  new com.fasterxml.jackson.core.type.TypeReference<{{{dataType}}}>() {})){{^-last}},{{/-last}}
+{{/vars}}
+      );
+    }
+  }
+}
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 {{#oneOf}}
 {{#-first}}
 {{#isDeprecated}}
@@ -1379,6 +1440,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 }
 {{/anyOf}}
 {{/oneOf}}
+{{/vendorExtensions.isTuple}}
 {{/isEnum}}
 {{/model}}
 {{/models}}

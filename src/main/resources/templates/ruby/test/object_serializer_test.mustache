@@ -116,6 +116,17 @@ module {{moduleName}}
         attribute :id, ::{{moduleName}}::Types::Any.optional.meta(omittable: true)
       end
     end
+
+    # Stub tuple model for the array-shaped surface tests. Mirrors the shape the
+    # real model template emits for a prefixItems tuple: a Data value whose
+    # elements are read and written in index order.
+    unless const_defined?(:TestTupleModel)
+      TestTupleModel = Data.define(:item0, :item1, :item2)
+      class TestTupleModel
+        TUPLE_TYPES = %w[Float Float String].freeze
+        OPENAPI_FORMATS = {}.freeze
+      end
+    end
   end
 end
 
@@ -2010,7 +2021,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'a tuple of prefix items keeps its mixed items in order' do
       json = '{"name":"Rex","photoUrls":["u"],"location":[1.5,2.5,"depot"]}'
       pet = {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      _(pet.location).must_equal([1.5, 2.5, 'depot'])
+      _(pet.location.to_h.values).must_equal([1.5, 2.5, 'depot'])
       _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(pet))['location']).must_equal([1.5, 2.5, 'depot'])
     end
   end
@@ -3518,6 +3529,31 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
     _(meta.additional_properties['note']).must_equal 'x'
   end
 
+end
+
+describe {{moduleName}}::ObjectSerializer, 'tuple models' do
+  it 'a tuple encodes as a JSON array of its elements in index order' do
+    tuple = {{moduleName}}::Models::TestTupleModel.new(1.5, -2.25, 'north')
+    _({{moduleName}}::ObjectSerializer.serialize(tuple)).must_equal('[1.5,-2.25,"north"]')
+  end
+
+  it 'a tuple array decodes to a value equal to the tuple it was encoded from' do
+    tuple = {{moduleName}}::Models::TestTupleModel.new(1.5, -2.25, 'north')
+    decoded = {{moduleName}}::ObjectSerializer.deserialize({{moduleName}}::ObjectSerializer.serialize(tuple), 'TestTupleModel')
+    _(decoded).must_equal(tuple)
+  end
+
+  it 'a tuple array with fewer elements than the tuple is refused as a serialization error' do
+    _(proc {
+      {{moduleName}}::ObjectSerializer.deserialize('[1.5,-2.25]', 'TestTupleModel')
+    }).must_raise {{moduleName}}::Errors::SerializationError
+  end
+
+  it 'a tuple array with more elements than the tuple is refused as a serialization error' do
+    _(proc {
+      {{moduleName}}::ObjectSerializer.deserialize('[1.5,-2.25,"north",true]', 'TestTupleModel')
+    }).must_raise {{moduleName}}::Errors::SerializationError
+  end
 end
 
 # D220: every model, filled with random schema-valid values from a seeded faker

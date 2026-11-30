@@ -123,7 +123,7 @@ public class Pet {
   /** The {@code location} property. */
   @JsonProperty("location")
   @Nullable
-  public final List<Object> location;
+  public final GeoPoint location;
 
   /**
    * Absolute URL to the pet's public profile page
@@ -206,10 +206,7 @@ public class Pet {
             ? null
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.tags));
     this.status = builder.status;
-    this.location =
-        builder.location == null
-            ? null
-            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.location));
+    this.location = builder.location;
     this.homepageUrl = builder.homepageUrl;
     this.thumbnailRef = builder.thumbnailRef;
     this.linkTemplate = builder.linkTemplate;
@@ -266,7 +263,7 @@ public class Pet {
     @Nullable private Set<String> photoUrls = new LinkedHashSet<>();
     @Nullable private List<Tag> tags;
     @Nullable private StatusEnum status;
-    @Nullable private List<Object> location;
+    @Nullable private GeoPoint location;
     @Nullable private URI homepageUrl;
     @Nullable private String thumbnailRef;
     @Nullable private String linkTemplate;
@@ -363,11 +360,8 @@ public class Pet {
      * @return this builder
      */
     @JsonProperty("location")
-    public Builder location(@Nullable List<Object> location) {
-      this.location =
-          location == null
-              ? null
-              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(location));
+    public Builder location(@Nullable GeoPoint location) {
+      this.location = location;
       return this;
     }
 
@@ -477,7 +471,7 @@ public class Pet {
         && com.example.petstore.ObjectSerializer.structuralEquals(this.photoUrls, other.photoUrls)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.tags, other.tags)
         && java.util.Objects.equals(this.status, other.status)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.location, other.location)
+        && java.util.Objects.equals(this.location, other.location)
         && java.util.Objects.equals(this.homepageUrl, other.homepageUrl)
         && java.util.Objects.equals(this.thumbnailRef, other.thumbnailRef)
         && java.util.Objects.equals(this.linkTemplate, other.linkTemplate)
@@ -495,7 +489,7 @@ public class Pet {
         com.example.petstore.ObjectSerializer.structuralHashCode(photoUrls),
         com.example.petstore.ObjectSerializer.structuralHashCode(tags),
         status,
-        com.example.petstore.ObjectSerializer.structuralHashCode(location),
+        location,
         homepageUrl,
         thumbnailRef,
         linkTemplate,
@@ -515,8 +509,7 @@ public class Pet {
         .append(com.example.petstore.ObjectSerializer.structuralToString(photoUrls));
     sb.append(", tags=").append(com.example.petstore.ObjectSerializer.structuralToString(tags));
     sb.append(", status=").append(status);
-    sb.append(", location=")
-        .append(com.example.petstore.ObjectSerializer.structuralToString(location));
+    sb.append(", location=").append(location);
     sb.append(", homepageUrl=").append(homepageUrl);
     sb.append(", thumbnailRef=").append(thumbnailRef);
     sb.append(", linkTemplate=").append(linkTemplate);

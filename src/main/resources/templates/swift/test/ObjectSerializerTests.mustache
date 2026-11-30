@@ -24,6 +24,26 @@ import Testing
         #expect(value == nil)
     }
 
+    /* A tuple property is written as a JSON array of its elements and reads back to the same values. */
+    @Test("a tuple property is written as a JSON array of its elements and reads back unchanged")
+    func testATuplePropertyIsWrittenAsAJsonArrayOfItsElementsAndReadsBackUnchanged() throws {
+        let original = Pet(name: "Rex", photoUrls: [], location: (1.5, 2.25, "north"))
+        let json = try ObjectSerializer.serialize(original)
+        let decoded = try ObjectSerializer.decodeFromData(Data(json.utf8), as: Pet.self)
+        #expect(decoded == original)
+    }
+
+    /* A tuple property must hold exactly its arity: a shorter or longer JSON array is refused. */
+    @Test(arguments: [
+        #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25]}"#,
+        #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25,"north","extra"]}"#,
+    ])
+    func testATuplePropertyWhoseArrayIsNotExactlyItsArityIsRefused(json: String) throws {
+        #expect(throws: (any Error).self) {
+            try ObjectSerializer.decodeFromData(Data(json.utf8), as: Pet.self)
+        }
+    }
+
     /* Keys the model does not declare are skipped, whether scalar or nested. */
     // bhv: serialization072
     @Test("keys the model does not declare are skipped without error at any depth and in any number")

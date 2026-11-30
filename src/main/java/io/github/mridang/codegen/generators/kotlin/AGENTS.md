@@ -220,6 +220,12 @@ Why: one decode contract.
 Where: `object_serializer.mustache`, `models/model.mustache`.
 Test: generated `ObjectSerializerTest`.
 
+### Typed tuples from prefixItems (issue 85)
+Rule: a prefixItems tuple is a `@Serializable(with = ...)` data class whose properties are the shared `item0` to `itemN` (or the item titles), and its nested `Serializer` reads and writes a JSON array of exactly N elements in index order. Each element is encoded and decoded with the serializer of its declared type, looked up in the Json's own serializers module so contextual types resolve as they do for a property. An array of the wrong length throws `SerializationException`, never a truncated or padded value. The representation is a data class and not `Pair` or `Triple`, because those stop at small arities and carry no names.
+Why: the shared model rewrite already gives each item a typed, named property, and a data class keeps equality and `copy()`; kotlinx has no array form for a class, so the serializer is hand-written, as the oneOf wrapper's is. The arity is part of the contract, so a short or long array is refused rather than read leniently.
+Where: `models/model.mustache` (the `isTuple` branch: the class annotation and the nested `Serializer`), `test/ObjectSerializerTest.mustache` (`prefixItemsTupleRoundTrips`, `geoPointTupleRoundTripsAsAJsonArray`, `geoPointTupleRejectsAnArrayOfTheWrongLength`).
+Test: generated `ObjectSerializerTest`.
+
 ### Equality and string form of models (D23, D24)
 Rule: models with a `ByteArray`, `Array`, `List<ByteArray>`, `Map<String, ByteArray>` or `BigDecimal` property, or an additionalProperties bucket, get a hand-written `equals`/`hashCode` (`contentEquals`, per-key comparison for maps, numeric comparison for `BigDecimal`, the `@Transient` bucket folded in); such models also get a field-dumping `toString` that is element-wise for byte arrays and appends the bucket; union wrappers get `equals`/`hashCode` too.
 Why: the synthesized data-class `equals` compares arrays by identity and excludes the `@Transient` bucket (which is now a constructor parameter, see batch 6, so `copy()` carries it). `List<BigDecimal>` and `Map<String, BigDecimal>` fields still compare scale-sensitively because `eqDecimal` covers only a direct `BigDecimal` property; that is open (needs a spec), see Known limitations.

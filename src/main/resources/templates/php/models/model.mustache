@@ -79,6 +79,74 @@ enum {{classname}}: string
 {{/isInteger}}
 {{/isEnum}}
 {{^isEnum}}
+{{#vendorExtensions.isTuple}}
+{{#description}}
+/**
+ * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ */
+{{/description}}
+{{^description}}
+/**
+ * {{classname}} is a fixed-length tuple, written as a JSON array of its elements in order.
+ */
+{{/description}}
+final readonly class {{classname}} implements \Ds\Hashable
+{
+    /**
+     * The type of each element in wire order. A leading question mark marks a nullable element. The
+     * serializer decodes each element as its type before the class is built.
+     *
+     * @var list<string>
+     */
+    public const array ELEMENT_TYPES = [
+{{#vars}}
+        '{{#isNullable}}?{{/isNullable}}{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}',
+{{/vars}}
+    ];
+
+    public function __construct(
+{{#vars}}
+        public {{>model_var_type}} ${{name}},
+{{/vars}}
+    ) {
+    }
+
+    /**
+     * Builds the tuple from its elements in wire order. The elements must already be of the declared
+     * types; ObjectSerializer decodes and checks them before calling this.
+     *
+     * @param array<mixed> $data
+     *
+     * @throws \InvalidArgumentException when the array is not a list of exactly {{vendorExtensions.tupleArity}} elements
+     */
+    public static function fromArray(array $data): self
+    {
+        if (!array_is_list($data) || count($data) !== {{vendorExtensions.tupleArity}}) {
+            throw new \InvalidArgumentException(
+                '{{classname}} is a JSON array of exactly {{vendorExtensions.tupleArity}} elements, got ' . count($data)
+            );
+        }
+
+        return new self(...$data);
+    }
+
+    /**
+     * The elements in wire order, ready to be written as a JSON array.
+     *
+     * @return list<mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+{{#vars}}
+            $this->{{name}},
+{{/vars}}
+        ];
+    }
+{{>model_equals}}
+}
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 {{#oneOf}}
 {{#-first}}
 {{#isDeprecated}}
@@ -1007,6 +1075,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 }
 {{/anyOf}}
 {{/oneOf}}
+{{/vendorExtensions.isTuple}}
 {{/isEnum}}
 {{/model}}
 {{/models}}

@@ -33,7 +33,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   /// pet status in the store
   @available(*, deprecated, message: "This property is deprecated.")
   public let status: PetWithOwnerStatusEnum?
-  public let location: [AnyCodable]?
+  public let location: GeoPoint?
   /// Absolute URL to the pet's public profile page
   /// Example: https://example.com/pets/fido
   public let homepageUrl: String?
@@ -50,6 +50,36 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   /// Example: rex
   public let nickname: String?
   public let ownerName: String
+
+  /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
+  public static func == (lhs: PetWithOwner, rhs: PetWithOwner) -> Bool {
+    return lhs.id == rhs.id && lhs.name == rhs.name && lhs.category == rhs.category
+      && lhs.photoUrls == rhs.photoUrls && lhs.tags == rhs.tags && lhs.status == rhs.status
+      && ObjectSerializer.sameTuple3(lhs.location, rhs.location)
+      && lhs.homepageUrl == rhs.homepageUrl && lhs.thumbnailRef == rhs.thumbnailRef
+      && lhs.linkTemplate == rhs.linkTemplate && lhs.ownerEmail == rhs.ownerEmail
+      && lhs.weightKg == rhs.weightKg && lhs.nickname == rhs.nickname
+      && lhs.ownerName == rhs.ownerName
+  }
+
+  public func hash(into hasher: inout Hasher) {
+    hasher.combine(id)
+    hasher.combine(name)
+    hasher.combine(category)
+    hasher.combine(photoUrls)
+    hasher.combine(tags)
+    hasher.combine(status)
+    hasher.combine(location?.0)
+    hasher.combine(location?.1)
+    hasher.combine(location?.2)
+    hasher.combine(homepageUrl)
+    hasher.combine(thumbnailRef)
+    hasher.combine(linkTemplate)
+    hasher.combine(ownerEmail)
+    hasher.combine(weightKg)
+    hasher.combine(nickname)
+    hasher.combine(ownerName)
+  }
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case id = "id"
@@ -72,7 +102,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   public init(
     name: String, photoUrls: Set<String>, ownerName: String, id: Int64? = nil,
     category: Category? = nil, tags: [Tag]? = nil, status: PetWithOwnerStatusEnum? = nil,
-    location: [AnyCodable]? = nil, homepageUrl: String? = nil, thumbnailRef: String? = nil,
+    location: GeoPoint? = nil, homepageUrl: String? = nil, thumbnailRef: String? = nil,
     linkTemplate: String? = nil, ownerEmail: String? = nil, weightKg: Double? = nil,
     nickname: String? = nil
   ) {
@@ -98,7 +128,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   public func copy(
     name: String? = nil, photoUrls: Set<String>? = nil, ownerName: String? = nil,
     id: Int64?? = .none, category: Category?? = .none, tags: [Tag]?? = .none,
-    status: PetWithOwnerStatusEnum?? = .none, location: [AnyCodable]?? = .none,
+    status: PetWithOwnerStatusEnum?? = .none, location: GeoPoint?? = .none,
     homepageUrl: String?? = .none, thumbnailRef: String?? = .none, linkTemplate: String?? = .none,
     ownerEmail: String?? = .none, weightKg: Double?? = .none, nickname: String?? = .none
   ) -> PetWithOwner {
@@ -130,7 +160,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
     self.photoUrls = try container.decode(Set<String>.self, forKey: .photoUrls)
     self.tags = try container.decodeIfPresent([Tag].self, forKey: .tags)
     self.status = try container.decodeIfPresent(PetWithOwnerStatusEnum.self, forKey: .status)
-    self.location = try container.decodeIfPresent([AnyCodable].self, forKey: .location)
+    self.location = try ObjectSerializer.decodeTupleIfPresent3(container, forKey: .location)
     self.homepageUrl = try container.decodeIfPresent(String.self, forKey: .homepageUrl)
     self.thumbnailRef = try container.decodeIfPresent(String.self, forKey: .thumbnailRef)
     self.linkTemplate = try container.decodeIfPresent(String.self, forKey: .linkTemplate)
@@ -155,7 +185,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
     try container.encode(ObjectSerializer.ordered(photoUrls), forKey: .photoUrls)
     try container.encodeIfPresent(ObjectSerializer.ordered(tags), forKey: .tags)
     try container.encodeIfPresent(ObjectSerializer.ordered(status), forKey: .status)
-    try container.encodeIfPresent(ObjectSerializer.ordered(location), forKey: .location)
+    try ObjectSerializer.encodeTupleIfPresent3(location, into: &container, forKey: .location)
     try container.encodeIfPresent(ObjectSerializer.ordered(homepageUrl), forKey: .homepageUrl)
     try container.encodeIfPresent(ObjectSerializer.ordered(thumbnailRef), forKey: .thumbnailRef)
     try container.encodeIfPresent(ObjectSerializer.ordered(linkTemplate), forKey: .linkTemplate)

@@ -679,6 +679,11 @@ defmodule PetstoreClient.ObjectSerializer do
               __STACKTRACE__
   end
 
+  # Public so a tuple model's serialize/1 can sanitize each element by its
+  # declared type, the same way a struct field is sanitized.
+  @doc false
+  def sanitize_field(value, type), do: sanitize_field_value(value, type)
+
   # format: byte - encode the native `binary()` bytes back to a
   # base64 string before they hit the JSON encoder. The struct's
   # openapi_types map tells us which fields carry byte semantics. A
@@ -758,6 +763,18 @@ defmodule PetstoreClient.ObjectSerializer do
                   [message: "Unknown enum value #{inspect(value)} for #{inspect(module)}"],
                   __STACKTRACE__
       end
+    else
+      sanitize_for_serialization(value)
+    end
+  end
+
+  # A tuple model (a fixed-arity JSON array, see models/model.mustache) has no
+  # struct to walk, so its own serialize/1 writes the array.
+  defp sanitize_field_value(value, type) when is_tuple(value) and is_binary(type) do
+    module = resolve_model_module(type)
+
+    if function_exported?(module, :tuple_arity, 0) do
+      module.serialize(value)
     else
       sanitize_for_serialization(value)
     end
@@ -1140,6 +1157,9 @@ defmodule PetstoreClient.ObjectSerializer do
       function_exported?(module, :openapi_types, 0) ->
         deserialize_model(data, module)
 
+      function_exported?(module, :tuple_arity, 0) ->
+        module.build(data)
+
       function_exported?(module, :all_values, 0) ->
         atomize_enum(module, floats(data))
 
@@ -1156,10 +1176,12 @@ defmodule PetstoreClient.ObjectSerializer do
   defp convert_element(nil, type) do
     module = resolve_model_module(type)
 
-    if Enum.any?([{:openapi_types, 0}, {:openapi_one_of, 0}, {:openapi_any_of, 0}], fn {fun,
-                                                                                        arity} ->
-         function_exported?(module, fun, arity)
-       end) do
+    if Enum.any?(
+         [{:openapi_types, 0}, {:openapi_one_of, 0}, {:openapi_any_of, 0}, {:tuple_arity, 0}],
+         fn {fun, arity} ->
+           function_exported?(module, fun, arity)
+         end
+       ) do
       raise PetstoreClient.Errors.SerializationError,
         message: "Expected an object for #{type}, got null"
     else

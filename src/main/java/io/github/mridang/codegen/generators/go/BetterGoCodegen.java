@@ -547,6 +547,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     new SupportingFile(
                             "test/paginator_test.mustache", "pkg", "paginator_test.go"));
             supportingFiles.add(
+                    new SupportingFile(
+                            "test/tuple_test.mustache", "pkg/internal/tuple", "tuple_test.go"));
+            supportingFiles.add(
                     new SupportingFile("test/model_test.mustache", "test", "model_test.go"));
             supportingFiles.add(
                     new SupportingFile("test/readme_test.mustache", "test", "readme_test.go"));
@@ -819,6 +822,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "internal/clock.mustache",
                         "pkg/internal/clock",
                         "clock.go"),
+                new SupportingFileSpec(
+                        "internal/tuple.mustache",
+                        "pkg/internal/tuple",
+                        "tuple.go"),
                 new SupportingFileSpec(
                         "models/date_time.mustache", "pkg/models", "date_time.go"));
     }
@@ -1738,6 +1745,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 markDurationFields(modelsMap, model);
+                markTupleModels(modelsMap, model);
                 if (model.vars.stream().anyMatch(v -> v.defaultValue != null
                         && v.defaultValue.contains(TIME_DATE))) {
                     modelsMap.put("hasDurationImport", true);
@@ -1890,6 +1898,34 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 && ((CodegenProperty) bucket).dataType.contains("time.Duration")) {
             model.vendorExtensions.put("hasDurationAdditionalProperties", true);
             modelsMap.put("hasProtoDurationImport", true);
+        }
+    }
+
+    /**
+     * Marks a tuple model (an {@code isTuple} object from the shared prefixItems
+     * rewrite) for the Go representation. A tuple of two to eight elements becomes
+     * an alias of the generic {@code tuple.TupleN} type from the internal runtime
+     * package, flagged {@code goTupleAlias} with {@code goTupleGeneric} and the file
+     * flag {@code hasTupleAlias}. Any other length (one element, or more than eight)
+     * becomes a generated struct, {@code goTupleStruct}, whose methods write and read
+     * a JSON array; that file needs {@code fmt}. The arity is {@code goTupleArity}.
+     *
+     * @param modelsMap the file context of the model
+     * @param model the model to mark
+     */
+    private static void markTupleModels(final ModelsMap modelsMap, final CodegenModel model) {
+        if (!Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
+            return;
+        }
+        final int arity = model.vars.size();
+        model.vendorExtensions.put("goTupleArity", arity);
+        if (arity >= 2 && arity <= 8) {
+            model.vendorExtensions.put("goTupleAlias", true);
+            model.vendorExtensions.put("goTupleGeneric", "Tuple" + arity);
+            modelsMap.put("hasTupleAlias", true);
+        } else {
+            model.vendorExtensions.put("goTupleStruct", true);
+            modelsMap.put("hasFmtImport", true);
         }
     }
 

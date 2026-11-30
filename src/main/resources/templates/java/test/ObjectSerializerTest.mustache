@@ -2818,6 +2818,27 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @DisplayName("a tuple model encodes as a JSON array in index order and decodes back equal")
+        void aTupleModelEncodesAsAJsonArrayInIndexOrderAndDecodesBackEqual() {
+            String json = "[1.5,2.5,\"north\"]";
+            {{modelPackage}}.GeoPoint point = java.util.Objects.requireNonNull(
+                serializer.deserialize(json, {{modelPackage}}.GeoPoint.class));
+            assertEquals(json, serializer.serialize(point));
+            {{modelPackage}}.GeoPoint again = java.util.Objects.requireNonNull(
+                serializer.deserialize(serializer.serialize(point), {{modelPackage}}.GeoPoint.class));
+            assertEquals(point, again);
+        }
+
+        @Test
+        @DisplayName("a tuple model rejects a JSON array shorter or longer than its arity")
+        void aTupleModelRejectsAJsonArrayShorterOrLongerThanItsArity() {
+            for (String json : new String[] {"[]", "[1.5,2.5]", "[1.5,2.5,\"north\",7]"}) {
+                assertThrowsExactly(SerializationException.class, () ->
+                    serializer.deserialize(json, {{modelPackage}}.GeoPoint.class));
+            }
+        }
+
+        @Test
         @Tag("models700")
         @DisplayName("an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged")
         void anOAS31TypeArrayOfScalarTypesDecodesEachTypeAndWritesTheValueBackUnchanged() {

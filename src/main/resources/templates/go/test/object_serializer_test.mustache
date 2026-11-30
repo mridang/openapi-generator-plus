@@ -5914,6 +5914,39 @@ func TestObjectSerializer_ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull
 	}
 }
 
+// A tuple model is a JSON array of exactly its arity: it round-trips through JSON
+// with its elements in index order.
+func TestObjectSerializer_AGeoPointTupleRoundTripsAsAJSONArrayOfItsThreeElements(t *testing.T) {
+	t.Parallel()
+	point := models.GeoPoint{V0: 1.5, V1: -2.25, V2: "north"}
+	data, err := json.Marshal(point)
+	if err != nil {
+		t.Fatalf("unexpected encode error: %v", err)
+	}
+	if string(data) != `[1.5,-2.25,"north"]` {
+		t.Fatalf("expected the JSON array [1.5,-2.25,\"north\"], got %s", data)
+	}
+	var decoded models.GeoPoint
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatalf("unexpected decode error: %v", err)
+	}
+	if decoded != point {
+		t.Fatalf("expected the decoded tuple %v to equal %v", decoded, point)
+	}
+}
+
+// A tuple model refuses a JSON array that is not exactly its arity, either shorter or
+// longer, with a decode error and no partial value.
+func TestObjectSerializer_AGeoPointTupleRefusesAnArrayThatIsNotExactlyThreeElements(t *testing.T) {
+	t.Parallel()
+	for _, body := range []string{`[1.5,-2.25]`, `[1.5,-2.25,"north",true]`} {
+		var point models.GeoPoint
+		if err := json.Unmarshal([]byte(body), &point); err == nil {
+			t.Fatalf("expected the array %s to be refused", body)
+		}
+	}
+}
+
 // D220: every model, filled with random schema-valid values from a seeded faker
 // (gofakeit), encodes to JSON and decodes back to a value equal to the first
 // decode. The schemas come from the generator as one base64 JSON document.
@@ -5945,7 +5978,7 @@ func TestObjectSerializer_EveryModelRoundTripsRandomSchemaValidValuesThroughJSON
 	}{
 {{#roundTripModels}}
 		{"{{classname}}", func(data []byte) (bool, error) {
-			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#isEnum}}*first == *second{{/isEnum}}{{^isEnum}}first.Equal(second){{/isEnum}} })
+			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#isEnum}}*first == *second{{/isEnum}}{{^isEnum}}{{#model.vendorExtensions.goTupleAlias}}*first == *second{{/model.vendorExtensions.goTupleAlias}}{{^model.vendorExtensions.goTupleAlias}}first.Equal(second){{/model.vendorExtensions.goTupleAlias}}{{/isEnum}} })
 		}},
 {{/roundTripModels}}
 	}
