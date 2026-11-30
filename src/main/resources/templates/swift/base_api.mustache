@@ -1301,7 +1301,9 @@ public class BaseApi: @unchecked Sendable {
             return lines
         }
 
-        if let source = value as? BodySource {
+        /* A caller's InputStream is a file part too: it is wrapped as a single-use
+         * source, which reads the stream as the body is sent and never closes it. */
+        if let source = (value as? BodySource) ?? (value as? InputStream).map({ BodySource.once($0) }) {
             /* A file part: its head is written, then the file is read from its source
              * as the body is sent. The bytes never enter the body buffer. */
             let mimeType = mimeTypeForFilename(name)
