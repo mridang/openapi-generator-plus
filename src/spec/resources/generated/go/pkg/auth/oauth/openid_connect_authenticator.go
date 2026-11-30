@@ -25,6 +25,7 @@ import (
 
 	"petstore/pkg/auth"
 	errors_pkg "petstore/pkg/errors"
+	"petstore/pkg/internal/clock"
 )
 
 // defaultDiscoveryMaxAgeSeconds is the RFC 8414 recommended default max-age
@@ -81,6 +82,7 @@ type OpenIdConnectAuthenticator struct {
 	apiClient        auth.ApiClient
 	delegate         *OAuth2AuthorizationCodeAuthenticator
 	discoveryExpiry  time.Time
+	clock            clock.Clock
 	// discoveredIssuer is the issuer named by the last discovery document,
 	// empty when it named none.
 	discoveredIssuer string
@@ -141,6 +143,15 @@ func (a *OpenIdConnectAuthenticator) SetApiClient(client auth.ApiClient) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.apiClient = client
+	a.clock = clockOf(client)
+}
+
+// now reads the wall clock of the client, the system clock until one is given.
+func (a *OpenIdConnectAuthenticator) now() time.Time {
+	if a.clock == nil {
+		return clock.System{}.Now()
+	}
+	return a.clock.Now()
 }
 
 // InvalidateAccessToken drops the cached access token of the current session
@@ -199,7 +210,7 @@ func (a *OpenIdConnectAuthenticator) ExchangeCode(code string) error {
 	a.pendingNonce = ""
 	a.mu.Unlock()
 	return delegate.exchangeCode(code, func(idToken *string) error {
-		return validateIDToken(idToken, nonce, issuer, a.clientID, time.Now())
+		return validateIDToken(idToken, nonce, issuer, a.clientID, a.now())
 	})
 }
 
@@ -319,13 +330,13 @@ func (a *OpenIdConnectAuthenticator) resolveDelegateContext(ctx context.Context)
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
-	if a.delegate != nil && time.Now().Before(a.discoveryExpiry) {
+	if a.delegate != nil && a.now().Before(a.discoveryExpiry) {
 		return a.delegate, nil
 	}
 
 	delegate, err := a.discover(ctx)
 	if err != nil && a.delegate != nil {
-		a.discoveryExpiry = time.Now().Add(discoveryRetryDelay)
+		a.discoveryExpiry = a.now().Add(discoveryRetryDelay)
 		return a.delegate, nil
 	}
 	return delegate, err
@@ -435,7 +446,7 @@ func (a *OpenIdConnectAuthenticator) discover(ctx context.Context) (*OAuth2Autho
 		a.discoveredIssuer = issuer
 	}
 	a.delegate.tokenManager.SetApiClient(client)
-	a.discoveryExpiry = time.Now().Add(time.Duration(parseDiscoveryMaxAge(resp.Headers)) * time.Second)
+	a.discoveryExpiry = a.now().Add(time.Duration(parseDiscoveryMaxAge(resp.Headers)) * time.Second)
 
 	return a.delegate, nil
 }

@@ -287,6 +287,7 @@ class TestClientSchemeCredentials:
             "transport_options",
             "pool_manager",
             "call_hook",
+            "clock",
             "pet_store_basic",
             "admin_basic",
             "archive_digest",

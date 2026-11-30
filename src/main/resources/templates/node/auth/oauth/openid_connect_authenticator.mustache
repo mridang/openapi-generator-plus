@@ -1,6 +1,7 @@
 {{>api_info}}
 
 import type { ApiClient } from '../../api-client{{importFileExtension}}';
+import { systemClock, type Clock } from '../../clock{{importFileExtension}}';
 import { ApiError, OAuth2TokenError, SerializationError } from '../../errors/index{{importFileExtension}}';
 import type { HttpAwareAuthenticator } from '../http-aware-authenticator{{importFileExtension}}';
 import { OAuth2AuthorizationCodeAuthenticator, type PkceState } from './oauth2-authorization-code-authenticator{{importFileExtension}}';
@@ -32,6 +33,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   private readonly redirectUri: string;
   private readonly scopes: readonly string[];
   private apiClient: ApiClient | null = null;
+  private clock: Clock = systemClock;
   private delegate: OAuth2AuthorizationCodeAuthenticator | null = null;
   private discoveryExpiry = 0;
   private inflightDiscovery: Promise<OAuth2AuthorizationCodeAuthenticator> | null = null;
@@ -47,10 +49,10 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
 
   /**
    * The wall clock, in milliseconds, the discovery cache and the id_token expiry are
-   * measured against. A test subclass overrides it to move time forward without waiting.
+   * measured against, read from the injected clock.
    */
   protected now(): number {
-    return Date.now();
+    return this.clock.now();
   }
 
   /** RFC 8414 recommended default max-age for OIDC discovery documents. */
@@ -98,6 +100,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    */
   setApiClient(apiClient: ApiClient): void {
     this.apiClient = apiClient;
+    this.clock = apiClient.clock ?? systemClock;
     this.tokenManager.setApiClient(apiClient);
   }
 

@@ -203,6 +203,20 @@ public interface IApiClient : IDisposable
     }
 
     /// <summary>
+    /// The clock this transport reads time from: token and discovery expiry, HTTP dates, call
+    /// deadlines and the waits of retries, reconnects and device-flow polling. The default is
+    /// <see cref="System.TimeProvider.System"/>; <see cref="DefaultApiClient"/> returns the one set in its
+    /// <see cref="TransportOptions"/>.
+    /// </summary>
+    System.TimeProvider TimeProvider => System.TimeProvider.System;
+
+    /// <summary>
+    /// Whether retry and reconnect waits are reduced by up to 25% jitter. The default is <c>true</c>;
+    /// <see cref="DefaultApiClient"/> returns the setting of its <see cref="TransportOptions"/>.
+    /// </summary>
+    bool Jitter => true;
+
+    /// <summary>
     /// Releases any resources held by this client (connection pool, sockets).
     /// The default implementation is a no-op; implementations that own a
     /// pooled HTTP client should dispose of it. A transport that hands out

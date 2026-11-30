@@ -7,6 +7,7 @@
 
 import { AbstractApiClient } from "./abstract-api-client.js";
 import { TransportOptions } from "./transport-options.js";
+import { systemClock, type Clock } from "./clock.js";
 
 export { SENSITIVE_HEADER_NAMES } from "./abstract-api-client.js";
 
@@ -42,8 +43,10 @@ export class DefaultApiClient extends AbstractApiClient {
    */
   constructor(transportOptions: TransportOptions);
 
-  constructor(transportOptions?: TransportOptions) {
-    super(transportOptions);
+  constructor(transportOptions: TransportOptions | undefined, clock: Clock);
+
+  constructor(transportOptions?: TransportOptions, clock: Clock = systemClock) {
+    super(transportOptions, clock);
     const options = this.transportOptions;
     if (
       options.proxy != null ||

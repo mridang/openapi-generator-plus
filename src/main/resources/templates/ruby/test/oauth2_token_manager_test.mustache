@@ -4,12 +4,16 @@
 
 require 'minitest/autorun'
 require 'json'
+require 'test_helper'
 require '{{gemName}}'
 
 class FakeTokenClient
   attr_reader :last_url, :last_headers, :last_body, :call_count, :last_no_redirect, :bodies
+  # The clock this client carries, as a DefaultApiClient does. A fake one, so no test sleeps.
+  attr_reader :clock
 
-  def initialize(responses)
+  def initialize(responses, clock: FakeClock.new)
+    @clock = clock
     @responses = responses
     @call_count = 0
     @bodies = []
@@ -480,6 +484,30 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
     _(client.call_count).must_equal 2
   end
 
+  # The injected clock is the only time source. A token with expires_in=60 keeps a 30 s
+  # margin, so it is served for 29 s and fetched again once 31 s have passed.
+  it 'bhv_authoauthtwotokenmgr_800 an injected clock decides when a cached token expires' do
+    clock = FakeClock.new(1000.0)
+    client = FakeTokenClient.new([
+      { status: 200, body: { 'access_token' => 'first', 'expires_in' => 60 } },
+      { status: 200, body: { 'access_token' => 'second', 'expires_in' => 60 } }
+    ], clock: clock)
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+
+    params = { 'grant_type' => 'client_credentials' }
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'first'
+    _(client.call_count).must_equal 1
+
+    clock.advance(29)
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'first'
+    _(client.call_count).must_equal 1
+
+    clock.advance(2)
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'second'
+    _(client.call_count).must_equal 2
+  end
+
   it 'bhv_authoauthtwotokenmgr_007 expires in applies one margin capped at half the lifetime' do
     short = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
     short.api_client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'short', 'expires_in' => 40 } }])
@@ -933,42 +961,18 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
 end
 {{#hasOAuth2DeviceAuthorization}}
 
-# The waits between device polls are recorded in +pauses+ and move a fake
-# monotonic clock forward instead of sleeping. A test includes it in a device
-# authenticator class.
-module FakeClockPolls
-  def pauses
-    @pauses ||= []
-  end
-
-  private
-
-  def pause(seconds)
-    pauses << seconds
-    @monotonic_now = monotonic_now + seconds
-  end
-
-  def monotonic_now
-    @monotonic_now ||= 0.0
-  end
-end
-
-class FakeClockDeviceAuthenticator < {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator
-  include FakeClockPolls
-end
-
 describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
   parallelize_me!
 
-  # A device authenticator on +client+ whose pauses are recorded and advance a
-  # fake monotonic clock instead of sleeping.
+  # A device authenticator on +client+. Its polls wait on the fake clock the client carries,
+  # so the waits are recorded in the returned list instead of sleeping.
   def device_authenticator(client, scopes = %w[read write])
-    auth = FakeClockDeviceAuthenticator.new(
+    auth = {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(
       'https://api.example.com', 'device_client', 'https://auth.example.com/device',
       'https://auth.example.com/token', scopes
     )
     auth.api_client = client
-    [auth, auth.pauses]
+    [auth, client.clock.sleeps]
   end
 
   def device_authorization(expires_in: 600, interval: 5)
@@ -1091,8 +1095,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
       { status: 200, body: { 'device_code' => 'd', 'user_code' => 'u', 'verification_uri' => 'https://v', 'expires_in' => 600 } },
       { status: 200, body: { 'access_token' => 'device_tok', 'expires_in' => 3600 } }
     ])
-    wrapper = Class.new({{moduleName}}::Auth::OAuth::{{className}}) { include FakeClockPolls }
-    auth = wrapper.new('https://api.example.com', 'wrapper_id')
+    auth = {{moduleName}}::Auth::OAuth::{{className}}.new('https://api.example.com', 'wrapper_id')
     auth.api_client = client
 
     authorization = auth.request_device_authorization

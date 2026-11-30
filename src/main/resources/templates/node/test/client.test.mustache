@@ -36,6 +36,7 @@ import { {{clientClassName}}, type {{clientClassName}}Interface, type ClientCred
 import { OpenIdConnectAuthenticator } from '../src/auth/oauth/openid-connect-authenticator{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
 import { Pet } from '../src/models/index{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
 
 describe('{{clientClassName}}', () => {
   const authenticator = new BearerAuthenticator('{{{basePath}}}', 'test-token');
@@ -493,7 +494,7 @@ describe('{{clientClassName}}', () => {
       const client = new {{clientClassName}}(new BearerAuthenticator(baseUrl, 'test-token'));
       const open = await client.pet.getPetAvatar(1);
       const reader = open.getReader();
-      expect(Buffer.from((await reader.read()).value!).toString('utf8')).toBe('tick');
+      expect(new TextDecoder().decode((await reader.read()).value!)).toBe('tick');
 
       const started = Date.now();
       await client.close();
@@ -643,7 +644,9 @@ describe('scheme authenticators the spec declares', () => {
 
   describe('OAuth2 wrappers', () => {
     const calls: Array<{ method: string; url: string; params: URLSearchParams }> = [];
+    const clock = new FakeClock();
     const client: ApiClient = {
+      clock,
       async sendRequest(method: string, url: string, _headers: Record<string, string>, body: string | Uint8Array | null): Promise<ApiHttpResponse> {
         calls.push({ method, url, params: new URLSearchParams(body === null ? '' : String(body)) });
         return {

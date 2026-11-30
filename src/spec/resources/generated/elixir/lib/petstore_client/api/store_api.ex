@@ -4622,7 +4622,8 @@ defmodule PetstoreClient.Api.StoreApi do
       decoder: nil,
       terminator: nil,
       has_body: false,
-      single_use_body: false
+      single_use_body: false,
+      api_client: api.api_client
     )
   end
 
@@ -4762,7 +4763,8 @@ defmodule PetstoreClient.Api.StoreApi do
       decoder: fn data -> PetstoreClient.ObjectSerializer.deserialize(data, "Order") end,
       terminator: nil,
       has_body: false,
-      single_use_body: false
+      single_use_body: false,
+      api_client: api.api_client
     )
   end
 

@@ -694,6 +694,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 new SupportingFileSpec(
                         "proto_duration.mustache", "src", "proto_duration.rs"),
                 new SupportingFileSpec("date_time.mustache", "src", "date_time.rs"),
+                new SupportingFileSpec("clock.mustache", "src", "clock.rs"),
                 new SupportingFileSpec("json_value.mustache", "src", "json_value.rs"),
                 new SupportingFileSpec("header_selector.mustache", "src", "header_selector.rs"),
                 new SupportingFileSpec(

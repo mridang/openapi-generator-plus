@@ -93,6 +93,20 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 - Every model has `Equal(other *<Model>) bool`, a structural comparison of every field, nested models, slices, maps and additional properties included (D144). It never panics, a nil receiver equals only a nil argument, and there is no hash method, because a model with a slice or map field cannot be a Go map key.
 - With `generateExamples` on, the module ships `examples/quickstart/main.go`, a `package main` that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation and closes the client; `make examples` vets and builds everything under `examples/` and `make examples-run` runs the quickstart. `go vet ./...` and `staticcheck ./...` cover it, and `make docs` skips it.
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Go a clock is any value with `Now() time.Time`, `Since(t time.Time) time.Duration` and `Sleep(ctx context.Context, d time.Duration) error` (`petstore.Clock` names that interface), passed with the `WithClock` client option; the default is the system clock, and `Jitter(false)` on the transport options builder turns jitter off.
+
+```go
+transport, err := petstore.NewTransportOptionsBuilder().Jitter(false).Build()
+if err != nil {
+	return err
+}
+client, err := petstore.NewClientWithToken("https://api.example.com", "your-token", transport, petstore.WithClock(fixedClock))
+```
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

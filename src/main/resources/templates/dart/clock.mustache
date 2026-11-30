@@ -1,0 +1,51 @@
+{{>api_info}}
+
+import 'dart:async';
+
+/// The source of time for the SDK: wall-clock time (token expiry, OIDC discovery
+/// and id_token lifetimes, `Retry-After` HTTP dates), elapsed time (per-call
+/// deadlines and the transport budget) and waits (retry backoff, event stream
+/// reconnects and device-flow polling).
+///
+/// Pass a different clock to [DefaultApiClient] or the client's `clock`
+/// parameter to make time deterministic in tests. The default is [SystemClock].
+abstract class Clock {
+  const Clock();
+
+  /// The wall-clock time, as [DateTime.now] gives it.
+  DateTime now();
+
+  /// Time elapsed since an arbitrary origin on a monotonic scale. Use it only to
+  /// measure differences.
+  Duration elapsed();
+
+  /// Completes after [duration] has passed on this clock.
+  Future<void> sleep(Duration duration);
+}
+
+/// The system clock: [DateTime.now], a monotonic [Stopwatch] and [Future.delayed].
+class SystemClock extends Clock {
+  const SystemClock();
+
+  static final Stopwatch _monotonic = Stopwatch()..start();
+
+  @override
+  DateTime now() => DateTime.now();
+
+  @override
+  Duration elapsed() => _monotonic.elapsed;
+
+  @override
+  Future<void> sleep(Duration duration) => Future<void>.delayed(duration);
+}
+
+/// A client that carries the clock its time reads and waits use, and whether
+/// retry waits carry jitter. Authenticators read the clock from the client they
+/// are given; a client that does not implement this uses [SystemClock].
+abstract interface class ClockedApiClient {
+  /// The clock for deadlines, retry waits and Retry-After dates.
+  Clock get clock;
+
+  /// Whether retry waits, and event stream reconnect waits, carry random jitter.
+  bool get jitter;
+}

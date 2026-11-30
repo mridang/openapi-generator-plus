@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient;
 
+use Psr\Clock\ClockInterface;
+
 /**
  * Immutable HTTP transport configuration for {@see DefaultApiClient}.
  *
@@ -116,6 +118,9 @@ final class TransportOptions
         public readonly ?int $maxResponseBytes = null,
         array $contentDecoders = [],
         public readonly ?CancellationToken $cancellationToken = null,
+        public readonly ?ClockInterface $clock = null,
+        public readonly ?Sleeper $sleeper = null,
+        public readonly bool $jitter = true,
     ) {
         self::assertValidProxy($proxy);
         if ($timeout !== null && $timeout <= 0) {
@@ -250,6 +255,7 @@ final class TransportOptions
             'userAgent' => $this->userAgent,
             'injectRequestId' => $this->injectRequestId,
             'maxRetries' => $this->maxRetries,
+            'jitter' => $this->jitter,
             'idleTimeout' => $this->idleTimeout,
             'maxResponseBytes' => $this->maxResponseBytes,
             'contentDecoders' => array_keys($this->contentDecoders),

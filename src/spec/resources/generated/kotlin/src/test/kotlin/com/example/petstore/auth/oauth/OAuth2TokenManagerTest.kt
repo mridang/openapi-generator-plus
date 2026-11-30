@@ -9,7 +9,10 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
+import com.example.petstore.Clock
 import com.example.petstore.DefaultApiClient
+import com.example.petstore.FakeClock
+import com.example.petstore.SystemClock
 import com.example.petstore.TransportOptions
 import com.example.petstore.errors.OAuth2ServerException
 import com.example.petstore.errors.OAuth2TokenException
@@ -30,9 +33,15 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import java.util.LinkedList
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.seconds
 
 class OAuth2TokenManagerTest {
     private class FakeApiClient : ApiClient {
+        /** The clock the SDK reads time from in this test; a fake clock where a test needs one. */
+        var testClock: Clock = SystemClock
+        override val clock: Clock
+            get() = testClock
+
         private val responses = LinkedList<ApiHttpResponse>()
         var lastBody: String? = null
             private set
@@ -216,6 +225,29 @@ class OAuth2TokenManagerTest {
             }
         assertTrue(seen.all { it in allowed }, seen.toString())
     }
+
+    @Test
+    fun bhvAuthoauthtwotokenmgr800AnInjectedClockDecidesWhenACachedTokenExpires() =
+        runBlocking {
+            val client = FakeApiClient()
+            val clock = FakeClock()
+            client.testClock = clock
+            repeat(2) { client.enqueue("""{"access_token":"fresh","expires_in":60}""") }
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            val params = mapOf("grant_type" to "client_credentials")
+
+            assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(1, client.urls.size)
+
+            clock.advance(29.seconds)
+            assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(1, client.urls.size)
+
+            clock.advance(2.seconds)
+            assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(2, client.urls.size)
+        }
 
     @Test
     fun bhvAuthoauthtwotokenmgr035TokenRequestIsAFormPostAcceptingJson() {
@@ -1541,7 +1573,7 @@ class OAuth2TokenManagerTest {
 
     private fun deviceAuthenticator(
         client: FakeApiClient,
-        slept: MutableList<Long> = mutableListOf(),
+        clock: FakeClock = FakeClock(),
     ): OAuth2DeviceAuthorizationAuthenticator {
         val auth =
             OAuth2DeviceAuthorizationAuthenticator(
@@ -1551,8 +1583,8 @@ class OAuth2TokenManagerTest {
                 "https://auth.example.com/token",
                 listOf("read", "write"),
             )
+        client.testClock = clock
         auth.setApiClient(client)
-        auth.sleeper = { seconds -> slept.add(seconds) }
         return auth
     }
 
@@ -1681,12 +1713,12 @@ class OAuth2TokenManagerTest {
             client.enqueue("""{"error":"slow_down"}""", statusCode = 400)
             client.enqueue("""{"error":"authorization_pending"}""", statusCode = 400)
             client.enqueue("""{"access_token":"device-token","expires_in":3600}""")
-            val slept = mutableListOf<Long>()
-            val auth = deviceAuthenticator(client, slept)
+            val clock = FakeClock()
+            val auth = deviceAuthenticator(client, clock)
 
             auth.pollForToken(deviceCode(600, 5))
 
-            assertEquals(listOf(5L, 10L, 10L), slept)
+            assertEquals(listOf(5000L, 10000L, 10000L), clock.sleeps)
         }
 
     @Test
@@ -1712,9 +1744,6 @@ class OAuth2TokenManagerTest {
         val client = FakeApiClient()
         repeat(3) { client.enqueue("""{"error":"authorization_pending"}""", statusCode = 400) }
         val auth = deviceAuthenticator(client)
-        var seconds = 0L
-        auth.sleeper = { slept -> seconds += slept }
-        auth.monotonicNanos = { seconds * 1_000_000_000L }
 
         val failure =
             assertThrowsExactly(OAuth2TokenException::class.java) {
@@ -1752,8 +1781,8 @@ class OAuth2TokenManagerTest {
             )
             client.enqueue("""{"access_token":"device-token","expires_in":3600}""")
             val auth = DeviceAuthDeviceAuthorizationAuthenticator("https://api.example.com", "my-client")
+            client.testClock = FakeClock()
             auth.setApiClient(client)
-            auth.sleeper = { }
 
             auth.pollForToken(auth.requestDeviceAuthorization())
 

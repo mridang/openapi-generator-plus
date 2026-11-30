@@ -8,15 +8,17 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.Clock
+import com.example.petstore.SystemClock
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.errors.OAuth2ServerException
 import com.example.petstore.errors.OAuth2TokenException
-import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Authenticator for the OAuth2 Device Authorization flow (RFC 8628).
@@ -69,11 +71,9 @@ open class OAuth2DeviceAuthorizationAuthenticator(
 
     private val effectiveRefreshUrl: String = refreshUrl ?: tokenUrl
 
-    // Waits the given number of seconds between polls; tests replace it so they do not wait.
-    internal var sleeper: suspend (Long) -> Unit = { seconds -> delay(seconds * MILLIS_PER_SECOND) }
-
-    // The monotonic clock, in nanoseconds, the expiry of a device code is measured with.
-    internal var monotonicNanos: () -> Long = System::nanoTime
+    // The clock the polling waits and the device code expiry are measured with: the client's clock.
+    private val clock: Clock
+        get() = tokenManager.apiClient?.clock ?: SystemClock
 
     /**
      * Inject the shared API client used for the device authorization and token requests.
@@ -150,13 +150,13 @@ open class OAuth2DeviceAuthorizationAuthenticator(
      */
     suspend fun pollForToken(authorization: DeviceAuthorization) {
         var interval = authorization.interval
-        val started = monotonicNanos()
+        val started = clock.markNow()
         while (true) {
-            val elapsed = (monotonicNanos() - started) / NANOS_PER_SECOND
+            val elapsed = started.elapsedNow().inWholeSeconds
             if (elapsed + interval > authorization.expiresIn) {
                 throw OAuth2TokenException("Device authorization expired before the user approved it")
             }
-            sleeper(interval)
+            clock.sleep(interval.seconds)
             val params =
                 mapOf(
                     "grant_type" to DEVICE_CODE_GRANT,
@@ -201,10 +201,6 @@ open class OAuth2DeviceAuthorizationAuthenticator(
 
         /** The seconds a slow_down answer adds to the interval (RFC 8628 section 3.5). */
         const val SLOW_DOWN_SECONDS = 5L
-
-        const val MILLIS_PER_SECOND = 1_000L
-
-        const val NANOS_PER_SECOND = 1_000_000_000L
 
         val JSON = Json { ignoreUnknownKeys = true }
 

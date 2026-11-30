@@ -74,7 +74,8 @@ public class EventStreamTest
         Script script, StreamOptions options, bool hasBody = false, bool singleUseBody = false)
     {
         return SseStream<string>.OpenAsync(
-            script.OpenAsync, null, null, options, hasBody, singleUseBody, hasBody ? "POST" : "GET", "/events", default);
+            script.OpenAsync, null, null, options, hasBody, singleUseBody, hasBody ? "POST" : "GET", "/events",
+            TimeProvider.System, true, default);
     }
 
     private static async Task<List<string?>> DataOfAsync(SseStream<string> stream)
@@ -210,6 +211,8 @@ public class EventStreamTest
             false,
             "GET",
             "/events",
+            TimeProvider.System,
+            true,
             default);
 
         Assert.Equal(1, (await stream.AdvanceAsync(default))!.Data);
@@ -359,7 +362,7 @@ public class EventStreamTest
     {
         Script script = new("data: a\n\ndata: [DONE]\n\ndata: b\n\n");
         await using SseStream<string> stream = await SseStream<string>.OpenAsync(
-            script.OpenAsync, null, "[DONE]", Fast(), false, false, "GET", "/events", default);
+            script.OpenAsync, null, "[DONE]", Fast(), false, false, "GET", "/events", TimeProvider.System, true, default);
 
         Assert.Equal(["a"], await DataOfAsync(stream));
     }

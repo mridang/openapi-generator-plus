@@ -23,6 +23,7 @@ import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
 import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
 import { TransportOptions, type ContentDecoder } from "./transport-options.js";
+import { systemClock, type Clock } from "./clock.js";
 import { AllowReservedValue, EncodedPart } from "./value-serializer.js";
 import { base64Encode, concatBytes, utf8Bytes, utf8Text } from "./bytes.js";
 
@@ -127,6 +128,12 @@ class HeaderDeadline {
  */
 export abstract class AbstractApiClient implements ApiClient {
   protected readonly transportOptions: TransportOptions;
+
+  /** The clock for the deadline, the retry backoff and the Retry-After dates. */
+  readonly clock: Clock;
+
+  /** Whether retry waits, and event stream reconnect waits, carry random jitter. */
+  readonly jitter: boolean;
   /* The dispatcher (if any) is resolved once per client and cached. A `null`
    * resolution means "no special dispatcher; use plain fetch". */
   private dispatcherPromise?: Promise<unknown>;
@@ -147,10 +154,13 @@ export abstract class AbstractApiClient implements ApiClient {
    * Create a client configured from the given {@link TransportOptions}.
    *
    * @param transportOptions transport configuration to apply
+   * @param clock the clock for time reads and waits; the system clock by default
    */
-  constructor(transportOptions?: TransportOptions) {
+  constructor(transportOptions?: TransportOptions, clock: Clock = systemClock) {
     this.transportOptions =
       transportOptions ?? TransportOptions.builder().build();
+    this.clock = clock;
+    this.jitter = this.transportOptions.jitter;
   }
 
   /**
@@ -547,7 +557,7 @@ export abstract class AbstractApiClient implements ApiClient {
     attempt: (attemptHeaders: Record<string, string>) => Promise<R>,
     discard?: (response: R) => Promise<void>,
   ): Promise<R> {
-    const started = performance.now();
+    const started = this.clock.monotonic();
     const callerSignal = options?.signal;
     const maxRetries = options?.maxRetries ?? this.transportOptions.maxRetries;
     /* A multipart body (an object of fields, not raw bytes) is never retried:
@@ -597,7 +607,10 @@ export abstract class AbstractApiClient implements ApiClient {
         return finish();
       }
       const delay = this.retryDelayMs(attemptNumber, response?.headers);
-      if (timeout != null && delay >= timeout - (performance.now() - started)) {
+      if (
+        timeout != null &&
+        delay >= timeout - (this.clock.monotonic() - started)
+      ) {
         return finish();
       }
       if (response != null && discard != null) {
@@ -610,12 +623,9 @@ export abstract class AbstractApiClient implements ApiClient {
           { requestMethod: method },
         );
       }
-      const live = [deadline, callerSignal].filter(
-        (signal): signal is AbortSignal => signal != null,
-      );
       await this.pause(
         delay,
-        live.length > 0 ? AbortSignal.any(live) : undefined,
+        AbstractApiClient.anySignal([deadline, callerSignal]),
       );
       if (callerSignal?.aborted) {
         throw callerSignal.reason;
@@ -1037,65 +1047,76 @@ export abstract class AbstractApiClient implements ApiClient {
     attempt: number,
     headers: Readonly<Record<string, string>> | undefined,
   ): number {
-    const asked = AbstractApiClient.retryAfterMillis(headers?.["retry-after"]);
+    const asked = AbstractApiClient.retryAfterMillis(
+      headers?.["retry-after"],
+      this.clock.now(),
+    );
     if (asked !== null) {
       return asked;
     }
-    return Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * this.jitter());
+    return (
+      Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * this.jitterSample())
+    );
   }
 
   /**
    * The wait a `Retry-After` header asks for (seconds or an HTTP date), capped at 60 s.
    *
    * @param value the header value, if any
+   * @param now the current wall-clock time in milliseconds, for an HTTP date
    * @returns the wait in milliseconds, or null when there is no usable value
    */
-  static retryAfterMillis(value: string | undefined): number | null {
+  static retryAfterMillis(
+    value: string | undefined,
+    now: number,
+  ): number | null {
     const retryAfter = value?.trim();
     if (retryAfter == null || retryAfter.length === 0) {
       return null;
     }
     const waitMs = /^\d+(\.\d+)?$/.test(retryAfter)
       ? Number(retryAfter) * 1000
-      : Date.parse(retryAfter) - Date.now();
+      : Date.parse(retryAfter) - now;
     return Number.isFinite(waitMs)
       ? Math.min(Math.max(waitMs, 0), 60_000)
       : null;
   }
 
   /**
-   * Waits between two attempts. A seam so tests can run without sleeping. The
-   * wait ends early when the signal fires meanwhile.
+   * Waits between two attempts on the client's clock. The wait ends early when
+   * the signal fires meanwhile.
    *
    * @param ms how long to wait in milliseconds
    * @param signal ends the wait early when it fires; absent for none
    * @returns a promise that settles when the wait is over
    */
   protected pause(ms: number, signal?: AbortSignal): Promise<void> {
-    return new Promise<void>((resolve) => {
-      if (signal?.aborted) {
-        resolve();
-        return;
-      }
-      const onAbort = (): void => {
-        clearTimeout(timer);
-        resolve();
-      };
-      const timer = setTimeout(() => {
-        signal?.removeEventListener("abort", onAbort);
-        resolve();
-      }, ms);
-      signal?.addEventListener("abort", onAbort, { once: true });
-    });
+    return this.clock.sleep(ms, signal);
   }
 
   /**
-   * A random number in [0, 1) used to jitter the backoff. A seam for tests.
+   * One signal that fires when any of the given signals fires, or undefined when none is given.
+   *
+   * @param signals cancellation signals; absent ones are skipped
+   * @returns the combined signal, or undefined
+   */
+  private static anySignal(
+    signals: ReadonlyArray<AbortSignal | undefined>,
+  ): AbortSignal | undefined {
+    const live = signals.filter(
+      (signal): signal is AbortSignal => signal != null,
+    );
+    return live.length > 0 ? AbortSignal.any(live) : undefined;
+  }
+
+  /**
+   * A random number in [0, 1) used to jitter the backoff, or 0 when the
+   * transport options turn jitter off.
    *
    * @returns the jitter sample
    */
-  protected jitter(): number {
-    return Math.random();
+  protected jitterSample(): number {
+    return this.transportOptions.jitter ? Math.random() : 0;
   }
 
   /**

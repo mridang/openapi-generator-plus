@@ -19,6 +19,7 @@ import {
 import type { RawEvent } from "./event-stream.js";
 import type { ServerSentEvent } from "./server-sent-event.js";
 import type { StreamOptions } from "./stream-options.js";
+import { systemClock, type Clock } from "./clock.js";
 
 /** What ends the iteration, distinct from any event. */
 const END = Symbol("end");
@@ -70,6 +71,8 @@ export class SseStream<T>
     private readonly callerSignal: AbortSignal | undefined,
     first: ByteStream,
     lastEventId: string,
+    private readonly clock: Clock,
+    private readonly jitter: boolean,
   ) {
     this.maxReconnects = singleUseBody
       ? 0
@@ -112,6 +115,8 @@ export class SseStream<T>
     method: string,
     path: string,
     signal?: AbortSignal,
+    clock: Clock = systemClock,
+    jitter: boolean = true,
   ): Promise<SseStream<T>> {
     const lastEventId = options?.lastEventId ?? "";
     const first = await SseStream.connectTo(opener, lastEventId, method, path);
@@ -127,6 +132,8 @@ export class SseStream<T>
       signal,
       first,
       lastEventId,
+      clock,
+      jitter,
     );
   }
 
@@ -325,8 +332,8 @@ export class SseStream<T>
           this.consecutive,
           this.reconnectDelay,
           this.serverRetry,
-          retryAfterOf(cause),
-          Math.random(),
+          retryAfterOf(cause, this.clock.now()),
+          this.jitter ? Math.random() : 0,
         ),
       );
       if (this.done) {
@@ -363,35 +370,22 @@ export class SseStream<T>
     }
   }
 
-  /** Waits, ending early when the stream is closed or the call is cancelled. */
-  private pause(millis: number): Promise<void> {
+  /**
+   * Waits on the clock, ending early when the stream is closed or the call is
+   * cancelled; a cancelled call rejects with its reason.
+   */
+  private async pause(millis: number): Promise<void> {
     if (millis <= 0) {
-      return Promise.resolve();
+      return;
     }
-    return new Promise<void>((resolve, reject) => {
-      const signals = [this.stopper.signal];
-      if (this.callerSignal !== undefined) {
-        signals.push(this.callerSignal);
-      }
-      const signal = AbortSignal.any(signals);
-      const onAbort = (): void => {
-        clearTimeout(timer);
-        if (this.callerSignal?.aborted && !this.done) {
-          reject(this.callerSignal.reason);
-        } else {
-          resolve();
-        }
-      };
-      const timer = setTimeout(() => {
-        signal.removeEventListener("abort", onAbort);
-        resolve();
-      }, millis);
-      if (signal.aborted) {
-        onAbort();
-        return;
-      }
-      signal.addEventListener("abort", onAbort, { once: true });
-    });
+    const signals = [this.stopper.signal];
+    if (this.callerSignal !== undefined) {
+      signals.push(this.callerSignal);
+    }
+    await this.clock.sleep(millis, AbortSignal.any(signals));
+    if (this.callerSignal?.aborted && !this.done) {
+      throw this.callerSignal.reason;
+    }
   }
 
   private async finish(): Promise<void> {

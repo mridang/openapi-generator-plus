@@ -50,13 +50,13 @@ defmodule PetstoreClient.StreamBody do
   Makes the request and returns once the response headers have arrived, as
   `{:ok, status, headers, body}`. `{:error, exception}` is a failure before
   any response, `:timeout` means that the headers did not arrive by
-  `deadline` (a `System.monotonic_time(:millisecond)` instant, or `nil`), and
+  `deadline` (a `monotonic_ms/0` instant of `clock`, or `nil`), and
   `:cancelled` that one of the cancellation tokens of the spec (`:cancellation_token`) was
   cancelled first. A timeout and a cancellation both abort the request.
   """
-  @spec open(spec(), integer() | nil) ::
+  @spec open(spec(), integer() | nil, module()) ::
           {:ok, integer(), map(), t()} | {:error, Exception.t()} | :timeout | :cancelled
-  def open(spec, deadline) do
+  def open(spec, deadline, clock \\ PetstoreClient.Clock.System) do
     caller = self()
     ref = make_ref()
 
@@ -72,7 +72,8 @@ defmodule PetstoreClient.StreamBody do
         owner: owner,
         monitor: monitor,
         owners: spec.owners,
-        tokens: Map.get(spec, :cancellation_token, [])
+        tokens: Map.get(spec, :cancellation_token, []),
+        clock: clock
       },
       deadline
     )
@@ -98,14 +99,14 @@ defmodule PetstoreClient.StreamBody do
            status_code: 0
          )}
     after
-      head_wait(deadline, wait.tokens) -> head_waited(wait, deadline)
+      head_wait(deadline, wait.tokens, wait.clock) -> head_waited(wait, deadline)
     end
   end
 
   # Without a token the wait ends at the deadline; with one it wakes every
   # 10 ms to look at the tokens.
-  defp head_wait(deadline, []), do: remaining(deadline)
-  defp head_wait(deadline, _tokens), do: min(10, remaining(deadline))
+  defp head_wait(deadline, [], clock), do: remaining(deadline, clock)
+  defp head_wait(deadline, _tokens, clock), do: min(10, remaining(deadline, clock))
 
   defp head_waited(wait, deadline) do
     cond do
@@ -113,7 +114,7 @@ defmodule PetstoreClient.StreamBody do
         abandon(wait)
         :cancelled
 
-      deadline == nil or System.monotonic_time(:millisecond) < deadline ->
+      deadline == nil or wait.clock.monotonic_ms() < deadline ->
         await_head(wait, deadline)
 
       true ->
@@ -128,8 +129,8 @@ defmodule PetstoreClient.StreamBody do
     unregister(owners, owner)
   end
 
-  defp remaining(nil), do: :infinity
-  defp remaining(deadline), do: max(deadline - System.monotonic_time(:millisecond), 0)
+  defp remaining(nil, _clock), do: :infinity
+  defp remaining(deadline, clock), do: max(deadline - clock.monotonic_ms(), 0)
 
   @doc """
   Reads the next piece of the body: `{:chunk, binary}`, `:done` at the end, or
@@ -391,8 +392,8 @@ defmodule PetstoreClient.StreamBody do
     end
   end
 
-  defp wire_wait(idle_at, []), do: remaining(idle_at)
-  defp wire_wait(idle_at, _tokens), do: min(10, remaining(idle_at))
+  defp wire_wait(idle_at, []), do: remaining(idle_at, PetstoreClient.Clock.System)
+  defp wire_wait(idle_at, _tokens), do: min(10, remaining(idle_at, PetstoreClient.Clock.System))
 
   defp wire_waited(state, ref, from, idle_at) do
     cond do

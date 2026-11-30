@@ -9,13 +9,14 @@ import asyncio
 import json
 import threading
 import time
-from typing import Any, Dict, List, NamedTuple, cast
+from typing import Any, Dict, List, NamedTuple, Optional, cast
 
 import pytest
 from urllib3._collections import HTTPHeaderDict
 
 from petstore_client.auth.oauth.oauth2_token_manager import OAuth2TokenManager
-from petstore_client.default_api_client import DefaultApiClient
+from petstore_client.clock import Clock
+from petstore_client.default_api_client import DefaultApiClient, RequestHandle
 from petstore_client.transport_options import TransportOptions
 from petstore_client.errors import OAuth2ServerException, OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse
@@ -37,15 +38,17 @@ class _SentRequest(NamedTuple):
     no_redirect: bool
 
 
-class _ScriptedApiClient:
+class _ScriptedApiClient(DefaultApiClient):
     """An ApiClient that answers with its replies in order, repeating the last one, and
     keeps every request it was sent.
 
     A reply is an ApiHttpResponse to return, an exception to raise, or a function
-    that is called with the request and returns the response.
+    that is called with the request and returns the response. It carries ``clock`` as
+    the default client does, so a token manager times its cache on that clock.
     """
 
-    def __init__(self, *replies: Any) -> None:
+    def __init__(self, *replies: Any, clock: Optional[Clock] = None) -> None:
+        super().__init__(clock=clock)
         self.replies: List[Any] = list(replies)
         self.requests: List[_SentRequest] = []
 
@@ -56,6 +59,8 @@ class _ScriptedApiClient:
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        handle: Optional[RequestHandle] = None,
+        deadline: Optional[float] = None,
     ) -> ApiHttpResponse:
         self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
         if not self.replies:
@@ -546,6 +551,40 @@ class TestOAuth2TokenManager:
         second = manager.get_access_token("https://auth.example.com/token", params)
 
         assert (first, second) == ("zero1", "zero2")
+        assert len(client.requests) == 2
+
+    def test_bhv_authoauthtwotokenmgr_800_an_injected_clock_decides_when_a_cached_token_expires(
+        self, fake_clock: Any
+    ) -> None:
+        # The injected clock is the only time source. A token with expires_in=60 keeps a
+        # 30 s margin, so it is served for 29 s and fetched again once 31 s have passed.
+        manager = OAuth2TokenManager()
+        client = _ScriptedApiClient(
+            _token_reply(access_token="first", expires_in=60),
+            _token_reply(access_token="second", expires_in=60),
+            clock=fake_clock,
+        )
+        manager.set_api_client(client)
+
+        params = {"grant_type": "client_credentials"}
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "first"
+        )
+        assert len(client.requests) == 1
+
+        fake_clock.advance(29)
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "first"
+        )
+        assert len(client.requests) == 1
+
+        fake_clock.advance(2)
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "second"
+        )
         assert len(client.requests) == 2
 
     def test_bhv_authoauthtwotokenmgr_024_refresh_token_empty_string_preserves_existing(
@@ -1626,7 +1665,9 @@ _GRANTED = (
 )
 
 
-def _replies(*answers: Tuple[int, str]) -> _ScriptedApiClient:
+def _replies(
+    *answers: Tuple[int, str], clock: Optional[Clock] = None
+) -> _ScriptedApiClient:
     return _ScriptedApiClient(
         *(
             ApiHttpResponse(
@@ -1635,7 +1676,8 @@ def _replies(*answers: Tuple[int, str]) -> _ScriptedApiClient:
                 headers={"content-type": "application/json"},
             )
             for status, body in answers
-        )
+        ),
+        clock=clock,
     )
 
 
@@ -1651,19 +1693,6 @@ def _device_authenticator(
     )
     auth.set_api_client(client)
     return auth
-
-
-def _fake_time(auth: Any) -> List[float]:
-    slept: List[float] = []
-    clock = [0.0]
-
-    def sleep(seconds: float) -> None:
-        slept.append(seconds)
-        clock[0] += seconds
-
-    auth._sleep = sleep
-    auth._monotonic = lambda: clock[0]
-    return slept
 
 
 def _authorization(interval: int, expires_in: int = 600) -> DeviceAuthorization:
@@ -1753,11 +1782,10 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert excinfo.value.code == "invalid_client"
 
     def test_bhv_authoauthtwodevice_702_polling_posts_the_device_code_grant_and_keeps_polling_while_authorization_is_pending(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        client = _replies(_PENDING, _PENDING, _GRANTED)
+        client = _replies(_PENDING, _PENDING, _GRANTED, clock=fake_clock)
         auth = _device_authenticator(client)
-        _fake_time(auth)
 
         auth.poll_for_token(_authorization(5))
 
@@ -1770,25 +1798,25 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert auth.get_auth_headers() == {"Authorization": "Bearer device-token"}
 
     def test_bhv_authoauthtwodevice_703_a_slow_down_answer_adds_five_seconds_to_the_polling_interval(
-        self,
+        self, fake_clock: Any
     ) -> None:
         auth = _device_authenticator(
-            _replies((400, '{"error":"slow_down"}'), _PENDING, _GRANTED)
+            _replies(
+                (400, '{"error":"slow_down"}'), _PENDING, _GRANTED, clock=fake_clock
+            )
         )
-        slept = _fake_time(auth)
 
         auth.poll_for_token(_authorization(5))
 
-        assert slept == [5, 10, 10]
+        assert fake_clock.sleeps == [5, 10, 10]
 
     @pytest.mark.parametrize("code", ["access_denied", "expired_token"])
     def test_bhv_authoauthtwodevice_704_a_refused_grant_ends_polling_with_the_oauth2_server_error(
-        self, code: str
+        self, fake_clock: Any, code: str
     ) -> None:
         auth = _device_authenticator(
-            _replies(_PENDING, (400, json.dumps({"error": code})))
+            _replies(_PENDING, (400, json.dumps({"error": code})), clock=fake_clock)
         )
-        _fake_time(auth)
 
         with pytest.raises(OAuth2ServerException) as excinfo:
             auth.poll_for_token(_authorization(5))
@@ -1797,11 +1825,10 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert excinfo.value.code == code
 
     def test_bhv_authoauthtwodevice_704_polling_past_expires_in_ends_with_the_oauth2_token_error(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        client = _replies(_PENDING, _PENDING, _PENDING)
+        client = _replies(_PENDING, _PENDING, _PENDING, clock=fake_clock)
         auth = _device_authenticator(client)
-        _fake_time(auth)
 
         with pytest.raises(OAuth2TokenException) as excinfo:
             auth.poll_for_token(_authorization(5, 12))
@@ -1814,10 +1841,9 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert len(client.requests) == 2
 
     def test_bhv_authoauthtwodevice_705_before_polling_completes_the_authenticator_refuses_and_afterwards_sends_the_token(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        auth = _device_authenticator(_replies(_GRANTED))
-        _fake_time(auth)
+        auth = _device_authenticator(_replies(_GRANTED, clock=fake_clock))
 
         with pytest.raises(RuntimeError) as excinfo:
             auth.get_auth_headers()
@@ -1832,7 +1858,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert "device-token" not in repr(auth)
 
     def test_bhv_authoauthtwodevice_706_DeviceAuthDeviceAuthorizationAuthenticator_the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_declared_order(
-        self,
+        self, fake_clock: Any
     ) -> None:
         from petstore_client.auth.oauth.device_auth_device_authorization_authenticator import (
             DeviceAuthDeviceAuthorizationAuthenticator,
@@ -1844,12 +1870,12 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
                 '{"device_code":"dev-code","user_code":"USER-CODE","verification_uri":"https://auth.example.com/activate","expires_in":600}',
             ),
             _GRANTED,
+            clock=fake_clock,
         )
         auth = DeviceAuthDeviceAuthorizationAuthenticator(
             "https://api.example.com", "device-client"
         )
         auth.set_api_client(client)
-        _fake_time(auth)
 
         auth.poll_for_token(auth.request_device_authorization())
 

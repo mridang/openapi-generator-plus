@@ -3,6 +3,9 @@
 import { {{#perSchemeAuthImports}}{{name}}{{^-last}}, {{/-last}}{{/perSchemeAuthImports}} } from '../src/index{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
+
+const testClock = new FakeClock();
 
 describe('SchemeAuthenticators', () => {
   it('bhv langnode 100 a scheme class is exported from the package entry point and extends its base', () => {
@@ -122,6 +125,7 @@ describe('SchemeAuthenticators', () => {
 
   type Recorded = Array<{ url: string; body: string | Uint8Array | null }>;
   const recordingClient = (sent: Recorded): ApiClient => ({
+    clock: testClock,
     async sendRequest(
       _method: string,
       url: string,
@@ -301,6 +305,7 @@ describe('SchemeAuthenticators', () => {
       auth.setApiClient(recordingClient(sent));
 
       await auth.getAuthHeadersAsync();
+      testClock.advance(120_000);
       await auth.getAuthHeadersAsync();
 
       expect(sent.map((call) => call.url)).toEqual([auth.tokenUrl, auth.refreshUrl]);

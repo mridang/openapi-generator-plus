@@ -95,6 +95,11 @@ defmodule PetstoreClient.TransportOptions do
     `:finch` together with `proxy`, `ca_cert_path` or `verify_ssl: false`
     raises `ArgumentError`, because both would configure the same connection
     pool.
+  * `clock` - The module the SDK reads the time from and waits on, implementing
+    `#{inspect(PetstoreClient.Clock)}`. Defaults to `#{inspect(PetstoreClient.Clock.System)}`; a test passes a
+    clock it moves forward itself.
+  * `jitter` - Whether a retry backoff takes up to 25% off its delay. Defaults to `true`; `false`
+    makes the backoff exactly the computed delay.
   * `cancellation_token` - A client-level `#{inspect(PetstoreClient.CancellationToken)}`, or
     `nil` (the default). Cancelling it cancels every call made through the client,
     the one in flight included, and refuses the calls that start afterwards with
@@ -116,7 +121,9 @@ defmodule PetstoreClient.TransportOptions do
           max_response_bytes: pos_integer() | nil,
           content_decoders: [{String.t(), content_decoder()}],
           req_options: keyword(),
-          cancellation_token: PetstoreClient.CancellationToken.t() | nil
+          cancellation_token: PetstoreClient.CancellationToken.t() | nil,
+          clock: module(),
+          jitter: boolean()
         }
 
   @typedoc """
@@ -140,7 +147,9 @@ defmodule PetstoreClient.TransportOptions do
             max_response_bytes: nil,
             content_decoders: [],
             req_options: [],
-            cancellation_token: nil
+            cancellation_token: nil,
+            clock: PetstoreClient.Clock.System,
+            jitter: true
 
   # The proxy URL may carry `user:pass@` credentials, the default headers may
   # carry credentials too, and req_options carry caller hooks (an adapter, a
@@ -251,6 +260,15 @@ defmodule PetstoreClient.TransportOptions do
     unless is_integer(result.max_retries) and result.max_retries >= 0 do
       raise ArgumentError,
             "Invalid max_retries: must be a non-negative integer (got #{inspect(result.max_retries)})"
+    end
+
+    unless is_atom(result.clock) and not is_nil(result.clock) do
+      raise ArgumentError,
+            "Invalid clock: must be a module implementing #{inspect(PetstoreClient.Clock)} (got #{inspect(result.clock)})"
+    end
+
+    unless is_boolean(result.jitter) do
+      raise ArgumentError, "Invalid jitter: must be a boolean (got #{inspect(result.jitter)})"
     end
 
     unless is_nil(result.idle_timeout) or

@@ -14,6 +14,7 @@ from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
 from petstore_client.call_hook import CallHook
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
+from petstore_client.clock import Clock
 from petstore_client.transport_options import TransportOptions
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
@@ -95,6 +96,7 @@ class Client:
         transport_options: Optional[TransportOptions] = None,
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
+        clock: Optional[Clock] = None,
         *,
         pet_store_basic: Optional[Authenticator] = None,
         admin_basic: Optional[Authenticator] = None,
@@ -138,6 +140,9 @@ class Client:
                 a conflict raises :class:`ValueError`.
             call_hook: A :class:`CallHook` that runs around every operation
                 call: it can edit the request headers and observe the outcome.
+            clock: The source of time the client reads and waits on (token
+                expiry, the OIDC discovery cache, deadlines, retry backoff and
+                polling). ``None`` uses :class:`SystemClock`; tests pass a fake.
             pet_store_basic: The credential of the ``petStoreBasic`` security scheme.
             admin_basic: The credential of the ``adminBasic`` security scheme.
             archive_digest: The credential of the ``archiveDigest`` security scheme.
@@ -200,7 +205,7 @@ class Client:
         if transport_options is None:
             transport_options = TransportOptions.builder().build()
 
-        api_client = DefaultApiClient(transport_options, pool_manager)
+        api_client = DefaultApiClient(transport_options, pool_manager, clock)
         self._api_client = api_client
 
         for credential in credentials:
@@ -231,6 +236,7 @@ class Client:
         pool_manager: Optional[Any] = None,
         token_provider: Optional[Callable[[], str]] = None,
         call_hook: Optional[CallHook] = None,
+        clock: Optional[Clock] = None,
     ) -> "Client":
         """Creates a client authenticated with a Bearer token.
 
@@ -250,6 +256,7 @@ class Client:
             token_provider: Optional callable returning the current token.
                 It replaces ``access_token`` and the environment variable.
             call_hook: Optional :class:`CallHook` around every operation call.
+            clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
 
         Returns:
             Configured client instance.
@@ -281,7 +288,7 @@ class Client:
                     "or set SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN"
                 )
             authenticator = BearerAuthenticator(resolved_host, resolved_token)
-        return cls(authenticator, transport_options, pool_manager, call_hook)
+        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
 
     @classmethod
     def with_authenticator(
@@ -290,6 +297,7 @@ class Client:
         transport_options: Optional[TransportOptions] = None,
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
+        clock: Optional[Clock] = None,
     ) -> "Client":
         """Creates a client from a ready-made authenticator.
 
@@ -306,11 +314,12 @@ class Client:
                 TLS, timeouts, etc.).
             pool_manager: Optional caller-owned ``urllib3.PoolManager``.
             call_hook: Optional :class:`CallHook` around every operation call.
+            clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
 
         Returns:
             Configured client instance.
         """
-        return cls(authenticator, transport_options, pool_manager, call_hook)
+        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
 
     def close(self) -> None:
         """Closes the client gracefully; calling it again does nothing.

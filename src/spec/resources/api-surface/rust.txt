@@ -835,8 +835,10 @@ field petstore::models::UpstreamFailure::code: Option<i32>
 field petstore::models::UpstreamFailure::message: Option<String>
 field petstore::models::WetFood::food_type: String
 field petstore::models::WetFood::volume_ml: i32
+fn petstore::ApiClient::clock(&self) -> Arc<dyn petstore::Clock> (provided)
 fn petstore::ApiClient::close(&self) (provided)
 fn petstore::ApiClient::is_closed(&self) -> bool (provided)
+fn petstore::ApiClient::jitter(&self) -> bool (provided)
 fn petstore::ApiClient::max_retries(&self) -> u32 (provided)
 fn petstore::ApiClient::request_timeout(&self) -> Option<Duration> (provided)
 fn petstore::ApiClient::send_request(&self, &str, &str, &HashMap<String, String>, Option<&petstore::api_client::RequestBody>) -> Pin<Box<dyn Future<Output = Result<petstore::ApiHttpResponse, Box<dyn Error + Send + Sync>>> + Send + '_>>
@@ -895,6 +897,9 @@ fn petstore::ClientTrait::is_closed(&self) -> bool
 fn petstore::ClientTrait::pet(&self) -> &<Self as petstore::ClientTrait>::Pet
 fn petstore::ClientTrait::problems(&self) -> &<Self as petstore::ClientTrait>::Problems
 fn petstore::ClientTrait::store(&self) -> &<Self as petstore::ClientTrait>::Store
+fn petstore::Clock::instant(&self) -> Instant
+fn petstore::Clock::now(&self) -> SystemTime
+fn petstore::Clock::sleep(&self, Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>>
 fn petstore::Configuration::base_url(&self) -> &str
 fn petstore::Configuration::builder() -> petstore::ConfigurationBuilder
 fn petstore::Configuration::call_hook(&self) -> Option<&Arc<dyn petstore::CallHook>>
@@ -986,11 +991,13 @@ fn petstore::StreamOptions::reconnect_delay(self, Duration) -> Self
 fn petstore::TransportOptions::builder() -> petstore::TransportOptionsBuilder
 fn petstore::TransportOptions::ca_cert_path(&self) -> Option<&str>
 fn petstore::TransportOptions::cancellation_token(&self) -> Option<&tokio_util::CancellationToken>
+fn petstore::TransportOptions::clock(&self) -> Arc<dyn petstore::Clock>
 fn petstore::TransportOptions::content_decoders(&self) -> &[(String, petstore::ContentDecoder)]
 fn petstore::TransportOptions::default_headers(&self) -> HashMap<String, String>
 fn petstore::TransportOptions::follow_redirects(&self) -> bool
 fn petstore::TransportOptions::idle_timeout(&self) -> Option<i64>
 fn petstore::TransportOptions::inject_request_id(&self) -> bool
+fn petstore::TransportOptions::jitter(&self) -> bool
 fn petstore::TransportOptions::max_redirects(&self) -> Option<usize>
 fn petstore::TransportOptions::max_response_bytes(&self) -> Option<u64>
 fn petstore::TransportOptions::max_retries(&self) -> u32
@@ -1001,12 +1008,14 @@ fn petstore::TransportOptions::verify_ssl(&self) -> bool
 fn petstore::TransportOptionsBuilder::build(self) -> Result<petstore::TransportOptions, petstore::errors::ConfigurationError>
 fn petstore::TransportOptionsBuilder::ca_cert_path(self, &str) -> Self
 fn petstore::TransportOptionsBuilder::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
+fn petstore::TransportOptionsBuilder::clock(self, Arc<dyn petstore::Clock>) -> Self
 fn petstore::TransportOptionsBuilder::content_decoder<F>(self, &str, F) -> Self where F: Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync + 'static
 fn petstore::TransportOptionsBuilder::default_header(self, &str, &str) -> Self
 fn petstore::TransportOptionsBuilder::default_headers(self, HashMap<String, String>) -> Self
 fn petstore::TransportOptionsBuilder::follow_redirects(self, bool) -> Self
 fn petstore::TransportOptionsBuilder::idle_timeout(self, Option<i64>) -> Self
 fn petstore::TransportOptionsBuilder::inject_request_id(self, bool) -> Self
+fn petstore::TransportOptionsBuilder::jitter(self, bool) -> Self
 fn petstore::TransportOptionsBuilder::max_redirects(self, Option<usize>) -> Self
 fn petstore::TransportOptionsBuilder::max_response_bytes(self, Option<u64>) -> Self
 fn petstore::TransportOptionsBuilder::max_retries(self, u32) -> Self
@@ -2138,6 +2147,7 @@ impl Clone for petstore::JsonValue
 impl Clone for petstore::ServerConfiguration
 impl Clone for petstore::ServerVariable
 impl Clone for petstore::StreamOptions
+impl Clone for petstore::SystemClock
 impl Clone for petstore::TransportOptions
 impl Clone for petstore::api::GetExternalPetInfoServerServer0
 impl Clone for petstore::api::GetMemoServerMemos
@@ -2372,6 +2382,7 @@ impl Clone for petstore::models::UpstreamFailure
 impl Clone for petstore::models::Vehicle
 impl Clone for petstore::models::WetFood
 impl Copy for petstore::CallCancelled
+impl Copy for petstore::SystemClock
 impl Copy for petstore::auth::ApiKeyLocation
 impl Copy for petstore::auth::oauth::ClientAuthMethod
 impl Copy for petstore::date_time::DateTime
@@ -2389,6 +2400,7 @@ impl Debug for petstore::JsonValue
 impl Debug for petstore::ServerConfiguration
 impl Debug for petstore::ServerVariable
 impl Debug for petstore::StreamOptions
+impl Debug for petstore::SystemClock
 impl Debug for petstore::TransportOptions
 impl Debug for petstore::api::GetExternalPetInfoServerServer0
 impl Debug for petstore::api::GetMemoServerMemos
@@ -2656,6 +2668,7 @@ impl Default for petstore::ConfigurationBuilder
 impl Default for petstore::Credentials
 impl Default for petstore::OpenTelemetryCallHook
 impl Default for petstore::StreamOptions
+impl Default for petstore::SystemClock
 impl Default for petstore::TransportOptions
 impl Default for petstore::TransportOptionsBuilder
 impl Default for petstore::api::PetApi
@@ -3246,6 +3259,7 @@ impl StructuralPartialEq for petstore::models::UpstreamFailure
 impl StructuralPartialEq for petstore::models::Vehicle
 impl StructuralPartialEq for petstore::models::WetFood
 impl TrivialClone for petstore::CallCancelled
+impl TrivialClone for petstore::SystemClock
 impl TrivialClone for petstore::auth::ApiKeyLocation
 impl TrivialClone for petstore::auth::oauth::ClientAuthMethod
 impl TrivialClone for petstore::date_time::DateTime
@@ -3304,6 +3318,7 @@ impl petstore::Authenticator for petstore::auth::oauth::SsoAuthAuthenticator
 impl petstore::Authenticator for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
 impl petstore::CallHook for petstore::OpenTelemetryCallHook
 impl petstore::ClientTrait for petstore::Client
+impl petstore::Clock for petstore::SystemClock
 impl petstore::api::GetExternalPetInfoServer for petstore::api::GetExternalPetInfoServerServer0
 impl petstore::api::GetMemoServer for petstore::api::GetMemoServerMemos
 impl petstore::api::GetMultiServerPetInfoServer for petstore::api::GetMultiServerPetInfoServerMirror
@@ -3652,6 +3667,7 @@ mod petstore::call_hook
 mod petstore::cancelled_error
 mod petstore::client
 mod petstore::client_error
+mod petstore::clock
 mod petstore::configuration
 mod petstore::configuration_error
 mod petstore::conflict_error
@@ -3732,6 +3748,7 @@ struct petstore::ServerSentEvent<T>
 struct petstore::ServerVariable
 struct petstore::SseStream<T>
 struct petstore::StreamOptions
+struct petstore::SystemClock
 struct petstore::TransportOptions
 struct petstore::TransportOptionsBuilder
 struct petstore::api::GetExternalPetInfoServerServer0
@@ -3970,6 +3987,7 @@ trait petstore::Authenticator: Send + Sync
 trait petstore::CallHook: Send + Sync
 trait petstore::CallObserver: Send
 trait petstore::ClientTrait
+trait petstore::Clock: Send + Sync
 trait petstore::api::GetExternalPetInfoServer
 trait petstore::api::GetMemoServer
 trait petstore::api::GetMultiServerPetInfoServer

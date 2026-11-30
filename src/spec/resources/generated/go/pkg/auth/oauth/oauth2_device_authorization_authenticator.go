@@ -21,6 +21,7 @@ import (
 
 	"petstore/pkg/auth"
 	errors_pkg "petstore/pkg/errors"
+	"petstore/pkg/internal/clock"
 )
 
 // ErrDeviceTokenNotPolled is returned by AuthHeadersOrError when the caller
@@ -74,6 +75,7 @@ type DeviceAuthorization struct {
 //  4. Use the authenticator normally -- tokens are managed automatically
 type OAuth2DeviceAuthorizationAuthenticator struct {
 	auth.BaseAuthenticator
+	clock                  clock.Clock
 	host                   string
 	clientID               string
 	deviceAuthorizationURL string
@@ -124,7 +126,17 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) GoString() string {
 
 // SetApiClient injects the shared API client for making token requests.
 func (a *OAuth2DeviceAuthorizationAuthenticator) SetApiClient(client auth.ApiClient) {
+	a.clock = clockOf(client)
 	a.tokenManager.SetApiClient(client)
+}
+
+// timeSource returns the clock that paces the polls, the system clock until the
+// client has given one.
+func (a *OAuth2DeviceAuthorizationAuthenticator) timeSource() clock.Clock {
+	if a.clock == nil {
+		return clock.System{}
+	}
+	return a.clock
 }
 
 // InvalidateAccessToken drops the cached access token and keeps the refresh
@@ -226,15 +238,16 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization Devi
 		"client_id":   a.clientID,
 		"device_code": authorization.DeviceCode,
 	}
-	started := time.Now()
+	source := a.timeSource()
+	started := source.Now()
 	lifetime := time.Duration(authorization.ExpiresIn) * time.Second
 	interval := authorization.Interval
 	for {
 		wait := time.Duration(interval) * time.Second
-		if time.Since(started)+wait > lifetime {
+		if source.Since(started)+wait > lifetime {
 			return errors_pkg.NewOAuth2TokenError("Device authorization expired before the user approved it")
 		}
-		time.Sleep(wait)
+		_ = source.Sleep(context.Background(), wait)
 		err := a.tokenManager.exchange(a.tokenURL, params, nil)
 		if err == nil {
 			a.tokenObtained.Store(true)

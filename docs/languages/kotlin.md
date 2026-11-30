@@ -140,6 +140,21 @@ val eu = Client.withToken("https://eu.api.example.com", "eu-token")
 val us = Client.withToken("https://us.api.example.com", "us-token")
 ```
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Kotlin a clock implements `Clock` (`now()`, `markNow()` and `suspend fun sleep(duration)`, on `kotlin.time`) and is set with `TransportOptions.builder().clock(...)`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off. Kotlin 2.2 still marks `kotlin.time.Instant` experimental, so code that implements a clock opts in with `@OptIn(ExperimentalTime::class)`.
+
+```kotlin
+val clock = object : Clock {
+    override fun now(): Instant = Instant.parse("2026-01-01T00:00:00Z")
+    override fun markNow(): TimeMark = TimeSource.Monotonic.markNow()
+    override suspend fun sleep(duration: Duration) {}
+}
+val options = TransportOptions.builder().clock(clock).jitter(false).build()
+```
+
 ### Renaming types, fields and parameters
 
 The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `models/Animal.kt`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.

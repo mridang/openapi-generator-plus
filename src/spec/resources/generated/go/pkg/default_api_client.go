@@ -37,6 +37,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 
 	errors_pkg "petstore/pkg/errors"
+	"petstore/pkg/internal/clock"
 )
 
 // ErrClientClosed is returned by a request sent through a DefaultApiClient
@@ -75,7 +76,10 @@ type authRequestContextKey struct{}
 //  4. TransportOptions.InjectRequestID -- injected if not already set
 type DefaultApiClient struct {
 	transportOptions *TransportOptions
-	httpClient       *http.Client
+	/* clock is the source of time for the retry waits, the Retry-After dates and
+	 * the stream reconnect waits. */
+	clock      clock.Clock
+	httpClient *http.Client
 	/* doer sends the request: the SDK's policy client, or the caller's own
 	 * HttpDoer when one was injected that is not an *http.Client. */
 	doer HttpDoer
@@ -100,11 +104,17 @@ var _ StreamingApiClient = (*DefaultApiClient)(nil)
 // NewDefaultApiClient creates a client with the given transport settings.
 // If transportOptions is nil, default transport settings are used.
 func NewDefaultApiClient(transportOptions *TransportOptions) *DefaultApiClient {
+	return newDefaultApiClient(transportOptions, clock.System{})
+}
+
+// newDefaultApiClient creates a client with the given transport settings that
+// reads time and waits through clk.
+func newDefaultApiClient(transportOptions *TransportOptions, clk clock.Clock) *DefaultApiClient {
 	if transportOptions == nil {
 		transportOptions = defaultTransportOptions()
 	}
 
-	c := &DefaultApiClient{transportOptions: transportOptions}
+	c := &DefaultApiClient{transportOptions: transportOptions, clock: clk}
 
 	/* A caller-supplied transport is wrapped, never replaced: the SDK keeps its
 	 * redirect policy, timeout, user agent and headers on top of it, and never
@@ -136,6 +146,15 @@ func NewDefaultApiClient(transportOptions *TransportOptions) *DefaultApiClient {
 // retryPolicy reports the retry limit and the end-to-end timeout (zero for
 // none) to the API layer, which retries a failed request with freshly built
 // headers.
+func (c *DefaultApiClient) timeSource() clock.Clock {
+	return c.clock
+}
+
+// retryJitter reports whether retry waits carry random jitter.
+func (c *DefaultApiClient) retryJitter() bool {
+	return c.transportOptions.Jitter()
+}
+
 func (c *DefaultApiClient) retryPolicy() (int, time.Duration) {
 	var timeout time.Duration
 	if t := c.transportOptions.Timeout(); t != nil {

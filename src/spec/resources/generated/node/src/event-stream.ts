@@ -270,9 +270,10 @@ export function reconnectWaitMillis(
  * a 429, 502, 503 or 504 that carried one.
  *
  * @param failure why the connection was lost
+ * @param now the current wall-clock time in milliseconds, for an HTTP date
  * @returns the wait the server asked for, or null
  */
-export function retryAfterOf(failure: unknown): number | null {
+export function retryAfterOf(failure: unknown, now: number): number | null {
   if (!(failure instanceof ApiError)) {
     return null;
   }
@@ -282,5 +283,6 @@ export function retryAfterOf(failure: unknown): number | null {
   }
   return AbstractApiClient.retryAfterMillis(
     failure.responseHeaders?.["retry-after"],
+    now,
   );
 }

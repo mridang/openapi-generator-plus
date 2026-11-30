@@ -1,5 +1,5 @@
 # Public Dart signatures allowed to name a third-party type: <signature> | <reason>
-AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true]) [uses http:Client] | the caller may supply its own package:http Client as the transport
+AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true, Clock clock = const SystemClock()]) [uses http:Client] | the caller may supply its own package:http Client as the transport
 TransportOptions::final Client? httpClient [uses http:Client] | the caller may supply its own package:http Client as the transport
 TransportOptionsBuilder::TransportOptionsBuilder httpClient(Client? val) [uses http:Client] | the caller may supply its own package:http Client as the transport
 export Decimal from package:decimal/decimal.dart | format: decimal maps to package:decimal's Decimal, which the barrel re-exports so callers need no direct dependency

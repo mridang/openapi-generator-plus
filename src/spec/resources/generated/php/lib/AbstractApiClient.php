@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient;
 
+use Psr\Clock\ClockInterface;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\NetworkTimeoutException;
@@ -72,6 +73,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     /** @var TransportOptions Transport configuration applied to every request. */
     protected readonly TransportOptions $transportOptions;
 
+    /** @var ClockInterface The clock the call budget, retry waits and Retry-After dates are read from. */
+    protected readonly ClockInterface $clock;
+
+    /** @var Sleeper The wait between two attempts. */
+    protected readonly Sleeper $sleeper;
+
     /** The streams this transport handed out that are still open; close() cancels them. */
     private readonly ClientLifecycle $openStreams;
 
@@ -115,7 +122,39 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     public function __construct(?TransportOptions $transportOptions = null)
     {
         $this->transportOptions = $transportOptions ?? TransportOptions::builder()->build();
+        $this->clock = $this->transportOptions->clock ?? new SystemClock();
+        $this->sleeper = $this->transportOptions->sleeper ?? new SystemSleeper();
         $this->openStreams = new ClientLifecycle();
+    }
+
+    /**
+     * The clock this transport reads time from: the injected one, or {@see SystemClock}.
+     *
+     * @internal Not part of the public API; read by the SDK's call path.
+     */
+    public function clock(): ClockInterface
+    {
+        return $this->clock;
+    }
+
+    /**
+     * The sleeper this transport waits through: the injected one, or {@see SystemSleeper}.
+     *
+     * @internal Not part of the public API; read by the SDK's call path.
+     */
+    public function sleeper(): Sleeper
+    {
+        return $this->sleeper;
+    }
+
+    /**
+     * Whether retry and reconnect waits have up to 25% of jitter taken off.
+     *
+     * @internal Not part of the public API; read by the SDK's call path.
+     */
+    public function usesJitter(): bool
+    {
+        return $this->transportOptions->jitter;
     }
 
     /**
@@ -139,7 +178,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if ($this->deadline === null) {
             return null;
         }
-        return max(0.0, $this->deadline - hrtime(true) / 1e9);
+        return max(0.0, $this->deadline - $this->monotonic());
     }
 
     /**
@@ -409,7 +448,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         $timeoutMs = $this->callTimeoutMs ?? $this->transportOptions->timeout;
         $this->deadline = $timeoutMs === null
             ? null
-            : hrtime(true) / 1e9 + $timeoutMs / 1000.0;
+            : $this->monotonic() + $timeoutMs / 1000.0;
         if ($this->retryDeadline !== null) {
             $this->deadline = $this->deadline === null
                 ? $this->retryDeadline
@@ -958,7 +997,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         $maxRetries = ($body === null || is_string($body) || ($body instanceof BodySource && $body->isReplayable()))
             ? $retries
             : 0;
-        $budgetEnd = $timeout === null ? null : hrtime(true) / 1e9 + $timeout / 1000.0;
+        $budgetEnd = $timeout === null ? null : $this->monotonic() + $timeout / 1000.0;
         $attempt = 0;
         while (true) {
             $this->retryDeadline = $budgetEnd;
@@ -989,9 +1028,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $delay = $response === null
                 ? null
-                : $this->retryAfterSeconds($response->headers['retry-after'] ?? null);
+                : $this->retryAfterSeconds($response->headers['retry-after'] ?? null, $this->clock->now()->getTimestamp());
             $delay ??= $this->backoffSeconds($attempt, $this->jitter());
-            if ($budgetEnd !== null && hrtime(true) / 1e9 + $delay >= $budgetEnd) {
+            if ($budgetEnd !== null && $this->monotonic() + $delay >= $budgetEnd) {
                 break;
             }
             /* A retried streaming response is closed unread before the wait. */
@@ -1019,18 +1058,16 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function pause(float $seconds): void
     {
-        $cancellation = CancellationScope::current();
-        if (!$cancellation instanceof \PetstoreClient\CancellationToken) {
-            usleep((int) round($seconds * 1_000_000));
+        $this->sleeper->sleep($seconds);
+    }
 
-            return;
-        }
-        $until = hrtime(true) / 1e9 + $seconds;
-        while (($left = $until - hrtime(true) / 1e9) > 0) {
-            CancellationScope::throwIfCancelled($cancellation);
-            usleep((int) ceil(min(0.05, $left) * 1_000_000));
-        }
-        CancellationScope::throwIfCancelled($cancellation);
+    /**
+     * Seconds on the clock that call deadlines and the transport budget are measured on: the
+     * current time of the injected clock.
+     */
+    protected function monotonic(): float
+    {
+        return (float) $this->clock->now()->format('U.u');
     }
 
     /**
@@ -1038,7 +1075,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function jitter(): float
     {
-        return mt_rand() / (mt_getrandmax() + 1);
+        return $this->transportOptions->jitter ? mt_rand() / (mt_getrandmax() + 1) : 0.0;
     }
 
     /**
@@ -1089,7 +1126,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * Seconds a `Retry-After` value asks for (delay-seconds or an HTTP date),
      * capped at 60, or null when it is absent or not understood.
      */
-    private function retryAfterSeconds(?string $value): ?float
+    private function retryAfterSeconds(?string $value, int $now): ?float
     {
         if ($value === null) {
             return null;
@@ -1105,7 +1142,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if ($at === false) {
             return null;
         }
-        return min(60.0, max(0.0, (float) ($at - time())));
+        return min(60.0, max(0.0, (float) ($at - $now)));
     }
 
     /**

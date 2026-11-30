@@ -10,8 +10,12 @@ import { OAuth2PasswordAuthenticator } from "../src/auth/oauth/oauth2-password-a
 import { ClientAuthMethod } from "../src/auth/oauth/client-auth-method.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { FakeClock } from "./fake-clock.js";
+
+const testClock = new FakeClock();
 
 class MockApiClient implements ApiClient {
+  readonly clock = testClock;
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
@@ -155,6 +159,7 @@ describe("OAuth2PasswordAuthenticator", () => {
     await authenticator.getAuthHeadersAsync();
 
     // Force token expiry
+    testClock.advance(120_000);
 
     mockClient.responseBody = JSON.stringify({
       access_token: "tok2",
@@ -312,6 +317,7 @@ describe("OAuth2PasswordAuthenticator", () => {
     refreshing.setApiClient(refreshClient);
 
     await refreshing.getAuthHeadersAsync();
+    testClock.advance(120_000);
     await refreshing.getAuthHeadersAsync();
 
     expect(refreshClient.calls.map((call) => call.url)).toEqual([
@@ -330,6 +336,7 @@ describe("OAuth2PasswordAuthenticator", () => {
     ];
 
     await authenticator.getAuthHeadersAsync();
+    testClock.advance(120_000);
     await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls.map((call) => call.url)).toEqual([
@@ -349,6 +356,7 @@ describe("OAuth2PasswordAuthenticator", () => {
     ];
 
     await authenticator.getAuthHeadersAsync();
+    testClock.advance(120_000);
     await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls.map((call) => call.url)).toEqual([
@@ -362,6 +370,7 @@ describe("OAuth2PasswordAuthenticator", () => {
       auth: OAuth2PasswordAuthenticator,
     ): Promise<string> {
       await auth.getAuthHeadersAsync();
+      testClock.advance(120_000);
       return (await auth.getAuthHeadersAsync())["Authorization"];
     }
 

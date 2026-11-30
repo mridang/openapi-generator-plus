@@ -169,6 +169,13 @@ public final class TransportOptions: Sendable {
   /// `CancellationError`, never ``NetworkTimeoutError``.
   public let cancellationToken: CancellationToken?
 
+  /// The clock the SDK reads the time from and waits on (see ``SDKClock``). Defaults to ``SystemClock``.
+  public let clock: any SDKClock
+
+  /// Whether a retry backoff takes up to 25% off its delay. `false` makes the backoff exactly the
+  /// computed delay.
+  public let jitter: Bool
+
   fileprivate init(
     verifySsl: Bool,
     caCertPath: String?,
@@ -184,7 +191,9 @@ public final class TransportOptions: Sendable {
     idleTimeout: Int?,
     maxResponseBytes: Int?,
     contentDecoders: [(name: String, decoder: ContentDecoder)],
-    cancellationToken: CancellationToken?
+    cancellationToken: CancellationToken?,
+    clock: any SDKClock,
+    jitter: Bool
   ) {
     self.verifySsl = verifySsl
     self.caCertPath = caCertPath
@@ -203,6 +212,8 @@ public final class TransportOptions: Sendable {
       contentDecoders.map { ($0.name, $0.decoder) }, uniquingKeysWith: { _, last in last })
     self.contentDecoderNames = contentDecoders.map(\.name)
     self.cancellationToken = cancellationToken
+    self.clock = clock
+    self.jitter = jitter
   }
 
   /// Create a new builder for constructing ``TransportOptions`` instances.
@@ -249,6 +260,8 @@ public final class TransportOptionsBuilder {
   private var maxResponseBytes: Int? = nil
   private var contentDecoders: [(name: String, decoder: TransportOptions.ContentDecoder)] = []
   private var cancellationToken: CancellationToken? = nil
+  private var clock: any SDKClock = SystemClock()
+  private var jitter: Bool = true
 
   public init() {}
 
@@ -406,6 +419,22 @@ public final class TransportOptionsBuilder {
     return self
   }
 
+  /// Set the clock the SDK reads the time from and waits on (see ``SDKClock``). The default is
+  /// ``SystemClock``; a test passes a clock it moves forward itself.
+  @discardableResult
+  public func clock(_ val: any SDKClock) -> TransportOptionsBuilder {
+    self.clock = val
+    return self
+  }
+
+  /// Set whether a retry backoff takes up to 25% off its delay: `true` (the default) jitters it,
+  /// `false` makes it exactly the computed delay.
+  @discardableResult
+  public func jitter(_ val: Bool) -> TransportOptionsBuilder {
+    self.jitter = val
+    return self
+  }
+
   /// Build and return an immutable ``TransportOptions`` instance.
   ///
   /// - Throws: ``ConfigurationError/invalidProxy(_:)`` if the proxy URL is
@@ -491,7 +520,9 @@ public final class TransportOptionsBuilder {
       idleTimeout: idleTimeout == 0 ? nil : idleTimeout,
       maxResponseBytes: maxResponseBytes,
       contentDecoders: contentDecoders.map { ($0.name.lowercased(), $0.decoder) },
-      cancellationToken: cancellationToken
+      cancellationToken: cancellationToken,
+      clock: clock,
+      jitter: jitter
     )
   }
 }

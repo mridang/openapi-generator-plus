@@ -228,7 +228,7 @@ class TestClientSchemeCredentials:
         parameters = inspect.signature({{clientClassName}}.__init__).parameters
 
         assert list(parameters) == [
-            'self', 'authenticator', 'transport_options', 'pool_manager', 'call_hook'{{#clientSchemes}}, '{{paramName}}'{{/clientSchemes}},
+            'self', 'authenticator', 'transport_options', 'pool_manager', 'call_hook', 'clock'{{#clientSchemes}}, '{{paramName}}'{{/clientSchemes}},
         ]
 
     def test_bhv_lang_python_047_the_scheme_credentials_are_keyword_only(self) -> None:

@@ -1,0 +1,55 @@
+{{>api_info}}
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+
+namespace Test;
+
+/// <summary>
+/// A hand-written <see cref="TimeProvider"/> for tests. Time moves only when a test advances it or
+/// the SDK waits on it: a wait returns at once, moves the clock forward by its duration and is
+/// recorded in <see cref="Sleeps"/>, so a test of expiry, backoff or polling runs without real waits.
+/// </summary>
+internal sealed class FakeTimeProvider : TimeProvider
+{
+    private const long NanosPerTick = 100;
+    private DateTimeOffset _utcNow = DateTimeOffset.UtcNow;
+    private long _timestamp;
+
+    /// <summary>The waits the SDK made, in order.</summary>
+    public List<TimeSpan> Sleeps { get; } = [];
+
+    /// <summary>Move the clock forward by <paramref name="duration"/>.</summary>
+    public void Advance(TimeSpan duration)
+    {
+        _utcNow += duration;
+        _timestamp += duration.Ticks * NanosPerTick;
+    }
+
+    public override DateTimeOffset GetUtcNow() => _utcNow;
+
+    public override long GetTimestamp() => _timestamp;
+
+    public override long TimestampFrequency => 1_000_000_000L;
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        TimeSpan wait = dueTime > TimeSpan.Zero ? dueTime : TimeSpan.Zero;
+        Sleeps.Add(wait);
+        Advance(wait);
+        callback(state);
+        return new CompletedTimer();
+    }
+
+    private sealed class CompletedTimer : ITimer
+    {
+        public bool Change(TimeSpan dueTime, TimeSpan period) => true;
+
+        public void Dispose()
+        {
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+}

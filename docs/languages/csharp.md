@@ -148,6 +148,21 @@ using var us = Client.WithToken("https://us.api.example.com", "us-token");
 
 Disposing one client does not affect the other.
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In C# the clock is a `System.TimeProvider` (`GetUtcNow()`, `GetTimestamp()` and `CreateTimer(...)`, which `Task.Delay` uses for its waits) and is set with `TransportOptions.Builder().TimeProvider(...)`; the default is `TimeProvider.System`, and `Jitter(false)` on the same builder turns jitter off.
+
+```csharp
+sealed class FixedClock : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => DateTimeOffset.Parse("2026-01-01T00:00:00Z");
+}
+
+var options = TransportOptions.Builder().TimeProvider(new FixedClock()).Jitter(false).Build();
+```
+
 ### Renaming types, fields and parameters
 
 The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `Models/Animal.cs`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.

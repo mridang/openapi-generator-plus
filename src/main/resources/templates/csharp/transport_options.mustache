@@ -103,6 +103,19 @@ public sealed class TransportOptions
     public CancellationToken CancellationToken { get; }
 
     /// <summary>
+    /// The source of time the SDK reads: token and discovery expiry, HTTP dates, call deadlines and
+    /// the waits of retries, reconnects and device-flow polling. Defaults to
+    /// <see cref="System.TimeProvider.System"/>.
+    /// </summary>
+    public System.TimeProvider TimeProvider { get; }
+
+    /// <summary>
+    /// Whether retry and reconnect waits are reduced by up to 25% jitter. Defaults to <c>true</c>;
+    /// <c>false</c> makes every such wait exactly the computed delay.
+    /// </summary>
+    public bool Jitter { get; }
+
+    /// <summary>
     /// Caller-supplied <see cref="System.Net.Http.HttpClient"/> that carries
     /// the requests, or <c>null</c> for the SDK's own client. The caller owns
     /// its lifecycle: the SDK never disposes it. SDK defaults (timeout,
@@ -185,6 +198,8 @@ public sealed class TransportOptions
         int? idleTimeout,
         long? maxResponseBytes,
         IEnumerable<KeyValuePair<string, Func<byte[], byte[]>>> contentDecoders,
+        System.TimeProvider timeProvider,
+        bool jitter,
         CancellationToken cancellationToken
     )
     {
@@ -200,6 +215,9 @@ public sealed class TransportOptions
         MaxResponseBytes = maxResponseBytes;
         IdleTimeout = idleTimeout is null or 0 ? null : idleTimeout;
         CancellationToken = cancellationToken;
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        TimeProvider = timeProvider;
+        Jitter = jitter;
         HttpClient = httpClient;
         HttpMessageHandler = httpMessageHandler;
         VerifySsl = verifySsl;
@@ -303,6 +321,8 @@ public sealed class TransportOptionsBuilder
     private long? _maxResponseBytes;
     private readonly OrderedDictionary<string, Func<byte[], byte[]>> _contentDecoders = [];
     private CancellationToken _cancellationToken;
+    private System.TimeProvider _timeProvider = System.TimeProvider.System;
+    private bool _jitter = true;
     private HttpClient? _httpClient;
     private HttpMessageHandler? _httpMessageHandler;
 
@@ -532,6 +552,25 @@ public sealed class TransportOptionsBuilder
         return this;
     }
 
+    /// <summary>Set the source of time. See <see cref="TransportOptions.TimeProvider"/>.</summary>
+    /// <param name="timeProvider">The time provider; must not be <c>null</c>.</param>
+    /// <returns>This builder.</returns>
+    public TransportOptionsBuilder TimeProvider(System.TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        _timeProvider = timeProvider;
+        return this;
+    }
+
+    /// <summary>Enable or disable retry and reconnect jitter. See <see cref="TransportOptions.Jitter"/>.</summary>
+    /// <param name="jitter"><c>true</c> to apply jitter (default), <c>false</c> for exact delays.</param>
+    /// <returns>This builder.</returns>
+    public TransportOptionsBuilder Jitter(bool jitter)
+    {
+        _jitter = jitter;
+        return this;
+    }
+
     /// <summary>
     /// Use a caller-supplied <see cref="System.Net.Http.HttpClient"/> as the
     /// transport. The SDK keeps its timeout, <c>User-Agent</c>, default
@@ -640,6 +679,8 @@ public sealed class TransportOptionsBuilder
             idleTimeout: _idleTimeout,
             maxResponseBytes: _maxResponseBytes,
             contentDecoders: _contentDecoders,
+            timeProvider: _timeProvider,
+            jitter: _jitter,
             cancellationToken: _cancellationToken
         );
     }

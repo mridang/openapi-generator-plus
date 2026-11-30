@@ -1,8 +1,12 @@
 com/example/petstore/ApiClient$DefaultImpls: public static fun close (Lcom/example/petstore/ApiClient;)V
+com/example/petstore/ApiClient$DefaultImpls: public static fun getClock (Lcom/example/petstore/ApiClient;)Lcom/example/petstore/Clock;
+com/example/petstore/ApiClient$DefaultImpls: public static fun getJitter (Lcom/example/petstore/ApiClient;)Z
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendStreaming (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendTokenRequest (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public abstract fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun close ()V
+com/example/petstore/ApiClient: public fun getClock ()Lcom/example/petstore/Clock;
+com/example/petstore/ApiClient: public fun getJitter ()Z
 com/example/petstore/ApiClient: public fun sendStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun sendTokenRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiHttpResponse: public final fun component1 ()I
@@ -107,6 +111,9 @@ com/example/petstore/ClientInterface: public abstract fun close ()V
 com/example/petstore/ClientInterface: public abstract fun getPet ()Lcom/example/petstore/api/PetApiInterface;
 com/example/petstore/ClientInterface: public abstract fun getProblems ()Lcom/example/petstore/api/ProblemsApiInterface;
 com/example/petstore/ClientInterface: public abstract fun getStore ()Lcom/example/petstore/api/StoreApiInterface;
+com/example/petstore/Clock: public abstract fun markNow ()Lkotlin/time/TimeMark;
+com/example/petstore/Clock: public abstract fun now ()Lkotlin/time/Instant;
+com/example/petstore/Clock: public abstract fun sleep-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/Configuration$Builder: public final fun baseUrl (Ljava/lang/String;)Lcom/example/petstore/Configuration$Builder;
 com/example/petstore/Configuration$Builder: public final fun build ()Lcom/example/petstore/Configuration;
 com/example/petstore/Configuration$Builder: public final fun callHook (Lcom/example/petstore/CallHook;)Lcom/example/petstore/Configuration$Builder;
@@ -126,6 +133,8 @@ com/example/petstore/Configuration: public static final field Companion Lcom/exa
 com/example/petstore/DefaultApiClient: public fun <init> ()V
 com/example/petstore/DefaultApiClient: public fun <init> (Lcom/example/petstore/TransportOptions;)V
 com/example/petstore/DefaultApiClient: public fun close ()V
+com/example/petstore/DefaultApiClient: public fun getClock ()Lcom/example/petstore/Clock;
+com/example/petstore/DefaultApiClient: public fun getJitter ()Z
 com/example/petstore/DefaultApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/DefaultApiClient: public fun sendStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/DefaultApiClient: public fun sendTokenRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -215,7 +224,7 @@ com/example/petstore/Servers: public final fun getSERVER_1 ()Lcom/example/petsto
 com/example/petstore/Servers: public final fun getSERVER_2 ()Lcom/example/petstore/ServerConfiguration;
 com/example/petstore/Servers: public static final field INSTANCE Lcom/example/petstore/Servers;
 com/example/petstore/SseStream$Companion: public final fun open (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/SseStream$Companion: public final fun open (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;ZZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/SseStream$Companion: public final fun open (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;ZZLjava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/SseStream: public final fun events ()Lkotlinx/coroutines/flow/Flow;
 com/example/petstore/SseStream: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/SseStream: public final fun getStatusCode ()I
@@ -231,11 +240,16 @@ com/example/petstore/StreamOptions: public final fun getReconnectDelay ()Ljava/l
 com/example/petstore/StreamOptions: public fun <init> ()V
 com/example/petstore/StreamOptions: public fun <init> (Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;)V
 com/example/petstore/StreamOptions: public fun toString ()Ljava/lang/String;
+com/example/petstore/SystemClock: public fun markNow ()Lkotlin/time/TimeMark;
+com/example/petstore/SystemClock: public fun now ()Lkotlin/time/Instant;
+com/example/petstore/SystemClock: public fun sleep-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/SystemClock: public static final field INSTANCE Lcom/example/petstore/SystemClock;
 com/example/petstore/TraceContextUtil: public static final field INSTANCE Lcom/example/petstore/TraceContextUtil;
 com/example/petstore/TraceContextUtil: public static final fun injectTraceContext (Ljava/util/Map;)V
 com/example/petstore/TransportOptions$Builder: public final fun build ()Lcom/example/petstore/TransportOptions;
 com/example/petstore/TransportOptions$Builder: public final fun caCertPath (Ljava/lang/String;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun cancellationToken (Lkotlinx/coroutines/Job;)Lcom/example/petstore/TransportOptions$Builder;
+com/example/petstore/TransportOptions$Builder: public final fun clock (Lcom/example/petstore/Clock;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun contentDecoder (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun defaultHeader (Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun defaultHeaders (Ljava/util/Map;)Lcom/example/petstore/TransportOptions$Builder;
@@ -243,6 +257,7 @@ com/example/petstore/TransportOptions$Builder: public final fun followRedirects 
 com/example/petstore/TransportOptions$Builder: public final fun httpClient (Lio/ktor/client/HttpClient;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun idleTimeout (Ljava/lang/Long;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun injectRequestId (Z)Lcom/example/petstore/TransportOptions$Builder;
+com/example/petstore/TransportOptions$Builder: public final fun jitter (Z)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun maxRedirects (Ljava/lang/Integer;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun maxResponseBytes (Ljava/lang/Long;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun maxRetries (I)Lcom/example/petstore/TransportOptions$Builder;
@@ -254,12 +269,14 @@ com/example/petstore/TransportOptions$Builder: public fun <init> ()V
 com/example/petstore/TransportOptions$Companion: public final fun builder ()Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions: public final fun getCaCertPath ()Ljava/lang/String;
 com/example/petstore/TransportOptions: public final fun getCancellationToken ()Lkotlinx/coroutines/Job;
+com/example/petstore/TransportOptions: public final fun getClock ()Lcom/example/petstore/Clock;
 com/example/petstore/TransportOptions: public final fun getContentDecoders ()Ljava/util/Map;
 com/example/petstore/TransportOptions: public final fun getDefaultHeaders ()Ljava/util/Map;
 com/example/petstore/TransportOptions: public final fun getFollowRedirects ()Z
 com/example/petstore/TransportOptions: public final fun getHttpClient ()Lio/ktor/client/HttpClient;
 com/example/petstore/TransportOptions: public final fun getIdleTimeout ()Ljava/lang/Long;
 com/example/petstore/TransportOptions: public final fun getInjectRequestId ()Z
+com/example/petstore/TransportOptions: public final fun getJitter ()Z
 com/example/petstore/TransportOptions: public final fun getMaxRedirects ()Ljava/lang/Integer;
 com/example/petstore/TransportOptions: public final fun getMaxResponseBytes ()Ljava/lang/Long;
 com/example/petstore/TransportOptions: public final fun getMaxRetries ()I
@@ -1357,8 +1374,6 @@ com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public f
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public fun toString ()Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public static final field DEFAULT_INTERVAL_SECONDS J
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public static final field DEVICE_CODE_GRANT Ljava/lang/String;
-com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public static final field MILLIS_PER_SECOND J
-com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public static final field NANOS_PER_SECOND J
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public static final field SLOW_DOWN_SECONDS J
 com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator: public final fun buildAuthorizationUrl (Ljava/lang/String;)Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator: public final fun setAccessToken (Ljava/lang/String;)V
@@ -2816,6 +2831,7 @@ public abstract interface class com/example/petstore/ApiStreamBody : java/lang/A
 public abstract interface class com/example/petstore/CallHook
 public abstract interface class com/example/petstore/CallObserver
 public abstract interface class com/example/petstore/ClientInterface : java/lang/AutoCloseable
+public abstract interface class com/example/petstore/Clock
 public abstract interface class com/example/petstore/api/PetApi$GetExternalPetInfoServer
 public abstract interface class com/example/petstore/api/PetApi$GetMultiServerPetInfoServer
 public abstract interface class com/example/petstore/api/PetApi$GetPetByIdServer
@@ -2902,6 +2918,7 @@ public final class com/example/petstore/Servers
 public final class com/example/petstore/SseStream : java/lang/AutoCloseable
 public final class com/example/petstore/SseStream$Companion
 public final class com/example/petstore/StreamOptions
+public final class com/example/petstore/SystemClock : com/example/petstore/Clock
 public final class com/example/petstore/TraceContextUtil
 public final class com/example/petstore/TransportOptions
 public final class com/example/petstore/TransportOptions$Builder

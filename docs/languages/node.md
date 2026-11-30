@@ -94,6 +94,21 @@ Pass options with `--additional-properties` or a config file. Options that apply
 - A call hook runs around every operation call. `CallHook` has one method, `start(info, headers)`, that may edit the request headers and returns a `CallObserver` (one method, `finish(outcome)`) or nothing; `CallInfo` carries `operationId`, `method`, `urlTemplate`, `url` and `serverAddress`, and `CallOutcome` carries `statusCode`, `headers` and `error`. `chain(...hooks)` combines hooks. Set it with `Configuration.builder().callHook(hook)` or the `callHook` client option. It lives in `BaseApi`, above the transport, so it also runs with a supplied `fetch`. The OpenTelemetry adapter is the `./opentelemetry` subpath of the package: `createOpenTelemetryCallHook({ tracerProvider, meterProvider, propagator })`. It is the only file that imports `@opentelemetry/api` statically, and the package root never loads it. Its scope is the package name and version.
 - With `generateExamples` on, the package ships `examples/quickstart.ts`, an `async main` that imports the package by its own name, builds a client with `Client.withToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws an `Error`), calls the example operation and closes the client in a `finally` block. `make examples` builds the package and compiles the example with `tsconfig.examples.json` into `.out/examples` (the package is CommonJS, so there is no top-level `await`), and `make examples-run` runs it with `node`. The README quick start is now the `Installation` and `Usage` sections, whose Usage fence is the quickstart's statements.
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Node a clock implements `Clock` (`now()`, `monotonic()` and `sleep(ms, signal?)`) and is passed as the client option `clock`; the default is `systemClock`, and `jitter(false)` on the transport options builder turns jitter off.
+
+```ts
+const clock: Clock = {
+  now: () => fixedWallClockMillis,
+  monotonic: () => elapsedMillis,
+  sleep: async () => {},
+};
+const client = new Client(authenticator, TransportOptions.builder().jitter(false).build(), { clock });
+```
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.
