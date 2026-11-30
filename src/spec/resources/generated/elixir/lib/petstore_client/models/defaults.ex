@@ -215,7 +215,7 @@ defmodule PetstoreClient.Models.Defaults do
       dates: "[Date.t()]",
       stamps: "[DateTime.t()]",
       categories: "[Category]",
-      modes: "Enum<low=low,medium=medium,high=high>",
+      modes: "[Enum<low=low,medium=medium,high=high>]",
       amounts: "[Decimal.t()]"
     }
   end
