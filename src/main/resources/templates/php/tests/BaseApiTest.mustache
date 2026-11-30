@@ -2483,7 +2483,7 @@ test('the duration a call hook reports is measured on the clock of the client th
 
     $duration = HookTelemetry::histogram(HookTelemetry::metrics($reader, $metrics)['http.client.request.duration']);
     expect($duration->sum)->toBe(2.0);
-})->group('telemetry016');
+})->group('clock001');
 
 test('a cancel-after delay expires on the clock it is given, not on the wall clock', function (): void {
     $clock = new FakeClock(1000.0);
