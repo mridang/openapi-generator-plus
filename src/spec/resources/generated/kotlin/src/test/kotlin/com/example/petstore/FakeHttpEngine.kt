@@ -10,6 +10,7 @@ package com.example.petstore
 import io.ktor.client.engine.HttpClientEngineBase
 import io.ktor.client.engine.HttpClientEngineCapability
 import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.engine.callContext
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.client.plugins.HttpTimeoutConfig
@@ -50,7 +51,9 @@ class FakeEngine(
      */
     @OptIn(InternalAPI::class)
     override suspend fun execute(data: HttpRequestData): HttpResponseData {
-        val callContext: CoroutineContext = kotlin.coroutines.coroutineContext + data.executionContext
+        // The call context Ktor created for this request, as MockEngine uses: binding the response to
+        // the caller's own job instead makes Ktor wait on a job that only ends after the test.
+        val callContext: CoroutineContext = callContext()
         val answer: suspend () -> HttpResponseData = { FakeRequestScope(callContext).handler(data) }
         val requestTimeout = data.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis
         if (requestTimeout == null || requestTimeout >= HttpTimeoutConfig.INFINITE_TIMEOUT_MS) {
