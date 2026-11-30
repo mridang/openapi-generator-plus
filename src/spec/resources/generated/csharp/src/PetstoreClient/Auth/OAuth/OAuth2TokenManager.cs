@@ -52,6 +52,7 @@ public sealed class OAuth2TokenManager
     private readonly object _stateLock = new();
     private Task<string>? _inflightRefresh;
     private IApiClient? _apiClient;
+    private System.TimeProvider _timeProvider = System.TimeProvider.System;
 
     /* The access token and the instant it goes stale live in one immutable
      * snapshot behind a single volatile reference, so the lock-free fast path
@@ -66,7 +67,8 @@ public sealed class OAuth2TokenManager
     /// <summary>An access token and the instant after which it must be refreshed (null: never).</summary>
     private sealed record TokenSnapshot(string AccessToken, DateTimeOffset? RefreshAt)
     {
-        public bool IsFresh() => RefreshAt is null || DateTimeOffset.UtcNow < RefreshAt.Value;
+        public bool IsFresh(System.TimeProvider timeProvider) =>
+            RefreshAt is null || timeProvider.GetUtcNow() < RefreshAt.Value;
     }
 
     /// <summary>
@@ -76,6 +78,7 @@ public sealed class OAuth2TokenManager
     public void SetApiClient(IApiClient apiClient)
     {
         _apiClient = apiClient;
+        _timeProvider = apiClient.TimeProvider;
     }
 
     /// <summary>
@@ -134,7 +137,7 @@ public sealed class OAuth2TokenManager
         }
 
         TokenSnapshot? cached = _snapshot;
-        if (cached is not null && cached.IsFresh())
+        if (cached is not null && cached.IsFresh(_timeProvider))
         {
             return Task.FromResult(cached.AccessToken);
         }
@@ -143,7 +146,7 @@ public sealed class OAuth2TokenManager
         lock (_stateLock)
         {
             cached = _snapshot;
-            if (cached is not null && cached.IsFresh())
+            if (cached is not null && cached.IsFresh(_timeProvider))
             {
                 return Task.FromResult(cached.AccessToken);
             }
@@ -546,10 +549,12 @@ public sealed class OAuth2TokenManager
             long seconds = ParseExpiresIn(expiresIn);
             refreshAt =
                 seconds > 0L
-                    ? DateTimeOffset.UtcNow.AddSeconds(
-                        seconds - Math.Min(MaxExpirySafetyMarginSeconds, seconds / 2d)
-                    )
-                    : DateTimeOffset.UtcNow;
+                    ? _timeProvider
+                        .GetUtcNow()
+                        .AddSeconds(
+                            seconds - Math.Min(MaxExpirySafetyMarginSeconds, (seconds + 1L) / 2L)
+                        )
+                    : _timeProvider.GetUtcNow();
         }
         _snapshot = new TokenSnapshot(accessTokenValue, refreshAt);
         return accessTokenValue;

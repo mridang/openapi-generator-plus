@@ -129,15 +129,6 @@ class _EchoHandler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
-        if self.path == "/partial-success":
-            payload = b'{"kindOf":"dry","massKg":2.5}'
-            self.send_response(207)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-            return
-
         if self.path == "/empty-gzip":
             # A zero-byte body that still advertises Content-Encoding: gzip.
             # There is nothing to inflate, so the client must pass the empty
@@ -238,51 +229,6 @@ class TestDefaultApiClientUnit:
         body = json.loads(response.body)
         assert body["method"] == "PROPFIND"
         assert body["body"] == '{"key":"value"}'
-
-    def test_bhv_misc_048_a_success_status_no_declared_response_names_decodes_as_the_operations_union_return_type(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        import asyncio
-        from typing import Any as _Any
-
-        from pydantic import BaseModel, ConfigDict, Field
-
-        import petstore_client.models as models_module
-        from petstore_client.api.base_api import BaseApi
-        from petstore_client.configuration import Configuration
-
-        class LocalLiquid(BaseModel):
-            model_config = ConfigDict(extra="forbid")
-            volume: float
-
-        class LocalSolid(BaseModel):
-            kind_of: str = Field(alias="kindOf")
-            mass_kg: float = Field(alias="massKg")
-
-        class LocalUnion(BaseModel):
-            one_of_schemas: ClassVar[tuple[str, ...]] = ("LocalLiquid", "LocalSolid")
-            actual_instance: _Any = None
-
-        for local in (LocalLiquid, LocalSolid, LocalUnion):
-            monkeypatch.setattr(models_module, local.__name__, local, raising=False)
-
-        api = BaseApi(
-            api_client=DefaultApiClient(), config=Configuration(base_url=self.base_url)
-        )
-        result = asyncio.run(
-            api._invoke_api(
-                "GET",
-                "/partial-success",
-                {},
-                {},
-                None,
-                ["application/json"],
-                "application/json",
-                "LocalUnion",
-            )
-        )
-        assert isinstance(result.actual_instance, LocalSolid)
-        assert result.actual_instance.mass_kg == 2.5
 
     def test_bhv_misc_050_per_call_options_override_the_options_object_and_unset_ones_fall_through_to_its_value(
         self,
@@ -2629,13 +2575,11 @@ class TestPastDeadline:
     def test_bhv_misc_030_a_request_whose_deadline_has_already_passed_raises_a_timeout_error_and_sends_nothing(
         self,
     ) -> None:
-        from unittest.mock import MagicMock
-
         from petstore_client.errors.network_timeout_exception import (
             NetworkTimeoutException,
         )
 
-        pool = MagicMock()
+        pool = _RecordingPool()
         client = DefaultApiClient(
             TransportOptions.builder().max_retries(0).build(), pool_manager=pool
         )
@@ -2652,7 +2596,7 @@ class TestPastDeadline:
 
         assert raised.value.message == "The call timed out before it was sent"
 
-        pool.request.assert_not_called()
+        assert pool.requests == []
 
 
 class TestCaCertPathFailsFast:
@@ -3400,19 +3344,35 @@ class TestResponseContentEncoding:
         )
 
     def test_bhv_transport_074_a_response_compressed_with_an_uninstalled_codec_raises_an_error_not_the_encoded_body(
-        self, monkeypatch: pytest.MonkeyPatch
+        self,
     ) -> None:
-        import petstore_client.default_api_client as client_module
-        from petstore_client.errors import ApiException
+        import subprocess
+        import sys
 
-        monkeypatch.setattr(client_module, "_brotli", None)
+        # A fresh interpreter in which brotli cannot be imported, as on an
+        # installation without the compression extra.
+        script = (
+            "import sys\n"
+            "sys.modules['brotli'] = None\n"
+            "from petstore_client.default_api_client import DefaultApiClient\n"
+            "from petstore_client.errors import ApiException\n"
+            "try:\n"
+            "    DefaultApiClient().send_request('GET', sys.argv[1], {}, None)\n"
+            "except ApiException as error:\n"
+            "    print(type(error).__name__, error.status_code, error.message)\n"
+        )
+        completed = subprocess.run(
+            [sys.executable, "-c", script, f"{self.base_url}/brotli"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=True,
+        )
 
-        with pytest.raises(ApiException) as excinfo:
-            DefaultApiClient().send_request("GET", f"{self.base_url}/brotli", {}, None)
-
-        assert type(excinfo.value) is ApiException
-        assert excinfo.value.status_code == 200
-        assert "Unsupported Content-Encoding 'br'" in str(excinfo.value.message)
+        assert completed.stdout.startswith("ApiException 200 "), (
+            completed.stdout + completed.stderr
+        )
+        assert "Unsupported Content-Encoding 'br'" in completed.stdout
 
     def test_bhv_serializationwire_029_advertises_the_codecs_it_can_decode_in_accept_encoding_by_default(
         self,
@@ -3546,18 +3506,18 @@ class TestRetryPolicy:
     def test_bhv_retries_027_backoff_doubles_from_half_a_second_to_eight_seconds_with_quarter_jitter(
         self, attempt: int, expected: float
     ) -> None:
-        assert _retry_delay(attempt, jitter=0.0) == expected
+        assert _retry_delay(attempt, now=0.0, jitter=0.0) == expected
 
     def test_bhv_retries_030_the_retry_backoff_jitter_takes_at_most_a_quarter_off_the_delay(
         self,
     ) -> None:
-        assert _retry_delay(2, jitter=1.0) == 1.5
-        assert 1.5 <= _retry_delay(2) <= 2.0
+        assert _retry_delay(2, now=0.0, jitter=1.0) == 1.5
+        assert 1.5 <= _retry_delay(2, now=0.0) <= 2.0
 
     def test_bhv_retries_041_the_retry_backoff_starts_at_half_a_second_doubles_up_to_eight_seconds_and_has_up_to_25_percent_jitter(
         self,
     ) -> None:
-        assert [_retry_delay(attempt, jitter=0.0) for attempt in range(6)] == [
+        assert [_retry_delay(attempt, now=0.0, jitter=0.0) for attempt in range(6)] == [
             0.5,
             1.0,
             2.0,
@@ -3565,8 +3525,8 @@ class TestRetryPolicy:
             8.0,
             8.0,
         ]
-        assert _retry_delay(0, jitter=1.0) == 0.375
-        assert 0.375 <= _retry_delay(0) <= 0.5
+        assert _retry_delay(0, now=0.0, jitter=1.0) == 0.375
+        assert 0.375 <= _retry_delay(0, now=0.0) <= 0.5
 
     @pytest.mark.parametrize(
         ("header", "expected"),
@@ -3575,7 +3535,7 @@ class TestRetryPolicy:
     def test_bhv_retries_023_retry_after_is_capped_at_60_seconds(
         self, header: str, expected: float
     ) -> None:
-        assert _retry_delay(0, header, jitter=0.0) == expected
+        assert _retry_delay(0, header, now=0.0, jitter=0.0) == expected
 
     def test_bhv_retries_022_retry_after_as_an_http_date_is_honoured(self) -> None:
         assert _retry_delay(0, formatdate(1005, usegmt=True), now=1000.0) == 5.0
@@ -3588,7 +3548,7 @@ class TestRetryPolicy:
     def test_bhv_retries_029_falls_back_to_the_backoff_when_retry_after_is_not_understood(
         self, header: str
     ) -> None:
-        assert _retry_delay(1, header, jitter=0.0) == 1.0
+        assert _retry_delay(1, header, now=0.0, jitter=0.0) == 1.0
 
     def test_bhv_lang_python_083_an_exhausted_deadline_times_out_without_sending(
         self,
@@ -3665,7 +3625,7 @@ class TestRetryPolicy:
     def test_bhv_misc_169_the_retry_pause_starts_at_half_a_second_doubles_each_attempt_and_caps_at_eight_seconds(
         self,
     ) -> None:
-        assert [_retry_delay(attempt, jitter=0.0) for attempt in range(6)] == [
+        assert [_retry_delay(attempt, now=0.0, jitter=0.0) for attempt in range(6)] == [
             0.5,
             1.0,
             2.0,

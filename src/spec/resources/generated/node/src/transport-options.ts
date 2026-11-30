@@ -298,6 +298,12 @@ export class TransportOptions {
   public readonly maxRetries: number;
 
   /**
+   * Whether each retry wait is reduced by up to 25% of random jitter. `false` makes the
+   * backoff exactly the computed delay.
+   */
+  public readonly jitter: boolean;
+
+  /**
    * The longest a streamed response body may stay silent, in milliseconds.
    *
    * Applies only to a call that returns a stream (a binary operation): the
@@ -391,6 +397,7 @@ export class TransportOptions {
     followRedirects: boolean;
     maxRedirects: number | null;
     maxRetries?: number;
+    jitter?: boolean;
     idleTimeout?: number | null;
     maxResponseBytes?: number | null;
     contentDecoders?: ReadonlyMap<string, ContentDecoder>;
@@ -427,6 +434,7 @@ export class TransportOptions {
     this.followRedirects = options.followRedirects;
     this.maxRedirects = options.maxRedirects;
     this.maxRetries = options.maxRetries ?? 2;
+    this.jitter = options.jitter ?? true;
     const idleTimeout =
       options.idleTimeout === undefined ? 60000 : options.idleTimeout;
     this.idleTimeout = idleTimeout === 0 ? null : idleTimeout;
@@ -466,6 +474,7 @@ export class TransportOptions {
       followRedirects: this.followRedirects,
       maxRedirects: this.maxRedirects,
       maxRetries: this.maxRetries,
+      jitter: this.jitter,
       idleTimeout: this.idleTimeout,
       maxResponseBytes: this.maxResponseBytes,
       contentDecoders: [...this.contentDecoders.keys()],
@@ -515,6 +524,7 @@ export class TransportOptionsBuilder {
   private _followRedirects: boolean = true;
   private _maxRedirects: number | null = null;
   private _maxRetries: number = 2;
+  private _jitter: boolean = true;
   private _idleTimeout: number | null = 60000;
   private _maxResponseBytes: number | null = null;
   private _contentDecoders: Map<string, ContentDecoder> = new Map();
@@ -611,6 +621,17 @@ export class TransportOptionsBuilder {
   maxRetries(maxRetries: number): this {
     assertValidMaxRetries(maxRetries);
     this._maxRetries = maxRetries;
+    return this;
+  }
+
+  /**
+   * Set whether retry waits carry random jitter.
+   *
+   * @param jitter `true` (the default) reduces each backoff by up to 25%; `false` waits exactly the computed delay
+   * @returns this builder
+   */
+  jitter(jitter: boolean): this {
+    this._jitter = jitter;
     return this;
   }
 
@@ -762,6 +783,7 @@ export class TransportOptionsBuilder {
       followRedirects: this._followRedirects,
       maxRedirects: this._maxRedirects,
       maxRetries: this._maxRetries,
+      jitter: this._jitter,
       idleTimeout: this._idleTimeout,
       maxResponseBytes: this._maxResponseBytes,
       contentDecoders: new Map(this._contentDecoders),

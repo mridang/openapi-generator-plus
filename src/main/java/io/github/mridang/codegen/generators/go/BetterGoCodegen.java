@@ -814,6 +814,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "pkg/internal/exactdecimal",
                         "exactdecimal.go"),
                 new SupportingFileSpec(
+                        "internal/clock.mustache",
+                        "pkg/internal/clock",
+                        "clock.go"),
+                new SupportingFileSpec(
                         "models/date_time.mustache", "pkg/models", "date_time.go"));
     }
 
@@ -847,6 +851,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             return toContainerDefaultValue(resolved);
         }
@@ -875,12 +883,68 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return null;
     }
 
+    /** The constant of the enum member, as a scalar enum default is written. */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + member;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "civil.Date{Year: " + date.getYear() + ", Month: " + date.getMonthValue()
+                + ", Day: " + date.getDayOfMonth() + "}";
+    }
+
+    /**
+     * Writes the instant in the zone the decoder gives it: UTC for a zero offset, otherwise a
+     * fixed zone of the offset. The model imports {@code time} when it holds one
+     * ({@code hasDurationImport}, which imports exactly {@code time}).
+     */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        final int offset = dateTime.getOffset().getTotalSeconds();
+        final String zone = offset == 0 ? "time.UTC" : "time.FixedZone(\"\", " + offset + ")";
+        return "DateTime(" + TIME_DATE + dateTime.getYear() + ", " + dateTime.getMonthValue()
+                + ", " + dateTime.getDayOfMonth() + ", " + dateTime.getHour() + ", "
+                + dateTime.getMinute() + ", " + dateTime.getSecond() + ", " + dateTime.getNano()
+                + ", " + zone + "))";
+    }
+
+    /** The call a date-time default is built with; a model holding one imports {@code time}. */
+    private static final String TIME_DATE = "time.Date(";
+
+    /** Builds the model from its zero value with one {@code With} copy per property set. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final StringBuilder literal = new StringBuilder(modelType).append("{}");
+        for (final ModelDefaultField field : fields) {
+            literal.append(".With").append(field.varName).append('(').append(field.literal)
+                    .append(')');
+        }
+        return literal.toString();
+    }
+
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
-        return "[]" + itemType + "{" + String.join(", ", elements) + "}";
+        final List<String> elided = new ArrayList<>();
+        for (final String element : elements) {
+            elided.add(elideElementType(itemType, element));
+        }
+        return "[]" + itemType + "{" + String.join(", ", elided) + "}";
+    }
+
+    /** Drops the type of a struct literal element, as {@code gofmt -s} writes it. */
+    private static String elideElementType(final String type, final String element) {
+        final String open = type + "{";
+        return element.startsWith(open) && element.endsWith("}")
+                        && element.indexOf('}') == element.length() - 1
+                ? element.substring(type.length())
+                : element;
     }
 
     /** {@inheritDoc} */
@@ -892,7 +956,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             final List<Map.Entry<String, String>> entries) {
         final List<String> pairs = new ArrayList<>();
         for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
+            pairs.add(entry.getKey() + ": " + elideElementType(valueType, entry.getValue()));
         }
         return "map[string]" + valueType + "{" + String.join(", ", pairs) + "}";
     }
@@ -1663,6 +1727,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 markDurationFields(modelsMap, model);
+                if (model.vars.stream().anyMatch(v -> v.defaultValue != null
+                        && v.defaultValue.contains(TIME_DATE))) {
+                    modelsMap.put("hasDurationImport", true);
+                }
                 markDecimalFields(modelsMap, model);
                 if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
                     final Set<String> variants = new LinkedHashSet<>();

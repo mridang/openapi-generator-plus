@@ -140,7 +140,7 @@ module {{moduleName}}
         ::{{moduleName}}::ConstraintValidator.validate(body) if @config.validate_constraints && !body.nil?
         raw_query = request_options&.raw_query
         validate_raw_query(raw_query)
-        started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        started_at = ::{{moduleName}}.clock_of(@api_client).monotonic
         url = if path.start_with?('http://', 'https://')
                 path
               else
@@ -417,6 +417,8 @@ module {{moduleName}}
         ::{{moduleName}}::SseStream.open(
           opener: opener, decoder: stream_decoder(item_type), terminator: terminator, options: options,
           has_body: !body.nil?, single_use_body: body.is_a?(::{{moduleName}}::BodySource) && !body.replayable?,
+          clock: ::{{moduleName}}.clock_of(@api_client),
+          jitter: @api_client.respond_to?(:jitter) ? @api_client.jitter : true,
           method: method.to_s.upcase, path: request_path_of(path)
         )
       end
@@ -728,7 +730,7 @@ module {{moduleName}}
         timeout = call_options[:timeout]
         return call_options unless timeout
 
-        elapsed_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).floor
+        elapsed_ms = ((::{{moduleName}}.clock_of(@api_client).monotonic - started_at) * 1000).floor
         if elapsed_ms >= timeout
           raise ::{{moduleName}}::Errors::NetworkTimeoutError.new(message: 'The call timed out before it was sent')
         end

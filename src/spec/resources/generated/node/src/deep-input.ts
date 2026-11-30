@@ -40,8 +40,8 @@ export type DeepInput<T> = T extends Primitive
     ? Date | string
     : [T] extends [Decimal]
       ? Decimal
-      : [T] extends [Buffer]
-        ? Buffer | string
+      : [T] extends [Uint8Array]
+        ? Uint8Array | string
         : T extends
               { readonly nanoseconds: number } | { readonly nanosecond: number }
           ? T | string

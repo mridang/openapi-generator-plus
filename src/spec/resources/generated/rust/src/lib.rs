@@ -36,6 +36,7 @@ pub mod credentials;
 /* SDK-owned `format: date-time` newtype. Owns its `Serialize`/`Deserialize`, so the
  * canonical wire form (`+00:00` offset, fixed three-digit millisecond fraction) is
  * produced in every position a date-time appears. */
+pub mod clock;
 pub mod date_time;
 /* Internal transport implementation. The public seam is the `ApiClient` trait
  * (re-exported below) plus `DefaultApiClient` (re-exported below); the module's
@@ -83,6 +84,7 @@ pub use byte_stream::ByteStream;
 pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome};
 pub use client::Client;
 pub use client::ClientTrait;
+pub use clock::{Clock, SystemClock};
 pub use configuration::{Configuration, ConfigurationBuilder};
 pub use credentials::Credentials;
 pub use default_api_client::DefaultApiClient;

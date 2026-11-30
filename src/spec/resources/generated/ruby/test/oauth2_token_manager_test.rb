@@ -9,12 +9,16 @@
 
 require 'minitest/autorun'
 require 'json'
+require 'test_helper'
 require 'petstore_client'
 
 class FakeTokenClient
   attr_reader :last_url, :last_headers, :last_body, :call_count, :last_no_redirect, :bodies
+  # The clock this client carries, as a DefaultApiClient does. A fake one, so no test sleeps.
+  attr_reader :clock
 
-  def initialize(responses)
+  def initialize(responses, clock: FakeClock.new)
+    @clock = clock
     @responses = responses
     @call_count = 0
     @bodies = []
@@ -397,9 +401,10 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
         [200, { 'content-type' => 'application/json' }, { 'access_token' => 'tok' }.to_json]
       end
     end
-    transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' }).build
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' })
+                                                .connection(connection).build
     client = Petstore::Client::DefaultApiClient.new(transport)
-    client.define_singleton_method(:build_connection) { Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs } }
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
@@ -481,6 +486,30 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
 
     _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'stale-1'
     _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'stale-2'
+    _(client.call_count).must_equal 2
+  end
+
+  # The injected clock is the only time source. A token with expires_in=60 keeps a 30 s
+  # margin, so it is served for 29 s and fetched again once 31 s have passed.
+  it 'bhv_authoauthtwotokenmgr_800 an injected clock decides when a cached token expires' do
+    clock = FakeClock.new(1000.0)
+    client = FakeTokenClient.new([
+                                   { status: 200, body: { 'access_token' => 'first', 'expires_in' => 60 } },
+                                   { status: 200, body: { 'access_token' => 'second', 'expires_in' => 60 } }
+                                 ], clock: clock)
+    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+
+    params = { 'grant_type' => 'client_credentials' }
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'first'
+    _(client.call_count).must_equal 1
+
+    clock.advance(29)
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'first'
+    _(client.call_count).must_equal 1
+
+    clock.advance(2)
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'second'
     _(client.call_count).must_equal 2
   end
 
@@ -939,22 +968,15 @@ end
 describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
   parallelize_me!
 
-  # A device authenticator on +client+ whose pauses are recorded and advance a
-  # fake monotonic clock instead of sleeping.
+  # A device authenticator on +client+. Its polls wait on the fake clock the client carries,
+  # so the waits are recorded in the returned list instead of sleeping.
   def device_authenticator(client, scopes = %w[read write])
     auth = Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(
       'https://api.example.com', 'device_client', 'https://auth.example.com/device',
       'https://auth.example.com/token', scopes
     )
     auth.api_client = client
-    clock = [0.0]
-    pauses = []
-    auth.define_singleton_method(:monotonic_now) { clock[0] }
-    auth.define_singleton_method(:pause) do |seconds|
-      pauses << seconds
-      clock[0] = (clock[0] + seconds).to_f
-    end
-    [auth, pauses]
+    [auth, client.clock.sleeps]
   end
 
   def device_authorization(expires_in: 600, interval: 5)
@@ -1077,7 +1099,6 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
                                  ])
     auth = Petstore::Client::Auth::OAuth::DeviceAuthDeviceAuthorizationAuthenticator.new('https://api.example.com', 'wrapper_id')
     auth.api_client = client
-    auth.define_singleton_method(:pause) { |_seconds| nil }
 
     authorization = auth.request_device_authorization
     _(client.last_url).must_equal 'https://auth.example.com/oauth/device'

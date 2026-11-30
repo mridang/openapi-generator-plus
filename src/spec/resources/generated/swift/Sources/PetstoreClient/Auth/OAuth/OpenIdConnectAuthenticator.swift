@@ -101,9 +101,16 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
       return (taken, discoveredIssuer)
     }
     let clientID = self.clientID
+    let clock = sdkClock()
     try await delegate.exchangeCode(code) { idToken in
-      try Self.validateIdToken(idToken, nonce: nonce, issuer: issuer, clientID: clientID)
+      try Self.validateIdToken(
+        idToken, nonce: nonce, issuer: issuer, clientID: clientID, clock: clock)
     }
+  }
+
+  /// The clock of the injected API client, or the system clock before one is injected.
+  private func sdkClock() -> any SDKClock {
+    lock.withLock { apiClient?.clock } ?? SystemClock()
   }
 
   /// Validates the claims of the id_token of a code exchange (OpenID Connect
@@ -112,7 +119,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
   /// response without an id_token is not checked. The payload is decoded
   /// without verifying the signature.
   static func validateIdToken(
-    _ idToken: String?, nonce: String?, issuer: String?, clientID: String
+    _ idToken: String?, nonce: String?, issuer: String?, clientID: String, clock: any SDKClock
   ) throws {
     guard let idToken = idToken else {
       return
@@ -141,7 +148,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
     guard let exp = claims["exp"] as? NSNumber, String(cString: exp.objCType) != "c" else {
       throw OAuth2TokenError.invalidResponse("The id_token is malformed")
     }
-    if Date().timeIntervalSince1970 >= exp.doubleValue + idTokenClockSkewSeconds {
+    if clock.now().timeIntervalSince1970 >= exp.doubleValue + idTokenClockSkewSeconds {
       throw OAuth2TokenError.invalidResponse("The id_token has expired")
     }
   }
@@ -182,11 +189,12 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
   /// header from the discovery response; falls back to the RFC 8414
   /// recommended default of 86400 seconds when absent.
   private func resolveDelegate() async throws -> OAuth2AuthorizationCodeAuthenticator {
+    let clock = sdkClock()
     /* Concurrent callers on a cold authenticator share one discovery request: the
      * first caller starts it, and every caller that arrives while it runs waits for
      * the same task. A failed discovery is not kept, so the next call tries again. */
     let step: DiscoveryStep = lock.withLock {
-      if let d = delegate, MonotonicClock.now() < discoveryExpiry {
+      if let d = delegate, clock.uptime().timeInterval < discoveryExpiry {
         return .ready(d)
       }
       if let pending = discoveryInFlight {
@@ -358,7 +366,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
       self.delegate = current
       self.discoveredEndpoints = endpoints
       self.discoveredIssuer = discovery.issuer
-      self.discoveryExpiry = MonotonicClock.now() + TimeInterval(maxAge)
+      self.discoveryExpiry = client.clock.uptime().timeInterval + TimeInterval(maxAge)
       return current
     }
     resolved.setApiClient(client)

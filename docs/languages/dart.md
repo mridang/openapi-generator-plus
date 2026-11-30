@@ -91,6 +91,32 @@ Pass options with `--additional-properties` or a config file. Options that apply
 - Testing your code: `abstract interface class <Group>ApiInterface` in the group file and `ClientInterface` in `client.dart`. `BaseApi` is public, so the implicit interface of the class would force a fake to implement its members; the explicit interface avoids that. A fake implements the interface and forwards `noSuchMethod`. The tests read the source files, because Dart has no run-time reflection.
 - With `generateExamples` on, the package ships `examples/quickstart.dart`, an `async main` that imports the package by its own name, builds a client with `Client.withToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws a `StateError`), calls the example operation and closes the client in a `finally` block. `make examples` runs `dart analyze --fatal-warnings --fatal-infos` over `examples/`, and `make examples-run` runs it with `dart run`. The README Usage fence is the quickstart's statements.
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Dart a clock extends `Clock` (`now()`, `elapsed()` and `sleep(duration)`) and is passed as the client parameter `clock`; the default is `SystemClock()`, and `jitter(false)` on the transport options builder turns jitter off.
+
+```dart
+class FixedClock extends Clock {
+  @override
+  DateTime now() => fixedWallClock;
+
+  @override
+  Duration elapsed() => Duration.zero;
+
+  @override
+  Future<void> sleep(Duration duration) async {}
+}
+
+final client = Client.withToken(
+  host: 'https://api.example.com',
+  accessToken: 'your-token',
+  transportOptions: TransportOptionsBuilder().jitter(false).build(),
+  clock: FixedClock(),
+);
+```
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.
@@ -183,10 +209,12 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from faker (`faker` ^2.2.0), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
 
+**Browser test.** The SDK has a browser target, and a browser test runs it in headless Chromium against the mock server: `DartBrowserSpec` runs the web client suite (`test/default_api_client_web_test.dart`) compiled to JavaScript and compiled to WebAssembly.
+
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
+- A `date` or `date-time` default, alone or inside an array or object default, is applied when a payload leaves the key out but not by the constructor (D225): a Dart parameter default must be a compile-time constant, and `DateTime` has no const constructor.
 - The OpenID Connect authenticator checks the nonce, issuer, audience and expiry of the `id_token` but does not verify its signature, by decision D140. Signature verification can be added later without changing the public API, because the discovery document already names the provider's keys (`jwks_uri`).
 - Declared-charset decoding handles latin1, ascii, utf-16 and windows-1252 only. Other charsets such as `shift_jis` fall back to lenient UTF-8, because Dart has no multi-charset standard library.
 - Bare `number` is a lossy `double` (`format: decimal` is an exact `Decimal`), and `int64` beyond 2^53 is lossy on the web.

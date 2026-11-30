@@ -3062,7 +3062,7 @@ func TestBhvRetries029_DefaultApiClientUnit_FallsBackToTheBackoffWhenRetryAfterI
 	t.Parallel()
 	now := time.Now()
 	for i := 0; i < 50; i++ {
-		got := retryDelay(0, map[string]string{"Retry-After": "soon"}, now)
+		got := retryDelay(0, map[string]string{"Retry-After": "soon"}, now, true)
 		if got > 500*time.Millisecond || got < 375*time.Millisecond {
 			t.Fatalf("expected the first backoff in [375ms, 500ms], got %v", got)
 		}
@@ -3088,13 +3088,13 @@ func TestBhvRetries027_DefaultApiClientUnit_BackoffDoublesFromHalfASecondToEight
 		4: 8 * time.Second, 5: 8 * time.Second, 40: 8 * time.Second,
 	} {
 		for i := 0; i < 50; i++ {
-			got := retryDelay(retries, nil, now)
+			got := retryDelay(retries, nil, now, true)
 			if got > base || got < base*3/4 {
 				t.Fatalf("retry %d: expected a delay in [%v, %v], got %v", retries, base*3/4, base, got)
 			}
 		}
 	}
-	if got := retryDelay(0, map[string]string{"retry-after": "9"}, now); got != 9*time.Second {
+	if got := retryDelay(0, map[string]string{"retry-after": "9"}, now, true); got != 9*time.Second {
 		t.Errorf("expected Retry-After to replace the backoff, got %v", got)
 	}
 }
@@ -3106,7 +3106,7 @@ func TestBhvRetries030_DefaultApiClientUnit_TheRetryBackoffJitterTakesAtMostAQua
 	now := time.Now()
 	const base = 2 * time.Second
 	for i := 0; i < 200; i++ {
-		got := retryDelay(2, nil, now)
+		got := retryDelay(2, nil, now, true)
 		if got > base || got < base*3/4 {
 			t.Fatalf("expected a delay in [%v, %v], got %v", base*3/4, base, got)
 		}
@@ -3122,7 +3122,7 @@ func TestBhvRetries041_DefaultApiClientUnit_TheRetryBackoffStartsAtHalfASecondDo
 		0: 500 * time.Millisecond, 1: time.Second, 2: 2 * time.Second, 3: 4 * time.Second, 4: 8 * time.Second,
 	} {
 		for i := 0; i < 50; i++ {
-			got := retryDelay(retries, nil, now)
+			got := retryDelay(retries, nil, now, true)
 			if got > base || got < base*3/4 {
 				t.Fatalf("retry %d: expected a delay in [%v, %v], got %v", retries, base*3/4, base, got)
 			}

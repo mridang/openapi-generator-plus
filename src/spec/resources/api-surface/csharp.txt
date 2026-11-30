@@ -1069,6 +1069,8 @@ PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClie
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.DefaultApiClient: public System.TimeProvider TimeProvider { get; }
+PetstoreClient.DefaultApiClient: public bool Jitter { get; }
 PetstoreClient.DefaultApiClient: public static readonly System.Collections.Generic.IReadOnlySet<string> SensitiveHeaderNames
 PetstoreClient.DefaultApiClient: public static string BuildFilenameDirective(string filename)
 PetstoreClient.DefaultApiClient: public static string Rfc5987EncodeValue(string s)
@@ -1263,6 +1265,8 @@ PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreCl
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.IApiClient: public default System.TimeProvider TimeProvider { get; }
+PetstoreClient.IApiClient: public default bool Jitter { get; }
 PetstoreClient.IApiResult: public System.Collections.Generic.IReadOnlyDictionary<string, string> Headers { get; }
 PetstoreClient.IApiResult: public int StatusCode { get; }
 PetstoreClient.IApiResult: public object? Data { get; }
@@ -1459,7 +1463,12 @@ PetstoreClient.Models.Defaults: public .ctor()
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Defaults.ModeEnum? Mode { get; init; }
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Swatch? Swatch { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Category>? Categories { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Swatch>? Swatches { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateOnly>? Dates { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateTimeOffset>? Stamps { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<string>? Tags { get; init; }
+PetstoreClient.Models.Defaults: public System.DateOnly? Since { get; init; }
 PetstoreClient.Models.Defaults: public bool? Enabled { get; init; }
 PetstoreClient.Models.Defaults: public decimal? Ratio { get; init; }
 PetstoreClient.Models.Defaults: public double? Weight { get; init; }
@@ -2473,8 +2482,10 @@ PetstoreClient.TransportOptions: public System.Collections.Generic.IReadOnlyDict
 PetstoreClient.TransportOptions: public System.Net.Http.HttpClient? HttpClient { get; }
 PetstoreClient.TransportOptions: public System.Net.Http.HttpMessageHandler? HttpMessageHandler { get; }
 PetstoreClient.TransportOptions: public System.Threading.CancellationToken CancellationToken { get; }
+PetstoreClient.TransportOptions: public System.TimeProvider TimeProvider { get; }
 PetstoreClient.TransportOptions: public bool FollowRedirects { get; }
 PetstoreClient.TransportOptions: public bool InjectRequestId { get; }
+PetstoreClient.TransportOptions: public bool Jitter { get; }
 PetstoreClient.TransportOptions: public bool VerifySsl { get; }
 PetstoreClient.TransportOptions: public int MaxRetries { get; }
 PetstoreClient.TransportOptions: public int? IdleTimeout { get; }
@@ -2498,10 +2509,12 @@ PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBu
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder HttpMessageHandler(System.Net.Http.HttpMessageHandler? httpMessageHandler)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder IdleTimeout(int? idleTimeout)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder InjectRequestId(bool injectRequestId)
+PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder Jitter(bool jitter)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder MaxRedirects(int? maxRedirects)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder MaxResponseBytes(long? maxResponseBytes)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder MaxRetries(int maxRetries)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder Proxy(string? proxy)
+PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder TimeProvider(System.TimeProvider timeProvider)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder Timeout(int? timeout)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder UserAgent(string? userAgent)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder VerifySsl(bool verifySsl)

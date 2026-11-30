@@ -15,6 +15,7 @@ import 'package:mime/mime.dart';
 import 'dart:math';
 
 import 'api_client.dart';
+import 'clock.dart';
 import 'api_http_response.dart';
 import 'api_stream_response.dart';
 import 'body_source.dart';
@@ -49,7 +50,10 @@ import 'transport_options.dart';
 ///  3. [TransportOptions.userAgent] -- injected if not already set
 ///  4. [TransportOptions.injectRequestId] -- injected if not already set
 abstract class AbstractApiClient
-    implements RetryingApiClient, AdmittingStreamingApiClient {
+    implements
+        RetryingApiClient,
+        AdmittingStreamingApiClient,
+        ClockedApiClient {
   final TransportOptions _transportOptions;
   final http.Client _httpClient;
   /* dart:io's HttpClient has no API for proxy basic-auth credentials, so
@@ -85,7 +89,14 @@ abstract class AbstractApiClient
     this._httpClient,
     this._proxyAuthHeader, [
     this._ownsClient = true,
+    this.clock = const SystemClock(),
   ]);
+
+  @override
+  final Clock clock;
+
+  @override
+  bool get jitter => _transportOptions.jitter;
 
   @override
   int get maxRetries => _transportOptions.maxRetries;
@@ -350,7 +361,7 @@ abstract class AbstractApiClient
     var handedOut = false;
     try {
       throwIfCancelled([cancel]);
-      final clock = _Deadline(timeout ?? _transportOptions.timeout);
+      final clock = _Deadline(timeout ?? _transportOptions.timeout, this.clock);
       final opened = await _mapped<http.StreamedResponse>(
         () => _open(
           method,
@@ -540,7 +551,7 @@ abstract class AbstractApiClient
   ) async {
     /* A cancelled call sends nothing. */
     throwIfCancelled([cancel]);
-    final clock = _Deadline(timeout ?? _transportOptions.timeout);
+    final clock = _Deadline(timeout ?? _transportOptions.timeout, this.clock);
     final maxBytes = _transportOptions.maxResponseBytes;
     /* Read the response body INSIDE the transport guard so a connection
      * reset, read timeout, or truncated-chunked failure that occurs AFTER the
@@ -1771,15 +1782,17 @@ class _BodyLimitExceeded implements Exception {
 }
 
 class _Deadline {
-  _Deadline(this.limit) : _clock = Stopwatch()..start();
+  _Deadline(this.limit, this._clock) : _started = _clock.elapsed();
 
   /// The limit in milliseconds, or null when the request has no timeout.
   final int? limit;
 
-  final Stopwatch _clock;
+  final Clock _clock;
 
-  /// Milliseconds since the request started.
-  int get elapsedMilliseconds => _clock.elapsedMilliseconds;
+  final Duration _started;
+
+  /// Milliseconds since the request started, on the client's clock.
+  int get elapsedMilliseconds => (_clock.elapsed() - _started).inMilliseconds;
 }
 
 /// The body of one streamed response while it is open: it is read only as the

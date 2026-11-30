@@ -12,6 +12,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -135,6 +137,31 @@ public class Defaults {
   @Nullable
   public final Map<String, Integer> limits;
 
+  /** The {@code since} property. */
+  @JsonProperty("since")
+  @Nullable
+  public final LocalDate since;
+
+  /** The {@code swatches} property. */
+  @JsonProperty("swatches")
+  @Nullable
+  public final List<Swatch> swatches;
+
+  /** The {@code dates} property. */
+  @JsonProperty("dates")
+  @Nullable
+  public final List<LocalDate> dates;
+
+  /** The {@code stamps} property. */
+  @JsonProperty("stamps")
+  @Nullable
+  public final List<OffsetDateTime> stamps;
+
+  /** The {@code categories} property. */
+  @JsonProperty("categories")
+  @Nullable
+  public final List<Category> categories;
+
   /** Creates an instance with every property at its default. */
   public Defaults() {
     this(new Builder());
@@ -163,6 +190,23 @@ public class Defaults {
         builder.limits == null
             ? null
             : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.limits));
+    this.since = builder.since;
+    this.swatches =
+        builder.swatches == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.swatches));
+    this.dates =
+        builder.dates == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.dates));
+    this.stamps =
+        builder.stamps == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.stamps));
+    this.categories =
+        builder.categories == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.categories));
   }
 
   /**
@@ -194,6 +238,11 @@ public class Defaults {
     builder.enabled = this.enabled;
     builder.tags = this.tags;
     builder.limits = this.limits;
+    builder.since = this.since;
+    builder.swatches = this.swatches;
+    builder.dates = this.dates;
+    builder.stamps = this.stamps;
+    builder.categories = this.categories;
     return builder;
   }
 
@@ -224,6 +273,28 @@ public class Defaults {
     private Map<String, Integer> limits =
         new java.util.HashMap<>(
             java.util.Map.ofEntries(java.util.Map.entry("low", 1), java.util.Map.entry("high", 9)));
+
+    @Nullable private LocalDate since = java.time.LocalDate.parse("2024-01-02");
+
+    @Nullable
+    private List<Swatch> swatches =
+        new java.util.ArrayList<>(java.util.List.of(Swatch.RED, Swatch.BLUE));
+
+    @Nullable
+    private List<LocalDate> dates =
+        new java.util.ArrayList<>(
+            java.util.List.of(
+                java.time.LocalDate.parse("2024-01-02"), java.time.LocalDate.parse("2024-03-04")));
+
+    @Nullable
+    private List<OffsetDateTime> stamps =
+        new java.util.ArrayList<>(
+            java.util.List.of(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")));
+
+    @Nullable
+    private List<Category> categories =
+        new java.util.ArrayList<>(
+            java.util.List.of(Category.builder().id(1L).name("first").build()));
 
     private Builder() {}
 
@@ -377,6 +448,78 @@ public class Defaults {
       return this;
     }
 
+    /**
+     * Sets the "since" property.
+     *
+     * @param since the new value
+     * @return this builder
+     */
+    @JsonProperty("since")
+    public Builder since(@Nullable LocalDate since) {
+      this.since = since;
+      return this;
+    }
+
+    /**
+     * Sets the "swatches" property.
+     *
+     * @param swatches the new value
+     * @return this builder
+     */
+    @JsonProperty("swatches")
+    public Builder swatches(@Nullable List<Swatch> swatches) {
+      this.swatches =
+          swatches == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(swatches));
+      return this;
+    }
+
+    /**
+     * Sets the "dates" property.
+     *
+     * @param dates the new value
+     * @return this builder
+     */
+    @JsonProperty("dates")
+    public Builder dates(@Nullable List<LocalDate> dates) {
+      this.dates =
+          dates == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(dates));
+      return this;
+    }
+
+    /**
+     * Sets the "stamps" property.
+     *
+     * @param stamps the new value
+     * @return this builder
+     */
+    @JsonProperty("stamps")
+    public Builder stamps(@Nullable List<OffsetDateTime> stamps) {
+      this.stamps =
+          stamps == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(stamps));
+      return this;
+    }
+
+    /**
+     * Sets the "categories" property.
+     *
+     * @param categories the new value
+     * @return this builder
+     */
+    @JsonProperty("categories")
+    public Builder categories(@Nullable List<Category> categories) {
+      this.categories =
+          categories == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(categories));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -416,7 +559,13 @@ public class Defaults {
         && java.util.Objects.equals(this.ceiling, other.ceiling)
         && java.util.Objects.equals(this.enabled, other.enabled)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.tags, other.tags)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits);
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
+        && java.util.Objects.equals(this.since, other.since)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.swatches, other.swatches)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.dates, other.dates)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.stamps, other.stamps)
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.categories, other.categories);
   }
 
   @Override
@@ -433,7 +582,12 @@ public class Defaults {
         ceiling,
         enabled,
         com.example.petstore.ObjectSerializer.structuralHashCode(tags),
-        com.example.petstore.ObjectSerializer.structuralHashCode(limits));
+        com.example.petstore.ObjectSerializer.structuralHashCode(limits),
+        since,
+        com.example.petstore.ObjectSerializer.structuralHashCode(swatches),
+        com.example.petstore.ObjectSerializer.structuralHashCode(dates),
+        com.example.petstore.ObjectSerializer.structuralHashCode(stamps),
+        com.example.petstore.ObjectSerializer.structuralHashCode(categories));
   }
 
   @Override
@@ -452,6 +606,13 @@ public class Defaults {
     sb.append(", enabled=").append(enabled);
     sb.append(", tags=").append(com.example.petstore.ObjectSerializer.structuralToString(tags));
     sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));
+    sb.append(", since=").append(since);
+    sb.append(", swatches=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(swatches));
+    sb.append(", dates=").append(com.example.petstore.ObjectSerializer.structuralToString(dates));
+    sb.append(", stamps=").append(com.example.petstore.ObjectSerializer.structuralToString(stamps));
+    sb.append(", categories=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(categories));
     sb.append("}");
     return sb.toString();
   }

@@ -1,0 +1,41 @@
+{{>api_info}}
+
+package {{invokerPackage}}
+
+import kotlin.time.Duration
+import kotlin.time.Instant
+import kotlin.time.TimeMark
+
+/**
+ * A hand-written [Clock] for tests. It moves only when the test advances it or the SDK waits on it,
+ * so a test of expiry, backoff or polling runs at once. Every wait the SDK makes is recorded in
+ * [sleeps], in order.
+ */
+class FakeClock : Clock {
+    private var current: Instant = kotlin.time.Clock.System.now()
+    private var monotonic: Duration = Duration.ZERO
+
+    /** The waits the SDK made, in order, in milliseconds. */
+    val sleeps: MutableList<Long> = mutableListOf()
+
+    /** Move the clock forward by [duration], as a test does to let time pass. */
+    fun advance(duration: Duration) {
+        current += duration
+        monotonic += duration
+    }
+
+    override fun now(): Instant = current
+
+    override fun markNow(): TimeMark {
+        val mark = monotonic
+        return object : TimeMark {
+            override fun elapsedNow(): Duration = monotonic - mark
+        }
+    }
+
+    override suspend fun sleep(duration: Duration) {
+        val wait = if (duration.isPositive()) duration else Duration.ZERO
+        sleeps.add(wait.inWholeMilliseconds)
+        advance(wait)
+    }
+}

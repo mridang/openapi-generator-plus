@@ -10,6 +10,8 @@ package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
+import com.example.petstore.Clock;
+import com.example.petstore.SystemClock;
 import com.example.petstore.errors.OAuth2ServerException;
 import com.example.petstore.errors.OAuth2TokenException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -51,6 +53,10 @@ public class OAuth2TokenManager {
 
   private final ObjectMapper objectMapper;
   @Nullable private ApiClient apiClient;
+
+  /** The clock the expiry is measured with: the client's clock once one is injected. */
+  private volatile Clock clock = new SystemClock();
+
   @Nullable private String accessToken;
 
   /**
@@ -86,6 +92,7 @@ public class OAuth2TokenManager {
    */
   public void setApiClient(ApiClient apiClient) {
     this.apiClient = apiClient;
+    this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
   }
 
   /**
@@ -153,7 +160,7 @@ public class OAuth2TokenManager {
       Map<String, String> extraHeaders,
       @Nullable String refreshUrl) {
     requireRunning();
-    if (accessToken != null && (tokenExpiry == null || Instant.now().isBefore(tokenExpiry))) {
+    if (accessToken != null && (tokenExpiry == null || clock.instant().isBefore(tokenExpiry))) {
       return accessToken;
     }
     boolean refreshGrant = "refresh_token".equals(params.get("grant_type"));
@@ -344,9 +351,9 @@ public class OAuth2TokenManager {
         long expiresIn = parseExpiresIn(json.get("expires_in"));
         if (expiresIn > 0L) {
           long marginSecs = Math.min(EXPIRY_SAFETY_MARGIN_SECONDS, (expiresIn + 1L) / 2L);
-          this.tokenExpiry = Instant.now().plusSeconds(expiresIn - marginSecs);
+          this.tokenExpiry = clock.instant().plusSeconds(expiresIn - marginSecs);
         } else {
-          this.tokenExpiry = Instant.now();
+          this.tokenExpiry = clock.instant();
         }
       } else {
         /* No lifetime given (RFC 6749 section 5.1 makes expires_in

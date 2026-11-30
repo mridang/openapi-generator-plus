@@ -39,6 +39,8 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     private let maxEventBytes: Int
     private let method: String
     private let path: String
+    private let clock: any SDKClock
+    private let jitter: Bool
 
     private let lock = NSLock()
     private var current: ByteStream
@@ -55,7 +57,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     private init(
         opener: @escaping Opener, decode: (@Sendable (String) throws -> T)?, terminator: String?,
         options: StreamOptions?, hasBody: Bool, singleUseBody: Bool, method: String, path: String,
-        first: ByteStream, lastEventId: String
+        first: ByteStream, lastEventId: String, clock: any SDKClock, jitter: Bool
     ) {
         self.opener = opener
         self.decode = decode
@@ -65,6 +67,8 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
         self.maxEventBytes = options?.maxEventBytes ?? 1_048_576
         self.method = method
         self.path = path
+        self.clock = clock
+        self.jitter = jitter
         self.current = first
         self.lastId = lastEventId
         self.parser = SseParser(source: first, maxEventBytes: maxEventBytes, lastEventId: lastEventId)
@@ -86,14 +90,15 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     static func open(
         opener: @escaping Opener, decode: (@Sendable (String) throws -> T)? = nil,
         terminator: String? = nil, options: StreamOptions? = nil, hasBody: Bool = false,
-        singleUseBody: Bool = false, method: String, path: String
+        singleUseBody: Bool = false, method: String, path: String,
+        clock: any SDKClock = SystemClock(), jitter: Bool = true
     ) async throws -> SseStream<T> {
         let lastEventId = options?.lastEventId ?? ""
         let first = try await connect(opener, lastEventId, method, path)
         return SseStream<T>(
             opener: opener, decode: decode, terminator: terminator, options: options,
             hasBody: hasBody, singleUseBody: singleUseBody, method: method, path: path, first: first,
-            lastEventId: lastEventId)
+            lastEventId: lastEventId, clock: clock, jitter: jitter)
     }
 
     /// The HTTP status code of the current connection.
@@ -270,8 +275,8 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
             await pause(
                 SseStream.reconnectWaitMillis(
                     attempt: number, base: reconnectDelay, serverRetry: retry,
-                    retryAfter: SseStream.retryAfterMillis(of: cause),
-                    jitter: Double.random(in: 0..<1)))
+                    retryAfter: SseStream.retryAfterMillis(of: cause, now: clock.now()),
+                    jitter: jitter ? Double.random(in: 0..<1) : 0))
             try Task.checkCancellation()
             if isClosed {
                 return false
@@ -300,7 +305,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
         }
     }
 
-    private static func retryAfterMillis(of failure: ApiError?) -> Int? {
+    private static func retryAfterMillis(of failure: ApiError?, now: Date) -> Int? {
         guard let failure = failure, !(failure is NetworkError),
             [429, 502, 503, 504].contains(failure.statusCode),
             let headers = failure.responseHeaders,
@@ -308,7 +313,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
         else {
             return nil
         }
-        return DefaultApiClient.parseRetryAfter(value).map { Int($0 * 1000) }
+        return DefaultApiClient.parseRetryAfter(value, now: now).map { Int($0 * 1000) }
     }
 
     /// How long to wait before reconnect number `attempt` (1 for the first),
@@ -334,13 +339,14 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
         if millis <= 0 || isClosed {
             return
         }
+        let clock = self.clock
         await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
                 let immediate: Bool = lock.withLock {
                     if closed || Task.isCancelled { return true }
                     waiter = continuation
                     timer = Task { [weak self] in
-                        try? await Task.sleep(nanoseconds: UInt64(millis) * 1_000_000)
+                        try? await clock.sleep(for: .milliseconds(millis))
                         self?.wake()
                     }
                     return false

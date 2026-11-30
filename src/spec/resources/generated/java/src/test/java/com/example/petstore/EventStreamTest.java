@@ -316,6 +316,8 @@ class EventStreamTest {
             new StreamOptions().reconnectDelay(1).maxReconnects(5),
             true,
             true,
+            new SystemClock(),
+            true,
             "POST",
             "/events");
     assertEquals(List.of("a"), dataOf(singleUse));

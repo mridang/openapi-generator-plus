@@ -4,7 +4,6 @@ import asyncio
 import base64
 import functools
 import ssl
-import time
 from typing import (
     Any,
     Awaitable,
@@ -28,6 +27,7 @@ import urllib3
 from pydantic import BaseModel
 
 from ..api_client import ApiClient, StreamingApiClient
+from ..clock import clock_of
 from ..api_http_response import ApiHttpResponse
 from ..api_result import ApiResult
 from ..api_stream_response import ApiStreamResponse
@@ -929,8 +929,9 @@ class BaseApi:
                 timeout = options.timeout
         if replayable and call_max_retries is not None:
             max_retries = call_max_retries
+        clock = clock_of(client)
         if timeout is not None:
-            deadline = time.monotonic() + timeout / 1000.0
+            deadline = clock.monotonic() + timeout / 1000.0
         response = await self._send_with_retries(
             method, headers, body, rebuild_headers, max_retries, deadline, send
         )
@@ -939,7 +940,7 @@ class BaseApi:
             response.status_code == 401
             and replayable
             and callable(invalidate)
-            and (deadline is None or time.monotonic() < deadline)
+            and (deadline is None or clock.monotonic() < deadline)
         ):
             # A revoked or rotated token keeps failing while it is cached: drop
             # it, obtain a new one (a refresh grant first) and send once more.
@@ -958,7 +959,7 @@ class BaseApi:
             response.status_code == 401
             and replayable
             and isinstance(auth, ChallengeAuthenticator)
-            and (deadline is None or time.monotonic() < deadline)
+            and (deadline is None or clock.monotonic() < deadline)
         ):
             # HTTP Digest (D192): a challenge the authenticator accepts is
             # answered and the request replayed once; a second 401 stands.
@@ -1001,6 +1002,9 @@ class BaseApi:
         end-to-end ``deadline``; otherwise the last outcome stands. A timeout
         is the budget running out, so it is not retried.
         """
+        client = self._api_client
+        clock = clock_of(client)
+        jitter = 0.0 if isinstance(client, DefaultApiClient) and not client.transport_options.jitter else None
         attempt = 0
         current = headers
         while True:
@@ -1029,17 +1033,17 @@ class BaseApi:
                     (v for k, v in response.headers.items() if k.lower() == 'retry-after'),
                     None,
                 )
-                delay = _retry_delay(attempt, retry_after)
+                delay = _retry_delay(attempt, retry_after, now=clock.now().timestamp(), jitter=jitter)
             else:
-                delay = _retry_delay(attempt)
-            if deadline is not None and time.monotonic() + delay >= deadline:
+                delay = _retry_delay(attempt, now=clock.now().timestamp(), jitter=jitter)
+            if deadline is not None and clock.monotonic() + delay >= deadline:
                 if response is not None:
                     return response
                 assert failure is not None
                 raise failure
             if response is not None:
                 self._discard(response)
-            await asyncio.sleep(delay)
+            await clock.asleep(delay)
             attempt += 1
             current = await rebuild_headers()
 
@@ -1344,6 +1348,10 @@ class BaseApi:
             method,
             urlsplit(path).path,
             single_use_body=isinstance(body, BodySource) and not body.replayable,
+            clock=clock_of(self._api_client),
+            jitter=self._api_client.transport_options.jitter
+            if isinstance(self._api_client, DefaultApiClient)
+            else True,
         )
 
     async def _invoke_api(

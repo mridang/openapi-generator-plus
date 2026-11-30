@@ -15,12 +15,18 @@ import { OAuth2TokenError } from "../src/errors/oauth2-token-error.js";
 import { SerializationError } from "../src/errors/serialization-error.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { FakeClock } from "./fake-clock.js";
+
+/* The clock of the current test, replaced before each test so that time moved
+ * by one test never leaks into the next. */
+let testClock = new FakeClock();
 
 class MockApiClient implements ApiClient {
+  readonly clock: FakeClock = testClock;
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   responses: ApiHttpResponse[] = [];
   callCount = 0;
 
@@ -28,7 +34,7 @@ class MockApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
   ): Promise<ApiHttpResponse> {
     this.lastMethod = method;
     this.lastUrl = url;
@@ -48,7 +54,8 @@ describe("OpenIdConnectAuthenticator", () => {
   let authenticator: OpenIdConnectAuthenticator;
   let mockClient: MockApiClient;
 
-  beforeEach(() => {
+  /* A fresh authenticator on a fresh mock client, both on the current test clock. */
+  const freshAuthenticator = (): void => {
     authenticator = new OpenIdConnectAuthenticator(
       "https://api.example.com",
       "https://auth.example.com/.well-known/openid-configuration",
@@ -59,6 +66,11 @@ describe("OpenIdConnectAuthenticator", () => {
     );
     mockClient = new MockApiClient();
     authenticator.setApiClient(mockClient);
+  };
+
+  beforeEach(() => {
+    testClock = new FakeClock();
+    freshAuthenticator();
   });
 
   test("bhv auth 001 a synchronous header call on a credential that needs an async step raises an error", () => {
@@ -331,16 +343,10 @@ describe("OpenIdConnectAuthenticator", () => {
         discoveryResponse(),
         tokenResponse("tok1"),
       ];
-      const originalNow = Date.now;
-      let query: URLSearchParams;
-      try {
-        query = new URL(await authenticator.buildAuthorizationUrl())
-          .searchParams;
-        Date.now = () => originalNow() + 1000;
-        await authenticator.exchangeCode("my-auth-code");
-      } finally {
-        Date.now = originalNow;
-      }
+      const query = new URL(await authenticator.buildAuthorizationUrl())
+        .searchParams;
+      testClock.advance(1000);
+      await authenticator.exchangeCode("my-auth-code");
 
       expect(mockClient.callCount).toBe(3);
       expect(query.get("code_challenge_method")).toBe("S256");
@@ -601,15 +607,10 @@ describe("OpenIdConnectAuthenticator", () => {
         discovery("https://auth.example.com/authorize-1", cacheControl),
         discovery("https://auth.example.com/authorize-2", cacheControl),
       ];
-      const originalNow = Date.now;
-      try {
-        const first = await authenticator.buildAuthorizationUrl();
-        Date.now = () => originalNow() + seconds * 1000;
-        const second = await authenticator.buildAuthorizationUrl();
-        return [first, second];
-      } finally {
-        Date.now = originalNow;
-      }
+      const first = await authenticator.buildAuthorizationUrl();
+      testClock.advance(seconds * 1000);
+      const second = await authenticator.buildAuthorizationUrl();
+      return [first, second];
     }
 
     test("bhv authoidc 003 caches the discovery document for the Cache Control max age", async () => {
@@ -735,13 +736,8 @@ describe("OpenIdConnectAuthenticator", () => {
         tokenResponse("after-rediscovery"),
       ];
       await authenticator.buildAuthorizationUrl();
-      const originalNow = Date.now;
-      try {
-        Date.now = () => originalNow() + 61_000;
-        await authenticator.exchangeCode("my-auth-code");
-      } finally {
-        Date.now = originalNow;
-      }
+      testClock.advance(61_000);
+      await authenticator.exchangeCode("my-auth-code");
 
       expect(mockClient.lastUrl).toBe("https://auth.example.com/token-2");
     });
@@ -753,6 +749,7 @@ describe("OpenIdConnectAuthenticator", () => {
         [undefined, 86399, 1],
         [undefined, 86401, 2],
       ] as const) {
+        freshAuthenticator();
         await urlsAfter(seconds, cacheControl);
 
         expect(mockClient.callCount).toBe(fetches);

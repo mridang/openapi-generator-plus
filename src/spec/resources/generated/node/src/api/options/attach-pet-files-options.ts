@@ -2,6 +2,6 @@
  * Options for the attachPetFiles operation.
  */
 export interface AttachPetFilesOptions {
-  readonly file: Buffer | Blob;
+  readonly file: Uint8Array | Blob;
   readonly caption?: string;
 }

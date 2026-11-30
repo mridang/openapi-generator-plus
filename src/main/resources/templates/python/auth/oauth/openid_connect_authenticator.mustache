@@ -6,11 +6,11 @@ import json
 import re
 import secrets
 import threading
-import time
 from typing import Dict, Mapping, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 
 from ...api_client import ApiClient
+from ...clock import Clock, SystemClock, clock_of
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .oauth2_authorization_code_authenticator import OAuth2AuthorizationCodeAuthenticator
 from ...errors import ApiException
@@ -122,6 +122,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         # OpenID Connect Core 3.1.2.1: the scope parameter must contain "openid".
         self._scopes = tuple(["openid", *(s for s in scopes if s != "openid")])
         self._api_client: Optional[ApiClient] = None
+        self._clock: Clock = SystemClock()
         self._delegate: Optional[OAuth2AuthorizationCodeAuthenticator] = None
         self._discovery_expiry: float = 0.0
         self._discovered_endpoints: Optional[Tuple[str, str]] = None
@@ -138,6 +139,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
             api_client: The shared API client instance.
         """
         self._api_client = api_client
+        self._clock = clock_of(api_client)
 
     def _get_delegate(self) -> OAuth2AuthorizationCodeAuthenticator:
         """Lazily discover the OIDC endpoints and create the delegate.
@@ -156,13 +158,13 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
                 status (the status-specific subclass where there is one).
             SerializationException: If the discovery document is unusable.
         """
-        if self._delegate is not None and time.monotonic() < self._discovery_expiry:
+        if self._delegate is not None and self._clock.monotonic() < self._discovery_expiry:
             return self._delegate
         # Callers run on worker threads (the async layer calls the blocking client
         # through asyncio.to_thread), so a cold or expired cache is filled once:
         # the first caller discovers, and callers that arrived meanwhile reuse it.
         with self._discovery_lock:
-            if self._delegate is not None and time.monotonic() < self._discovery_expiry:
+            if self._delegate is not None and self._clock.monotonic() < self._discovery_expiry:
                 return self._delegate
             return self._discover()
 
@@ -250,7 +252,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         issuer = discovery.get('issuer')
         self._discovered_issuer = issuer if isinstance(issuer, str) else None
         self._delegate.set_api_client(self._api_client)
-        self._discovery_expiry = time.monotonic() + _parse_max_age(
+        self._discovery_expiry = self._clock.monotonic() + _parse_max_age(
             getattr(response, 'headers', None)
         )
         return self._delegate
@@ -344,7 +346,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         exp = claims.get('exp')
         if isinstance(exp, bool) or not isinstance(exp, (int, float)):
             raise OAuth2TokenException('The id_token is malformed')
-        if time.time() >= exp + _ID_TOKEN_CLOCK_SKEW_SECONDS:
+        if self._clock.now().timestamp() >= exp + _ID_TOKEN_CLOCK_SKEW_SECONDS:
             raise OAuth2TokenException('The id_token has expired')
 
     def invalidate_access_token(self) -> None:

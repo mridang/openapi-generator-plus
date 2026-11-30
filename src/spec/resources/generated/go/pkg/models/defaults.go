@@ -12,6 +12,9 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+	"time"
+
+	"cloud.google.com/go/civil"
 )
 
 // Defaults is a model class generated from the OpenAPI schema.
@@ -78,18 +81,23 @@ func (v DefaultsModeEnum) MarshalJSON() ([]byte, error) {
 }
 
 type Defaults struct {
-	Retries  *int32            `json:"retries,omitempty"`
-	Mode     *DefaultsModeEnum `json:"mode,omitempty"`
-	Label    *string           `json:"label"`
-	Greeting *string           `json:"greeting,omitempty"`
-	Swatch   *Swatch           `json:"swatch,omitempty"`
-	Ratio    *float64          `json:"ratio,omitempty"`
-	Scale    *float32          `json:"scale,omitempty"`
-	Weight   *float64          `json:"weight,omitempty"`
-	Ceiling  *int64            `json:"ceiling,omitempty"`
-	Enabled  *bool             `json:"enabled,omitempty"`
-	Tags     *[]string         `json:"tags,omitempty"`
-	Limits   *map[string]int32 `json:"limits,omitempty"`
+	Retries    *int32            `json:"retries,omitempty"`
+	Mode       *DefaultsModeEnum `json:"mode,omitempty"`
+	Label      *string           `json:"label"`
+	Greeting   *string           `json:"greeting,omitempty"`
+	Swatch     *Swatch           `json:"swatch,omitempty"`
+	Ratio      *float64          `json:"ratio,omitempty"`
+	Scale      *float32          `json:"scale,omitempty"`
+	Weight     *float64          `json:"weight,omitempty"`
+	Ceiling    *int64            `json:"ceiling,omitempty"`
+	Enabled    *bool             `json:"enabled,omitempty"`
+	Tags       *[]string         `json:"tags,omitempty"`
+	Limits     *map[string]int32 `json:"limits,omitempty"`
+	Since      *civil.Date       `json:"since,omitempty"`
+	Swatches   *[]Swatch         `json:"swatches,omitempty"`
+	Dates      *[]civil.Date     `json:"dates,omitempty"`
+	Stamps     *[]DateTime       `json:"stamps,omitempty"`
+	Categories *[]Category       `json:"categories,omitempty"`
 }
 
 // Equal reports whether this Defaults is value-equal to other.
@@ -264,6 +272,66 @@ func (o Defaults) WithoutLimits() Defaults {
 	return o
 }
 
+// WithSince returns a copy of the model with Since replaced; the receiver is unchanged.
+func (o Defaults) WithSince(value civil.Date) Defaults {
+	o.Since = &value
+	return o
+}
+
+// WithoutSince returns a copy of the model with Since left unset; the receiver is unchanged.
+func (o Defaults) WithoutSince() Defaults {
+	o.Since = nil
+	return o
+}
+
+// WithSwatches returns a copy of the model with Swatches replaced; the receiver is unchanged.
+func (o Defaults) WithSwatches(value []Swatch) Defaults {
+	o.Swatches = &value
+	return o
+}
+
+// WithoutSwatches returns a copy of the model with Swatches left unset; the receiver is unchanged.
+func (o Defaults) WithoutSwatches() Defaults {
+	o.Swatches = nil
+	return o
+}
+
+// WithDates returns a copy of the model with Dates replaced; the receiver is unchanged.
+func (o Defaults) WithDates(value []civil.Date) Defaults {
+	o.Dates = &value
+	return o
+}
+
+// WithoutDates returns a copy of the model with Dates left unset; the receiver is unchanged.
+func (o Defaults) WithoutDates() Defaults {
+	o.Dates = nil
+	return o
+}
+
+// WithStamps returns a copy of the model with Stamps replaced; the receiver is unchanged.
+func (o Defaults) WithStamps(value []DateTime) Defaults {
+	o.Stamps = &value
+	return o
+}
+
+// WithoutStamps returns a copy of the model with Stamps left unset; the receiver is unchanged.
+func (o Defaults) WithoutStamps() Defaults {
+	o.Stamps = nil
+	return o
+}
+
+// WithCategories returns a copy of the model with Categories replaced; the receiver is unchanged.
+func (o Defaults) WithCategories(value []Category) Defaults {
+	o.Categories = &value
+	return o
+}
+
+// WithoutCategories returns a copy of the model with Categories left unset; the receiver is unchanged.
+func (o Defaults) WithoutCategories() Defaults {
+	o.Categories = nil
+	return o
+}
+
 // NewDefaults creates a new Defaults instance.
 func NewDefaults() *Defaults {
 	var defaultRetries int32 = 3
@@ -278,19 +346,29 @@ func NewDefaults() *Defaults {
 	var defaultEnabled bool = true
 	var defaultTags []string = []string{"alpha", "beta"}
 	var defaultLimits map[string]int32 = map[string]int32{"low": 1, "high": 9}
+	var defaultSince civil.Date = civil.Date{Year: 2024, Month: 1, Day: 2}
+	var defaultSwatches []Swatch = []Swatch{SwatchRed, SwatchBlue}
+	var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
+	var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
+	var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
 	return &Defaults{
-		Retries:  &defaultRetries,
-		Mode:     &defaultMode,
-		Label:    &defaultLabel,
-		Greeting: &defaultGreeting,
-		Swatch:   &defaultSwatch,
-		Ratio:    &defaultRatio,
-		Scale:    &defaultScale,
-		Weight:   &defaultWeight,
-		Ceiling:  &defaultCeiling,
-		Enabled:  &defaultEnabled,
-		Tags:     &defaultTags,
-		Limits:   &defaultLimits,
+		Retries:    &defaultRetries,
+		Mode:       &defaultMode,
+		Label:      &defaultLabel,
+		Greeting:   &defaultGreeting,
+		Swatch:     &defaultSwatch,
+		Ratio:      &defaultRatio,
+		Scale:      &defaultScale,
+		Weight:     &defaultWeight,
+		Ceiling:    &defaultCeiling,
+		Enabled:    &defaultEnabled,
+		Tags:       &defaultTags,
+		Limits:     &defaultLimits,
+		Since:      &defaultSince,
+		Swatches:   &defaultSwatches,
+		Dates:      &defaultDates,
+		Stamps:     &defaultStamps,
+		Categories: &defaultCategories,
 	}
 }
 
@@ -373,6 +451,31 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
+	if value, ok := members["since"]; ok {
+		if err := unmarshalValue(value, &out.Since); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["swatches"]; ok {
+		if err := unmarshalValue(value, &out.Swatches); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["dates"]; ok {
+		if err := unmarshalValue(value, &out.Dates); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["stamps"]; ok {
+		if err := unmarshalValue(value, &out.Stamps); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["categories"]; ok {
+		if err := unmarshalValue(value, &out.Categories); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
 	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
@@ -424,6 +527,26 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	if _, ok := members["limits"]; !ok {
 		var defaultLimits map[string]int32 = map[string]int32{"low": 1, "high": 9}
 		out.Limits = &defaultLimits
+	}
+	if _, ok := members["since"]; !ok {
+		var defaultSince civil.Date = civil.Date{Year: 2024, Month: 1, Day: 2}
+		out.Since = &defaultSince
+	}
+	if _, ok := members["swatches"]; !ok {
+		var defaultSwatches []Swatch = []Swatch{SwatchRed, SwatchBlue}
+		out.Swatches = &defaultSwatches
+	}
+	if _, ok := members["dates"]; !ok {
+		var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
+		out.Dates = &defaultDates
+	}
+	if _, ok := members["stamps"]; !ok {
+		var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
+		out.Stamps = &defaultStamps
+	}
+	if _, ok := members["categories"]; !ok {
+		var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
+		out.Categories = &defaultCategories
 	}
 	*o = out
 	return nil

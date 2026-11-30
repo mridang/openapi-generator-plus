@@ -17,6 +17,7 @@ use crate::api_client::{ApiClient, RequestOptions};
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 use crate::auth::oauth::oauth2_authorization_code_authenticator::OAuth2AuthorizationCodeAuthenticator;
 use crate::auth::Authenticator;
+use crate::clock::{Clock, SystemClock};
 use crate::errors::configuration_error::ConfigurationError;
 use crate::errors::oauth2_token_error::OAuth2TokenError;
 use crate::errors::serialization_error::SerializationError;
@@ -152,8 +153,15 @@ impl OpenIdConnectAuthenticator {
         let nonce = self.pending_nonce.lock().unwrap().take();
         let issuer = self.discovered_issuer.lock().unwrap().clone();
         let client_id = self.client_id.clone();
+        let clock = self.clock();
         let check = move |id_token: Option<&str>| {
-            validate_id_token(id_token, nonce.as_deref(), issuer.as_deref(), &client_id)
+            validate_id_token(
+                id_token,
+                nonce.as_deref(),
+                issuer.as_deref(),
+                &client_id,
+                clock.as_ref(),
+            )
         };
         delegate.exchange_code_checked(code, Some(&check)).await
     }
@@ -174,9 +182,20 @@ impl OpenIdConnectAuthenticator {
     /// Returns `true` while a resolved delegate is present and its discovery
     /// document has not expired.
     fn delegate_is_fresh(&self) -> bool {
+        let clock = self.clock();
         let delegate_guard = self.delegate.lock().unwrap();
         let expiry_guard = self.discovery_expiry.lock().unwrap();
-        delegate_guard.is_some() && expiry_guard.is_none_or(|e| Instant::now() < e)
+        delegate_guard.is_some() && expiry_guard.is_none_or(|e| clock.instant() < e)
+    }
+
+    /// The clock of the injected API client, which decides when the discovery
+    /// document expires and when an id_token has expired. Before a client is
+    /// injected it is the system clock.
+    fn clock(&self) -> Arc<dyn Clock> {
+        match self.api_client.lock().unwrap().as_ref() {
+            Some(client) => client.clock(),
+            None => Arc::new(SystemClock),
+        }
     }
 
     /// Lazily resolves the delegate by fetching the OIDC discovery document
@@ -347,7 +366,7 @@ impl OpenIdConnectAuthenticator {
         delegate.set_api_client(client);
 
         let max_age = parse_max_age(response.headers());
-        let new_expiry = Instant::now() + Duration::from_secs(max_age);
+        let new_expiry = self.clock().instant() + Duration::from_secs(max_age);
 
         let mut delegate_guard = self.delegate.lock().unwrap();
         let mut expiry_guard = self.discovery_expiry.lock().unwrap();
@@ -384,6 +403,7 @@ fn validate_id_token(
     nonce: Option<&str>,
     issuer: Option<&str>,
     client_id: &str,
+    clock: &dyn Clock,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let Some(id_token) = id_token else {
         return Ok(());
@@ -417,7 +437,8 @@ fn validate_id_token(
     let Some(exp) = claims.get("exp").and_then(|v| v.as_f64()) else {
         return Err(id_token_error("The id_token is malformed"));
     };
-    let now = std::time::SystemTime::now()
+    let now = clock
+        .now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| elapsed.as_secs_f64())
         .unwrap_or(0.0);

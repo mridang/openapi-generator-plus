@@ -14,6 +14,7 @@ import (
 	"fmt"
 
 	"petstore/pkg/auth"
+	"petstore/pkg/internal/clock"
 )
 
 // ErrMissingCredential is returned when a credential is neither passed to a
@@ -79,6 +80,19 @@ type ClientOption func(*clientSettings)
 
 type clientSettings struct {
 	callHook CallHook
+	clock    clock.Clock
+}
+
+// Clock is the source of time the client reads and waits on: token expiry, OIDC
+// discovery, the per-call deadline, retry backoff and event stream reconnects.
+type Clock = clock.Clock
+
+// WithClock sets the clock the client reads time from and waits on. The system
+// clock is the default.
+func WithClock(c Clock) ClientOption {
+	return func(settings *clientSettings) {
+		settings.clock = c
+	}
 }
 
 // WithCallHook sets the hook that runs around every operation call of the
@@ -176,9 +190,13 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 	if transportOptions == nil {
 		transportOptions = defaultTransportOptions()
 	}
-	apiClient := NewDefaultApiClient(transportOptions)
+	clk := settings.clock
+	if clk == nil {
+		clk = clock.System{}
+	}
+	apiClient := newDefaultApiClient(transportOptions, clk)
 
-	adapter := &authApiClientAdapter{inner: apiClient}
+	adapter := &authApiClientAdapter{inner: apiClient, clock: clk}
 	if httpAware, ok := authenticator.(auth.HttpAwareAuthenticator); ok {
 		httpAware.SetApiClient(adapter)
 	}
@@ -275,6 +293,12 @@ func NewClientWithAuthenticator(authenticator Authenticator, transportOptions *T
 // avoid circular imports between the root module and the auth subpackage.
 type authApiClientAdapter struct {
 	inner ApiClient
+	clock clock.Clock
+}
+
+// Clock returns the clock of the client, which the authenticators read time from.
+func (a *authApiClientAdapter) Clock() clock.Clock {
+	return a.clock
 }
 
 func (a *authApiClientAdapter) SendRequest(method, url string, headers map[string]string, body any) (*auth.ApiHttpResponse, error) {

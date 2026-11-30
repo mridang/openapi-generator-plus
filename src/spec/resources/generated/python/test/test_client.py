@@ -120,12 +120,12 @@ class TestClientCredentials:
     """F862: an argument wins, then the environment variable read once at construction."""
 
     def test_bhv_lifecycle_028_an_explicit_host_and_token_win_over_the_environment(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(
+        environment.set(
             "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "https://env.example.com"
         )
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
 
         client = Client.with_token("https://arg.example.com", "arg-token")
 
@@ -133,21 +133,21 @@ class TestClientCredentials:
         assert _authorization(client) == "Bearer arg-token"
 
     def test_bhv_lifecycle_032_a_token_passed_to_the_client_is_preferred_to_the_one_in_the_environment(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
 
         client = Client.with_token("https://arg.example.com", "arg-token")
 
         assert _authorization(client) == "Bearer arg-token"
 
     def test_bhv_auth_024_each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(
+        environment.set(
             "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "https://env.example.com"
         )
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
 
         client = Client.with_token()
 
@@ -155,19 +155,19 @@ class TestClientCredentials:
         assert _authorization(client) == "Bearer env-token"
 
     def test_bhv_lifecycle_014_reads_the_token_from_the_environment_when_none_is_passed(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "first")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "first")
         client = Client.with_token("https://arg.example.com")
 
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "second")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "second")
 
         assert _authorization(client) == "Bearer first"
 
     def test_bhv_authbearer_019_an_empty_environment_token_counts_as_unset_and_construction_fails_naming_the_variable(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "")
 
         with pytest.raises(
             ValueError, match="SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN"
@@ -175,26 +175,26 @@ class TestClientCredentials:
             Client.with_token("https://arg.example.com")
 
     def test_bhv_lifecycle_013_fails_when_the_client_is_built_with_no_token_and_no_variable(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.delenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", raising=False)
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
 
         with pytest.raises(ValueError, match="SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"):
             Client.with_token(access_token="arg-token")
 
     def test_bhv_config_025_an_empty_base_url_or_token_environment_value_counts_as_unset_and_fails_naming_it(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
 
         with pytest.raises(ValueError, match="SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"):
             Client.with_token(access_token="arg-token")
 
     def test_bhv_lifecycle_039_a_client_with_no_host_or_an_empty_token_is_refused_at_construction(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.delenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", raising=False)
-        monkeypatch.delenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", raising=False)
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN")
 
         with pytest.raises(ValueError):
             Client.with_token(access_token="arg-token")
@@ -217,9 +217,9 @@ class TestClientCredentials:
         assert _authorization(client) == "Bearer two"
 
     def test_bhv_lifecycle_016_with_token_fails_when_no_token_provider_or_environment_variable_gives_one(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.delenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", raising=False)
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN")
 
         client = Client.with_token(
             "https://arg.example.com", token_provider=lambda: "live"
@@ -236,12 +236,12 @@ class TestClientCredentials:
             )
 
     def test_bhv_misc_187_a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(
+        environment.set(
             "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "https://env.example.com"
         )
-        monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
 
         client = Client.with_token()
 
@@ -287,6 +287,7 @@ class TestClientSchemeCredentials:
             "transport_options",
             "pool_manager",
             "call_hook",
+            "clock",
             "pet_store_basic",
             "admin_basic",
             "archive_digest",

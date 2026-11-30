@@ -469,11 +469,17 @@ class ObjectSerializer
                 $normalized[$wireName] = null;
             }
         }
-        /* A `format: date` property is written as its calendar day, YYYY-MM-DD. */
+        /* A `format: date` property, or each element of an array of them, is
+         * written as its calendar day, YYYY-MM-DD. */
         foreach (self::dateProperties($value::class) as $wireName) {
             $day = isset($properties[$wireName]) ? $properties[$wireName]->getValue($value) : null;
             if ($day instanceof \DateTimeInterface) {
                 $normalized[$wireName] = $day->format('Y-m-d');
+            } elseif ($day instanceof \Ds\Collection) {
+                $normalized[$wireName] = array_map(
+                    static fn (mixed $each): mixed => $each instanceof \DateTimeInterface ? $each->format('Y-m-d') : $each,
+                    $day->toArray()
+                );
             }
         }
         if (
@@ -1876,7 +1882,7 @@ class ObjectSerializer
      *
      * @return list<string>
      */
-    private static function dateProperties(string $class): array
+    private static function dateProperties(string $class, string $constantName = 'DATE_PROPERTIES'): array
     {
         if (!class_exists($class)) {
             return [];
@@ -1884,7 +1890,7 @@ class ObjectSerializer
         $found = [];
         $reflection = new \ReflectionClass($class);
         while ($reflection !== false) {
-            $constant = $reflection->getReflectionConstant('DATE_PROPERTIES');
+            $constant = $reflection->getReflectionConstant($constantName);
             if ($constant !== false && $constant->getDeclaringClass()->getName() === $reflection->getName()) {
                 $names = $constant->getValue();
                 if (is_array($names)) {
@@ -1913,22 +1919,55 @@ class ObjectSerializer
     private static function readDateFields(array $data, string $class): array
     {
         foreach (self::dateProperties($class) as $wireName) {
-            if (!array_key_exists($wireName, $data) || !is_string($data[$wireName])) {
+            if (!array_key_exists($wireName, $data)) {
                 continue;
             }
-            $text = $data[$wireName];
-            if (
-                preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $text, $parts) !== 1
-                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
-            ) {
-                throw new \InvalidArgumentException(
-                    sprintf("Invalid date '%s': expected an RFC 3339 full-date", $text)
+            $value = $data[$wireName];
+            if (is_array($value) && array_is_list($value)) {
+                /* An array of `format: date` reads each element as a calendar day, as a \DateTime. */
+                $data[$wireName] = array_map(
+                    static fn (mixed $each): mixed => is_string($each)
+                        ? self::parseRfc3339(self::readDay($each))
+                        : $each,
+                    $value
+                );
+            } elseif (is_string($value)) {
+                $data[$wireName] = self::readDay($value);
+            }
+        }
+        /* An array of `format: date-time` reads each element as a \DateTime, so the elements are
+         * the same type a default of that array is built from. */
+        foreach (self::dateProperties($class, 'DATE_TIME_ITEM_PROPERTIES') as $wireName) {
+            $value = $data[$wireName] ?? null;
+            if (is_array($value) && array_is_list($value)) {
+                $data[$wireName] = array_map(
+                    static fn (mixed $each): mixed => is_string($each) ? self::parseRfc3339($each) : $each,
+                    $value
                 );
             }
-            $data[$wireName] = $text . 'T00:00:00Z';
         }
 
         return $data;
+    }
+
+    /**
+     * Check one RFC 3339 full-date (YYYY-MM-DD) and return it as that day at
+     * midnight UTC, the text the \DateTime decoder accepts.
+     *
+     * @throws \InvalidArgumentException when the text is not a real calendar day
+     */
+    private static function readDay(string $text): string
+    {
+        if (
+            preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $text, $parts) !== 1
+            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
+        ) {
+            throw new \InvalidArgumentException(
+                sprintf("Invalid date '%s': expected an RFC 3339 full-date", $text)
+            );
+        }
+
+        return $text . 'T00:00:00Z';
     }
 
     /**

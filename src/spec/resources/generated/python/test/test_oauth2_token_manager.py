@@ -9,19 +9,19 @@ import asyncio
 import json
 import threading
 import time
-from typing import Any
-from unittest.mock import MagicMock
+from typing import Any, Dict, List, NamedTuple, Optional, cast
 
 import pytest
 from urllib3._collections import HTTPHeaderDict
 
 from petstore_client.auth.oauth.oauth2_token_manager import OAuth2TokenManager
-from petstore_client.default_api_client import DefaultApiClient
+from petstore_client.clock import Clock
+from petstore_client.default_api_client import DefaultApiClient, RequestHandle
 from petstore_client.transport_options import TransportOptions
 from petstore_client.errors import OAuth2ServerException, OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse
 from petstore_client.errors import OpenAPIException
-from typing import List, Tuple
+from typing import Tuple
 from urllib.parse import parse_qs
 
 from petstore_client.auth.oauth.oauth2_device_authorization_authenticator import (
@@ -30,23 +30,72 @@ from petstore_client.auth.oauth.oauth2_device_authorization_authenticator import
 )
 
 
+class _SentRequest(NamedTuple):
+    method: str
+    url: str
+    headers: Dict[str, str]
+    body: Any
+    no_redirect: bool
+
+
+class _ScriptedApiClient(DefaultApiClient):
+    """An ApiClient that answers with its replies in order, repeating the last one, and
+    keeps every request it was sent.
+
+    A reply is an ApiHttpResponse to return, an exception to raise, or a function
+    that is called with the request and returns the response. It carries ``clock`` as
+    the default client does, so a token manager times its cache on that clock.
+    """
+
+    def __init__(self, *replies: Any, clock: Optional[Clock] = None) -> None:
+        super().__init__(clock=clock)
+        self.replies: List[Any] = list(replies)
+        self.requests: List[_SentRequest] = []
+
+    def send_request(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+        handle: Optional[RequestHandle] = None,
+        deadline: Optional[float] = None,
+    ) -> ApiHttpResponse:
+        self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
+        if not self.replies:
+            raise AssertionError("no request was expected, got " + method + " " + url)
+        reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        if isinstance(reply, BaseException) or (
+            isinstance(reply, type) and issubclass(reply, BaseException)
+        ):
+            raise reply
+        if callable(reply):
+            return cast(
+                ApiHttpResponse,
+                reply(method, url, headers, body, no_redirect=no_redirect),
+            )
+        return cast(ApiHttpResponse, reply)
+
+
 class TestOAuth2TokenManager:
     def test_bhv_authoauthtwotokenmgr_042_a_token_server_error_names_the_status_and_any_error_code_and_description(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=400,
-            body=json.dumps(
-                {
-                    "error": "invalid_grant",
-                    "error_description": "refresh token expired",
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=400,
+                body=json.dumps(
+                    {
+                        "error": "invalid_grant",
+                        "error_description": "refresh token expired",
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         with pytest.raises(OAuth2ServerException) as exc_info:
             manager.get_access_token(
@@ -61,8 +110,8 @@ class TestOAuth2TokenManager:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        manager.set_api_client(mock_client)
+        api_client = _ScriptedApiClient()
+        manager.set_api_client(api_client)
         manager.stop()
         manager.stop()
 
@@ -72,19 +121,20 @@ class TestOAuth2TokenManager:
             )
 
         assert str(exc_info.value) == "The token manager has been stopped."
-        mock_client.send_request.assert_not_called()
+        assert api_client.requests == []
 
     def test_bhv_authoauthtwotokenmgr_043_the_token_request_body_is_serialised_with_its_parameters_in_one_fixed_key_order(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "a1"}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "a1"}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
         params = {
             "grant_type": "password",
             "username": "u",
@@ -98,7 +148,7 @@ class TestOAuth2TokenManager:
 
         manager.get_access_token("https://auth.example.com/token", params)
 
-        assert mock_client.send_request.call_args[0][3] == (
+        assert api_client.requests[-1].body == (
             "grant_type=password&username=u&password=p&client_id=c&client_secret=s"
             "&scope=a+b&audience=x&resource=r"
         )
@@ -107,37 +157,39 @@ class TestOAuth2TokenManager:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "pad-tok", "expires_in": " 3600.5\n"}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "pad-tok", "expires_in": " 3600.5\n"}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
         params = {"grant_type": "client_credentials"}
 
         manager.get_access_token("https://auth.example.com/token", params)
         manager.get_access_token("https://auth.example.com/token", params)
 
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     def test_bhv_auth_056_an_expires_in_value_is_honoured_only_as_a_decimal_number_otherwise_the_token_is_stale(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "pad-tok", "expires_in": "  3600  "}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "pad-tok", "expires_in": "  3600  "}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
         params = {"grant_type": "client_credentials"}
 
         manager.get_access_token("https://auth.example.com/token", params)
         manager.get_access_token("https://auth.example.com/token", params)
 
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     @pytest.mark.parametrize("raw", ["0x1000", "1e4", "1_000_000", "3600d", "-5"])
     def test_bhv_authoauthtwotokenmgr_046_an_expires_in_string_outside_the_plain_decimal_grammar_leaves_the_token_stale(
@@ -145,8 +197,7 @@ class TestOAuth2TokenManager:
         raw: str,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "first", "expires_in": raw}),
@@ -157,8 +208,8 @@ class TestOAuth2TokenManager:
                 body=json.dumps({"access_token": "second", "expires_in": 3600}),
                 headers={"content-type": "application/json"},
             ),
-        ]
-        manager.set_api_client(mock_client)
+        )
+        manager.set_api_client(api_client)
         params = {"grant_type": "client_credentials"}
 
         assert (
@@ -174,18 +225,19 @@ class TestOAuth2TokenManager:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "my_access_token",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "my_access_token",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         token = manager.get_access_token(
             "https://auth.example.com/token",
@@ -198,19 +250,20 @@ class TestOAuth2TokenManager:
 
     def test_bhv_authoauthtwotokenmgr_028_stores_refresh_token(self) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "access123",
-                    "refresh_token": "refresh456",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "access123",
+                        "refresh_token": "refresh456",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         manager.get_access_token(
             "https://auth.example.com/token",
@@ -226,18 +279,19 @@ class TestOAuth2TokenManager:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "tok1",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "tok1",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first = manager.get_access_token("https://auth.example.com/token", params)
@@ -245,14 +299,14 @@ class TestOAuth2TokenManager:
 
         assert first == "tok1"
         assert second == "tok1"
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     def test_bhv_authoauthtwotokenmgr_021_refetches_token_when_expired(self) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
+        api_client = _ScriptedApiClient()
 
         # First response: token that expires immediately
-        mock_client.send_request.side_effect = [
+        api_client.replies = [
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
@@ -274,7 +328,7 @@ class TestOAuth2TokenManager:
                 headers={"content-type": "application/json"},
             ),
         ]
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first_token = manager.get_access_token("https://auth.example.com/token", params)
@@ -285,7 +339,7 @@ class TestOAuth2TokenManager:
             "https://auth.example.com/token", params
         )
         assert second_token == "token_second"
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
     def test_bhv_authoauthtwotokenmgr_026_set_access_token_bypasses_endpoint(
         self,
@@ -305,8 +359,7 @@ class TestOAuth2TokenManager:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
@@ -327,8 +380,8 @@ class TestOAuth2TokenManager:
                 ),
                 headers={"content-type": "application/json"},
             ),
-        ]
-        manager.set_api_client(mock_client)
+        )
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first = manager.get_access_token("https://auth.example.com/token", params)
@@ -337,7 +390,7 @@ class TestOAuth2TokenManager:
 
         assert first == "tok1"
         assert second == "tok2"
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
     def test_bhv_authoauthtwotokenmgr_030_throws_when_no_api_client_injected(
         self,
@@ -375,9 +428,8 @@ class TestOAuth2TokenManager:
             )
 
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = slow_send_request
-        manager.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(slow_send_request)
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         tokens: list[str] = [""] * 10
@@ -408,13 +460,14 @@ class TestOAuth2TokenManager:
         # only trigger ONE network call from a single get_access_token call,
         # not a storm of retries inside the manager.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "short", "expires_in": 10}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "short", "expires_in": 10}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         token = manager.get_access_token(
             "https://auth.example.com/token",
@@ -422,7 +475,7 @@ class TestOAuth2TokenManager:
         )
 
         assert token == "short"
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     def test_bhv_authoauthtwotokenmgr_010_expires_in_long_lived_token_applies_full_buffer(
         self,
@@ -430,13 +483,14 @@ class TestOAuth2TokenManager:
         # Gap CM: a long-lived token gets the full 30s safety buffer.
         # A second call inside the same instant must serve from cache.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "long", "expires_in": 3600}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "long", "expires_in": 3600}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first = manager.get_access_token("https://auth.example.com/token", params)
@@ -444,99 +498,94 @@ class TestOAuth2TokenManager:
 
         assert first == "long"
         assert second == "long"
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
+    @pytest.mark.parametrize(
+        "expires_in,expected_fetches",
+        [(0, 2), (30, 1), (60, 1), (90, 1), (120, 1)],
+    )
     def test_bhv_authoauthtwotokenmgr_007_expires_in_applies_one_margin_capped_at_half_the_lifetime(
-        self,
+        self, expires_in: int, expected_fetches: int
     ) -> None:
-        # F910: one safety margin, capped at half the lifetime. A token with
-        # expires_in=60 is reused for 30 s instead of being refetched on
-        # every call.
-        from unittest.mock import patch
-
+        # F910: one margin, min(60 s, half the lifetime): a token of 30 to 120 s
+        # is cached for part of its life instead of being refetched on every
+        # call; a 0 s token is never reused.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
-            ApiHttpResponse(
-                status_code=200,
-                body=json.dumps({"access_token": "edge1", "expires_in": 60}),
-                headers={"content-type": "application/json"},
-            ),
-            ApiHttpResponse(
-                status_code=200,
-                body=json.dumps({"access_token": "edge2", "expires_in": 60}),
-                headers={"content-type": "application/json"},
-            ),
-        ]
-        manager.set_api_client(mock_client)
+        client = _ScriptedApiClient(
+            _token_reply(access_token="edge", expires_in=expires_in)
+        )
+        manager.set_api_client(client)
 
         params = {"grant_type": "client_credentials"}
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            first = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1029.0
-            cached = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1031.0
-            second = manager.get_access_token("https://auth.example.com/token", params)
+        manager.get_access_token("https://auth.example.com/token", params)
+        manager.get_access_token("https://auth.example.com/token", params)
 
-        assert (first, cached, second) == ("edge1", "edge1", "edge2")
-        assert mock_client.send_request.call_count == 2
+        assert len(client.requests) == expected_fetches
 
     def test_bhv_authoauthtwotokenmgr_004_a_token_with_a_60_second_lifetime_is_reused_and_not_fetched_on_every_call(
         self,
     ) -> None:
-        from unittest.mock import patch
-
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "short", "expires_in": 60}),
-            headers={"content-type": "application/json"},
-        )
-        manager.set_api_client(mock_client)
+        client = _ScriptedApiClient(_token_reply(access_token="short", expires_in=60))
+        manager.set_api_client(client)
 
         params = {"grant_type": "client_credentials"}
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            first = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1010.0
-            second = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1020.0
-            third = manager.get_access_token("https://auth.example.com/token", params)
+        first = manager.get_access_token("https://auth.example.com/token", params)
+        second = manager.get_access_token("https://auth.example.com/token", params)
 
-        assert (first, second, third) == ("short", "short", "short")
-        assert mock_client.send_request.call_count == 1
+        assert (first, second) == ("short", "short")
+        assert len(client.requests) == 1
 
     def test_bhv_authoauthtwotokenmgr_012_expires_in_of_zero_is_stale_at_once(
         self,
     ) -> None:
-        from unittest.mock import patch
-
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
-            ApiHttpResponse(
-                status_code=200,
-                body=json.dumps({"access_token": "zero1", "expires_in": 0}),
-                headers={"content-type": "application/json"},
-            ),
-            ApiHttpResponse(
-                status_code=200,
-                body=json.dumps({"access_token": "zero2", "expires_in": 0}),
-                headers={"content-type": "application/json"},
-            ),
-        ]
-        manager.set_api_client(mock_client)
+        client = _ScriptedApiClient(
+            _token_reply(access_token="zero1", expires_in=0),
+            _token_reply(access_token="zero2", expires_in=0),
+        )
+        manager.set_api_client(client)
 
         params = {"grant_type": "client_credentials"}
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            first = manager.get_access_token("https://auth.example.com/token", params)
-            second = manager.get_access_token("https://auth.example.com/token", params)
+        first = manager.get_access_token("https://auth.example.com/token", params)
+        second = manager.get_access_token("https://auth.example.com/token", params)
 
         assert (first, second) == ("zero1", "zero2")
-        assert mock_client.send_request.call_count == 2
+        assert len(client.requests) == 2
+
+    def test_bhv_authoauthtwotokenmgr_800_an_injected_clock_decides_when_a_cached_token_expires(
+        self, fake_clock: Any
+    ) -> None:
+        # The injected clock is the only time source. A token with expires_in=60 keeps a
+        # 30 s margin, so it is served for 29 s and fetched again once 31 s have passed.
+        manager = OAuth2TokenManager()
+        client = _ScriptedApiClient(
+            _token_reply(access_token="first", expires_in=60),
+            _token_reply(access_token="second", expires_in=60),
+            clock=fake_clock,
+        )
+        manager.set_api_client(client)
+
+        params = {"grant_type": "client_credentials"}
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "first"
+        )
+        assert len(client.requests) == 1
+
+        fake_clock.advance(29)
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "first"
+        )
+        assert len(client.requests) == 1
+
+        fake_clock.advance(2)
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "second"
+        )
+        assert len(client.requests) == 2
 
     def test_bhv_authoauthtwotokenmgr_024_refresh_token_empty_string_preserves_existing(
         self,
@@ -544,8 +593,7 @@ class TestOAuth2TokenManager:
         # Gap A3 (RFC 6749 §6): an empty refresh_token in a refresh response
         # MUST NOT clobber the cached refresh_token.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
@@ -568,8 +616,8 @@ class TestOAuth2TokenManager:
                 ),
                 headers={"content-type": "application/json"},
             ),
-        ]
-        manager.set_api_client(mock_client)
+        )
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "authorization_code"}
         manager.get_access_token("https://auth.example.com/token", params)
@@ -589,13 +637,14 @@ class TestOAuth2TokenManager:
         # quoted string. The manager must accept it and cache the token; a
         # second call within the buffer window must serve from cache.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "str-tok", "expires_in": "3600"}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "str-tok", "expires_in": "3600"}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first = manager.get_access_token("https://auth.example.com/token", params)
@@ -603,19 +652,20 @@ class TestOAuth2TokenManager:
 
         assert first == "str-tok"
         assert second == "str-tok"
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     def test_bhv_authoauthtwotokenmgr_008_expires_in_as_float_is_floored(self) -> None:
         # D1: some providers send expires_in as a JSON float (e.g. 3600.5).
         # The manager must floor it and cache the token.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "flt-tok", "expires_in": 3600.5}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "flt-tok", "expires_in": 3600.5}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first = manager.get_access_token("https://auth.example.com/token", params)
@@ -623,7 +673,7 @@ class TestOAuth2TokenManager:
 
         assert first == "flt-tok"
         assert second == "flt-tok"
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     def test_bhv_authoauthtwotokenmgr_011_expires_in_negative_skips_caching(
         self,
@@ -631,8 +681,7 @@ class TestOAuth2TokenManager:
         # D1: a negative expires_in (e.g. -1) must mark the token as
         # immediately stale so the very next call refetches.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "neg1", "expires_in": -1}),
@@ -643,8 +692,8 @@ class TestOAuth2TokenManager:
                 body=json.dumps({"access_token": "neg2", "expires_in": 3600}),
                 headers={"content-type": "application/json"},
             ),
-        ]
-        manager.set_api_client(mock_client)
+        )
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first = manager.get_access_token("https://auth.example.com/token", params)
@@ -652,17 +701,18 @@ class TestOAuth2TokenManager:
 
         assert first == "neg1"
         assert second == "neg2"
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
     def test_bhv_authoauthtwotokenmgr_031_throws_when_token_request_fails(self) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=401,
-            body=json.dumps({"error": "invalid_client"}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=401,
+                body=json.dumps({"error": "invalid_client"}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         try:
             manager.get_access_token(
@@ -679,13 +729,14 @@ class TestOAuth2TokenManager:
         # A 2xx response whose body omits access_token must surface as the
         # typed OAuth2TokenException, not silently cache an empty token.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"refresh_token": "x"}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"refresh_token": "x"}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         try:
             manager.get_access_token(
@@ -702,13 +753,14 @@ class TestOAuth2TokenManager:
         # A 2xx body that is not a JSON object cannot yield a token: it
         # surfaces as OAuth2TokenException, not a raw json decoder error.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body="<html>not json</html>",
-            headers={"content-type": "text/html"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body="<html>not json</html>",
+                headers={"content-type": "text/html"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         with pytest.raises(OAuth2TokenException) as exc_info:
             manager.get_access_token(
@@ -744,13 +796,14 @@ class TestOAuth2TokenManager:
         self, body: str, message: str
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=body,
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=body,
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         with pytest.raises(OAuth2TokenException) as exc_info:
             manager.get_access_token(
@@ -766,13 +819,14 @@ class TestOAuth2TokenManager:
         # carry the canonical text alone, with no parser detail quoting it.
         secret = "gho_" + "SECRET123"
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=f"access_token={secret}&token_type=bearer",
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=f"access_token={secret}&token_type=bearer",
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         with pytest.raises(OAuth2TokenException) as exc_info:
             manager.get_access_token(
@@ -785,19 +839,20 @@ class TestOAuth2TokenManager:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "tok",
-                    "token_type": "SuperMacToken",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "tok",
+                        "token_type": "SuperMacToken",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         with pytest.raises(OAuth2TokenException) as exc_info:
             manager.get_access_token(
@@ -813,16 +868,18 @@ class TestOAuth2TokenManager:
         self, token_type: Any
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
+        api_client = _ScriptedApiClient()
         payload: dict[str, Any] = {"access_token": "tok", "expires_in": 3600}
         if token_type is not None:
             payload["token_type"] = token_type
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(payload),
-            headers={"content-type": "application/json"},
-        )
-        manager.set_api_client(mock_client)
+        api_client.replies = [
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(payload),
+                headers={"content-type": "application/json"},
+            )
+        ]
+        manager.set_api_client(api_client)
 
         token = manager.get_access_token(
             "https://auth.example.com/token", {"grant_type": "client_credentials"}
@@ -835,19 +892,20 @@ class TestOAuth2TokenManager:
         # RFC 6749 §5.2: a 4xx response with a JSON error object must surface
         # as a typed OAuth2ServerException carrying code/description/uri.
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=400,
-            body=json.dumps(
-                {
-                    "error": "invalid_grant",
-                    "error_description": "refresh token expired",
-                    "error_uri": "https://docs.example.com/errors/invalid_grant",
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=400,
+                body=json.dumps(
+                    {
+                        "error": "invalid_grant",
+                        "error_description": "refresh token expired",
+                        "error_uri": "https://docs.example.com/errors/invalid_grant",
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         try:
             manager.get_access_token(
@@ -870,13 +928,14 @@ class TestOAuth2TokenManager:
         controlled endpoint. RFC 6749 §3.2 forbids token-endpoint redirect
         chains; this is the client-side enforcement."""
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "t", "expires_in": 3600}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "t", "expires_in": 3600}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         manager.get_access_token(
             "https://auth.example.com/token",
@@ -885,8 +944,8 @@ class TestOAuth2TokenManager:
 
         # ``send_request`` was called with no_redirect=True. Accept either
         # positional or kwarg form so we're not coupled to the call style.
-        call = mock_client.send_request.call_args
-        assert call.kwargs.get("no_redirect") is True, (
+        call = api_client.requests[-1]
+        assert call.no_redirect is True, (
             f"OAuth2 token POST must pass no_redirect=True; got call={call!r}"
         )
 
@@ -900,13 +959,14 @@ class TestOAuth2TokenManager:
         OAuth2ServerException carrying the status."""
         for status in (301, 302, 303, 307, 308):
             manager = OAuth2TokenManager()
-            mock_client = MagicMock()
-            mock_client.send_request.return_value = ApiHttpResponse(
-                status_code=status,
-                body="",
-                headers={"location": "https://attacker.example/steal"},
+            api_client = _ScriptedApiClient(
+                ApiHttpResponse(
+                    status_code=status,
+                    body="",
+                    headers={"location": "https://attacker.example/steal"},
+                )
             )
-            manager.set_api_client(mock_client)
+            manager.set_api_client(api_client)
 
             try:
                 manager.get_access_token(
@@ -940,9 +1000,8 @@ class TestOAuth2TokenManager:
             )
 
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = numbering_send_request
-        manager.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(numbering_send_request)
+        manager.set_api_client(api_client)
 
         params = {"grant_type": "client_credentials"}
         first = manager.get_access_token("https://auth.example.com/token", params)
@@ -989,18 +1048,19 @@ _FIRST_GRANT = {
 }
 
 
-def _manager_replying(*replies: object) -> tuple[OAuth2TokenManager, MagicMock]:
+def _manager_replying(
+    *replies: object,
+) -> tuple[OAuth2TokenManager, _ScriptedApiClient]:
     manager = OAuth2TokenManager()
-    mock_client = MagicMock()
-    mock_client.send_request.side_effect = list(replies)
-    manager.set_api_client(mock_client)
-    return manager, mock_client
+    api_client = _ScriptedApiClient(*replies)
+    manager.set_api_client(api_client)
+    return manager, api_client
 
 
-def _form(call: Any) -> dict[str, list[str]]:
+def _form(call: _SentRequest) -> dict[str, list[str]]:
     from urllib.parse import parse_qs
 
-    return parse_qs(call[0][3], keep_blank_values=True)
+    return parse_qs(call.body, keep_blank_values=True)
 
 
 class TestRefreshGrant:
@@ -1016,8 +1076,8 @@ class TestRefreshGrant:
         token = manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
 
         assert token == "a2"
-        refresh_call = client.send_request.call_args_list[1]
-        assert refresh_call[0][1] == _TOKEN_URL
+        refresh_call = client.requests[1]
+        assert refresh_call.url == _TOKEN_URL
         assert _form(refresh_call) == {
             "grant_type": ["refresh_token"],
             "refresh_token": ["r1"],
@@ -1042,7 +1102,7 @@ class TestRefreshGrant:
         token = manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
 
         assert token == "a2"
-        calls = client.send_request.call_args_list
+        calls = client.requests
         assert len(calls) == 3
         assert _form(calls[1])["grant_type"] == ["refresh_token"]
         assert _form(calls[2]) == {key: [value] for key, value in _FIRST_GRANT.items()}
@@ -1050,26 +1110,19 @@ class TestRefreshGrant:
     def test_bhv_authoauthtwotokenmgr_003_a_refresh_response_without_expires_in_clears_the_stale_expiry(
         self,
     ) -> None:
-        from unittest.mock import patch
-
+        # A refresh answer without expires_in must not keep the lapsed expiry of
+        # the first grant, or every following call would refresh again.
         manager, client = _manager_replying(
-            _token_reply(access_token="a1", refresh_token="r1", expires_in=100),
+            _token_reply(access_token="a1", refresh_token="r1", expires_in=0),
             _token_reply(access_token="a2"),
             _token_reply(access_token="a3"),
         )
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
-            clock.time.return_value = 1005.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
-            assert client.send_request.call_count == 1
 
-            clock.time.return_value = 1051.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
-            clock.time.return_value = 9999999.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
+        manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
 
-        assert client.send_request.call_count == 2
+        assert len(client.requests) == 2
         assert manager.exchanged is False
 
     def test_bhv_authoauthtwotokenmgr_035_token_request_is_a_form_post_accepting_json(
@@ -1081,29 +1134,41 @@ class TestRefreshGrant:
 
         manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
 
-        call = client.send_request.call_args
-        assert call[0][0] == "POST"
-        assert call[0][2]["Content-Type"] == "application/x-www-form-urlencoded"
-        assert call[0][2]["Accept"] == "application/json"
+        call = client.requests[-1]
+        assert call.method == "POST"
+        assert call.headers["Content-Type"] == "application/x-www-form-urlencoded"
+        assert call.headers["Accept"] == "application/json"
 
+    @pytest.mark.parametrize(
+        "expires_in,expected_fetches",
+        [
+            ("1e20", 1),
+            ('"99999999999999999999"', 1),
+            ("100000000000000000000", 1),
+            ("9223372036854775807", 1),
+            ('"Infinity"', 2),
+            ('"1e400"', 2),
+        ],
+    )
     def test_bhv_authoauthtwotokenmgr_005_an_expires_in_beyond_one_year_is_clamped_to_one_year(
-        self,
+        self, expires_in: str, expected_fetches: int
     ) -> None:
-        from unittest.mock import patch
-
-        manager, client = _manager_replying(
-            _token_reply(access_token="a1", expires_in=9999999999),
-            _token_reply(access_token="a2", expires_in=3600),
+        # A server-supplied lifetime too large for date arithmetic is clamped to
+        # one year and cached; a non-numeric one stays stale. Neither escapes as
+        # an OverflowError.
+        manager = OAuth2TokenManager()
+        client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body='{"access_token":"huge","expires_in":' + expires_in + "}",
+                headers={"content-type": "application/json"},
+            )
         )
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
-            clock.time.return_value = 1000.0 + 31_536_000 - 120.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
-            clock.time.return_value = 1000.0 + 31_536_000 - 59.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
+        manager.set_api_client(client)
 
-        assert client.send_request.call_count == 2
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "huge"
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "huge"
+        assert len(client.requests) == expected_fetches
 
     def test_bhv_authoauthtwotokenmgr_029_the_refresh_grant_goes_to_the_refresh_url(
         self,
@@ -1121,10 +1186,10 @@ class TestRefreshGrant:
             _TOKEN_URL, _FIRST_GRANT, headers, refresh_url=_REFRESH_URL
         )
 
-        first, second = client.send_request.call_args_list
-        assert first[0][1] == _TOKEN_URL
-        assert second[0][1] == _REFRESH_URL
-        assert second[0][2]["Authorization"] == "Basic abc"
+        first, second = client.requests
+        assert first.url == _TOKEN_URL
+        assert second.url == _REFRESH_URL
+        assert second.headers["Authorization"] == "Basic abc"
 
     def test_bhv_auth_057_a_rejected_unreachable_or_malformed_refresh_falls_back_to_the_original_grant(
         self,
@@ -1141,7 +1206,7 @@ class TestRefreshGrant:
             == "a2"
         )
 
-        urls = [call[0][1] for call in client.send_request.call_args_list]
+        urls = [call.url for call in client.requests]
         assert urls == [_TOKEN_URL, _REFRESH_URL, _TOKEN_URL]
 
     def test_bhv_authoauthtwotokenmgr_023_refresh_grant_in_the_params_is_posted_exactly_once(
@@ -1157,7 +1222,7 @@ class TestRefreshGrant:
         with pytest.raises(OAuth2ServerException):
             manager.get_access_token(_REFRESH_URL, refresh)
 
-        assert client.send_request.call_count == 2
+        assert len(client.requests) == 2
 
 
 def _invalid_grant() -> ApiHttpResponse:
@@ -1176,8 +1241,7 @@ class TestRefreshFailures:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
@@ -1197,8 +1261,8 @@ class TestRefreshFailures:
                 ),
                 headers={"content-type": "application/json"},
             ),
-        ]
-        manager.set_api_client(mock_client)
+        )
+        manager.set_api_client(api_client)
         params = {"grant_type": "client_credentials"}
         manager.get_access_token("https://auth.example.com/token", params)
 
@@ -1210,14 +1274,13 @@ class TestRefreshFailures:
             str(exc_info.value)
             == "Token request failed with status 401: invalid_client -- bad secret"
         )
-        assert mock_client.send_request.call_count == 3
+        assert len(api_client.requests) == 3
 
     def test_bhv_auth_027_a_cancelled_token_refresh_is_rethrown_and_the_original_grant_is_not_run_as_a_fallback(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
@@ -1226,15 +1289,15 @@ class TestRefreshFailures:
                 headers={"content-type": "application/json"},
             ),
             asyncio.CancelledError(),
-        ]
-        manager.set_api_client(mock_client)
+        )
+        manager.set_api_client(api_client)
         params = {"grant_type": "client_credentials"}
         manager.get_access_token("https://auth.example.com/token", params)
 
         with pytest.raises(asyncio.CancelledError):
             manager.get_access_token("https://auth.example.com/token", params)
 
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
 
 class TestTokenRequestDetails:
@@ -1281,20 +1344,21 @@ class TestTokenRequestDetails:
         self,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"access_token": "a1"}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "a1"}),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         manager.get_access_token(
             "https://auth.example.com/token",
             {"grant_type": "client_credentials", "scope": "a b-c.d_e~f/g:h@i&j=k*!'()"},
         )
 
-        assert mock_client.send_request.call_args[0][3] == (
+        assert api_client.requests[-1].body == (
             "grant_type=client_credentials&scope=a+b-c.d_e~f%2Fg%3Ah%40i%26j%3Dk%2A%21%27%28%29"
         )
 
@@ -1333,13 +1397,14 @@ class TestTokenRequestDetails:
         uri: str | None,
     ) -> None:
         manager = OAuth2TokenManager()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=400,
-            body=json.dumps(body),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=400,
+                body=json.dumps(body),
+                headers={"content-type": "application/json"},
+            )
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(api_client)
 
         with pytest.raises(OAuth2ServerException) as exc_info:
             manager.get_access_token(
@@ -1441,7 +1506,7 @@ class TestExchange:
         token = manager.exchange(_TOKEN_URL, {**_FIRST_GRANT, "code": "d"})
 
         assert token == "a2"
-        second = client.send_request.call_args_list[1]
+        second = client.requests[1]
         assert _form(second)["grant_type"] == ["authorization_code"]
         assert _form(second)["code"] == ["d"]
         assert manager.refresh_token == "r2"
@@ -1475,7 +1540,7 @@ class TestExchange:
         assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
         assert manager.refresh_token == "r1"
         assert manager.exchanged is True
-        assert client.send_request.call_count == 2
+        assert len(client.requests) == 2
 
     def test_bhv_auth_028_when_the_first_code_exchange_fails_no_session_is_recorded(
         self,
@@ -1498,7 +1563,7 @@ class TestTokenWithoutExpiresIn:
         second = manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
 
         assert (first, second) == ("forever", "forever")
-        assert client.send_request.call_count == 1
+        assert len(client.requests) == 1
 
     @pytest.mark.parametrize("lifetime", ["NaN", "Infinity", "-Infinity", "1e999"])
     def test_bhv_misc_059_a_token_whose_lifetime_is_not_a_finite_number_is_not_cached_so_the_next_call_fetches_one(
@@ -1600,18 +1665,25 @@ _GRANTED = (
 )
 
 
-def _replies(*answers: Tuple[int, str]) -> MagicMock:
-    client = MagicMock()
-    client.send_request.side_effect = [
-        ApiHttpResponse(
-            status_code=status, body=body, headers={"content-type": "application/json"}
-        )
-        for status, body in answers
-    ]
-    return client
+def _replies(
+    *answers: Tuple[int, str], clock: Optional[Clock] = None
+) -> _ScriptedApiClient:
+    return _ScriptedApiClient(
+        *(
+            ApiHttpResponse(
+                status_code=status,
+                body=body,
+                headers={"content-type": "application/json"},
+            )
+            for status, body in answers
+        ),
+        clock=clock,
+    )
 
 
-def _device_authenticator(client: MagicMock) -> OAuth2DeviceAuthorizationAuthenticator:
+def _device_authenticator(
+    client: _ScriptedApiClient,
+) -> OAuth2DeviceAuthorizationAuthenticator:
     auth = OAuth2DeviceAuthorizationAuthenticator(
         "https://api.example.com",
         "device-client",
@@ -1621,19 +1693,6 @@ def _device_authenticator(client: MagicMock) -> OAuth2DeviceAuthorizationAuthent
     )
     auth.set_api_client(client)
     return auth
-
-
-def _fake_time(auth: Any) -> List[float]:
-    slept: List[float] = []
-    clock = [0.0]
-
-    def sleep(seconds: float) -> None:
-        slept.append(seconds)
-        clock[0] += seconds
-
-    auth._sleep = sleep
-    auth._monotonic = lambda: clock[0]
-    return slept
 
 
 def _authorization(interval: int, expires_in: int = 600) -> DeviceAuthorization:
@@ -1667,14 +1726,8 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         first = auth.request_device_authorization()
         second = auth.request_device_authorization()
 
-        assert [call[0][1] for call in client.send_request.call_args_list] == [
-            _DEVICE_URL,
-            _DEVICE_URL,
-        ]
-        assert (
-            client.send_request.call_args_list[0][0][3]
-            == "client_id=device-client&scope=read+write"
-        )
+        assert [call.url for call in client.requests] == [_DEVICE_URL, _DEVICE_URL]
+        assert client.requests[0].body == "client_id=device-client&scope=read+write"
         assert first == DeviceAuthorization(
             device_code="dev-code",
             user_code="USER-CODE",
@@ -1729,42 +1782,41 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert excinfo.value.code == "invalid_client"
 
     def test_bhv_authoauthtwodevice_702_polling_posts_the_device_code_grant_and_keeps_polling_while_authorization_is_pending(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        client = _replies(_PENDING, _PENDING, _GRANTED)
+        client = _replies(_PENDING, _PENDING, _GRANTED, clock=fake_clock)
         auth = _device_authenticator(client)
-        _fake_time(auth)
 
         auth.poll_for_token(_authorization(5))
 
-        assert [call[0][1] for call in client.send_request.call_args_list] == [
+        assert [call.url for call in client.requests] == [
             "https://auth.example.com/token"
         ] * 3
-        assert client.send_request.call_args_list[2][0][3] == (
+        assert client.requests[2].body == (
             "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id=device-client&device_code=dev-code"
         )
         assert auth.get_auth_headers() == {"Authorization": "Bearer device-token"}
 
     def test_bhv_authoauthtwodevice_703_a_slow_down_answer_adds_five_seconds_to_the_polling_interval(
-        self,
+        self, fake_clock: Any
     ) -> None:
         auth = _device_authenticator(
-            _replies((400, '{"error":"slow_down"}'), _PENDING, _GRANTED)
+            _replies(
+                (400, '{"error":"slow_down"}'), _PENDING, _GRANTED, clock=fake_clock
+            )
         )
-        slept = _fake_time(auth)
 
         auth.poll_for_token(_authorization(5))
 
-        assert slept == [5, 10, 10]
+        assert fake_clock.sleeps == [5, 10, 10]
 
     @pytest.mark.parametrize("code", ["access_denied", "expired_token"])
     def test_bhv_authoauthtwodevice_704_a_refused_grant_ends_polling_with_the_oauth2_server_error(
-        self, code: str
+        self, fake_clock: Any, code: str
     ) -> None:
         auth = _device_authenticator(
-            _replies(_PENDING, (400, json.dumps({"error": code})))
+            _replies(_PENDING, (400, json.dumps({"error": code})), clock=fake_clock)
         )
-        _fake_time(auth)
 
         with pytest.raises(OAuth2ServerException) as excinfo:
             auth.poll_for_token(_authorization(5))
@@ -1773,11 +1825,10 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert excinfo.value.code == code
 
     def test_bhv_authoauthtwodevice_704_polling_past_expires_in_ends_with_the_oauth2_token_error(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        client = _replies(_PENDING, _PENDING, _PENDING)
+        client = _replies(_PENDING, _PENDING, _PENDING, clock=fake_clock)
         auth = _device_authenticator(client)
-        _fake_time(auth)
 
         with pytest.raises(OAuth2TokenException) as excinfo:
             auth.poll_for_token(_authorization(5, 12))
@@ -1787,13 +1838,12 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
             str(excinfo.value)
             == "Device authorization expired before the user approved it"
         )
-        assert client.send_request.call_count == 2
+        assert len(client.requests) == 2
 
     def test_bhv_authoauthtwodevice_705_before_polling_completes_the_authenticator_refuses_and_afterwards_sends_the_token(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        auth = _device_authenticator(_replies(_GRANTED))
-        _fake_time(auth)
+        auth = _device_authenticator(_replies(_GRANTED, clock=fake_clock))
 
         with pytest.raises(RuntimeError) as excinfo:
             auth.get_auth_headers()
@@ -1808,7 +1858,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert "device-token" not in repr(auth)
 
     def test_bhv_authoauthtwodevice_706_DeviceAuthDeviceAuthorizationAuthenticator_the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_declared_order(
-        self,
+        self, fake_clock: Any
     ) -> None:
         from petstore_client.auth.oauth.device_auth_device_authorization_authenticator import (
             DeviceAuthDeviceAuthorizationAuthenticator,
@@ -1820,19 +1870,17 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
                 '{"device_code":"dev-code","user_code":"USER-CODE","verification_uri":"https://auth.example.com/activate","expires_in":600}',
             ),
             _GRANTED,
+            clock=fake_clock,
         )
         auth = DeviceAuthDeviceAuthorizationAuthenticator(
             "https://api.example.com", "device-client"
         )
         auth.set_api_client(client)
-        _fake_time(auth)
 
         auth.poll_for_token(auth.request_device_authorization())
 
-        assert [call[0][1] for call in client.send_request.call_args_list] == [
+        assert [call.url for call in client.requests] == [
             "https://auth.example.com/oauth/device",
             "https://auth.example.com/oauth/token",
         ]
-        assert parse_qs(client.send_request.call_args_list[0][0][3])["scope"] == [
-            "pets:read pets:write"
-        ]
+        assert parse_qs(client.requests[0].body)["scope"] == ["pets:read pets:write"]

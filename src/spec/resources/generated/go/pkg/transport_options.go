@@ -121,6 +121,7 @@ type TransportOptions struct {
 	defaultHeaders   map[string]string
 	injectRequestID  bool
 	maxRetries       int
+	jitter           bool
 	idleTimeout      *int
 	maxResponseBytes *int64
 	contentDecoders  map[string]ContentDecoder
@@ -162,6 +163,7 @@ func NewTransportOptionsBuilder() *TransportOptionsBuilder {
 		defaultHeaders:  make(map[string]string),
 		timeout:         &defaultTimeout,
 		maxRetries:      DefaultMaxRetries,
+		jitter:          true,
 		idleTimeout:     &defaultIdleTimeout,
 		contentDecoders: make(map[string]ContentDecoder),
 	}
@@ -245,6 +247,9 @@ func (t *TransportOptions) InjectRequestID() bool { return t.injectRequestID }
 // retries.
 func (t *TransportOptions) MaxRetries() int { return t.maxRetries }
 
+// Jitter reports whether retry waits carry random jitter (see Jitter on the builder).
+func (t *TransportOptions) Jitter() bool { return t.jitter }
+
 // IdleTimeout returns the longest a streamed response body may stay silent, in
 // milliseconds.
 //
@@ -301,6 +306,7 @@ type TransportOptionsBuilder struct {
 	defaultHeaders   map[string]string
 	injectRequestID  bool
 	maxRetries       int
+	jitter           bool
 	idleTimeout      *int
 	maxResponseBytes *int64
 	contentDecoders  map[string]ContentDecoder
@@ -465,6 +471,13 @@ func (b *TransportOptionsBuilder) MaxRetries(val int) *TransportOptionsBuilder {
 	return b
 }
 
+// Jitter sets whether retry waits carry random jitter. True, the default,
+// reduces each backoff by up to 25%; false waits exactly the computed delay.
+func (b *TransportOptionsBuilder) Jitter(val bool) *TransportOptionsBuilder {
+	b.jitter = val
+	return b
+}
+
 // IdleTimeout sets the longest a streamed response body may stay silent, in
 // milliseconds (see TransportOptions.IdleTimeout).
 //
@@ -618,6 +631,7 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		defaultHeaders:   headers,
 		injectRequestID:  b.injectRequestID,
 		maxRetries:       b.maxRetries,
+		jitter:           b.jitter,
 		idleTimeout:      idleTimeout,
 		maxResponseBytes: maxResponseBytes,
 		contentDecoders:  decoders,
