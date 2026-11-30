@@ -125,6 +125,24 @@ import Testing
     var responseHeaders: [String: String] = ["Content-Type": "application/json"]
     var calls = 0
 
+    /// The bytes a send carries. A pumped body has no bytes until it is read, so the mock reads
+    /// the stream the transport would hand URLSession to its end, not just the data of the body.
+    static func bodyBytes(_ body: Any?) -> Data? {
+      if let data = body as? Data { return data }
+      guard let source = body as? BodySource, let opened = try? source.open() else { return nil }
+      if let data = opened.data { return data }
+      guard let stream = opened.stream else { return nil }
+      if stream.streamStatus == .notOpen { stream.open() }
+      var bytes = Data()
+      var buffer = [UInt8](repeating: 0, count: 4_096)
+      while true {
+        let count = stream.read(&buffer, maxLength: buffer.count)
+        if count < 0 { return nil }
+        if count == 0 { return bytes }
+        bytes.append(contentsOf: buffer[0..<count])
+      }
+    }
+
     /// Satisfies the ApiClient requirement that carries no request options.
     func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
       async throws -> ApiHttpResponse
@@ -140,7 +158,7 @@ import Testing
       lastMethod = method
       lastURL = url
       lastHeaders = headers
-      lastBody = body as? Data ?? (body as? BodySource).flatMap { try? $0.open().data }
+      lastBody = MockApiClient.bodyBytes(body)
       return ApiHttpResponse(
         statusCode: responseStatusCode,
         body: responseBody,
@@ -156,7 +174,7 @@ import Testing
       lastMethod = method
       lastURL = url
       lastHeaders = headers
-      lastBody = body as? Data ?? (body as? BodySource).flatMap { try? $0.open().data }
+      lastBody = MockApiClient.bodyBytes(body)
       let contentType = responseHeaders.first { $0.key.lowercased() == "content-type" }?.value
       return stubStreamResponse(
         status: responseStatusCode, headers: responseHeaders,
