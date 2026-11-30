@@ -255,7 +255,8 @@ CallInfo::final String url
 CallInfo::final String urlTemplate
 CallObserver::CallObserver()
 CallObserver::void finish(CallOutcome outcome)
-CallOutcome::CallOutcome({required int statusCode, required Map<String, String>? headers, required Object? error})
+CallOutcome::CallOutcome({required int statusCode, required Map<String, String>? headers, required Object? error, Duration elapsed = Duration.zero})
+CallOutcome::final Duration elapsed
 CallOutcome::final Map<String, String>? headers
 CallOutcome::final Object? error
 CallOutcome::final int statusCode
@@ -313,6 +314,7 @@ Clock::Clock()
 Clock::DateTime now()
 Clock::Duration elapsed()
 Clock::Future<void> sleep(Duration duration)
+Clock::void Function() schedule(Duration duration, void Function() action)
 ClockedApiClient::Clock get clock
 ClockedApiClient::ClockedApiClient()
 ClockedApiClient::bool get jitter
@@ -2128,6 +2130,7 @@ SystemClock::DateTime now()
 SystemClock::Duration elapsed()
 SystemClock::Future<void> sleep(Duration duration)
 SystemClock::SystemClock()
+SystemClock::void Function() schedule(Duration duration, void Function() action)
 Tag::Map<String, dynamic> toJson()
 Tag::String toString()
 Tag::Tag copyWith({Object? id = copyUnset, Object? name = copyUnset})

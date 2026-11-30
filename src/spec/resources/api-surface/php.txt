@@ -1139,7 +1139,8 @@ PetstoreClient\CallHook::abstract public function start(PetstoreClient\CallInfo 
 PetstoreClient\CallHookChain::public function __construct(PetstoreClient\CallHook ...$hooks) [doc $hooks: PetstoreClient\CallHook]
 PetstoreClient\CallHookChain::public function start(PetstoreClient\CallInfo $info, array &$headers): ?PetstoreClient\CallObserver
 PetstoreClient\CallHookChain::public static function chain(PetstoreClient\CallHook ...$hooks): PetstoreClient\CallHookChain [doc $hooks: PetstoreClient\CallHook]
-PetstoreClient\CallInfo::public function __construct(promoted string $operationId, promoted string $method, promoted string $urlTemplate, promoted string $url, promoted string $serverAddress) [doc $operationId: string; $method: string; $urlTemplate: string; $url: string; $serverAddress: string]
+PetstoreClient\CallInfo::public function __construct(promoted string $operationId, promoted string $method, promoted string $urlTemplate, promoted string $url, promoted string $serverAddress, promoted ?Psr\Clock\ClockInterface $clock = NULL) [doc $operationId: string; $method: string; $urlTemplate: string; $url: string; $serverAddress: string; $clock: Psr\Clock\ClockInterface|null]
+PetstoreClient\CallInfo::public readonly ?Psr\Clock\ClockInterface $clock
 PetstoreClient\CallInfo::public readonly string $method
 PetstoreClient\CallInfo::public readonly string $operationId
 PetstoreClient\CallInfo::public readonly string $serverAddress

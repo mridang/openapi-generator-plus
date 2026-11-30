@@ -411,7 +411,8 @@ PetstoreClient.CallObserver: conforms to Swift.SendableMetatype
 PetstoreClient.CallObserver: func finish(_: CallOutcome) throws
 PetstoreClient.CallOutcome: conforms to Swift.Sendable
 PetstoreClient.CallOutcome: conforms to Swift.SendableMetatype
-PetstoreClient.CallOutcome: init(statusCode: Int, headers: [String: String]?, error: (any Error)?)
+PetstoreClient.CallOutcome: init(statusCode: Int, headers: [String: String]?, error: (any Error)?, duration: Duration = .zero)
+PetstoreClient.CallOutcome: let duration: Duration
 PetstoreClient.CallOutcome: let error: (any Error)?
 PetstoreClient.CallOutcome: let headers: [String: String]?
 PetstoreClient.CallOutcome: let statusCode: Int
