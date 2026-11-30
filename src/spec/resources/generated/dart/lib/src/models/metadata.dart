@@ -38,7 +38,7 @@ class Metadata {
      * rejected unless the value schema is nullable. */
     final additionalProperties = deserializeMap(
       additionalPropertyEntries,
-      (e) => e as String,
+      (Object? e) => e as String,
     );
     try {
       return Metadata(

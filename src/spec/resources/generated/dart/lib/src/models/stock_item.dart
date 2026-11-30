@@ -53,7 +53,7 @@ class StockItem {
         matrix: json['matrix'] != null
             ? deserializeArray(
                 json['matrix'] as List,
-                (e) => deserializeArray(e, (e) => readInt32(e)),
+                (Object? e) => deserializeArray(e, (Object? e) => readInt32(e)),
               )
             : null,
       );

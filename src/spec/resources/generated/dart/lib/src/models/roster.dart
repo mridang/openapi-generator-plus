@@ -41,7 +41,7 @@ class Roster {
      * rejected unless the value schema is nullable. */
     final additionalProperties = deserializeMap(
       additionalPropertyEntries,
-      (e) => Category.fromJson(e as Map<String, dynamic>),
+      (Object? e) => Category.fromJson(e as Map<String, dynamic>),
     );
     try {
       return Roster(

@@ -1,3 +1,4 @@
+(double, double, String) geoPointFromJson(Object? json)
 AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true, Clock clock = const SystemClock()]) [uses http:Client]
 AbstractApiClient::CancellationToken? get cancellationToken
 AbstractApiClient::Future<ApiHttpResponse> sendAdmittedRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
@@ -1089,6 +1090,7 @@ OAuth2TokenManager::void invalidateAccessToken()
 OAuth2TokenManager::void setAccessToken(String token)
 OAuth2TokenManager::void setApiClient(ApiClient client)
 OAuth2TokenManager::void stop()
+Object? geoPointToJson((double, double, String)? value)
 OpenAPIException::OpenAPIException()
 OpenAPIException::String get message
 OpenAPIException::String toString()
@@ -1186,12 +1188,12 @@ PayloadTooLargeException::PayloadTooLargeException({String message = '', String?
 PaymentRequiredException::PaymentRequiredException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 Pet::Map<String, dynamic> toJson()
 Pet::Pet copyWith({Object? id = copyUnset, String? name, Object? category = copyUnset, Set<String>? photoUrls, Object? tags = copyUnset, Object? status = copyUnset, Object? location = copyUnset, Object? homepageUrl = copyUnset, Object? thumbnailRef = copyUnset, Object? linkTemplate = copyUnset, Object? ownerEmail = copyUnset, Object? weightKg = copyUnset, Object? nickname = copyUnset})
-Pet::Pet({int? id, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetStatusEnum? status, List<Object>? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname})
+Pet::Pet({int? id, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetStatusEnum? status, (double, double, String)? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname})
 Pet::Pet.fromJson(Map<String, dynamic> json)
 Pet::String toString()
 Pet::bool ==(Object other)
+Pet::final (double, double, String)? location
 Pet::final Category? category
-Pet::final List<Object>? location
 Pet::final List<Tag>? tags
 Pet::final PetStatusEnum? status
 Pet::final Set<String> photoUrls
@@ -1514,12 +1516,12 @@ PetTreatment::bool get isSurgery
 PetTreatment::int get hashCode
 PetWithOwner::Map<String, dynamic> toJson()
 PetWithOwner::PetWithOwner copyWith({Object? id = copyUnset, String? name, Object? category = copyUnset, Set<String>? photoUrls, Object? tags = copyUnset, Object? status = copyUnset, Object? location = copyUnset, Object? homepageUrl = copyUnset, Object? thumbnailRef = copyUnset, Object? linkTemplate = copyUnset, Object? ownerEmail = copyUnset, Object? weightKg = copyUnset, Object? nickname = copyUnset, String? ownerName})
-PetWithOwner::PetWithOwner({int? id, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetWithOwnerStatusEnum? status, List<Object>? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname, required String ownerName})
+PetWithOwner::PetWithOwner({int? id, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetWithOwnerStatusEnum? status, (double, double, String)? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname, required String ownerName})
 PetWithOwner::PetWithOwner.fromJson(Map<String, dynamic> json)
 PetWithOwner::String toString()
 PetWithOwner::bool ==(Object other)
+PetWithOwner::final (double, double, String)? location
 PetWithOwner::final Category? category
-PetWithOwner::final List<Object>? location
 PetWithOwner::final List<Tag>? tags
 PetWithOwner::final PetWithOwnerStatusEnum? status
 PetWithOwner::final Set<String> photoUrls
@@ -2636,5 +2638,6 @@ final class Paginator<T, C>
 final class SseStream<T> extends Stream<ServerSentEvent<T>>
 typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, Map<String, String>? responseHeaders, required int statusCode})
+typedef GeoPoint = (double, double, String)
 void validateMultipartFieldName(String? name)
 void validateMultipartFilename(String? filename)

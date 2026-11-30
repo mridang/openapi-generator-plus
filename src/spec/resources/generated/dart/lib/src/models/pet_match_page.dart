@@ -28,11 +28,14 @@ class PetMatchPage {
         pets: json['pets'] != null
             ? deserializeArray(
                 json['pets'] as List,
-                (e) => Pet.fromJson(e as Map<String, dynamic>),
+                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
               )
             : null,
         owners: json['owners'] != null
-            ? deserializeArray(json['owners'] as List, (e) => e as String)
+            ? deserializeArray(
+                json['owners'] as List,
+                (Object? e) => e as String,
+              )
             : null,
 
         nextCursor: json['next_cursor'] as String?,

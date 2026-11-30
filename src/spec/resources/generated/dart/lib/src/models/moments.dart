@@ -39,7 +39,7 @@ class Moments {
      * rejected unless the value schema is nullable. */
     final additionalProperties = deserializeMap(
       additionalPropertyEntries,
-      (e) => parseDateTime(e as String),
+      (Object? e) => parseDateTime(e as String),
     );
     try {
       return Moments(

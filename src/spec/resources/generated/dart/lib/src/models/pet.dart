@@ -132,12 +132,12 @@ class Pet {
             : null,
         photoUrls: deserializeArray(
           json['photoUrls'] as List,
-          (e) => e as String,
+          (Object? e) => e as String,
         ).toSet(),
         tags: json['tags'] != null
             ? deserializeArray(
                 json['tags'] as List,
-                (e) => Tag.fromJson(e as Map<String, dynamic>),
+                (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
               )
             : null,
         status: json['status'] != null

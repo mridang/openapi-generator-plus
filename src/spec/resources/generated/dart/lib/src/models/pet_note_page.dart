@@ -22,7 +22,7 @@ class PetNotePage {
     try {
       return PetNotePage(
         rows: json['rows'] != null
-            ? deserializeArray(json['rows'] as List, (e) => e as String)
+            ? deserializeArray(json['rows'] as List, (Object? e) => e as String)
             : null,
 
         following: json['following'] as String?,

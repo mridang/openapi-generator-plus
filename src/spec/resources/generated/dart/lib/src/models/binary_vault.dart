@@ -35,7 +35,7 @@ class BinaryVault {
         shards: json['shards'] != null
             ? deserializeArray(
                 json['shards'] as List,
-                (e) => decodeBase64(e as String),
+                (Object? e) => decodeBase64(e as String),
               )
             : null,
         labels: (json['labels'] as Map<String, dynamic>?)?.map(

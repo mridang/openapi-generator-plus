@@ -25,7 +25,7 @@ class Audit {
     try {
       return Audit(
         tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (e) => e as String)
+            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
             : null,
 
         score: readInt32OrNull(json['score']),
