@@ -2018,7 +2018,8 @@ describe Petstore::Client::ObjectSerializer do
     it 'a tuple of prefix items keeps its mixed items in order' do
       json = '{"name":"Rex","photoUrls":["u"],"location":[1.5,2.5,"depot"]}'
       pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')
-      _(pet.location.to_h.values).must_equal([1.5, 2.5, 'depot'])
+      _(pet.location).must_be_kind_of(Petstore::Client::Models::GeoPoint)
+      _(pet.location.to_a).must_equal([1.5, 2.5, 'depot'])
       _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(pet))['location']).must_equal([1.5, 2.5, 'depot'])
     end
   end

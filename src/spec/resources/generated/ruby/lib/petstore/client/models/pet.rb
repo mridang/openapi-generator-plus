@@ -167,7 +167,7 @@ module Petstore::Client
       # pet status in the store
       # @deprecated This property is deprecated.
       attribute :status, Types::Any.optional.meta(omittable: true)
-      attribute :location, Types::Any.optional.meta(omittable: true)
+      attribute :location, Types::Instance(::Petstore::Client::Models::GeoPoint).optional.meta(omittable: true)
       # Absolute URL to the pet's public profile page
       # @example https://example.com/pets/fido
       attribute :homepage_url, Types::Any.optional.meta(omittable: true)

@@ -794,10 +794,10 @@ module {{moduleName}}
       # @return [Object] Write-only property.
       {{/isWriteOnly}}
       {{#required}}
-      attribute :{{name}}, {{#isNullable}}Types::Any{{/isNullable}}{{^isNullable}}Types::Required{{/isNullable}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
+      attribute :{{name}}, {{#vendorExtensions.rubyTupleClass}}Types::Instance(::{{moduleName}}::Models::{{vendorExtensions.rubyTupleClass}}){{#isNullable}}.optional{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{^vendorExtensions.rubyTupleClass}}{{#isNullable}}Types::Any{{/isNullable}}{{^isNullable}}Types::Required{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
       {{/required}}
       {{^required}}
-      attribute :{{name}}, Types::Any.optional.meta(omittable: true){{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
+      attribute :{{name}}, {{#vendorExtensions.rubyTupleClass}}Types::Instance(::{{moduleName}}::Models::{{vendorExtensions.rubyTupleClass}}).optional.meta(omittable: true){{/vendorExtensions.rubyTupleClass}}{{^vendorExtensions.rubyTupleClass}}Types::Any.optional.meta(omittable: true){{/vendorExtensions.rubyTupleClass}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
       {{/required}}
       {{/vars}}
     end
