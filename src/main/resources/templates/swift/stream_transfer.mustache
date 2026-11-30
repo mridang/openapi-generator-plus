@@ -326,13 +326,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
                     self?.idleExpired(idle)
                     return
                 }
-                let before = clock.uptime()
-                try? await clock.sleep(for: .seconds(wait))
-                /* A clock whose sleep returns without time passing would make this
-                   loop spin, so the wait falls back to real time for that step. */
-                if clock.uptime() == before {
-                    try? await Task.sleep(for: .seconds(wait))
-                }
+                await clock.awaitTransportDeadline(wait)
             }
         }
         let stale: Bool = lock.withLock {
