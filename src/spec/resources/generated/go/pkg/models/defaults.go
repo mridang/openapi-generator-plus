@@ -147,25 +147,25 @@ func (v DefaultsModesEnum) MarshalJSON() ([]byte, error) {
 }
 
 type Defaults struct {
-	Retries    *int32             `json:"retries,omitempty"`
-	Mode       *DefaultsModeEnum  `json:"mode,omitempty"`
-	Label      *string            `json:"label"`
-	Greeting   *string            `json:"greeting,omitempty"`
-	Swatch     *Swatch            `json:"swatch,omitempty"`
-	Ratio      *float64           `json:"ratio,omitempty"`
-	Scale      *float32           `json:"scale,omitempty"`
-	Weight     *float64           `json:"weight,omitempty"`
-	Ceiling    *int64             `json:"ceiling,omitempty"`
-	Enabled    *bool              `json:"enabled,omitempty"`
-	Tags       *[]string          `json:"tags,omitempty"`
-	Limits     *map[string]int32  `json:"limits,omitempty"`
-	Since      *civil.Date        `json:"since,omitempty"`
-	Swatches   *[]Swatch          `json:"swatches,omitempty"`
-	Dates      *[]civil.Date      `json:"dates,omitempty"`
-	Stamps     *[]DateTime        `json:"stamps,omitempty"`
-	Categories *[]Category        `json:"categories,omitempty"`
-	Modes      *DefaultsModesEnum `json:"modes,omitempty"`
-	Amounts    *[]decimal.Decimal `json:"amounts,omitempty"`
+	Retries    *int32               `json:"retries,omitempty"`
+	Mode       *DefaultsModeEnum    `json:"mode,omitempty"`
+	Label      *string              `json:"label"`
+	Greeting   *string              `json:"greeting,omitempty"`
+	Swatch     *Swatch              `json:"swatch,omitempty"`
+	Ratio      *float64             `json:"ratio,omitempty"`
+	Scale      *float32             `json:"scale,omitempty"`
+	Weight     *float64             `json:"weight,omitempty"`
+	Ceiling    *int64               `json:"ceiling,omitempty"`
+	Enabled    *bool                `json:"enabled,omitempty"`
+	Tags       *[]string            `json:"tags,omitempty"`
+	Limits     *map[string]int32    `json:"limits,omitempty"`
+	Since      *civil.Date          `json:"since,omitempty"`
+	Swatches   *[]Swatch            `json:"swatches,omitempty"`
+	Dates      *[]civil.Date        `json:"dates,omitempty"`
+	Stamps     *[]DateTime          `json:"stamps,omitempty"`
+	Categories *[]Category          `json:"categories,omitempty"`
+	Modes      *[]DefaultsModesEnum `json:"modes,omitempty"`
+	Amounts    *[]decimal.Decimal   `json:"amounts,omitempty"`
 }
 
 // Equal reports whether this Defaults is value-equal to other.
@@ -401,7 +401,7 @@ func (o Defaults) WithoutCategories() Defaults {
 }
 
 // WithModes returns a copy of the model with Modes replaced; the receiver is unchanged.
-func (o Defaults) WithModes(value DefaultsModesEnum) Defaults {
+func (o Defaults) WithModes(value []DefaultsModesEnum) Defaults {
 	o.Modes = &value
 	return o
 }
@@ -443,6 +443,7 @@ func NewDefaults() *Defaults {
 	var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
 	var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
 	var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
+	var defaultModes DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
 	var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
 	return &Defaults{
 		Retries:    &defaultRetries,
@@ -462,6 +463,7 @@ func NewDefaults() *Defaults {
 		Dates:      &defaultDates,
 		Stamps:     &defaultStamps,
 		Categories: &defaultCategories,
+		Modes:      &defaultModes,
 		Amounts:    &defaultAmounts,
 	}
 }
@@ -659,6 +661,10 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	if _, ok := members["categories"]; !ok {
 		var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
 		out.Categories = &defaultCategories
+	}
+	if _, ok := members["modes"]; !ok {
+		var defaultModes []DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
+		out.Modes = &defaultModes
 	}
 	if _, ok := members["amounts"]; !ok {
 		var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
