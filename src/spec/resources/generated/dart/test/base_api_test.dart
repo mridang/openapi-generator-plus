@@ -37,9 +37,19 @@ class _BodyCapturingApiClient implements ApiClient {
     bool noDefaultHeaders = false,
     CancellationToken? cancellationToken,
   }) async {
-    capturedBody = body is List<int>
-        ? utf8.decode(body, allowMalformed: true)
-        : '$body';
+    if (body is BodySource) {
+      // A streamed body (a multipart body is one) has no bytes until it is read,
+      // so read it as the transport would send it.
+      final bytes = await body.open().fold<List<int>>(
+        <int>[],
+        (all, chunk) => all..addAll(chunk),
+      );
+      capturedBody = utf8.decode(bytes, allowMalformed: true);
+    } else {
+      capturedBody = body is List<int>
+          ? utf8.decode(body, allowMalformed: true)
+          : '$body';
+    }
     capturedHeaders = headers;
     return ApiHttpResponse(
       statusCode: 200,
