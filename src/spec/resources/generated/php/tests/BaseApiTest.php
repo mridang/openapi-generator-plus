@@ -2678,17 +2678,6 @@ test('the duration a call hook reports is measured on the clock of the client th
     expect($duration->sum)->toBe(2.0);
 })->group('clock001');
 
-test('a cancel-after delay expires on the clock it is given, not on the wall clock', function (): void {
-    $clock = new FakeClock(1000.0);
-    $token = new CancellationToken();
-    CancellationScope::cancelAfter($token, 2000, $clock);
-
-    $clock->advance(1);
-    expect($token->isCancelled())->toBeFalse();
-    $clock->advance(1);
-    expect($token->isCancelled())->toBeTrue();
-})->group('transport097');
-
 test('an operation that inherits document level security sends the clients authenticator', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');

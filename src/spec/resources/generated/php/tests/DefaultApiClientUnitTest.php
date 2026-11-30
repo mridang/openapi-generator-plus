@@ -3803,6 +3803,15 @@ test('a call timeout ends the call once the injected clock passes it', function 
     expect(fn (): mixed => $client->sendRequest('GET', 'http://example.com/start', [], null))
         ->toThrow(NetworkTimeoutException::class);
     expect($sent)->toBe(1);
+
+    $cancelClock = new FakeClock(1000.0);
+    $token = new CancellationToken();
+    CancellationScope::cancelAfter($token, 2000, $cancelClock);
+
+    $cancelClock->advance(1);
+    expect($token->isCancelled())->toBeFalse();
+    $cancelClock->advance(1);
+    expect($token->isCancelled())->toBeTrue();
 })->group('clock002');
 
 test('a call that finishes before the injected clock passes its timeout is not cancelled', function (): void {

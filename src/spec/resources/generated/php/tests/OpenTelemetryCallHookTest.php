@@ -211,10 +211,9 @@ test('the duration histogram records one value in seconds per call with the span
     expect($point->sum)->toBeGreaterThanOrEqual(0);
     expect($point->sum)->toBeLessThan(5);
     expect($point->attributes->toArray())->toBe($exported[0]->getAttributes()->toArray());
-})->group('telemetry009');
 
-test('the duration histogram measures the call on the clock of the call, not the wall clock', function (): void {
-    [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
+    // The duration the histogram records is the one the call measured on its clock, not the wall clock.
+    [$timedTracer, , $timedMeter, $timedReader, $timedMetrics] = HookTelemetry::providers();
     $clock = new FakeClock(1000.0);
     $info = new CallInfo(
         'findThings',
@@ -224,15 +223,15 @@ test('the duration histogram measures the call on the clock of the call, not the
         'api.example.com',
         $clock
     );
-    $headers = [];
+    $timedHeaders = [];
 
-    $observer = OpenTelemetryCallHook::create($tracer, $meter)->start($info, $headers);
+    $observer = OpenTelemetryCallHook::create($timedTracer, $timedMeter)->start($info, $timedHeaders);
     $clock->advance(3);
     $observer?->finish(new CallOutcome(200, [], null));
 
-    $duration = HookTelemetry::histogram(HookTelemetry::metrics($reader, $metrics)['http.client.request.duration']);
-    expect($duration->sum)->toBe(3.0);
-})->group('telemetry015');
+    $timedDuration = HookTelemetry::histogram(HookTelemetry::metrics($timedReader, $timedMetrics)['http.client.request.duration']);
+    expect($timedDuration->sum)->toBe(3.0);
+})->group('telemetry009');
 
 test('the instrumentation scope is named after the published package and carries the SDK version', function (): void {
     [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
