@@ -10,6 +10,7 @@
 package com.example.petstore.api
 
 import com.example.petstore.*
+import com.example.petstore.FakeEngine
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetInventoryOptions
 import com.example.petstore.api.options.GetMemoResponseHeaders
@@ -17,10 +18,9 @@ import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.SerializationException
 import com.example.petstore.models.*
+import com.example.petstore.respond
+import com.example.petstore.toByteArray
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
@@ -203,7 +203,7 @@ class StoreApiTest {
         @DisplayName("getting an order that is not found raises the not found error")
         fun testGetOrderNotFound() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = """{"code":404,"message":"Order not found"}""",
                         status = HttpStatusCode.NotFound,
@@ -229,7 +229,7 @@ class StoreApiTest {
         @DisplayName("placing an order that fails with a server error raises the server error")
         fun testPlaceOrderServerError() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = """{"code":500,"message":"Internal Server Error"}""",
                         status = HttpStatusCode.InternalServerError,
@@ -277,7 +277,7 @@ class StoreApiTest {
         @DisplayName("deleting an order that is not found raises the not found error")
         fun testDeleteOrderNotFound() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = """{"code":404,"message":"Order not found"}""",
                         status = HttpStatusCode.NotFound,
@@ -304,7 +304,7 @@ class StoreApiTest {
             capture: (io.ktor.client.request.HttpRequestData, String) -> Unit = { _, _ -> },
         ): StoreApi {
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capture(request, String(request.body.toByteArray(), Charsets.UTF_8))
                     respond(
                         content = responseBody,
@@ -538,7 +538,7 @@ class StoreApiTest {
         fun testGetOrderByTrackingIdSendsLowercaseUuid() {
             val paths = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     paths.add(request.url.encodedPath)
                     respond(
                         content = """{"id":1}""",
@@ -568,7 +568,7 @@ class StoreApiTest {
         fun aPartialTimeValueIsSentInItsShortenedForm() {
             val captured = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     captured.add(request.url.encodedQuery)
                     respond(
                         content = "[]",
@@ -614,7 +614,7 @@ class StoreApiTest {
         fun unserializableContentQueryRaisesSerializationExceptionWithoutARequest() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(
                         content = "[]",
@@ -642,7 +642,7 @@ class StoreApiTest {
         fun timeQueryKeepsItsNonZeroFractionalSeconds() {
             val captured = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     captured.add(request.url.encodedQuery)
                     respond(
                         content = "[]",
@@ -673,7 +673,7 @@ class StoreApiTest {
             var capturedQuery: String? = null
             var capturedHeader: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedPath = request.url.encodedPath
                     capturedQuery = request.url.encodedQuery
                     capturedHeader = request.headers["Preferred-Swatch"]
@@ -711,7 +711,7 @@ class StoreApiTest {
             var capturedQuery: String? = null
             var capturedHeader: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     capturedHeader = request.headers["Preferred-Swatch"]
                     respond(
@@ -790,7 +790,7 @@ class StoreApiTest {
             // be deserialized into a typed Category, not left as a raw map, so a
             // caller can read id/name off the model directly.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = """[{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}]""",
                         status = HttpStatusCode.OK,
@@ -824,7 +824,7 @@ class StoreApiTest {
         fun testOperationWithNothingOfItsOwnTakesPerCallOptions() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     seen.add(request)
                     respond(
                         content = "{}",
@@ -855,7 +855,7 @@ class StoreApiTest {
         fun anOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem() {
             var capturedUrl: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedUrl = request.url.toString()
                     respond(
                         content = """{"memoId":"m1"}""",
@@ -881,7 +881,7 @@ class StoreApiTest {
         fun apatchheadoptionsOrTRACEOperationIsSentWithItsOwnHTTPMethod() {
             val methods = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     methods.add(request.method.value)
                     if (request.method.value == "PATCH") {
                         respond(

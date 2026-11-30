@@ -11,8 +11,6 @@ import com.example.petstore.errors.ApiException
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -43,7 +41,7 @@ class DefaultApiClientTest {
             var seenUserAgent: String? = null
             var seenUrl: String? = null
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     seenUserAgent = req.headers[HttpHeaders.UserAgent]
                     seenUrl = req.url.toString()
                     respond("ok", HttpStatusCode.OK, headersOf("Content-Type", "text/plain"))
@@ -733,7 +731,7 @@ class DefaultApiClientTest {
             var secondHopUrl: String? = null
             var hopCount = 0
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -760,7 +758,7 @@ class DefaultApiClientTest {
         fun aRedirectWithAnEmptyLocationHeaderReturnsTheRedirectResponseItself() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     respond(
                         content = "{\"redirect\":\"empty\"}",
@@ -903,7 +901,7 @@ class DefaultApiClientTest {
          * status codes that preserve method+body). For 301/302/303 the request
          * is downgraded to GET and the body is dropped per RFC, so there is no
          * TLS-protected payload to leak and the redirect must proceed. A
-         * MockEngine stages the cross-scheme hop deterministically (chasm can't
+         * FakeEngine stages the cross-scheme hop deterministically (chasm can't
          * easily downgrade HTTPS->HTTP); only the guard logic is under test.
          */
         @Test
@@ -912,7 +910,7 @@ class DefaultApiClientTest {
         fun redirect302HttpsToHttpWithBodyIsRefused() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     respond(
                         content = "",
@@ -952,7 +950,7 @@ class DefaultApiClientTest {
                 var hopCount = 0
                 var secondHopMethod: String? = null
                 val engine =
-                    MockEngine { req ->
+                    FakeEngine { req ->
                         hopCount++
                         if (hopCount == 1) {
                             respond(
@@ -979,7 +977,7 @@ class DefaultApiClientTest {
         @DisplayName("a redirect chain past the configured limit raises a too many redirects error with the 3xx status")
         fun aRedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.Found,
@@ -1008,7 +1006,7 @@ class DefaultApiClientTest {
             var hopCount = 0
             var secondHopHeaders: io.ktor.http.Headers? = null
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1047,7 +1045,7 @@ class DefaultApiClientTest {
         @DisplayName("a redirect refusal in one request does not change the outcome of concurrent requests")
         fun aRedirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() {
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     when (req.url.host) {
                         "refused.example.com" ->
                             respond(
@@ -1095,7 +1093,7 @@ class DefaultApiClientTest {
                     var hopCount = 0
                     var secondHopMethod: String? = null
                     val engine =
-                        MockEngine { req ->
+                        FakeEngine { req ->
                             hopCount++
                             if (hopCount == 1) {
                                 respond(
@@ -1135,7 +1133,7 @@ class DefaultApiClientTest {
                 var hopCount = 0
                 var secondHopMethod: String? = null
                 val engine =
-                    MockEngine { req ->
+                    FakeEngine { req ->
                         hopCount++
                         if (hopCount == 1) {
                             respond(
@@ -1170,7 +1168,7 @@ class DefaultApiClientTest {
                 var hopCount = 0
                 var secondHopMethod: String? = null
                 val engine =
-                    MockEngine { req ->
+                    FakeEngine { req ->
                         hopCount++
                         if (hopCount == 1) {
                             respond(
@@ -1198,7 +1196,7 @@ class DefaultApiClientTest {
         @DisplayName("a 307 from https to http with a body raises an error since the body is never replayed")
         fun redirect307HttpsToHttpWithBodyThrows() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.TemporaryRedirect,
@@ -1229,7 +1227,7 @@ class DefaultApiClientTest {
         @DisplayName("a 308 from https to http with a body raises an error since the body is never replayed")
         fun redirect308HttpsToHttpWithBodyThrows() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.PermanentRedirect,
@@ -1332,7 +1330,7 @@ class DefaultApiClientTest {
          * each other's hop count or surface another request's refusal.
          *
          * The test fires four requests CONCURRENTLY through ONE shared client,
-         * each hitting a different redirect path on a single MockEngine that
+         * each hitting a different redirect path on a single FakeEngine that
          * routes by path:
          *   /none     -> 200 directly (zero hops)
          *   /once     -> 302 -> 200 (one hop)
@@ -1343,10 +1341,10 @@ class DefaultApiClientTest {
          * a "Too many redirects" ApiException — its refusal must not leak onto
          * the others, and the others' hops must not push it over (or save it).
          *
-         * A MockEngine is used because the chasm mock exposes only single-hop
+         * A FakeEngine is used because the chasm mock exposes only single-hop
          * redirect endpoints; an N-hop chain and a beyond-limit chain are
          * needed to exercise the shared-counter bug deterministically. The same
-         * MockEngine handler serves all concurrent requests, so a shared
+         * FakeEngine handler serves all concurrent requests, so a shared
          * counter (if one existed) would be observably corrupted here.
          */
         @Test
@@ -1354,7 +1352,7 @@ class DefaultApiClientTest {
         @DisplayName("concurrent requests do not share their redirect budget")
         fun concurrentRequestsDoNotShareRedirectState() {
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     val path = req.url.encodedPath
                     when {
                         path == "/none" ->

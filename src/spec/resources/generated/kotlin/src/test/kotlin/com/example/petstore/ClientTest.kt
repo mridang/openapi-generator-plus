@@ -13,8 +13,6 @@ import com.example.petstore.auth.BearerAuthenticator
 import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.errors.ApiException
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -72,7 +70,7 @@ class ClientTest {
     fun theBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential() {
         var host: String? = null
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 host = request.url.host
                 respond("{}", HttpStatusCode.OK, io.ktor.http.headersOf(HttpHeaders.ContentType, "application/json"))
             }
@@ -123,7 +121,7 @@ class ClientTest {
     fun clientWithNoCredentialSendsNoAuthenticationHeader() {
         var authorization: String? = "unset"
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 authorization = request.headers["Authorization"]
                 respond("{}")
             }
@@ -307,7 +305,7 @@ class ClientTest {
     @Tag("lifecycle009")
     @DisplayName("closing a client never closes a transport the caller supplied")
     fun closingTheClientKeepsASuppliedTransportOpen() {
-        val custom = HttpClient(MockEngine { respond("{}") }) { followRedirects = false }
+        val custom = HttpClient(FakeEngine { respond("{}") }) { followRedirects = false }
         val client = Client(authenticator, TransportOptions.builder().httpClient(custom).build())
 
         client.close()
@@ -350,7 +348,7 @@ class ClientTest {
         var authorization: String? = null
         var host = ""
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 host = request.url.host
                 authorization = request.headers[HttpHeaders.Authorization]
                 respond("", HttpStatusCode.BadRequest)
@@ -377,7 +375,7 @@ class ClientTest {
     fun aTokenPassedToTheClientIsPreferredToTheOneInTheEnvironment() {
         var authorization: String? = null
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 authorization = request.headers[HttpHeaders.Authorization]
                 respond("", HttpStatusCode.BadRequest)
             }
@@ -402,7 +400,7 @@ class ClientTest {
     fun aRequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport() {
         var reached = 0
         val engine =
-            MockEngine { _ ->
+            FakeEngine { _ ->
                 reached += 1
                 respond("{}")
             }
@@ -448,7 +446,7 @@ class ClientTest {
     @Tag("lifecycle007")
     @DisplayName("close on a client with a supplied transport leaves that transport usable")
     fun closeLeavesASuppliedTransportUsable() {
-        val custom = HttpClient(MockEngine { respond("{}") }) { followRedirects = false }
+        val custom = HttpClient(FakeEngine { respond("{}") }) { followRedirects = false }
         val client = Client(authenticator, TransportOptions.builder().httpClient(custom).build())
 
         client.close()
@@ -495,7 +493,7 @@ class ClientTest {
     fun withTokenReadsTheTokenFromTheEnvironment() {
         var authorization: String? = null
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 authorization = request.headers[HttpHeaders.Authorization]
                 respond("", HttpStatusCode.BadRequest)
             }
@@ -520,7 +518,7 @@ class ClientTest {
     fun aClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() {
         var authorization: String? = null
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 authorization = request.headers[HttpHeaders.Authorization]
                 respond("", HttpStatusCode.BadRequest)
             }
@@ -546,7 +544,7 @@ class ClientTest {
         var calls = 0
         val seen = mutableListOf<String?>()
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 seen.add(request.headers[HttpHeaders.Authorization])
                 respond("", HttpStatusCode.BadRequest)
             }
@@ -623,7 +621,7 @@ class ClientTest {
     fun aCredentialThatSendsHTTPRequestsUsesTheClientsTransport() {
         val requested = mutableListOf<String>()
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 requested.add(request.url.toString())
                 respond("""{"access_token":"tok","expires_in":3600}""", HttpStatusCode.OK)
             }
@@ -954,7 +952,7 @@ class ClientTest {
     fun aHookFiresWithASuppliedTransport() {
         val custom =
             HttpClient(
-                MockEngine {
+                FakeEngine {
                     respond(
                         "{\"name\":\"n\",\"photoUrls\":[]}",
                         HttpStatusCode.OK,
@@ -991,7 +989,7 @@ class ClientTest {
             }
         val custom =
             HttpClient(
-                MockEngine {
+                FakeEngine {
                     respond("{}", HttpStatusCode.OK, io.ktor.http.headersOf("Content-Type", "application/json"))
                 },
             ) { followRedirects = false }
@@ -1028,7 +1026,7 @@ class ClientTest {
     fun aClientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator() {
         var host = ""
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 host = request.url.host
                 respond("", HttpStatusCode.BadRequest)
             }
@@ -1044,7 +1042,7 @@ class ClientTest {
     fun aCredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable() {
         var authorization: String? = null
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 authorization = request.headers[HttpHeaders.Authorization]
                 respond("", HttpStatusCode.BadRequest)
             }

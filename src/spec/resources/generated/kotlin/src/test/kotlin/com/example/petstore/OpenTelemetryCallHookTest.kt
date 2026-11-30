@@ -12,8 +12,6 @@ import com.example.petstore.errors.NetworkException
 import com.example.petstore.errors.NetworkTimeoutException
 import com.example.petstore.errors.SerializationException
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.opentelemetry.api.GlobalOpenTelemetry
@@ -250,7 +248,7 @@ class OpenTelemetryCallHookTest {
         val telemetry = Telemetry()
         var sends = 0
         val engine =
-            MockEngine {
+            FakeEngine {
                 sends++
                 respond("{}", HttpStatusCode.fromValue(if (sends < 2) 503 else 200), headersOf("Content-Type", "application/json"))
             }

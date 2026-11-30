@@ -10,8 +10,8 @@ import {{invokerPackage}}.ApiHttpResponse
 import {{invokerPackage}}.DefaultApiClient
 import {{invokerPackage}}.TransportOptions
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
+import {{invokerPackage}}.FakeEngine
+import {{invokerPackage}}.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import {{invokerPackage}}.errors.{{errorPrefix}}Exception
@@ -96,7 +96,7 @@ class OAuth2TokenManagerTest {
     @DisplayName("stopping a token manager twice is a no op and a later token request fails with a typed error")
     fun stoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError() {
         var attempts = 0
-        val engine = MockEngine { _ ->
+        val engine = FakeEngine { _ ->
             attempts++
             respond("{\"access_token\":\"tok\",\"expires_in\":3600}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
         }
@@ -118,7 +118,7 @@ class OAuth2TokenManagerTest {
     @DisplayName("a token endpoint request is sent once and not retried even when the server answers 503")
     fun aTokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503() {
         var attempts = 0
-        val engine = MockEngine { _ ->
+        val engine = FakeEngine { _ ->
             attempts++
             respond("{\"error\":\"temporarily_unavailable\"}", HttpStatusCode.ServiceUnavailable, headersOf("Content-Type", "application/json"))
         }

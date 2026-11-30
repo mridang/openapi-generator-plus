@@ -15,8 +15,6 @@ import com.example.petstore.api.options.ListPetFeedOptions
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.errors.*
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -622,7 +620,7 @@ class BaseApiTest {
         runBlocking<Unit> {
             var sent: io.ktor.http.Headers? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     sent = request.headers
                     respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
                 }
@@ -812,7 +810,7 @@ class BaseApiTest {
     fun aStreamBodyIsNeverRetried() {
         var requests = 0
         val engine =
-            MockEngine { _ ->
+            FakeEngine { _ ->
                 requests++
                 respond("{}", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
             }
@@ -924,7 +922,7 @@ class BaseApiTest {
         runBlocking<Unit> {
             var hits = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hits++
                     if (hits == 1) throw java.io.IOException("connection dropped")
                     respond("ok", HttpStatusCode.OK)
@@ -940,7 +938,7 @@ class BaseApiTest {
         runBlocking<Unit> {
             var hits = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hits++
                     if (hits == 1) {
                         respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "soon"))
@@ -1005,7 +1003,7 @@ class BaseApiTest {
     ): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
         val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 seen.add(request)
                 val status = statuses[minOf(seen.size - 1, statuses.size - 1)]
                 respond("{}", HttpStatusCode.fromValue(status), headersOf("Content-Type", "application/json"))
@@ -1231,7 +1229,7 @@ class BaseApiTest {
         fun aCallThatDisablesItsDeadlineIsNotCutShortWhileItWaitsToRetry() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     seen.add(request)
                     respond(
                         "{}",
@@ -1314,7 +1312,7 @@ class BaseApiTest {
         fun callWithoutPerCallOptionsKeepsTheClientSettings() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     seen.add(request)
                     respond(
                         "{}",
@@ -1346,7 +1344,7 @@ class BaseApiTest {
             fun retryingClient(): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
                 val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
                 val engine =
-                    MockEngine { request ->
+                    FakeEngine { request ->
                         seen.add(request)
                         respond(
                             "{}",
@@ -3563,7 +3561,7 @@ class BaseApiTest {
     private fun retryingClient(vararg statuses: Int): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
         val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 seen.add(request)
                 val status = statuses[minOf(seen.size - 1, statuses.size - 1)]
                 respond("{}", HttpStatusCode.fromValue(status), headersOf("Content-Type", "application/json"))
@@ -3835,7 +3833,7 @@ class BaseApiTest {
         @DisplayName("finish gets the timeout error when the end to end budget runs out")
         fun finishGetsTheTimeout() {
             val engine =
-                MockEngine {
+                FakeEngine {
                     kotlinx.coroutines.delay(10_000)
                     respond("{}")
                 }

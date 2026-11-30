@@ -13,9 +13,6 @@ import com.example.petstore.errors.NetworkTimeoutException
 import com.example.petstore.errors.OpenAPIException
 import com.example.petstore.errors.StreamException
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.Headers
 import io.ktor.http.HttpStatusCode
@@ -38,7 +35,7 @@ class DefaultApiClientUnitTest {
         requestCapture: ((io.ktor.client.request.HttpRequestData) -> Unit)? = null,
     ): HttpClient {
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 requestCapture?.invoke(request)
                 respond(
                     content = body,
@@ -204,7 +201,7 @@ class DefaultApiClientUnitTest {
         fun everyRetryCarriesADifferentRequestId() {
             val ids = mutableListOf<String?>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     ids.add(request.headers["X-Request-ID"])
                     respond(
                         content = "{}",
@@ -328,7 +325,7 @@ class DefaultApiClientUnitTest {
             val started = kotlinx.coroutines.CompletableDeferred<Unit>()
             val outcome = kotlinx.coroutines.CompletableDeferred<String>()
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     started.complete(Unit)
                     try {
                         kotlinx.coroutines.awaitCancellation()
@@ -510,7 +507,7 @@ class DefaultApiClientUnitTest {
         fun aRequestHeaderValueWithACarriageReturnOrLineFeedIsRefusedBeforeSending() {
             var sent = false
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     sent = true
                     respond(
                         content = "{}",
@@ -1080,7 +1077,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("returns response headers")
         fun returnsResponseHeaders() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "ok",
                         status = HttpStatusCode.OK,
@@ -1148,7 +1145,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("returns json body for vendor json content type")
         fun returnsJsonBodyForVendorJsonContentType() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "{\"format\":\"vendor\"}",
                         status = HttpStatusCode.OK,
@@ -1171,7 +1168,7 @@ class DefaultApiClientUnitTest {
         fun decodesResponseBodyWithDeclaredCharset() {
             // 0xE9 is "é" in ISO-8859-1; in UTF-8 it would be a replacement char or mojibake.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = byteArrayOf(0xE9.toByte()),
                         status = HttpStatusCode.OK,
@@ -1192,7 +1189,7 @@ class DefaultApiClientUnitTest {
         fun decodesBigEndianBomUtf16AsBigEndian() {
             val bigEndianWithBom = byteArrayOf(0xFE.toByte(), 0xFF.toByte(), 0x00, 0x44, 0x00, 0x6F, 0x00, 0x63)
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = bigEndianWithBom,
                         status = HttpStatusCode.OK,
@@ -1217,7 +1214,7 @@ class DefaultApiClientUnitTest {
             // would yield the wrong string, proving the byte-order choice.
             val bigEndianNoBom = byteArrayOf(0x00, 0x44, 0x00, 0x6F, 0x00, 0x63)
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = bigEndianNoBom,
                         status = HttpStatusCode.OK,
@@ -1250,7 +1247,7 @@ class DefaultApiClientUnitTest {
         fun decodesLittleEndianBomUtf16AsLittleEndian() {
             val littleEndianWithBom = byteArrayOf(0xFF.toByte(), 0xFE.toByte(), 0x44, 0x00, 0x6F, 0x00, 0x63, 0x00)
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = littleEndianWithBom,
                         status = HttpStatusCode.OK,
@@ -1270,7 +1267,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("handles null")
         fun handlesANullBody() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "ok",
                         status = HttpStatusCode.OK,
@@ -1291,7 +1288,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("defaults to UTF 8 when no charset is declared")
         fun defaultsToUtf8WhenNoCharset() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "héllo".toByteArray(Charsets.UTF_8),
                         status = HttpStatusCode.OK,
@@ -1311,7 +1308,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("falls back to utf8 when charset is unknown")
         fun fallsBackToUtf8ForUnknownCharset() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "hello".toByteArray(Charsets.UTF_8),
                         status = HttpStatusCode.OK,
@@ -1331,7 +1328,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("joins multi value response headers")
         fun joinsMultiValueResponseHeaders() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "ok",
                         status = HttpStatusCode.OK,
@@ -1400,7 +1397,7 @@ class DefaultApiClientUnitTest {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1435,7 +1432,7 @@ class DefaultApiClientUnitTest {
         fun noRedirectReturns307() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     respond(
                         content = "",
@@ -1467,7 +1464,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a 308 is returned verbatim when redirects are turned off for the call")
         fun noRedirectReturns308() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.PermanentRedirect,
@@ -1495,7 +1492,7 @@ class DefaultApiClientUnitTest {
         fun noRedirectReturns302() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     respond(
                         content = "",
@@ -1526,7 +1523,7 @@ class DefaultApiClientUnitTest {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1580,7 +1577,7 @@ class DefaultApiClientUnitTest {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1620,7 +1617,7 @@ class DefaultApiClientUnitTest {
         fun aCrossOriginRedirectNeverRemovesTheProxyCredentialAppliedToEveryRequest() {
             val hops = mutableListOf<io.ktor.http.Headers>()
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hops.add(req.headers)
                     if (hops.size == 1) {
                         respond(content = "", status = HttpStatusCode.Found, headers = headersOf("Location", "http://other.test/hop"))
@@ -1646,7 +1643,7 @@ class DefaultApiClientUnitTest {
         fun proxyCredentialsSurviveCrossOriginRedirect() {
             val hops = mutableListOf<io.ktor.http.Headers>()
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hops.add(req.headers)
                     if (hops.size == 1) {
                         respond(
@@ -1680,7 +1677,7 @@ class DefaultApiClientUnitTest {
         fun aProxyCredentialTheSDKAddsIsNotSentAgainWhenARedirectChangesOrigin() {
             val hops = mutableListOf<io.ktor.http.Headers>()
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hops.add(req.headers)
                     if (hops.size == 1) {
                         respond(
@@ -1712,7 +1709,7 @@ class DefaultApiClientUnitTest {
         fun aRedirectChainPastTheTimeoutBudgetFailsWithATimeoutErrorSharedAcrossAllHops() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     kotlinx.coroutines.delay(400)
                     if (hopCount < 4) {
@@ -1748,7 +1745,7 @@ class DefaultApiClientUnitTest {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1783,7 +1780,7 @@ class DefaultApiClientUnitTest {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1818,7 +1815,7 @@ class DefaultApiClientUnitTest {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
-                MockEngine { req ->
+                FakeEngine { req ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1852,7 +1849,7 @@ class DefaultApiClientUnitTest {
         fun returnsRedirectWhenFollowingIsDisabled() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     respond(
                         content = "",
@@ -1876,7 +1873,7 @@ class DefaultApiClientUnitTest {
         fun defaultSendRequestOverloadFollowsRedirects() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1904,7 +1901,7 @@ class DefaultApiClientUnitTest {
         fun noRedirectFalseFollowsRedirects() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -1942,7 +1939,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a redirect to a non http or https scheme raises an API exception")
         fun redirectToNonHttpSchemeThrows() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.Found,
@@ -1976,7 +1973,7 @@ class DefaultApiClientUnitTest {
                 io.ktor.utils.io
                     .ByteReadChannel("moved")
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = redirectBody,
                         status = HttpStatusCode.Found,
@@ -2003,7 +2000,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("https to http downgrade refuses body replay on 307")
         fun refusesBodyReplayOnHttpsToHttpDowngrade() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.TemporaryRedirect,
@@ -2034,7 +2031,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("refuses to replay POST body when redirected from HTTPS to HTTP")
         fun downgradeRefusalHasCanonicalMessageAndHeaders() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.TemporaryRedirect,
@@ -2064,7 +2061,7 @@ class DefaultApiClientUnitTest {
         fun exhaustedBudgetWithoutLocationReturnsTheResponse() {
             var hop = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hop++
                     if (hop == 1) {
                         respond("", HttpStatusCode.Found, headersOf("Location", "http://localhost/a"))
@@ -2091,7 +2088,7 @@ class DefaultApiClientUnitTest {
         @Tag("redirects031")
         @DisplayName("a 3xx response without a Location header is returned unchanged instead of failing")
         fun zeroMaxRedirectsReturnsTheLocationlessRedirect() {
-            val engine = MockEngine { _ -> respond("", HttpStatusCode.Found) }
+            val engine = FakeEngine { _ -> respond("", HttpStatusCode.Found) }
             val transport =
                 TransportOptions
                     .builder()
@@ -2114,7 +2111,7 @@ class DefaultApiClientUnitTest {
             // completes — the downgrade guard fires only on HTTPS->HTTP.
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -2147,7 +2144,7 @@ class DefaultApiClientUnitTest {
         fun httpsToHttpAllowedWithoutBody() {
             var hopCount = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     hopCount++
                     if (hopCount == 1) {
                         respond(
@@ -2173,7 +2170,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("throws Api Exception when max Redirects is exceeded")
         fun throwsApiExceptionWhenMaxRedirectsIsExceeded() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.Found,
@@ -2202,7 +2199,7 @@ class DefaultApiClientUnitTest {
             // the budget is exhausted while the response is still a 3xx; the
             // client must throw rather than silently return the last redirect.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.Found,
@@ -2237,7 +2234,7 @@ class DefaultApiClientUnitTest {
             for (status in listOf(HttpStatusCode.MultipleChoices, HttpStatusCode.UseProxy)) {
                 var hopCount = 0
                 val engine =
-                    MockEngine { _ ->
+                    FakeEngine { _ ->
                         hopCount++
                         respond(
                             content = "",
@@ -2263,7 +2260,7 @@ class DefaultApiClientUnitTest {
             for (location in listOf<String?>(null, "http://[bad")) {
                 var hopCount = 0
                 val engine =
-                    MockEngine { _ ->
+                    FakeEngine { _ ->
                         hopCount++
                         if (location == null) {
                             respond(content = "", status = HttpStatusCode.Found)
@@ -2303,7 +2300,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a body truncated after the headers throws Network Error with status 0")
         fun truncatedBodyAfterHeadersThrowsNetworkExceptionWithStatusZero() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     val channel =
                         io.ktor.utils.io
                             .ByteChannel(autoFlush = true)
@@ -2335,7 +2332,7 @@ class DefaultApiClientUnitTest {
             // body after the response started. Reading it must surface the
             // SDK's NetworkException, not leak the raw Ktor/IO exception.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     val channel =
                         io.ktor.utils.io
                             .ByteChannel(autoFlush = true)
@@ -2367,7 +2364,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("the raw HTTP response exposes its status code body and headers under public names")
         fun theRawHTTPResponseExposesItsStatusCodeBodyAndHeadersUnderPublicNames() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "{\"ok\":true}",
                         status = HttpStatusCode.OK,
@@ -2391,7 +2388,7 @@ class DefaultApiClientUnitTest {
         fun aResponseBodyThatIsNotDecodedKeepsItsContentLengthHeader() {
             val body = "plain body"
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = body,
                         status = HttpStatusCode.OK,
@@ -2413,7 +2410,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("response header names are returned in lower case")
         fun responseHeaderNamesAreReturnedInLowerCase() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "{}",
                         status = HttpStatusCode.OK,
@@ -2443,7 +2440,7 @@ class DefaultApiClientUnitTest {
                             .use { it.write("{\"a\":1}".toByteArray()) }
                     }.toByteArray()
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = gzipped,
                         status = HttpStatusCode.OK,
@@ -2472,7 +2469,7 @@ class DefaultApiClientUnitTest {
         fun setCookieIsNeverReplayed() {
             val cookies = mutableListOf<String?>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     cookies.add(request.headers["Cookie"])
                     respond(
                         content = "{}",
@@ -2505,7 +2502,7 @@ class DefaultApiClientUnitTest {
             // ApiException carrying the real status (200) -- never
             // NetworkException, and never the corrupted bytes passed through.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "this is plain text, not gzip".toByteArray(Charsets.UTF_8),
                         status = HttpStatusCode.OK,
@@ -2534,7 +2531,7 @@ class DefaultApiClientUnitTest {
             // surface a typed ApiException carrying the real status (200), never
             // a NetworkException, and never the body handed back still encoded.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "payload".toByteArray(Charsets.UTF_8),
                         status = HttpStatusCode.OK,
@@ -2591,7 +2588,7 @@ class DefaultApiClientUnitTest {
             // nothing to inflate. The decompressor must return the empty body
             // unchanged -- never raise on the absent gzip stream.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = ByteArray(0),
                         status = HttpStatusCode.OK,
@@ -2625,7 +2622,7 @@ class DefaultApiClientUnitTest {
                     }.toByteArray()
             for ((text, expected) in listOf("0" to "0", "" to "")) {
                 val engine =
-                    MockEngine { _ ->
+                    FakeEngine { _ ->
                         respond(content = gzipped(text), status = HttpStatusCode.OK, headers = headersOf("Content-Encoding", "gzip"))
                     }
                 val response =
@@ -2643,7 +2640,7 @@ class DefaultApiClientUnitTest {
             encoding: String,
         ): ApiHttpResponse {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = content,
                         status = HttpStatusCode.OK,
@@ -2679,7 +2676,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("raw headerless deflate surfaces Api Exception with the real status")
         fun rawDeflateIsRefused() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = zlib("{\"ok\":true}", nowrap = true),
                         status = HttpStatusCode.OK,
@@ -2854,7 +2851,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("decodes iso 8859 1 body to utf 8 when charset declared")
         fun decodesAMixedCaseCharsetParameter() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = byteArrayOf(0x63, 0x61, 0x66, 0xE9.toByte()),
                         status = HttpStatusCode.OK,
@@ -3253,7 +3250,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("close lets an in flight request finish and refuses a new one")
         fun closeLetsAnInFlightRequestFinishWithItsBody() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(300)
                     respond(
                         content = "{\"ok\":true}",
@@ -3283,7 +3280,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("closing during in flight requests releases resources only after the last one finishes")
         fun closingDuringInFlightRequestsReleasesResourcesOnlyAfterTheLastOneFinishes() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(300)
                     respond(
                         content = "{}",
@@ -3325,7 +3322,7 @@ class DefaultApiClientUnitTest {
         @Tag("lifecycle020")
         @DisplayName("close never closes a caller supplied http client")
         fun closeNeverClosesACallerSuppliedTransport() {
-            val custom = io.ktor.client.HttpClient(MockEngine { respond("{}") }) { followRedirects = false }
+            val custom = io.ktor.client.HttpClient(FakeEngine { respond("{}") }) { followRedirects = false }
             val apiClient = DefaultApiClient(TransportOptions.builder().httpClient(custom).build())
 
             apiClient.close()
@@ -3357,7 +3354,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("closing the client lets a running request finish")
         fun closeLetsAnInFlightRequestFinishThenReleasesTheTransport() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(300)
                     respond(
                         content = "{}",
@@ -3391,7 +3388,7 @@ class DefaultApiClientUnitTest {
         @Tag("lifecycle022")
         @DisplayName("closing releases the transport at once when idle and a second close is a no op")
         fun closeIsIdempotent() {
-            val transport = io.ktor.client.HttpClient(MockEngine { respond("{}") })
+            val transport = io.ktor.client.HttpClient(FakeEngine { respond("{}") })
             val apiClient = DefaultApiClient(transport)
 
             apiClient.close()
@@ -3501,7 +3498,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a transport failure with no response becomes a timeout or network error with its cause")
         fun aTransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause() {
             val failure = java.io.IOException("connection reset")
-            val client = HttpClient(MockEngine { _ -> throw failure }) { followRedirects = false }
+            val client = HttpClient(FakeEngine { _ -> throw failure }) { followRedirects = false }
             val ex =
                 assertThrows(ApiException::class.java) {
                     runBlocking { DefaultApiClient(client).sendRequest("GET", "http://localhost/down", emptyMap(), null) }
@@ -3516,7 +3513,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a callers body part stays readable after the request it was sent with fails")
         fun aCallersBodyPartStaysReadableAfterTheRequestItWasSentWithFails() {
             val part = "part-bytes".toByteArray(Charsets.UTF_8)
-            val client = HttpClient(MockEngine { _ -> throw java.io.IOException("fetch failed") }) { followRedirects = false }
+            val client = HttpClient(FakeEngine { _ -> throw java.io.IOException("fetch failed") }) { followRedirects = false }
             runCatching {
                 runBlocking {
                     DefaultApiClient(client).sendRequest("POST", "http://localhost/up", emptyMap(), mapOf<String, Any?>("file" to part))
@@ -3550,7 +3547,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("timeout raises Network Timeout Error")
         fun requestTimeoutRaisesNetworkTimeoutException() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(5_000)
                     respond("late", HttpStatusCode.OK)
                 }
@@ -3575,7 +3572,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("redirect refusal messages never carry a query parameter credential")
         fun networkErrorMessageDropsTheQuery() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(5_000)
                     respond("late", HttpStatusCode.OK)
                 }
@@ -3612,7 +3609,7 @@ class DefaultApiClientUnitTest {
                     .ConnectTimeoutException("http://localhost/slow", null),
                 java.net.SocketTimeoutException("socket timed out"),
             ).forEach { expired ->
-                val engine = MockEngine { _ -> throw expired }
+                val engine = FakeEngine { _ -> throw expired }
                 val client = HttpClient(engine) { followRedirects = false }
                 val ex =
                     assertThrowsExactly(com.example.petstore.errors.NetworkTimeoutException::class.java) {
@@ -3645,7 +3642,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a cancellation or deadline set by the caller surfaces as the callers own error")
         fun aCancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(5_000)
                     respond("late", HttpStatusCode.OK)
                 }
@@ -3663,7 +3660,7 @@ class DefaultApiClientUnitTest {
         @Tag("misc035")
         @DisplayName("a call whose signal is already aborted is rejected with an abort error not a timeout")
         fun aCallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout() {
-            val apiClient = DefaultApiClient(HttpClient(MockEngine { _ -> respond("ok", HttpStatusCode.OK) }) { followRedirects = false })
+            val apiClient = DefaultApiClient(HttpClient(FakeEngine { _ -> respond("ok", HttpStatusCode.OK) }) { followRedirects = false })
             val job = kotlinx.coroutines.Job()
             job.cancel()
             assertThrows(kotlinx.coroutines.CancellationException::class.java) {
@@ -3681,7 +3678,7 @@ class DefaultApiClientUnitTest {
             // coroutine's cancellation signal, so a caller's withTimeout keeps
             // its own exception type.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(5_000)
                     respond("late", HttpStatusCode.OK)
                 }
@@ -3700,7 +3697,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a cancelled job surfaces its own cancellation and is not wrapped in an SDK error")
         fun aCancelledJobSurfacesItsOwnCancellationAndIsNotWrappedInAnSDKError() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(5_000)
                     respond("late", HttpStatusCode.OK)
                 }
@@ -3729,7 +3726,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a cancellation supplied at client level aborts a request that is already in flight")
         fun aCancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInFlight() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(60_000L)
                     respond("late", HttpStatusCode.OK, headersOf("Content-Type", "text/plain"))
                 }
@@ -3776,7 +3773,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("cancelling the call through its own job stops the in-flight request at once")
         fun cancellingTheJobStopsTheRequest() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(60_000L)
                     respond("late", HttpStatusCode.OK, headersOf("Content-Type", "text/plain"))
                 }
@@ -3812,7 +3809,7 @@ class DefaultApiClientUnitTest {
             clock: Clock = fakeClock,
         ): DefaultApiClient {
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     val answer = answers[minOf(requestCount, answers.size - 1)]
                     requestCount++
                     seenHeaders.add(request.headers)
@@ -4210,7 +4207,7 @@ class DefaultApiClientUnitTest {
             var method: String? = null
             var sent: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     method = request.method.value
                     sent = (request.body as? io.ktor.http.content.TextContent)?.text
                     respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type" to listOf("application/json")))
@@ -4233,7 +4230,7 @@ class DefaultApiClientUnitTest {
         fun aUserAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely() {
             var agent: String? = "unset"
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     agent = request.headers[io.ktor.http.HttpHeaders.UserAgent]
                     respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type" to listOf("application/json")))
                 }
@@ -4261,7 +4258,7 @@ class DefaultApiClientUnitTest {
         fun cancelledCallSendsNoRequest() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(content = "{}", status = HttpStatusCode.OK)
                 }
@@ -4303,7 +4300,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a deadline that expires during connection or body send raises the timeout error not a connection error")
         fun expiredDeadlineRaisesTimeoutAndUnrelatedFailureDoesNot() {
             val timeoutEngine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     throw io.ktor.client.plugins
                         .HttpRequestTimeoutException("http://localhost/test", 100L)
                 }
@@ -4312,7 +4309,7 @@ class DefaultApiClientUnitTest {
             assertThrows(com.example.petstore.errors.NetworkTimeoutException::class.java) {
                 runBlocking { timeoutApi.sendRequest("GET", "http://localhost/test", emptyMap(), null) }
             }
-            val refusedEngine = MockEngine { _ -> throw java.net.ConnectException("refused") }
+            val refusedEngine = FakeEngine { _ -> throw java.net.ConnectException("refused") }
             val refusedApi =
                 DefaultApiClient(HttpClient(refusedEngine), TransportOptions.builder().maxRetries(0).build())
             val ex =
@@ -4327,7 +4324,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a response claiming a compression encoding with a corrupt stream raises the API error")
         fun corruptCompressedBodyRaisesTheApiError() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "not gzip data",
                         status = HttpStatusCode.OK,
@@ -4436,8 +4433,8 @@ class DefaultApiClientUnitTest {
         private fun redirectThenOk(
             status: HttpStatusCode,
             seen: MutableList<io.ktor.client.request.HttpRequestData>,
-        ): MockEngine =
-            MockEngine { req ->
+        ): FakeEngine =
+            FakeEngine { req ->
                 seen.add(req)
                 if (seen.size == 1) {
                     respond(content = "", status = status, headers = headersOf("Location", "http://localhost/b"))
@@ -4569,7 +4566,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a response body with bytes invalid in its charset decodes each bad byte to U FFFD")
         fun aResponseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToUFFFD() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = byteArrayOf(0x41, 0xFF.toByte(), 0x42),
                         status = HttpStatusCode.OK,
@@ -4672,7 +4669,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a request body is not replayed across a 301 from HTTPS to HTTP and the call fails")
         fun aRequestBodyIsNotReplayedAcrossA301FromHTTPSToHTTPAndTheCallFails() {
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     if (request.url.protocol.name == "https") {
                         respond("", HttpStatusCode.MovedPermanently, headersOf("Location", "http://localhost/next"))
                     } else {
@@ -4692,7 +4689,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a 307 redirect that stays on one scheme or upgrades to HTTPS is not refused")
         fun a307RedirectThatStaysOnOneSchemeOrUpgradesToHTTPSIsNotRefused() {
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     if (request.url.encodedPath == "/start") {
                         respond("", HttpStatusCode.TemporaryRedirect, headersOf("Location", "https://localhost/next"))
                     } else {
@@ -4714,7 +4711,7 @@ class DefaultApiClientUnitTest {
         fun aheadRequestRedirectedWithA303IsFollowedAsHEADRatherThanConvertedToGET() {
             val methods = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     methods.add(request.method.value)
                     if (request.url.encodedPath == "/start") {
                         respond("", HttpStatusCode.SeeOther, headersOf("Location", "http://localhost/next"))
@@ -4735,7 +4732,7 @@ class DefaultApiClientUnitTest {
         fun aLocationHoldingOnlyAQueryKeepsTheRedirectedPathAndReplacesItsQuery() {
             var lastUrl: io.ktor.http.Url? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     if (request.url.parameters["page"] == "1") {
                         respond("", HttpStatusCode.Found, headersOf("Location", "?page=2"))
                     } else {
@@ -4757,7 +4754,7 @@ class DefaultApiClientUnitTest {
         fun credentialsRemovedByACrossOriginRedirectAreNotRestoredOnALaterReturn() {
             val authorizations = mutableListOf<String?>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     authorizations.add(request.headers["Authorization"])
                     when (request.url.encodedPath) {
                         "/a" -> respond("", HttpStatusCode.Found, headersOf("Location", "http://127.0.0.1/b"))
@@ -4778,7 +4775,7 @@ class DefaultApiClientUnitTest {
         fun aHeaderSetForASingleCallIsTreatedAsACredentialHeaderWhenARedirectIsFollowed() {
             val sessionTokens = mutableListOf<String?>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     sessionTokens.add(request.headers["X-Session-Token"])
                     if (request.url.encodedPath == "/start") {
                         respond("", HttpStatusCode.Found, headersOf("Location", "http://127.0.0.1/next"))
@@ -4799,7 +4796,7 @@ class DefaultApiClientUnitTest {
         fun a300Or305ResponseIsReturnedAsItIsEvenWhenItCarriesALocationHeader() {
             for (status in listOf(HttpStatusCode.MultipleChoices, HttpStatusCode.UseProxy)) {
                 val engine =
-                    MockEngine { _ ->
+                    FakeEngine { _ ->
                         respond("", status, headersOf("Location", "http://localhost/next"))
                     }
                 var response: ApiHttpResponse? = null
@@ -4822,7 +4819,7 @@ class DefaultApiClientUnitTest {
         fun aCallWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing() {
             var sent = false
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     sent = true
                     respond("ok", HttpStatusCode.OK)
                 }
@@ -4845,7 +4842,7 @@ class DefaultApiClientUnitTest {
             val started = kotlinx.coroutines.CompletableDeferred<Unit>()
             val outcome = kotlinx.coroutines.CompletableDeferred<String>()
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     started.complete(Unit)
                     try {
                         kotlinx.coroutines.awaitCancellation()
@@ -4877,7 +4874,7 @@ class DefaultApiClientUnitTest {
         fun anErrorThatIsNotANetworkFailureIsNeverRetried() {
             var attempts = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     attempts++
                     respond("", HttpStatusCode.BadRequest)
                 }
@@ -4895,7 +4892,7 @@ class DefaultApiClientUnitTest {
             for (method in listOf("POST", "PATCH")) {
                 var attempts = 0
                 val engine =
-                    MockEngine { _ ->
+                    FakeEngine { _ ->
                         attempts++
                         throw java.io.IOException("connection reset")
                     }
@@ -4917,7 +4914,7 @@ class DefaultApiClientUnitTest {
             }
             var queryAttempts = 0
             val queryEngine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     queryAttempts++
                     throw java.io.IOException("connection reset")
                 }
@@ -4942,7 +4939,7 @@ class DefaultApiClientUnitTest {
         fun afterADroppedConnectionAnIdempotentRequestIsSentAgainExactlyOnce() {
             var attempts = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     attempts++
                     if (attempts == 1) throw java.io.IOException("connection reset")
                     respond("ok", HttpStatusCode.OK)
@@ -4969,7 +4966,7 @@ class DefaultApiClientUnitTest {
         fun aOneShotStreamBodyIsNotReplayedOnRetryWhileTextBytesAndAbsentBodiesAre() {
             val bodies = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     bodies.add(String(request.body.toByteArray()))
                     if (bodies.size == 1) respond("", HttpStatusCode.ServiceUnavailable) else respond("ok", HttpStatusCode.OK)
                 }
@@ -4986,7 +4983,7 @@ class DefaultApiClientUnitTest {
         fun aRequestBodyIsReplayedAcrossARedirectThatKeepsTheSamePlainTextScheme() {
             val bodies = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     bodies.add(String(request.body.toByteArray()))
                     if (request.url.encodedPath == "/start") {
                         respond("", HttpStatusCode.TemporaryRedirect, headersOf("Location", "http://localhost/next"))
@@ -5007,7 +5004,7 @@ class DefaultApiClientUnitTest {
         fun aRequestStillReceivingARetryableStatusIsAttemptedUpToTheLimitThenFails() {
             var attempts = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     attempts++
                     respond("", HttpStatusCode.ServiceUnavailable)
                 }
@@ -5028,7 +5025,7 @@ class DefaultApiClientUnitTest {
         fun withNoRetrySettingAFailingRequestIsSentThreeTimesWithPausesBetween() {
             var attempts = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     attempts++
                     respond("", HttpStatusCode.ServiceUnavailable)
                 }
@@ -5066,7 +5063,7 @@ class DefaultApiClientUnitTest {
         fun atlsOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried() {
             var attempts = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     attempts++
                     throw javax.net.ssl.SSLHandshakeException("certificate unknown")
                 }
@@ -5138,7 +5135,7 @@ class DefaultApiClientUnitTest {
     fun aNetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause() =
         runBlocking<Unit> {
             val failure = java.net.SocketException("connection dropped")
-            val client = HttpClient(MockEngine { _ -> throw failure }) { followRedirects = false }
+            val client = HttpClient(FakeEngine { _ -> throw failure }) { followRedirects = false }
             val ex =
                 assertThrows(ApiException::class.java) {
                     runBlocking { DefaultApiClient(client).sendRequest("GET", "http://localhost/drop", emptyMap(), null) }
@@ -5155,7 +5152,7 @@ class DefaultApiClientUnitTest {
     fun aResponseWithAnEncodingTheSDKCannotDecodeIsRefusedWithTheUnsupportedMessage() =
         runBlocking<Unit> {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "payload".toByteArray(Charsets.UTF_8),
                         status = HttpStatusCode.OK,
@@ -5191,7 +5188,7 @@ class DefaultApiClientUnitTest {
     fun aResponseBodyDecodesWithItsDeclaredCharsetFallingBackToUTF8() =
         runBlocking<Unit> {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = byteArrayOf(0xC3.toByte(), 0xA9.toByte()),
                         status = HttpStatusCode.OK,
@@ -5212,7 +5209,7 @@ class DefaultApiClientUnitTest {
             listOf("Authorization", "authorization", "AUTHORIZATION").forEach { spelling ->
                 val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
                 val engine =
-                    MockEngine { request ->
+                    FakeEngine { request ->
                         seen.add(request)
                         if (request.url.host == "origin.example.com") {
                             respond(
@@ -5241,7 +5238,7 @@ class DefaultApiClientUnitTest {
     @Tag("misc183")
     @DisplayName("closing a client whose credentials hold nothing that needs releasing succeeds")
     fun closingAClientWhoseCredentialsHoldNothingThatNeedsReleasingSucceeds() {
-        val apiClient = DefaultApiClient(HttpClient(MockEngine { respond("", HttpStatusCode.OK) }) { followRedirects = false })
+        val apiClient = DefaultApiClient(HttpClient(FakeEngine { respond("", HttpStatusCode.OK) }) { followRedirects = false })
         org.junit.jupiter.api.Assertions
             .assertDoesNotThrow { apiClient.close() }
     }
@@ -5254,7 +5251,7 @@ class DefaultApiClientUnitTest {
             val served = kotlinx.coroutines.CompletableDeferred<Unit>()
             val release = kotlinx.coroutines.CompletableDeferred<Unit>()
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     served.complete(Unit)
                     release.await()
                     respond("ok", HttpStatusCode.OK)
@@ -5272,7 +5269,7 @@ class DefaultApiClientUnitTest {
     @DisplayName("a client reports itself as closed only after close has been called on it")
     fun aClientReportsItselfAsClosedOnlyAfterCloseHasBeenCalledOnIt() =
         runBlocking<Unit> {
-            val apiClient = DefaultApiClient(HttpClient(MockEngine { respond("ok", HttpStatusCode.OK) }) { followRedirects = false })
+            val apiClient = DefaultApiClient(HttpClient(FakeEngine { respond("ok", HttpStatusCode.OK) }) { followRedirects = false })
             assertEquals(200, apiClient.sendRequest("GET", "http://localhost/echo", emptyMap(), null).statusCode)
             apiClient.close()
             assertThrows(IllegalStateException::class.java) {
@@ -5284,7 +5281,7 @@ class DefaultApiClientUnitTest {
     @Tag("misc203")
     @DisplayName("calling close on a client that is already closed does nothing and raises no error")
     fun callingCloseOnAClientThatIsAlreadyClosedDoesNothingAndRaisesNoError() {
-        val apiClient = DefaultApiClient(HttpClient(MockEngine { respond("", HttpStatusCode.OK) }) { followRedirects = false })
+        val apiClient = DefaultApiClient(HttpClient(FakeEngine { respond("", HttpStatusCode.OK) }) { followRedirects = false })
         apiClient.close()
         org.junit.jupiter.api.Assertions
             .assertDoesNotThrow { apiClient.close() }
@@ -5300,7 +5297,7 @@ class DefaultApiClientUnitTest {
                 .GZIPOutputStream(buffer)
                 .use { it.write("payload".toByteArray(Charsets.UTF_8)) }
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = buffer.toByteArray(),
                         status = HttpStatusCode.OK,
@@ -5319,7 +5316,7 @@ class DefaultApiClientUnitTest {
     fun aResponseWhoseContentEncodingDoesNotMatchItsBodyRaisesTheAPIErrorNotACrash() =
         runBlocking<Unit> {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "not gzip".toByteArray(Charsets.UTF_8),
                         status = HttpStatusCode.OK,
@@ -5343,7 +5340,7 @@ class DefaultApiClientUnitTest {
     fun responseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent() =
         runBlocking<Unit> {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "{}",
                         status = HttpStatusCode.OK,
@@ -5363,7 +5360,7 @@ class DefaultApiClientUnitTest {
     fun aRequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget() =
         runBlocking<Unit> {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     kotlinx.coroutines.delay(5_000L)
                     respond("late", HttpStatusCode.OK, headersOf("Content-Type", "text/plain"))
                 }
@@ -5390,7 +5387,7 @@ class DefaultApiClientUnitTest {
     fun aResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentType() =
         runBlocking<Unit> {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "{\"a\":1}",
                         status = HttpStatusCode.OK,
@@ -5410,7 +5407,7 @@ class DefaultApiClientUnitTest {
         runBlocking<Unit> {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     seen.add(request)
                     if (seen.size == 1) {
                         respond("", HttpStatusCode.SeeOther, headersOf(io.ktor.http.HttpHeaders.Location, "https://target.example.net/"))
@@ -5432,7 +5429,7 @@ class DefaultApiClientUnitTest {
         runBlocking<Unit> {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     seen.add(request)
                     if (seen.size == 1) {
                         respond(
@@ -5461,7 +5458,7 @@ class DefaultApiClientUnitTest {
     @DisplayName("a 3xx response with no Location header is returned to the caller as the final response")
     fun a3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse() =
         runBlocking<Unit> {
-            val engine = MockEngine { _ -> respond("", HttpStatusCode.Found) }
+            val engine = FakeEngine { _ -> respond("", HttpStatusCode.Found) }
             val options = TransportOptions.builder().followRedirects(true).build()
             val response =
                 DefaultApiClient(HttpClient(engine) { followRedirects = false }, options)
@@ -5476,7 +5473,7 @@ class DefaultApiClientUnitTest {
         runBlocking<Unit> {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     seen.add(request)
                     if (seen.size == 1) {
                         respond("", HttpStatusCode.Found, headersOf(io.ktor.http.HttpHeaders.Location, "https://target.example.net/"))
@@ -5499,7 +5496,7 @@ class DefaultApiClientUnitTest {
         val bytes = "café".toByteArray(Charsets.ISO_8859_1)
         val client =
             HttpClient(
-                MockEngine {
+                FakeEngine {
                     respond(
                         content = bytes,
                         status = HttpStatusCode.BadRequest,
@@ -5545,7 +5542,7 @@ class DefaultApiClientUnitTest {
     fun aCallerSuppliedHTTPClientsOwnDefaultHeadersAreSentOnTheWireWithEachRequest() {
         var seen: String? = null
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 seen = request.headers["X-Client-Default"]
                 respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type", "application/json"))
             }
@@ -6598,7 +6595,7 @@ class DefaultApiClientUnitTest {
 
     private fun redirectingToPlainHttp(seen: MutableList<io.ktor.client.request.HttpRequestData>): HttpClient =
         HttpClient(
-            MockEngine { request ->
+            FakeEngine { request ->
                 seen.add(request)
                 if (request.url.encodedPath == "/start") {
                     respond(

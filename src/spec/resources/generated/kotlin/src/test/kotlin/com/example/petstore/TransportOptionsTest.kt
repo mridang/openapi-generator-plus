@@ -9,8 +9,6 @@ package com.example.petstore
 
 import com.example.petstore.errors.OpenAPIException
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respondOk
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
@@ -616,7 +614,7 @@ class TransportOptionsTest {
         @DisplayName("an injected HTTP client is none unless supplied and a supplied one is kept as the same instance")
         fun httpClientIsKept() {
             assertNull(TransportOptions.builder().build().httpClient)
-            val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
+            val custom = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
             try {
                 assertSame(
                     custom,
@@ -635,7 +633,7 @@ class TransportOptionsTest {
         @Tag("redirects045")
         @DisplayName("a transport that follows redirects on its own is refused since the SDK manages redirects")
         fun httpClientThatFollowsRedirectsIsRefused() {
-            val custom = HttpClient(MockEngine { respondOk() })
+            val custom = HttpClient(FakeEngine { respondOk() })
             try {
                 assertThrowsExactly(IllegalArgumentException::class.java) {
                     TransportOptions.builder().httpClient(custom).build()
@@ -654,7 +652,7 @@ class TransportOptionsTest {
         @Tag("misc034")
         @DisplayName("supplying both a caller HTTP client and a caller transport is refused at construction")
         fun supplyingBothACallerHTTPClientAndACallerTransportIsRefusedAtConstruction() {
-            val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
+            val custom = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
             try {
                 assertThrows(IllegalArgumentException::class.java) {
                     TransportOptions
@@ -672,7 +670,7 @@ class TransportOptionsTest {
         @Tag("misc042")
         @DisplayName("a custom HTTP connection with TLS verification disabled is refused when options are built")
         fun aCustomHTTPConnectionWithTLSVerificationDisabledIsRefusedWhenOptionsAreBuilt() {
-            val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
+            val custom = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
             try {
                 val ex =
                     assertThrows(IllegalArgumentException::class.java) {
@@ -692,7 +690,7 @@ class TransportOptionsTest {
         @Tag("lifecycle024")
         @DisplayName("a supplied HTTP client conflicts with sdk proxy and tls settings")
         fun httpClientConflictsWithSdkTransportSettings() {
-            val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
+            val custom = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
             try {
                 val proxy =
                     assertThrows(IllegalArgumentException::class.java) {
@@ -756,7 +754,7 @@ class TransportOptionsTest {
         @DisplayName("a caller supplied transport hook is unset unless given and a supplied one is kept unchanged")
         fun suppliedHttpClientIsKeptAsTheSameInstance() {
             assertNull(TransportOptions.builder().build().httpClient)
-            val client = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
+            val client = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
             assertSame(
                 client,
                 TransportOptions
@@ -947,7 +945,7 @@ class TransportOptionsTest {
         assertThrows(IllegalArgumentException::class.java) {
             TransportOptions
                 .builder()
-                .httpClient(HttpClient(MockEngine { respondOk() }))
+                .httpClient(HttpClient(FakeEngine { respondOk() }))
                 .caCertPath("ca.pem")
                 .build()
         }
