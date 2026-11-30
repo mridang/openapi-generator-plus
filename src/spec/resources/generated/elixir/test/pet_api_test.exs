@@ -841,13 +841,45 @@ defmodule PetstoreClient.Api.PetApiTest do
     refute error.message =~ "GET"
   end
 
+  # Reads one whole request (head and Content-Length body) before answering, so
+  # a streamed body the client is still sending is never cut off by an early close.
+  defp read_whole_request(client, acc \\ "") do
+    case :binary.match(acc, "\r\n\r\n") do
+      :nomatch ->
+        {:ok, data} = :gen_tcp.recv(client, 0)
+        read_whole_request(client, acc <> data)
+
+      {head_end, 4} ->
+        head = binary_part(acc, 0, head_end)
+        expected = head |> String.split("\r\n") |> Enum.find_value(0, &content_length_of/1)
+
+        if byte_size(acc) - (head_end + 4) >= expected do
+          acc
+        else
+          {:ok, data} = :gen_tcp.recv(client, 0)
+          read_whole_request(client, acc <> data)
+        end
+    end
+  end
+
+  defp content_length_of(line) do
+    case String.split(line, ":", parts: 2) do
+      [name, value] ->
+        if String.downcase(String.trim(name)) == "content-length",
+          do: String.to_integer(String.trim(value))
+
+      _ ->
+        nil
+    end
+  end
+
   defp new_pet_api_for_mock(status, content_type, body) do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)
 
     spawn(fn ->
       {:ok, client} = :gen_tcp.accept(socket)
-      {:ok, _data} = :gen_tcp.recv(client, 0)
+      _request = read_whole_request(client)
 
       response =
         "HTTP/1.1 #{status} OK\r\nContent-Type: #{content_type}\r\nContent-Length: #{byte_size(body)}\r\n\r\n#{body}"
@@ -2043,9 +2075,11 @@ defmodule PetstoreClient.Api.PetApiTest do
     # envelope; the raw payload alone is NOT what went to the transport here.
     assert is_list(mp_captured.body)
     refute mp_captured.body == payload
-    # The file part carries the raw bytes tagged for a file part, and the
+    # The file part carries the caller's BodySource tagged for a file part, and the
     # metadata fields ride alongside — proving multipart, not raw octet-stream.
-    assert List.keyfind(mp_captured.body, "file", 0) == {"file", {:raw, payload}}
+    file_part = List.keyfind(mp_captured.body, "file", 0)
+    assert {"file", {:raw, %PetstoreClient.BodySource{} = file_source}} = file_part
+    assert PetstoreClient.BodySource.to_binary!(file_source) == payload
 
     assert List.keyfind(mp_captured.body, "documentType", 0) ==
              {"documentType", "vaccination_record"}
