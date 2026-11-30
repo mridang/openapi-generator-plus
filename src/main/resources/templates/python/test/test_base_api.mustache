@@ -2758,7 +2758,6 @@ class TestAutomaticRetries:
         assert len(server.requests) == 2
 
     @pytest.mark.bhv("retries050")
-    @pytest.mark.bhv("clock007")
     async def test_a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date(self, scripted: Any, fake_clock: Any) -> None:
         when = formatdate(fake_clock.now().timestamp() + 2, usegmt=True)
         server = scripted((503, {'Retry-After': when}, '{}'), _OK)
@@ -2766,6 +2765,16 @@ class TestAutomaticRetries:
         await _get(_retry_api(server, clock=fake_clock))
 
         assert fake_clock.sleeps == [2.0]
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("clock007")
+    async def test_a_retry_after_http_date_is_counted_on_the_injected_clock_not_the_wall_clock(self, scripted: Any, fake_clock: Any) -> None:
+        when = formatdate(fake_clock.now().timestamp() + 5, usegmt=True)
+        server = scripted((503, {'Retry-After': when}, '{}'), _OK)
+
+        await _get(_retry_api(server, clock=fake_clock))
+
+        assert fake_clock.sleeps == [5.0]
         assert len(server.requests) == 2
 
     @pytest.mark.bhv("retries025")
