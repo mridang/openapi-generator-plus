@@ -1173,8 +1173,9 @@ describe('BaseApi', () => {
     );
     // The wire body is the caller's BodySource, whose bytes are the raw
     // payload byte-for-byte — not a Record, not multipart, not base64.
-    expect(rawClient.capturedBody).toBeInstanceOf(BodySource);
-    const opened = await (rawClient.capturedBody as BodySource).open();
+    const capturedBody: unknown = rawClient.capturedBody;
+    expect(capturedBody).toBeInstanceOf(BodySource);
+    const opened = await (capturedBody as BodySource).open();
     const sent = opened.content as Uint8Array;
     await opened.close();
     expect(Buffer.from(sent)).toEqual(payload);
