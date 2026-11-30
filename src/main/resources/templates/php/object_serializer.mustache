@@ -232,11 +232,12 @@ class ObjectSerializer
                 /* A tuple model nested in another model is written as its JSON array and read back
                  * through the same length-checked path as a top-level tuple. */
                 new class implements NormalizerInterface, DenormalizerInterface {
-                    public function normalize(mixed $data, ?string $format = null, array $context = []): mixed
+                    /** @return array<mixed> */
+                    public function normalize(mixed $data, ?string $format = null, array $context = []): array
                     {
                         \assert(is_object($data));
 
-                        return ObjectSerializer::tupleToWire($data);
+                        return (array) ObjectSerializer::tupleToWire($data);
                     }
 
                     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
