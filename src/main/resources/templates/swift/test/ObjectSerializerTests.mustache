@@ -25,6 +25,7 @@ import Testing
     }
 
     /* A tuple property is written as a JSON array of its elements and reads back to the same values. */
+    // bhv: serializationobject012
     @Test("a tuple property is written as a JSON array of its elements and reads back unchanged")
     func testATuplePropertyIsWrittenAsAJsonArrayOfItsElementsAndReadsBackUnchanged() throws {
         let original = Pet(name: "Rex", photoUrls: [], location: (1.5, 2.25, "north"))
@@ -34,6 +35,7 @@ import Testing
     }
 
     /* A tuple property must hold exactly its arity: a shorter or longer JSON array is refused. */
+    // bhv: serializationobject012
     @Test(arguments: [
         #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25]}"#,
         #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25,"north","extra"]}"#,
