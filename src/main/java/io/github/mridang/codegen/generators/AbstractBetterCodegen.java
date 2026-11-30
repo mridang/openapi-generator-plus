@@ -2381,6 +2381,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Applies {@code action} to the property and to its copies in the model's var lists. The
+     * model keeps the same property in {@code vars}, {@code allVars}, {@code requiredVars} and
+     * {@code optionalVars}, and a template may read any of them, so a change must reach each.
+     *
+     * @param model the model the property belongs to
+     * @param property the property a post-processing step has just visited
+     * @param action the change to apply to each copy with the property's name
+     */
+    @SuppressWarnings("ReferenceEquality")
+    protected final void forEachPropertyCopy(
+            final CodegenModel model,
+            final CodegenProperty property,
+            final java.util.function.Consumer<CodegenProperty> action) {
+        final List<List<CodegenProperty>> lists =
+                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars);
+        for (final List<CodegenProperty> list : lists) {
+            if (list == null) {
+                continue;
+            }
+            for (final CodegenProperty copy : list) {
+                /* The same object, or the copy of it the model keeps in another list. */
+                if (copy == property
+                        || (copy.baseName != null && copy.baseName.equals(property.baseName))) {
+                    action.accept(copy);
+                }
+            }
+        }
+    }
+
+    /**
      * Whether the language types an array of an inline enum as a list of that enum, so an element
      * default can name its member. A language whose array is typed as one enum keeps the default
      * dropped until that typing is fixed (D225).

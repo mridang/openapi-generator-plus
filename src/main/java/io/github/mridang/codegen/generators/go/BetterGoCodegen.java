@@ -910,10 +910,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
-        final String enumType = markInlineEnumArray(model, property);
-        if (enumType != null) {
-            property.dataType = "[]" + enumType;
-        }
+        forEachPropertyCopy(model, property, copy -> {
+            final String enumType = markInlineEnumArray(model, copy);
+            if (enumType != null) {
+                copy.dataType = "[]" + enumType;
+            }
+        });
     }
 
     /** {@inheritDoc} */

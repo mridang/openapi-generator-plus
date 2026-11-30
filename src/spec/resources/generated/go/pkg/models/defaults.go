@@ -443,7 +443,7 @@ func NewDefaults() *Defaults {
 	var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
 	var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
 	var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
-	var defaultModes DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
+	var defaultModes []DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
 	var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
 	return &Defaults{
 		Retries:    &defaultRetries,
