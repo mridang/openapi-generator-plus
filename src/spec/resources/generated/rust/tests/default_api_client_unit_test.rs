@@ -5865,6 +5865,7 @@ impl Clock for StillClock {
 }
 
 #[tokio::test]
+/* bhv: clock004 */
 async fn a_silent_body_fails_once_the_idle_gap_has_passed_on_the_configured_clock() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Transfer-Encoding: chunked"]);
@@ -5898,6 +5899,105 @@ async fn a_silent_body_fails_once_the_idle_gap_has_passed_on_the_configured_cloc
     assert!(
         started.elapsed() < std::time::Duration::from_secs(5),
         "the idle gap was not waited for"
+    );
+}
+
+#[tokio::test]
+/* bhv: clock002 */
+async fn a_call_timeout_the_injected_clock_has_passed_ends_the_call_before_anything_is_sent() {
+    let base_url = start_never_answering_server();
+    let clock = Arc::new(StillClock::new());
+    let options = TransportOptionsBuilder::new()
+        .clock(clock.clone())
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(options));
+    let deadline = clock.instant() + std::time::Duration::from_millis(300);
+    clock.sleep(std::time::Duration::from_millis(300)).await;
+
+    let err = client
+        .send_request_with_options(
+            "GET",
+            &format!("{}/slow", base_url),
+            &HashMap::new(),
+            None,
+            &RequestOptions::new().deadline(Some(deadline)),
+        )
+        .await
+        .expect_err("the clock has passed the timeout");
+
+    assert!(
+        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        "got: {err}"
+    );
+}
+
+#[tokio::test]
+/* bhv: clock003 */
+async fn a_call_that_is_answered_before_the_clock_passes_its_timeout_is_not_cancelled() {
+    let base_url = start_fixed_response_server(
+        "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+    );
+    let clock = Arc::new(StillClock::new());
+    let options = TransportOptionsBuilder::new()
+        .clock(clock.clone())
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(options));
+    let deadline = clock.instant() + std::time::Duration::from_millis(300);
+
+    let resp = client
+        .send_request_with_options(
+            "GET",
+            &base_url,
+            &HashMap::new(),
+            None,
+            &RequestOptions::new().deadline(Some(deadline)),
+        )
+        .await
+        .expect("the answer arrives before the timeout");
+
+    assert_eq!(resp.status_code(), 200);
+    assert_eq!(
+        std::time::Duration::ZERO,
+        clock.elapsed(),
+        "the clock never reached the timeout"
+    );
+}
+
+#[tokio::test]
+/* bhv: clock006 */
+async fn a_streamed_call_whose_headers_miss_the_deadline_on_the_clock_fails_with_the_network_timeout(
+) {
+    let base_url = start_never_answering_server();
+    let clock = Arc::new(StillClock::new());
+    let options = TransportOptionsBuilder::new()
+        .clock(clock.clone())
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(options));
+    let deadline = clock.instant() + std::time::Duration::from_millis(300);
+
+    let err = client
+        .send_streaming(
+            "GET",
+            &format!("{}/slow", base_url),
+            &HashMap::new(),
+            None,
+            &RequestOptions::new().deadline(Some(deadline)),
+        )
+        .await
+        .err()
+        .expect("the headers never arrive");
+
+    assert!(
+        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        "got: {err}"
+    );
+    assert_eq!(
+        std::time::Duration::from_millis(300),
+        clock.elapsed(),
+        "the wait for the headers was timed on the clock"
     );
 }
 

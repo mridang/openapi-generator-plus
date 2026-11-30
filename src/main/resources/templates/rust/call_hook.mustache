@@ -364,6 +364,7 @@ mod tests {
     }
 
     #[test]
+    /* bhv: clock001 */
     fn the_observer_is_told_how_long_the_call_took_on_the_client_clock() {
         let (clock, dyn_clock) = fake_clock();
         let seen = Arc::new(Mutex::new(None));
