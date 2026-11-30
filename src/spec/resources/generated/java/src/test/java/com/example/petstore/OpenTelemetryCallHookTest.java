@@ -276,6 +276,7 @@ class OpenTelemetryCallHookTest {
 
   @Test
   @Tag("telemetry009")
+  @Tag("clock001")
   @DisplayName(
       "the duration histogram records one value in seconds per call with the spans attributes")
   void theDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes() {
