@@ -2495,7 +2495,7 @@ public class PetApiTest
         // Content-Type header for multipart — the boundary-bearing
         // multipart/form-data type is set later by the transport once it builds
         // the envelope — so the multipart signal here is the form Dictionary
-        // body itself. The "file" part carries the same raw stream.
+        // body itself. The "file" part carries the same BodySource.
         var multipartClient = new HeaderAndBodyCapturingApiClient();
         var multipartApi = new PetApi(multipartClient, config);
         await multipartApi.UploadPetDocumentWithHttpInfoAsync(
@@ -2514,7 +2514,7 @@ public class PetApiTest
         );
         var multipartBody = Assert.IsType<Dictionary<string, object>>(multipartClient.CapturedBody);
         Assert.True(multipartBody.ContainsKey("file"));
-        Assert.IsAssignableFrom<Stream>(multipartBody["file"]);
+        Assert.IsAssignableFrom<BodySource>(multipartBody["file"]);
     }
 
     [Fact]
