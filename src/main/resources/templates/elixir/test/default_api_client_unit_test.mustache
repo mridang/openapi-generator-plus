@@ -2235,10 +2235,10 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
 
     server =
-      RawServer.start(fn server, socket, _hit, _head ->
-        RawServer.hold(server)
-        RawServer.head(socket, 200, ["Content-Length: 2"])
-        RawServer.body(socket, "ok")
+      __MODULE__.RawServer.start(fn server, socket, _hit, _head ->
+        __MODULE__.RawServer.hold(server)
+        __MODULE__.RawServer.head(socket, 200, ["Content-Length: 2"])
+        __MODULE__.RawServer.body(socket, "ok")
       end)
 
     transport = {{moduleName}}.TransportOptions.new(timeout: 60_000, max_retries: 0, clock: FakeClock)
@@ -2247,7 +2247,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     task =
       Task.async(fn ->
-        DefaultApiClient.send_request(client, :get, RawServer.url(server, "/items"), %{}, nil, cancellation_token: token)
+        DefaultApiClient.send_request(client, :get, __MODULE__.RawServer.url(server, "/items"), %{}, nil, cancellation_token: token)
       end)
 
     wait_for_hits(server)
@@ -2255,7 +2255,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     assert Task.yield(task, 100) == nil, "the call was ended before the clock passed its timeout"
 
-    RawServer.release(server)
+    __MODULE__.RawServer.release(server)
 
     assert %{{moduleName}}.ApiHttpResponse{status_code: 200} = Task.await(task, 5_000)
   end
