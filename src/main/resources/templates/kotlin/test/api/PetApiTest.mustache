@@ -2322,7 +2322,7 @@ class PetApiTest {
             val payload = ByteArray(3 * 1024 * 1024) { i -> (i * 31 + 7).toByte() }
             var capturedBody: ByteArray? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBody = request.body.toByteArray()
                     respond(
                         content = """{"code":200,"type":"ok","message":"saved"}""",
