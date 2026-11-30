@@ -396,7 +396,7 @@ abstract class BaseApi {
             com.example.petstore.ConstraintValidator
                 .validate(body)
         }
-        val callStartedAt = System.nanoTime()
+        val callStartedAt = apiClient.clock.markNow()
         var url = resolveUrl(path)
 
         /* Three-state auth resolution:
@@ -435,7 +435,7 @@ abstract class BaseApi {
         }
         /* A deadline that the credential lookup already used up ends the call here, before the
          * transport is touched. */
-        if (callTimeout != null && (System.nanoTime() - callStartedAt) / 1_000_000L >= callTimeout) {
+        if (callTimeout != null && callStartedAt.elapsedNow().inWholeMilliseconds >= callTimeout) {
             throw com.example.petstore.errors.NetworkTimeoutException(
                 "The call timed out before it was sent",
                 java.net.SocketTimeoutException("end-to-end timeout of $callTimeout ms exhausted"),
@@ -1177,6 +1177,8 @@ abstract class BaseApi {
             !isReplayableRequestBody(body),
             method,
             requestPathOf(resolveUrl(path)),
+            apiClient.clock,
+            apiClient.jitter,
         )
     }
 

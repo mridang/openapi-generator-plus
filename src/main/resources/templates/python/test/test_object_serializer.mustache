@@ -1558,20 +1558,29 @@ class TestDeserialize:
 
     def test_bhv_serializationobject_850_a_boolean_array_or_object_default_applies_to_an_absent_property(self) -> None:
         from {{packageName}}.models.defaults import Defaults
+        from {{packageName}}.models.swatch import Swatch
 
         filled = ObjectSerializer().deserialize('{}', 'Defaults')
         assert isinstance(filled, Defaults)
         assert filled.enabled is True
         assert filled.tags == ['alpha', 'beta']
         assert filled.limits == {'low': 1, 'high': 9}
+        assert filled.since == datetime.date(2024, 1, 2)
+        assert filled.swatches == [Swatch.RED, Swatch.BLUE]
+        assert filled.dates == [datetime.date(2024, 1, 2), datetime.date(2024, 3, 4)]
+        assert filled.stamps == [datetime.datetime(2024, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)]
+        assert filled.categories == [Category(id=1, name='first')]
 
         given = ObjectSerializer().deserialize(
-            '{"enabled":false,"tags":["x"],"limits":{"mid":5}}', 'Defaults'
+            '{"enabled":false,"tags":["x"],"limits":{"mid":5},"swatches":["green"],"categories":[]}',
+            'Defaults',
         )
         assert isinstance(given, Defaults)
         assert given.enabled is False
         assert given.tags == ['x']
         assert given.limits == {'mid': 5}
+        assert given.swatches == [Swatch.GREEN]
+        assert given.categories == []
 
     def test_bhv_serialization_066_a_null_is_kept_only_where_a_property_is_declared_nullable_and_a_value_decodes_as_given(self) -> None:
         from {{packageName}}.models.defaults import Defaults

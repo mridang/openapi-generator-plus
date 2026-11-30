@@ -72,6 +72,8 @@ public final class TransportOptions {
   @Nullable private final Long maxResponseBytes;
   private final Map<String, ContentDecoder> contentDecoders;
   @Nullable private final CancellationToken cancellationToken;
+  private final Clock clock;
+  private final boolean jitter;
 
   TransportOptions(
       boolean verifySsl,
@@ -103,7 +105,9 @@ public final class TransportOptions {
         idleTimeout,
         maxResponseBytes,
         contentDecoders,
-        null);
+        null,
+        new SystemClock(),
+        true);
   }
 
   TransportOptions(
@@ -121,7 +125,9 @@ public final class TransportOptions {
       @Nullable Integer idleTimeout,
       @Nullable Long maxResponseBytes,
       Map<String, ContentDecoder> contentDecoders,
-      @Nullable CancellationToken cancellationToken) {
+      @Nullable CancellationToken cancellationToken,
+      Clock clock,
+      boolean jitter) {
     Builder.validateProxy(proxy);
     Builder.validateMaxResponseBytes(maxResponseBytes);
     Map<String, ContentDecoder> decoders = new LinkedHashMap<>();
@@ -145,6 +151,8 @@ public final class TransportOptions {
     this.maxResponseBytes = maxResponseBytes;
     this.contentDecoders = Collections.unmodifiableMap(decoders);
     this.cancellationToken = cancellationToken;
+    this.clock = Objects.requireNonNull(clock, "clock");
+    this.jitter = jitter;
   }
 
   /**
@@ -406,6 +414,28 @@ public final class TransportOptions {
   }
 
   /**
+   * The source of time the SDK reads: token and discovery expiry, HTTP dates, call deadlines and
+   * the waits of retries, reconnects and device-flow polling. See {@link Clock}.
+   *
+   * @return the clock; never {@code null} (default {@link SystemClock})
+   */
+  public Clock getClock() {
+    return clock;
+  }
+
+  /**
+   * Whether the retry backoff and the stream reconnect delay are reduced by up to 25% of jitter.
+   *
+   * <p>{@code false} makes every such wait exactly the computed delay, which lets a test or a
+   * caller predict the timing of retries.
+   *
+   * @return {@code true} when jitter applies (default)
+   */
+  public boolean isJitter() {
+    return jitter;
+  }
+
+  /**
    * Builder for creating immutable {@link TransportOptions} instances.
    *
    * <p>All fields have sensible defaults:
@@ -416,6 +446,8 @@ public final class TransportOptions {
    *   <li>{@code injectRequestId} — {@code false}
    *   <li>{@code timeout} — {@code 60000} (60 seconds)
    *   <li>{@code maxRetries} — {@code 2}
+   *   <li>{@code jitter} — {@code true}
+   *   <li>{@code clock} — {@link SystemClock}
    *   <li>{@code idleTimeout} — {@code 60000} (60 seconds)
    *   <li>{@code maxResponseBytes} — {@code null} (no limit)
    *   <li>{@code userAgent} — a package-specific default string
@@ -439,6 +471,8 @@ public final class TransportOptions {
     @Nullable private Long maxResponseBytes = null;
     private final Map<String, ContentDecoder> contentDecoders = new LinkedHashMap<>();
     @Nullable private CancellationToken cancellationToken = null;
+    private Clock clock = new SystemClock();
+    private boolean jitter = true;
 
     /**
      * See {@link TransportOptions#getCancellationToken()}.
@@ -739,6 +773,28 @@ public final class TransportOptions {
     }
 
     /**
+     * Set the source of time. See {@link TransportOptions#getClock()}.
+     *
+     * @param clock the clock; must not be {@code null}
+     * @return this builder
+     */
+    public Builder clock(Clock clock) {
+      this.clock = Objects.requireNonNull(clock, "clock");
+      return this;
+    }
+
+    /**
+     * Enable or disable retry and reconnect jitter. See {@link TransportOptions#isJitter()}.
+     *
+     * @param jitter {@code true} to apply jitter (default), {@code false} for exact delays
+     * @return this builder
+     */
+    public Builder jitter(boolean jitter) {
+      this.jitter = jitter;
+      return this;
+    }
+
+    /**
      * Build and return an immutable {@link TransportOptions} instance.
      *
      * @return the configured transport options
@@ -771,7 +827,9 @@ public final class TransportOptions {
           idleTimeout,
           maxResponseBytes,
           contentDecoders,
-          cancellationToken);
+          cancellationToken,
+          clock,
+          jitter);
     }
   }
 }

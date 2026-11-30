@@ -850,7 +850,9 @@ defmodule PetstoreClient.Api.BaseApi do
            stream: boolean(),
            idle_timeout: non_neg_integer() | nil,
            cancellation_token: PetstoreClient.CancellationToken.t() | nil,
-           tokens: [PetstoreClient.CancellationToken.t()]
+           tokens: [PetstoreClient.CancellationToken.t()],
+           clock: module(),
+           jitter: boolean()
          }
 
   @months %{
@@ -895,6 +897,8 @@ defmodule PetstoreClient.Api.BaseApi do
         Keyword.get_lazy(call, :max_retries, fn ->
           if(transport, do: transport.max_retries || 0, else: 0)
         end),
+      clock: PetstoreClient.Clock.for_client(state.api_client),
+      jitter: if(transport, do: transport.jitter, else: true),
       retries: 0,
       call_timeout: Keyword.get(call, :timeout),
       timeout: Keyword.get(call, :timeout) || timeout(transport),
@@ -923,7 +927,11 @@ defmodule PetstoreClient.Api.BaseApi do
     # A cancelled call sends nothing more: no token request, no request.
     :ok = PetstoreClient.CancellationToken.check!(ctx.tokens)
     {url, headers, serialized_body} = build_request.(:attempt)
-    ctx = if ctx.deadline == :unset, do: %{ctx | deadline: deadline(ctx.timeout)}, else: ctx
+
+    ctx =
+      if ctx.deadline == :unset,
+        do: %{ctx | deadline: deadline(ctx.clock, ctx.timeout)},
+        else: ctx
 
     result =
       if ctx.stream do
@@ -969,7 +977,7 @@ defmodule PetstoreClient.Api.BaseApi do
         case next_delay(result, method, ctx) do
           {:ok, delay} ->
             discard(result)
-            pause(delay, ctx.tokens)
+            pause(ctx.clock, delay, ctx.tokens)
 
             attempt(state, method, effective_auth, build_request, %{
               ctx
@@ -997,20 +1005,20 @@ defmodule PetstoreClient.Api.BaseApi do
 
   # The wait before a retry. With a cancellation token it wakes every 10 ms to
   # look at the tokens, so a cancel stops the retrying at once.
-  defp pause(delay, []), do: Process.sleep(delay)
+  defp pause(clock, delay, []), do: clock.sleep(delay)
 
-  defp pause(delay, tokens) do
-    stop_at = System.monotonic_time(:millisecond) + delay
-    pause_until(stop_at, tokens)
+  defp pause(clock, delay, tokens) do
+    stop_at = clock.monotonic_ms() + delay
+    pause_until(clock, stop_at, tokens)
   end
 
-  defp pause_until(stop_at, tokens) do
+  defp pause_until(clock, stop_at, tokens) do
     :ok = PetstoreClient.CancellationToken.check!(tokens)
-    left = stop_at - System.monotonic_time(:millisecond)
+    left = stop_at - clock.monotonic_ms()
 
     if left > 0 do
-      Process.sleep(min(left, 10))
-      pause_until(stop_at, tokens)
+      clock.sleep(min(left, 10))
+      pause_until(clock, stop_at, tokens)
     end
   end
 
@@ -1121,10 +1129,8 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp timeout(_transport), do: nil
 
-  defp deadline(timeout) when is_integer(timeout),
-    do: System.monotonic_time(:millisecond) + timeout
-
-  defp deadline(nil), do: nil
+  defp deadline(clock, timeout) when is_integer(timeout), do: clock.monotonic_ms() + timeout
+  defp deadline(_clock, nil), do: nil
 
   # A single use stream body is consumed by the first send; a BodySource that is replayable is
   # opened again for each send, and every other body is bytes.
@@ -1223,16 +1229,16 @@ defmodule PetstoreClient.Api.BaseApi do
        when retries >= max_retries, do: :none
 
   defp next_delay(result, method, ctx) do
-    case delay_for(result, method, ctx.retries + 1) do
+    case delay_for(result, method, ctx.retries + 1, ctx) do
       nil -> :none
-      delay -> within_budget(delay, ctx.deadline)
+      delay -> within_budget(delay, ctx.deadline, ctx.clock)
     end
   end
 
-  defp delay_for({:ok, %{status_code: status} = response}, _method, retry_number) do
+  defp delay_for({:ok, %{status_code: status} = response}, _method, retry_number, ctx) do
     if retryable_status?(status) do
-      retry_after_ms(Map.get(response, :headers), DateTime.utc_now()) ||
-        backoff_delay(retry_number, :rand.uniform())
+      retry_after_ms(Map.get(response, :headers), ctx.clock.now()) ||
+        backoff_delay(retry_number, jitter_sample(ctx))
     end
   end
 
@@ -1240,20 +1246,29 @@ defmodule PetstoreClient.Api.BaseApi do
   # that is safe to send twice (RFC 9110 section 9.2.2, plus QUERY). A POST or
   # PATCH could apply its change twice, so it is sent once. A TLS or certificate
   # failure repeats on every attempt, so it is never retried.
-  defp delay_for({:error, %PetstoreClient.Errors.NetworkError{} = error}, method, retry_number)
+  defp delay_for(
+         {:error, %PetstoreClient.Errors.NetworkError{} = error},
+         method,
+         retry_number,
+         ctx
+       )
        when method in @idempotent_methods do
-    if tls_failure?(error), do: nil, else: backoff_delay(retry_number, :rand.uniform())
+    if tls_failure?(error), do: nil, else: backoff_delay(retry_number, jitter_sample(ctx))
   end
 
-  defp delay_for(_result, _method, _retry_number), do: nil
+  defp delay_for(_result, _method, _retry_number, _ctx), do: nil
+
+  # A uniform sample in [0, 1) that the backoff takes its jitter from, or 0.0 when jitter is off.
+  defp jitter_sample(%{jitter: false}), do: 0.0
+  defp jitter_sample(_ctx), do: :rand.uniform()
 
   defp tls_failure?(%{cause: %{reason: {:tls_alert, _}}}), do: true
   defp tls_failure?(_error), do: false
 
-  defp within_budget(delay, nil), do: {:ok, delay}
+  defp within_budget(delay, nil, _clock), do: {:ok, delay}
 
-  defp within_budget(delay, deadline) when is_integer(deadline) do
-    if System.monotonic_time(:millisecond) + delay < deadline, do: {:ok, delay}, else: :none
+  defp within_budget(delay, deadline, clock) when is_integer(deadline) do
+    if clock.monotonic_ms() + delay < deadline, do: {:ok, delay}, else: :none
   end
 
   @doc false

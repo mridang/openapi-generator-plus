@@ -22,10 +22,52 @@ use petstore::{
     ApiError, ConfigurationError, InternalServerError, NetworkError, NetworkTimeoutError,
     NotFoundError, OAuth2AuthorizationCodeError, OAuth2TokenError, SerializationError,
 };
+use petstore::{Clock, SystemClock};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+/// A clock the test moves forward itself: a wait ends at once and only `advance`
+/// moves time on, so a test about expiry never sleeps.
+struct FakeClock {
+    wall: std::time::SystemTime,
+    origin: std::time::Instant,
+    elapsed: Mutex<std::time::Duration>,
+}
+
+impl FakeClock {
+    fn new() -> Self {
+        Self {
+            wall: std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000),
+            origin: std::time::Instant::now(),
+            elapsed: Mutex::new(std::time::Duration::ZERO),
+        }
+    }
+
+    fn advance(&self, by: std::time::Duration) {
+        *self.elapsed.lock().unwrap() += by;
+    }
+}
+
+impl Clock for FakeClock {
+    fn now(&self) -> std::time::SystemTime {
+        self.wall + *self.elapsed.lock().unwrap()
+    }
+
+    fn instant(&self) -> std::time::Instant {
+        self.origin + *self.elapsed.lock().unwrap()
+    }
+
+    fn sleep(
+        &self,
+        duration: std::time::Duration,
+    ) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+        self.advance(duration);
+        Box::pin(std::future::ready(()))
+    }
+}
+
 struct FakeApiClient {
+    clock: Arc<dyn Clock>,
     responses: Mutex<Vec<Result<ApiHttpResponse, BoxError>>>,
     last_url: Mutex<Option<String>>,
     last_body: Mutex<Option<String>>,
@@ -39,7 +81,12 @@ struct FakeApiClient {
 
 impl FakeApiClient {
     fn new() -> Self {
+        Self::with_clock(Arc::new(SystemClock))
+    }
+
+    fn with_clock(clock: Arc<dyn Clock>) -> Self {
         Self {
+            clock,
             responses: Mutex::new(Vec::new()),
             last_url: Mutex::new(None),
             last_body: Mutex::new(None),
@@ -113,6 +160,10 @@ impl FakeApiClient {
 }
 
 impl ApiClient for FakeApiClient {
+    fn clock(&self) -> Arc<dyn Clock> {
+        self.clock.clone()
+    }
+
     fn send_request_with_options(
         &self,
         method: &str,
@@ -1091,7 +1142,8 @@ async fn test_bhv_authoidc_030_a_discovery_document_served_with_max_age_of_zero_
 #[tokio::test(flavor = "multi_thread")]
 async fn test_bhv_authoidc_031_a_cached_discovery_document_is_fetched_again_once_its_max_age_has_elapsed(
 ) {
-    let client = Arc::new(FakeApiClient::new());
+    let clock = Arc::new(FakeClock::new());
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
     client.enqueue_cached(DISCOVERY, "public, max-age=1");
     client.enqueue_cached(DISCOVERY, "public, max-age=1");
     let mut auth = create_authenticator();
@@ -1100,7 +1152,7 @@ async fn test_bhv_authoidc_031_a_cached_discovery_document_is_fetched_again_once
     auth.build_authorization_url("")
         .await
         .expect("should succeed");
-    std::thread::sleep(std::time::Duration::from_millis(1100));
+    clock.advance(std::time::Duration::from_millis(1100));
     auth.build_authorization_url("")
         .await
         .expect("should succeed");
@@ -1182,7 +1234,8 @@ async fn test_bhv_auth_011_a_discovery_response_without_a_usable_max_age_is_cach
 #[tokio::test(flavor = "multi_thread")]
 async fn test_bhv_auth_029_after_the_cached_discovery_document_expires_later_calls_use_the_newly_fetched_endpoints(
 ) {
-    let client = Arc::new(FakeApiClient::new());
+    let clock = Arc::new(FakeClock::new());
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
     client.enqueue_cached(DISCOVERY, "max-age=1");
     client.enqueue_cached(REDISCOVERY, "max-age=3600");
     let mut auth = create_authenticator();
@@ -1192,7 +1245,7 @@ async fn test_bhv_auth_029_after_the_cached_discovery_document_expires_later_cal
         .build_authorization_url("")
         .await
         .expect("should succeed");
-    std::thread::sleep(std::time::Duration::from_millis(1100));
+    clock.advance(std::time::Duration::from_millis(1100));
     let second = auth
         .build_authorization_url("")
         .await
@@ -1277,7 +1330,8 @@ async fn test_bhv_misc_078_an_open_id_connect_authorization_url_carries_an_s256_
 #[tokio::test(flavor = "multi_thread")]
 async fn test_bhv_misc_199_oidc_discovery_runs_again_when_the_cached_document_expires_or_its_max_age_is_zero(
 ) {
-    let client = Arc::new(FakeApiClient::new());
+    let clock = Arc::new(FakeClock::new());
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
     client.enqueue_cached(DISCOVERY, "max-age=1");
     client.enqueue_cached(REDISCOVERY, "max-age=3600");
     let mut auth = create_authenticator();
@@ -1287,7 +1341,7 @@ async fn test_bhv_misc_199_oidc_discovery_runs_again_when_the_cached_document_ex
         .build_authorization_url("")
         .await
         .expect("should succeed");
-    std::thread::sleep(std::time::Duration::from_millis(1100));
+    clock.advance(std::time::Duration::from_millis(1100));
     let second = auth
         .build_authorization_url("")
         .await

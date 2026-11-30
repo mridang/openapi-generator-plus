@@ -90,3 +90,7 @@ fn petstore::api::StoreApiTrait::list_native_amounts(&self, Option<&petstore::ap
 fn petstore::api::StoreApiTrait::list_native_amounts_with_http_info(&self, Option<&petstore::api::options::ListNativeAmountsOptions>) -> impl Future<Output = Result<petstore::ApiResult<Vec<rust_decimal::Decimal>>, petstore::errors::Error>> | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::DryFood::with_price_per_kg(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::NativeValues::with_amounts(self, Vec<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
+field petstore::models::Defaults::dates: Option<Vec<chrono::NaiveDate>> | format: date, time, date-time and duration map to chrono types
+field petstore::models::Defaults::since: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
+fn petstore::models::Defaults::with_dates(self, Vec<chrono::NaiveDate>) -> Self | format: date, time, date-time and duration map to chrono types
+fn petstore::models::Defaults::with_since(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types

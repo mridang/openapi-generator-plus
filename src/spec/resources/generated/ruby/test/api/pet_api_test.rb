@@ -54,6 +54,23 @@ class PagedRotatingAuthenticator < Petstore::Client::Auth::Authenticator
   end
 end
 
+# A hand-written fake of the group: it fakes one operation and records the call.
+class FakePetApi
+  attr_reader :calls
+
+  def initialize(fail_with: nil)
+    @calls = []
+    @fail_with = fail_with
+  end
+
+  def get_pet_by_id(pet_id, options = nil, server: nil)
+    @calls << [pet_id, options, server]
+    raise @fail_with if @fail_with
+
+    Petstore::Client::Models::Pet.new(name: 'fake', photo_urls: Set.new)
+  end
+end
+
 describe Petstore::Client::Api::PetApi do
   parallelize_me!
 
@@ -2165,18 +2182,8 @@ describe Petstore::Client::Api::PetApi do
     end
   end
 
-  # A hand-written fake of the group: it fakes one operation and records the call.
   def new_fake_pet_api(fail_with: nil)
-    calls = []
-    fake = Object.new
-    fake.define_singleton_method(:calls) { calls }
-    fake.define_singleton_method(:get_pet_by_id) do |pet_id, options = nil, server: nil|
-      calls << [pet_id, options, server]
-      raise fail_with if fail_with
-
-      Petstore::Client::Models::Pet.new(name: 'fake', photo_urls: Set.new)
-    end
-    fake
+    FakePetApi.new(fail_with: fail_with)
   end
 
   # Code under test: it takes the group interface, never the generated class.

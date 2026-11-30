@@ -66,6 +66,8 @@ export type {
   CallObserver,
   CallOutcome,
 } from "./call-hook.js";
+export type { Clock } from "./clock.js";
+export { systemClock } from "./clock.js";
 export { chain } from "./call-hook.js";
 
 /* Configuration and transport tuning. */

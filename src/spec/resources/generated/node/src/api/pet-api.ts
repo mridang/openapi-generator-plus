@@ -348,11 +348,11 @@ export interface PetApiInterface {
   getPetAvatarThumbnail(
     petId: number,
     requestOptions?: RequestOptions,
-  ): Promise<Buffer>;
+  ): Promise<Uint8Array>;
   getPetAvatarThumbnailWithHttpInfo(
     petId: number,
     requestOptions?: RequestOptions,
-  ): Promise<ApiResult<Buffer>>;
+  ): Promise<ApiResult<Uint8Array>>;
   /** @deprecated This operation is deprecated. */
   getPetById(
     petId: number,
@@ -1681,14 +1681,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
    * @param petId  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
-   * @return Buffer
+   * @return Uint8Array
    * @throws {ApiError} if fails to make API call
    * @throws NotFoundError on HTTP 404
    */
   async getPetAvatarThumbnail(
     petId: number,
     requestOptions?: RequestOptions,
-  ): Promise<Buffer> {
+  ): Promise<Uint8Array> {
     const getPetAvatarThumbnailResult =
       await this.getPetAvatarThumbnailWithHttpInfo(petId, requestOptions);
     /* convenience-empty-body-handling: a body-returning operation that
@@ -1703,7 +1703,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         null,
       );
     }
-    return getPetAvatarThumbnailResult.data as Buffer;
+    return getPetAvatarThumbnailResult.data as Uint8Array;
   }
 
   /**
@@ -1715,7 +1715,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   async getPetAvatarThumbnailWithHttpInfo(
     petId: number,
     requestOptions?: RequestOptions,
-  ): Promise<ApiResult<Buffer>> {
+  ): Promise<ApiResult<Uint8Array>> {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetAvatarThumbnail",
@@ -2607,7 +2607,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "fingerprint",
           options.fingerprint,
           "query",
-          "Buffer",
+          "Uint8Array",
           null,
           "form",
           true,
@@ -2632,7 +2632,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "X-Fingerprint",
         options.xFingerprint,
         "header",
-        "Buffer",
+        "Uint8Array",
         null,
         "simple",
         false,
@@ -4491,13 +4491,13 @@ export class PetApi extends BaseApi implements PetApiInterface {
      * only correct when multipart/form-data is the selected Content-Type.
      * For a binary single-part type (e.g. application/octet-stream) the wire
      * body must be the RAW bytes of the binary part, NOT a multipart envelope
-     * and NOT a base64 string — mirror the raw-Buffer path taken by an
+     * and NOT a base64 string — mirror the raw-bytes path taken by an
      * operation whose body is a single binary part. The
      * transport decides multipart-vs-raw by inspecting the body's runtime
-     * type (a plain object becomes multipart; a Buffer is sent verbatim), so
-     * we hand it the Buffer directly when the caller did not pick multipart. */
+     * type (a plain object becomes multipart; a Uint8Array is sent verbatim), so
+     * we hand it the Uint8Array directly when the caller did not pick multipart. */
     const requestBody:
-      Record<string, unknown> | Buffer | Blob | BodySource | null =
+      Record<string, unknown> | Uint8Array | Blob | BodySource | null =
       (requestContentType ?? "multipart/form-data") === "multipart/form-data"
         ? formBody
         : (options?.file ?? null);

@@ -3286,13 +3286,12 @@ class DefaultApiClientUnitTest {
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(429, "1") : new Reply(200, ""), hits);
     try {
-      long startedNanos = System.nanoTime();
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
       ApiHttpResponse response =
-          new DefaultApiClient().sendRequest("GET", urlOf(scripted), Map.of(), null);
-      long elapsedMillis = (System.nanoTime() - startedNanos) / 1_000_000L;
+          new DefaultApiClient(TransportOptions.builder().clock(new SleepRecordingClock(slept)).build())
+              .sendRequest("GET", urlOf(scripted), Map.of(), null);
       assertEquals(200, response.statusCode());
-      assertTrue(elapsedMillis >= 900, "waited the Retry-After second, took " + elapsedMillis);
-      assertTrue(elapsedMillis < 4000, "did not fall back to a longer wait: " + elapsedMillis);
+      assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
     } finally {
       scripted.stop(0);
     }
@@ -3304,14 +3303,14 @@ class DefaultApiClientUnitTest {
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "soon") : new Reply(200, ""), hits);
     try {
-      long startedNanos = System.nanoTime();
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
       ApiHttpResponse response =
-          new DefaultApiClient().sendRequest("GET", urlOf(scripted), Map.of(), null);
-      long elapsedMillis = (System.nanoTime() - startedNanos) / 1_000_000L;
+          new DefaultApiClient(
+                  TransportOptions.builder().clock(new SleepRecordingClock(slept)).jitter(false).build())
+              .sendRequest("GET", urlOf(scripted), Map.of(), null);
       assertEquals(200, response.statusCode());
       assertEquals(2, hits.get(), "the unreadable Retry-After is retried once");
-      assertTrue(elapsedMillis >= 375, "waited the backoff, took " + elapsedMillis);
-      assertTrue(elapsedMillis < 3000, "did not wait for a longer delay: " + elapsedMillis);
+      assertEquals(List.of(java.time.Duration.ofMillis(500)), slept);
     } finally {
       scripted.stop(0);
     }
@@ -4591,11 +4590,12 @@ class DefaultApiClientUnitTest {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, ""), hits);
     try {
-      long started = System.nanoTime();
-      new DefaultApiClient().sendRequest("GET", urlOf(scripted), Map.of(), null);
-      long elapsedMillis = (System.nanoTime() - started) / 1_000_000L;
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
+      new DefaultApiClient(
+              TransportOptions.builder().clock(new SleepRecordingClock(slept)).jitter(false).build())
+          .sendRequest("GET", urlOf(scripted), Map.of(), null);
       assertEquals(3, hits.get());
-      assertTrue(elapsedMillis >= 1100, "two pauses of about half a second and one second, saw " + elapsedMillis);
+      assertEquals(List.of(java.time.Duration.ofMillis(500), java.time.Duration.ofSeconds(1)), slept);
     } finally {
       scripted.stop(0);
     }
@@ -4853,13 +4853,14 @@ class DefaultApiClientUnitTest {
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "soon") : new Reply(200, ""), hits);
     try {
-      long startedNanos = System.nanoTime();
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
       ApiHttpResponse response =
-          new DefaultApiClient().sendRequest("GET", urlOf(scripted), Map.of(), null);
-      long elapsedMillis = (System.nanoTime() - startedNanos) / 1_000_000L;
+          new DefaultApiClient(
+                  TransportOptions.builder().clock(new SleepRecordingClock(slept)).jitter(false).build())
+              .sendRequest("GET", urlOf(scripted), Map.of(), null);
       assertEquals(200, response.statusCode());
       assertEquals(2, hits.get(), "the unreadable Retry-After is retried once");
-      assertTrue(elapsedMillis >= 375, "waited the normal backoff, took " + elapsedMillis);
+      assertEquals(List.of(java.time.Duration.ofMillis(500)), slept);
     } finally {
       scripted.stop(0);
     }
@@ -5304,11 +5305,12 @@ class DefaultApiClientUnitTest {
             (self, socket, hit, head) -> {
               rawHead(socket, 200, "Transfer-Encoding: chunked");
               rawChunk(socket, "part");
-              Thread.sleep(100);
+              self.awaitRelease();
               rawReset(socket);
             })) {
       ApiStreamResponse response = streamOf(server, "/items/blob");
       assertEquals("part", text(response.body().readNBytes(4)));
+      server.release.countDown();
       assertThrows({{invokerPackage}}.errors.NetworkException.class, () -> response.body().readAllBytes());
       Thread.sleep(300);
       assertEquals(1, server.hits.get(), "no second request after the first body byte");
@@ -6089,6 +6091,33 @@ class DefaultApiClientUnitTest {
         assertEquals(1, landed.size());
         assertTrue(java.util.Arrays.equals(data, landed.get(0).bytes()));
       }
+    }
+  }
+  /** A clock that never waits: it records each sleep and moves its own time on by it. */
+  private static final class SleepRecordingClock implements Clock {
+    private final List<java.time.Duration> slept;
+    private java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
+    private long nanos;
+
+    SleepRecordingClock(List<java.time.Duration> slept) {
+      this.slept = slept;
+    }
+
+    @Override
+    public java.time.Instant instant() {
+      return now;
+    }
+
+    @Override
+    public long nanoTime() {
+      return nanos;
+    }
+
+    @Override
+    public void sleep(java.time.Duration duration) {
+      slept.add(duration);
+      now = now.plus(duration);
+      nanos += duration.toNanos();
     }
   }
 }

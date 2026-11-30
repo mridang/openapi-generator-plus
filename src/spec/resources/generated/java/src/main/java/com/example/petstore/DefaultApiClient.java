@@ -149,6 +149,16 @@ public final class DefaultApiClient implements ApiClient {
    */
   @Nullable private final String proxyAuthHeader;
 
+  @Override
+  public Clock clock() {
+    return transportOptions.getClock();
+  }
+
+  @Override
+  public boolean jitter() {
+    return transportOptions.isJitter();
+  }
+
   /**
    * Create a client with default transport settings.
    *
@@ -1490,7 +1500,9 @@ public final class DefaultApiClient implements ApiClient {
     /* The timeout is one end-to-end budget for the whole call: every
      * redirect hop draws from the same deadline. */
     final long deadlineNanos =
-        timeoutMillis != null ? System.nanoTime() + Duration.ofMillis(timeoutMillis).toNanos() : 0L;
+        timeoutMillis != null
+            ? clock().nanoTime() + Duration.ofMillis(timeoutMillis).toNanos()
+            : 0L;
     if (timeoutMillis != null) {
       builder.timeout(Duration.ofMillis(timeoutMillis));
     }
@@ -1678,7 +1690,7 @@ public final class DefaultApiClient implements ApiClient {
           redirectBuilder.method(nextMethod, nextBody);
         }
         if (timeoutMillis != null) {
-          long remainingNanos = deadlineNanos - System.nanoTime();
+          long remainingNanos = deadlineNanos - clock().nanoTime();
           if (remainingNanos <= 0) {
             discard.accept(response);
             throw new HttpTimeoutException("request timed out");
@@ -1787,7 +1799,7 @@ public final class DefaultApiClient implements ApiClient {
           response
               .headers()
               .firstValue("retry-after")
-              .map(value -> retryAfterMillis(value, java.time.Instant.now()))
+              .map(value -> retryAfterMillis(value, clock().instant()))
               .filter(millis -> millis >= 0L)
               .orElseGet(() -> backoffMillis(attempt, jitterSample()));
       HttpRequest next = waitAndRebuild(request, delay, deadlineNanos);
@@ -1800,8 +1812,8 @@ public final class DefaultApiClient implements ApiClient {
     }
   }
 
-  private static double jitterSample() {
-    return java.util.concurrent.ThreadLocalRandom.current().nextDouble();
+  private double jitterSample() {
+    return jitter() ? java.util.concurrent.ThreadLocalRandom.current().nextDouble() : 0.0;
   }
 
   /**
@@ -1811,8 +1823,8 @@ public final class DefaultApiClient implements ApiClient {
    * @return the request to send, or {@code null} when the budget cannot cover the wait
    */
   @Nullable
-  private static HttpRequest waitAndRebuild(
-      HttpRequest request, long delayMillis, long deadlineNanos) throws InterruptedException {
+  private HttpRequest waitAndRebuild(HttpRequest request, long delayMillis, long deadlineNanos)
+      throws InterruptedException {
     /* Every attempt carries its own request identifier, so a retry never repeats the id of an earlier attempt. */
     HttpRequest.Builder next =
         HttpRequest.newBuilder(request, (name, value) -> !"X-Request-ID".equalsIgnoreCase(name));
@@ -1821,18 +1833,18 @@ public final class DefaultApiClient implements ApiClient {
         .firstValue("X-Request-ID")
         .ifPresent(previous -> next.header("X-Request-ID", UUID.randomUUID().toString()));
     if (request.timeout().isPresent()) {
-      long remainingNanos = deadlineNanos - System.nanoTime();
+      long remainingNanos = deadlineNanos - clock().nanoTime();
       if (remainingNanos <= java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(delayMillis)) {
         return null;
       }
-      Thread.sleep(delayMillis);
-      remainingNanos = deadlineNanos - System.nanoTime();
+      clock().sleep(Duration.ofMillis(delayMillis));
+      remainingNanos = deadlineNanos - clock().nanoTime();
       if (remainingNanos <= 0L) {
         return null;
       }
       next.timeout(Duration.ofNanos(remainingNanos));
     } else {
-      Thread.sleep(delayMillis);
+      clock().sleep(Duration.ofMillis(delayMillis));
     }
     return next.build();
   }

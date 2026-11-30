@@ -177,8 +177,8 @@ describe("PetApi", () => {
     // bytes — not return the quoted literal nor the un-decoded base64 string.
     const result = await api.getPetAvatarThumbnail(1);
 
-    expect(Buffer.isBuffer(result)).toBe(true);
-    expect(result.toString("utf8")).toBe("test-image");
+    expect(result instanceof Uint8Array).toBe(true);
+    expect(new TextDecoder().decode(result)).toBe("test-image");
   });
 
   test("bhv operations 074 setting a pet avatar thumbnail uploads the thumbnail bytes", async () => {
@@ -191,7 +191,7 @@ describe("PetApi", () => {
   });
 
   test("bhv operations 090 uploading a pet certificate sends the certificate and returns the result", async () => {
-    const file = Buffer.from([0x25, 0x50, 0x44, 0x46]);
+    const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
 
     const result = await api.uploadPetCertificate(1, { file });
 
@@ -199,7 +199,7 @@ describe("PetApi", () => {
   });
 
   test("bhv operations 091 uploading a pet document sends the document and returns the result", async () => {
-    const file = Buffer.from([0x25, 0x50, 0x44, 0x46]);
+    const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
 
     const result = await api.uploadPetDocument(1, {
       file,
@@ -211,7 +211,7 @@ describe("PetApi", () => {
   });
 
   test("bhv operations 023 adding pet photos sends the photos and returns the pet", async () => {
-    const files = [Buffer.from([0xff, 0xd8, 0xff])];
+    const files = [BodySource.of(new Uint8Array([0xff, 0xd8, 0xff]))];
     const metadata = new PhotoMetadata({
       caption: "Test photo",
       isPrimary: true,
@@ -354,9 +354,13 @@ describe("PetApi", () => {
       BodySource.of(payload),
       "image/webp",
     );
-    expect((await chosen.readAll()).toString("utf8")).toBe("processed-scan");
+    expect(Buffer.from(await chosen.readAll()).toString("utf8")).toBe(
+      "processed-scan",
+    );
     const fallback = await scanApi.uploadPetScan(1, BodySource.of(payload));
-    expect((await fallback.readAll()).toString("utf8")).toBe("processed-scan");
+    expect(Buffer.from(await fallback.readAll()).toString("utf8")).toBe(
+      "processed-scan",
+    );
     for (const refused of ["text/plain", "image/*"]) {
       await expect(
         scanApi.uploadPetScan(1, BodySource.of(payload), refused),
@@ -771,7 +775,10 @@ describe("PetApi", () => {
     );
     try {
       const result = await mockApi.getPetAvatar(1);
-      expect((await result.readAll()).toString("utf8")).toBe(
+      const bytes: unknown = await result.readAll();
+      expect(bytes).toBeInstanceOf(Uint8Array);
+      expect(Buffer.isBuffer(bytes)).toBe(false);
+      expect(new TextDecoder().decode(bytes as Uint8Array)).toBe(
         "FAKE_BINARY_DATA",
       );
     } finally {
@@ -790,9 +797,9 @@ describe("PetApi", () => {
     );
     try {
       const result = await mockApi.getPetAvatarThumbnail(1);
-      expect(Buffer.isBuffer(result)).toBe(true);
-      expect(result).toEqual(Buffer.from("test-image"));
-      expect(result.toString("utf8")).toBe("test-image");
+      expect(result instanceof Uint8Array).toBe(true);
+      expect(result).toEqual(new TextEncoder().encode("test-image"));
+      expect(new TextDecoder().decode(result)).toBe("test-image");
     } finally {
       close();
     }
@@ -805,7 +812,7 @@ describe("PetApi", () => {
       '{"code":200,"type":"","message":"success"}',
     );
     try {
-      const file = Buffer.from([0x25, 0x50, 0x44, 0x46]);
+      const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
       const result = await mockApi.uploadPetCertificate(1, { file });
       expect(result).toBeDefined();
     } finally {
@@ -1250,7 +1257,7 @@ describe("PetApi multipart model-part serialization", () => {
   test("bhv serialization 121 a model sent as a multipart part uses its wire property names and the SDK date format", async () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
-      const files = [Buffer.from([0xff, 0xd8, 0xff])];
+      const files = [BodySource.of(new Uint8Array([0xff, 0xd8, 0xff]))];
       const metadata = new PhotoMetadata({
         isPrimary: true,
         takenAt: new Date("2020-01-02T03:04:05.123Z"),
@@ -1396,7 +1403,7 @@ describe("PetApi request content-type selector", () => {
       expect(requestContentType).not.toContain("boundary");
 
       // The body is the exact bytes handed in — byte-for-byte, no envelope.
-      expect(Buffer.isBuffer(body)).toBe(true);
+      expect(body instanceof Uint8Array).toBe(true);
       expect(body.equals(fileBytes)).toBe(true);
 
       // Defensive: none of the multipart envelope markers leak into the body,
@@ -1951,7 +1958,7 @@ describe("PetApi against a recording client", () => {
   test("bhv operations 024 add pet treatment sends the chosen any Of variant as the body", async () => {
     const sent: {
       path?: string;
-      body?: string | Buffer | Record<string, unknown> | BodySource | null;
+      body?: string | Uint8Array | Record<string, unknown> | BodySource | null;
     } = {};
     const treatmentApi = new PetApi(
       {

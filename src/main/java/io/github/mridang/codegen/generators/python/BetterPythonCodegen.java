@@ -1020,6 +1020,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             new SupportingFileSpec("errors/serialization_exception.mustache", errorsPath, "serialization_exception.py"),
             new SupportingFileSpec("errors/oauth2_server_exception.mustache", errorsPath, "oauth2_server_exception.py"),
             new SupportingFileSpec("errors/oauth2_token_exception.mustache", errorsPath, "oauth2_token_exception.py"),
+            new SupportingFileSpec("clock.mustache", packagePath, "clock.py"),
             new SupportingFileSpec("_duration.mustache", packagePath, "_duration.py"),
             new SupportingFileSpec("_types.mustache", packagePath, "_types.py"),
             new SupportingFileSpec("_constraint_validator.mustache", packagePath, "_constraint_validator.py"),
@@ -1431,6 +1432,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(unaliased);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (unaliased.getDefault() != null
                 && (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased))) {
             return toContainerDefaultValue(unaliased);
@@ -1466,6 +1471,41 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return unaliased.getDefault().toString();
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "." + member;
+    }
+
+    /** Parses the date from its text; the model module imports {@code datetime} for it. */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "datetime.date.fromisoformat(\"" + date + "\")";
+    }
+
+    /** Parses the aware date-time from its text with its offset. */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return "datetime.datetime.fromisoformat(\"" + wireDateTime(dateTime) + "\")";
+    }
+
+    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
+    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
+        return dateTime.format(
+                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
+    }
+
+    /** Builds the model with keyword arguments named after its fields. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(field.varName + "=" + field.literal);
+        }
+        return modelType + "(" + String.join(", ", arguments) + ")";
     }
 
     /** {@inheritDoc} */
@@ -1523,6 +1563,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+
+        /* A default that names an imported class (a container, a date) is built lazily by a
+         * default_factory: the module imports those names after the class body (D225). */
+        if (property.defaultValue != null
+                && (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
+                        || property.defaultValue.startsWith("datetime."))) {
+            property.vendorExtensions.put("defaultFactory", true);
+        }
 
         // S5 and D222: a required nullable property, or an optional nullable one
         // with a schema default, is written as an explicit null when it is null,
@@ -1741,6 +1789,30 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * The base class handles this via {@link #buildsFqnModelImports()} and
      * {@link #getPropertyTypeImportMap()}.
      */
+
+    /**
+     * Imports the {@code datetime} module into a model whose default builds a date or a
+     * date-time (D225), after the shared pass that turns every import into a model import.
+     */
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    if (prop.defaultValue != null && prop.defaultValue.contains("datetime.")) {
+                        model.imports.add("import datetime");
+                        break;
+                    }
+                }
+            }
+        }
+        return result;
+    }
 
     /** {@inheritDoc} */
     @Override

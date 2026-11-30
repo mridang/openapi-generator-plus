@@ -29,5 +29,10 @@ module Petstore::Client::Models
     attr_reader enabled: bool?
     attr_reader tags: Array[String]?
     attr_reader limits: Hash[String, Integer]?
+    attr_reader since: Date?
+    attr_reader swatches: Array[Swatch]?
+    attr_reader dates: Array[Date]?
+    attr_reader stamps: Array[Time]?
+    attr_reader categories: Array[Category]?
   end
 end

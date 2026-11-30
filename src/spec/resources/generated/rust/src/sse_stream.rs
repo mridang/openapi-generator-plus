@@ -18,6 +18,7 @@ use futures_core::Stream;
 use futures_util::StreamExt as _;
 
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
+use crate::clock::Clock;
 use crate::errors::api_error::{ApiError, TransportFailure};
 use crate::errors::api_error_of;
 use crate::errors::network_error::NetworkError;
@@ -90,6 +91,9 @@ struct Engine<T> {
     terminator: Option<String>,
     max_reconnects: i32,
     reconnect_delay: Duration,
+    /* The clock the reconnect wait is read on and slept on, and whether it is jittered. */
+    clock: Arc<dyn Clock>,
+    jitter: bool,
     max_event_bytes: usize,
     method: String,
     path: String,
@@ -121,6 +125,8 @@ impl<T: Send + 'static> SseStream<T> {
         single_use_body: bool,
         method: &str,
         path: &str,
+        clock: Arc<dyn Clock>,
+        jitter: bool,
     ) -> Result<Self, Failure> {
         let given = options.cloned().unwrap_or_default();
         let last_event_id = given.get_last_event_id().unwrap_or("").to_string();
@@ -146,6 +152,8 @@ impl<T: Send + 'static> SseStream<T> {
             reconnect_delay: given
                 .get_reconnect_delay()
                 .unwrap_or(Duration::from_secs(1)),
+            clock,
+            jitter,
             max_event_bytes,
             method: method.to_string(),
             path: path.to_string(),
@@ -428,11 +436,11 @@ impl<T> Engine<T> {
                 self.consecutive as u32,
                 self.reconnect_delay,
                 self.server_retry,
-                retry_after_of(cause.as_deref()),
-                jitter_sample(),
+                retry_after_of(cause.as_deref(), self.clock.now()),
+                jitter_sample(self.jitter),
             );
             if !wait.is_zero() {
-                tokio::time::sleep(wait).await;
+                self.clock.sleep(wait).await;
             }
             match self.connect().await {
                 Ok(()) => return Ok(self.body.is_some()),
@@ -487,9 +495,11 @@ fn is_retryable_status(failure: &(dyn std::error::Error + Send + Sync + 'static)
     }
 }
 
-/// The `Retry-After` of a 429, 502, 503 or 504 failure, if it sent one.
+/// The `Retry-After` of a 429, 502, 503 or 504 failure, if it sent one. An HTTP
+/// date is read against `now`, the wall clock of the stream.
 fn retry_after_of(
     failure: Option<&(dyn std::error::Error + Send + Sync + 'static)>,
+    now: std::time::SystemTime,
 ) -> Option<Duration> {
     let api_error = api_error_of(failure?)?;
     if !matches!(api_error.status_code(), 429 | 502 | 503 | 504) {
@@ -500,11 +510,14 @@ fn retry_after_of(
         .iter()
         .find(|(name, _)| name.eq_ignore_ascii_case("retry-after"))
         .map(|(_, value)| value)?;
-    crate::api::base_api::parse_retry_after(value)
+    crate::api::base_api::parse_retry_after(value, now)
 }
 
-/// A uniform random value in [0, 1).
-fn jitter_sample() -> f64 {
+/// A uniform random value in [0, 1) when jitter is on, else `0.0`.
+fn jitter_sample(enabled: bool) -> f64 {
+    if !enabled {
+        return 0.0;
+    }
     f64::from(uuid::Uuid::new_v4().as_u128() as u32) / (f64::from(u32::MAX) + 1.0)
 }
 
@@ -534,6 +547,7 @@ pub(crate) fn reconnect_wait(
 #[cfg(test)]
 mod tests {
     use bytes::Bytes;
+    use std::time::{Instant, SystemTime};
 
     use super::*;
     use crate::byte_stream::ByteStream;
@@ -611,6 +625,27 @@ mod tests {
         StreamOptions::new().reconnect_delay(Duration::from_millis(1))
     }
 
+    /* A clock whose waits end at once, so a reconnect test does not sleep. */
+    struct ImmediateClock;
+
+    impl Clock for ImmediateClock {
+        fn now(&self) -> SystemTime {
+            SystemTime::now()
+        }
+
+        fn instant(&self) -> Instant {
+            Instant::now()
+        }
+
+        fn sleep(&self, _duration: Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    fn test_clock() -> Arc<dyn Clock> {
+        Arc::new(ImmediateClock)
+    }
+
     fn text_decoder() -> DataDecoder<String> {
         Box::new(|data| Ok(data.to_string()))
     }
@@ -625,6 +660,8 @@ mod tests {
             false,
             "GET",
             "/events",
+            test_clock(),
+            false,
         )
         .await
         .expect("the first connection opens")
@@ -698,6 +735,8 @@ mod tests {
             false,
             "GET",
             "/events",
+            test_clock(),
+            false,
         )
         .await
         .expect("opens");
@@ -842,6 +881,8 @@ mod tests {
             false,
             "POST",
             "/events",
+            test_clock(),
+            false,
         )
         .await
         .expect("opens");
@@ -863,6 +904,8 @@ mod tests {
             false,
             "POST",
             "/events",
+            test_clock(),
+            false,
         )
         .await
         .expect("opens");
@@ -883,6 +926,8 @@ mod tests {
             true,
             "POST",
             "/events",
+            test_clock(),
+            false,
         )
         .await
         .expect("opens");
@@ -926,6 +971,8 @@ mod tests {
             false,
             "GET",
             "/events",
+            test_clock(),
+            false,
         )
         .await
         .expect("opens");

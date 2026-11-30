@@ -69,10 +69,17 @@ import type { Page } from "../src/paginator.js";
 import { PaginationError } from "../src/errors/pagination-error.js";
 import { Temporal } from "temporal-polyfill";
 
+/* A client that retries without waiting out the backoff, so a retried call takes no time. */
+class InstantRetryClient extends DefaultApiClient {
+  protected override pause(): Promise<void> {
+    return Promise.resolve();
+  }
+}
+
 class CapturingApiClient implements ApiClient {
   capturedUrl = "";
   capturedHeaders: Record<string, string> = {};
-  capturedBody: string | Buffer | Record<string, unknown> | null = null;
+  capturedBody: string | Uint8Array | Record<string, unknown> | null = null;
   responseBody = "{}";
   responseStatus = 200;
   responseHeaders: Record<string, string> = {
@@ -82,7 +89,7 @@ class CapturingApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | null,
+    body: string | Uint8Array | Record<string, unknown> | null,
   ): Promise<ApiHttpResponse> {
     this.capturedUrl = url;
     this.capturedHeaders = headers;
@@ -209,8 +216,8 @@ class TestableApi extends BaseApi {
     method: string,
     path: string,
     accepts: string[],
-  ): Promise<ApiResult<Buffer>> {
-    return this.invokeApiForResult<Buffer>(
+  ): Promise<ApiResult<Uint8Array>> {
+    return this.invokeApiForResult<Uint8Array>(
       method,
       path,
       {},
@@ -218,7 +225,7 @@ class TestableApi extends BaseApi {
       null,
       accepts,
       "application/json",
-      (json: unknown) => json as Buffer,
+      (json: unknown) => json as Uint8Array,
       null,
       false,
       "binary",
@@ -2008,7 +2015,7 @@ describe("BaseApi", () => {
     );
     // The wire body is the raw Buffer, byte-for-byte — not a Record, not
     // multipart, not base64.
-    expect(Buffer.isBuffer(rawClient.capturedBody)).toBe(true);
+    expect(rawClient.capturedBody instanceof Uint8Array).toBe(true);
     expect(Buffer.from(rawClient.capturedBody as Buffer)).toEqual(payload);
     // The declared octet-stream Content-Type reaches the transport intact.
     expect(rawClient.capturedHeaders["Content-Type"]).toBe(
@@ -2019,7 +2026,7 @@ describe("BaseApi", () => {
     // markers / Content-Disposition lines would appear once encoded.
     expect(
       typeof rawClient.capturedBody === "object" &&
-        !Buffer.isBuffer(rawClient.capturedBody),
+        !(rawClient.capturedBody instanceof Uint8Array),
     ).toBe(false);
     const rawAsText = Buffer.from(rawClient.capturedBody as Buffer).toString(
       "latin1",
@@ -2047,7 +2054,7 @@ describe("BaseApi", () => {
       },
       "multipart/form-data",
     );
-    expect(Buffer.isBuffer(multipartClient.capturedBody)).toBe(false);
+    expect(multipartClient.capturedBody instanceof Uint8Array).toBe(false);
     expect(typeof multipartClient.capturedBody).toBe("object");
     const multipartBody = multipartClient.capturedBody as Record<
       string,
@@ -2064,7 +2071,7 @@ describe("BaseApi", () => {
       new Configuration({ baseUrl: "http://localhost" }),
     );
     await defaultApi.uploadPetDocument(1, { file: BodySource.of(payload) });
-    expect(Buffer.isBuffer(defaultClient.capturedBody)).toBe(false);
+    expect(defaultClient.capturedBody instanceof Uint8Array).toBe(false);
     expect(typeof defaultClient.capturedBody).toBe("object");
   });
 });
@@ -2303,8 +2310,8 @@ describe("BaseApi", () => {
       undefined,
       "binary",
     );
-    expect(Buffer.isBuffer(result)).toBe(true);
-    expect((result as Buffer).toString("utf-8")).toBe(
+    expect(result instanceof Uint8Array).toBe(true);
+    expect(Buffer.from(result as Uint8Array).toString("utf-8")).toBe(
       '{"id":7,"name":"photo"}',
     );
   });
@@ -3150,7 +3157,7 @@ class RecordingApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    _body: string | Buffer | Record<string, unknown> | null,
+    _body: string | Uint8Array | Record<string, unknown> | null,
     options?: SendRequestOptions,
   ): Promise<ApiHttpResponse> {
     this.method = method;
@@ -3950,22 +3957,6 @@ describe("BaseApi call hook", () => {
   }
 
   describe("through the default transport", () => {
-    let delays: number[];
-    beforeEach(() => {
-      delays = [];
-      jest.spyOn(globalThis, "setTimeout").mockImplementation(((
-        handler: () => void,
-        ms?: number,
-      ) => {
-        delays.push(ms ?? 0);
-        handler();
-        return 0 as unknown as NodeJS.Timeout;
-      }) as unknown as typeof setTimeout);
-    });
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-
     /* A transport whose fetch plays the statuses in order, the last one repeating, and records every request. */
     function playing(...statuses: number[]): {
       client: DefaultApiClient;
@@ -3982,7 +3973,7 @@ describe("BaseApi call hook", () => {
         return new Response("{}", { status, headers: json });
       }) as unknown as typeof fetch;
       return {
-        client: new DefaultApiClient(
+        client: new InstantRetryClient(
           TransportOptions.builder().fetch(stub).build(),
         ),
         requests,
@@ -4836,7 +4827,9 @@ describe("BaseApi binary streams", () => {
     expect(client.streamHeaders[1]!["Authorization"]).toBe("Bearer t2");
     expect(authenticator.invalidations).toBe(1);
     expect(client.opened[0]!.cancelled).toBe(true);
-    expect((await result.data!.readAll()).toString("utf8")).toBe("ok");
+    expect(Buffer.from(await result.data!.readAll()).toString("utf8")).toBe(
+      "ok",
+    );
 
     const refused = new ScriptedStreamingClient(
       "application/octet-stream",

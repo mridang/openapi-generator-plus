@@ -75,9 +75,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
           token_url: String.t(),
           refresh_url: String.t(),
           scopes: [String.t()],
-          token_manager: pid() | nil,
-          sleep: (non_neg_integer() -> any()),
-          clock: (-> integer())
+          token_manager: pid() | nil
         }
 
   defstruct [
@@ -87,17 +85,12 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
     :token_url,
     :refresh_url,
     :scopes,
-    :token_manager,
-    :sleep,
-    :clock
+    :token_manager
   ]
 
   defimpl Inspect do
     def inspect(auth, opts) do
-      Inspect.Any.inspect(
-        %{auth | token_manager: mask(auth.token_manager), sleep: nil, clock: nil},
-        opts
-      )
+      Inspect.Any.inspect(%{auth | token_manager: mask(auth.token_manager)}, opts)
     end
 
     defp mask(nil), do: nil
@@ -124,10 +117,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
       token_url: token_url,
       refresh_url: Keyword.get(opts, :refresh_url, token_url),
       scopes: scopes,
-      token_manager: manager,
-      # Test seams: the wait between two polls and the monotonic clock.
-      sleep: Keyword.get(opts, :sleep, fn seconds -> Process.sleep(seconds * 1000) end),
-      clock: Keyword.get(opts, :clock, fn -> System.monotonic_time(:millisecond) end)
+      token_manager: manager
     }
   end
 
@@ -173,16 +163,23 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
       "device_code" => authorization.device_code
     }
 
-    poll(self, authorization, params, authorization.interval, self.clock.())
+    poll(self, authorization, params, authorization.interval, token_clock(self).monotonic_ms())
+  end
+
+  # The clock of the API client the token manager was given, which polls and times the device flow.
+  defp token_clock(%__MODULE__{token_manager: manager}) do
+    PetstoreClient.Clock.for_client(Agent.get(manager, & &1.api_client))
   end
 
   defp poll(self, authorization, params, interval, started) do
-    if self.clock.() - started + interval * 1000 > authorization.expires_in * 1000 do
+    clock = token_clock(self)
+
+    if clock.monotonic_ms() - started + interval * 1000 > authorization.expires_in * 1000 do
       raise PetstoreClient.Errors.OAuth2TokenError,
         message: "Device authorization expired before the user approved it"
     end
 
-    self.sleep.(interval)
+    clock.sleep(interval * 1000)
 
     result =
       try do

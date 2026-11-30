@@ -29,6 +29,7 @@ import (
 
 	"{{packageName}}/pkg/auth"
 	errors_pkg "{{packageName}}/pkg/errors"
+	"{{packageName}}/pkg/internal/clock"
 )
 
 // ErrMissingRequiredParameter is returned by an operation called without one
@@ -304,7 +305,8 @@ func invokeSse[T any](b *baseApi, params invokeApiParams, decode func(string) (T
 		call.end(&err)
 		return response, err
 	}
-	return openSse(ctx, opener, decode, terminator, settings, params.body != nil, singleUseBody(params.body), params.method, requestPathOf(params.path))
+	clk, jitter := clockAndJitter(b.apiClient)
+	return openSseWith(ctx, clk, jitter, opener, decode, terminator, settings, params.body != nil, singleUseBody(params.body), params.method, requestPathOf(params.path))
 }
 
 // singleUseBody reports whether a request body can be sent only once, so an
@@ -407,6 +409,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	 * context itself and its own header-phase timer; the budget below only bounds
 	 * the work of this loop (authentication, the waits between retries). */
 	streamCtx := ctx
+	clk, jitter := clockAndJitter(b.apiClient)
 	var budgetDeadline time.Time
 	var callTimeout *time.Duration
 	var callMaxRetries *int
@@ -568,7 +571,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 
 		/* A deadline spent while the credential was being obtained is a timeout: the
 		 * request never reaches the transport (misc030). */
-		if deadline, ok := ctx.Deadline(); ok && !time.Now().Before(deadline) {
+		if deadline, ok := ctx.Deadline(); ok && !clk.Now().Before(deadline) {
 			return "", nil, errors_pkg.NewNetworkTimeoutError("the call timed out before it was sent", context.DeadlineExceeded)
 		}
 
@@ -696,7 +699,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			 * deadline of this one. The timeout stops at the headers. */
 			attemptTimeout := callTimeout
 			if !budgetDeadline.IsZero() {
-				remaining := max(time.Until(budgetDeadline), time.Nanosecond)
+				remaining := max(budgetDeadline.Sub(clk.Now()), time.Nanosecond)
 				attemptTimeout = &remaining
 			}
 			var idleTimeout *time.Duration
@@ -724,7 +727,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if err != nil {
 			attachRequestContext(err, params.method, requestPath)
 			if !streamBody && retries < maxRetries && isIdempotentMethod(params.method) && isRetryableTransportError(err) {
-				proceed, cancelErr := waitBeforeRetry(ctx, retries, nil)
+				proceed, cancelErr := waitBeforeRetry(ctx, clk, jitter, retries, nil)
 				if cancelErr != nil {
 					return nil, nil, cancelErr
 				}
@@ -764,7 +767,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			continue
 		}
 		if !streamBody && retries < maxRetries && isRetryableStatus(response.StatusCode) {
-			proceed, cancelErr := waitBeforeRetry(ctx, retries, response.Headers)
+			proceed, cancelErr := waitBeforeRetry(ctx, clk, jitter, retries, response.Headers)
 			if cancelErr != nil {
 				return nil, nil, cancelErr
 			}
@@ -883,9 +886,26 @@ func retryAfterDelay(headers map[string]string, now time.Time) (time.Duration, b
 	return 0, false
 }
 
+// clockProvider is implemented by a client that reads time from a clock and
+// retries with or without jitter: DefaultApiClient.
+type clockProvider interface {
+	timeSource() clock.Clock
+	retryJitter() bool
+}
+
+// clockAndJitter returns the clock of the transport and whether its retry waits
+// carry jitter. A transport that carries neither uses the system clock and jitter.
+func clockAndJitter(client ApiClient) (clock.Clock, bool) {
+	if provider, ok := client.(clockProvider); ok {
+		return provider.timeSource(), provider.retryJitter()
+	}
+	return clock.System{}, true
+}
+
 // retryDelay is the wait before retry number retries+1: the Retry-After the
-// response asked for, else the exponential backoff with jitter.
-func retryDelay(retries int, headers map[string]string, now time.Time) time.Duration {
+// response asked for, else the exponential backoff, reduced by up to a quarter
+// when jitter is on.
+func retryDelay(retries int, headers map[string]string, now time.Time, jitter bool) time.Duration {
 	if delay, ok := retryAfterDelay(headers, now); ok {
 		return delay
 	}
@@ -894,6 +914,9 @@ func retryDelay(retries int, headers map[string]string, now time.Time) time.Dura
 		delay *= 2
 	}
 	delay = min(delay, retryMaxDelay)
+	if !jitter {
+		return delay
+	}
 	return delay - time.Duration(float64(delay)*retryJitter*rand.Float64())
 }
 
@@ -901,22 +924,18 @@ func retryDelay(retries int, headers map[string]string, now time.Time) time.Dura
 // when the delay would outlast the context deadline, which ends the retries,
 // and returns a cancellation error when the caller cancels the context while
 // it waits.
-func waitBeforeRetry(ctx context.Context, retries int, headers map[string]string) (bool, error) {
-	delay := retryDelay(retries, headers, time.Now())
-	if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) <= delay {
+func waitBeforeRetry(ctx context.Context, clk clock.Clock, jitter bool, retries int, headers map[string]string) (bool, error) {
+	delay := retryDelay(retries, headers, clk.Now(), jitter)
+	if deadline, ok := ctx.Deadline(); ok && deadline.Sub(clk.Now()) <= delay {
 		return false, nil
 	}
-	timer := time.NewTimer(delay)
-	defer timer.Stop()
-	select {
-	case <-timer.C:
-		return true, nil
-	case <-ctx.Done():
-		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+	if err := clk.Sleep(ctx, delay); err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
 			return false, nil
 		}
-		return false, fmt.Errorf("the call was cancelled: %w", ctx.Err())
+		return false, fmt.Errorf("the call was cancelled: %w", err)
 	}
+	return true, nil
 }
 
 // invokeApi invokes an API operation.

@@ -8,6 +8,7 @@
 import type { ApiClient } from "../../api-client.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
+import { base64UrlEncode, utf8Bytes } from "../../bytes.js";
 
 /** SHA-256 round constants (FIPS 180-4, section 4.2.2). */
 const SHA256_K = new Uint32Array([
@@ -103,10 +104,8 @@ function sha256(message: Uint8Array): Uint8Array {
  * @param verifier the code verifier
  * @returns the code challenge
  */
-function pkceChallenge(verifier: string): string {
-  return Buffer.from(sha256(new TextEncoder().encode(verifier))).toString(
-    "base64url",
-  );
+export function pkceChallenge(verifier: string): string {
+  return base64UrlEncode(sha256(utf8Bytes(verifier)));
 }
 
 /**
@@ -218,9 +217,9 @@ export class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     }
     /* RFC 7636: a 43-character verifier (32 random bytes, base64url) and its
      * S256 challenge bind the code to this client. */
-    this.pkce.verifier = Buffer.from(
+    this.pkce.verifier = base64UrlEncode(
       globalThis.crypto.getRandomValues(new Uint8Array(32)),
-    ).toString("base64url");
+    );
     params.set("code_challenge", pkceChallenge(this.pkce.verifier));
     params.set("code_challenge_method", "S256");
     /* RFC 6749 §3.1: the authorization endpoint URI MAY already include

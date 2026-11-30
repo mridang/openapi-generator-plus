@@ -1334,8 +1334,12 @@ class PetApiTest {
                   "",
                   "hello"));
       byte[] fileHead =
-          ("Content-Disposition: form-data; name=\"file\"; filename=\"file\"\r\n"
-                  + "Content-Type: application/octet-stream\r\n\r\n")
+          String.join(
+                  "\r\n",
+                  "Content-Disposition: form-data; name=\"file\"; filename=\"file\"",
+                  "Content-Type: application/octet-stream",
+                  "",
+                  "")
               .getBytes(StandardCharsets.UTF_8);
       byte[] filePart = new byte[fileHead.length + payload.length];
       System.arraycopy(fileHead, 0, filePart, 0, fileHead.length);

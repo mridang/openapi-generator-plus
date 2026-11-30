@@ -130,6 +130,12 @@ Why: required-ness is about the key, nullability about the value; `assertRequire
 Where: `object_serializer.mustache` (`assertRequiredPresent`), `models/model.mustache`.
 Test: `ObjectSerializerTest` required-nullable rows.
 
+### Container defaults and their elements (2026-11-30)
+Rule: a container property with a schema default is a nullable constructor parameter with a `null` default, and the constructor assigns `$x ?? $xDefault` where `$xDefault` is a local typed by a `@var` naming the full container type. An inline `@var` on the property assignment is not honoured by PHPStan, and an untyped literal `new \Ds\Vector([Swatch::RED, Swatch::BLUE])` infers `Ds\Vector<Swatch::BLUE|Swatch::RED>`, which `Ds\Vector<Swatch>` does not accept because `TValue` is not covariant. An array of `format: date` or `format: date-time` decodes each element to a `\DateTime` (`readDateFields`, `DATE_PROPERTIES` and `DATE_TIME_ITEM_PROPERTIES`), so a present array and its default hold the same type, since `DsVectorNormalizer` receives no element type.
+Why: the round trip compared a default `\DateTime` with a decoded string, so the equality check failed for any absent date array with a default; string-to-string comparisons had hidden the decode bug.
+Where: `models/model.mustache`, `object_serializer.mustache` (`readDateFields`, `dateProperties`), `BetterPHPCodegen` (`hasDateTimeItemVars`).
+Test: `ObjectSerializerTest` (`serializationobject 850`, the default and the decoded date arrays), `ObjectSerializerTest` bhv serialization 850 round trip, `PhpStaticAnalysisSpec`.
+
 ### uniqueItems order is unspecified; do not sort (S6, supersedes D69, 2026-11-16)
 Rule: a `\Ds\Set` is sent in the set's natural iteration order; php never sorts. The README states the order is unspecified.
 Why: the owner chose unspecified order over sorted bytes; D69's sort step is withdrawn.

@@ -63,7 +63,7 @@ module Petstore::Client
           break if @pending.empty?
 
           take = length ? [length - out.bytesize, @pending.bytesize].min : @pending.bytesize
-          out << @pending.byteslice(0, take)
+          out << @pending.byteslice(0, take).to_s
           @pending = @pending.byteslice(take, @pending.bytesize) || ''.b
         end
         return nil if out.empty? && length

@@ -1,3 +1,4 @@
+import datetime
 import importlib.util
 import os
 import socket
@@ -361,6 +362,43 @@ class RawServer:
                 pass
 
 
+class FakeClock:
+    """A hand-written clock that stands still until a test moves it.
+
+    It is passed to the client as its :class:`Clock`, so no test sleeps for real and
+    no test patches the time module. ``sleep`` records the wait and moves time on by it.
+    """
+
+    def __init__(self, start: float = 1_000_000.0) -> None:
+        self._seconds = start
+        self.sleeps: list = []
+
+    def set(self, seconds: float) -> None:
+        self._seconds = seconds
+
+    def advance(self, seconds: float) -> None:
+        self._seconds += seconds
+
+    def now(self) -> datetime.datetime:
+        return datetime.datetime.fromtimestamp(self._seconds, datetime.timezone.utc)
+
+    def monotonic(self) -> float:
+        return self._seconds
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self._seconds += seconds
+
+    async def asleep(self, seconds: float) -> None:
+        self.sleep(seconds)
+
+
+@pytest.fixture
+def fake_clock() -> FakeClock:
+    """A :class:`FakeClock` starting at a fixed epoch second."""
+    return FakeClock()
+
+
 @pytest.fixture
 def raw_server():
     """Starts a :class:`RawServer` for a script and closes every one at teardown."""
@@ -374,3 +412,40 @@ def raw_server():
     yield start
     for server in servers:
         server.close()
+
+
+class Environment:
+    """Environment variables set for one test, put back as they were at teardown."""
+
+    def __init__(self):
+        self._previous = {}
+
+    def set(self, name, value):
+        self._remember(name)
+        os.environ[name] = value
+
+    def unset(self, name):
+        self._remember(name)
+        os.environ.pop(name, None)
+
+    def restore(self):
+        for name, value in self._previous.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        self._previous.clear()
+
+    def _remember(self, name):
+        if name not in self._previous:
+            self._previous[name] = os.environ.get(name)
+
+
+@pytest.fixture
+def environment():
+    """An :class:`Environment` whose changes are undone when the test ends."""
+    env = Environment()
+    try:
+        yield env
+    finally:
+        env.restore()

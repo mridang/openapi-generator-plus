@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -46,9 +49,9 @@ class BetterNodeCodegenTest {
     void uploadParametersAreBodySources() {
         final CodegenParameter file = new CodegenParameter();
         file.isFile = true;
-        file.dataType = "Array<Buffer>";
+        file.dataType = "Array<Uint8Array>";
         assertEquals("Array<BodySource>", BetterNodeCodegen.uploadType(file));
-        file.dataType = "Buffer";
+        file.dataType = "Uint8Array";
         assertEquals("BodySource", BetterNodeCodegen.uploadType(file));
     }
 
@@ -365,6 +368,75 @@ class BetterNodeCodegenTest {
         final String model = generatedFile(generateDateSpec("with"), "src/models/booking.ts");
         assertTrue(model.contains("with(patch: Partial<Booking>): Booking {"), model);
         assertTrue(model.contains("new Booking({ ...this, ...patch })"), model);
+    }
+
+    private static final String BYTE_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Bytes, version: 1.0.0}",
+            "servers:",
+            "  - url: https://example.test",
+            "paths:",
+            "  /scans:",
+            "    post:",
+            "      operationId: uploadScan",
+            "      requestBody:",
+            "        content:",
+            "          application/octet-stream:",
+            "            schema: {type: string, format: binary}",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            application/octet-stream:",
+            "              schema: {type: string, format: binary}",
+            "components:",
+            "  schemas:",
+            "    Scan:",
+            "      type: object",
+            "      properties:",
+            "        thumbnail: {type: string, format: byte}",
+            "");
+
+    @Test
+    void aBinaryValueIsAUint8ArrayAndNoGeneratedSourceNamesBuffer() throws IOException {
+        final Path out = Path.of("target", "node-byte-spec", "bytes").toAbsolutePath();
+        final Path spec = Files.createTempFile("node-bytes", ".yaml");
+        Files.writeString(spec, BYTE_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate(
+                "node-plus", Map.of("skipFormatter", "true", "npmName", "bytes-client"), out, spec.toString());
+        final String scan = generatedFile(out, "src/models/scan.ts");
+        assertTrue(scan.contains("Uint8Array"), scan);
+        final String api = generatedFile(out, "src/api/default-api.ts");
+        assertTrue(api.contains("ByteStream"), api);
+        final Pattern buffer = Pattern.compile("\\bBuffer\\b");
+        /* The only Buffer allowed is the TLS certificate authority in default-api-client.ts: the
+         * typed local and the comment that explains it. Anything else named Buffer is a regression. */
+        final Pattern caOption =
+                Pattern.compile("caCert: Buffer \\| undefined;|TLS options take a Buffer for `ca`");
+        final List<Path> sources;
+        try (Stream<Path> files = Files.walk(out.resolve("src"))) {
+            sources = files.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+        }
+        final List<String> offenders = new ArrayList<>();
+        int exceptions = 0;
+        for (final Path source : sources) {
+            final String relative = out.relativize(source).toString().replace('\\', '/');
+            final List<String> lines = Files.readAllLines(source, StandardCharsets.UTF_8);
+            for (int i = 0; i < lines.size(); i++) {
+                final String line = lines.get(i);
+                if (!buffer.matcher(line).find()) {
+                    continue;
+                }
+                if (relative.equals("src/default-api-client.ts") && caOption.matcher(line).find()) {
+                    exceptions++;
+                } else {
+                    offenders.add(relative + ":" + (i + 1) + ": " + line.strip());
+                }
+            }
+        }
+        assertEquals(List.of(), offenders, "Buffer outside the TLS certificate authority");
+        assertEquals(2, exceptions, "the CA option and its comment in src/default-api-client.ts");
     }
 
     @Test

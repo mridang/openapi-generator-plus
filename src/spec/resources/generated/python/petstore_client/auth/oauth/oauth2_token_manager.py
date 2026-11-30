@@ -8,10 +8,10 @@
 import json
 import re
 import threading
-import time
 from typing import Callable, Dict, Optional
 
 from ...api_client import ApiClient
+from ...clock import Clock, SystemClock, clock_of
 from ...errors.oauth2_server_exception import OAuth2ServerException
 from ...errors.oauth2_token_exception import OAuth2TokenException
 
@@ -26,7 +26,7 @@ class OAuth2TokenManager:
 
     # Safety margin (in seconds), applied once when a token is stored so that
     # we refresh slightly before the token actually expires, avoiding a race
-    # against the server clock. The margin is capped at half the lifetime, so
+    # against the server clock. The margin is capped at half the lifetime (rounded up), so
     # a short-lived token is still reused for the other half.
     _EXPIRY_SAFETY_MARGIN_S = 60
 
@@ -42,6 +42,7 @@ class OAuth2TokenManager:
         before any token requests are made.
         """
         self._api_client: Optional[ApiClient] = None
+        self._clock: Clock = SystemClock()
         self._access_token: Optional[str] = None
         self._refresh_token: Optional[str] = None
         self._token_expiry: Optional[float] = None
@@ -71,6 +72,7 @@ class OAuth2TokenManager:
             api_client: The shared API client instance.
         """
         self._api_client = api_client
+        self._clock = clock_of(api_client)
 
     def get_access_token(
         self,
@@ -112,7 +114,8 @@ class OAuth2TokenManager:
         self._require_running()
         with self._lock:
             if self._access_token and (
-                self._token_expiry is None or time.time() < self._token_expiry
+                self._token_expiry is None
+                or self._clock.now().timestamp() < self._token_expiry
             ):
                 return self._access_token
             if self._refresh_token and params.get("grant_type") != "refresh_token":
@@ -289,10 +292,10 @@ class OAuth2TokenManager:
                 self._MAX_EXPIRES_IN_S,
             )
             if expires_in > 0:
-                margin = min(self._EXPIRY_SAFETY_MARGIN_S, expires_in / 2)
-                self._token_expiry = time.time() + expires_in - margin
+                margin = min(self._EXPIRY_SAFETY_MARGIN_S, (expires_in + 1) // 2)
+                self._token_expiry = self._clock.now().timestamp() + expires_in - margin
             else:
-                self._token_expiry = time.time()
+                self._token_expiry = self._clock.now().timestamp()
         else:
             # No expires_in means no expiry (RFC 6749 section 5.1 makes it
             # optional): drop the previous token's expiry so a refreshed token

@@ -11,6 +11,7 @@ use futures_core::Stream;
 use futures_util::StreamExt as _;
 
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
+use crate::clock::Clock;
 use crate::errors::api_error::{ApiError, TransportFailure};
 use crate::errors::network_error::NetworkError;
 use crate::errors::network_timeout_error::NetworkTimeoutError;
@@ -81,6 +82,9 @@ struct Engine<T> {
     terminator: Option<String>,
     max_reconnects: i32,
     reconnect_delay: Duration,
+    /* The clock the reconnect wait is read on and slept on, and whether it is jittered. */
+    clock: Arc<dyn Clock>,
+    jitter: bool,
     max_event_bytes: usize,
     method: String,
     path: String,
@@ -112,6 +116,8 @@ impl<T: Send + 'static> SseStream<T> {
         single_use_body: bool,
         method: &str,
         path: &str,
+        clock: Arc<dyn Clock>,
+        jitter: bool,
     ) -> Result<Self, Failure> {
         let given = options.cloned().unwrap_or_default();
         let last_event_id = given.get_last_event_id().unwrap_or("").to_string();
@@ -133,6 +139,8 @@ impl<T: Send + 'static> SseStream<T> {
                 given.get_max_reconnects().unwrap_or(if has_body { 0 } else { 5 })
             },
             reconnect_delay: given.get_reconnect_delay().unwrap_or(Duration::from_secs(1)),
+            clock,
+            jitter,
             max_event_bytes,
             method: method.to_string(),
             path: path.to_string(),
@@ -393,11 +401,11 @@ impl<T> Engine<T> {
                 self.consecutive as u32,
                 self.reconnect_delay,
                 self.server_retry,
-                retry_after_of(cause.as_deref()),
-                jitter_sample(),
+                retry_after_of(cause.as_deref(), self.clock.now()),
+                jitter_sample(self.jitter),
             );
             if !wait.is_zero() {
-                tokio::time::sleep(wait).await;
+                self.clock.sleep(wait).await;
             }
             match self.connect().await {
                 Ok(()) => return Ok(self.body.is_some()),
@@ -446,8 +454,12 @@ fn is_retryable_status(failure: &(dyn std::error::Error + Send + Sync + 'static)
     }
 }
 
-/// The `Retry-After` of a 429, 502, 503 or 504 failure, if it sent one.
-fn retry_after_of(failure: Option<&(dyn std::error::Error + Send + Sync + 'static)>) -> Option<Duration> {
+/// The `Retry-After` of a 429, 502, 503 or 504 failure, if it sent one. An HTTP
+/// date is read against `now`, the wall clock of the stream.
+fn retry_after_of(
+    failure: Option<&(dyn std::error::Error + Send + Sync + 'static)>,
+    now: std::time::SystemTime,
+) -> Option<Duration> {
     let api_error = api_error_of(failure?)?;
     if !matches!(api_error.status_code(), 429 | 502 | 503 | 504) {
         return None;
@@ -457,11 +469,14 @@ fn retry_after_of(failure: Option<&(dyn std::error::Error + Send + Sync + 'stati
         .iter()
         .find(|(name, _)| name.eq_ignore_ascii_case("retry-after"))
         .map(|(_, value)| value)?;
-    crate::api::base_api::parse_retry_after(value)
+    crate::api::base_api::parse_retry_after(value, now)
 }
 
-/// A uniform random value in [0, 1).
-fn jitter_sample() -> f64 {
+/// A uniform random value in [0, 1) when jitter is on, else `0.0`.
+fn jitter_sample(enabled: bool) -> f64 {
+    if !enabled {
+        return 0.0;
+    }
     f64::from(uuid::Uuid::new_v4().as_u128() as u32) / (f64::from(u32::MAX) + 1.0)
 }
 
@@ -491,6 +506,7 @@ pub(crate) fn reconnect_wait(
 #[cfg(test)]
 mod tests {
     use bytes::Bytes;
+    use std::time::{Instant, SystemTime};
 
     use super::*;
     use crate::byte_stream::ByteStream;
@@ -555,12 +571,33 @@ mod tests {
         StreamOptions::new().reconnect_delay(Duration::from_millis(1))
     }
 
+    /* A clock whose waits end at once, so a reconnect test does not sleep. */
+    struct ImmediateClock;
+
+    impl Clock for ImmediateClock {
+        fn now(&self) -> SystemTime {
+            SystemTime::now()
+        }
+
+        fn instant(&self) -> Instant {
+            Instant::now()
+        }
+
+        fn sleep(&self, _duration: Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    fn test_clock() -> Arc<dyn Clock> {
+        Arc::new(ImmediateClock)
+    }
+
     fn text_decoder() -> DataDecoder<String> {
         Box::new(|data| Ok(data.to_string()))
     }
 
     async fn sse(opener: EventOpener, options: StreamOptions) -> SseStream<String> {
-        SseStream::open(opener, text_decoder(), None, Some(&options), false, false, "GET", "/events")
+        SseStream::open(opener, text_decoder(), None, Some(&options), false, false, "GET", "/events", test_clock(), false)
             .await
             .expect("the first connection opens")
     }
@@ -601,7 +638,7 @@ mod tests {
             data.parse::<i64>()
                 .map_err(|e| SerializationError::new("not a number".to_string(), Some(Box::new(e))))
         });
-        let mut stream = SseStream::open(opener, decoder, None, Some(&fast()), false, false, "GET", "/events")
+        let mut stream = SseStream::open(opener, decoder, None, Some(&fast()), false, false, "GET", "/events", test_clock(), false)
             .await
             .expect("opens");
         assert_eq!(1, stream.next().await.expect("event").expect("decoded").data);
@@ -677,7 +714,7 @@ mod tests {
     #[tokio::test]
     async fn test_bhv_sse_016_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body() {
         let (off, ids) = script(vec![Connection::Text("data: a\n\n"), Connection::Text("data: b\n\n")]);
-        let stream = SseStream::open(off, text_decoder(), None, Some(&fast()), true, false, "POST", "/events")
+        let stream = SseStream::open(off, text_decoder(), None, Some(&fast()), true, false, "POST", "/events", test_clock(), false)
             .await
             .expect("opens");
         assert_eq!(vec!["a"], data_of(stream).await.expect("ends"));
@@ -689,7 +726,7 @@ mod tests {
             Connection::NoContent,
         ]);
         let options = fast().max_reconnects(2);
-        let stream = SseStream::open(on, text_decoder(), None, Some(&options), true, false, "POST", "/events")
+        let stream = SseStream::open(on, text_decoder(), None, Some(&options), true, false, "POST", "/events", test_clock(), false)
             .await
             .expect("opens");
         assert_eq!(vec!["a", "b"], data_of(stream).await.expect("ends"));
@@ -700,7 +737,7 @@ mod tests {
             Connection::NoContent,
         ]);
         let options = fast().max_reconnects(2);
-        let stream = SseStream::open(single, text_decoder(), None, Some(&options), true, true, "POST", "/events")
+        let stream = SseStream::open(single, text_decoder(), None, Some(&options), true, true, "POST", "/events", test_clock(), false)
             .await
             .expect("opens");
         assert_eq!(vec!["a"], data_of(stream).await.expect("ends"));
@@ -730,6 +767,8 @@ mod tests {
             false,
             "GET",
             "/events",
+            test_clock(),
+            false,
         )
         .await
         .expect("opens");

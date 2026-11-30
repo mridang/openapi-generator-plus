@@ -641,7 +641,10 @@ class BaseApi
             $body !== null,
             $method,
             $this->urlWithoutQuery($path),
-            singleUseBody: !$this->isReplayableBody($body)
+            singleUseBody: !$this->isReplayableBody($body),
+            clock: $this->apiClient instanceof AbstractApiClient ? $this->apiClient->clock() : null,
+            sleeper: $this->apiClient instanceof AbstractApiClient ? $this->apiClient->sleeper() : null,
+            jitter: !$this->apiClient instanceof AbstractApiClient || $this->apiClient->usesJitter(),
         );
     }
 

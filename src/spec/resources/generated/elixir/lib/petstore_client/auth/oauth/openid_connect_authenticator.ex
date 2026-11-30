@@ -170,7 +170,13 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
       PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code_checked(
         self.delegate,
         code,
-        &validate_id_token(&1, nonce, issuer, client_id)
+        &validate_id_token(
+          &1,
+          nonce,
+          issuer,
+          client_id,
+          PetstoreClient.Clock.for_client(self.api_client)
+        )
       )
 
     Agent.update(
@@ -252,7 +258,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
 
   defp resolve_delegate(%__MODULE__{delegate: delegate, discovery_expiry: expiry} = self)
        when not is_nil(delegate) do
-    if expiry != nil and System.monotonic_time(:millisecond) < expiry do
+    if expiry != nil and PetstoreClient.Clock.for_client(self.api_client).monotonic_ms() < expiry do
       self
     else
       rediscover(self, delegate, self)
@@ -264,7 +270,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
       {delegate, expiry} when is_integer(expiry) ->
         cached = %{self | delegate: delegate, discovery_expiry: expiry}
 
-        if System.monotonic_time(:millisecond) < expiry do
+        if PetstoreClient.Clock.for_client(self.api_client).monotonic_ms() < expiry do
           cached
         else
           rediscover(self, delegate, cached)
@@ -404,7 +410,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
     response_headers = Map.get(response, :headers, %{}) || %{}
 
     expiry =
-      System.monotonic_time(:millisecond) +
+      PetstoreClient.Clock.for_client(self.api_client).monotonic_ms() +
         min(parse_max_age(response_headers), @max_discovery_max_age_seconds) * 1000
 
     issuer = if is_binary(discovery["issuer"]), do: discovery["issuer"], else: nil
@@ -418,10 +424,18 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   # without an id_token is not checked. The payload is decoded without
   # verifying the signature.
   @doc false
-  @spec validate_id_token(String.t() | nil, String.t() | nil, String.t() | nil, String.t()) :: :ok
-  def validate_id_token(nil, _nonce, _issuer, _client_id), do: :ok
+  @spec validate_id_token(
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil,
+          String.t(),
+          module()
+        ) :: :ok
+  def validate_id_token(id_token, nonce, issuer, client_id, clock \\ PetstoreClient.Clock.System)
 
-  def validate_id_token(id_token, nonce, issuer, client_id) do
+  def validate_id_token(nil, _nonce, _issuer, _client_id, _clock), do: :ok
+
+  def validate_id_token(id_token, nonce, issuer, client_id, clock) do
     claims = decode_id_token!(id_token)
 
     if nonce != nil and claims["nonce"] != nonce do
@@ -445,7 +459,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
 
     case claims["exp"] do
       exp when is_number(exp) ->
-        if System.os_time(:second) >= exp + @id_token_clock_skew_seconds do
+        if DateTime.to_unix(clock.now()) >= exp + @id_token_clock_skew_seconds do
           raise_id_token_error("The id_token has expired")
         end
 

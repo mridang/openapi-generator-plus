@@ -74,7 +74,7 @@ export class Letter {
    * field, a value of the wrong type, an unknown enum string, a malformed
    * date, UUID, URI or base64 value all fail here, loudly, and the checked
    * values are stored back in their final form (a Set for a `uniqueItems`
-   * array, a Buffer for a base64 string, a lower-case UUID).
+   * array, a Uint8Array for a base64 string, a lower-case UUID).
    *
    * @throws TypeError when the decoded value breaks the schema
    */
@@ -120,7 +120,7 @@ export class Letter {
   /**
    * Value-equality across all declared fields. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
-   * Buffers and Date values are compared structurally; nested model fields
+   * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a
    * recursive structural compare. Mirrors the value-equality exposed by the
    * other SDKs (node-model-equality). Decimal fields compare by numeric value.
@@ -174,8 +174,8 @@ export class Letter {
     ) {
       return (a as { equals(o: unknown): boolean }).equals(b);
     }
-    if (Buffer.isBuffer(a) && Buffer.isBuffer(b)) {
-      return a.equals(b);
+    if (a instanceof Uint8Array && b instanceof Uint8Array) {
+      return a.length === b.length && a.every((octet, i) => octet === b[i]);
     }
     if (a instanceof Date && b instanceof Date) {
       return a.getTime() === b.getTime();

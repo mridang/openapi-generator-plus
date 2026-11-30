@@ -9,6 +9,32 @@
 export type BodyStream =
   ReadableStream<Uint8Array> | AsyncIterable<Uint8Array | string>;
 
+/** The part of `node:fs` a file body uses. */
+interface NodeFs {
+  createReadStream(path: string): AsyncIterable<Uint8Array | string>;
+  promises: { stat(path: string): Promise<{ size: number }> };
+}
+
+/*
+ * node:fs is reached at run time and not imported, so that a browser bundle of the SDK resolves
+ * without Node built-ins. A CommonJS build has `require` and an ES module build has
+ * `process.getBuiltinModule`; a browser has neither, and this returns null there.
+ */
+function loadNodeFs(): NodeFs | null {
+  const proc = (
+    globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }
+  ).process;
+  const load = typeof require === "function" ? require : proc?.getBuiltinModule;
+  if (typeof load !== "function") {
+    return null;
+  }
+  try {
+    return load("node:fs") as NodeFs;
+  } catch {
+    return null;
+  }
+}
+
 /** Opens a fresh stream every time it is called. */
 export type BodyStreamFactory = () => BodyStream | Promise<BodyStream>;
 
@@ -224,7 +250,8 @@ export class BodySource {
    * with an `Error`) and closing what it returns never closes the stream that was passed to it.
    *
    * @returns the opened body
-   * @throws Error if a single-use body is opened a second time or a factory returned nothing
+   * @throws Error if a single-use body is opened a second time, a factory returned nothing, or a file
+   *   body is opened on a runtime without `node:fs`
    */
   async open(): Promise<OpenedBody> {
     switch (this.kind) {
@@ -237,12 +264,14 @@ export class BodySource {
         };
       }
       case "file": {
-        const { createReadStream } = await import("node:fs");
-        const { stat } = await import("node:fs/promises");
-        const size = (await stat(this.path as string)).size;
+        const fs = loadNodeFs();
+        if (fs === null) {
+          throw new Error("A file body requires a runtime with node:fs");
+        }
+        const size = (await fs.promises.stat(this.path as string)).size;
         this.fileSize = size;
         return BodySource.streamed(
-          createReadStream(this.path as string),
+          fs.createReadStream(this.path as string),
           size,
           true,
         );

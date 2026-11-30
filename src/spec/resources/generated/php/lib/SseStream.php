@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient;
 
+use Psr\Clock\ClockInterface;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\SerializationException;
@@ -85,6 +86,9 @@ final class SseStream implements \IteratorAggregate, \Stringable
         string $lastEventId,
         ?\Closure $pause,
         bool $singleUseBody,
+        private readonly ClockInterface $clock,
+        private readonly Sleeper $sleeper,
+        private readonly bool $jitter,
     ) {
         /* A single use body was read by the first request, so a reconnect has nothing to send. */
         $this->maxReconnects = $singleUseBody ? 0 : ($given->maxReconnects ?? ($hasBody ? 0 : 5));
@@ -93,9 +97,7 @@ final class SseStream implements \IteratorAggregate, \Stringable
         $this->lastEventId = $lastEventId;
         $this->current = $first;
         $this->parser = new EventStream($first, $this->maxEventBytes, $lastEventId);
-        $this->pause = $pause ?? static function (int $millis): void {
-            usleep($millis * 1000);
-        };
+        $this->pause = $pause ?? fn (int $millis) => $this->sleeper->sleep($millis / 1000.0);
     }
 
     /**
@@ -107,6 +109,7 @@ final class SseStream implements \IteratorAggregate, \Stringable
      * @param \Closure(int): void|null     $pause      waits for the given milliseconds; a seam for tests
      * @param bool                         $singleUseBody whether the request body can be read only once, so
      *                                                    the stream is never reconnected
+     * @param bool                         $jitter     whether the reconnect wait has up to 25% of jitter taken off
      *
      * @return SseStream<mixed>
      *
@@ -122,12 +125,30 @@ final class SseStream implements \IteratorAggregate, \Stringable
         string $path,
         ?\Closure $pause = null,
         bool $singleUseBody = false,
+        ?ClockInterface $clock = null,
+        ?Sleeper $sleeper = null,
+        bool $jitter = true,
     ): self {
         $given = $options ?? new StreamOptions();
         $lastEventId = $given->lastEventId ?? '';
         $first = self::connectTo($opener, $lastEventId, $method, $path);
 
-        return new self($opener, $decoder, $terminator, $given, $hasBody, $method, $path, $first, $lastEventId, $pause, $singleUseBody);
+        return new self(
+            $opener,
+            $decoder,
+            $terminator,
+            $given,
+            $hasBody,
+            $method,
+            $path,
+            $first,
+            $lastEventId,
+            $pause,
+            $singleUseBody,
+            $clock ?? new SystemClock(),
+            $sleeper ?? new SystemSleeper(),
+            $jitter,
+        );
     }
 
     /** The status of the response of the connection that is open. */
@@ -359,7 +380,7 @@ final class SseStream implements \IteratorAggregate, \Stringable
                 $this->reconnectDelay,
                 $this->serverRetry,
                 $this->retryAfterOf($cause),
-                mt_rand() / (mt_getrandmax() + 1)
+                $this->jitter ? mt_rand() / (mt_getrandmax() + 1) : 0.0
             ));
             try {
                 $next = self::connectTo($this->opener, $this->lastEventId, $this->method, $this->path);
@@ -402,6 +423,6 @@ final class SseStream implements \IteratorAggregate, \Stringable
             return null;
         }
 
-        return min(60, max(0, $at - time())) * 1000;
+        return min(60, max(0, $at - $this->clock->now()->getTimestamp())) * 1000;
     }
 }

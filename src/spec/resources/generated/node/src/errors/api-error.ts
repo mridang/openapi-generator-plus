@@ -9,6 +9,7 @@ import type { ClassConstructor } from "class-transformer";
 import { ObjectSerializer } from "../object-serializer.js";
 import { SerializationError } from "./serialization-error.js";
 import { OpenAPIError } from "./open-api-error.js";
+import { utf8ByteLength } from "../bytes.js";
 
 /**
  * Builds the error a response with a given status raises; see
@@ -423,8 +424,7 @@ export class ApiError<T = unknown> extends OpenAPIError {
     if (kept.length === body.length) {
       return escaped;
     }
-    const more =
-      Buffer.byteLength(body, "utf8") - Buffer.byteLength(kept, "utf8");
+    const more = utf8ByteLength(body) - utf8ByteLength(kept);
     return `${escaped}... (${more} more bytes)`;
   }
 }

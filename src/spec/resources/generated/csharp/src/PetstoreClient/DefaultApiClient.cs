@@ -76,6 +76,12 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     private readonly HttpClient _httpClient;
     private readonly TransportOptions _transportOptions;
 
+    /// <inheritdoc/>
+    public System.TimeProvider TimeProvider => _transportOptions.TimeProvider;
+
+    /// <inheritdoc/>
+    public bool Jitter => _transportOptions.Jitter;
+
     /// <summary>
     /// The SDK's configured JSON serializer. A multipart JSON model part MUST
     /// be serialized through this — not a bare
@@ -491,10 +497,12 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         return null;
     }
 
-    /// <summary>A random sample in [0, 1) for the backoff jitter.</summary>
-    internal static double Jitter()
+    /// <summary>A random sample in [0, 1) for the backoff jitter, or 0 when jitter is off.</summary>
+    internal static double JitterSample(bool enabled)
     {
-        return System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 1000) / 1000d;
+        return enabled
+            ? System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 1000) / 1000d
+            : 0d;
     }
 
     /// <summary>
@@ -746,7 +754,8 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             );
         CancellationToken timeoutToken = linkedSource.Token;
 
-        System.Diagnostics.Stopwatch elapsed = System.Diagnostics.Stopwatch.StartNew();
+        System.TimeProvider clock = _transportOptions.TimeProvider;
+        long started = clock.GetTimestamp();
         Dictionary<string, string> attemptHeaders = headers;
         bool canRetry = effectiveMaxRetries > 0 && IsReplayableBody(body);
         int attempt = 0;
@@ -766,8 +775,13 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 {
                     return result;
                 }
-                delay = RetryDelay(attempt, headersOf(result), DateTimeOffset.UtcNow, Jitter());
-                if (!FitsBudget(elapsed, delay, effectiveTimeout))
+                delay = RetryDelay(
+                    attempt,
+                    headersOf(result),
+                    clock.GetUtcNow(),
+                    JitterSample(_transportOptions.Jitter)
+                );
+                if (!FitsBudget(clock, started, delay, effectiveTimeout))
                 {
                     return result;
                 }
@@ -785,10 +799,10 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 delay = RetryDelay(
                     attempt,
                     new Dictionary<string, string>(),
-                    DateTimeOffset.UtcNow,
-                    Jitter()
+                    clock.GetUtcNow(),
+                    JitterSample(_transportOptions.Jitter)
                 );
-                if (!FitsBudget(elapsed, delay, effectiveTimeout))
+                if (!FitsBudget(clock, started, delay, effectiveTimeout))
                 {
                     throw;
                 }
@@ -796,7 +810,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
 
             try
             {
-                await Task.Delay(delay, timeoutToken).ConfigureAwait(false);
+                await Task.Delay(delay, clock, timeoutToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException ex)
                 when (timeoutSource?.IsCancellationRequested == true)
@@ -815,13 +829,15 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
 
     /// <summary>Whether waiting <paramref name="delay"/> still leaves time inside the end-to-end timeout.</summary>
     private static bool FitsBudget(
-        System.Diagnostics.Stopwatch elapsed,
+        System.TimeProvider clock,
+        long started,
         TimeSpan delay,
         int? effectiveTimeout
     )
     {
         return !effectiveTimeout.HasValue
-            || elapsed.Elapsed + delay < TimeSpan.FromMilliseconds(effectiveTimeout.Value);
+            || clock.GetElapsedTime(started) + delay
+                < TimeSpan.FromMilliseconds(effectiveTimeout.Value);
     }
 
     /// <summary>

@@ -35,6 +35,14 @@ public final class OAuth2TokenManager: @unchecked Sendable {
 
     private let lock = NSLock()
     private var apiClient: ApiClient?
+    /// The clock of the injected client, read on the uptime for every expiry.
+    private var clock: any SDKClock = SystemClock()
+
+    /// The clock of the injected client (the system clock before one is injected), for the
+    /// flows that wait on it, such as device flow polling.
+    var sdkClock: any SDKClock {
+        lock.withLock { clock }
+    }
     private var accessToken: String = ""
     private var _refreshToken: String = ""
     /// Cached token expiry on the ``MonotonicClock``, or `nil` when the token response omitted
@@ -62,6 +70,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     public func setApiClient(_ client: ApiClient) {
         lock.withLock {
             self.apiClient = client
+            self.clock = client.clock
         }
     }
 
@@ -125,7 +134,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
              * already taken off when the expiry was stored. */
             if !accessToken.isEmpty {
                 if let expiry = tokenExpiry {
-                    if MonotonicClock.now() < expiry {
+                    if clock.uptime().timeInterval < expiry {
                         return .cached(accessToken)
                     }
                 } else {
@@ -301,7 +310,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         lock.withLock {
             self.accessToken = result.accessToken
             self._refreshToken = result.refreshToken ?? ""
-            self.tokenExpiry = result.hasExpiresIn ? Self.expiry(for: result.expiresIn) : nil
+            self.tokenExpiry = result.hasExpiresIn
+                ? Self.expiry(for: result.expiresIn, now: clock.uptime().timeInterval) : nil
             self._exchanged = true
         }
     }
@@ -357,7 +367,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
          * lapsed instant in force, because a refresh only runs once the old
          * expiry has passed, and every following call would then run another
          * refresh grant. */
-        self.tokenExpiry = result.hasExpiresIn ? Self.expiry(for: result.expiresIn) : nil
+        self.tokenExpiry = result.hasExpiresIn
+            ? Self.expiry(for: result.expiresIn, now: clock.uptime().timeInterval) : nil
     }
 
     /// RFC 6749 section 5.1 says expires_in is a JSON number, but real-world
@@ -367,10 +378,10 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     /// (preferable to caching forever). One safety margin of
     /// `min(60, expires_in / 2)` seconds is taken off the real lifetime here
     /// and nowhere else, so a 60 second token is reused for 30 seconds.
-    static func expiry(for expiresIn: Int, now: TimeInterval = MonotonicClock.now()) -> TimeInterval {
+    static func expiry(for expiresIn: Int, now: TimeInterval) -> TimeInterval {
         if expiresIn > 0 {
             let lifetime = TimeInterval(expiresIn)
-            let margin = min(maxExpirySafetyMargin, lifetime / 2)
+            let margin = min(maxExpirySafetyMargin, (lifetime / 2).rounded(.up))
             return now + (lifetime - margin)
         }
         return now

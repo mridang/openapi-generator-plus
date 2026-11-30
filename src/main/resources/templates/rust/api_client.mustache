@@ -7,6 +7,7 @@ use std::pin::Pin;
 use crate::api_http_response::ApiHttpResponse;
 use crate::api_stream_response::ApiStreamResponse;
 use crate::body_source::BodySource;
+use crate::clock::{Clock, SystemClock};
 
 /// Represents the body of an HTTP request.
 ///
@@ -236,6 +237,18 @@ pub trait ApiClient: Send + Sync {
     /// returns `TransportOptions::max_retries`.
     fn max_retries(&self) -> u32 {
         0
+    }
+
+    /// The clock the SDK reads the time from and waits on. The default is the
+    /// system clock; `DefaultApiClient` returns `TransportOptions::clock`.
+    fn clock(&self) -> std::sync::Arc<dyn Clock> {
+        std::sync::Arc::new(SystemClock)
+    }
+
+    /// Whether a retry backoff takes up to 25% off its delay. The default is
+    /// `true`; `DefaultApiClient` returns `TransportOptions::jitter`.
+    fn jitter(&self) -> bool {
+        true
     }
 
     /// The end-to-end timeout of one call, which the retries of that call

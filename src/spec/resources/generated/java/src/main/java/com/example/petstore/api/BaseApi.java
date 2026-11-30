@@ -765,6 +765,8 @@ public abstract class BaseApi {
         body != null,
         (body instanceof BodySource source && !source.isReplayable())
             || (body instanceof Map<?, ?> && !replayableBody(body)),
+        apiClient.clock(),
+        apiClient.jitter(),
         method,
         requestPathOf(path));
   }
@@ -816,7 +818,7 @@ public abstract class BaseApi {
     } else {
       effectiveAuth = this.authenticator;
     }
-    final long callStartNanos = System.nanoTime();
+    final long callStartNanos = apiClient.clock().nanoTime();
     if (effectiveAuth != null) {
       for (Map.Entry<String, String> entry : effectiveAuth.getQueryParams().entrySet()) {
         queryParams.put(entry.getKey(), entry.getValue());
@@ -854,7 +856,7 @@ public abstract class BaseApi {
       /* A deadline spent while the credential was being obtained is a timeout: the
        * request never reaches the transport (misc030). */
       if (timeoutMillis != null
-          && System.nanoTime() - callStartNanos >= timeoutMillis * 1_000_000L) {
+          && apiClient.clock().nanoTime() - callStartNanos >= timeoutMillis * 1_000_000L) {
         throw new com.example.petstore.errors.NetworkTimeoutException(
             "The call timed out before it was sent",
             new java.util.concurrent.TimeoutException("deadline already passed"),

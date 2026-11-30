@@ -519,6 +519,8 @@ public abstract class BaseApi
             body is not null && !DefaultApiClient.IsReplayableBody(body),
             method,
             RequestPathOf(path),
+            ApiClient.TimeProvider,
+            ApiClient.Jitter,
             cancellationToken
         );
     }
@@ -835,9 +837,10 @@ public abstract class BaseApi
             return built;
         }
 
-        System.Diagnostics.Stopwatch callClock = System.Diagnostics.Stopwatch.StartNew();
+        long callClockStart = ApiClient.TimeProvider.GetTimestamp();
         Dictionary<string, string> headers = await BuildHeadersAsync(false).ConfigureAwait(false);
-        callClock.Stop();
+        long callElapsedMs = (long)
+            ApiClient.TimeProvider.GetElapsedTime(callClockStart).TotalMilliseconds;
 
         /* The call hook starts once per call, on the final header set and before
            anything is encoded or sent. An error it throws propagates unchanged and
@@ -1040,7 +1043,7 @@ public abstract class BaseApi
                    call that is already past its deadline never reaches the transport. Only the
                    credential wait is charged, so a call without credentials hands the transport its
                    timeout unchanged. */
-                long remaining = timeout.Value - callClock.ElapsedMilliseconds;
+                long remaining = timeout.Value - callElapsedMs;
                 if (remaining <= 0)
                 {
                     throw new NetworkTimeoutException("The call timed out before it was sent");

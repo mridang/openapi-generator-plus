@@ -16,6 +16,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   alias __MODULE__.MapAuth
   alias __MODULE__.NilContentTypeApiClient
   alias __MODULE__.OctetStreamApiClient
+  alias __MODULE__.RecordingClock
   alias __MODULE__.RecordingHook
   alias __MODULE__.ScriptedApiClient
   alias __MODULE__.TestAuthenticator
@@ -95,6 +96,28 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # `{RecordingHook, opts}`, where `opts` holds `:pid` and, as a test needs,
   # `:set` (headers to add), `:edit` (a function over the headers),
   # `:nothing` (return nil), `:start_raises` and `:finish_raises` (an exception).
+  defmodule RecordingClock do
+    @moduledoc false
+    # A clock that never waits: each sleep is recorded and moves its time on by the duration.
+    # It keeps its state in the calling process, so tests running at once do not share it.
+    @behaviour PetstoreClient.Clock
+
+    def sleeps, do: Process.get({__MODULE__, :sleeps}, [])
+
+    @impl true
+    def now, do: DateTime.add(~U[2024-01-01 00:00:00Z], div(monotonic_ms(), 1000), :second)
+
+    @impl true
+    def monotonic_ms, do: Process.get({__MODULE__, :elapsed}, 0)
+
+    @impl true
+    def sleep(milliseconds) do
+      Process.put({__MODULE__, :elapsed}, monotonic_ms() + milliseconds)
+      Process.put({__MODULE__, :sleeps}, sleeps() ++ [milliseconds])
+      :ok
+    end
+  end
+
   defmodule RecordingHook do
     @behaviour PetstoreClient.CallHook
 
@@ -4631,11 +4654,10 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   test "bhv retries 026 waits for a Retry After given in seconds" do
-    state = retry_state([{429, [{"retry-after", "1"}]}, 200])
-    started = System.monotonic_time(:millisecond)
+    state = retry_state([{429, [{"retry-after", "1"}]}, 200], clock: RecordingClock)
 
     assert {:ok, _} = get_thing(state)
-    assert System.monotonic_time(:millisecond) - started >= 1_000
+    assert RecordingClock.sleeps() == [1_000]
     assert length(attempts()) == 2
   end
 
@@ -5090,12 +5112,12 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   test "bhv retries 029 falls back to the backoff when Retry After is not understood" do
-    state = retry_state([{503, [{"retry-after", "soon"}]}, 200])
-    started = System.monotonic_time(:millisecond)
+    state =
+      retry_state([{503, [{"retry-after", "soon"}]}, 200], clock: RecordingClock, jitter: false)
 
     assert {:ok, _} = get_thing(state)
     assert length(attempts()) == 2
-    assert System.monotonic_time(:millisecond) - started >= 375
+    assert RecordingClock.sleeps() == [500]
   end
 
   test "bhv transport 059 authenticating proxy refuses a request without credentials" do

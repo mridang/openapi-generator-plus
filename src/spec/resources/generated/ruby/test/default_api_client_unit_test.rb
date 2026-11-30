@@ -47,11 +47,51 @@ def multipart_bytes(body)
   body.read
 end
 
+# A client that pushes +true+ into +closes+ each time it releases the connection
+# it built, which is when that connection is closed. A connection the caller
+# supplied is never released, so it never reaches +closes+. With +stubs+ the
+# client builds its connection on the test adapter instead of the network.
+class ReleaseRecordingApiClient < Petstore::Client::DefaultApiClient
+  def initialize(transport_options = nil, closes: [], stubs: nil)
+    super(transport_options)
+    @closes = closes
+    @stubs = stubs
+  end
+
+  private
+
+  def build_connection
+    return super unless @stubs
+
+    Faraday.new('http://localhost') { |f| f.adapter :test, @stubs }
+  end
+
+  def release_connection
+    built = @connection
+    super
+    @closes << true if built
+  end
+end
+
 describe 'DefaultApiClientUnit' do
   parallelize_me!
 
-  def stub_connection(stubs)
-    Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
+  def stub_connection(stubs, klass = Faraday::Connection)
+    klass.new('http://localhost') { |f| f.adapter :test, stubs }
+  end
+
+  # The given transport options with +connection+ set, so the client sends
+  # through that Faraday connection instead of building its own.
+  def with_connection(connection, options = Petstore::Client::TransportOptions.builder.build)
+    Petstore::Client::TransportOptions.new(
+      verify_ssl: options.verify_ssl, ca_cert_path: options.ca_cert_path, proxy: options.proxy,
+      timeout: options.timeout, follow_redirects: options.follow_redirects,
+      max_redirects: options.max_redirects, user_agent: options.user_agent,
+      default_headers: options.default_headers, inject_request_id: options.inject_request_id,
+      max_retries: options.max_retries, connection: connection, idle_timeout: options.idle_timeout,
+      max_response_bytes: options.max_response_bytes, content_decoders: options.content_decoders,
+      cancellation_token: options.cancellation_token
+    )
   end
 
   # Options that send every request once, for tests that expect one failure.
@@ -110,10 +150,8 @@ describe 'DefaultApiClientUnit' do
         end
       end
       headers = declared ? { 'Content-Type' => declared } : {}
-      client = Petstore::Client::DefaultApiClient.new
-      client.stub(:build_connection, stub_connection(stubs)) do
-        client.send_request(:POST, 'http://localhost/upload', headers, { 'field' => 'value' })
-      end
+      client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+      client.send_request(:POST, 'http://localhost/upload', headers, { 'field' => 'value' })
 
       _(sent).must_match(/\A#{Regexp.escape(expected.to_s)}; boundary=/)
     end
@@ -141,12 +179,10 @@ describe 'DefaultApiClientUnit' do
       seen = [env.method, env.body]
       [200, { 'content-type' => 'text/plain' }, 'found']
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:QUERY, 'http://localhost/search', {}, 'q=1')
-      _(resp.status_code).must_equal 200
-      _(resp.body).must_equal 'found'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    resp = client.send_request(:QUERY, 'http://localhost/search', {}, 'q=1')
+    _(resp.status_code).must_equal 200
+    _(resp.body).must_equal 'found'
     _(seen).must_equal [:query, 'q=1']
   end
 
@@ -159,10 +195,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_headers({ 'x-token' => 'default' }).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/echo', { 'X-Token' => 'caller' }, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/echo', { 'X-Token' => 'caller' }, nil)
     _(seen.values).must_equal ['caller']
   end
 
@@ -175,10 +209,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_headers({ 'x-token' => 'default' }).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/echo', { 'X-Token' => 'caller' }, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/echo', { 'X-Token' => 'caller' }, nil)
     _(seen.values).must_equal ['caller']
   end
 
@@ -193,11 +225,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Token' => 'default' }).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/echo', {}, nil, no_default_headers: true)
-      client.send_request(:GET, 'http://localhost/echo', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/echo', {}, nil, no_default_headers: true)
+    client.send_request(:GET, 'http://localhost/echo', {}, nil)
 
     _(seen.first).wont_include 'x-token'
     _(seen.last['x-token']).must_equal 'default'
@@ -213,11 +243,9 @@ describe 'DefaultApiClientUnit' do
     end
     transport = Petstore::Client::TransportOptions.builder
       .default_headers({ 'X-Token' => 'default' }).user_agent('sdk-ua/1').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/echo', { 'Accept' => 'application/json' }, nil,
-                          no_default_headers: true)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/echo', { 'Accept' => 'application/json' }, nil,
+                        no_default_headers: true)
     _(seen).wont_include 'x-token'
     _(seen['user-agent']).must_equal 'sdk-ua/1'
     _(seen['accept']).must_equal 'application/json'
@@ -231,10 +259,8 @@ describe 'DefaultApiClientUnit' do
         [200, {}, 'ok']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection_with_query_encoder(stubs)) do
-      client.send_request('GET', "http://localhost/echo?#{query}", {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection_with_query_encoder(stubs)))
+    client.send_request('GET', "http://localhost/echo?#{query}", {}, nil)
     sent
   end
 
@@ -281,30 +307,25 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/echo') { [200, { 'content-type' => 'application/json' }, '{"method":"GET"}'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/echo', {}, nil)
-      _(response.status_code).must_equal 200
-      body = JSON.parse(response.body)
-      _(body['method']).must_equal 'GET'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/echo', {}, nil)
+    _(response.status_code).must_equal 200
+    body = JSON.parse(response.body)
+    _(body['method']).must_equal 'GET'
     stubs.verify_stubbed_calls
   end
 
   it 'bhv_transport_082 a client built with default configuration or only a timeout completes a request' do
-    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
-      stub.get('/echo') { [200, { 'content-type' => 'application/json' }, '{"method":"GET"}'] }
-    end
+    chasm_url = ENV.fetch('CHASM_HTTP_URL')
     clients = [
       Petstore::Client::DefaultApiClient.new,
       Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(5000).build)
     ]
     clients.each do |client|
-      client.stub(:build_connection, stub_connection(stubs)) do
-        response = client.send_request('GET', 'http://localhost/echo', {}, nil)
-        _(response.status_code).must_equal 200
-        _(JSON.parse(response.body)['method']).must_equal 'GET'
-      end
+      response = client.send_request('GET', "#{chasm_url}/test/echo", {}, nil)
+      _(response.status_code).must_equal 200
+    ensure
+      client.close
     end
   end
 
@@ -312,14 +333,12 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/echo') { [200, {}, '{"method":"POST","body":"{key}"}'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      headers = { 'Content-Type' => 'application/json' }
-      response = client.send_request('POST', 'http://localhost/echo', headers, '{"key":"value"}')
-      _(response.status_code).must_equal 200
-      _(response.body).must_include 'POST'
-      _(response.body).must_include 'key'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    headers = { 'Content-Type' => 'application/json' }
+    response = client.send_request('POST', 'http://localhost/echo', headers, '{"key":"value"}')
+    _(response.status_code).must_equal 200
+    _(response.body).must_include 'POST'
+    _(response.body).must_include 'key'
     stubs.verify_stubbed_calls
   end
 
@@ -327,13 +346,11 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/raw') { [201, { 'x-raw' => 'yes' }, 'raw-body'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/raw', {}, nil)
-      _(response.status_code).must_equal 201
-      _(response.body).must_equal 'raw-body'
-      _(response.headers['x-raw']).must_equal 'yes'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/raw', {}, nil)
+    _(response.status_code).must_equal 201
+    _(response.body).must_equal 'raw-body'
+    _(response.headers['x-raw']).must_equal 'yes'
     stubs.verify_stubbed_calls
   end
 
@@ -341,12 +358,10 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/names') { [200, { 'X-Mixed-Case' => 'v' }, 'ok'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/names', {}, nil)
-      _(response.headers['x-mixed-case']).must_equal 'v'
-      _(response.headers.keys.grep(/[A-Z]/)).must_be_empty
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/names', {}, nil)
+    _(response.headers['x-mixed-case']).must_equal 'v'
+    _(response.headers.keys.grep(/[A-Z]/)).must_be_empty
     stubs.verify_stubbed_calls
   end
 
@@ -354,11 +369,9 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/echo') { [200, { 'x-test-header' => 'test-value' }, 'ok'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/echo', {}, nil)
-      _(response.headers['x-test-header']).must_equal 'test-value'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/echo', {}, nil)
+    _(response.headers['x-test-header']).must_equal 'test-value'
     stubs.verify_stubbed_calls
   end
 
@@ -366,12 +379,10 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/not-found') { [404, {}, 'not found'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/not-found', {}, nil)
-      _(response.status_code).must_equal 404
-      _(response.body).must_equal 'not found'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/not-found', {}, nil)
+    _(response.status_code).must_equal 404
+    _(response.body).must_equal 'not found'
     stubs.verify_stubbed_calls
   end
 
@@ -379,12 +390,10 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.put('/echo') { [200, {}, '{"method":"PUT"}'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('PUT', 'http://localhost/echo', {}, 'update')
-      _(response.status_code).must_equal 200
-      _(response.body).must_include 'PUT'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('PUT', 'http://localhost/echo', {}, 'update')
+    _(response.status_code).must_equal 200
+    _(response.body).must_include 'PUT'
     stubs.verify_stubbed_calls
   end
 
@@ -392,12 +401,10 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.delete('/echo') { [200, {}, '{"method":"DELETE"}'] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('DELETE', 'http://localhost/echo', {}, nil)
-      _(response.status_code).must_equal 200
-      _(response.body).must_include 'DELETE'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('DELETE', 'http://localhost/echo', {}, nil)
+    _(response.status_code).must_equal 200
+    _(response.body).must_include 'DELETE'
     stubs.verify_stubbed_calls
   end
 
@@ -407,13 +414,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/vnd.api+json' }, '{"format":"vendor"}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/vendor-json', {}, nil)
-      _(response.status_code).must_equal 200
-      body = JSON.parse(response.body)
-      _(body['format']).must_equal 'vendor'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/vendor-json', {}, nil)
+    _(response.status_code).must_equal 200
+    body = JSON.parse(response.body)
+    _(body['format']).must_equal 'vendor'
     stubs.verify_stubbed_calls
   end
 
@@ -423,13 +428,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'x-custom-value' => 'val1, val2' }, 'ok']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/multi-header', {}, nil)
-      _(response.status_code).must_equal 200
-      _(response.headers['x-custom-value']).must_include 'val1'
-      _(response.headers['x-custom-value']).must_include 'val2'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/multi-header', {}, nil)
+    _(response.status_code).must_equal 200
+    _(response.headers['x-custom-value']).must_include 'val1'
+    _(response.headers['x-custom-value']).must_include 'val2'
     stubs.verify_stubbed_calls
   end
 
@@ -442,10 +445,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.user_agent('MyApp/1.0').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(captured_ua).must_equal 'MyApp/1.0'
     stubs.verify_stubbed_calls
   end
@@ -459,10 +460,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.user_agent('').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(captured_ua).must_equal ''
   end
 
@@ -474,10 +473,8 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(captured_ua).wont_be_nil
     _(captured_ua).wont_be_empty
     stubs.verify_stubbed_calls
@@ -492,10 +489,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.inject_request_id(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(captured_id).wont_be_nil
     _(captured_id).must_match(/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/)
     stubs.verify_stubbed_calls
@@ -510,10 +505,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.inject_request_id(false).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(captured_headers).wont_be_nil
     _(captured_headers.key?('X-Request-ID')).must_equal false
     stubs.verify_stubbed_calls
@@ -528,10 +521,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.inject_request_id(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', { 'X-Request-ID' => 'caller-id' }, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', { 'X-Request-ID' => 'caller-id' }, nil)
     _(captured_id).must_equal 'caller-id'
     stubs.verify_stubbed_calls
   end
@@ -549,11 +540,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.inject_request_id(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(captured_ids.length).must_equal 2
     _(captured_ids[0]).wont_equal captured_ids[1]
   end
@@ -569,10 +558,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.inject_request_id(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      3.times { client.send_request('GET', 'http://localhost/test', {}, nil) }
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    3.times { client.send_request('GET', 'http://localhost/test', {}, nil) }
     _(ids.length).must_equal 3
     _(ids.uniq.length).must_equal 3
   end
@@ -586,10 +573,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.inject_request_id(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(sent).wont_be_nil
     _(sent).wont_be_empty
   end
@@ -603,10 +588,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_header('X-Team', 'core').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(sent).must_equal 'core'
   end
 
@@ -619,10 +602,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_header('X-Custom', 'custom-value').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(captured_value).must_equal 'custom-value'
     stubs.verify_stubbed_calls
   end
@@ -636,10 +617,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_header('Accept', 'text/plain').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', { 'Accept' => 'application/json' }, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', { 'Accept' => 'application/json' }, nil)
     _(captured_accept).must_equal 'application/json'
     stubs.verify_stubbed_calls
   end
@@ -653,10 +632,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_header('Accept-Language', 'en').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', { 'Accept-Language' => 'fr' }, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request('GET', 'http://localhost/test', { 'Accept-Language' => 'fr' }, nil)
     _(seen).must_equal ['fr']
     stubs.verify_stubbed_calls
   end
@@ -668,7 +645,7 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new
     io = StringIO.new('payload')
     assert_raises(ArgumentError) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
+      client.send_request('POST', 'http://localhost/upload', {}, { "a\r\nX-Injected: yes" => Petstore::Client::BodySource.once(io) })
     end
     ["a\r\nb", "a\nb", "a\0b"].each do |bad|
       _(proc { multipart_bytes(client.send(:build_multipart_body, { bad => 'v' }, 'b')) }).must_raise ArgumentError
@@ -681,7 +658,7 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new
     io = StringIO.new('payload')
     assert_raises(ArgumentError) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
+      client.send_request('POST', 'http://localhost/upload', {}, { "a\r\nX-Injected: yes" => Petstore::Client::BodySource.once(io) })
     end
   end
 
@@ -690,7 +667,7 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new
     io = StringIO.new('payload')
     assert_raises(ArgumentError) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
+      client.send_request('POST', 'http://localhost/upload', {}, { "a\0b.txt" => Petstore::Client::BodySource.once(io) })
     end
   end
 
@@ -710,10 +687,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('payload')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'a"b.txt' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'a"b.txt' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'filename="a\\"b.txt"'
     stubs.verify_stubbed_calls
   end
@@ -723,11 +698,9 @@ describe 'DefaultApiClientUnit' do
       stub.post('/upload') { raise Faraday::ConnectionFailed, 'connection refused' }
     end
     io = StringIO.new('payload')
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      assert_raises(Petstore::Client::Errors::NetworkError) do
-        client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-      end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    assert_raises(Petstore::Client::Errors::NetworkError) do
+      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
     end
     _(io.closed?).must_equal false
     stubs.verify_stubbed_calls
@@ -739,10 +712,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('payload')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
     _(io.closed?).must_equal false
     stubs.verify_stubbed_calls
   end
@@ -757,10 +728,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('payload')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { '日本.pdf' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include "filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf"
     stubs.verify_stubbed_calls
@@ -776,10 +745,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('payload')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { '日本.pdf' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include "filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf"
     stubs.verify_stubbed_calls
@@ -816,11 +783,9 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      # 'café' is a plain scalar form field whose NAME is non-ASCII.
-      client.send_request('POST', 'http://localhost/upload', {}, { 'café' => 'value' })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    # 'café' is a plain scalar form field whose NAME is non-ASCII.
+    client.send_request('POST', 'http://localhost/upload', {}, { 'café' => 'value' })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::UTF_8)
     _(body_str).must_include 'name="café"'
     # The raw UTF-8 bytes for 'é' (0xC3 0xA9) must be present unmangled.
@@ -838,11 +803,9 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      # 'café' is a plain scalar form field whose NAME is non-ASCII.
-      client.send_request('POST', 'http://localhost/upload', {}, { 'café' => 'value' })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    # 'café' is a plain scalar form field whose NAME is non-ASCII.
+    client.send_request('POST', 'http://localhost/upload', {}, { 'café' => 'value' })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::UTF_8)
     _(body_str).must_include 'name="café"'
     # The raw UTF-8 bytes for 'é' (0xC3 0xA9) must be present unmangled.
@@ -874,10 +837,8 @@ describe 'DefaultApiClientUnit' do
       is_enabled: true,
       recorded_at: Time.utc(2020, 1, 2, 3, 4, 5, 123_000)
     )
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'metadata' => metadata })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'metadata' => metadata })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::UTF_8)
     # Wire property names, not the snake_case Ruby attribute names.
     _(body_str).must_include '"isEnabled":true'
@@ -903,10 +864,8 @@ describe 'DefaultApiClientUnit' do
       is_enabled: true,
       recorded_at: Time.utc(2020, 1, 2, 3, 4, 5, 123_000)
     )
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'metadata' => metadata })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'metadata' => metadata })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::UTF_8)
     # Wire property names, not the snake_case Ruby attribute names.
     _(body_str).must_include '"isEnabled":true'
@@ -935,10 +894,8 @@ describe 'DefaultApiClientUnit' do
       'shade' => 'red',
       'meta' => MultipartModelPart.new(is_enabled: true)
     }
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, form)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, form)
     parts = captured_body.to_s.dup.force_encoding(Encoding::UTF_8).split(/--[0-9a-f-]{36}(?:--)?\r\n/).reject(&:empty?)
     _(parts.first(4)).must_equal [
       "Content-Disposition: form-data; name=\"flag\"\r\n\r\ntrue\r\n",
@@ -965,10 +922,8 @@ describe 'DefaultApiClientUnit' do
       'shade' => 'red',
       'meta' => MultipartModelPart.new(is_enabled: true)
     }
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, form)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, form)
     parts = captured_body.to_s.dup.force_encoding(Encoding::UTF_8).split(/--[0-9a-f-]{36}(?:--)?\r\n/).reject(&:empty?)
     _(parts.first(4)).must_equal [
       "Content-Disposition: form-data; name=\"flag\"\r\n\r\ntrue\r\n",
@@ -992,10 +947,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new("\x89PNG\r\n".b)
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'pic.png' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: image/png'
     stubs.verify_stubbed_calls
   end
@@ -1010,10 +963,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new("\x89PNG\r\n".b)
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'pic.png' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'pic.png' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include "Content-Disposition: form-data; name=\"pic.png\"; filename=\"pic.png\"\r\nContent-Type: image/png\r\n\r\n"
     stubs.verify_stubbed_calls
   end
@@ -1028,10 +979,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('PDF-bytes')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'doc.pdf' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: application/pdf'
     stubs.verify_stubbed_calls
   end
@@ -1052,10 +1001,8 @@ describe 'DefaultApiClientUnit' do
       end
       require 'stringio'
       io = StringIO.new('bytes')
-      client = Petstore::Client::DefaultApiClient.new
-      client.stub(:build_connection, stub_connection(stubs)) do
-        client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-      end
+      client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+      client.send_request('POST', 'http://localhost/upload', {}, { filename => Petstore::Client::BodySource.once(io) })
       _(captured_body.to_s).must_include "Content-Type: #{mime}"
       stubs.verify_stubbed_calls
     end
@@ -1071,10 +1018,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('bytes')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob.xyzunknown' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
   end
@@ -1089,10 +1034,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('bytes')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob.xyzunknown' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
   end
@@ -1107,10 +1050,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new("\x00\x01\x02".b)
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
@@ -1132,10 +1073,8 @@ describe 'DefaultApiClientUnit' do
     require 'stringio'
     # Raw binary bytes (0x00, 0x01, 0x02), an IO with no #path => no filename.
     io = StringIO.new("\x00\x01\x02".b)
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include 'Content-Disposition: form-data; name="file"; filename="file"'
     _(body_str).must_include 'Content-Type: application/octet-stream'
@@ -1167,10 +1106,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new("\x89PNG\r\n".b)
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'PHOTO.PNG' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: image/png'
     stubs.verify_stubbed_calls
   end
@@ -1185,10 +1122,8 @@ describe 'DefaultApiClientUnit' do
     end
     require 'stringio'
     io = StringIO.new('bytes')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'anim.gif' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: image/gif'
     stubs.verify_stubbed_calls
   end
@@ -1198,11 +1133,9 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/bin') { [200, { 'content-type' => 'application/octet-stream' }, bytes] }
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/bin', {}, nil)
-      _(response.body).must_equal Base64.strict_encode64(bytes)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/bin', {}, nil)
+    _(response.body).must_equal Base64.strict_encode64(bytes)
     stubs.verify_stubbed_calls
   end
 
@@ -1220,11 +1153,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain; charset=Shift_JIS' }, "\x82\xA0".b]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/shift-jis', {}, nil)
-      _(response.body).must_equal "\u3042"
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/shift-jis', {}, nil)
+    _(response.body).must_equal "\u3042"
     stubs.verify_stubbed_calls
   end
 
@@ -1234,11 +1165,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain; charset=Shift_JIS' }, "\x82\xA0".b]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/shift-jis', {}, nil)
-      _(response.body).must_equal "\u3042"
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/shift-jis', {}, nil)
+    _(response.body).must_equal "\u3042"
     stubs.verify_stubbed_calls
   end
 
@@ -1248,12 +1177,10 @@ describe 'DefaultApiClientUnit' do
         [400, { 'content-type' => 'text/plain; charset=ISO-8859-1' }, "caf\xE9".b]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/latin1-error', {}, nil)
-      _(response.body.encoding).must_equal Encoding::UTF_8
-      _(response.body).must_equal 'café'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/latin1-error', {}, nil)
+    _(response.body.encoding).must_equal Encoding::UTF_8
+    _(response.body).must_equal 'café'
     stubs.verify_stubbed_calls
   end
 
@@ -1265,10 +1192,8 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json' }, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/test/echo', { 'Content-Type' => 'multipart/form-data' }, { 'file' => 'file content' })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/test/echo', { 'Content-Type' => 'multipart/form-data' }, { 'file' => 'file content' })
     _(captured.to_s).must_include 'file content'
   end
 
@@ -1278,12 +1203,10 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain; charset=ISO-8859-1' }, "\xE9".b]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/latin1', {}, nil)
-      _(response.body.encoding).must_equal Encoding::UTF_8
-      _(response.body).must_equal 'é'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/latin1', {}, nil)
+    _(response.body.encoding).must_equal Encoding::UTF_8
+    _(response.body).must_equal 'é'
     stubs.verify_stubbed_calls
   end
 
@@ -1293,11 +1216,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'héllo']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/no-charset', {}, nil)
-      _(response.body).must_equal 'héllo'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/no-charset', {}, nil)
+    _(response.body).must_equal 'héllo'
     stubs.verify_stubbed_calls
   end
 
@@ -1307,11 +1228,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain; charset=not-a-real-charset' }, 'hello']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/bogus', {}, nil)
-      _(response.body).must_equal 'hello'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/bogus', {}, nil)
+    _(response.body).must_equal 'hello'
     stubs.verify_stubbed_calls
   end
 
@@ -1330,17 +1249,15 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain; charset=utf-16' }, be_bytes]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/utf16', {}, nil)
-      _(response.body.encoding).must_equal Encoding::UTF_8
-      _(response.body).must_equal 'Tag'
-      # Proves the big-endian choice: the same bytes read little-endian
-      # would decode to "吀愀最", never to "Tag".
-      le_decoded = be_bytes.dup.force_encoding(Encoding::UTF_16LE)
-                           .encode(Encoding::UTF_8)
-      _(le_decoded).wont_equal 'Tag'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/utf16', {}, nil)
+    _(response.body.encoding).must_equal Encoding::UTF_8
+    _(response.body).must_equal 'Tag'
+    # Proves the big-endian choice: the same bytes read little-endian
+    # would decode to "吀愀最", never to "Tag".
+    le_decoded = be_bytes.dup.force_encoding(Encoding::UTF_16LE)
+                         .encode(Encoding::UTF_8)
+    _(le_decoded).wont_equal 'Tag'
     stubs.verify_stubbed_calls
   end
 
@@ -1354,11 +1271,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain; charset=utf-16' }, le_bom_bytes]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/utf16-le', {}, nil)
-      _(response.body).must_equal 'Hi'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/utf16-le', {}, nil)
+    _(response.body).must_equal 'Hi'
     stubs.verify_stubbed_calls
   end
 
@@ -1369,11 +1284,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain; charset=utf-16' }, le_bom_bytes]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/utf16-bom', {}, nil)
-      _(response.body).must_equal 'Tag'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/utf16-bom', {}, nil)
+    _(response.body).must_equal 'Tag'
     stubs.verify_stubbed_calls
   end
 
@@ -1385,10 +1298,8 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/test', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('GET', 'http://localhost/test', {}, nil)
     _(sent).must_be_nil
   end
 
@@ -1405,15 +1316,13 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:POST, 'http://localhost/token', {}, 'grant_type=client_credentials', no_redirect: true)
-      # The 3xx surfaces to the caller verbatim and the redirect target is
-      # never hit -- the token manager inspects/rejects the 3xx itself.
-      _(resp.status_code).must_equal 308
-      _(resp.headers['location']).must_equal 'https://attacker.example.com/steal'
-      _(follow_up_hit).must_equal false
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    resp = client.send_request(:POST, 'http://localhost/token', {}, 'grant_type=client_credentials', no_redirect: true)
+    # The 3xx surfaces to the caller verbatim and the redirect target is
+    # never hit -- the token manager inspects/rejects the 3xx itself.
+    _(resp.status_code).must_equal 308
+    _(resp.headers['location']).must_equal 'https://attacker.example.com/steal'
+    _(follow_up_hit).must_equal false
   end
 
   it 'bhv_redirects_021 a 307 is returned verbatim when redirects are turned off for the call' do
@@ -1422,11 +1331,9 @@ describe 'DefaultApiClientUnit' do
         [307, { 'location' => 'https://attacker.example.com/steal' }, '']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:POST, 'http://localhost/token', {}, 'client_id=abc&client_secret=xyz', no_redirect: true)
-      _(resp.status_code).must_equal 307
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    resp = client.send_request(:POST, 'http://localhost/token', {}, 'client_id=abc&client_secret=xyz', no_redirect: true)
+    _(resp.status_code).must_equal 307
   end
 
   it 'bhv_redirects_014 no redirect false follows redirects as before' do
@@ -1435,11 +1342,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json' }, '{"access_token":"ok"}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:POST, 'http://localhost/token', {}, 'grant_type=client_credentials', no_redirect: true)
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    resp = client.send_request(:POST, 'http://localhost/token', {}, 'grant_type=client_credentials', no_redirect: true)
+    _(resp.status_code).must_equal 200
   end
 
   # ── Bucket 3.3: refuse body replay on HTTPS -> HTTP downgrade ──
@@ -1456,17 +1361,15 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-      end
-      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
-      # A refused redirect is a response that could not be used: an
-      # ApiError with the 3xx status, never a NetworkError.
-      _(err).must_be_instance_of Petstore::Client::Errors::ApiError
-      _(err.status_code).must_equal 307
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
     end
+    _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+    # A refused redirect is a response that could not be used: an
+    # ApiError with the 3xx status, never a NetworkError.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    _(err.status_code).must_equal 307
     _(call_count).must_equal 1
   end
 
@@ -1482,12 +1385,10 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:POST, 'https://localhost/r', {}, nil)
-      _(resp.status_code).must_equal 200
-      _(resp.body).must_equal 'ok'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:POST, 'https://localhost/r', {}, nil)
+    _(resp.status_code).must_equal 200
+    _(resp.body).must_equal 'ok'
   end
 
   it 'bhv_redirects_038 a 307 or 308 redirect keeps the method and resends the original body with its Content Type' do
@@ -1504,11 +1405,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:POST, 'http://localhost/r', { 'Content-Type' => 'application/json' }, '{"a":1}')
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:POST, 'http://localhost/r', { 'Content-Type' => 'application/json' }, '{"a":1}')
+    _(resp.status_code).must_equal 200
     _(seen).must_equal ['{"a":1}', 'application/json']
   end
 
@@ -1525,12 +1424,10 @@ describe 'DefaultApiClientUnit' do
         end
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-      client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection(stubs)) do
-        resp = client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
-        _(resp.status_code).must_equal 200
-        _(resp.body).must_equal 'ok'
-      end
+      client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+      resp = client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
+      _(resp.status_code).must_equal 200
+      _(resp.body).must_equal 'ok'
     end
   end
 
@@ -1547,10 +1444,8 @@ describe 'DefaultApiClientUnit' do
         end
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-      client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection(stubs)) do
-        client.send_request(:POST, 'http://localhost/r', {}, nil)
-      end
+      client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+      client.send_request(:POST, 'http://localhost/r', {}, nil)
       _(seen).wont_include 'content-length'
       _(seen).wont_include 'content-type'
     end
@@ -1569,10 +1464,8 @@ describe 'DefaultApiClientUnit' do
         end
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-      client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection(stubs)) do
-        client.send_request(:POST, 'http://localhost/r', {}, nil)
-      end
+      client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+      client.send_request(:POST, 'http://localhost/r', {}, nil)
       _(seen).wont_include 'content-length'
       _(seen).wont_include 'content-type'
     end
@@ -1590,10 +1483,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:POST, 'http://localhost/r', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:POST, 'http://localhost/r', {}, nil)
     _(seen).must_equal [:post, '0']
   end
 
@@ -1609,11 +1500,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/a/b', {}, nil)
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/a/b', {}, nil)
+    _(resp.status_code).must_equal 200
     _(seen).must_equal '/a/c/d'
   end
 
@@ -1633,11 +1522,9 @@ describe 'DefaultApiClientUnit' do
       f.adapter :test, stubs
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, conn) do
-      resp = client.send_request(:GET, 'http://localhost/start', { 'Authorization' => 'Bearer caller' }, nil)
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(conn, transport))
+    resp = client.send_request(:GET, 'http://localhost/start', { 'Authorization' => 'Bearer caller' }, nil)
+    _(resp.status_code).must_equal 200
     _(seen).wont_include 'authorization'
     _(conn.proxy.uri.host).must_equal 'proxy.example'
   end
@@ -1652,11 +1539,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
+    _(resp.status_code).must_equal 200
   end
 
   # ── Bucket 3: redirect-exhaustion raises loudly ──
@@ -1674,17 +1559,15 @@ describe 'DefaultApiClientUnit' do
       .follow_redirects(true)
       .max_redirects(2)
       .build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request(:GET, 'http://localhost/loop', {}, nil)
-      end
-      _(err.detail_message).must_equal 'Too many redirects (exceeded 2)'
-      # A refused redirect is a response that could not be used: an
-      # ApiError with the 3xx status, never a NetworkError.
-      _(err).must_be_instance_of Petstore::Client::Errors::ApiError
-      _(err.status_code).must_equal 302
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request(:GET, 'http://localhost/loop', {}, nil)
     end
+    _(err.detail_message).must_equal 'Too many redirects (exceeded 2)'
+    # A refused redirect is a response that could not be used: an
+    # ApiError with the 3xx status, never a NetworkError.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    _(err.status_code).must_equal 302
   end
 
   it 'bhv_redirects_023 returns the last 3xx without a Location when the redirect budget is used up' do
@@ -1693,12 +1576,10 @@ describe 'DefaultApiClientUnit' do
       stub.get('/b') { [302, { 'content-type' => 'text/plain' }, 'terminal'] }
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).max_redirects(1).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/a', {}, nil)
-      _(resp.status_code).must_equal 302
-      _(resp.body).must_equal 'terminal'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/a', {}, nil)
+    _(resp.status_code).must_equal 302
+    _(resp.body).must_equal 'terminal'
   end
 
   it 'bhv_redirects_031 a 3xx response without a Location header is returned unchanged instead of failing' do
@@ -1706,12 +1587,10 @@ describe 'DefaultApiClientUnit' do
       stub.get('/moved') { [302, { 'content-type' => 'text/plain' }, 'moved body'] }
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).max_redirects(0).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
-      _(resp.status_code).must_equal 302
-      _(resp.body).must_equal 'moved body'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
+    _(resp.status_code).must_equal 302
+    _(resp.body).must_equal 'moved body'
   end
 
   it 'bhv_misc_225 a 3xx response with no Location header is returned to the caller as the final response' do
@@ -1719,12 +1598,10 @@ describe 'DefaultApiClientUnit' do
       stub.get('/moved') { [302, { 'location' => '', 'content-type' => 'text/plain' }, 'moved body'] }
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
-      _(resp.status_code).must_equal 302
-      _(resp.body).must_equal 'moved body'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
+    _(resp.status_code).must_equal 302
+    _(resp.body).must_equal 'moved body'
   end
 
   it 'bhv_redirects_010 a 3xx whose Location is absent or unparseable comes back as the redirect response' do
@@ -1732,12 +1609,10 @@ describe 'DefaultApiClientUnit' do
       stub.get('/moved') { [302, { 'location' => '', 'content-type' => 'text/plain' }, 'moved body'] }
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
-      _(resp.status_code).must_equal 302
-      _(resp.body).must_equal 'moved body'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
+    _(resp.status_code).must_equal 302
+    _(resp.body).must_equal 'moved body'
   end
 
   # ── Bucket 3: non-http(s) redirect scheme raises loudly ──
@@ -1752,17 +1627,15 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request(:GET, 'http://localhost/evil', {}, nil)
-      end
-      _(err.detail_message).must_equal 'Refusing to follow redirect to non-HTTP(S) URL: file:///etc/passwd'
-      # A refused redirect is a response that could not be used: an
-      # ApiError with the 3xx status, never a NetworkError.
-      _(err).must_be_instance_of Petstore::Client::Errors::ApiError
-      _(err.status_code).must_equal 302
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request(:GET, 'http://localhost/evil', {}, nil)
     end
+    _(err.detail_message).must_equal 'Refusing to follow redirect to non-HTTP(S) URL: file:///etc/passwd'
+    # A refused redirect is a response that could not be used: an
+    # ApiError with the 3xx status, never a NetworkError.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    _(err.status_code).must_equal 302
   end
 
   # ── Bucket 3: use-after-close raises loudly ──
@@ -1789,12 +1662,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     closes = [] # : Array[bool]
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.define_singleton_method(:build_connection) do
-      built = Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
-      built.define_singleton_method(:close) { closes << true }
-      built
-    end
+    client = ReleaseRecordingApiClient.new(single_attempt, closes: closes, stubs: stubs)
     client.send_request(:GET, 'http://localhost/echo', {}, nil)
     client.close
     _(closes.length).must_equal 1
@@ -1826,13 +1694,7 @@ describe 'DefaultApiClientUnit' do
 
   # A client whose own connection records how often it is closed.
   def client_counting_closes(closes)
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.define_singleton_method(:build_connection) do
-      built = super()
-      built.define_singleton_method(:close) { closes << true }
-      built
-    end
-    client
+    ReleaseRecordingApiClient.new(single_attempt, closes: closes)
   end
 
   it 'bhv_lifecycle_021 closing the client lets a running request finish' do
@@ -1887,9 +1749,7 @@ describe 'DefaultApiClientUnit' do
   it 'bhv_lifecycle_020 close never closes a caller supplied http client' do
     release = Queue.new
     port, thread = serve_when_released(release)
-    closes = [] # : Array[bool]
-    supplied = Faraday.new
-    supplied.define_singleton_method(:close) { closes << true }
+    supplied = RecordingCloseConnection.new
     client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(supplied).max_retries(0).build)
     request = Thread.new { client.send_request('GET', "http://127.0.0.1:#{port}/slow", {}, nil) }
     wait_until { client.instance_variable_get(:@in_flight) == 1 }
@@ -1899,7 +1759,7 @@ describe 'DefaultApiClientUnit' do
     _(request.value.status_code).must_equal 200
     client.close
 
-    _(closes).must_be_empty
+    _(supplied.closes).must_be_empty
     thread.join
   end
 
@@ -1945,16 +1805,14 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     headers = {
       'Authorization' => 'Bearer secret',
       'Cookie' => 'session=abc',
       'Proxy-Authorization' => 'Basic Zm9v',
       'X-Trace' => 'keep'
     }
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/start', headers, nil)
-    end
+    client.send_request(:GET, 'http://localhost/start', headers, nil)
     _(captured_followup_headers).wont_be_nil
     lc = captured_followup_headers.transform_keys(&:downcase)
     _(lc.key?('authorization')).must_equal false
@@ -1980,15 +1838,13 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     headers = {
       'X-API-Key' => 'secret-api-key-value',
       'X-Internal-Key' => 'secret-api-key-value',
       'X-Legacy-Key' => 'secret-api-key-value'
     }
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/start', headers, nil)
-    end
+    client.send_request(:GET, 'http://localhost/start', headers, nil)
     _(captured_followup_headers).wont_be_nil
     lc = captured_followup_headers.transform_keys(&:downcase)
     _(lc.key?('x-api-key')).must_equal false
@@ -2147,17 +2003,15 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/slow') { raise Faraday::TimeoutError, 'execution expired' }
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
-        client.send_request('GET', 'http://localhost/slow', {}, nil)
-      end
-      _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
-      _(err).must_be_kind_of Petstore::Client::Errors::NetworkError
-      _(err).must_be_kind_of Petstore::Client::Errors::ApiError
-      _(err.status_code).must_equal 0
-      _(err.cause).must_be_kind_of Faraday::TimeoutError
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+      client.send_request('GET', 'http://localhost/slow', {}, nil)
     end
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
+    _(err).must_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err).must_be_kind_of Petstore::Client::Errors::ApiError
+    _(err.status_code).must_equal 0
+    _(err.cause).must_be_kind_of Faraday::TimeoutError
   end
 
   it 'bhv_transport_031 connect deadline raises network timeout exception' do
@@ -2169,13 +2023,11 @@ describe 'DefaultApiClientUnit' do
         raise Faraday::ConnectionFailed, e
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
-        client.send_request('GET', 'http://localhost/connect-timeout', {}, nil)
-      end
-      _(err.status_code).must_equal 0
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+      client.send_request('GET', 'http://localhost/connect-timeout', {}, nil)
     end
+    _(err.status_code).must_equal 0
   end
 
   it 'bhv_transport_072 a deadline that expires during connection or body send raises the timeout error not a connection error' do
@@ -2189,15 +2041,13 @@ describe 'DefaultApiClientUnit' do
         raise Faraday::TimeoutError, e
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
-        client.send_request('POST', 'http://localhost/write-timeout', {}, 'body')
-      end
-      _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
-      _(err).must_be_kind_of Petstore::Client::Errors::NetworkError
-      _(err.status_code).must_equal 0
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+      client.send_request('POST', 'http://localhost/write-timeout', {}, 'body')
     end
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
+    _(err).must_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err.status_code).must_equal 0
   end
 
   it 'bhv_transport_032 connection refused raises Network Error' do
@@ -2223,18 +2073,16 @@ describe 'DefaultApiClientUnit' do
         [502, { 'content-type' => 'application/json', 'content-encoding' => 'gzip' }, 'not-actually-gzip']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/gz', {}, nil)
-      end
-      # A response arrived, so this is an ApiError with that response's
-      # status, never a NetworkError with status 0.
-      _(err).must_be_instance_of Petstore::Client::Errors::ApiError
-      _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
-      _(err.status_code).must_equal 502
-      refute_kind_of Zlib::Error, err
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/gz', {}, nil)
     end
+    # A response arrived, so this is an ApiError with that response's
+    # status, never a NetworkError with status 0.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err.status_code).must_equal 502
+    refute_kind_of Zlib::Error, err
     stubs.verify_stubbed_calls
   end
 
@@ -2253,13 +2101,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'gzip' }, 'plain-not-gzip']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/gz', {}, nil)
-      end
-      refute_kind_of Zlib::Error, err
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/gz', {}, nil)
     end
+    refute_kind_of Zlib::Error, err
     stubs.verify_stubbed_calls
   end
 
@@ -2274,15 +2120,13 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'made-up-codec' }, 'payload']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/enc', {}, nil)
-      end
-      _(err).must_be_instance_of Petstore::Client::Errors::ApiError
-      _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
-      _(err.status_code).must_equal 200
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/enc', {}, nil)
     end
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err.status_code).must_equal 200
     stubs.verify_stubbed_calls
   end
 
@@ -2296,12 +2140,10 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'gzip' }, '']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/gz', {}, nil)
-      _(response.status_code).must_equal 200
-      _(response.body).must_equal ''
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/gz', {}, nil)
+    _(response.status_code).must_equal 200
+    _(response.body).must_equal ''
     stubs.verify_stubbed_calls
   end
 
@@ -2317,11 +2159,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'gzip' }, compressed]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/gz', {}, nil)
-      _(JSON.parse(response.body)['ok']).must_equal true
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/gz', {}, nil)
+    _(JSON.parse(response.body)['ok']).must_equal true
     stubs.verify_stubbed_calls
   end
 
@@ -2355,13 +2195,11 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/drop') { raise Faraday::ConnectionFailed, 'connection reset' }
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::NetworkError) do
-        client.send_request('GET', 'http://localhost/drop', {}, nil)
-      end
-      _(err.cause).must_be_kind_of Faraday::ConnectionFailed
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+      client.send_request('GET', 'http://localhost/drop', {}, nil)
     end
+    _(err.cause).must_be_kind_of Faraday::ConnectionFailed
   end
 
   it 'bhv_misc_285 a response with an encoding the SDK cannot decode is refused with the unsupported message' do
@@ -2370,13 +2208,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'made-up-codec' }, 'payload']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/enc', {}, nil)
-      end
-      _(err.message).must_include "Unsupported Content-Encoding 'made-up-codec'"
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/enc', {}, nil)
     end
+    _(err.message).must_include "Unsupported Content-Encoding 'made-up-codec'"
   end
 
   it 'bhv_transport_027 a decoded body drops the Content Encoding and Content Length headers' do
@@ -2391,13 +2227,11 @@ describe 'DefaultApiClientUnit' do
                 'content-length' => compressed.bytesize.to_s, 'x-kept' => 'yes' }, compressed]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/gz', {}, nil)
-      _(response.headers.key?('content-encoding')).must_equal false
-      _(response.headers.key?('content-length')).must_equal false
-      _(response.headers['x-kept']).must_equal 'yes'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/gz', {}, nil)
+    _(response.headers.key?('content-encoding')).must_equal false
+    _(response.headers.key?('content-length')).must_equal false
+    _(response.headers['x-kept']).must_equal 'yes'
     stubs.verify_stubbed_calls
   end
 
@@ -2408,12 +2242,10 @@ describe 'DefaultApiClientUnit' do
                 'content-length' => '11' }, '{"ok":true}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/plain', {}, nil)
-      _(response.headers['content-encoding']).must_equal 'identity'
-      _(response.headers['content-length']).must_equal '11'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/plain', {}, nil)
+    _(response.headers['content-encoding']).must_equal 'identity'
+    _(response.headers['content-length']).must_equal '11'
     stubs.verify_stubbed_calls
   end
 
@@ -2431,11 +2263,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'br' }, compressed]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/br', {}, nil)
-      _(JSON.parse(response.body)['ok']).must_equal true
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/br', {}, nil)
+    _(JSON.parse(response.body)['ok']).must_equal true
     stubs.verify_stubbed_calls
   end
 
@@ -2450,12 +2280,10 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'ok']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      first = client.send_request('GET', 'http://localhost/first', {}, nil)
-      client.send_request('GET', 'http://localhost/second', {}, nil)
-      _(first.headers['set-cookie']).must_equal 'sid=abc'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    first = client.send_request('GET', 'http://localhost/first', {}, nil)
+    client.send_request('GET', 'http://localhost/second', {}, nil)
+    _(first.headers['set-cookie']).must_equal 'sid=abc'
     _(seen.length).must_equal 1
     _(seen.first.key?('cookie')).must_equal false
     stubs.verify_stubbed_calls
@@ -2475,11 +2303,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     headers = { 'Authorization' => 'Bearer secret', 'Cookie' => 'session=abc', 'X-Trace' => 'keep' }
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, start_url, headers, nil)
-    end
+    client.send_request(:GET, start_url, headers, nil)
     captured&.transform_keys(&:downcase)
   end
 
@@ -2555,11 +2381,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.default_header('X-Tenant', 'acme').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     headers = { 'X-Custom-Auth' => 'abc', 'X-Session-Token' => 'def', 'X-Trace' => 'keep' }
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://origin.test/start', headers, nil)
-    end
+    client.send_request(:GET, 'http://origin.test/start', headers, nil)
     followed = captured&.transform_keys(&:downcase)
     _(followed).wont_be_nil
     _(followed.key?('x-tenant')).must_equal false
@@ -2592,11 +2416,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'deflate' }, compressed]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/deflate', {}, nil)
-      _(JSON.parse(response.body)['ok']).must_equal true
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    response = client.send_request('GET', 'http://localhost/deflate', {}, nil)
+    _(JSON.parse(response.body)['ok']).must_equal true
     stubs.verify_stubbed_calls
   end
 
@@ -2609,15 +2431,13 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'deflate' }, compressed]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/deflate', {}, nil)
-      end
-      _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
-      _(err.status_code).must_equal 200
-      refute_kind_of Zlib::Error, err
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/deflate', {}, nil)
     end
+    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err.status_code).must_equal 200
+    refute_kind_of Zlib::Error, err
     stubs.verify_stubbed_calls
   end
 
@@ -2632,10 +2452,8 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'ok']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/echo', headers, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('GET', 'http://localhost/echo', headers, nil)
     sent
   end
 
@@ -2765,7 +2583,6 @@ describe 'DefaultApiClientUnit' do
   def run_retry_probe(options: nil, verb: :get, headers: {}, body: nil, retry_headers: nil, random: nil,
                       call_max_retries: nil, call_timeout: nil, &respond)
     envs = []
-    delays = []
     # The request body as sent: the stub rewrites env.body with the response.
     @sent_bodies = []
     # One stub per possible attempt: the adapter consumes a stub per request.
@@ -2778,18 +2595,15 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(options || Petstore::Client::TransportOptions.builder.build)
-    client.define_singleton_method(:pause) { |seconds| delays << seconds }
-    client.define_singleton_method(:rand) { |*_args| random } unless random.nil?
-    outcome = nil
-    client.stub(:build_connection, stub_connection(stubs)) do
-      outcome = begin
-        client.send_request(verb, 'http://localhost/r', headers, body, retry_headers: retry_headers,
-                                                                       max_retries: call_max_retries,
-                                                                       timeout: call_timeout)
-      rescue Petstore::Client::Errors::NetworkError => e
-        e
-      end
+    client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs), options || Petstore::Client::TransportOptions.builder.build),
+                                      jitter_sample: random)
+    delays = client.pauses
+    outcome = begin
+      client.send_request(verb, 'http://localhost/r', headers, body, retry_headers: retry_headers,
+                                                                     max_retries: call_max_retries,
+                                                                     timeout: call_timeout)
+    rescue Petstore::Client::Errors::NetworkError => e
+      e
     end
     [outcome, envs, delays]
   end
@@ -2812,10 +2626,8 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.max_retries(2).build)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      assert_raises(ArgumentError) { client.send_request(:GET, 'http://localhost/r', {}, nil) }
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.max_retries(2).build))
+    assert_raises(ArgumentError) { client.send_request(:GET, 'http://localhost/r', {}, nil) }
 
     _(envs.length).must_equal 1
   end
@@ -2848,12 +2660,8 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.define_singleton_method(:pause) { |_seconds| nil }
-    outcome = nil
-    client.stub(:build_connection, stub_connection(stubs)) do
-      outcome = client.send_request(:QUERY, 'http://localhost/r', {}, 'q=1')
-    end
+    client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs)))
+    outcome = client.send_request(:QUERY, 'http://localhost/r', {}, 'q=1')
 
     _(outcome.status_code).must_equal 200
     _(query_envs.length).must_equal 2
@@ -2890,11 +2698,8 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'ok']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.follow_redirects(true).build)
-    outcome = nil
-    client.stub(:build_connection, stub_connection(stubs)) do
-      outcome = client.send_request(:POST, 'http://localhost/r', {}, 'payload')
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
+    outcome = client.send_request(:POST, 'http://localhost/r', {}, 'payload')
 
     _(outcome.status_code).must_equal 200
     _(bodies).must_equal %w[payload payload]
@@ -2960,14 +2765,11 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.follow_redirects(true).build)
-    outcome = nil
-    client.stub(:build_connection, stub_connection(stubs)) do
-      outcome = begin
-        client.send_request(:POST, 'https://localhost/start', {}, body)
-      rescue Petstore::Client::Errors::ApiError => e
-        e
-      end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
+    outcome = begin
+      client.send_request(:POST, 'https://localhost/start', {}, body)
+    rescue Petstore::Client::Errors::ApiError => e
+      e
     end
     [outcome, envs]
   end
@@ -3035,10 +2837,8 @@ describe 'DefaultApiClientUnit' do
           [200, { 'content-type' => 'text/plain' }, 'ok']
         end
       end
-      client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.follow_redirects(true).build)
-      client.stub(:build_connection, stub_connection(stubs)) do
-        client.send_request(:GET, 'http://localhost/start', { name => 'Bearer x' }, nil)
-      end
+      client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
+      client.send_request(:GET, 'http://localhost/start', { name => 'Bearer x' }, nil)
 
       _(followup['Authorization']).must_be_nil
     end
@@ -3094,10 +2894,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).default_header('X-Default', 'configured').build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/start', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/start', {}, nil)
 
     _(followup['X-Default']).must_be_nil
   end
@@ -3107,11 +2905,8 @@ describe 'DefaultApiClientUnit' do
       stub.get('/start') { [302, { 'location' => 'http://localhost/landing' }, ''] }
       stub.get('/landing') { [200, { 'content-type' => 'text/plain' }, 'landed'] }
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.follow_redirects(true).build)
-    outcome = nil
-    client.stub(:build_connection, stub_connection(stubs)) do
-      outcome = client.send_request(:GET, 'http://localhost/start', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
+    outcome = client.send_request(:GET, 'http://localhost/start', {}, nil)
 
     _(outcome.status_code).must_equal 200
     _(outcome.body).must_equal 'landed'
@@ -3175,13 +2970,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/json', 'content-encoding' => 'gzip' }, 'plain-not-gzip']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/bad-gzip', {}, nil)
-      end
-      _(err).must_be_kind_of Petstore::Client::Errors::ApiError
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/bad-gzip', {}, nil)
     end
+    _(err).must_be_kind_of Petstore::Client::Errors::ApiError
   end
 
   it 'bhv_retries_041 the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter' do
@@ -3239,18 +3032,15 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.max_retries(5).build)
-    client.define_singleton_method(:pause) do |_seconds|
-      waiting << true
-      sleep
-    end
-    caller_thread = nil
-    client.stub(:build_connection, stub_connection(stubs)) do
-      caller_thread = Thread.new { client.send_request('GET', 'http://localhost/r', {}, nil) }
-      waiting.pop
-      caller_thread.kill
-      caller_thread.join
-    end
+    client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.max_retries(5).build),
+                                      on_pause: lambda { |_seconds|
+                                        waiting << true
+                                        sleep
+                                      })
+    caller_thread = Thread.new { client.send_request('GET', 'http://localhost/r', {}, nil) }
+    waiting.pop
+    caller_thread.kill
+    caller_thread.join
 
     _(envs.length).must_equal 1
   end
@@ -3473,12 +3263,10 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(false).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
-      _(resp.status_code).must_equal 302
-      _(resp.headers['location']).must_equal 'http://localhost/final'
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
+    _(resp.status_code).must_equal 302
+    _(resp.headers['location']).must_equal 'http://localhost/final'
   end
 
   it 'bhv_redirects_015 no redirect returns307 response' do
@@ -3487,11 +3275,9 @@ describe 'DefaultApiClientUnit' do
         [307, { 'location' => 'http://localhost/final' }, '']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/moved', {}, nil, no_redirect: true)
-      _(resp.status_code).must_equal 307
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    resp = client.send_request(:GET, 'http://localhost/moved', {}, nil, no_redirect: true)
+    _(resp.status_code).must_equal 307
   end
 
   it 'bhv_redirects_026 throws Api Exception when max Redirects is exceeded' do
@@ -3501,14 +3287,12 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).max_redirects(2).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request(:GET, 'http://localhost/loop', {}, nil)
-      end
-      _(err.detail_message).must_equal 'Too many redirects (exceeded 2)'
-      _(err.status_code).must_equal 302
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request(:GET, 'http://localhost/loop', {}, nil)
     end
+    _(err.detail_message).must_equal 'Too many redirects (exceeded 2)'
+    _(err.status_code).must_equal 302
   end
 
   it 'bhv_retries_020 refuses to replay POST body when redirected from HTTPS to HTTP' do
@@ -3518,13 +3302,11 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-      end
-      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
     end
+    _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
   end
 
   it 'bhv_errors_098 a CA certificate path that does not exist fails construction naming the certificate' do
@@ -3547,16 +3329,14 @@ describe 'DefaultApiClientUnit' do
         raise Faraday::ConnectionFailed, 'unreachable https://user:pw@api.example.test:8443/v1/items?token=abc#frag'
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::NetworkError) do
-        client.send_request(:GET, 'http://localhost/v1/items', {}, nil)
-      end
-      _(err.message).must_include 'https://api.example.test:8443/v1/items'
-      _(err.message).wont_include 'token=abc'
-      _(err.message).wont_include 'user:pw'
-      _(err.message).wont_include '#frag'
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+      client.send_request(:GET, 'http://localhost/v1/items', {}, nil)
     end
+    _(err.message).must_include 'https://api.example.test:8443/v1/items'
+    _(err.message).wont_include 'token=abc'
+    _(err.message).wont_include 'user:pw'
+    _(err.message).wont_include '#frag'
     _(client.send(:redact_url_text, 'https://user:secret@api.example.com:8443/v1/items?api_key=k#frag'))
       .must_equal 'https://api.example.com:8443/v1/items'
   end
@@ -3566,15 +3346,13 @@ describe 'DefaultApiClientUnit' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/v1/items') { raise Faraday::ConnectionFailed, cause }
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::NetworkError) do
-        client.send_request(:GET, 'http://localhost/v1/items', {}, nil)
-      end
-      _(err.message).must_include 'https://api.example.test/v1/items'
-      _(err.message).wont_include 'api_key'
-      _(err.message).wont_include 'SECRET'
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+      client.send_request(:GET, 'http://localhost/v1/items', {}, nil)
     end
+    _(err.message).must_include 'https://api.example.test/v1/items'
+    _(err.message).wont_include 'api_key'
+    _(err.message).wont_include 'SECRET'
   end
 
   it 'bhv_headers_031 a request header value with a carriage return or line feed is refused before sending' do
@@ -3585,12 +3363,10 @@ describe 'DefaultApiClientUnit' do
         [200, {}, 'ok']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      ["a\r\nInjected: b", "a\nb"].each do |value|
-        assert_raises(ArgumentError) do
-          client.send_request(:GET, 'http://localhost/echo', { 'X-Trace' => value }, nil)
-        end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    ["a\r\nInjected: b", "a\nb"].each do |value|
+      assert_raises(ArgumentError) do
+        client.send_request(:GET, 'http://localhost/echo', { 'X-Trace' => value }, nil)
       end
     end
     _(sent).must_equal false
@@ -3606,21 +3382,17 @@ describe 'DefaultApiClientUnit' do
         [200, {}, 'done']
       end
     end
-    closes = []
-    conn = stub_connection(stubs)
-    conn.define_singleton_method(:close) { closes << true }
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, conn) do
-      worker = Thread.new { client.send_request(:GET, 'http://localhost/slow', {}, nil) }
-      started.pop
-      client.close
-      _(closes).must_be_empty
+    conn = stub_connection(stubs, RecordingCloseConnection)
+    client = OwnedConnectionApiClient.new(single_attempt, conn)
+    worker = Thread.new { client.send_request(:GET, 'http://localhost/slow', {}, nil) }
+    started.pop
+    client.close
+    _(conn.closes).must_be_empty
 
-      gate << true
-      _(worker.value.status_code).must_equal 200
-      client.close
-      _(closes.length).must_equal 1
-    end
+    gate << true
+    _(worker.value.status_code).must_equal 200
+    client.close
+    _(conn.closes.length).must_equal 1
   end
 
   # ── Wire and transport surface (ruby-03) ──
@@ -3640,10 +3412,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     io = StringIO.new('payload')
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'a"b\\c' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'a"b\\c' => Petstore::Client::BodySource.once(io) })
     body = captured_body.to_s.dup.force_encoding(Encoding::UTF_8)
     _(body).must_include 'name="a\\"b\\\\c"'
     _(body).must_include 'filename="a\\"b\\\\c"'
@@ -3658,11 +3428,9 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      assert_raises(ArgumentError) { client.send_request('POST', 'http://localhost/upload', {}, { "fi\r\nle" => 'x' }) }
-      assert_raises(ArgumentError) { client.send_request('POST', 'http://localhost/upload', {}, { "fi\0le" => 'x' }) }
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    assert_raises(ArgumentError) { client.send_request('POST', 'http://localhost/upload', {}, { "fi\r\nle" => 'x' }) }
+    assert_raises(ArgumentError) { client.send_request('POST', 'http://localhost/upload', {}, { "fi\0le" => 'x' }) }
     refute sent
   end
 
@@ -3674,10 +3442,8 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => Petstore::Client::BodySource.once(StringIO.new("\x00\x01".b)) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => Petstore::Client::BodySource.once(StringIO.new("\x00\x01".b)) })
     _(captured_body.to_s.b).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
   end
@@ -3692,10 +3458,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     io = StringIO.new(bytes.dup)
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'data.bin' => Petstore::Client::BodySource.once(io) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'data.bin' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s.b).must_include "filename=\"data.bin\"\r\nContent-Type: application/octet-stream\r\n\r\n".b + bytes + "\r\n".b
     stubs.verify_stubbed_calls
   end
@@ -3708,10 +3472,8 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'edge' => MultipartModelPart.new(is_enabled: true) })
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
+    client.send_request('POST', 'http://localhost/upload', {}, { 'edge' => MultipartModelPart.new(is_enabled: true) })
     _(captured_body.to_s.dup.force_encoding(Encoding::UTF_8)).must_include "name=\"edge\"\r\nContent-Type: application/json\r\n\r\n{\"isEnabled\":true}"
     stubs.verify_stubbed_calls
   end
@@ -3724,10 +3486,8 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(60_000).max_retries(0).build)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/slow', {}, nil, timeout: 2_000)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.timeout(60_000).max_retries(0).build))
+    client.send_request('GET', 'http://localhost/slow', {}, nil, timeout: 2_000)
     _(seen).must_be :>, 1.0
     _(seen).must_be :<=, 2.0
     stubs.verify_stubbed_calls
@@ -3741,10 +3501,8 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(50).max_retries(0).build)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request('GET', 'http://localhost/bounded', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.timeout(50).max_retries(0).build))
+    client.send_request('GET', 'http://localhost/bounded', {}, nil)
     _(seen.all? { |seconds| seconds.positive? && seconds <= 0.05 }).must_equal(true)
     stubs.verify_stubbed_calls
   end
@@ -3755,13 +3513,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/octet-stream', 'content-encoding' => 'gzip' }, "\x1F\x8Bcorrupt".b]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/corrupt', {}, nil)
-      end
-      _(err.status_code).must_equal 200
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/corrupt', {}, nil)
     end
+    _(err.status_code).must_equal 200
     stubs.verify_stubbed_calls
   end
 
@@ -3771,13 +3527,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'application/octet-stream', 'content-encoding' => 'br' }, 'not-brotli'.b]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request('GET', 'http://localhost/br', {}, nil)
-      end
-      _(err.status_code).must_equal 200
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    err = assert_raises(Petstore::Client::Errors::ApiError) do
+      client.send_request('GET', 'http://localhost/br', {}, nil)
     end
+    _(err.status_code).must_equal 200
     stubs.verify_stubbed_calls
   end
 
@@ -3795,11 +3549,9 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain', 'content-encoding' => 'zstd' }, frame]
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      response = client.send_request('GET', 'http://localhost/zstd', {}, nil)
-      _(response.body.bytesize).must_equal 4_000_000
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
+    response = client.send_request('GET', 'http://localhost/zstd', {}, nil)
+    _(response.body.bytesize).must_equal 4_000_000
     stubs.verify_stubbed_calls
   end
 
@@ -3887,12 +3639,10 @@ describe 'DefaultApiClientUnit' do
         end
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-      client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection(stubs)) do
-        _(proc {
-          client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
-        }).must_raise Petstore::Client::Errors::ApiError
-      end
+      client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+      _(proc {
+        client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
+      }).must_raise Petstore::Client::Errors::ApiError
     end
   end
 
@@ -3902,11 +3652,9 @@ describe 'DefaultApiClientUnit' do
       stub.post('/final') { [200, {}, 'final'] }
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:POST, 'http://localhost/redirect', {}, 'body')
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:POST, 'http://localhost/redirect', {}, 'body')
+    _(resp.status_code).must_equal 200
   end
 
   it 'bhv_misc_126 a HEAD request redirected with a 303 is followed as HEAD rather than converted to GET' do
@@ -3915,11 +3663,9 @@ describe 'DefaultApiClientUnit' do
       stub.head('/other') { [200, {}, ''] }
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:HEAD, 'http://localhost/see', {}, nil)
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:HEAD, 'http://localhost/see', {}, nil)
+    _(resp.status_code).must_equal 200
   end
 
   it 'bhv_misc_127 a Location holding only a query keeps the redirected path and replaces its query' do
@@ -3931,11 +3677,9 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/a/b?x=1', {}, nil)
-      _(resp.status_code).must_equal 200
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/a/b?x=1', {}, nil)
+    _(resp.status_code).must_equal 200
     _(queries).must_equal ['x=1', 'y=2']
   end
 
@@ -3955,10 +3699,8 @@ describe 'DefaultApiClientUnit' do
       .follow_redirects(true)
       .default_header('Proxy-Authorization', 'Basic c2VjcmV0')
       .build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'https://origin.example.test/start', {}, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'https://origin.example.test/start', {}, nil)
     _(seen).must_equal ['Basic c2VjcmV0', nil]
   end
 
@@ -3973,10 +3715,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/start', { 'Authorization' => 'Bearer abc' }, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/start', { 'Authorization' => 'Bearer abc' }, nil)
     _(seen).must_be_nil
   end
 
@@ -4003,10 +3743,8 @@ describe 'DefaultApiClientUnit' do
       end
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      client.send_request(:GET, 'http://localhost/start', { 'X-Call-Token' => 'abc' }, nil)
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    client.send_request(:GET, 'http://localhost/start', { 'X-Call-Token' => 'abc' }, nil)
     _(seen.keys).wont_include 'x-call-token'
   end
 
@@ -4015,11 +3753,9 @@ describe 'DefaultApiClientUnit' do
       stub.get('/multi') { [300, { 'location' => '/elsewhere' }, ''] }
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
-    client.stub(:build_connection, stub_connection(stubs)) do
-      resp = client.send_request(:GET, 'http://localhost/multi', {}, nil)
-      _(resp.status_code).must_equal 300
-    end
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:GET, 'http://localhost/multi', {}, nil)
+    _(resp.status_code).must_equal 300
   end
 
   # The tests below run the transport against a RawServer, so a body can stall,
@@ -4337,11 +4073,9 @@ describe 'DefaultApiClientUnit' do
   end
 
   def uploading_client(follow_redirects: false)
-    client = Petstore::Client::DefaultApiClient.new(
+    SeamDefaultApiClient.new(
       Petstore::Client::TransportOptions.builder.follow_redirects(follow_redirects).build
     )
-    client.define_singleton_method(:pause) { |_seconds| nil }
-    client
   end
 
   def upload(client, server, source, path = '/items/blob')

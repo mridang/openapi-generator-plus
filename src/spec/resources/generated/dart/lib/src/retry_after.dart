@@ -13,7 +13,7 @@ const Duration maxRetryAfter = Duration(seconds: 60);
 /// The `Retry-After` header of [headers] (seconds or an HTTP date, any letter
 /// case of the name) as a wait capped at 60 s, or null when it is absent or
 /// not understood.
-Duration? retryAfterOf(Map<String, String> headers) {
+Duration? retryAfterOf(Map<String, String> headers, DateTime now) {
   String? raw;
   for (final entry in headers.entries) {
     if (entry.key.toLowerCase() == 'retry-after') {
@@ -37,7 +37,7 @@ Duration? retryAfterOf(Map<String, String> headers) {
   if (until == null) {
     return null;
   }
-  final wait = until.difference(DateTime.now().toUtc());
+  final wait = until.difference(now.toUtc());
   if (wait.isNegative) {
     return Duration.zero;
   }

@@ -79,6 +79,12 @@ module Petstore::Client
     # @return [Integer]
     attr_reader :max_retries
 
+    # Whether a retry wait has up to 25% of jitter taken off. +true+ (the default)
+    # spreads retries out; +false+ waits exactly the computed backoff, or exactly the
+    # +Retry-After+ delay.
+    # @return [Boolean]
+    attr_reader :jitter
+
     # The longest a streamed response body may stay silent, in milliseconds.
     #
     # Applies only to a call that returns a stream (a binary operation): the
@@ -129,8 +135,8 @@ module Petstore::Client
     # @api private
     def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:,
                    follow_redirects:, max_redirects:, user_agent:,
-                   default_headers:, inject_request_id:, max_retries: 2, connection: nil, idle_timeout: 60_000,
-                   max_response_bytes: nil, content_decoders: {}, cancellation_token: nil)
+                   default_headers:, inject_request_id:, max_retries: 2, jitter: true, connection: nil,
+                   idle_timeout: 60_000, max_response_bytes: nil, content_decoders: {}, cancellation_token: nil)
       self.class.validate_proxy!(proxy)
       self.class.validate_max_redirects!(max_redirects)
       self.class.validate_connection!(connection, verify_ssl, ca_cert_path, proxy)
@@ -144,6 +150,7 @@ module Petstore::Client
       @default_headers = default_headers.freeze
       @inject_request_id = inject_request_id
       @max_retries = self.class.validate_max_retries!(max_retries)
+      @jitter = jitter ? true : false
       @connection = connection
       @idle_timeout = self.class.validate_idle_timeout!(idle_timeout)
       @max_response_bytes = self.class.validate_max_response_bytes!(max_response_bytes)
@@ -348,6 +355,7 @@ module Petstore::Client
         "follow_redirects=#{@follow_redirects.inspect} max_redirects=#{@max_redirects.inspect} " \
         "user_agent=#{@user_agent.inspect} default_headers=#{self.class.redact_headers(@default_headers).inspect} " \
         "inject_request_id=#{@inject_request_id.inspect} max_retries=#{@max_retries.inspect} " \
+        "jitter=#{@jitter.inspect} " \
         "idle_timeout=#{@idle_timeout.inspect} max_response_bytes=#{@max_response_bytes.inspect} " \
         "content_decoders=#{@content_decoders.keys.inspect}>"
     end
@@ -378,6 +386,7 @@ module Petstore::Client
         @default_headers = {} # : Hash[String, String]
         @inject_request_id = false
         @max_retries = 2
+        @jitter = true
         @idle_timeout = 60_000
         @max_response_bytes = nil
         @content_decoders = {} # : Hash[String, _ContentDecoder]
@@ -492,6 +501,15 @@ module Petstore::Client
         self
       end
 
+      # Set whether a retry wait has up to 25% of jitter taken off (see
+      # {TransportOptions#jitter}).
+      # @param val [Boolean] +true+ (default) spreads retries out; +false+ waits the exact delay
+      # @return [self]
+      def jitter(val)
+        @jitter = val ? true : false
+        self
+      end
+
       # Set the longest a streamed response body may stay silent (see
       # {TransportOptions#idle_timeout}).
       # @param val [Numeric, nil] the gap in milliseconds (positive), or +0+ or
@@ -547,6 +565,7 @@ module Petstore::Client
           default_headers: @default_headers.dup,
           inject_request_id: @inject_request_id,
           max_retries: @max_retries,
+          jitter: @jitter,
           connection: @connection,
           idle_timeout: @idle_timeout,
           max_response_bytes: @max_response_bytes,

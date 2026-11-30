@@ -12,8 +12,7 @@ import re
 import threading
 import time
 import pytest
-from typing import Any
-from unittest.mock import MagicMock
+from typing import Any, Dict, List, NamedTuple, Optional, cast
 from urllib.parse import urlparse, parse_qs
 
 from petstore_client.auth.oauth.openid_connect_authenticator import (
@@ -26,6 +25,56 @@ from petstore_client.errors.not_found_exception import NotFoundException
 from petstore_client.errors import ApiException, SerializationException
 from petstore_client.errors.oauth2_token_exception import OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.clock import Clock
+from petstore_client.default_api_client import DefaultApiClient, RequestHandle
+
+
+class _SentRequest(NamedTuple):
+    method: str
+    url: str
+    headers: Dict[str, str]
+    body: Any
+    no_redirect: bool
+
+
+class _ScriptedApiClient(DefaultApiClient):
+    """An ApiClient that answers with its replies in order, repeating the last one, and
+    keeps every request it was sent.
+
+    A reply is an ApiHttpResponse to return, an exception to raise, or a function
+    that is called with the request and returns the response. It carries ``clock`` as
+    the default client does, so an authenticator times its caches on that clock.
+    """
+
+    def __init__(self, *replies: Any, clock: Optional[Clock] = None) -> None:
+        super().__init__(clock=clock)
+        self.replies: List[Any] = list(replies)
+        self.requests: List[_SentRequest] = []
+
+    def send_request(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+        handle: Optional[RequestHandle] = None,
+        deadline: Optional[float] = None,
+    ) -> ApiHttpResponse:
+        self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
+        if not self.replies:
+            raise AssertionError("no request was expected, got " + method + " " + url)
+        reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        if isinstance(reply, BaseException) or (
+            isinstance(reply, type) and issubclass(reply, BaseException)
+        ):
+            raise reply
+        if callable(reply):
+            return cast(
+                ApiHttpResponse,
+                reply(method, url, headers, body, no_redirect=no_redirect),
+            )
+        return cast(ApiHttpResponse, reply)
 
 
 def _without_pkce_and_nonce(url: str) -> str:
@@ -49,11 +98,11 @@ def _create_authenticator() -> OpenIdConnectAuthenticator:
 
 
 def _create_authenticator_with_discovery() -> tuple[
-    OpenIdConnectAuthenticator, MagicMock
+    OpenIdConnectAuthenticator, _ScriptedApiClient
 ]:
-    """Helper that creates an authenticator and mocks the discovery endpoint."""
+    """Helper that creates an authenticator and a client that serves the discovery document."""
     auth = _create_authenticator()
-    mock_client = MagicMock()
+    api_client = _ScriptedApiClient()
     discovery_response = ApiHttpResponse(
         status_code=200,
         body=json.dumps(
@@ -65,14 +114,14 @@ def _create_authenticator_with_discovery() -> tuple[
         ),
         headers={"content-type": "application/json"},
     )
-    mock_client.send_request.return_value = discovery_response
-    auth.set_api_client(mock_client)
-    return auth, mock_client
+    api_client.replies = [discovery_response]
+    auth.set_api_client(api_client)
+    return auth, api_client
 
 
 class TestOpenIdConnectAuthenticator:
     def test_bhv_authoidc_002_builds_authorization_url_from_discovery(self) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
 
         url = auth.build_authorization_url()
         parsed = urlparse(url)
@@ -85,72 +134,75 @@ class TestOpenIdConnectAuthenticator:
         assert params["scope"] == ["openid profile"]
 
     def test_bhv_authoidc_010_fetches_discovery_document(self) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
 
         auth.build_authorization_url()
 
-        call_args = mock_client.send_request.call_args
-        assert call_args[0][0] == "GET"
+        call_args = api_client.requests[-1]
+        assert call_args.method == "GET"
         assert (
-            call_args[0][1]
-            == "https://auth.example.com/.well-known/openid-configuration"
+            call_args.url == "https://auth.example.com/.well-known/openid-configuration"
         )
 
     def test_bhv_authoidc_008_does_not_send_the_transport_default_headers_to_the_discovery_endpoint(
         self,
     ) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
 
         auth.build_authorization_url()
 
-        assert mock_client.send_request.call_args.kwargs["no_redirect"] is True
+        assert api_client.requests[-1].no_redirect is True
 
     def test_bhv_authoidc_017_obtains_token_after_code_exchange(self) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
 
         auth.build_authorization_url()  # force discovery so delegate is cached
 
-        # Reset mock to track new calls for exchange_code
-        mock_client.reset_mock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "oidc_access_token",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
-        )
+        # Reset the client to track new calls for exchange_code
+        api_client.requests.clear()
+        api_client.replies = [
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "oidc_access_token",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
+        ]
 
         auth.exchange_code("oidc_code")
 
-        token_call = mock_client.send_request.call_args
-        assert token_call[0][0] == "POST"
-        assert token_call[0][1] == "https://auth.example.com/token"
-        body = token_call[0][3]
+        token_call = api_client.requests[-1]
+        assert token_call.method == "POST"
+        assert token_call.url == "https://auth.example.com/token"
+        body = token_call.body
         assert "grant_type=authorization_code" in body
         assert "code=oidc_code" in body
 
     def test_bhv_authoidc_013_get_auth_headers_returns_bearer_after_exchange(
         self,
     ) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
 
         auth.build_authorization_url()  # force discovery so delegate is cached
 
         # Exchange code - returns token
-        mock_client.reset_mock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "oidc-tok",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
-        )
+        api_client.requests.clear()
+        api_client.replies = [
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "oidc-tok",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
+        ]
 
         auth.exchange_code("oidc-code")
         headers = auth.get_auth_headers()
@@ -187,13 +239,14 @@ class TestOpenIdConnectAuthenticator:
         # 500-HTML error page) raises the same status-specific error an API
         # call would, not a confusing "invalid JSON" from json.loads.
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=status,
-            body="<html>Error</html>",
-            headers={"content-type": "text/html"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=status,
+                body="<html>Error</html>",
+                headers={"content-type": "text/html"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(expected) as exc_info:
             auth.build_authorization_url()
         assert type(exc_info.value) is expected
@@ -203,13 +256,14 @@ class TestOpenIdConnectAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body="<html>not json</html>",
-            headers={"content-type": "text/html"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body="<html>not json</html>",
+                headers={"content-type": "text/html"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(SerializationException) as exc_info:
             auth.build_authorization_url()
         assert type(exc_info.value) is SerializationException
@@ -218,13 +272,14 @@ class TestOpenIdConnectAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps({"token_endpoint": "https://auth.example.com/token"}),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"token_endpoint": "https://auth.example.com/token"}),
+                headers={"content-type": "application/json"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(
             SerializationException,
             match="OIDC discovery document is missing 'authorization_endpoint'",
@@ -233,13 +288,14 @@ class TestOpenIdConnectAuthenticator:
 
     def test_bhv_authoidc_007_discovery404_raises_not_found_exception(self) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=404,
-            body="<html>Not found</html>",
-            headers={"content-type": "text/html"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=404,
+                body="<html>Not found</html>",
+                headers={"content-type": "text/html"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(NotFoundException) as exc_info:
             auth.build_authorization_url()
         assert type(exc_info.value) is NotFoundException
@@ -249,15 +305,16 @@ class TestOpenIdConnectAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {"authorization_endpoint": "https://auth.example.com/authorize"}
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {"authorization_endpoint": "https://auth.example.com/authorize"}
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(
             SerializationException,
             match="OIDC discovery document is missing 'token_endpoint'",
@@ -268,12 +325,12 @@ class TestOpenIdConnectAuthenticator:
     def test_bhv_authoidc_011_fetches_discovery_document_only_once(self) -> None:
         # The discovery document must be cached: a second build must reuse it
         # rather than issue a second GET to the discovery endpoint.
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
 
         auth.build_authorization_url()
         auth.build_authorization_url()
 
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     def test_bhv_authoidc_029_concurrent_callers_on_a_cold_authenticator_share_one_discovery_request(
         self,
@@ -302,9 +359,8 @@ class TestOpenIdConnectAuthenticator:
             gate.wait(5)
             return discovery_response
 
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = gated_send
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(gated_send)
+        auth.set_api_client(api_client)
 
         threads = [
             threading.Thread(target=auth.build_authorization_url) for _ in range(5)
@@ -323,48 +379,54 @@ class TestOpenIdConnectAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "authorization_endpoint": "https://auth.example.com/authorize",
-                    "token_endpoint": "",
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "authorization_endpoint": "https://auth.example.com/authorize",
+                        "token_endpoint": "",
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(SerializationException):
             auth.build_authorization_url()
 
 
-def _discovery_client(cache_control: Any) -> MagicMock:
-    mock_client = MagicMock()
+def _discovery_client(
+    cache_control: Any, clock: Optional[Clock] = None
+) -> _ScriptedApiClient:
+    api_client = _ScriptedApiClient(clock=clock)
     headers = {"content-type": "application/json"}
     if cache_control is not None:
         headers["cache-control"] = cache_control
-    mock_client.send_request.return_value = ApiHttpResponse(
-        status_code=200,
-        body=json.dumps(
-            {
-                "authorization_endpoint": "https://auth.example.com/authorize",
-                "token_endpoint": "https://auth.example.com/token",
-            }
-        ),
-        headers=headers,
-    )
-    return mock_client
+    api_client.replies = [
+        ApiHttpResponse(
+            status_code=200,
+            body=json.dumps(
+                {
+                    "authorization_endpoint": "https://auth.example.com/authorize",
+                    "token_endpoint": "https://auth.example.com/token",
+                }
+            ),
+            headers=headers,
+        )
+    ]
+    return api_client
 
 
-def _client_serving(document: dict[str, str]) -> MagicMock:
-    mock_client = MagicMock()
-    mock_client.send_request.return_value = ApiHttpResponse(
-        status_code=200,
-        body=json.dumps(document),
-        headers={"content-type": "application/json"},
+def _client_serving(document: dict[str, str]) -> _ScriptedApiClient:
+    api_client = _ScriptedApiClient(
+        ApiHttpResponse(
+            status_code=200,
+            body=json.dumps(document),
+            headers={"content-type": "application/json"},
+        )
     )
-    return mock_client
+    return api_client
 
 
 class TestDiscoveryDocumentIsChecked:
@@ -391,14 +453,15 @@ class TestDiscoveryDocumentIsChecked:
     def test_bhv_misc_070_a_discovery_document_that_is_not_a_json_object_raises_a_serialization_error_without_the_body(
         self,
     ) -> None:
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body='["leaked-body"]',
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body='["leaked-body"]',
+                headers={"content-type": "application/json"},
+            )
         )
         auth = _create_authenticator()
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
 
         with pytest.raises(
             SerializationException, match="OIDC discovery document is not a JSON object"
@@ -446,18 +509,19 @@ class TestDiscoveryDocumentIsChecked:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "authorization_endpoint": "http://auth.example.com/authorize",
-                    "token_endpoint": "https://auth.example.com/token",
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "authorization_endpoint": "http://auth.example.com/authorize",
+                        "token_endpoint": "https://auth.example.com/token",
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(
             SerializationException,
             match="OIDC discovery 'authorization_endpoint' must use https",
@@ -490,39 +554,36 @@ class TestDiscoveryCacheLifetime:
         assert _parse_max_age(headers) == expected
 
     def test_bhv_authoidc_001_a_max_age_beyond_one_year_is_clamped_to_one_year(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
+        # A max-age beyond one year is capped at one year: the cached discovery
+        # document is used for one year and fetched again after it.
         auth = _create_authenticator()
-        mock_client = _discovery_client("max-age=9999999999")
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
+        api_client = _discovery_client("max-age=9999999999", clock=fake_clock)
+        auth.set_api_client(api_client)
 
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.build_authorization_url()
-            clock.monotonic.return_value = 1000.0 + 31535999
-            auth.build_authorization_url()
-            assert mock_client.send_request.call_count == 1
+        auth.build_authorization_url()
+        fake_clock.advance(31_535_999)
+        auth.build_authorization_url()
+        assert len(api_client.requests) == 1
 
-            clock.monotonic.return_value = 1000.0 + 31536000
-            auth.build_authorization_url()
+        fake_clock.advance(1)
+        auth.build_authorization_url()
 
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
-    def test_bhv_authoidc_009_failed_rediscovery_keeps_the_old_delegate(self) -> None:
-        from unittest.mock import patch
-
+    def test_bhv_authoidc_009_failed_rediscovery_keeps_the_old_delegate(
+        self, fake_clock: Any
+    ) -> None:
         auth = _create_authenticator()
-        discovery = _discovery_client("max-age=100").send_request.return_value
+        discovery = _discovery_client("max-age=100").replies[0]
         failing = ApiHttpResponse(
             status_code=500,
             body="<html>Error</html>",
             headers={"content-type": "text/html"},
         )
         answers = {"discovery_up": True}
-        mock_client = MagicMock()
+        api_client = _ScriptedApiClient(clock=fake_clock)
 
         def respond(
             method: str, url: str, *args: Any, **kwargs: Any
@@ -537,30 +598,24 @@ class TestDiscoveryCacheLifetime:
                 headers={"content-type": "application/json"},
             )
 
-        mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
-
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.exchange_code("the-code")
-            answers["discovery_up"] = False
-            clock.monotonic.return_value = 1100.0
-            with pytest.raises(InternalServerErrorException) as exc_info:
-                auth.get_auth_headers()
-            assert type(exc_info.value) is InternalServerErrorException
-            answers["discovery_up"] = True
-            clock.monotonic.return_value = 1101.0
-            assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
+        api_client.replies = [respond]
+        auth.set_api_client(api_client)
+        auth.exchange_code("the-code")
+        answers["discovery_up"] = False
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
+        with pytest.raises(InternalServerErrorException) as exc_info:
+            auth.get_auth_headers()
+        assert type(exc_info.value) is InternalServerErrorException
+        answers["discovery_up"] = True
+        assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
     def test_bhv_authoidc_020_rediscovery_after_max_age_expiry_keeps_the_exchanged_session(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
         auth = _create_authenticator()
-        mock_client = _discovery_client("max-age=100")
-        discovery = mock_client.send_request.return_value
+        api_client = _discovery_client("max-age=100", clock=fake_clock)
+        discovery = api_client.replies[0]
 
         def respond(
             method: str, url: str, *args: Any, **kwargs: Any
@@ -575,51 +630,43 @@ class TestDiscoveryCacheLifetime:
                 headers={"content-type": "application/json"},
             )
 
-        mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
-
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.exchange_code("the-code")
-            clock.monotonic.return_value = 1100.0
-            # The cached document has expired: it is fetched again, and the code
-            # exchange made before it must still count.
-            assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
+        api_client.replies = [respond]
+        auth.set_api_client(api_client)
+        auth.exchange_code("the-code")
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
+        # The cached document has expired: it is fetched again, and the code
+        # exchange made before it must still count.
+        assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
     def test_bhv_authoidc_031_a_cached_discovery_document_is_fetched_again_once_its_max_age_has_elapsed(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
         auth = _create_authenticator()
-        mock_client = _discovery_client("max-age=100")
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
+        api_client = _discovery_client("max-age=100", clock=fake_clock)
+        auth.set_api_client(api_client)
+        auth.build_authorization_url()
+        fake_clock.advance(99)
+        auth.build_authorization_url()
+        assert len(api_client.requests) == 1
 
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.build_authorization_url()
-            clock.monotonic.return_value = 1099.0
-            auth.build_authorization_url()
-            assert mock_client.send_request.call_count == 1
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(1)
+        auth.build_authorization_url()
 
-            clock.monotonic.return_value = 1100.0
-            auth.build_authorization_url()
-
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
     def test_bhv_authoidc_030_a_discovery_document_served_with_max_age_of_zero_is_fetched_again_on_every_use(
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = _discovery_client("max-age=0")
-        auth.set_api_client(mock_client)
+        api_client = _discovery_client("max-age=0")
+        auth.set_api_client(api_client)
 
         auth.build_authorization_url()
         auth.build_authorization_url()
 
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
     @pytest.mark.parametrize(
         "cache_control", ["public", "max-age=abc", "no-cache, must-revalidate"]
@@ -628,19 +675,17 @@ class TestDiscoveryCacheLifetime:
         self, cache_control: str
     ) -> None:
         auth = _create_authenticator()
-        mock_client = _discovery_client(cache_control)
-        auth.set_api_client(mock_client)
+        api_client = _discovery_client(cache_control)
+        auth.set_api_client(api_client)
 
         auth.build_authorization_url()
         auth.build_authorization_url()
 
-        assert mock_client.send_request.call_count == 1
+        assert len(api_client.requests) == 1
 
     def test_bhv_auth_029_after_the_cached_discovery_document_expires_later_calls_use_the_newly_fetched_endpoints(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
         auth = _create_authenticator()
         documents = [
             {
@@ -652,7 +697,7 @@ class TestDiscoveryCacheLifetime:
                 "token_endpoint": "https://auth2.example.com/token",
             },
         ]
-        mock_client = MagicMock()
+        api_client = _ScriptedApiClient(clock=fake_clock)
 
         def respond(
             method: str, url: str, *args: Any, **kwargs: Any
@@ -674,35 +719,27 @@ class TestDiscoveryCacheLifetime:
                 headers={"content-type": "application/json"},
             )
 
-        mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
+        api_client.replies = [respond]
+        auth.set_api_client(api_client)
+        assert urlparse(auth.build_authorization_url()).netloc == "auth.example.com"
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
+        assert urlparse(auth.build_authorization_url()).netloc == "auth2.example.com"
+        auth.exchange_code("the-code")
 
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            assert urlparse(auth.build_authorization_url()).netloc == "auth.example.com"
-            clock.monotonic.return_value = 1100.0
-            assert (
-                urlparse(auth.build_authorization_url()).netloc == "auth2.example.com"
-            )
-            auth.exchange_code("the-code")
-
-        assert (
-            mock_client.send_request.call_args[0][1]
-            == "https://auth2.example.com/token"
-        )
+        assert api_client.requests[-1].url == "https://auth2.example.com/token"
 
     def test_bhv_misc_199_oidc_discovery_runs_again_when_the_cached_document_expires_or_its_max_age_is_zero(
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = _discovery_client("max-age=0")
-        auth.set_api_client(mock_client)
+        api_client = _discovery_client("max-age=0")
+        auth.set_api_client(api_client)
 
         auth.build_authorization_url()
         auth.build_authorization_url()
 
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
 
 class TestDiscoveryTransportFailure:
@@ -710,13 +747,14 @@ class TestDiscoveryTransportFailure:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=503,
-            body="down",
-            headers={"content-type": "text/plain"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=503,
+                body="down",
+                headers={"content-type": "text/plain"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
         with pytest.raises(ApiException) as exc_info:
             auth.build_authorization_url()
         assert exc_info.value.request_method == "GET"
@@ -729,9 +767,8 @@ class TestDiscoveryTransportFailure:
 
         failure = NetworkException(message="connection refused")
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = failure
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(failure)
+        auth.set_api_client(api_client)
 
         with pytest.raises(NetworkException) as excinfo:
             auth.build_authorization_url()
@@ -749,13 +786,14 @@ class TestDiscoveryTransportFailure:
             redirect_uri="https://app.example.com/callback",
             scopes=["openid", "profile"],
         )
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=503,
-            body="down",
-            headers={"content-type": "text/plain"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=503,
+                body="down",
+                headers={"content-type": "text/plain"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
 
         with pytest.raises(ApiException) as exc_info:
             auth.build_authorization_url()
@@ -788,14 +826,14 @@ class TestSsoAuthWrapper:
         auth = SsoAuthAuthenticator(
             "https://api.example.com", "cid", "sec", "https://app.example.com/cb"
         )
-        mock_client = _discovery_client(None)
-        auth.set_api_client(mock_client)
+        api_client = _discovery_client(None)
+        auth.set_api_client(api_client)
 
         assert _without_pkce_and_nonce(auth.build_authorization_url()) == (
             "https://auth.example.com/authorize?response_type=code&client_id=cid"
             "&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb&scope=openid"
         )
-        assert mock_client.send_request.call_args[0][1] == (
+        assert api_client.requests[-1].url == (
             "https://auth.example.com/.well-known/openid-configuration"
         )
 
@@ -818,7 +856,7 @@ class TestOidcPkceAndInvalidation:
     def test_bhv_misc_076_a_call_made_during_a_code_exchange_reuses_the_discovered_configuration(
         self,
     ) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
         auth.build_authorization_url()
         gate = threading.Event()
         entered = threading.Event()
@@ -848,7 +886,7 @@ class TestOidcPkceAndInvalidation:
             discovery_requests.append(1)
             return discovery_response
 
-        mock_client.send_request.side_effect = gated_send
+        api_client.replies = [gated_send]
         exchange = threading.Thread(target=auth.exchange_code, args=("oidc-code",))
         exchange.start()
         assert entered.wait(5)
@@ -873,12 +911,10 @@ class TestOidcPkceAndInvalidation:
         assert re.fullmatch(r"[A-Za-z0-9_-]{43}", params["nonce"][0])
 
     def test_bhv_authoidc_021_rediscovery_keeps_the_pkce_verifier_of_the_authorization_url(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
         auth = _create_authenticator()
-        mock_client = MagicMock()
+        api_client = _ScriptedApiClient(clock=fake_clock)
         endpoints = {"token_endpoint": "https://auth.example.com/token"}
 
         def respond(
@@ -904,20 +940,17 @@ class TestOidcPkceAndInvalidation:
                 headers={"content-type": "application/json"},
             )
 
-        mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
+        api_client.replies = [respond]
+        auth.set_api_client(api_client)
+        params = parse_qs(urlparse(auth.build_authorization_url()).query)
+        endpoints["token_endpoint"] = "https://auth.example.com/moved/token"
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
+        auth.exchange_code("the-code")
 
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            params = parse_qs(urlparse(auth.build_authorization_url()).query)
-            endpoints["token_endpoint"] = "https://auth.example.com/moved/token"
-            clock.monotonic.return_value = 1100.0
-            auth.exchange_code("the-code")
-
-        token_call = mock_client.send_request.call_args
-        assert token_call[0][1] == "https://auth.example.com/moved/token"
-        verifier = parse_qs(token_call[0][3])["code_verifier"][0]
+        token_call = api_client.requests[-1]
+        assert token_call.url == "https://auth.example.com/moved/token"
+        verifier = parse_qs(token_call.body)["code_verifier"][0]
         digest = hashlib.sha256(verifier.encode("ascii")).digest()
         challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
         assert challenge == params["code_challenge"][0]
@@ -926,18 +959,18 @@ class TestOidcPkceAndInvalidation:
     def test_bhv_auth_002_invalidating_the_token_before_any_exchange_raises_nothing_and_sends_no_request(
         self,
     ) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
 
         auth.invalidate_access_token()
 
-        mock_client.send_request.assert_not_called()
+        assert api_client.requests == []
 
     def test_bhv_authoidc_015_invalidate_access_token_keeps_the_session_and_the_refresh_token(
         self,
     ) -> None:
-        auth, mock_client = _create_authenticator_with_discovery()
+        auth, api_client = _create_authenticator_with_discovery()
         auth.build_authorization_url()
-        mock_client.send_request.side_effect = [
+        api_client.replies = [
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
@@ -957,7 +990,7 @@ class TestOidcPkceAndInvalidation:
         auth.invalidate_access_token()
 
         assert auth.get_auth_headers() == {"Authorization": "Bearer t2"}
-        assert "refresh_token=r1" in mock_client.send_request.call_args[0][3]
+        assert "refresh_token=r1" in api_client.requests[-1].body
 
 
 def _id_token(claims: dict[str, Any]) -> str:
@@ -987,19 +1020,21 @@ def _claims(nonce: str, /, **overrides: Any) -> dict[str, Any]:
 
 def _authenticator_returning(id_token_for_nonce: Any) -> OpenIdConnectAuthenticator:
     """An authenticator whose token endpoint answers with the id_token built from the URL's nonce."""
-    auth, mock_client = _create_authenticator_with_discovery()
+    auth, api_client = _create_authenticator_with_discovery()
     nonce = parse_qs(urlparse(auth.build_authorization_url("s")).query)["nonce"][0]
-    mock_client.send_request.return_value = ApiHttpResponse(
-        status_code=200,
-        body=json.dumps(
-            {
-                "access_token": "oidc-tok",
-                "expires_in": 3600,
-                "id_token": id_token_for_nonce(nonce),
-            }
-        ),
-        headers={"content-type": "application/json"},
-    )
+    api_client.replies = [
+        ApiHttpResponse(
+            status_code=200,
+            body=json.dumps(
+                {
+                    "access_token": "oidc-tok",
+                    "expires_in": 3600,
+                    "id_token": id_token_for_nonce(nonce),
+                }
+            ),
+            headers={"content-type": "application/json"},
+        )
+    ]
     return auth
 
 

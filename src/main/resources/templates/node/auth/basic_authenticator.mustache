@@ -2,6 +2,7 @@
 
 import { BaseAuthenticator } from './base-authenticator{{importFileExtension}}';
 import { resolveCredential } from './credentials{{importFileExtension}}';
+import { base64Encode, utf8Bytes } from '../bytes{{importFileExtension}}';
 
 /** The environment variables read when no user name or password is passed. */
 const USERNAME_VARIABLE = '{{envVarPrefix}}_USERNAME';
@@ -62,7 +63,7 @@ export class BasicAuthenticator extends BaseAuthenticator {
 
   getAuthHeaders(): Record<string, string> {
     const authHeader =
-      'Basic ' + Buffer.from(`${this.username}:${this.password}`).toString('base64');
+      'Basic ' + base64Encode(utf8Bytes(`${this.username}:${this.password}`));
     return { Authorization: authHeader };
   }
 

@@ -54,6 +54,7 @@ module Petstore::Client
           # OpenID Connect Core 3.1.2.1: the scope parameter must contain 'openid'.
           @scopes = (['openid'] + scopes.reject { |s| s == 'openid' }).freeze
           @api_client = nil
+          @clock = ::Petstore::Client::SystemClock.new
           @delegate = nil
           @discovery_expiry = Time.at(0)
           @discovery_mutex = Mutex.new
@@ -77,9 +78,12 @@ module Petstore::Client
 
         # Inject the shared API client for making discovery and token requests.
         #
-        # @param value [ApiClient] the shared API client instance
+        # @param client [ApiClient] the shared API client instance
         # @return [void]
-        attr_writer :api_client
+        def api_client=(client)
+          @api_client = client
+          @clock = ::Petstore::Client.clock_of(client)
+        end
 
         # Build the authorization URL using the discovered authorization endpoint.
         #
@@ -159,7 +163,7 @@ module Petstore::Client
         # @return [OAuth2AuthorizationCodeAuthenticator]
         def discover_delegate
           current = @delegate
-          return current if current && Time.now < @discovery_expiry
+          return current if current && @clock.now < @discovery_expiry
 
           client = @api_client
           if client.nil?
@@ -209,7 +213,7 @@ module Petstore::Client
           @delegate = delegate
           issuer = discovery['issuer']
           @discovered_issuer = issuer.is_a?(String) ? issuer : nil
-          @discovery_expiry = Time.now + parse_max_age(response.headers)
+          @discovery_expiry = @clock.now + parse_max_age(response.headers)
           delegate
         end
 
@@ -272,7 +276,7 @@ module Petstore::Client
 
           exp = claims['exp']
           raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token is malformed' unless exp.is_a?(Numeric)
-          return if Time.now.to_f < exp + ID_TOKEN_CLOCK_SKEW_SECONDS
+          return if @clock.now.to_f < exp + ID_TOKEN_CLOCK_SKEW_SECONDS
 
           raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token has expired'
         end

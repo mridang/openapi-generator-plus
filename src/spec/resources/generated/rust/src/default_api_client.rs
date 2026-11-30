@@ -25,6 +25,7 @@ use crate::api_client::{
 use crate::api_http_response::ApiHttpResponse;
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
 use crate::body_source::{BodySource, MultipartPiece};
+use crate::clock::{Clock, SystemClock};
 use crate::errors::api_error::{ApiError, TransportFailure};
 use crate::errors::configuration_error::ConfigurationError;
 use crate::errors::{
@@ -300,15 +301,16 @@ impl DefaultApiClient {
         /* One end-to-end budget covers the first request and every redirect
          * hop: each request gets only what is left of it, so a chain of
          * slow hops cannot restart the clock. */
+        let clock = self.transport_options.clock();
         let deadline = options.deadline.or_else(|| {
             self.transport_options
                 .timeout()
                 .and_then(|ms| u64::try_from(ms).ok())
-                .map(|ms| std::time::Instant::now() + Duration::from_millis(ms))
+                .map(|ms| clock.instant() + Duration::from_millis(ms))
         });
 
         /* A budget that is already spent is a timeout: nothing is sent. */
-        if deadline.is_some_and(|d| std::time::Instant::now() >= d) {
+        if deadline.is_some_and(|d| clock.instant() >= d) {
             let cause = std::io::Error::new(
                 std::io::ErrorKind::TimedOut,
                 "the deadline has already passed",
@@ -330,7 +332,7 @@ impl DefaultApiClient {
         /* A streamed call has no per-request timeout: reqwest's would cover the
          * body too, so `send_hop` bounds the wait for the headers instead. */
         if let Some(deadline) = deadline.filter(|_| !streaming) {
-            request_builder = request_builder.timeout(remaining_budget(deadline));
+            request_builder = request_builder.timeout(remaining_budget(clock.as_ref(), deadline));
         }
 
         for (k, v) in &merged {
@@ -364,7 +366,7 @@ impl DefaultApiClient {
             }
         }
 
-        let mut response = send_hop(request_builder, deadline, streaming).await?;
+        let mut response = send_hop(request_builder, deadline, streaming, clock.as_ref()).await?;
 
         /* Manual redirect loop with cross-origin header strip.
          * Options.no_redirect (the OAuth2 token POST) means "do
@@ -471,7 +473,8 @@ impl DefaultApiClient {
                 })?;
                 let mut redirect_builder = http_client.request(http_method, next_url.clone());
                 if let Some(deadline) = deadline.filter(|_| !streaming) {
-                    redirect_builder = redirect_builder.timeout(remaining_budget(deadline));
+                    redirect_builder =
+                        redirect_builder.timeout(remaining_budget(clock.as_ref(), deadline));
                 }
                 let mut redirect_headers = current_headers.clone();
                 if next_body.is_none() {
@@ -502,7 +505,7 @@ impl DefaultApiClient {
                 if let Some(payload) = &next_body {
                     redirect_builder = attach_payload(redirect_builder, payload).await?;
                 }
-                response = send_hop(redirect_builder, deadline, streaming).await?;
+                response = send_hop(redirect_builder, deadline, streaming, clock.as_ref()).await?;
                 current_url = Some(next_url);
                 current_method = next_method;
                 current_body = next_body;
@@ -583,6 +586,14 @@ impl ApiClient for DefaultApiClient {
 
     fn max_retries(&self) -> u32 {
         self.transport_options.max_retries()
+    }
+
+    fn clock(&self) -> Arc<dyn Clock> {
+        self.transport_options.clock()
+    }
+
+    fn jitter(&self) -> bool {
+        self.transport_options.jitter()
     }
 
     fn request_timeout(&self) -> Option<Duration> {
@@ -683,7 +694,13 @@ impl ApiClient for DefaultApiClient {
                     None => response
                         .bytes()
                         .await
-                        .map_err(|e| transport_error_before(e, deadline))?
+                        .map_err(|e| {
+                            transport_error_before(
+                                e,
+                                deadline,
+                                self.transport_options.clock().as_ref(),
+                            )
+                        })?
                         .to_vec(),
                     Some(limit) => {
                         if response
@@ -693,11 +710,13 @@ impl ApiClient for DefaultApiClient {
                             return Err(too_large(status_code, resp_headers, limit));
                         }
                         let mut read = Vec::new();
-                        while let Some(chunk) = response
-                            .chunk()
-                            .await
-                            .map_err(|e| transport_error_before(e, deadline))?
-                        {
+                        while let Some(chunk) = response.chunk().await.map_err(|e| {
+                            transport_error_before(
+                                e,
+                                deadline,
+                                self.transport_options.clock().as_ref(),
+                            )
+                        })? {
                             read.extend_from_slice(&chunk);
                             if exceeds(read.len(), limit) {
                                 return Err(too_large(status_code, resp_headers, limit));
@@ -1055,18 +1074,21 @@ async fn send_hop(
     builder: reqwest::RequestBuilder,
     deadline: Option<std::time::Instant>,
     streaming: bool,
+    clock: &dyn Clock,
 ) -> Result<reqwest::Response, Box<dyn std::error::Error + Send + Sync>> {
     match deadline.filter(|_| streaming) {
         None => builder
             .send()
             .await
-            .map_err(|e| transport_error_before(e, deadline)),
-        Some(limit) => match tokio::time::timeout(remaining_budget(limit), builder.send()).await {
-            Ok(sent) => sent.map_err(|e| transport_error_before(e, deadline)),
-            Err(_) => Err(timed_out_error(
-                "the response headers did not arrive in time",
-            )),
-        },
+            .map_err(|e| transport_error_before(e, deadline, clock)),
+        Some(limit) => {
+            match tokio::time::timeout(remaining_budget(clock, limit), builder.send()).await {
+                Ok(sent) => sent.map_err(|e| transport_error_before(e, deadline, clock)),
+                Err(_) => Err(timed_out_error(
+                    "the response headers did not arrive in time",
+                )),
+            }
+        }
     }
 }
 
@@ -1344,9 +1366,9 @@ fn idle_failure(gap: Duration) -> Box<dyn std::error::Error + Send + Sync> {
 
 /// The part of the end-to-end timeout budget that is left at `deadline`, never
 /// zero so an exhausted budget still surfaces as a timeout from the transport.
-fn remaining_budget(deadline: std::time::Instant) -> Duration {
+fn remaining_budget(clock: &dyn Clock, deadline: std::time::Instant) -> Duration {
     deadline
-        .saturating_duration_since(std::time::Instant::now())
+        .saturating_duration_since(clock.instant())
         .max(Duration::from_millis(1))
 }
 
@@ -1355,7 +1377,7 @@ fn remaining_budget(deadline: std::time::Instant) -> Duration {
 /// reset) [`NetworkError`]. Both carry status 0 and keep the reqwest error as
 /// their source.
 fn transport_error(e: reqwest::Error) -> Box<dyn std::error::Error + Send + Sync> {
-    transport_error_before(e, None)
+    transport_error_before(e, None, &SystemClock)
 }
 
 /// [`transport_error`] for a failure on a call with an end-to-end `deadline`.
@@ -1365,8 +1387,9 @@ fn transport_error(e: reqwest::Error) -> Box<dyn std::error::Error + Send + Sync
 fn transport_error_before(
     e: reqwest::Error,
     deadline: Option<std::time::Instant>,
+    clock: &dyn Clock,
 ) -> Box<dyn std::error::Error + Send + Sync> {
-    let timed_out = e.is_timeout() || deadline.is_some_and(|d| std::time::Instant::now() >= d);
+    let timed_out = e.is_timeout() || deadline.is_some_and(|d| clock.instant() >= d);
     /* The URL is dropped from the error: a query-parameter API key sits in it
      * and the message and the source chain end up in logs and error trackers. */
     let e = e.without_url();

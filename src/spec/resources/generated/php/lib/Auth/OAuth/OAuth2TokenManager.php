@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth\OAuth;
 
+use PetstoreClient\SystemClock;
+use Psr\Clock\ClockInterface;
 use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\OAuth2TokenException;
 use PetstoreClient\ApiClient;
@@ -56,6 +58,9 @@ final class OAuth2TokenManager
     /** @var ApiClient|null The shared API client for making token requests. */
     private ?ApiClient $apiClient = null;
 
+    /** @var ClockInterface|null The clock the token lifetimes are read on; null until an API client is set. */
+    private ?ClockInterface $clock = null;
+
     /** @var string|null The current access token. */
     private ?string $accessToken = null;
 
@@ -72,6 +77,14 @@ final class OAuth2TokenManager
     private ?string $lastIdToken = null;
 
     /**
+     * The current time in seconds on the injected clock, to the microsecond.
+     */
+    private function nowSeconds(): float
+    {
+        return (float) ($this->clock ?? new SystemClock())->now()->format('U.u');
+    }
+
+    /**
      * Inject the shared API client for making token requests.
      *
      * @param ApiClient $apiClient the shared API client instance
@@ -79,6 +92,7 @@ final class OAuth2TokenManager
     public function setApiClient(ApiClient $apiClient): void
     {
         $this->apiClient = $apiClient;
+        $this->clock = SystemClock::of($apiClient);
     }
 
     /** @var bool Whether an authorization code has been exchanged into this session. */
@@ -137,7 +151,7 @@ final class OAuth2TokenManager
     ): string {
         $this->assertNotStopped();
         $stillFresh = $this->tokenExpiry === null
-            || microtime(true) < $this->tokenExpiry;
+            || $this->nowSeconds() < $this->tokenExpiry;
         if ($this->accessToken !== null && $stillFresh) {
             return $this->accessToken;
         }
@@ -329,10 +343,10 @@ final class OAuth2TokenManager
                 /* One margin only, applied here and never again when the token
                  * is read: min(60 s, half the lifetime), so a 60 s token is
                  * reused for 30 s and not refetched on every call. */
-                $margin = min(60.0, $expiresIn / 2);
-                $this->tokenExpiry = microtime(true) + $expiresIn - $margin;
+                $margin = min(60, intdiv($expiresIn + 1, 2));
+                $this->tokenExpiry = $this->nowSeconds() + $expiresIn - $margin;
             } else {
-                $this->tokenExpiry = microtime(true);
+                $this->tokenExpiry = $this->nowSeconds();
             }
         } else {
             /* No expires_in: the new token has no known lifetime, so a stale

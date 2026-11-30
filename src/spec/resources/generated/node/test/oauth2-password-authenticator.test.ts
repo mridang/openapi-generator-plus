@@ -10,12 +10,16 @@ import { OAuth2PasswordAuthenticator } from "../src/auth/oauth/oauth2-password-a
 import { ClientAuthMethod } from "../src/auth/oauth/client-auth-method.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { FakeClock } from "./fake-clock.js";
+
+const testClock = new FakeClock();
 
 class MockApiClient implements ApiClient {
+  readonly clock = testClock;
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   responseBody = "";
   responseStatus = 200;
   queued: Array<{ status: number; body: unknown }> = [];
@@ -29,7 +33,7 @@ class MockApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
   ): Promise<ApiHttpResponse> {
     this.lastMethod = method;
     this.lastUrl = url;
@@ -155,8 +159,7 @@ describe("OAuth2PasswordAuthenticator", () => {
     await authenticator.getAuthHeadersAsync();
 
     // Force token expiry
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
+    testClock.advance(120_000);
 
     mockClient.responseBody = JSON.stringify({
       access_token: "tok2",
@@ -165,7 +168,6 @@ describe("OAuth2PasswordAuthenticator", () => {
 
     await authenticator.getAuthHeadersAsync();
 
-    Date.now = originalNow;
     const body = mockClient.lastBody as string;
     const params = new URLSearchParams(body);
     expect(params.get("grant_type")).toBe("refresh_token");
@@ -313,18 +315,12 @@ describe("OAuth2PasswordAuthenticator", () => {
       expires_in: 0,
     });
     refreshing.setApiClient(refreshClient);
-    const sendSpy = jest.spyOn(refreshClient, "sendRequest");
 
     await refreshing.getAuthHeadersAsync();
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await refreshing.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    testClock.advance(120_000);
+    await refreshing.getAuthHeadersAsync();
 
-    expect(sendSpy.mock.calls.map((call) => call[1])).toEqual([
+    expect(refreshClient.calls.map((call) => call.url)).toEqual([
       "https://auth.example.com/token",
       "https://auth.example.com/oauth/refresh",
     ]);
@@ -340,13 +336,8 @@ describe("OAuth2PasswordAuthenticator", () => {
     ];
 
     await authenticator.getAuthHeadersAsync();
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    testClock.advance(120_000);
+    await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls.map((call) => call.url)).toEqual([
       "https://auth.example.com/token",
@@ -365,13 +356,8 @@ describe("OAuth2PasswordAuthenticator", () => {
     ];
 
     await authenticator.getAuthHeadersAsync();
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    testClock.advance(120_000);
+    await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls.map((call) => call.url)).toEqual([
       "https://auth.example.com/token",
@@ -380,18 +366,12 @@ describe("OAuth2PasswordAuthenticator", () => {
   });
 
   describe("refresh grant client authentication", () => {
-    const originalNow = Date.now;
-
     async function twoCalls(
       auth: OAuth2PasswordAuthenticator,
     ): Promise<string> {
       await auth.getAuthHeadersAsync();
-      Date.now = () => originalNow() + 120_000;
-      try {
-        return (await auth.getAuthHeadersAsync())["Authorization"];
-      } finally {
-        Date.now = originalNow;
-      }
+      testClock.advance(120_000);
+      return (await auth.getAuthHeadersAsync())["Authorization"];
     }
 
     function refreshing(method: ClientAuthMethod): OAuth2PasswordAuthenticator {

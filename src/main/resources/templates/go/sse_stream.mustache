@@ -15,6 +15,7 @@ import (
 	"time"
 
 	errors_pkg "{{packageName}}/pkg/errors"
+	"{{packageName}}/pkg/internal/clock"
 )
 
 /* maxReconnectDelay is the longest wait between two connections of an event
@@ -52,6 +53,8 @@ type SseStream[T any] struct {
 	method        string
 	path          string
 	ctx           context.Context
+	clock         clock.Clock
+	jitter        bool
 
 	mu          sync.Mutex // guards current and the close
 	current     *ApiStreamResponse
@@ -68,6 +71,12 @@ type SseStream[T any] struct {
 // openSse connects for the first time and returns the stream, or the failure of
 // the first request.
 func openSse[T any](ctx context.Context, opener func(string) (*ApiStreamResponse, error), decode func(string) (T, error), terminator *string, settings *callSettings, hasBody, singleUse bool, method, path string) (*SseStream[T], error) {
+	return openSseWith(ctx, clock.System{}, true, opener, decode, terminator, settings, hasBody, singleUse, method, path)
+}
+
+// openSseWith is openSse over the given clock: the reconnect waits and the
+// Retry-After dates read time from clk, and jitter reduces each wait when on.
+func openSseWith[T any](ctx context.Context, clk clock.Clock, jitter bool, opener func(string) (*ApiStreamResponse, error), decode func(string) (T, error), terminator *string, settings *callSettings, hasBody, singleUse bool, method, path string) (*SseStream[T], error) {
 	s := &SseStream[T]{
 		opener:        opener,
 		decode:        decode,
@@ -78,6 +87,8 @@ func openSse[T any](ctx context.Context, opener func(string) (*ApiStreamResponse
 		method:        method,
 		path:          path,
 		ctx:           ctx,
+		clock:         clk,
+		jitter:        jitter,
 		stop:          make(chan struct{}),
 	}
 	if hasBody {
@@ -258,7 +269,7 @@ func (s *SseStream[T]) reconnect(failure error) (bool, error) {
 			return false, ended
 		}
 		s.consecutive++
-		if err := s.pause(reconnectWait(s.consecutive, s.delay, s.serverRetry, retryAfterOf(cause), rand.Float64())); err != nil {
+		if err := s.pause(reconnectWait(s.consecutive, s.delay, s.serverRetry, retryAfterOf(cause, s.clock.Now()), s.jitterSample())); err != nil {
 			return false, err
 		}
 		if s.isClosed() {
@@ -286,7 +297,7 @@ func (s *SseStream[T]) reconnect(failure error) (bool, error) {
 }
 
 // retryAfterOf is the wait a 429, 502, 503 or 504 asked for with Retry-After.
-func retryAfterOf(failure error) *time.Duration {
+func retryAfterOf(failure error, now time.Time) *time.Duration {
 	var network *errors_pkg.NetworkError
 	var api *errors_pkg.ApiError
 	if failure == nil || errors.As(failure, &network) || !errors.As(failure, &api) {
@@ -294,7 +305,7 @@ func retryAfterOf(failure error) *time.Duration {
 	}
 	switch api.StatusCode() {
 	case 429, 502, 503, 504:
-		if delay, ok := retryAfterDelay(api.ResponseHeaders(), time.Now()); ok {
+		if delay, ok := retryAfterDelay(api.ResponseHeaders(), now); ok {
 			return &delay
 		}
 	}
@@ -320,22 +331,34 @@ func reconnectWait(attempt int, base time.Duration, serverRetry *int64, retryAft
 	return time.Duration(float64(doubled) * (1 - 0.25*jitterSample))
 }
 
-// pause waits d, ending early with the cancellation error when the call context
-// is cancelled and quietly when the stream is closed.
+// pause waits d on the clock, ending early with the cancellation error when the
+// call context is cancelled and quietly when the stream is closed.
 func (s *SseStream[T]) pause(d time.Duration) error {
 	if d <= 0 {
 		return nil
 	}
-	timer := time.NewTimer(d)
-	defer timer.Stop()
-	select {
-	case <-timer.C:
-		return nil
-	case <-s.stop:
-		return nil
-	case <-s.ctx.Done():
+	ctx, cancel := context.WithCancel(s.ctx)
+	defer cancel()
+	go func() {
+		select {
+		case <-s.stop:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+	if err := s.clock.Sleep(ctx, d); err != nil && s.ctx.Err() != nil {
 		return fmt.Errorf("the call was cancelled: %w", s.ctx.Err())
 	}
+	return nil
+}
+
+// jitterSample is the uniform sample the reconnect wait is reduced by: zero when
+// jitter is off, so the wait is exactly the computed delay.
+func (s *SseStream[T]) jitterSample() float64 {
+	if !s.jitter {
+		return 0
+	}
+	return rand.Float64()
 }
 
 func (s *SseStream[T]) isClosed() bool {
