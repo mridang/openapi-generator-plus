@@ -30,6 +30,9 @@ const petstore/pkg/models.ColorRed petstore/pkg/models.Color = "red"
 const petstore/pkg/models.DefaultsModeEnumHigh petstore/pkg/models.DefaultsModeEnum = "high"
 const petstore/pkg/models.DefaultsModeEnumLow petstore/pkg/models.DefaultsModeEnum = "low"
 const petstore/pkg/models.DefaultsModeEnumMedium petstore/pkg/models.DefaultsModeEnum = "medium"
+const petstore/pkg/models.DefaultsModesEnumHigh petstore/pkg/models.DefaultsModesEnum = "high"
+const petstore/pkg/models.DefaultsModesEnumLow petstore/pkg/models.DefaultsModesEnum = "low"
+const petstore/pkg/models.DefaultsModesEnumMedium petstore/pkg/models.DefaultsModesEnum = "medium"
 const petstore/pkg/models.EdgeCasesPhaseEnumInStock petstore/pkg/models.EdgeCasesPhaseEnum = "In-Stock"
 const petstore/pkg/models.EdgeCasesPhaseEnumOUTOFSTOCK petstore/pkg/models.EdgeCasesPhaseEnum = "OUT_OF_STOCK"
 const petstore/pkg/models.EdgeCasesPhaseEnumOnHold petstore/pkg/models.EdgeCasesPhaseEnum = "on-hold"
@@ -231,6 +234,7 @@ field petstore/pkg/models.Circle.Radius float64 `json:"radius"`
 field petstore/pkg/models.Circle.ShapeType string `json:"shapeType"`
 field petstore/pkg/models.Counters.AdditionalProperties map[string]int32 `json:"-"`
 field petstore/pkg/models.Counters.Label *string `json:"label,omitempty"`
+field petstore/pkg/models.Defaults.Amounts *[]github.com/shopspring/decimal.Decimal `json:"amounts,omitempty"`
 field petstore/pkg/models.Defaults.Categories *[]petstore/pkg/models.Category `json:"categories,omitempty"`
 field petstore/pkg/models.Defaults.Ceiling *int64 `json:"ceiling,omitempty"`
 field petstore/pkg/models.Defaults.Dates *[]cloud.google.com/go/civil.Date `json:"dates,omitempty"`
@@ -239,6 +243,7 @@ field petstore/pkg/models.Defaults.Greeting *string `json:"greeting,omitempty"`
 field petstore/pkg/models.Defaults.Label *string `json:"label"`
 field petstore/pkg/models.Defaults.Limits *map[string]int32 `json:"limits,omitempty"`
 field petstore/pkg/models.Defaults.Mode *petstore/pkg/models.DefaultsModeEnum `json:"mode,omitempty"`
+field petstore/pkg/models.Defaults.Modes *[]petstore/pkg/models.DefaultsModesEnum `json:"modes,omitempty"`
 field petstore/pkg/models.Defaults.Ratio *float64 `json:"ratio,omitempty"`
 field petstore/pkg/models.Defaults.Retries *int32 `json:"retries,omitempty"`
 field petstore/pkg/models.Defaults.Scale *float32 `json:"scale,omitempty"`
@@ -600,6 +605,7 @@ func petstore/pkg/errors.NewUpstreamFailureErrorFromResponse(string, string, int
 func petstore/pkg/models.AllAvailabilityValues() []petstore/pkg/models.Availability
 func petstore/pkg/models.AllColorValues() []petstore/pkg/models.Color
 func petstore/pkg/models.AllDefaultsModeEnumValues() []petstore/pkg/models.DefaultsModeEnum
+func petstore/pkg/models.AllDefaultsModesEnumValues() []petstore/pkg/models.DefaultsModesEnum
 func petstore/pkg/models.AllEdgeCasesPhaseEnumValues() []petstore/pkg/models.EdgeCasesPhaseEnum
 func petstore/pkg/models.AllOrderStatusEnumValues() []petstore/pkg/models.OrderStatusEnum
 func petstore/pkg/models.AllPetStatusEnumValues() []petstore/pkg/models.PetStatusEnum
@@ -1124,6 +1130,7 @@ method (*petstore/pkg/models.DateTime).UnmarshalText([]byte) error
 method (*petstore/pkg/models.Defaults).Equal(*petstore/pkg/models.Defaults) bool
 method (*petstore/pkg/models.Defaults).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DefaultsModeEnum).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DefaultsModesEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Department).Equal(*petstore/pkg/models.Department) bool
 method (*petstore/pkg/models.Department).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DryFood).Equal(*petstore/pkg/models.DryFood) bool
@@ -1446,6 +1453,7 @@ method (petstore/pkg/models.DateTime).String() string
 method (petstore/pkg/models.DateTime).Time() time.Time
 method (petstore/pkg/models.Defaults).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Defaults).String() string
+method (petstore/pkg/models.Defaults).WithAmounts([]github.com/shopspring/decimal.Decimal) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithCategories([]petstore/pkg/models.Category) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithCeiling(int64) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithDates([]cloud.google.com/go/civil.Date) petstore/pkg/models.Defaults
@@ -1454,6 +1462,7 @@ method (petstore/pkg/models.Defaults).WithGreeting(string) petstore/pkg/models.D
 method (petstore/pkg/models.Defaults).WithLabel(string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithLimits(map[string]int32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithMode(petstore/pkg/models.DefaultsModeEnum) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithModes([]petstore/pkg/models.DefaultsModesEnum) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithRatio(float64) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithRetries(int32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithScale(float32) petstore/pkg/models.Defaults
@@ -1463,6 +1472,7 @@ method (petstore/pkg/models.Defaults).WithSwatch(petstore/pkg/models.Swatch) pet
 method (petstore/pkg/models.Defaults).WithSwatches([]petstore/pkg/models.Swatch) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithTags([]string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithWeight(float64) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutAmounts() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutCategories() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutCeiling() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutDates() petstore/pkg/models.Defaults
@@ -1471,6 +1481,7 @@ method (petstore/pkg/models.Defaults).WithoutGreeting() petstore/pkg/models.Defa
 method (petstore/pkg/models.Defaults).WithoutLabel() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutLimits() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutMode() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutModes() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRatio() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRetries() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutScale() petstore/pkg/models.Defaults
@@ -1483,6 +1494,9 @@ method (petstore/pkg/models.Defaults).WithoutWeight() petstore/pkg/models.Defaul
 method (petstore/pkg/models.DefaultsModeEnum).IsValid() bool
 method (petstore/pkg/models.DefaultsModeEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DefaultsModeEnum).String() string
+method (petstore/pkg/models.DefaultsModesEnum).IsValid() bool
+method (petstore/pkg/models.DefaultsModesEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DefaultsModesEnum).String() string
 method (petstore/pkg/models.Department).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Department).String() string
 method (petstore/pkg/models.Department).WithLead(petstore/pkg/models.Employee) petstore/pkg/models.Department
@@ -2417,6 +2431,7 @@ type petstore/pkg/models.Counters struct
 type petstore/pkg/models.DateTime struct
 type petstore/pkg/models.Defaults struct
 type petstore/pkg/models.DefaultsModeEnum string
+type petstore/pkg/models.DefaultsModesEnum string
 type petstore/pkg/models.Department struct
 type petstore/pkg/models.DryFood struct
 type petstore/pkg/models.EdgeCases struct

@@ -2163,6 +2163,7 @@ petstore_client.models.counters.Counters.copy_with(self: ~_ModelT, /, **changes:
 petstore_client.models.counters.Counters.label: str | None
 petstore_client.models.counters.Counters.model_config: dict
 petstore_client.models.defaults.Defaults.__init__(self, /, **data: Any) -> None
+petstore_client.models.defaults.Defaults.amounts: list[decimal.Decimal] | None
 petstore_client.models.defaults.Defaults.categories: list[petstore_client.models.category.Category] | None
 petstore_client.models.defaults.Defaults.ceiling: int | None
 petstore_client.models.defaults.Defaults.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -2173,6 +2174,7 @@ petstore_client.models.defaults.Defaults.label: str | None
 petstore_client.models.defaults.Defaults.limits: dict[str, int] | None
 petstore_client.models.defaults.Defaults.mode: petstore_client.models.defaults.DefaultsModeEnum | None
 petstore_client.models.defaults.Defaults.model_config: dict
+petstore_client.models.defaults.Defaults.modes: list[petstore_client.models.defaults.DefaultsModesEnum] | None
 petstore_client.models.defaults.Defaults.ratio: decimal.Decimal | None
 petstore_client.models.defaults.Defaults.retries: int | None
 petstore_client.models.defaults.Defaults.scale: float | None
