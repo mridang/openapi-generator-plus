@@ -2,54 +2,242 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Test;
 
 /// <summary>
-/// A hand-written <see cref="TimeProvider"/> for tests. Time moves only when a test advances it or
-/// the SDK waits on it: a wait returns at once, moves the clock forward by its duration and is
-/// recorded in <see cref="Sleeps"/>, so a test of expiry, backoff or polling runs without real waits.
+/// A hand-written <see cref="TimeProvider"/> for tests. Time moves only when a test calls
+/// <see cref="Advance"/>. A timer the SDK arms (a call or idle deadline, a retry or polling wait)
+/// is held until the clock reaches its due instant, and then fires from inside <see cref="Advance"/>,
+/// in due order, with its callback run outside the lock. A test waits for a timer with
+/// <see cref="AwaitArmedAsync"/>, or drives a whole operation with <see cref="DriveAsync"/>.
+/// No test waits on real time through this clock.
 /// </summary>
 internal sealed class FakeTimeProvider : TimeProvider
 {
     private const long NanosPerTick = 100;
-    private DateTimeOffset _utcNow = DateTimeOffset.UtcNow;
-    private long _timestamp;
+    private const int MaxPolls = 100_000;
+    private readonly object _gate = new();
+    private readonly DateTimeOffset _start = DateTimeOffset.UtcNow;
+    private readonly List<Entry> _held = [];
+    private TimeSpan _elapsed;
+    private long _order;
 
-    /// <summary>The waits the SDK made, in order.</summary>
+    /// <summary>Every wait the SDK armed, in order, as the duration it asked for.</summary>
     public List<TimeSpan> Sleeps { get; } = [];
 
-    /// <summary>Move the clock forward by <paramref name="duration"/>.</summary>
+    /// <summary>Move the clock forward by <paramref name="duration"/>, firing every held timer that comes due.</summary>
     public void Advance(TimeSpan duration)
     {
-        _utcNow += duration;
-        _timestamp += duration.Ticks * NanosPerTick;
+        if (duration < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(duration));
+        }
+        TimeSpan target;
+        lock (_gate)
+        {
+            target = _elapsed + duration;
+        }
+        while (true)
+        {
+            Entry? due;
+            lock (_gate)
+            {
+                due = Earliest(target);
+                if (due is null)
+                {
+                    _elapsed = target;
+                    return;
+                }
+                _elapsed = due.Due;
+                if (due.Period > TimeSpan.Zero)
+                {
+                    due.Due += due.Period;
+                    due.Order = ++_order;
+                }
+                else
+                {
+                    _held.Remove(due);
+                }
+            }
+            due.Fire();
+        }
     }
 
-    public override DateTimeOffset GetUtcNow() => _utcNow;
+    /// <summary>
+    /// Waits, without real time, until the SDK has armed a timer for exactly <paramref name="wait"/>
+    /// and that timer is still held. Fails after a bounded number of polls.
+    /// </summary>
+    public async Task AwaitArmedAsync(TimeSpan wait)
+    {
+        for (int poll = 0; poll < MaxPolls; poll++)
+        {
+            lock (_gate)
+            {
+                if (_held.Any(timer => timer.Armed == wait))
+                {
+                    return;
+                }
+            }
+            await Task.Yield();
+        }
+        throw new InvalidOperationException($"No timer was armed for {wait}");
+    }
 
-    public override long GetTimestamp() => _timestamp;
+    /// <summary>
+    /// Runs <paramref name="operation"/> to its end: each time it arms a wait, the clock is moved
+    /// to that wait's due instant. Use it only where the waits are not the subject of the test.
+    /// Fails after a bounded number of polls if the operation neither finishes nor arms a wait.
+    /// </summary>
+    public async Task DriveAsync(Task operation)
+    {
+        for (int poll = 0; poll < MaxPolls; poll++)
+        {
+            if (operation.IsCompleted)
+            {
+                await operation.ConfigureAwait(false);
+                return;
+            }
+            TimeSpan? until = null;
+            lock (_gate)
+            {
+                Entry? next = Earliest(TimeSpan.MaxValue);
+                if (next is not null)
+                {
+                    until = next.Due - _elapsed;
+                }
+            }
+            if (until is TimeSpan step)
+            {
+                Advance(step);
+            }
+            else
+            {
+                await Task.Yield();
+            }
+        }
+        throw new InvalidOperationException("The operation neither finished nor armed a wait");
+    }
+
+    public override DateTimeOffset GetUtcNow()
+    {
+        lock (_gate)
+        {
+            return _start + _elapsed;
+        }
+    }
+
+    public override long GetTimestamp()
+    {
+        lock (_gate)
+        {
+            return _elapsed.Ticks * NanosPerTick;
+        }
+    }
 
     public override long TimestampFrequency => 1_000_000_000L;
 
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
-        TimeSpan wait = dueTime > TimeSpan.Zero ? dueTime : TimeSpan.Zero;
-        Sleeps.Add(wait);
-        Advance(wait);
-        callback(state);
-        return new CompletedTimer();
+        Entry timer = new(this, callback, state);
+        Arm(timer, dueTime, period);
+        return timer;
     }
 
-    private sealed class CompletedTimer : ITimer
+    /// <summary>The earliest held timer due at or before <paramref name="target"/>; the caller holds the lock.</summary>
+    private Entry? Earliest(TimeSpan target)
     {
-        public bool Change(TimeSpan dueTime, TimeSpan period) => true;
-
-        public void Dispose()
+        Entry? best = null;
+        foreach (Entry timer in _held)
         {
+            if (timer.Due <= target && (best is null || timer.Due < best.Due || (timer.Due == best.Due && timer.Order < best.Order)))
+            {
+                best = timer;
+            }
+        }
+        return best;
+    }
+
+    private void Arm(Entry timer, TimeSpan dueTime, TimeSpan period)
+    {
+        bool fireNow = false;
+        lock (_gate)
+        {
+            _held.Remove(timer);
+            if (dueTime < TimeSpan.Zero)
+            {
+                timer.Armed = null;
+                return;
+            }
+            Sleeps.Add(dueTime);
+            timer.Armed = dueTime;
+            timer.Period = period;
+            timer.Due = _elapsed + dueTime;
+            timer.Order = ++_order;
+            if (dueTime == TimeSpan.Zero)
+            {
+                fireNow = true;
+            }
+            else
+            {
+                _held.Add(timer);
+            }
+        }
+        if (fireNow)
+        {
+            timer.Fire();
+        }
+    }
+
+    private void Disarm(Entry timer)
+    {
+        lock (_gate)
+        {
+            _held.Remove(timer);
+            timer.Armed = null;
+        }
+    }
+
+    /// <summary>One timer the SDK armed. Its due instant lives on the clock, not on the timer.</summary>
+    private sealed class Entry : ITimer
+    {
+        private readonly FakeTimeProvider _owner;
+        private readonly TimerCallback _callback;
+        private readonly object? _state;
+
+        public Entry(FakeTimeProvider owner, TimerCallback callback, object? state)
+        {
+            _owner = owner;
+            _callback = callback;
+            _state = state;
         }
 
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        /// <summary>The duration the timer was last armed with, or null when it is not held.</summary>
+        public TimeSpan? Armed { get; set; }
+
+        public TimeSpan Due { get; set; }
+
+        public TimeSpan Period { get; set; }
+
+        public long Order { get; set; }
+
+        public void Fire() => _callback(_state);
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            _owner.Arm(this, dueTime, period);
+            return true;
+        }
+
+        public void Dispose() => _owner.Disarm(this);
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
     }
 }

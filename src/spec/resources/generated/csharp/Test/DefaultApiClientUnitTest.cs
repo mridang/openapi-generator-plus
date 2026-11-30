@@ -7099,11 +7099,16 @@ public class DefaultApiClientUnitTest
             TransportOptions.Builder().TimeProvider(time).Build()
         );
 
-        var response = await SendGet(client);
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(OneSecondWait[0]);
+        time.Advance(OneSecondWait[0] - TimeSpan.FromMilliseconds(1));
+        Assert.Single(handler.Requests);
+
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        var response = await call;
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(2, handler.Requests.Count);
-        Assert.Equal(OneSecondWait, time.Sleeps);
     }
 
     [Fact(DisplayName = "the retries never extend the end to end timeout")]
@@ -7933,9 +7938,9 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "the idle timeout is armed on the injected clock so a stalled body fails at once on a fake clock"
+        DisplayName = "a stalled body fails with the timeout once the injected clock passes the idle timeout"
     )]
-    public async Task TheIdleTimeoutIsArmedOnTheInjectedClockSoAStalledBodyFailsAtOnceOnAFakeClock()
+    public async Task AStalledBodyFailsWithTheTimeoutOnceTheInjectedClockPassesTheIdleTimeout()
     {
         using RawServer server = RawServer.Serve(
             async (self, socket, _, _) =>
@@ -7946,30 +7951,59 @@ public class DefaultApiClientUnitTest
         );
         var time = new FakeTimeProvider();
         using DefaultApiClient client = new(
-            TransportOptions.Builder().TimeProvider(time).IdleTimeout(60000).Build()
+            TransportOptions.Builder().TimeProvider(time).Timeout(null).IdleTimeout(60000).Build()
         );
         using ApiStreamResponse response = await OpenStreamAsync(client, server, "/items/blob");
 
-        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(async () =>
-        {
-            _ = await response.Body.ReadAsync(new byte[1]);
-        });
+        var read = response.Body.ReadAsync(new byte[1]).AsTask();
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(60000));
+        time.Advance(TimeSpan.FromMilliseconds(59999));
+        Assert.False(read.IsCompleted);
 
-        Assert.Contains(TimeSpan.FromMilliseconds(60000), time.Sleeps);
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(() => read);
     }
 
-    [Fact(DisplayName = "the call timeout is armed on the injected clock and needs no real wait")]
-    public async Task TheCallTimeoutIsArmedOnTheInjectedClockAndNeedsNoRealWait()
+    [Fact(
+        DisplayName = "a call still running when the injected clock passes its timeout fails with the timeout error"
+    )]
+    public async Task ACallStillRunningWhenTheInjectedClockPassesItsTimeoutFailsWithTheTimeoutError()
     {
         var time = new FakeTimeProvider();
         var client = new DefaultApiClient(
-            new HttpClient(new SequenceHandler(_ => Respond(200, null))),
-            TransportOptions.Builder().TimeProvider(time).Timeout(300).Build()
+            new HttpClient(new HangingHandler()),
+            TransportOptions.Builder().TimeProvider(time).Timeout(300).MaxRetries(0).Build()
         );
 
-        _ = await Record.ExceptionAsync(() => SendGet(client));
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(300));
+        time.Advance(TimeSpan.FromMilliseconds(299));
+        Assert.False(call.IsCompleted);
 
-        Assert.Contains(TimeSpan.FromMilliseconds(300), time.Sleeps);
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(() => call);
+    }
+
+    [Fact(
+        DisplayName = "a call that completes before the injected clock passes its timeout is not cancelled"
+    )]
+    public async Task ACallThatCompletesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled()
+    {
+        var handler = new GatedHandler();
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).Timeout(300).MaxRetries(0).Build()
+        );
+
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(300));
+        time.Advance(TimeSpan.FromMilliseconds(299));
+        handler.Release.SetResult();
+
+        var response = await call;
+
+        Assert.Equal(200, response.StatusCode);
     }
 
     [Fact(
