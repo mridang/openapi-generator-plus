@@ -1140,6 +1140,7 @@ import Testing
     #expect(transport.lastHeaders["X-Hook"] == "yes")
   }
 
+  // bhv: clock001
   @Test("finish gets the duration of the call measured on the client's clock")
   func testFinishGetsTheDurationOfTheCallMeasuredOnTheClientsClock() async throws {
     let hook = RecordingHook()
