@@ -32,6 +32,8 @@ import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,6 +78,30 @@ class OpenTelemetryCallHookTest {
   @AfterEach
   void tearDown() {
     GlobalOpenTelemetry.resetForTest();
+  }
+
+  /** A hand-written clock that moves only when the test advances it, so the duration is exact. */
+  private static final class ManualClock implements Clock {
+    private long nanos;
+
+    void advance(Duration duration) {
+      nanos += duration.toNanos();
+    }
+
+    @Override
+    public Instant instant() {
+      return Instant.EPOCH.plusNanos(nanos);
+    }
+
+    @Override
+    public long nanoTime() {
+      return nanos;
+    }
+
+    @Override
+    public void sleep(Duration duration) {
+      advance(duration);
+    }
   }
 
   private void run(OpenTelemetryCallHook hook, CallInfo info, CallOutcome outcome) {
@@ -252,19 +278,21 @@ class OpenTelemetryCallHookTest {
   @Tag("telemetry009")
   @DisplayName(
       "the duration histogram records one value in seconds per call with the spans attributes")
-  void theDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes()
-      throws InterruptedException {
+  void theDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes() {
+    ManualClock clock = new ManualClock();
+    CallInfo timed =
+        new CallInfo(
+            "echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
     OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
-    CallObserver observer = hook.start(INFO, new HashMap<>());
-    Thread.sleep(60);
+    CallObserver observer = hook.start(timed, new HashMap<>());
+    clock.advance(Duration.ofMillis(250));
     observer.finish(new CallOutcome(200, Map.of(), null));
 
     MetricData duration = metric("http.client.request.duration");
     assertEquals("s", duration.getUnit());
     HistogramPointData point = duration.getHistogramData().getPoints().iterator().next();
     assertEquals(1L, point.getCount());
-    assertTrue(
-        point.getSum() >= 0.05 && point.getSum() < 5.0, "expected seconds, got " + point.getSum());
+    assertEquals(0.25, point.getSum());
     assertEquals(onlySpan().getAttributes().asMap(), point.getAttributes().asMap());
   }
 

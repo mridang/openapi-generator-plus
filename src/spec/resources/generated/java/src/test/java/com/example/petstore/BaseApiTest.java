@@ -4106,10 +4106,16 @@ public class BaseApiTest {
       hookedCall(new CapturingApiClient(), hook, "http://localhost", "/items/7", query);
 
       assertEquals(1, hook.infos.size());
+      CallInfo seen = hook.infos.get(0);
       assertEquals(
           new CallInfo(
-              "echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost"),
-          hook.infos.get(0));
+              "echo_operation",
+              "GET",
+              "/items/{id}",
+              "http://localhost/items/7",
+              "localhost",
+              seen.clock()),
+          seen);
     }
 
     @Test
