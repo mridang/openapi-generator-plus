@@ -181,10 +181,13 @@ public class BaseApi: @unchecked Sendable {
   /// every send of the call, so no copy of its edits is kept.
   private final class CallRun {
     let hook: (any CallHook)?
+    private let clock: any SDKClock
+    private var started: Duration = .zero
     private var observer: (any CallObserver)?
 
-    init(hook: (any CallHook)?) {
+    init(hook: (any CallHook)?, clock: any SDKClock) {
       self.hook = hook
+      self.clock = clock
     }
 
     /// Calls ``CallHook/start(info:headers:)`` once, with the final header
@@ -196,6 +199,7 @@ public class BaseApi: @unchecked Sendable {
       let info = CallInfo(
         operationId: params.operationId, method: params.method,
         urlTemplate: params.urlTemplate, target: target)
+      started = clock.uptime()
       observer = try hook.start(info: info, headers: &headers)
     }
 
@@ -212,12 +216,20 @@ public class BaseApi: @unchecked Sendable {
       do {
         result = try await body()
       } catch {
-        finish(CallRun.outcome(of: error))
+        finish(outcome(of: error))
         throw error
       }
       let (status, headers) = describe(result)
-      finish(CallOutcome(statusCode: status, headers: CallRun.lowerCased(headers), error: nil))
+      finish(
+        CallOutcome(
+          statusCode: status, headers: CallRun.lowerCased(headers), error: nil,
+          duration: elapsed()))
       return result
+    }
+
+    /// The time since ``begin(params:target:headers:)``, on the client's clock.
+    private func elapsed() -> Duration {
+      return clock.uptime() - started
     }
 
     /// Tells the observer, if there is one, that the call has ended. An
@@ -228,18 +240,20 @@ public class BaseApi: @unchecked Sendable {
       try? observer.finish(outcome)
     }
 
-    private static func outcome(of error: any Error) -> CallOutcome {
+    private func outcome(of error: any Error) -> CallOutcome {
       if let apiError = error as? ApiError {
         return CallOutcome(
           statusCode: apiError.statusCode,
-          headers: apiError.responseHeaders.map(lowerCased), error: error)
+          headers: apiError.responseHeaders.map(CallRun.lowerCased), error: error,
+          duration: elapsed())
       }
       if let failure = error as? SerializationError {
         return CallOutcome(
           statusCode: failure.statusCode ?? 0,
-          headers: failure.responseHeaders.map(lowerCased), error: error)
+          headers: failure.responseHeaders.map(CallRun.lowerCased), error: error,
+          duration: elapsed())
       }
-      return CallOutcome(statusCode: 0, headers: nil, error: error)
+      return CallOutcome(statusCode: 0, headers: nil, error: error, duration: elapsed())
     }
 
     private static func lowerCased(_ headers: [String: String]) -> [String: String] {
@@ -344,7 +358,7 @@ public class BaseApi: @unchecked Sendable {
   /// - Returns: The raw HTTP response.
   /// - Throws: ``ApiError`` if the API call fails.
   func invokeAPI(_ params: InvokeAPIParams) async throws -> ApiHttpResponse {
-    let run = CallRun(hook: config.callHook)
+    let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
       { try await invokeAPIWithPath(params, run: run).response },
       describe: { ($0.statusCode, $0.headers) })
@@ -663,7 +677,7 @@ public class BaseApi: @unchecked Sendable {
   /// - Returns: ``ApiResult`` whose data is the open ``ByteStream``; its raw body is empty.
   /// - Throws: ``ApiError`` if the API call fails.
   func invokeAPIForStream(_ params: InvokeAPIParams) async throws -> ApiResult<ByteStream> {
-    let run = CallRun(hook: config.callHook)
+    let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
       { try await openStream(params, run: run) },
       describe: { ($0.statusCode, $0.headers) })
@@ -875,7 +889,7 @@ public class BaseApi: @unchecked Sendable {
   func invokeAPIForResult<T: Decodable>(_ params: InvokeAPIParams, as type: T.Type) async throws
     -> ApiResult<T>
   {
-    let run = CallRun(hook: config.callHook)
+    let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
       { try await decodeResult(params, run: run, as: type) },
       describe: { ($0.statusCode, $0.headers) })
@@ -969,7 +983,7 @@ public class BaseApi: @unchecked Sendable {
   func invokeAPIForResult<T: Sendable>(
     _ params: InvokeAPIParams, decodingByStatus decode: (ApiHttpResponse) throws -> T?
   ) async throws -> ApiResult<T> {
-    let run = CallRun(hook: config.callHook)
+    let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
       { try await decodeResult(params, run: run, decodingByStatus: decode) },
       describe: { ($0.statusCode, $0.headers) })

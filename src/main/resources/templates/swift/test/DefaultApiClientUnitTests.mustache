@@ -1326,6 +1326,29 @@ import FoundationNetworking
         #expect(server.hits == 1, "a stalled body is not retried")
     }
 
+    /* The idle timeout of a stalled body is measured and waited on the client's clock: the clock moves on past the timeout and the body is cut off. */
+    @Test("the idle timeout of a stalled body is waited on the client's clock")
+    func testTheIdleTimeoutOfAStalledBodyIsWaitedOnTheClientsClock() async throws {
+        let server = try RawServer { connection, _, _ in
+            connection.head(200, "Transfer-Encoding: chunked")
+            connection.chunk("ab")
+            connection.server.awaitRelease()
+        }
+        defer { server.stop() }
+        let clock = ManualClock()
+        let client = try DefaultApiClient(
+            transportOptions: try TransportOptionsBuilder().idleTimeout(300).clock(clock).build())
+        let stream = ByteStream(response: try await open(server, client: client))
+        var iterator = stream.makeAsyncIterator()
+        #expect(text(try await take(2, from: &iterator)) == "ab")
+        let error = await #expect(throws: NetworkTimeoutError.self) {
+            _ = try await iterator.next()
+        }
+        #expect(error?.statusCode == 0)
+        #expect(clock.uptime() >= .milliseconds(300))
+        #expect(server.hits == 1, "a stalled body is not retried")
+    }
+
     /* A connection reset in the middle of the body raises a network error and the default retries do not apply to it. */
     // bhv: streaming012
     @Test("a connection reset in the middle of the body raises a network error and is not retried")

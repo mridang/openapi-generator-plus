@@ -70,9 +70,7 @@ public final class OpenTelemetryCallHook: CallHook, @unchecked Sendable {
     for (name, value) in carrier where !value.isEmpty {
       headers[name] = value
     }
-    return SpanObserver(
-      hook: self, span: span, started: DispatchTime.now().uptimeNanoseconds,
-      attributes: attributes)
+    return SpanObserver(hook: self, span: span, attributes: attributes)
   }
 
   fileprivate func recorded(seconds: Double, attributes: [String: AttributeValue]) {
@@ -90,16 +88,11 @@ private struct HeaderSetter: Setter {
 private final class SpanObserver: CallObserver, @unchecked Sendable {
   private let hook: OpenTelemetryCallHook
   private let span: any Span
-  private let started: UInt64
   private let attributes: [String: AttributeValue]
 
-  init(
-    hook: OpenTelemetryCallHook, span: any Span, started: UInt64,
-    attributes: [String: AttributeValue]
-  ) {
+  init(hook: OpenTelemetryCallHook, span: any Span, attributes: [String: AttributeValue]) {
     self.hook = hook
     self.span = span
-    self.started = started
     self.attributes = attributes
   }
 
@@ -114,7 +107,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     }
     span.setAttributes(attributes)
     span.end()
-    let seconds = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000_000
+    let seconds = outcome.duration / .seconds(1)
     hook.recorded(seconds: seconds, attributes: attributes)
   }
 
@@ -173,15 +166,18 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     let status: Int
     let failure: (any Error)?
     let sendsPerRequest: Int
-    let delay: UInt64
+    let elapse: Duration
+    let clock: any SDKClock
 
     init(
-      status: Int = 200, failure: (any Error)? = nil, sendsPerRequest: Int = 1, delay: UInt64 = 0
+      status: Int = 200, failure: (any Error)? = nil, sendsPerRequest: Int = 1,
+      clock: any SDKClock = SystemClock(), elapse: Duration = .zero
     ) {
       self.status = status
       self.failure = failure
       self.sendsPerRequest = sendsPerRequest
-      self.delay = delay
+      self.clock = clock
+      self.elapse = elapse
     }
 
     var sent: [[String: String]] { lock.withLock { recorded } }
@@ -201,8 +197,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
       for _ in 0..<sendsPerRequest {
         lock.withLock { recorded.append(headers) }
       }
-      if delay > 0 {
-        try await Task.sleep(nanoseconds: delay)
+      if elapse > .zero {
+        try await clock.sleep(for: elapse)
       }
       if let failure = failure {
         throw failure
@@ -438,13 +434,13 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   {
     let rig = Rig()
 
-    try await call(rig.hook(), transport: Transport(delay: 120_000_000))
+    let transport = Transport(clock: ManualClock(), elapse: .milliseconds(250))
+    try await call(rig.hook(), transport: transport)
 
     let span = try #require(rig.spans.first)
     let timing = try #require(rig.collected.timings.first)
     #expect(rig.collected.timings.count == 1)
-    #expect(timing.0 >= 0.1)
-    #expect(timing.0 < 10)
+    #expect(timing.0 == 0.25)
     #expect(timing.1 == span.attributes)
   }
 

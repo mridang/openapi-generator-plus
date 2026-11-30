@@ -19,10 +19,17 @@ public struct CallOutcome: Sendable {
   /// The very error the caller receives, or nil when the call succeeded.
   public let error: (any Error)?
 
+  /// The time from the start of the call to its end, measured on the client's
+  /// clock (``SDKClock``), so a fake clock gives the duration it was moved by.
+  public let duration: Duration
+
   /// Creates the outcome of one call.
-  public init(statusCode: Int, headers: [String: String]?, error: (any Error)?) {
+  public init(
+    statusCode: Int, headers: [String: String]?, error: (any Error)?, duration: Duration = .zero
+  ) {
     self.statusCode = statusCode
     self.headers = headers
     self.error = error
+    self.duration = duration
   }
 }

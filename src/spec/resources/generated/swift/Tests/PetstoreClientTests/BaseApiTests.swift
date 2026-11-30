@@ -250,10 +250,17 @@ import Testing
     private var recorded: [[String: String]] = []
     private var recordedURLs: [String] = []
     let sendsPerRequest: Int
+    let clock: any SDKClock
+    let elapse: Duration
 
-    init(_ steps: [Step], sendsPerRequest: Int = 1) {
+    init(
+      _ steps: [Step], sendsPerRequest: Int = 1, clock: any SDKClock = SystemClock(),
+      elapse: Duration = .zero
+    ) {
       self.steps = steps
       self.sendsPerRequest = sendsPerRequest
+      self.clock = clock
+      self.elapse = elapse
     }
 
     var sent: [[String: String]] { lock.withLock { recorded } }
@@ -273,6 +280,9 @@ import Testing
     {
       var last = ApiHttpResponse(statusCode: 200, body: "{}", headers: [:])
       for _ in 0..<sendsPerRequest {
+        if elapse > .zero {
+          try await clock.sleep(for: elapse)
+        }
         let step: Step = lock.withLock {
           recorded.append(headers)
           recordedURLs.append(url)
@@ -1128,6 +1138,18 @@ import Testing
 
     #expect(hook.infos.count == 1)
     #expect(transport.lastHeaders["X-Hook"] == "yes")
+  }
+
+  @Test("finish gets the duration of the call measured on the client's clock")
+  func testFinishGetsTheDurationOfTheCallMeasuredOnTheClientsClock() async throws {
+    let hook = RecordingHook()
+    let transport = ScriptedTransport(
+      [.status(200)], clock: ManualClock(), elapse: .milliseconds(250))
+
+    _ = try await hookedApi(hook, transport: transport).getPetById(petId: 7)
+
+    let outcome = try #require(hook.outcomes.first)
+    #expect(outcome.duration == .milliseconds(250))
   }
 
   // bhv: hooks011

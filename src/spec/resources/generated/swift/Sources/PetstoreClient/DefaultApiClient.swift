@@ -544,7 +544,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         proxyCredential: proxyCredential,
         defaultHeaderNames: Array(transportOptions.defaultHeaders.keys)
       )
-      transfer = StreamTransfer(policy: policy, idleTimeout: idle)
+      transfer = StreamTransfer(policy: policy, idleTimeout: idle, clock: clock)
       let created = URLSession(configuration: configuration, delegate: transfer, delegateQueue: nil)
       built = created
       streamSession = created
@@ -554,7 +554,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         sessionDelegate
         ?? SessionDelegate(
           verifySsl: true, caCertPath: nil, followRedirects: true, maxRedirects: nil)
-      transfer = StreamTransfer(policy: policy, idleTimeout: idle)
+      transfer = StreamTransfer(policy: policy, idleTimeout: idle, clock: clock)
       streamSession = session
     }
     let registry = openStreams
@@ -845,7 +845,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
   /// The wait a `Retry-After` header asks for, in seconds and capped at 60:
   /// delta seconds or an HTTP date. Nil when the header is absent or unusable.
-  static func parseRetryAfter(_ value: String?, now: Date = Date()) -> TimeInterval? {
+  static func parseRetryAfter(_ value: String?, now: Date) -> TimeInterval? {
     guard let header = value?.trimmingCharacters(in: .whitespaces), !header.isEmpty else {
       return nil
     }

@@ -451,9 +451,7 @@ public final class OpenTelemetryCallHook: CallHook, @unchecked Sendable {
         for (name, value) in carrier where !value.isEmpty {
             headers[name] = value
         }
-        return SpanObserver(
-            hook: self, span: span, started: DispatchTime.now().uptimeNanoseconds,
-            attributes: attributes)
+        return SpanObserver(hook: self, span: span, attributes: attributes)
     }
 
     fileprivate func recorded(seconds: Double, attributes: [String: AttributeValue]) {
@@ -471,13 +469,11 @@ private struct HeaderSetter: Setter {
 private final class SpanObserver: CallObserver, @unchecked Sendable {
     private let hook: OpenTelemetryCallHook
     private let span: any Span
-    private let started: UInt64
     private let attributes: [String: AttributeValue]
 
-    init(hook: OpenTelemetryCallHook, span: any Span, started: UInt64, attributes: [String: AttributeValue]) {
+    init(hook: OpenTelemetryCallHook, span: any Span, attributes: [String: AttributeValue]) {
         self.hook = hook
         self.span = span
-        self.started = started
         self.attributes = attributes
     }
 
@@ -492,7 +488,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
         }
         span.setAttributes(attributes)
         span.end()
-        let seconds = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000_000
+        let seconds = outcome.duration / .seconds(1)
         hook.recorded(seconds: seconds, attributes: attributes)
     }
 

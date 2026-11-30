@@ -6,7 +6,7 @@ import Foundation
 /// A clock gives the wall-clock time (token expiry, the `exp` of an id_token, the date of a
 /// `Retry-After` header), the uptime (deadlines, the lifetime of a cached token and of OpenID
 /// discovery metadata; it never goes backwards when the wall clock is set) and a sleep (retry
-/// backoff, the reconnect delay of an event stream, device flow polling). Pass an implementation
+/// backoff, the reconnect delay of an event stream, the idle timeout of a streamed body, device flow polling). Pass an implementation
 /// to ``TransportOptionsBuilder/clock(_:)``; the default is ``SystemClock``, read as `.system`.
 /// Tests pass a clock they move forward themselves, so nothing waits on the real time.
 public protocol SDKClock: Sendable {
