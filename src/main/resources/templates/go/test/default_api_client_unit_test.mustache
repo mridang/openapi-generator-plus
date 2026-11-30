@@ -3837,8 +3837,19 @@ func TestBhvMisc099_DefaultApiClientUnit_EveryMultipartFilenameBecomesOneCanonic
 
 func TestBhvMisc101_DefaultApiClientUnit_ABodyOrMultipartFileThatCanNoLongerBeReadFailsTheCallNotSendingEmpty(t *testing.T) {
 	t.Parallel()
-	if _, err := buildMultipartBody(map[string]any{"upload": bhvMisc101Source{}}, "b"); err == nil {
-		t.Errorf("expected the unreadable source to fail the build, got no error")
+	// The body is streamed (D234): building it reads nothing, so the failure
+	// surfaces when the body is sent, never as an empty body.
+	source, err := buildMultipartBody(map[string]any{"upload": BodyFromReader(bhvMisc101Source{})}, "b")
+	if err != nil {
+		t.Fatalf("buildMultipartBody failed: %v", err)
+	}
+	stream, _, err := source.Open()
+	if err == nil {
+		_, err = io.ReadAll(stream)
+		_ = stream.Close()
+	}
+	if err == nil {
+		t.Errorf("expected the unreadable source to fail the send, got no error")
 	}
 }
 
