@@ -5987,8 +5987,7 @@ async fn a_streamed_call_whose_headers_miss_the_deadline_on_the_clock_fails_with
             &RequestOptions::new().deadline(Some(deadline)),
         )
         .await
-        .err()
-        .expect("the headers never arrive");
+        .expect_err("the headers never arrive");
 
     assert!(
         err.downcast_ref::<NetworkTimeoutError>().is_some(),
