@@ -296,9 +296,9 @@ Where: `readme.mustache`, `go_mod.mustache`.
 Test: `test/readme_test.mustache`.
 
 ### Tuples (prefixItems, #85)
-Rule: a tuple of two to eight elements is an alias of `tuple.TupleN[...]` from the internal runtime package `pkg/internal/tuple` (`internal/tuple.mustache`, fields `V0` to `V(N-1)`, `MarshalJSON` and `UnmarshalJSON` through a JSON array of exactly N elements); a tuple of one element or of more than eight is a generated struct with the same array encoding. Arity is `vendorExtensions.goTupleArity`, the alias flags are `goTupleAlias`, `goTupleGeneric` and the file flag `hasTupleAlias`, set by `BetterGoCodegen.markTupleModels`. The internal package is used because `pkg` imports `pkg/models`, so an alias there would be an import cycle.
+Rule: a tuple of two to eight elements is an alias of `tuple.TupleN[...]` from the public runtime package `pkg/tuple` (`internal/tuple.mustache`, fields `V0` to `V(N-1)`, `MarshalJSON` and `UnmarshalJSON` through a JSON array of exactly N elements); a tuple of one element or of more than eight is a generated struct with the same array encoding. Arity is `vendorExtensions.goTupleArity`, the alias flags are `goTupleAlias`, `goTupleGeneric` and the file flag `hasTupleAlias`, set by `BetterGoCodegen.markTupleModels`. The package is public because applications name the type through the alias, and it imports nothing from `pkg`, so `pkg/models` can import it without a cycle.
 Why: the native Go tuple is the public type and a generated struct per tuple would add a name for no benefit; the generic types carry the length check once for every schema. A struct is needed for lengths the generic types do not cover.
-Where: `internal/tuple.mustache`, `models/model.mustache`, `test/object_serializer_test.mustache` (the round-trip loop and the GeoPoint rows), `BetterGoCodegen.markTupleModels`.
+Where: `internal/tuple.mustache` (written to `pkg/tuple`), `models/model.mustache`, `test/object_serializer_test.mustache` (the round-trip loop and the GeoPoint rows), `BetterGoCodegen.markTupleModels`.
 Test: `test/tuple_test.mustache` (mirror of `tuple.go`: the round trip for Tuple2 to Tuple8, the exact wire text, the wrong-length refusal and the unchanged receiver), `object_serializer_test.mustache` (GeoPoint round trip and wrong-length refusal).
 
 ### Decisions where go already conforms

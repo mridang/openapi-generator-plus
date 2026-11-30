@@ -953,9 +953,9 @@ func TestObjectSerializer_APropertyOfTheOAS31NullTypeAcceptsNull(t *testing.T) {
 	}
 }
 
-// F1175: the prefixItems tuple of Pet.location degrades to an open list. A
-// number decodes as float64 (so 2 and 2.0 are the same value), the string keeps
-// its position, a null element survives, and the elements re-encode in order.
+// The prefixItems tuple of Pet.location is a typed Tuple3. A number decodes as
+// float64 (so 2 and 2.0 are the same value), the string keeps its position, a
+// null element decodes to the zero value, and the elements re-encode in order.
 // bhv: serializationobject012
 func TestObjectSerializer_ATupleOfPrefixItemsKeepsItsMixedItemsInOrder(t *testing.T) {
 	t.Parallel()
@@ -968,14 +968,11 @@ func TestObjectSerializer_ATupleOfPrefixItemsKeepsItsMixedItemsInOrder(t *testin
 		if err := deserialize([]byte(`{"name":"x","photoUrls":[],"location":`+location+`}`), &pet); err != nil {
 			t.Fatalf("%s: unexpected error: %v", name, err)
 		}
-		if pet.Location == nil || len(*pet.Location) != 3 {
-			t.Fatalf("%s: expected three elements, got %v", name, pet.Location)
+		if pet.Location == nil {
+			t.Fatalf("%s: expected a location", name)
 		}
-		if _, isString := (*pet.Location)[2].(string); !isString {
-			t.Errorf("%s: expected the third element to be a string, got %T", name, (*pet.Location)[2])
-		}
-		if _, isFloat := (*pet.Location)[1].(float64); !isFloat {
-			t.Errorf("%s: expected the second element to be a float64, got %T", name, (*pet.Location)[1])
+		if pet.Location.V1 != 2 || pet.Location.V2 != "hq" {
+			t.Errorf("%s: expected 2 and hq at positions 1 and 2, got %v", name, *pet.Location)
 		}
 		data, err := serialize(pet)
 		if err != nil {

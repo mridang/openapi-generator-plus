@@ -3297,14 +3297,13 @@ components:
       unevaluatedProperties: false
 
     # Gap AZ — OAS 3.1 / JSON Schema 2020-12 `prefixItems` (positional tuple
-    # arrays). Normalized by NormalizePrefixItemsRule into a plain
-    # `type: array, items: {}` (Object / Any / interface{}) with the original
-    # per-index types preserved in the schema description. Heterogeneous
-    # fixed-arity tuples have no portable representation across the 12 target
-    # languages, so we degrade to a homogeneous array; callers must downcast
-    # per index following the docstring.
+    # arrays). Each SDK maps the tuple to its native typed form. JSON Schema
+    # accepts an empty array for prefixItems alone, so minItems and maxItems pin
+    # the length to the element count: a tuple is exactly these three elements.
     GeoPoint:
       type: array
+      minItems: 3
+      maxItems: 3
       prefixItems:
         - type: number
           format: double

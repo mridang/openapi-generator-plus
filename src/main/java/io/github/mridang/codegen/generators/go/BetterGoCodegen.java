@@ -548,7 +548,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                             "test/paginator_test.mustache", "pkg", "paginator_test.go"));
             supportingFiles.add(
                     new SupportingFile(
-                            "test/tuple_test.mustache", "pkg/internal/tuple", "tuple_test.go"));
+                            "test/tuple_test.mustache", "pkg/tuple", "tuple_test.go"));
             supportingFiles.add(
                     new SupportingFile("test/model_test.mustache", "test", "model_test.go"));
             supportingFiles.add(
@@ -824,7 +824,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "clock.go"),
                 new SupportingFileSpec(
                         "internal/tuple.mustache",
-                        "pkg/internal/tuple",
+                        "pkg/tuple",
                         "tuple.go"),
                 new SupportingFileSpec(
                         "models/date_time.mustache", "pkg/models", "date_time.go"));
@@ -1904,8 +1904,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /**
      * Marks a tuple model (an {@code isTuple} object from the shared prefixItems
      * rewrite) for the Go representation. A tuple of two to eight elements becomes
-     * an alias of the generic {@code tuple.TupleN} type from the internal runtime
-     * package, flagged {@code goTupleAlias} with {@code goTupleGeneric} and the file
+     * an alias of the generic {@code tuple.TupleN} type from the public runtime
+     * package {@code pkg/tuple}, flagged {@code goTupleAlias} with {@code goTupleGeneric} and the file
      * flag {@code hasTupleAlias}. Any other length (one element, or more than eight)
      * becomes a generated struct, {@code goTupleStruct}, whose methods write and read
      * a JSON array; that file needs {@code fmt}. The arity is {@code goTupleArity}.

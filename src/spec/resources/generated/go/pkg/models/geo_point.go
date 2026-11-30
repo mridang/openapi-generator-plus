@@ -10,7 +10,7 @@
 package models
 
 import (
-	"petstore/pkg/internal/tuple"
+	"petstore/pkg/tuple"
 )
 
 // GeoPoint is a tuple of 3 elements, written and read as a JSON array of exactly that length.

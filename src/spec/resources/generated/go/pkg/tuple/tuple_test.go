@@ -10,6 +10,7 @@
 package tuple
 
 import (
+	"bytes"
 	"encoding/json"
 	"reflect"
 	"testing"
@@ -35,52 +36,64 @@ func assertTupleRoundTrip[T any](t *testing.T, value T, wire string) {
 	}
 }
 
+// bhv: serializationobject012
 func TestTuple2RoundTripsAJSONArrayOfTwoElements(t *testing.T) {
 	t.Parallel()
 	assertTupleRoundTrip(t, Tuple2[float64, string]{V0: 1.5, V1: "north"}, `[1.5,"north"]`)
 }
 
+// bhv: serializationobject012
 func TestTuple3RoundTripsAJSONArrayOfThreeElementsInIndexOrder(t *testing.T) {
 	t.Parallel()
 	assertTupleRoundTrip(t, Tuple3[float64, float64, string]{V0: 1.5, V1: -2.25, V2: "north"}, `[1.5,-2.25,"north"]`)
 }
 
+// bhv: serializationobject012
 func TestTuple4RoundTripsAJSONArrayOfFourElements(t *testing.T) {
 	t.Parallel()
 	assertTupleRoundTrip(t, Tuple4[int64, bool, string, float64]{V0: 7, V1: true, V2: "a", V3: 0.5}, `[7,true,"a",0.5]`)
 }
 
+// bhv: serializationobject012
 func TestTuple5RoundTripsAJSONArrayOfFiveElements(t *testing.T) {
 	t.Parallel()
 	assertTupleRoundTrip(t, Tuple5[int64, int64, int64, int64, int64]{V0: 1, V1: 2, V2: 3, V3: 4, V4: 5}, `[1,2,3,4,5]`)
 }
 
+// bhv: serializationobject012
 func TestTuple6RoundTripsAJSONArrayOfSixElements(t *testing.T) {
 	t.Parallel()
 	assertTupleRoundTrip(t, Tuple6[string, string, string, string, string, string]{V0: "a", V1: "b", V2: "c", V3: "d", V4: "e", V5: "f"}, `["a","b","c","d","e","f"]`)
 }
 
+// bhv: serializationobject012
 func TestTuple7RoundTripsAJSONArrayOfSevenElements(t *testing.T) {
 	t.Parallel()
 	assertTupleRoundTrip(t, Tuple7[bool, bool, bool, bool, bool, bool, bool]{V0: true, V1: false, V2: true, V3: false, V4: true, V5: false, V6: true}, `[true,false,true,false,true,false,true]`)
 }
 
+// bhv: serializationobject012
 func TestTuple8RoundTripsAJSONArrayOfEightElements(t *testing.T) {
 	t.Parallel()
 	assertTupleRoundTrip(t, Tuple8[int64, int64, int64, int64, int64, int64, int64, int64]{V0: 1, V1: 2, V2: 3, V3: 4, V4: 5, V5: 6, V6: 7, V7: 8}, `[1,2,3,4,5,6,7,8]`)
 }
 
+// bhv: serializationobject012
 func TestTuple3WritesStringElementsWithoutHTMLEscaping(t *testing.T) {
 	t.Parallel()
-	data, err := json.Marshal(Tuple3[string, string, string]{V0: "<a&b>", V1: "", V2: "x"})
-	if err != nil {
+	var buffer bytes.Buffer
+	encoder := json.NewEncoder(&buffer)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(Tuple3[string, string, string]{V0: "<a&b>", V1: "", V2: "x"}); err != nil {
 		t.Fatalf("unexpected encode error: %v", err)
 	}
+	data := bytes.TrimSuffix(buffer.Bytes(), []byte("\n"))
 	if string(data) != `["<a&b>","","x"]` {
 		t.Fatalf("expected the markup kept literally, got %s", data)
 	}
 }
 
+// bhv: serializationobject012
 func TestTuple3RefusesAnArrayThatIsNotExactlyThreeElements(t *testing.T) {
 	t.Parallel()
 	for name, body := range map[string]string{
@@ -100,6 +113,7 @@ func TestTuple3RefusesAnArrayThatIsNotExactlyThreeElements(t *testing.T) {
 	}
 }
 
+// bhv: serializationobject012
 func TestTuple3KeepsTheReceiverUnchangedWhenAnElementIsWrongType(t *testing.T) {
 	t.Parallel()
 	point := Tuple3[float64, float64, string]{V0: 1, V1: 2, V2: "keep"}
