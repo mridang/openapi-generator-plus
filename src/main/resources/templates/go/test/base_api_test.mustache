@@ -2913,8 +2913,28 @@ func TestBaseApi_RetryAfterAsAnHTTPDateIsHonoured(t *testing.T) {
 	}
 }
 
+// The Retry-After date is read on the injected clock, not the wall clock: the
+// clock is set in 2001, so the wall clock would put the date long in the past.
+// bhv: clock007
+func TestBaseApi_ARetryAfterDateIsCountedOnTheInjectedClockNotTheWallClock(t *testing.T) {
+	t.Parallel()
+	clk := newSleepRecordingClock()
+	clk.now = time.Unix(1_000_000_000, 0)
+	date := clk.Now().Add(2 * time.Second).UTC().Format(http.TimeFormat)
+	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: date}, scriptedReply{status: 200})
+	api := clockedRetryApi(t, srv, nil, clk)
+
+	if err := addPetVia(api); err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+	if got, want := clk.sleeps(), []time.Duration{2 * time.Second}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected to wait 2 s counted on the injected clock, waited %v", got)
+	}
+}
+
 // The retry budget is decided on the injected clock: the first backoff fits in
 // the 1.2 s budget, the second (one second) does not, so the 503 is returned.
+// bhv: clock005
 func TestBaseApi_TheRetryBudgetIsMeasuredOnTheInjectedClock(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503})
@@ -2962,6 +2982,7 @@ func (o clockDurationObserver) Finish(outcome {{packageName}}.CallOutcome) {
 
 // The duration a call hook is told is the time the call took on the injected
 // clock, here the 500 ms backoff before the retry that succeeds.
+// bhv: clock001
 func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})

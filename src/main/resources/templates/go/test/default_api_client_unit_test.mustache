@@ -2062,6 +2062,7 @@ func (b clockBlockingBody) Close() error { return nil }
 
 // The headers budget of a stream is a timer on the injected clock: it ends the
 // call with a timeout once the clock passes the budget, with no real waiting.
+// bhv: clock006
 func TestDefaultApiClientUnit_TheStreamHeadersBudgetFiresWhenTheInjectedClockPassesIt(t *testing.T) {
 	t.Parallel()
 	clk := newTimerClock()
@@ -2088,6 +2089,7 @@ func TestDefaultApiClientUnit_TheStreamHeadersBudgetFiresWhenTheInjectedClockPas
 }
 
 // A per-call budget of a buffered call is a timer on the injected clock too.
+// bhv: clock002
 func TestDefaultApiClientUnit_TheBufferedCallBudgetFiresWhenTheInjectedClockPassesIt(t *testing.T) {
 	t.Parallel()
 	clk := newTimerClock()
@@ -2110,6 +2112,51 @@ func TestDefaultApiClientUnit_TheBufferedCallBudgetFiresWhenTheInjectedClockPass
 	var timeoutErr *pkgerrors.NetworkTimeoutError
 	if err := <-result; !errors.As(err, &timeoutErr) {
 		t.Fatalf("expected the budget to end the call with a *NetworkTimeoutError, got %T: %v", err, err)
+	}
+}
+
+// releasedDoer is an HttpDoer that answers 200 with the body "ok" once release is
+// closed, or fails with the request context's error if that ends first.
+type releasedDoer struct {
+	release chan struct{}
+}
+
+func (d releasedDoer) Do(req *http.Request) (*http.Response, error) {
+	select {
+	case <-d.release:
+		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("ok")), Request: req}, nil
+	case <-req.Context().Done():
+		return nil, req.Context().Err()
+	}
+}
+
+// A call that finishes before the injected clock passes its timeout is not
+// cancelled: the clock moves on by less than the budget while the call is in
+// flight, and the call still returns its response without a timeout.
+// bhv: clock003
+func TestDefaultApiClientUnit_ACallThatFinishesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled(t *testing.T) {
+	t.Parallel()
+	clk := newTimerClock()
+	timeout := 3000
+	release := make(chan struct{})
+	opts, err := NewTransportOptionsBuilder().HttpClient(releasedDoer{release: release}).Timeout(&timeout).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := newDefaultApiClient(opts, clk)
+	t.Cleanup(func() { _ = client.Close() })
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := client.SendRequest(http.MethodGet, "http://example.invalid/resource", nil, nil)
+		result <- err
+	}()
+	<-clk.armed
+	clk.Advance(2 * time.Second)
+	close(release)
+
+	if err := <-result; err != nil {
+		t.Fatalf("expected the call to finish without a timeout, got %T: %v", err, err)
 	}
 }
 
@@ -2161,6 +2208,7 @@ func TestDefaultApiClientUnit_TheBufferedCallBudgetGivesTheRequestARealDeadlineA
 // The idle watchdog of a stream is armed on the injected clock by each read: a
 // body that stays silent for the idle timeout fails the read with a timeout, and
 // one that is still silent a second earlier does not.
+// bhv: clock004
 func TestDefaultApiClientUnit_TheStreamIdleTimeoutFiresWhenTheInjectedClockPassesIt(t *testing.T) {
 	t.Parallel()
 	clk := newTimerClock()
