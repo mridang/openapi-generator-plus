@@ -201,6 +201,11 @@ ktlint {
 
 tasks.named<Test>("jvmTest") {
     useJUnitPlatform()
+    // A test that hangs fails after a minute and is named in the report, instead of the
+    // whole run stalling until the build times out. The separate thread lets the limit
+    // fire even when the test blocks inside runBlocking.
+    systemProperty("junit.jupiter.execution.timeout.default", "60s")
+    systemProperty("junit.jupiter.execution.timeout.thread.mode.default", "SEPARATE_THREAD")
     // Bumped from 512m: the integration suite spawns one ktor HttpClient
     // per test (24+ in a single API test class) and 512m caused GC pauses long
     // enough that ktor request timeouts surfaced as ConnectException.
