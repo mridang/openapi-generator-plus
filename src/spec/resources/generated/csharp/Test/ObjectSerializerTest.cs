@@ -4034,7 +4034,9 @@ public static class ObjectSerializerTest
                 "{\"name\":\"x\",\"photoUrls\":[],\"location\":[1.5,2,\"hq\"]}"
             );
 
-            Assert.Equal(3, pet!.Location!.Count);
+            Assert.Equal(1.5, pet!.Location!.Value.Item1);
+            Assert.Equal(2.0, pet.Location.Value.Item2);
+            Assert.Equal("hq", pet.Location.Value.Item3);
             Assert.Contains(
                 "\"location\":[1.5,2,\"hq\"]",
                 _serializer.Serialize(pet),
