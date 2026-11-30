@@ -181,6 +181,21 @@ const reverse = (encoded: Uint8Array): Uint8Array =>
 const zstdAvailable = typeof zlib.zstdDecompress === "function";
 
 /**
+ * Waits until the fake clock holds a scheduled callback. A stream arms its idle
+ * timer when it is pulled, which can happen a few microtasks after a read is
+ * requested, so a test must not move the clock until this returns. Bounded: it
+ * fails loudly instead of hanging when nothing gets scheduled.
+ */
+async function untilScheduled(clock: FakeClock): Promise<void> {
+  for (let turn = 0; turn < 1000 && clock.pending() === 0; turn++) {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+  if (clock.pending() === 0) {
+    throw new Error("no callback was scheduled on the injected clock");
+  }
+}
+
+/**
  * A fetch that never answers: it rejects with its signal's reason once the
  * signal aborts. `called` resolves when the first request reaches it, so a
  * test knows the deadline was armed before it moves the clock.
@@ -1032,6 +1047,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
           (error: unknown) => error,
         );
       await hanging.called;
+      await untilScheduled(clock);
       clock.advance(999);
       expect(
         await Promise.race([pending, Promise.resolve("still waiting")]),
@@ -1060,6 +1076,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
           (error: unknown) => error,
         );
       await hanging.called;
+      await untilScheduled(clock);
       clock.advance(999);
       expect(
         await Promise.race([pending, Promise.resolve("still waiting")]),
@@ -6755,6 +6772,7 @@ describe("DefaultApiClient streaming", () => {
         () => "delivered",
         (error: unknown) => error,
       );
+      await untilScheduled(clock);
       clock.advance(299);
       expect(
         await Promise.race([pending, Promise.resolve("still waiting")]),

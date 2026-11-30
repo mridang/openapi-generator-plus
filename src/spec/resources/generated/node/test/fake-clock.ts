@@ -45,6 +45,11 @@ export class FakeClock implements Clock {
     };
   }
 
+  /** How many scheduled callbacks have not run yet and have not been cancelled. */
+  pending(): number {
+    return this.timers.length;
+  }
+
   /**
    * Move the clock forward by `ms` milliseconds, running every scheduled
    * callback that comes due on the way, earliest first.
