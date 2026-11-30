@@ -680,8 +680,8 @@ public final class DefaultApiClient implements ApiClient {
      */
     private Runnable scheduleIdle(Duration delay, Runnable task) {
         Clock source = clock();
-        if (source instanceof SystemClock.Scheduler) {
-            return ((SystemClock.Scheduler) source).schedule(delay, task);
+        if (source instanceof SystemClock.Scheduler scheduler) {
+            return scheduler.schedule(delay, task);
         }
         return SystemClock.scheduleAfter(delay, task);
     }
