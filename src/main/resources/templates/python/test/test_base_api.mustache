@@ -2650,6 +2650,22 @@ _SOON: dict[str, str] = {'Retry-After': '0'}
 _OK: Reply = (200, {}, '{}')
 
 
+class _AdvancesClockOnRetry(StubAuthenticator):
+    """Moves the fake clock on while the headers of a retry are built, as a slow token lookup would."""
+
+    def __init__(self, clock: Any, seconds: float) -> None:
+        super().__init__()
+        self._clock = clock
+        self._seconds = seconds
+        self._builds = 0
+
+    def get_auth_headers(self) -> dict[str, str]:
+        self._builds += 1
+        if self._builds == 2:
+            self._clock.advance(self._seconds)
+        return {}
+
+
 class TestAutomaticRetries:
     @pytest.mark.bhv("retries048")
     async def test_the_default_client_retries_a_503_over_a_real_connection_and_returns_the_later_success(self, scripted: Any) -> None:
@@ -2742,6 +2758,7 @@ class TestAutomaticRetries:
         assert len(server.requests) == 2
 
     @pytest.mark.bhv("retries050")
+    @pytest.mark.bhv("clock007")
     async def test_a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date(self, scripted: Any, fake_clock: Any) -> None:
         when = formatdate(fake_clock.now().timestamp() + 2, usegmt=True)
         server = scripted((503, {'Retry-After': when}, '{}'), _OK)
@@ -2763,6 +2780,40 @@ class TestAutomaticRetries:
 
         assert time.monotonic() - started < 1.4
         assert len(server.requests) == 1
+
+    @pytest.mark.bhv("clock002")
+    async def test_a_call_whose_timeout_the_injected_clock_has_passed_ends_with_a_timeout_before_it_is_sent(self, scripted: Any, fake_clock: Any) -> None:
+        from {{packageName}}.errors import NetworkTimeoutException
+
+        server = scripted((503, {'Retry-After': '1'}, '{}'), _OK)
+        auth = _AdvancesClockOnRetry(fake_clock, 1.0)
+
+        with pytest.raises(NetworkTimeoutException):
+            await _retry_api(server, clock=fake_clock, timeout=1500).call(
+                'GET', '/x', {}, {}, None, ['application/json'], 'application/json', None, auth
+            )
+
+        assert len(server.requests) == 1
+
+    @pytest.mark.bhv("clock003")
+    async def test_a_call_that_finishes_before_the_injected_clock_passes_its_timeout_is_not_cancelled(self, scripted: Any, fake_clock: Any) -> None:
+        server = scripted((503, {'Retry-After': '1'}, '{}'), _OK)
+
+        await _get(_retry_api(server, clock=fake_clock, timeout=1500))
+
+        assert fake_clock.sleeps == [1.0]
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("clock005")
+    async def test_the_retry_budget_ends_the_call_once_the_injected_clock_has_passed_its_timeout(self, scripted: Any, fake_clock: Any) -> None:
+        server = scripted((503, {'Retry-After': '1'}, '{}'), (503, {'Retry-After': '1'}, '{}'))
+
+        with pytest.raises(ServerException) as excinfo:
+            await _get(_retry_api(server, clock=fake_clock, timeout=1500))
+
+        assert excinfo.value.status_code == 503
+        assert fake_clock.sleeps == [1.0]
+        assert len(server.requests) == 2
 
     @pytest.mark.bhv("retries013")
     async def test_a_network_error_before_a_response_is_retried(self, scripted: Any) -> None:
@@ -4109,6 +4160,19 @@ class TestBinaryStreams:
         with pytest.raises(UnauthorizedException):
             await _stream_api(refused).stream('GET', '/items/blob', OAuthStubAuthenticator())
         assert len(refused.stream_headers) == 2, 'a second 401 is not replayed again'
+
+    @pytest.mark.bhv("clock006")
+    async def test_the_response_header_deadline_of_a_streamed_call_is_read_on_the_injected_clock(self, scripted: Any, fake_clock: Any) -> None:
+        from {{packageName}}.errors import NetworkTimeoutException
+
+        server = scripted((503, {'Retry-After': '1'}, '{}'), _OK)
+        client = DefaultApiClient(TransportOptions.builder().timeout(1500).build(), clock=fake_clock)
+        auth = _AdvancesClockOnRetry(fake_clock, 1.0)
+
+        with pytest.raises(NetworkTimeoutException):
+            await _stream_api(client, base_url=server.url).stream('GET', '/x', auth)
+
+        assert len(server.requests) == 1
 
     @pytest.mark.bhv("streaming020")
     async def test_cancelling_the_call_aborts_the_stream_and_is_never_raised_as_a_timeout(

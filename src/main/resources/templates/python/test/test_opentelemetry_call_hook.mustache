@@ -365,6 +365,7 @@ class TestMetrics:
         assert 0 <= point.sum < 5
         assert dict(point.attributes or {}) == dict(span.attributes or {})
 
+    @pytest.mark.bhv("clock001")
     async def test_the_duration_is_measured_on_the_clock_the_hook_was_given_and_not_the_system_clock(
         self, recorded: _Recorded, fake_clock: Any
     ) -> None:
@@ -375,6 +376,7 @@ class TestMetrics:
         assert point.count == 1
         assert point.sum == pytest.approx(2.5)
 
+    @pytest.mark.bhv("clock001")
     async def test_a_call_that_fails_records_its_duration_on_the_clock_the_hook_was_given(
         self, recorded: _Recorded, fake_clock: Any
     ) -> None:
