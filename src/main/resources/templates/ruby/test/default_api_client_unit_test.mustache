@@ -4112,6 +4112,28 @@ describe 'DefaultApiClientUnit' do
     server&.close
   end
 
+  it 'the idle timeout is measured on the client clock so advancing it ends a silent body' do
+    clock = FakeClock.new(1000.0)
+    server = RawServer.serve do |self_server, socket, _hit, _head|
+      RawHttp.head(socket, 200, 'Transfer-Encoding: chunked')
+      RawHttp.chunk(socket, 'ab')
+      self_server.await_release
+    end
+    client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.idle_timeout(300).build,
+                                                  clock: clock)
+    response = stream_of(server, '/items/blob', client)
+    _(response.body.read(2)).must_equal 'ab'
+
+    error = assert_raises({{moduleName}}::Errors::NetworkTimeoutError) do
+      reading = Thread.new { response.body.read(1) }
+      clock.advance(0.5) until reading.join(0.01)
+    end
+    _(error.status_code).must_equal 0
+    _(server.hits).must_equal 1
+  ensure
+    server&.close
+  end
+
   # bhv: streaming012
   it 'a connection reset in the middle of the body raises a network error and is not retried' do
     server = RawServer.serve do |_self_server, socket, _hit, _head|

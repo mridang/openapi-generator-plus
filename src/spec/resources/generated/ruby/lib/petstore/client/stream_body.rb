@@ -38,6 +38,10 @@ module Petstore::Client
     # How long {#close} waits for the producer thread to end.
     ABORT_WAIT_S = 2
 
+    # How often a wait on the queue re-reads the clock, in seconds, so that a
+    # moved fake clock ends a wait without a real sleep.
+    WAIT_SLICE_S = 0.02
+
     # The thread-local slot through which the producer thread hands its body to
     # the transport hook that reports the response head as soon as it arrives.
     SINK_KEY = :petstore_client_stream_sink
@@ -51,11 +55,13 @@ module Petstore::Client
     # @param method [String] the HTTP method of the request, named in errors
     # @param url [String] the request URL; only its path is named in errors
     # @param idle_ms [Numeric, nil] the longest silence in the body, in milliseconds, or nil for none
-    def initialize(method:, url:, idle_ms:)
+    # @param clock [#monotonic, nil] the clock the idle timeout and the head wait are measured on; nil uses {SystemClock}
+    def initialize(method:, url:, idle_ms:, clock: nil)
       @method = method
       @path = request_path_of(url)
       @idle_ms = idle_ms
       @idle = idle_ms ? idle_ms.to_f / 1000.0 : nil
+      @clock = clock || ::Petstore::Client::SystemClock.new
       @queue = SizedQueue.new(QUEUE_CAPACITY)
       @thread = nil
       @lock = Mutex.new
@@ -133,7 +139,7 @@ module Petstore::Client
     # @raise [Exception] what the request raised before any head arrived (the body is closed)
     def await_head(timeout)
       settled = false
-      event = timeout ? @queue.pop(timeout: timeout) : @queue.pop
+      event = next_event(timeout)
       return nil if event.nil?
 
       raise event[1] if event.first == :error
@@ -247,10 +253,24 @@ module Petstore::Client
       @pending.slice!(0, length)
     end
 
+    # The next event off the queue, or nil once +within+ seconds of the clock have passed
+    # with none or the queue is closed. The wait is re-read against the clock every
+    # {WAIT_SLICE_S}, so the timeout follows the client clock.
+    def next_event(within)
+      return @queue.pop unless within
+
+      deadline = @clock.monotonic + within
+      loop do
+        left = deadline - @clock.monotonic
+        event = @queue.pop(timeout: left.clamp(0, WAIT_SLICE_S))
+        return event if event || @queue.closed? || left <= 0
+      end
+    end
+
     # Reads one event off the queue into the pending bytes.
     def pull
       settled = false
-      event = @idle ? @queue.pop(timeout: @idle) : @queue.pop
+      event = next_event(@idle)
       raise CLOSED_MESSAGE if event.nil? && @cancelled
       raise Errors::CancelledError if event.nil? && @call_cancelled
       raise IOError, 'closed stream' if event.nil? && @closed

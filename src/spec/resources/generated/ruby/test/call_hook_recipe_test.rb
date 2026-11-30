@@ -13,15 +13,18 @@ require 'opentelemetry-metrics-api'
 
 # A call hook that records one span, one request count and one duration per
 # call. It needs the opentelemetry-api and opentelemetry-metrics-api gems, and
-# does nothing until you configure an OpenTelemetry SDK or pass providers.
+# does nothing until you configure an OpenTelemetry SDK or pass providers. The
+# duration is read on +clock+, the same clock the client is given, so it follows
+# a fake clock in tests.
 class TelemetryCallHook
   # Ends the span and records the count and the duration of one call.
   class Observer
-    def initialize(span, attributes, count, duration, started)
+    def initialize(span, attributes, count, duration, clock, started)
       @span = span
       @attributes = attributes
       @count = count
       @duration = duration
+      @clock = clock
       @started = started
     end
 
@@ -34,7 +37,7 @@ class TelemetryCallHook
       @span.status = OpenTelemetry::Trace::Status.error(failure) if failure
       @span.finish
       @count.add(1, attributes: attributes)
-      @duration.record(Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started, attributes: attributes)
+      @duration.record(@clock.monotonic - @started, attributes: attributes)
     end
 
     private
@@ -53,7 +56,9 @@ class TelemetryCallHook
     end
   end
 
-  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider)
+  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider,
+                 clock: ::Petstore::Client::SystemClock.new)
+    @clock = clock
     @tracer = tracer_provider.tracer('petstore_client', ::Petstore::Client::VERSION)
     meter = meter_provider.meter('petstore_client', version: ::Petstore::Client::VERSION)
     @count = meter.create_counter('http.client.request.count', unit: '{request}')
@@ -68,7 +73,7 @@ class TelemetryCallHook
     }
     span = @tracer.start_span(info.operation_id, kind: :client, attributes: attributes)
     OpenTelemetry.propagation.inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
-    Observer.new(span, attributes, @count, @duration, Process.clock_gettime(Process::CLOCK_MONOTONIC))
+    Observer.new(span, attributes, @count, @duration, @clock, @clock.monotonic)
   end
 end
 
@@ -143,14 +148,15 @@ end
 class RecipeTelemetry
   attr_reader :hook, :span_exporter, :metric_exporter, :tracer_provider
 
-  def initialize(tracer_provider: nil)
+  def initialize(tracer_provider: nil, clock: Petstore::Client::SystemClock.new)
     @span_exporter = OpenTelemetry::SDK::Trace::Export::InMemorySpanExporter.new
     @tracer_provider = OpenTelemetry::SDK::Trace::TracerProvider.new
     @tracer_provider.add_span_processor(OpenTelemetry::SDK::Trace::Export::SimpleSpanProcessor.new(@span_exporter))
     @metric_exporter = OpenTelemetry::SDK::Metrics::Export::InMemoryMetricPullExporter.new
     @meter_provider = OpenTelemetry::SDK::Metrics::MeterProvider.new
     @meter_provider.add_metric_reader(@metric_exporter)
-    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider)
+    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider,
+                                  clock: clock)
   end
 
   def spans
@@ -316,10 +322,10 @@ describe TelemetryCallHook do
 
   # bhv: telemetry009
   it 'the duration histogram records one value in seconds per call with the spans attributes' do
-    telemetry = RecipeTelemetry.new
+    clock = FakeClock.new(1000.0)
+    telemetry = RecipeTelemetry.new(clock: clock)
     client = RecipeClient.new do
-      waited = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 0.02
-      Process.clock_gettime(Process::CLOCK_MONOTONIC) until Process.clock_gettime(Process::CLOCK_MONOTONIC) >= waited
+      clock.advance(0.02)
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '{}', headers: { 'content-type' => 'application/json' })
     end
 
@@ -330,8 +336,7 @@ describe TelemetryCallHook do
     _(duration.data_points.length).must_equal 1
     point = duration.data_points.first
     _(point.count).must_equal 1
-    _(point.sum).must_be :>=, 0.02
-    _(point.sum).must_be :<, 10
+    _(point.sum).must_be_close_to 0.02, 1e-9
     _(point.attributes).must_equal telemetry.spans.first.attributes
   end
 

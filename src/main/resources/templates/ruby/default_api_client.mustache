@@ -988,7 +988,7 @@ module {{moduleName}}
       remaining = deadline ? deadline - @clock.monotonic : nil
       raise Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms") if remaining && remaining <= 0
 
-      hop = StreamBody.new(method: method.to_s.upcase, url: url, idle_ms: stream.idle_ms)
+      hop = StreamBody.new(method: method.to_s.upcase, url: url, idle_ms: stream.idle_ms, clock: @clock)
       hop.start do |sink|
         response = dispatch(method, url, body, headers) do |request|
           request.options.params_encoder = QueryParamsEncoder if @transport_options.connection
