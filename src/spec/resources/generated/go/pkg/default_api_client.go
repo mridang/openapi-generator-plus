@@ -465,9 +465,10 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		}
 		if budget > 0 {
 			/* An injected HttpDoer has no client-level timeout, so the SDK's
-			 * end-to-end budget is a deadline on the request context. */
+			 * end-to-end budget is a deadline on the request context, read from
+			 * the clock of the client. */
 			var stop context.CancelFunc
-			ctx, stop = context.WithTimeout(ctx, budget)
+			ctx, stop = clock.WithTimeout(ctx, c.clock, budget)
 			defer stop()
 		}
 	}
@@ -628,15 +629,12 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	}
 	context.AfterFunc(reqCtx, release)
 	var headersTimedOut atomic.Bool
-	var headerTimer *time.Timer
+	stopHeaderTimer := func() bool { return true }
 	if budget > 0 {
-		headerTimer = time.AfterFunc(budget, func() {
+		stopHeaderTimer = clock.AfterFunc(c.clock, budget, func() {
 			headersTimedOut.Store(true)
 			cancel()
 		})
-	}
-	stopHeaderTimer := func() bool {
-		return headerTimer == nil || headerTimer.Stop()
 	}
 	req, err := newRequest(reqCtx, method, url, bodyReader, source)
 	if err != nil {
@@ -718,6 +716,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		cancel:   cancel,
 		callCtx:  callCtx,
 		idle:     idle,
+		clk:      c.clock,
 		headers:  respHeaders,
 	}
 	if !c.track(stream) {
@@ -778,6 +777,7 @@ type streamBody struct {
 	cancel   context.CancelFunc
 	callCtx  context.Context
 	idle     time.Duration
+	clk      clock.Clock // the clock of the client: the idle watchdog is armed on it
 
 	mu           sync.Mutex // held while reading, so the decoder is closed after the read
 	reader       io.Reader  // the decoded body; built on the first read
@@ -803,7 +803,7 @@ func (s *streamBody) Read(p []byte) (int, error) {
 	defer s.mu.Unlock()
 	if s.idle > 0 {
 		generation := s.generation.Add(1)
-		timer := time.AfterFunc(s.idle, func() {
+		stopIdle := clock.AfterFunc(s.clk, s.idle, func() {
 			if s.generation.Load() == generation {
 				s.idleFired.Store(true)
 				s.cancel()
@@ -811,7 +811,7 @@ func (s *streamBody) Read(p []byte) (int, error) {
 		})
 		defer func() {
 			s.generation.Add(1)
-			timer.Stop()
+			stopIdle()
 		}()
 	}
 	if s.reader == nil {

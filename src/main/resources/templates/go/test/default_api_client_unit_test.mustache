@@ -1963,6 +1963,198 @@ func TestDefaultApiClientUnit_ConnectionRefusedRaisesNetworkError(t *testing.T) 
 	}
 }
 
+// timerClock is a clock that moves only when a test advances it. The timers armed
+// on it fire when the clock passes their deadlines, and armed signals each arming.
+type timerClock struct {
+	mu     sync.Mutex
+	now    time.Time
+	timers []*manualTimer
+	armed  chan struct{}
+}
+
+// manualTimer is one timer armed on a timerClock.
+type manualTimer struct {
+	at   time.Time
+	fire func()
+	live bool
+}
+
+func newTimerClock() *timerClock {
+	return &timerClock{now: time.Unix(1_700_000_000, 0), armed: make(chan struct{}, 16)}
+}
+
+func (c *timerClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.now
+}
+
+func (c *timerClock) Since(t time.Time) time.Duration { return c.Now().Sub(t) }
+
+// Sleep moves the clock on by d, without waiting.
+func (c *timerClock) Sleep(_ context.Context, d time.Duration) error {
+	c.Advance(d)
+	return nil
+}
+
+// AfterFunc arms f to run once the clock has moved d on.
+func (c *timerClock) AfterFunc(d time.Duration, f func()) func() bool {
+	c.mu.Lock()
+	timer := &manualTimer{at: c.now.Add(d), fire: f, live: true}
+	c.timers = append(c.timers, timer)
+	c.mu.Unlock()
+	select {
+	case c.armed <- struct{}{}:
+	default:
+	}
+	return func() bool {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		wasLive := timer.live
+		timer.live = false
+		return wasLive
+	}
+}
+
+// Advance moves the clock on by d and fires the live timers that are now due.
+func (c *timerClock) Advance(d time.Duration) {
+	c.mu.Lock()
+	c.now = c.now.Add(d)
+	var due []func()
+	for _, timer := range c.timers {
+		if timer.live && !timer.at.After(c.now) {
+			timer.live = false
+			due = append(due, timer.fire)
+		}
+	}
+	c.mu.Unlock()
+	for _, fire := range due {
+		fire()
+	}
+}
+
+// clockBlockingDoer is an HttpDoer that answers nothing until the request context
+// ends, then fails with that context's error. With stream set it answers with a
+// 200 whose body blocks the same way instead.
+type clockBlockingDoer struct {
+	stream bool
+}
+
+func (d clockBlockingDoer) Do(req *http.Request) (*http.Response, error) {
+	if !d.stream {
+		<-req.Context().Done()
+		return nil, req.Context().Err()
+	}
+	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: clockBlockingBody{ctx: req.Context()}, Request: req}, nil
+}
+
+// clockBlockingBody is a response body that delivers nothing until its context ends.
+type clockBlockingBody struct {
+	ctx context.Context
+}
+
+func (b clockBlockingBody) Read(_ []byte) (int, error) {
+	<-b.ctx.Done()
+	return 0, b.ctx.Err()
+}
+
+func (b clockBlockingBody) Close() error { return nil }
+
+// The headers budget of a stream is a timer on the injected clock: it ends the
+// call with a timeout once the clock passes the budget, with no real waiting.
+func TestDefaultApiClientUnit_TheStreamHeadersBudgetFiresWhenTheInjectedClockPassesIt(t *testing.T) {
+	t.Parallel()
+	clk := newTimerClock()
+	timeout := 3000
+	opts, err := NewTransportOptionsBuilder().HttpClient(clockBlockingDoer{}).Timeout(&timeout).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := newDefaultApiClient(opts, clk)
+	t.Cleanup(func() { _ = client.Close() })
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := client.SendStreaming(http.MethodGet, "http://example.invalid/events", nil, nil, nil)
+		result <- err
+	}()
+	<-clk.armed
+	clk.Advance(3 * time.Second)
+
+	var timeoutErr *pkgerrors.NetworkTimeoutError
+	if err := <-result; !errors.As(err, &timeoutErr) {
+		t.Fatalf("expected the headers budget to end the call with a *NetworkTimeoutError, got %T: %v", err, err)
+	}
+}
+
+// A per-call budget of a buffered call is a timer on the injected clock too.
+func TestDefaultApiClientUnit_TheBufferedCallBudgetFiresWhenTheInjectedClockPassesIt(t *testing.T) {
+	t.Parallel()
+	clk := newTimerClock()
+	timeout := 3000
+	opts, err := NewTransportOptionsBuilder().HttpClient(clockBlockingDoer{}).Timeout(&timeout).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := newDefaultApiClient(opts, clk)
+	t.Cleanup(func() { _ = client.Close() })
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := client.SendRequest(http.MethodGet, "http://example.invalid/resource", nil, nil)
+		result <- err
+	}()
+	<-clk.armed
+	clk.Advance(3 * time.Second)
+
+	var timeoutErr *pkgerrors.NetworkTimeoutError
+	if err := <-result; !errors.As(err, &timeoutErr) {
+		t.Fatalf("expected the budget to end the call with a *NetworkTimeoutError, got %T: %v", err, err)
+	}
+}
+
+// The idle watchdog of a stream is armed on the injected clock by each read: a
+// body that stays silent for the idle timeout fails the read with a timeout, and
+// one that is still silent a second earlier does not.
+func TestDefaultApiClientUnit_TheStreamIdleTimeoutFiresWhenTheInjectedClockPassesIt(t *testing.T) {
+	t.Parallel()
+	clk := newTimerClock()
+	timeout := 60000
+	idle := 2000
+	opts, err := NewTransportOptionsBuilder().HttpClient(clockBlockingDoer{stream: true}).Timeout(&timeout).IdleTimeout(&idle).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := newDefaultApiClient(opts, clk)
+	t.Cleanup(func() { _ = client.Close() })
+
+	response, err := client.SendStreaming(http.MethodGet, "http://example.invalid/events", nil, nil, nil)
+	if err != nil {
+		t.Fatalf("expected the stream to open, got %v", err)
+	}
+	t.Cleanup(func() { _ = response.Body.Close() })
+	<-clk.armed // the headers budget, stopped once the headers arrived
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := response.Body.Read(make([]byte, 16))
+		result <- err
+	}()
+	<-clk.armed // the idle watchdog, armed by the read
+	clk.Advance(time.Second)
+	select {
+	case err := <-result:
+		t.Fatalf("expected the watchdog to wait for the full idle timeout, the read returned %v", err)
+	default:
+	}
+	clk.Advance(time.Second)
+
+	var timeoutErr *pkgerrors.NetworkTimeoutError
+	if err := <-result; !errors.As(err, &timeoutErr) {
+		t.Fatalf("expected the idle timeout to fail the read with a *NetworkTimeoutError, got %T: %v", err, err)
+	}
+}
+
 // network-timeout-error: a request that exceeds the configured timeout
 // surfaces as *NetworkTimeoutError with status 0, keeping the cause.
 // bhv: transport058

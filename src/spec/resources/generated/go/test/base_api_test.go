@@ -2919,6 +2919,78 @@ func TestBaseApi_RetryAfterAsAnHTTPDateIsHonoured(t *testing.T) {
 	}
 }
 
+// The retry budget is decided on the injected clock: the first backoff fits in
+// the 1.2 s budget, the second (one second) does not, so the 503 is returned.
+func TestBaseApi_TheRetryBudgetIsMeasuredOnTheInjectedClock(t *testing.T) {
+	t.Parallel()
+	srv := newScriptedServer(t, scriptedReply{status: 503})
+	timeout := 1200
+	clk := newSleepRecordingClock()
+	api := clockedRetryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(10).Timeout(&timeout).Jitter(false) }, clk)
+
+	var serverErr *apierrors.ServerError
+	if err := addPetVia(api); !errors.As(err, &serverErr) {
+		t.Fatalf("expected the last 503 to be returned, got %T: %v", err, err)
+	}
+	if got := srv.hits.Load(); got != 2 {
+		t.Errorf("expected 2 requests before the budget ran out, got %d", got)
+	}
+	if got, want := clk.sleeps(), []time.Duration{500 * time.Millisecond}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected only the first 500 ms backoff before the budget ran out, waited %v", got)
+	}
+}
+
+// clockDurationHook records the duration that every call reports to its observer.
+type clockDurationHook struct {
+	mu        sync.Mutex
+	durations []time.Duration
+}
+
+func (h *clockDurationHook) Start(_ context.Context, _ petstore.CallInfo, _ map[string]string) (petstore.CallObserver, error) {
+	return clockDurationObserver{hook: h}, nil
+}
+
+func (h *clockDurationHook) recorded() []time.Duration {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return append([]time.Duration(nil), h.durations...)
+}
+
+type clockDurationObserver struct {
+	hook *clockDurationHook
+}
+
+func (o clockDurationObserver) Finish(outcome petstore.CallOutcome) {
+	o.hook.mu.Lock()
+	defer o.hook.mu.Unlock()
+	o.hook.durations = append(o.hook.durations, outcome.Duration)
+}
+
+// The duration a call hook is told is the time the call took on the injected
+// clock, here the 500 ms backoff before the retry that succeeds.
+func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T) {
+	t.Parallel()
+	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})
+	clk := newSleepRecordingClock()
+	hook := &clockDurationHook{}
+	transport, err := petstore.NewTransportOptionsBuilder().Jitter(false).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client, err := petstore.NewClientWithCredentials(srv.URL, petstore.Credentials{}, transport, petstore.WithClock(clk), petstore.WithCallHook(hook))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+
+	if err := addPetVia(client.PetApi()); err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+	if got, want := hook.recorded(), []time.Duration{500 * time.Millisecond}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected the hook to be told a 500 ms call, got %v", got)
+	}
+}
+
 // bhv: retries025
 func TestBaseApi_TheRetriesNeverExtendTheEndToEndTimeout(t *testing.T) {
 	t.Parallel()
