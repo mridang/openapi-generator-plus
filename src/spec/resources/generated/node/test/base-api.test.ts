@@ -1248,13 +1248,19 @@ describe("BaseApi", () => {
       expect(seen).toHaveLength(1);
     });
 
-    test("bhv retries 006 does not replay a multipart body", async () => {
+    test("bhv retries 006 does not replay a multipart body with a single-use file part", async () => {
       const { seen, stub } = renewingServer(() => 401);
       const testable = new TestableApi(
         stub,
         new Configuration({ baseUrl: "https://api.example.com" }),
         oauth(stub),
       );
+      const single = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("value"));
+          controller.close();
+        },
+      });
 
       const error = await testable
         .call(
@@ -1262,7 +1268,7 @@ describe("BaseApi", () => {
           "/items",
           {},
           {},
-          { field: "value" },
+          { field: BodySource.once(single) },
           ["application/json"],
           "multipart/form-data",
           null,
@@ -2004,13 +2010,17 @@ describe("BaseApi", () => {
     );
     await rawApi.uploadPetDocument(
       1,
-      { file: payload },
+      { file: BodySource.of(payload) },
       "application/octet-stream",
     );
-    // The wire body is the raw Buffer, byte-for-byte — not a Record, not
-    // multipart, not base64.
-    expect(rawClient.capturedBody instanceof Uint8Array).toBe(true);
-    expect(Buffer.from(rawClient.capturedBody as Buffer)).toEqual(payload);
+    // The wire body is the caller's BodySource, whose bytes are the raw
+    // payload byte-for-byte — not a Record, not multipart, not base64.
+    const capturedBody: unknown = rawClient.capturedBody;
+    expect(capturedBody).toBeInstanceOf(BodySource);
+    const opened = await (capturedBody as BodySource).open();
+    const sent = opened.content as Uint8Array;
+    await opened.close();
+    expect(Buffer.from(sent)).toEqual(payload);
     // The declared octet-stream Content-Type reaches the transport intact.
     expect(rawClient.capturedHeaders["Content-Type"]).toBe(
       "application/octet-stream",
@@ -2018,13 +2028,7 @@ describe("BaseApi", () => {
     // Hard negative: no multipart envelope leaked through. A multipart body
     // would arrive as a plain Record (object), and the per-part boundary
     // markers / Content-Disposition lines would appear once encoded.
-    expect(
-      typeof rawClient.capturedBody === "object" &&
-        !(rawClient.capturedBody instanceof Uint8Array),
-    ).toBe(false);
-    const rawAsText = Buffer.from(rawClient.capturedBody as Buffer).toString(
-      "latin1",
-    );
+    const rawAsText = Buffer.from(sent).toString("latin1");
     expect(rawAsText).not.toContain("Content-Disposition");
     expect(rawAsText).not.toContain("boundary");
     expect(rawAsText).not.toContain("form-data");
@@ -2041,7 +2045,11 @@ describe("BaseApi", () => {
     );
     await multipartApi.uploadPetDocument(
       1,
-      { file: payload, documentType: "health_certificate", notes: "annual" },
+      {
+        file: BodySource.of(payload),
+        documentType: "health_certificate",
+        notes: "annual",
+      },
       "multipart/form-data",
     );
     expect(multipartClient.capturedBody instanceof Uint8Array).toBe(false);
@@ -2060,7 +2068,7 @@ describe("BaseApi", () => {
       defaultClient,
       new Configuration({ baseUrl: "http://localhost" }),
     );
-    await defaultApi.uploadPetDocument(1, { file: payload });
+    await defaultApi.uploadPetDocument(1, { file: BodySource.of(payload) });
     expect(defaultClient.capturedBody instanceof Uint8Array).toBe(false);
     expect(typeof defaultClient.capturedBody).toBe("object");
   });

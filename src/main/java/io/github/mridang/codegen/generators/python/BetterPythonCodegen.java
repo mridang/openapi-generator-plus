@@ -464,6 +464,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     op.vendorExtensions.put(
                             "hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
+                    markMultipartFileParts(op);
                     for (final CodegenParameter param : op.allParams) {
                         if (param.isDate) {
                             scalarImports.add("from datetime import date");
@@ -568,6 +569,26 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         op.vendorExtensions.put("uploadsBodySource", true);
+    }
+
+    /**
+     * A multipart file part is a {@code BodySource}, the type a raw binary body takes: a source is
+     * read as the body is sent, so a large file is never held whole in memory, and bytes are wrapped
+     * with {@code BodySource.of}. The annotation becomes {@code BodySource}, or
+     * {@code List[BodySource]} for an array.
+     */
+    static void markMultipartFileParts(final CodegenOperation op) {
+        if (!op.isMultipart || op.formParams == null) {
+            return;
+        }
+        for (final CodegenParameter p : op.formParams) {
+            if ((p.isBinary || p.isFile || (p.items != null && (p.items.isBinary || p.items.isFile)))
+                    && p.dataType != null
+                    && !p.dataType.contains("BodySource")) {
+                p.dataType = p.dataType.replaceAll("\\bbytes\\b", "BodySource");
+                p.datatypeWithEnum = p.dataType;
+            }
+        }
     }
 
     /**
@@ -2381,6 +2402,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     }
                 } else if (TYPE_IMPORTS.containsKey(name)) {
                     addTypeImport(importSet, name);
+                } else if ("BodySource".equals(name)) {
+                    importSet.add("from " + packageName + ".body_source import BodySource");
                 } else if (Character.isUpperCase(name.charAt(0))
                         && name.indexOf('.') < 0
                         && !languageSpecificPrimitives.contains(name)) {

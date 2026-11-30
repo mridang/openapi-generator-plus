@@ -1,14 +1,14 @@
 package com.example.petstore.api.options;
 
+import com.example.petstore.BodySource;
 import com.example.petstore.models.Swatch;
-import java.io.InputStream;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Options for the uploadPetDocument operation. */
 public final class UploadPetDocumentOptions {
-  private final InputStream file;
+  private final BodySource file;
   @Nullable private String documentType;
   @Nullable private String notes;
   @Nullable private Boolean isPrimary;
@@ -25,7 +25,7 @@ public final class UploadPetDocumentOptions {
    *
    * @param file the {@code file} parameter
    */
-  public UploadPetDocumentOptions(InputStream file) {
+  public UploadPetDocumentOptions(BodySource file) {
     this.file = file;
   }
 
@@ -34,7 +34,7 @@ public final class UploadPetDocumentOptions {
    *
    * @return the {@code file} parameter
    */
-  public InputStream file() {
+  public BodySource file() {
     return file;
   }
 

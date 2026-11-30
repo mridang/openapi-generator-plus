@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from petstore_client.body_source import BodySource
 from petstore_client.models.photo_metadata import PhotoMetadata
 from typing import Optional, Mapping, List
 from petstore_client.transport_options import _validated_call_headers
@@ -30,7 +31,7 @@ class AddPetPhotosOptions:
     may hold only URL query characters and complete percent-encodings.
     """
 
-    files: List[bytes]
+    files: List[BodySource]
     metadata: PhotoMetadata
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None

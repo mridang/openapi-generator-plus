@@ -1,6 +1,7 @@
 
 package com.example.petstore.api.options
 
+import com.example.petstore.BodySource
 import com.example.petstore.models.Swatch
 import java.time.OffsetDateTime
 
@@ -8,7 +9,7 @@ import java.time.OffsetDateTime
  * Options for the uploadPetDocument operation.
  */
 class UploadPetDocumentOptions(
-    val _file: ByteArray,
+    val _file: BodySource,
     val documentType: String? = null,
     val notes: String? = null,
     val isPrimary: Boolean? = null,

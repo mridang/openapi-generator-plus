@@ -23,6 +23,7 @@ from petstore_client.api.pet_api import (
     PetApi,
 )
 from petstore_client.api.options.add_pet_options import AddPetOptions
+from petstore_client.api.options.attach_pet_files_options import AttachPetFilesOptions
 from petstore_client.api.options.add_pet_photos_options import AddPetPhotosOptions
 from petstore_client.api.options.delete_pet_options import DeletePetOptions
 from petstore_client.api.options.find_pets_by_status_options import (
@@ -513,7 +514,7 @@ class TestPetApi:
         self,
     ) -> None:
         result = await self.api.upload_pet_certificate(
-            1, UploadPetCertificateOptions(file=b"cert-data")
+            1, UploadPetCertificateOptions(file=BodySource.of(b"cert-data"))
         )
 
         assert result is not None
@@ -525,7 +526,7 @@ class TestPetApi:
         result = await self.api.upload_pet_document(
             1,
             UploadPetDocumentOptions(
-                file=b"doc-data",
+                file=BodySource.of(b"doc-data"),
                 document_type="vaccination_record",
                 notes="Annual checkup",
             ),
@@ -586,13 +587,17 @@ class TestPetApi:
         # (1) Select application/octet-stream — raw bytes, no multipart.
         await api.upload_pet_document(
             1,
-            UploadPetDocumentOptions(file=file_bytes, document_type="x", notes="y"),
+            UploadPetDocumentOptions(
+                file=BodySource.of(file_bytes), document_type="x", notes="y"
+            ),
             request_content_type="application/octet-stream",
         )
         # (2) No selector — defaults to multipart/form-data.
         await api.upload_pet_document(
             1,
-            UploadPetDocumentOptions(file=file_bytes, document_type="x", notes="y"),
+            UploadPetDocumentOptions(
+                file=BodySource.of(file_bytes), document_type="x", notes="y"
+            ),
         )
 
         assert len(captured) == 2
@@ -620,7 +625,7 @@ class TestPetApi:
             lambda api: api.upload_pet_document(
                 1,
                 UploadPetDocumentOptions(
-                    file=b"doc-data",
+                    file=BodySource.of(b"doc-data"),
                     is_primary=True,
                     page_count=3,
                     taken_at=datetime.datetime(
@@ -753,7 +758,7 @@ class TestPetApi:
         metadata = PhotoMetadata(caption="Test photo", isPrimary=True)
 
         result = await self.api.add_pet_photos(
-            1, AddPetPhotosOptions(files=[b"photo1"], metadata=metadata)
+            1, AddPetPhotosOptions(files=[BodySource.of(b"photo1")], metadata=metadata)
         )
 
         assert result is not None
@@ -1443,10 +1448,13 @@ class TestPetApi:
         file_bytes = b"\x00\x01PDF\xff"
         await api.upload_pet_document(
             1,
-            UploadPetDocumentOptions(file=file_bytes, document_type="x", notes="y"),
+            UploadPetDocumentOptions(
+                file=BodySource.of(file_bytes), document_type="x", notes="y"
+            ),
             request_content_type="application/octet-stream",
         )
-        assert client.body == file_bytes
+        assert isinstance(client.body, BodySource)
+        assert b"".join(client.body.open()) == file_bytes
         assert client.headers.get("Content-Type") == "application/octet-stream"
 
     async def test_bhv_operations_094_upload_pet_document_default_selection_still_sends_a_multipart_body(
@@ -1458,7 +1466,10 @@ class TestPetApi:
             config=Configuration.builder().base_url("http://localhost").build(),
         )
         await api.upload_pet_document(
-            1, UploadPetDocumentOptions(file=b"doc-data", document_type="x", notes="y")
+            1,
+            UploadPetDocumentOptions(
+                file=BodySource.of(b"doc-data"), document_type="x", notes="y"
+            ),
         )
         # The request layer leaves Content-Type unset for multipart/form-data and hands the
         # transport the form parts as a dict; the transport stamps the boundary-bearing header.
@@ -1625,9 +1636,52 @@ class TestPetApiErrorHandling:
             200, "application/json", '{"code":200,"type":"","message":"success"}'
         )
         result = await api.upload_pet_certificate(
-            1, UploadPetCertificateOptions(file=b"fake-cert-data")
+            1, UploadPetCertificateOptions(file=BodySource.of(b"fake-cert-data"))
         )
         assert result is not None
+
+    async def test_bhv_operations_900_a_multipart_file_part_is_streamed_from_a_single_use_source(
+        self,
+    ) -> None:
+        import io
+
+        received: Dict[str, bytes] = {}
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", 0))
+                received["body"] = self.rfile.read(length)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(b'{"code":200,"type":"","message":"success"}')
+
+            def log_message(self, format: str, *args: object) -> None:
+                pass
+
+        payload = b"0123456789abcdef" * (3 * 1024 * 1024 // 16)
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.handle_request)
+        thread.daemon = True
+        thread.start()
+        api = PetApi(
+            api_client=DefaultApiClient(
+                TransportOptions.builder().max_retries(0).build()
+            ),
+            config=Configuration(
+                base_url=f"http://127.0.0.1:{server.server_address[1]}"
+            ),
+        )
+        await api.attach_pet_files(
+            1,
+            AttachPetFilesOptions(
+                file=BodySource.once(io.BytesIO(payload), len(payload)), caption="hello"
+            ),
+        )
+        thread.join()
+        server.server_close()
+        assert payload in received["body"]
+        assert b"\r\n\r\nhello\r\n" in received["body"]
 
     async def test_bhv_auth_045_an_operations_scheme_credential_replaces_the_default_authorization_header(
         self,

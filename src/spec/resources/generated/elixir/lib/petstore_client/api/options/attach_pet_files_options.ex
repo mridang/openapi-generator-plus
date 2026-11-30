@@ -12,7 +12,7 @@ defmodule PetstoreClient.Api.Options.AttachPetFilesOptions do
   """
 
   @type t :: %__MODULE__{
-          file: binary(),
+          file: PetstoreClient.BodySource.t(),
           caption: String.t() | nil,
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,

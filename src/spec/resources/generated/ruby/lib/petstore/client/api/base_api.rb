@@ -227,8 +227,9 @@ module Petstore::Client
           if response.status_code == 401 && effective_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
             # A revoked or rotated token keeps failing while it is cached. Drop it,
             # obtain a new one (a refresh grant first) and replay the request
-            # once. A body that cannot be replayed (multipart, a stream) is not
-            # sent again, and a failed re-authentication leaves the 401 as is.
+            # once. A body that cannot be replayed (a single-use stream, or a
+            # multipart body with a single-use file part) is not sent again,
+            # and a failed re-authentication leaves the 401 as is.
             effective_auth.invalidate_access_token
             renewed = begin
               fresh_headers.call(true)
@@ -619,13 +620,17 @@ module Petstore::Client
         raise
       end
 
-      # Whether a request body can be sent a second time: none, a string, or a
-      # replayable body source. A
-      # multipart form or a stream handle is consumed by the first send.
+      # Whether a request body can be sent a second time: none, a string, a
+      # replayable body source, or a multipart form whose file parts are all
+      # replayable. A stream handle is consumed by the first send.
       def replayable_body?(body)
-        return body.replayable? if body.is_a?(::Petstore::Client::BodySource)
-
-        body.nil? || body.is_a?(String)
+        case body
+        when ::Petstore::Client::BodySource then body.replayable?
+        when Hash then body.values.all? { |value| replayable_body?(value) }
+        when Array then body.all? { |item| replayable_body?(item) }
+        when ::Petstore::Client::ValueSerializer::EncodedPart then replayable_body?(body.value)
+        else !body.respond_to?(:read)
+        end
       end
 
       # Decodes the body of a success response as +decode_type+.

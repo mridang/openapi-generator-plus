@@ -641,7 +641,7 @@ class BaseApi
             $body !== null,
             $method,
             $this->urlWithoutQuery($path),
-            singleUseBody: $body instanceof BodySource && !$body->isReplayable(),
+            singleUseBody: !$this->isReplayableBody($body),
             clock: $this->apiClient instanceof AbstractApiClient ? $this->apiClient->clock() : null,
             sleeper: $this->apiClient instanceof AbstractApiClient ? $this->apiClient->sleeper() : null,
             jitter: !$this->apiClient instanceof AbstractApiClient || $this->apiClient->usesJitter(),
@@ -1717,14 +1717,10 @@ class BaseApi
         ) {
             /* A type:string format:binary body (e.g. a single-binary-body upload's image/jpeg
              * upload) must go on the wire as the RAW bytes under its DECLARED
-             * Content-Type — never JSON-encoded, base64'd, or wrapped. When the
-             * caller hands us an \SplFileObject we read its contents into the
-             * byte string here so the transport sees a plain string body and
-             * streams it verbatim (the non-array, is_string branch in both the
-             * Default and PSR-18 clients). This mirrors the multipart file-part
-             * idiom, which reads the same \SplFileObject via file_get_contents.
-             * A raw stream resource is likewise drained to its bytes; an
-             * already-string body passes through untouched. */
+             * Content-Type — never JSON-encoded, base64'd, or wrapped. A file or
+             * a stream is never read here: an \SplFileObject becomes a body source
+             * read from its file as it is sent, a stream resource or PSR-7 stream a
+             * single-use one, and an already-string body passes through untouched. */
             if (is_array($body)) {
                 /* The operation declares this binary content-type
                  * (application/octet-stream or image/*) ALONGSIDE
@@ -1743,23 +1739,15 @@ class BaseApi
             if ($body instanceof \SplFileObject) {
                 $path = $body->getRealPath();
                 $source = $path !== false ? $path : $body->getPathname();
-                $contents = @file_get_contents($source);
-                if ($contents === false) {
+                if (!is_file($source) || !is_readable($source)) {
                     throw new \InvalidArgumentException(
                         sprintf('Failed to read request body file "%s"', $source)
                     );
                 }
-                return $contents;
+                return BodySource::ofFile($source);
             }
-            if (is_resource($body)) {
-                $contents = stream_get_contents($body);
-                if ($contents === false) {
-                    throw new \InvalidArgumentException('Failed to read request body stream');
-                }
-                return $contents;
-            }
-            if ($body instanceof \Psr\Http\Message\StreamInterface) {
-                return (string) $body;
+            if (is_resource($body) || $body instanceof \Psr\Http\Message\StreamInterface) {
+                return BodySource::once($body);
             }
             return $body;
         }
@@ -1829,10 +1817,28 @@ class BaseApi
 
     /**
      * Whether a request body can be sent again, which a replay after a token refresh needs: no body,
-     * bytes, or a replayable {@see BodySource}. A stream or multipart parts cannot.
+     * bytes, a replayable {@see BodySource}, or a multipart body whose file parts are all replayable.
+     * A single-use body source or stream cannot.
      */
     private function isReplayableBody(mixed $body): bool
     {
+        if (is_array($body)) {
+            foreach ($body as $value) {
+                foreach (is_array($value) ? $value : [$value] as $part) {
+                    $part = EncodedPart::unwrap($part);
+                    if (
+                        is_resource($part)
+                        || $part instanceof \Psr\Http\Message\StreamInterface
+                        || ($part instanceof BodySource && !$part->isReplayable())
+                    ) {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
         return $body === null || is_string($body) || ($body instanceof BodySource && $body->isReplayable());
     }
 
@@ -1844,8 +1850,8 @@ class BaseApi
      * (application/octet-stream or image/*) alongside multipart/form-data,
      * the API layer builds the body as an associative map keyed by the
      * declared parts. Selecting the raw-binary type means the wire body is
-     * just that one binary value, so we pull out the first \SplFileObject /
-     * resource / string part and discard the multipart framing. If no binary
+     * just that one binary value, so we pull out the first body source /
+     * \SplFileObject / resource / string part and discard the multipart framing. If no binary
      * part is present the original map is returned unchanged so the caller's
      * existing handling (and any error surfaced downstream) is preserved.
      *
@@ -1858,7 +1864,8 @@ class BaseApi
         foreach ($body as $value) {
             $value = EncodedPart::unwrap($value);
             if (
-                $value instanceof \SplFileObject
+                $value instanceof BodySource
+                || $value instanceof \SplFileObject
                 || is_resource($value)
                 || $value instanceof \Psr\Http\Message\StreamInterface
                 || is_string($value)

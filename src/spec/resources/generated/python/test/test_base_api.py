@@ -3231,7 +3231,7 @@ class TestDateOnlyParamsSerializeWithoutTime:
             config=Configuration(base_url="https://example.test"),
         )
         await api.attach_pet_files(
-            1, AttachPetFilesOptions(file=b"\x89PNG", caption="hello")
+            1, AttachPetFilesOptions(file=BodySource.of(b"\x89PNG"), caption="hello")
         )
         wire = pool.seen_bodies[0]
         assert (
@@ -4556,11 +4556,12 @@ class TestAutomaticRetries:
         assert len(failing.requests) == 1, "a single use body is sent once"
         assert not once.closed, "the stream of the caller is left open"
 
-    async def test_bhv_retries_003_a_multipart_body_is_not_retried(
+    async def test_bhv_retries_003_a_multipart_body_with_a_single_use_file_part_is_not_retried(
         self, scripted: Any
     ) -> None:
         server = scripted((503, _SOON, "{}"), _OK)
         api = _retry_api(server)
+        body = {"a": "b", "file": BodySource.once(io.BytesIO(b"file-bytes"), 10)}
 
         with pytest.raises(ServerException):
             await api.call(
@@ -4568,13 +4569,33 @@ class TestAutomaticRetries:
                 "/x",
                 {},
                 {},
-                {"a": "b"},
+                body,
                 ["application/json"],
                 "multipart/form-data",
                 None,
             )
 
         assert len(server.requests) == 1
+
+    async def test_bhv_retries_003_a_multipart_body_whose_file_parts_are_replayable_is_retried(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((503, _SOON, "{}"), _OK)
+        api = _retry_api(server)
+        body = {"a": "b", "file": BodySource.of(b"file-bytes")}
+
+        await api.call(
+            "POST",
+            "/x",
+            {},
+            {},
+            body,
+            ["application/json"],
+            "multipart/form-data",
+            None,
+        )
+
+        assert len(server.requests) == 2
 
     async def test_bhv_retries_028_cancelling_the_caller_during_the_wait_stops_the_retrying(
         self, scripted: Any
@@ -4704,16 +4725,15 @@ class TestUnauthorizedReplay:
 
         assert len(server.requests) == 1
 
-    async def test_bhv_retries_006_does_not_replay_a_multipart_body(
+    async def test_bhv_retries_006_does_not_replay_a_multipart_body_with_a_single_use_file_part(
         self, scripted: Any
     ) -> None:
         server = scripted((401, {}, "{}"), _OK)
         auth = OAuthStubAuthenticator()
+        body = {"a": "b", "file": BodySource.once(io.BytesIO(b"file-bytes"), 10)}
 
         with pytest.raises(UnauthorizedException):
-            await self._call(
-                _retry_api(server), auth, {"a": "b"}, "multipart/form-data"
-            )
+            await self._call(_retry_api(server), auth, body, "multipart/form-data")
 
         assert auth.invalidations == 0
         assert len(server.requests) == 1
@@ -5332,7 +5352,11 @@ class _ScriptedPool:
     def request(self, *args: Any, **kwargs: Any) -> Any:
         self.calls += 1
         self.seen_headers.append(kwargs.get("headers"))
-        self.seen_bodies.append(kwargs.get("body"))
+        body = kwargs.get("body")
+        # A streamed body arrives as an iterator of chunks; read it as a pool would.
+        if body is not None and not isinstance(body, (bytes, str)):
+            body = b"".join(body)
+        self.seen_bodies.append(body)
         reply = self.replies.pop(0)
         if isinstance(reply, BaseException):
             raise reply

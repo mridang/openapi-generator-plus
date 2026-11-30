@@ -1,10 +1,11 @@
+use crate::body_source::BodySource;
 use std::collections::HashMap;
 use std::time::Duration;
 
 /// Options for the upload_pet_certificate operation.
 #[derive(Debug, Clone)]
 pub struct UploadPetCertificateOptions {
-    pub file: Vec<u8>,
+    pub file: BodySource,
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationError::InvalidTimeout` before anything is sent.
     pub timeout: Option<Duration>,
@@ -27,7 +28,7 @@ impl UploadPetCertificateOptions {
     /// Every field of this struct is required and is taken as a constructor
     /// argument so it cannot be silently omitted. The per-call timeout, retry
     /// budget and headers start unset and have chained setters below.
-    pub fn new(file: Vec<u8>) -> Self {
+    pub fn new(file: BodySource) -> Self {
         Self {
             file,
             timeout: None,

@@ -120,7 +120,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                                 "Short",
                                 "Byte",
                                 "Char",
-                                "Unit"));
+                                "Unit", "BodySource"));
 
         instantiationTypes.put("array", "ArrayList");
         instantiationTypes.put("set", "LinkedHashSet");
@@ -1299,6 +1299,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         // emitted; List/Map/Set map to kotlin.collections and are skipped.
         final Set<String> extraImports = new LinkedHashSet<>();
         for (final CodegenParameter p : optionsParams) {
+            if (p.dataType != null && p.dataType.contains("BodySource")) {
+                extraImports.add(invokerPackage + ".BodySource");
+            }
             for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
                 if (!mapping.getValue().startsWith("java.")) {
                     continue;
@@ -1631,6 +1634,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (objs.getOperations() != null) {
             for (final CodegenOperation op : objs.getOperations().getOperation()) {
                 markBinaryUpload(op);
+                markMultipartFiles(op);
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
@@ -1649,6 +1653,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 markBinaryStream(op);
                 anyPaginator |= markPaginator(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
+                anyBodySource |= usesMultipartFile(op);
                 anyBinaryStream |= "ByteStream".equals(op.returnType);
                 anySseStream |= "SseStream".equals(op.returnBaseType);
                 anyJsonLinesStream |= "JsonLinesStream".equals(op.returnBaseType);
@@ -1725,6 +1730,52 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         return true;
+    }
+
+    /**
+     * A multipart file part is a {@code BodySource} too, so the operation takes it in every
+     * signature and the body is streamed rather than read whole. A file array is a
+     * {@code List<BodySource>}. Only the operation's parameters change: a model keeps
+     * {@code ByteArray}, because its serializer and equality need the bytes.
+     *
+     * @param op the operation to mark
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        retypeFileParams(op.formParams);
+        retypeFileParams(op.allParams);
+    }
+
+    private static void retypeFileParams(@Nullable final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter p : params) {
+            if (!p.isFormParam || !isFileParam(p)) {
+                continue;
+            }
+            final String type = p.isArray ? "List<BodySource>" : "BodySource";
+            p.dataType = type;
+            p.baseType = "BodySource";
+            p.datatypeWithEnum = type;
+        }
+    }
+
+    /** Whether a form parameter is a file: a binary field or an array of them. */
+    private static boolean isFileParam(final CodegenParameter p) {
+        return p.isFile
+                || p.isBinary
+                || (p.isArray && p.items != null && (p.items.isFile || p.items.isBinary));
+    }
+
+    /** Whether an operation takes a {@code BodySource} as its raw body or as a multipart file part. */
+    private static boolean usesMultipartFile(final CodegenOperation op) {
+        if (!op.isMultipart || op.formParams == null) {
+            return false;
+        }
+        return op.formParams.stream().anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource"));
     }
 
     /**

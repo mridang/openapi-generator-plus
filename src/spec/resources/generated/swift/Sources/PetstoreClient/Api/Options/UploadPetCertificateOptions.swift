@@ -2,7 +2,7 @@ import Foundation
 
 /// Options for the uploadPetCertificate operation.
 public struct UploadPetCertificateOptions: Sendable {
-  public let file: Data
+  public let file: BodySource
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
   public let timeout: Int?
@@ -18,7 +18,7 @@ public struct UploadPetCertificateOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    file: Data, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil,
+    file: BodySource, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil,
     rawQuery: String? = nil
   ) {
     self.file = file

@@ -362,6 +362,31 @@ class BetterPHPCodegenTest {
         assertTrue(new ReservedWordProbe().isReserved("__halt_compiler"));
     }
 
+    @Test
+    void multipartFileFieldsAreBodySources() {
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.invokerPackage = "Acme";
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.isMultipart = true;
+        final CodegenParameter file = new CodegenParameter();
+        file.isFormParam = true;
+        file.isFile = true;
+        final CodegenParameter files = new CodegenParameter();
+        files.isFormParam = true;
+        files.isArray = true;
+        files.items = new CodegenProperty();
+        files.items.isFile = true;
+        final CodegenParameter caption = new CodegenParameter();
+        caption.isFormParam = true;
+        caption.isString = true;
+
+        assertEquals("\\Acme\\BodySource", codegen.multipartFileType(op, file));
+        assertEquals("\\Acme\\BodySource", codegen.multipartFileType(op, files));
+        assertNull(codegen.multipartFileType(op, caption));
+        op.isMultipart = false;
+        assertNull(codegen.multipartFileType(op, file));
+    }
+
     /*
      * A model return type is passed to the deserializer as a class constant, not a
      * quoted class name: Rector rewrites the string form, and its parallel run can

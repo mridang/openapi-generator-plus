@@ -37,9 +37,19 @@ class _BodyCapturingApiClient implements ApiClient {
     bool noDefaultHeaders = false,
     CancellationToken? cancellationToken,
   }) async {
-    capturedBody = body is List<int>
-        ? utf8.decode(body, allowMalformed: true)
-        : '$body';
+    if (body is BodySource) {
+      // A streamed body (a multipart body is one) has no bytes until it is read,
+      // so read it as the transport would send it.
+      final bytes = await body.open().fold<List<int>>(
+        <int>[],
+        (all, chunk) => all..addAll(chunk),
+      );
+      capturedBody = utf8.decode(bytes, allowMalformed: true);
+    } else {
+      capturedBody = body is List<int>
+          ? utf8.decode(body, allowMalformed: true)
+          : '$body';
+    }
     capturedHeaders = headers;
     return ApiHttpResponse(
       statusCode: 200,
@@ -2911,7 +2921,7 @@ void main() {
           await api.attachPetFiles(
             1,
             AttachPetFilesOptions(
-              file: Uint8List.fromList([1, 2, 3]),
+              file: BodySource.of([1, 2, 3]),
               caption: 'hello',
             ),
           );
@@ -3212,7 +3222,7 @@ void main() {
           await api.uploadPetDocument(
             1,
             UploadPetDocumentOptions(
-              file: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+              file: BodySource.of([0x25, 0x50, 0x44, 0x46]),
               documentType: 'vaccination_record',
             ),
           );
@@ -3276,7 +3286,7 @@ void main() {
             1,
             UploadPetDocumentOptions(
               // Raw binary bytes, no explicit filename: 0x00, 0x01, 0x02.
-              file: Uint8List.fromList([0x00, 0x01, 0x02]),
+              file: BodySource.of([0x00, 0x01, 0x02]),
               documentType: 'vaccination_record',
             ),
           );
@@ -3394,7 +3404,7 @@ void main() {
             1,
             AddPetPhotosOptions(
               files: [
-                Uint8List.fromList([1, 2, 3]),
+                BodySource.of(Uint8List.fromList([1, 2, 3])),
               ],
               metadata: PhotoMetadata(
                 isPrimary: true,
@@ -4812,23 +4822,28 @@ void main() {
       expect(client.sentHeaders, hasLength(1));
     });
 
-    test('bhv retries 006 does not replay a multipart body', () async {
-      final auth = _RotatingAuth();
-      final client = _ScriptedApiClient([_reply(401)]);
-      final api = _RecordingApi(client, authenticator: auth);
+    test(
+      'bhv retries 006 does not replay a multipart body with a single-use file part',
+      () async {
+        final auth = _RotatingAuth();
+        final client = _ScriptedApiClient([_reply(401)]);
+        final api = _RecordingApi(client, authenticator: auth);
 
-      await expectLater(
-        api.invokeApi(
-          method: 'POST',
-          path: '/x',
-          body: <String, Object?>{'a': 'b'},
-          contentType: 'multipart/form-data',
-        ),
-        throwsA(isA<UnauthorizedException>()),
-      );
-      expect(client.sentHeaders, hasLength(1));
-      expect(auth.invalidations, equals(0));
-    });
+        await expectLater(
+          api.invokeApi(
+            method: 'POST',
+            path: '/x',
+            body: <String, Object?>{
+              'a': BodySource.once(Stream<List<int>>.value([1])),
+            },
+            contentType: 'multipart/form-data',
+          ),
+          throwsA(isA<UnauthorizedException>()),
+        );
+        expect(client.sentHeaders, hasLength(1));
+        expect(auth.invalidations, equals(0));
+      },
+    );
 
     test(
       'bhv errors 071 a 401 response surfaces as an unauthorized error',
@@ -5800,21 +5815,57 @@ void main() {
       },
     );
 
-    test('bhv retries 003 a multipart body is not retried', () async {
-      final client = _ScriptedApiClient([_reply(503), _reply(200)]);
-      final api = _RecordingApi(client);
+    test(
+      'bhv retries 003 a multipart body with a single-use file part is not retried',
+      () async {
+        final client = _ScriptedApiClient([_reply(503), _reply(200)]);
+        final api = _RecordingApi(client);
 
-      await expectLater(
-        api.invokeApi(
+        await expectLater(
+          api.invokeApi(
+            method: 'POST',
+            path: '/x',
+            body: <String, Object?>{
+              'a': BodySource.once(Stream<List<int>>.value([1])),
+            },
+            contentType: 'multipart/form-data',
+          ),
+          throwsA(isA<ServerException>()),
+        );
+        expect(client.sentHeaders, hasLength(1));
+      },
+    );
+
+    test(
+      'bhv retries 003 a multipart body whose file parts are replayable is retried',
+      () async {
+        final client = _ScriptedApiClient([_reply(503), _reply(200)]);
+        final api = _RecordingApi(client);
+
+        await api.invokeApi(
           method: 'POST',
           path: '/x',
-          body: <String, Object?>{'a': 'b'},
+          body: <String, Object?>{
+            'a': BodySource.of([1]),
+          },
           contentType: 'multipart/form-data',
-        ),
-        throwsA(isA<ServerException>()),
-      );
-      expect(client.sentHeaders, hasLength(1));
-    });
+        );
+        expect(client.sentHeaders, hasLength(2));
+      },
+    );
+
+    test(
+      'bhv misc 101 a body or multipart file that can no longer be read fails the call not sending empty',
+      () async {
+        final body = BodySource.multipart(<Object>[
+          '--b\r\n'.codeUnits,
+          BodySource.ofFile('/nonexistent-dir/source.bin'),
+          '\r\n--b--\r\n'.codeUnits,
+        ]);
+        // The transport reads the body as it sends it: the missing file fails the send.
+        await expectLater(body.open().toList(), throwsA(anything));
+      },
+    );
   });
 
   group('BaseApi cancellation', () {
@@ -7600,7 +7651,7 @@ void main() {
           await api.uploadPetDocument(
             1,
             UploadPetDocumentOptions(
-              file: Uint8List.fromList([0x25, 0x50]),
+              file: BodySource.of([0x25, 0x50]),
               documentType: 'vaccination_record',
             ),
           );
@@ -7643,7 +7694,7 @@ void main() {
           await api.uploadPetDocument(
             1,
             UploadPetDocumentOptions(
-              file: Uint8List.fromList(payload),
+              file: BodySource.of(payload),
               documentType: 'vaccination_record',
             ),
           );

@@ -18,6 +18,9 @@ defmodule {{moduleName}}.BodySource do
   The SDK never closes an IO device you pass to `once/2`; a file it opens itself is closed by the
   SDK. A 401 that refreshes the token follows the same rule.
 
+  A multipart file part is a `BodySource` too: the parts are written in order, each file is read
+  from its source as the request is sent, and the body is replayable only when every file part is.
+
   A custom transport receives the `BodySource` as the `body` of `send_request` and reads it with
   `open/1`.
 
@@ -33,8 +36,8 @@ defmodule {{moduleName}}.BodySource do
   @enforce_keys [:kind, :replayable]
   defstruct [:kind, :source, :length, :replayable]
 
-  @typedoc "Where the bytes come from: `:bytes`, `:file`, `:factory` or `:once`."
-  @type kind :: :bytes | :file | :factory | :once
+  @typedoc "Where the bytes come from: `:bytes`, `:file`, `:factory`, `:once` or `:multipart`."
+  @type kind :: :bytes | :file | :factory | :once | :multipart
 
   @type t :: %__MODULE__{
           kind: kind(),
@@ -102,6 +105,16 @@ defmodule {{moduleName}}.BodySource do
     %__MODULE__{kind: :once, source: source, length: length, replayable: false}
   end
 
+  @doc """
+  A multipart body: `pieces` in wire order, each a binary (text the SDK holds) or a `BodySource`
+  (a file part, read as the body is sent). The length is the sum of the parts when every part's
+  length is known when the body is opened, else the body is sent chunked.
+  """
+  @spec multipart([binary() | t()]) :: t()
+  def multipart(pieces) when is_list(pieces) do
+    %__MODULE__{kind: :multipart, source: pieces, length: nil, replayable: Enum.all?(pieces, &replayable?/1)}
+  end
+
   @doc false
   @spec validate!(nil | t()) :: nil | t()
   def validate!(nil), do: nil
@@ -147,6 +160,51 @@ defmodule {{moduleName}}.BodySource do
 
   def open(%__MODULE__{kind: :once, source: source, length: length}) do
     {Stream.map(source, & &1), length}
+  end
+
+  def open(%__MODULE__{kind: :multipart, source: pieces}) do
+    {Stream.flat_map(pieces, &piece_chunks/1), multipart_length(pieces)}
+  end
+
+  # One piece of a multipart body, read when the body reaches it: text is one binary, a file part
+  # is the chunks of its source.
+  defp piece_chunks(bytes) when is_binary(bytes), do: [bytes]
+
+  defp piece_chunks(%__MODULE__{} = source) do
+    case open(source) do
+      {bytes, _length} when is_binary(bytes) -> [bytes]
+      {stream, _length} -> stream
+    end
+  end
+
+  # The bytes of a multipart body when every part's length is known, else nil (sent chunked).
+  defp multipart_length(pieces) do
+    Enum.reduce_while(pieces, 0, fn
+      bytes, total when is_binary(bytes) -> {:cont, total + byte_size(bytes)}
+      %__MODULE__{} = source, total ->
+        case part_length(source) do
+          nil -> {:halt, nil}
+          size -> {:cont, total + size}
+        end
+    end)
+  end
+
+  defp part_length(%__MODULE__{kind: :file, source: path}), do: File.stat!(path).size
+  defp part_length(%__MODULE__{length: length}), do: length
+
+  @doc false
+  @spec to_binary!(t()) :: binary()
+  def to_binary!(%__MODULE__{kind: :bytes, source: bytes}), do: bytes
+
+  def to_binary!(%__MODULE__{kind: :multipart, source: pieces}) do
+    Enum.map_join(pieces, fn
+      bytes when is_binary(bytes) -> bytes
+      %__MODULE__{} = source -> to_binary!(source)
+    end)
+  end
+
+  def to_binary!(%__MODULE__{}) do
+    raise ArgumentError, "a streamed request body can be read in memory only when it is sent"
   end
 
   defp device_stream(device) do

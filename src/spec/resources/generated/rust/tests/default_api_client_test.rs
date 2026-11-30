@@ -815,7 +815,9 @@ async fn test_bhv_retries_012_multipart_body_replayed_on_307_redirect() {
         ),
         (
             "file".to_string(),
-            petstore::api_client::MultipartValue::Bytes(b"file-content-bytes".to_vec()),
+            petstore::api_client::MultipartValue::File(
+                petstore::body_source::BodySource::from_bytes(b"file-content-bytes".to_vec()),
+            ),
         ),
     ];
     let body = petstore::api_client::RequestBody::Multipart(fields);
@@ -1599,7 +1601,9 @@ async fn test_bhv_misc_240_a_multipart_form_upload_sends_its_file_part_with_the_
     let client = DefaultApiClient::new(None);
     let body = petstore::api_client::RequestBody::Multipart(vec![(
         "file".to_string(),
-        petstore::api_client::MultipartValue::Bytes(b"file content".to_vec()),
+        petstore::api_client::MultipartValue::File(petstore::body_source::BodySource::from_bytes(
+            b"file content".to_vec(),
+        )),
     )]);
     let resp = client
         .send_request(

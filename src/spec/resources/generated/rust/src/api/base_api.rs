@@ -229,7 +229,7 @@ pub(crate) struct InvokeApiParams<'a> {
     pub source: Option<BodySource>,
     /// Multipart/form-data fields. When set, the request is sent as
     /// `multipart/form-data` and `body` is ignored. File parts carry their
-    /// bytes via `MultipartValue::Bytes`, repeated fields via
+    /// bytes via `MultipartValue::File`, repeated fields via
     /// `MultipartValue::List`, object parts via `MultipartValue::Json` (which
     /// carries `Content-Type: application/json`), and scalar form fields via
     /// `MultipartValue::Text`.
@@ -782,10 +782,13 @@ impl BaseApi {
          * headers applied again. The retries share the transport's end-to-end
          * timeout, so a retry that would not fit in what is left is not made,
          * and dropping the returned future cancels the wait between attempts.
-         * A multipart body and a single-use body source are never sent twice: the
-         * first error, or the first response, is the one that is reported. */
+         * A single-use body source, or a multipart body with a single-use file
+         * part, is never sent twice: the first error, or the first response, is
+         * the one that is reported. */
         let replayable = match &serialized_body {
-            Some(RequestBody::Multipart(_)) => false,
+            Some(RequestBody::Multipart(fields)) => {
+                fields.iter().all(|(_, value)| value.is_replayable())
+            }
             Some(RequestBody::Source(source)) => source.is_replayable(),
             _ => true,
         };
@@ -869,9 +872,9 @@ impl BaseApi {
 
             /* A 401 on a request signed by a token flow means the cached token
              * was revoked or rotated: drop it, get a new one (a refresh grant
-             * first) and replay the request once. A multipart body is not
-             * replayed, and a failure to re-authenticate leaves the original
-             * 401 to be reported. */
+             * first) and replay the request once. A multipart body with a
+             * single-use file part is not replayed, and a failure to
+             * re-authenticate leaves the original 401 to be reported. */
             if response.status_code() == 401 && !renewed_after_401 && replayable {
                 renewed_after_401 = true;
                 if let Some(auth) = effective_auth {

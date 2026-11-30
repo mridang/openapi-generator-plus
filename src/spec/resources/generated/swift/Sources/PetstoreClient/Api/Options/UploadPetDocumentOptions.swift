@@ -2,7 +2,7 @@ import Foundation
 
 /// Options for the uploadPetDocument operation.
 public struct UploadPetDocumentOptions: Sendable {
-  public let file: Data
+  public let file: BodySource
   public let documentType: String?
   public let notes: String?
   public let isPrimary: Bool?
@@ -24,7 +24,7 @@ public struct UploadPetDocumentOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    file: Data, documentType: String? = nil, notes: String? = nil, isPrimary: Bool? = nil,
+    file: BodySource, documentType: String? = nil, notes: String? = nil, isPrimary: Bool? = nil,
     pageCount: Int64? = nil, takenAt: Date? = nil, swatch: Swatch? = nil, timeout: Int? = nil,
     headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
   ) {

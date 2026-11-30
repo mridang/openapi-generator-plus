@@ -39,9 +39,9 @@ AddPetOptions::final Map<String, String>? headers
 AddPetOptions::final String? rawQuery
 AddPetOptions::final int? maxRetries
 AddPetOptions::final int? timeout
-AddPetPhotosOptions::AddPetPhotosOptions({required List<Uint8List> files, required PhotoMetadata metadata, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetPhotosOptions::AddPetPhotosOptions({required List<BodySource> files, required PhotoMetadata metadata, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AddPetPhotosOptions::final CancellationToken? cancellationToken
-AddPetPhotosOptions::final List<Uint8List> files
+AddPetPhotosOptions::final List<BodySource> files
 AddPetPhotosOptions::final Map<String, String>? headers
 AddPetPhotosOptions::final PhotoMetadata metadata
 AddPetPhotosOptions::final String? rawQuery
@@ -142,12 +142,12 @@ ApiStreamResponse::final Map<String, String> headers
 ApiStreamResponse::final Stream<List<int>> body
 ApiStreamResponse::final int statusCode
 ArchiveDigestAuthenticator::ArchiveDigestAuthenticator({required String host, String? username, String? password, Map<String, String>? environment})
-AttachPetFilesOptions::AttachPetFilesOptions({required Uint8List file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachPetFilesOptions::final BodySource file
 AttachPetFilesOptions::final CancellationToken? cancellationToken
 AttachPetFilesOptions::final Map<String, String>? headers
 AttachPetFilesOptions::final String? caption
 AttachPetFilesOptions::final String? rawQuery
-AttachPetFilesOptions::final Uint8List file
 AttachPetFilesOptions::final int? maxRetries
 AttachPetFilesOptions::final int? timeout
 AttachPetFilesRequest::AttachPetFilesRequest copyWith({Uint8List? file, Object? caption = copyUnset})
@@ -225,6 +225,7 @@ Blobs::bool ==(Object other)
 Blobs::final String? label
 Blobs::int get hashCode
 BodySource::BodySource.fromFactory(Stream<List<int>> Function() factory, {int? length})
+BodySource::BodySource.multipart(List<Object> parts)
 BodySource::BodySource.of(List<int> bytes)
 BodySource::BodySource.ofFile(String path)
 BodySource::BodySource.once(Stream<List<int>> stream, {int? length})
@@ -2250,14 +2251,15 @@ UpdatePetOptions::final Map<String, String>? headers
 UpdatePetOptions::final String? rawQuery
 UpdatePetOptions::final int? maxRetries
 UpdatePetOptions::final int? timeout
-UploadPetCertificateOptions::UploadPetCertificateOptions({required Uint8List file, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetCertificateOptions::UploadPetCertificateOptions({required BodySource file, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetCertificateOptions::final BodySource file
 UploadPetCertificateOptions::final CancellationToken? cancellationToken
 UploadPetCertificateOptions::final Map<String, String>? headers
 UploadPetCertificateOptions::final String? rawQuery
-UploadPetCertificateOptions::final Uint8List file
 UploadPetCertificateOptions::final int? maxRetries
 UploadPetCertificateOptions::final int? timeout
-UploadPetDocumentOptions::UploadPetDocumentOptions({required Uint8List file, String? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetDocumentOptions::UploadPetDocumentOptions({required BodySource file, String? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetDocumentOptions::final BodySource file
 UploadPetDocumentOptions::final CancellationToken? cancellationToken
 UploadPetDocumentOptions::final DateTime? takenAt
 UploadPetDocumentOptions::final Map<String, String>? headers
@@ -2265,7 +2267,6 @@ UploadPetDocumentOptions::final String? documentType
 UploadPetDocumentOptions::final String? notes
 UploadPetDocumentOptions::final String? rawQuery
 UploadPetDocumentOptions::final Swatch? swatch
-UploadPetDocumentOptions::final Uint8List file
 UploadPetDocumentOptions::final bool? isPrimary
 UploadPetDocumentOptions::final int? maxRetries
 UploadPetDocumentOptions::final int? pageCount

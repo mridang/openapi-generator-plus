@@ -542,7 +542,7 @@ func TestBhvOperations093_PetApi_UploadPetDocumentRejectsAnUndeclaredRequestCont
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "fake-document-data")
 
-	_, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: f}, petstore.WithRequestContentType("application/unknown-type"))
+	_, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(f)}, petstore.WithRequestContentType("application/unknown-type"))
 	if err == nil {
 		t.Fatal("expected an error for an undeclared request content-type, got nil")
 	}
@@ -738,6 +738,48 @@ func TestBhvOperations850_PetApi_UploadPetScanSendsTheChosenTypeInsideTheDeclare
 	}
 }
 
+// TestBhvOperations900 checks a multipart file part that is streamed from a
+// single-use source: the body is read as it is sent, and the server receives the
+// exact bytes of the file and the caption.
+func TestBhvOperations900_PetApi_AMultipartFilePartIsStreamedFromASingleUseSource(t *testing.T) {
+	t.Parallel()
+	const fileSize = 3 << 20
+	file := make([]byte, fileSize)
+	for i := range file {
+		file[i] = byte(i % 251)
+	}
+	var mu sync.Mutex
+	var received []byte
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		defer mu.Unlock()
+		received = body
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		_, _ = w.Write([]byte(`{"code":200,"type":"","message":"ok"}`))
+	}))
+	defer server.Close()
+	api := newPetApiForMock(t, server)
+
+	single := io.MultiReader(bytes.NewReader(file[:fileSize/2]), bytes.NewReader(file[fileSize/2:]))
+	caption := "hello"
+	if _, err := api.AttachPetFiles(context.Background(), 1, &options.AttachPetFilesOptions{
+		File:    petstore.BodyFromReader(single),
+		Caption: &caption,
+	}); err != nil {
+		t.Fatalf("AttachPetFiles failed: %v", err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if !bytes.Contains(received, file) {
+		t.Errorf("expected the server to receive the file bytes exactly")
+	}
+	if !bytes.Contains(received, []byte("hello")) {
+		t.Errorf("expected the server to receive the caption")
+	}
+}
+
 // A format:binary body sent with the application/json selector still goes on
 // the wire as the caller's exact bytes: the selector changes only the
 // Content-Type header, never routes the bytes through the JSON serializer.
@@ -859,7 +901,7 @@ func TestBhvOperations090_PetApi_UploadingAPetCertificateSendsTheCertificateAndR
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "certificate-content")
 
-	result, err := api.UploadPetCertificate(context.Background(), int64(1), &options.UploadPetCertificateOptions{File: f})
+	result, err := api.UploadPetCertificate(context.Background(), int64(1), &options.UploadPetCertificateOptions{File: petstore.BodyFromReader(f)})
 	if err != nil {
 		t.Fatalf("UploadPetCertificate failed: %v", err)
 	}
@@ -876,7 +918,7 @@ func TestBhvOperations091_PetApi_UploadingAPetDocumentSendsTheDocumentAndReturns
 	notes := "Annual checkup"
 
 	result, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
-		File:         f,
+		File:         petstore.BodyFromReader(f),
 		DocumentType: &docType,
 		Notes:        &notes,
 	})
@@ -921,7 +963,7 @@ func TestBhvOperations095_PetApi_UploadPetDocumentSendsPrimitiveFieldsAsPlainTex
 	takenAt := models.DateTime(time.Date(2024, 1, 15, 10, 30, 0, 0, time.UTC))
 	swatch := models.SwatchRed
 	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
-		File:      newTempFile(t, "document-content"),
+		File:      petstore.BodyFromReader(newTempFile(t, "document-content")),
 		IsPrimary: &isPrimary,
 		PageCount: &pageCount,
 		TakenAt:   &takenAt,
@@ -974,7 +1016,7 @@ func TestBhvOperations092_PetApi_UploadPetDocumentOctetStreamSelectionSendsRawBy
 	api := newPetApiForMock(t, server)
 	f := newTempFile(t, string(payload))
 
-	if _, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: f}, petstore.WithRequestContentType("application/octet-stream")); err != nil {
+	if _, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(f)}, petstore.WithRequestContentType("application/octet-stream")); err != nil {
 		t.Fatalf("UploadPetDocument (octet-stream) failed: %v", err)
 	}
 
@@ -1011,7 +1053,7 @@ func TestBhvOperations094_PetApi_UploadPetDocumentDefaultSelectionStillSendsAMul
 	api := newPetApiForMock(t, server)
 	f := newTempFile(t, "document-content")
 
-	if _, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: f}); err != nil {
+	if _, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(f)}); err != nil {
 		t.Fatalf("UploadPetDocument (default) failed: %v", err)
 	}
 
@@ -1033,7 +1075,7 @@ func TestBhvOperations023_PetApi_AddingPetPhotosSendsThePhotosAndReturnsThePet(t
 	metadata.IsPrimary = &isPrimary
 
 	result, err := api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
-		Files:    []io.Reader{f},
+		Files:    []*petstore.BodySource{petstore.BodyFromReader(f)},
 		Metadata: *metadata,
 	})
 	if err != nil {
@@ -1564,7 +1606,7 @@ func TestBhvSerialization060_PetApi_AModelSentAsAMultipartPartDeclaresTheApplica
 	metadata.Caption = &caption
 
 	_, _ = api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
-		Files:    []io.Reader{f},
+		Files:    []*petstore.BodySource{petstore.BodyFromReader(f)},
 		Metadata: *metadata,
 	})
 
@@ -1625,7 +1667,7 @@ func TestBhvLanggo001_PetApi_MultipartModelPartUsesWireKeys(t *testing.T) {
 	metadata.Caption = &caption
 
 	_, _ = api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
-		Files:    []io.Reader{f},
+		Files:    []*petstore.BodySource{petstore.BodyFromReader(f)},
 		Metadata: *metadata,
 	})
 
@@ -1681,7 +1723,7 @@ func TestBhvLanggo001_PetApi_MultipartModelPartUsesWireKeys(t *testing.T) {
 // SDKs. AddPetPhotos uploads files as the "files" multipart part.
 func TestBhvLanggo002_PetApi_MultipartFilePartContentTypeFromExtension(t *testing.T) {
 	t.Parallel()
-	var filePartContentType string
+	var filePartContentType, filePartFileName string
 	var sawFilePart bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -1696,6 +1738,7 @@ func TestBhvLanggo002_PetApi_MultipartFilePartContentTypeFromExtension(t *testin
 					if part.FormName() == "files" {
 						sawFilePart = true
 						filePartContentType = part.Header.Get("Content-Type")
+						filePartFileName = part.FileName()
 					}
 				}
 			}
@@ -1708,34 +1751,23 @@ func TestBhvLanggo002_PetApi_MultipartFilePartContentTypeFromExtension(t *testin
 
 	api := newPetApiForMock(t, server)
 
-	// A temp file whose name ends in .png so the part Content-Type is derived
-	// from the extension.
-	f, err := os.CreateTemp("", "avatar-*.png")
-	if err != nil {
-		t.Fatalf("CreateTemp failed: %v", err)
-	}
-	if _, err := f.WriteString("fake-png-bytes"); err != nil {
-		t.Fatalf("write temp failed: %v", err)
-	}
-	if _, err := f.Seek(0, 0); err != nil {
-		t.Fatalf("seek temp failed: %v", err)
-	}
-	t.Cleanup(func() {
-		_ = f.Close()
-		_ = os.Remove(f.Name())
-	})
-
+	// A *BodySource carries no file name (D234): the part takes the field name
+	// as its filename, and its Content-Type comes from that name's extension,
+	// application/octet-stream when it has none.
 	metadata := models.NewPhotoMetadata()
 	_, _ = api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
-		Files:    []io.Reader{f},
+		Files:    []*petstore.BodySource{petstore.BodyFromBytes([]byte("fake-png-bytes"))},
 		Metadata: *metadata,
 	})
 
 	if !sawFilePart {
 		t.Fatal("expected the multipart body to contain a 'files' part")
 	}
-	if filePartContentType != "image/png" {
-		t.Errorf("expected file part Content-Type image/png, got %q", filePartContentType)
+	if filePartFileName != "files" {
+		t.Errorf("expected file part filename files, got %q", filePartFileName)
+	}
+	if filePartContentType != "application/octet-stream" {
+		t.Errorf("expected file part Content-Type application/octet-stream, got %q", filePartContentType)
 	}
 }
 
@@ -1762,7 +1794,7 @@ func TestBhvTransport091_PetApi_TheSDKLeavesACallerSuppliedFileOrUploadStreamOpe
 
 	part := newTempFile(t, "photo")
 	_, _ = api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
-		Files:    []io.Reader{part},
+		Files:    []*petstore.BodySource{petstore.BodyFromReader(part)},
 		Metadata: *models.NewPhotoMetadata(),
 	})
 	if _, err := part.Stat(); err != nil {
@@ -1869,7 +1901,7 @@ func TestBhvLanggo003_PetApi_UploadFieldAcceptsAnIoReader(t *testing.T) {
 	api := newPetApiForMock(t, server)
 	metadata := models.NewPhotoMetadata()
 	_, _ = api.AddPetPhotos(context.Background(), int64(1), &options.AddPetPhotosOptions{
-		Files:    []io.Reader{bytes.NewReader([]byte("in-memory-photo"))},
+		Files:    []*petstore.BodySource{petstore.BodyFromReader(bytes.NewReader([]byte("in-memory-photo")))},
 		Metadata: *metadata,
 	})
 	if gotFile != "in-memory-photo" {
@@ -2220,7 +2252,7 @@ func TestBhvMisc178_PetApi_ADeclaredMultipartContentTypeOtherThanFormDataReaches
 	defer func() { _ = client.Close() }()
 
 	caption := "c"
-	if _, err := client.Pet.AttachPetFiles(context.Background(), 1, &options.AttachPetFilesOptions{File: strings.NewReader("data"), Caption: &caption}); err != nil {
+	if _, err := client.Pet.AttachPetFiles(context.Background(), 1, &options.AttachPetFilesOptions{File: petstore.BodyFromReader(strings.NewReader("data")), Caption: &caption}); err != nil {
 		t.Fatalf("AttachPetFiles failed: %v", err)
 	}
 	mediaType, params, err := mime.ParseMediaType(gotType)
@@ -2715,7 +2747,7 @@ func TestBhvOperations147_PetApi_MultipartPartsAreSentInDeclarationOrder(t *test
 	notes := "n"
 	isPrimary := true
 	_, _ = newPetApiForMock(t, server).UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
-		File:      newTempFile(t, "document-content"),
+		File:      petstore.BodyFromReader(newTempFile(t, "document-content")),
 		Notes:     &notes,
 		IsPrimary: &isPrimary,
 	})

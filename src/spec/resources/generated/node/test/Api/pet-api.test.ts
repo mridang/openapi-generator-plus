@@ -191,7 +191,7 @@ describe("PetApi", () => {
   });
 
   test("bhv operations 090 uploading a pet certificate sends the certificate and returns the result", async () => {
-    const file = Buffer.from([0x25, 0x50, 0x44, 0x46]);
+    const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
 
     const result = await api.uploadPetCertificate(1, { file });
 
@@ -199,7 +199,7 @@ describe("PetApi", () => {
   });
 
   test("bhv operations 091 uploading a pet document sends the document and returns the result", async () => {
-    const file = Buffer.from([0x25, 0x50, 0x44, 0x46]);
+    const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
 
     const result = await api.uploadPetDocument(1, {
       file,
@@ -211,7 +211,7 @@ describe("PetApi", () => {
   });
 
   test("bhv operations 023 adding pet photos sends the photos and returns the pet", async () => {
-    const files = [Buffer.from([0xff, 0xd8, 0xff])];
+    const files = [BodySource.of(new Uint8Array([0xff, 0xd8, 0xff]))];
     const metadata = new PhotoMetadata({
       caption: "Test photo",
       isPrimary: true,
@@ -383,6 +383,50 @@ describe("PetApi", () => {
     expect(Buffer.from(opened.content as Uint8Array).equals(payload)).toBe(
       true,
     );
+  });
+
+  test("bhv operations 900 a multipart file part is streamed from a single-use source", async () => {
+    const fileSize = 3 * 1024 * 1024;
+    const file = new Uint8Array(fileSize);
+    for (let i = 0; i < fileSize; i++) {
+      file[i] = i % 251;
+    }
+    const chunkSize = 256 * 1024;
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let offset = 0; offset < fileSize; offset += chunkSize) {
+          controller.enqueue(file.subarray(offset, offset + chunkSize));
+        }
+        controller.close();
+      },
+    });
+    const received: Buffer[] = [];
+    const server = http.createServer((request, response) => {
+      request.on("data", (chunk: Buffer) => received.push(chunk));
+      request.on("end", () => {
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end('{"code":200,"type":"","message":"ok"}');
+      });
+    });
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", () => resolve()),
+    );
+    try {
+      const port = (server.address() as { port: number }).port;
+      const streamingApi = new PetApi(
+        undefined,
+        Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build(),
+      );
+      await streamingApi.attachPetFiles(1, {
+        file: BodySource.once(stream),
+        caption: "hello",
+      });
+    } finally {
+      server.close();
+    }
+    const body = Buffer.concat(received);
+    expect(body.includes(Buffer.from(file))).toBe(true);
+    expect(body.toString("latin1")).toContain("hello");
   });
 
   test("bhv operations 060 get pet tag uses the matrix and label path styles", async () => {
@@ -768,7 +812,7 @@ describe("PetApi", () => {
       '{"code":200,"type":"","message":"success"}',
     );
     try {
-      const file = Buffer.from([0x25, 0x50, 0x44, 0x46]);
+      const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
       const result = await mockApi.uploadPetCertificate(1, { file });
       expect(result).toBeDefined();
     } finally {
@@ -957,13 +1001,14 @@ describe("PetApi", () => {
   // precisely because readonly members are still assignable via object
   // literals; only post-construction mutation is rejected.
   test("bhv options 062 an options object reports the values it was built with and unset fields read back as absent", () => {
+    const file = BodySource.of(Buffer.from("doc"));
     const uploadOptions: UploadPetDocumentOptions = {
-      file: Buffer.from("doc"),
+      file,
       documentType: "invoice",
       notes: "a note",
     };
 
-    expect(uploadOptions.file.toString()).toBe("doc");
+    expect(uploadOptions.file).toBe(file);
     expect(uploadOptions.documentType).toBe("invoice");
     expect(uploadOptions.notes).toBe("a note");
   });
@@ -1213,7 +1258,7 @@ describe("PetApi multipart model-part serialization", () => {
   test("bhv serialization 121 a model sent as a multipart part uses its wire property names and the SDK date format", async () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
-      const files = [Buffer.from([0xff, 0xd8, 0xff])];
+      const files = [BodySource.of(new Uint8Array([0xff, 0xd8, 0xff]))];
       const metadata = new PhotoMetadata({
         isPrimary: true,
         takenAt: new Date("2020-01-02T03:04:05.123Z"),
@@ -1264,7 +1309,7 @@ describe("PetApi multipart model-part serialization", () => {
     try {
       try {
         await api.attachPetFiles(1, {
-          file: Buffer.from("data"),
+          file: BodySource.of(Buffer.from("data")),
           caption: "hello",
         });
       } catch {
@@ -1339,7 +1384,9 @@ describe("PetApi request content-type selector", () => {
       const fileBytes = Buffer.from([
         0x25, 0x50, 0x44, 0x46, 0x00, 0x01, 0x02, 0xff,
       ]);
-      const options: UploadPetDocumentOptions = { file: fileBytes };
+      const options: UploadPetDocumentOptions = {
+        file: BodySource.of(fileBytes),
+      };
 
       try {
         await api.uploadPetDocument(1, options, "application/octet-stream");
@@ -1381,7 +1428,7 @@ describe("PetApi request content-type selector", () => {
         0x25, 0x50, 0x44, 0x46, 0x00, 0x01, 0x02, 0xff,
       ]);
       const options: UploadPetDocumentOptions = {
-        file: fileBytes,
+        file: BodySource.of(fileBytes),
         documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
       };
 
@@ -1410,7 +1457,7 @@ describe("PetApi request content-type selector", () => {
       const options: UploadPetDocumentOptions = {
         notes: "n",
         documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
-        file: Buffer.from([0x25, 0x50, 0x44, 0x46]),
+        file: BodySource.of(Buffer.from([0x25, 0x50, 0x44, 0x46])),
       };
 
       await api
@@ -1972,7 +2019,7 @@ describe("PetApi against a recording client", () => {
       );
 
       await uploadApi.uploadPetDocument(1, {
-        file: Buffer.from("document-content"),
+        file: BodySource.of(Buffer.from("document-content")),
         isPrimary: true,
         pageCount: 3,
         takenAt: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
@@ -2187,7 +2234,7 @@ describe("PetApi against a recording client", () => {
       .uploadPetDocument(
         1,
         {
-          file: Buffer.from([1]),
+          file: BodySource.of(Buffer.from([1])),
           documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
         },
         undeclared as "multipart/form-data",

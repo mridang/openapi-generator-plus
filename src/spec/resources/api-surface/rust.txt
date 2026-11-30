@@ -219,7 +219,7 @@ field petstore::api::options::AddPetOptions::headers: HashMap<String, String>
 field petstore::api::options::AddPetOptions::max_retries: Option<u32>
 field petstore::api::options::AddPetOptions::raw_query: Option<String>
 field petstore::api::options::AddPetOptions::timeout: Option<Duration>
-field petstore::api::options::AddPetPhotosOptions::files: Vec<Vec<u8>>
+field petstore::api::options::AddPetPhotosOptions::files: Vec<petstore::BodySource>
 field petstore::api::options::AddPetPhotosOptions::headers: HashMap<String, String>
 field petstore::api::options::AddPetPhotosOptions::max_retries: Option<u32>
 field petstore::api::options::AddPetPhotosOptions::metadata: petstore::models::PhotoMetadata
@@ -230,7 +230,7 @@ field petstore::api::options::AddPetTreatmentOptions::max_retries: Option<u32>
 field petstore::api::options::AddPetTreatmentOptions::raw_query: Option<String>
 field petstore::api::options::AddPetTreatmentOptions::timeout: Option<Duration>
 field petstore::api::options::AttachPetFilesOptions::caption: Option<String>
-field petstore::api::options::AttachPetFilesOptions::file: Vec<u8>
+field petstore::api::options::AttachPetFilesOptions::file: petstore::BodySource
 field petstore::api::options::AttachPetFilesOptions::headers: HashMap<String, String>
 field petstore::api::options::AttachPetFilesOptions::max_retries: Option<u32>
 field petstore::api::options::AttachPetFilesOptions::raw_query: Option<String>
@@ -553,13 +553,13 @@ field petstore::api::options::UpdatePetOptions::headers: HashMap<String, String>
 field petstore::api::options::UpdatePetOptions::max_retries: Option<u32>
 field petstore::api::options::UpdatePetOptions::raw_query: Option<String>
 field petstore::api::options::UpdatePetOptions::timeout: Option<Duration>
-field petstore::api::options::UploadPetCertificateOptions::file: Vec<u8>
+field petstore::api::options::UploadPetCertificateOptions::file: petstore::BodySource
 field petstore::api::options::UploadPetCertificateOptions::headers: HashMap<String, String>
 field petstore::api::options::UploadPetCertificateOptions::max_retries: Option<u32>
 field petstore::api::options::UploadPetCertificateOptions::raw_query: Option<String>
 field petstore::api::options::UploadPetCertificateOptions::timeout: Option<Duration>
 field petstore::api::options::UploadPetDocumentOptions::document_type: Option<String>
-field petstore::api::options::UploadPetDocumentOptions::file: Vec<u8>
+field petstore::api::options::UploadPetDocumentOptions::file: petstore::BodySource
 field petstore::api::options::UploadPetDocumentOptions::headers: HashMap<String, String>
 field petstore::api::options::UploadPetDocumentOptions::is_primary: Option<bool>
 field petstore::api::options::UploadPetDocumentOptions::max_retries: Option<u32>
@@ -1211,7 +1211,7 @@ fn petstore::api::options::AddPetOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AddPetOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AddPetPhotosOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AddPetPhotosOptions::max_retries(self, u32) -> Self
-fn petstore::api::options::AddPetPhotosOptions::new(Vec<Vec<u8>>, petstore::models::PhotoMetadata) -> Self
+fn petstore::api::options::AddPetPhotosOptions::new(Vec<petstore::BodySource>, petstore::models::PhotoMetadata) -> Self
 fn petstore::api::options::AddPetPhotosOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AddPetPhotosOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AddPetTreatmentOptions::header(self, &str, &str) -> Self
@@ -1222,7 +1222,7 @@ fn petstore::api::options::AddPetTreatmentOptions::timeout(self, Duration) -> Se
 fn petstore::api::options::AttachPetFilesOptions::caption(self, String) -> Self
 fn petstore::api::options::AttachPetFilesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::max_retries(self, u32) -> Self
-fn petstore::api::options::AttachPetFilesOptions::new(Vec<u8>) -> Self
+fn petstore::api::options::AttachPetFilesOptions::new(petstore::BodySource) -> Self
 fn petstore::api::options::AttachPetFilesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::CreateAccountOptions::header(self, &str, &str) -> Self
@@ -1620,14 +1620,14 @@ fn petstore::api::options::UpdatePetOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::UpdatePetOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::max_retries(self, u32) -> Self
-fn petstore::api::options::UploadPetCertificateOptions::new(Vec<u8>) -> Self
+fn petstore::api::options::UploadPetCertificateOptions::new(petstore::BodySource) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::document_type(self, String) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::is_primary(self, bool) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::max_retries(self, u32) -> Self
-fn petstore::api::options::UploadPetDocumentOptions::new(Vec<u8>) -> Self
+fn petstore::api::options::UploadPetDocumentOptions::new(petstore::BodySource) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::notes(self, String) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::page_count(self, i64) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::raw_query(self, &str) -> Self
@@ -4035,8 +4035,8 @@ variant petstore::api::GetStagingPetInfoServerEnvironment::SANDBOX
 variant petstore::api::GetStagingPetInfoServerEnvironment::STAGING
 variant petstore::api::GetStagingPetInfoServerVersion::V2
 variant petstore::api::GetStagingPetInfoServerVersion::V3
-variant petstore::api_client::MultipartValue::Bytes(Vec<u8>)
 variant petstore::api_client::MultipartValue::Encoded { value: Box<petstore::api_client::MultipartValue>, content_type: Option<String>, headers: Vec<(String, String)> }
+variant petstore::api_client::MultipartValue::File(petstore::BodySource)
 variant petstore::api_client::MultipartValue::Json(String)
 variant petstore::api_client::MultipartValue::List(Vec<petstore::api_client::MultipartValue>)
 variant petstore::api_client::MultipartValue::Text(String)

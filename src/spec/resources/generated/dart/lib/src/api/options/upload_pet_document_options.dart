@@ -1,12 +1,11 @@
-import 'dart:typed_data';
-
 import '../../cancellation_token.dart';
+import '../../body_source.dart';
 
 import '../../models/swatch.dart';
 
 /// Options for the uploadPetDocument operation.
 class UploadPetDocumentOptions {
-  final Uint8List file;
+  final BodySource file;
 
   final String? documentType;
 

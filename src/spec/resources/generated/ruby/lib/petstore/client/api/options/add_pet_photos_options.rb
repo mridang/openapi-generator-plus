@@ -23,7 +23,7 @@ module Petstore::Client
       # +raw_query+: Query text appended after the encoded query parameters
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
-      # @param files [Array<File>]
+      # @param files [Array<BodySource>]
       # @param metadata [PhotoMetadata]
       class AddPetPhotosOptions
         attr_reader :files, :metadata, :timeout, :headers, :max_retries, :raw_query

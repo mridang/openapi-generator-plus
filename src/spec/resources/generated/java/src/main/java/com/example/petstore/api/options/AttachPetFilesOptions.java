@@ -1,12 +1,12 @@
 package com.example.petstore.api.options;
 
-import java.io.InputStream;
+import com.example.petstore.BodySource;
 import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Options for the attachPetFiles operation. */
 public final class AttachPetFilesOptions {
-  private final InputStream file;
+  private final BodySource file;
   @Nullable private String caption;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
@@ -18,7 +18,7 @@ public final class AttachPetFilesOptions {
    *
    * @param file the {@code file} parameter
    */
-  public AttachPetFilesOptions(InputStream file) {
+  public AttachPetFilesOptions(BodySource file) {
     this.file = file;
   }
 
@@ -27,7 +27,7 @@ public final class AttachPetFilesOptions {
    *
    * @return the {@code file} parameter
    */
-  public InputStream file() {
+  public BodySource file() {
     return file;
   }
 

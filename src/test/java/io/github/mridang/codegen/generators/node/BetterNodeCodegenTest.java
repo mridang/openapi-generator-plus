@@ -46,13 +46,13 @@ class BetterNodeCodegenTest {
     }
 
     @Test
-    void uploadParametersAcceptABlobAsWellAsAUint8Array() {
+    void uploadParametersAreBodySources() {
         final CodegenParameter file = new CodegenParameter();
         file.isFile = true;
         file.dataType = "Array<Uint8Array>";
-        assertEquals("Array<Uint8Array | Blob>", BetterNodeCodegen.uploadType(file));
+        assertEquals("Array<BodySource>", BetterNodeCodegen.uploadType(file));
         file.dataType = "Uint8Array";
-        assertEquals("Uint8Array | Blob", BetterNodeCodegen.uploadType(file));
+        assertEquals("BodySource", BetterNodeCodegen.uploadType(file));
     }
 
     @Test
@@ -605,4 +605,17 @@ class BetterNodeCodegenTest {
     void reservesEvalAsAStrictModeRestrictedIdentifier() {
         assertTrue(new ReservedWordProbe().isReserved("eval"));
     }
+
+  @Test
+  void aMultipartOperationWithAFilePartUsesABodySource() {
+    final CodegenOperation op = new CodegenOperation();
+    op.isMultipart = true;
+    final CodegenParameter file = new CodegenParameter();
+    file.isFile = true;
+    file.dataType = "Buffer";
+    op.formParams = new java.util.ArrayList<>(java.util.List.of(file));
+    assertTrue(BetterNodeCodegen.hasMultipartFileUpload(op));
+    op.isMultipart = false;
+    assertFalse(BetterNodeCodegen.hasMultipartFileUpload(op));
+  }
 }

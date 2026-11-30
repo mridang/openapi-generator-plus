@@ -31,7 +31,17 @@ final class StubPsr18Client implements ClientInterface
 
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
-        $this->requests[] = $request;
+        /* A real client reads the body as it sends it, so a streamed body is read
+         * here, during the send, and the request is recorded with what was sent. */
+        $body = $request->getBody();
+        if ($body->isSeekable()) {
+            $body->rewind();
+        }
+        $sent = '';
+        while (!$body->eof()) {
+            $sent .= $body->read(65536);
+        }
+        $this->requests[] = $request->withBody(\Nyholm\Psr7\Stream::create($sent));
         if ($this->responses === []) {
             throw new class ('no stubbed response remaining') extends \RuntimeException implements
                 ClientExceptionInterface {

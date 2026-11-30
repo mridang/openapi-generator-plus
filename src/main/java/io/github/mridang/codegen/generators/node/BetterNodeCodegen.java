@@ -1118,6 +1118,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 for (final CodegenOperation op : ops) {
                     hasBinaryStream |= markBinaryStream(op);
                     hasBinaryUpload |= markBinaryUpload(op);
+                    // A multipart file part is named in the request body union of a multi-type operation.
+                    hasBinaryUpload |=
+                            hasMultipartFileUpload(op) && offersRequestContentTypeSelector(op);
                     hasPagedOperation |= markPagedOperation(op);
                     final Object marked = op.vendorExtensions.get("op");
                     if (marked instanceof Map) {
@@ -1267,6 +1270,23 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return true;
+    }
+
+    /**
+     * A multipart operation with a file part takes that file as a {@code BodySource}, the type a
+     * raw binary body takes, so the API file names {@code BodySource} in its request body union.
+     *
+     * @return whether the operation has a file part, typed as a {@code BodySource}
+     */
+    static boolean hasMultipartFileUpload(final CodegenOperation op) {
+        if (!op.isMultipart || op.formParams == null) {
+            return false;
+        }
+        return op.formParams.stream()
+                .anyMatch(
+                        p -> p.isFile
+                                || p.isBinary
+                                || (p.items != null && (p.items.isFile || p.items.isBinary)));
     }
 
     /**
@@ -1666,9 +1686,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * Returns the input type of a parameter. A binary upload (a file or binary
-     * parameter, or an array of them) accepts a {@code Blob} (which includes a
-     * {@code File}) as well as a {@code Uint8Array}, because the transport sends
-     * both and fetch-only runtimes hold a {@code Blob}.
+     * parameter, or an array of them) is a {@code BodySource}, the type a raw binary
+     * request body takes, so every file input is one type and is streamed, never read
+     * whole into memory. Plain bytes are wrapped with {@code BodySource.of}.
      */
     static String uploadType(CodegenParameter p) {
         final boolean upload =
@@ -1676,7 +1696,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         || p.isBinary
                         || (p.items != null && (p.items.isFile || p.items.isBinary));
         if (upload && p.dataType != null) {
-            return p.dataType.replaceAll("\\bUint8Array\\b", "Uint8Array | Blob");
+            return p.dataType.replaceAll("\\bUint8Array\\b", "BodySource");
         }
         return dateInputType(p, p.dataType);
     }
@@ -2257,7 +2277,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
 
+        // A file part of a multipart body is a BodySource, imported from the body-source module.
+        final boolean usesBodySource =
+                optionsParams.stream().anyMatch(p -> p.dataType != null && uploadType(p).contains("BodySource"));
+
         final Map<String, Object> context = new HashMap<>();
+        context.put("hasBodySourceImport", usesBodySource);
         context.put("brandImports", String.join(", ", brands));
         context.put("hasBrandImports", !brands.isEmpty());
         context.put("className", className);

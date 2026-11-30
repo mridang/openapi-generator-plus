@@ -7,7 +7,7 @@ namespace PetstoreClient.Api.Options;
 /// </summary>
 public sealed class AttachPetFilesOptions
 {
-    public required System.IO.Stream File { get; init; }
+    public required BodySource File { get; init; }
 
     public string? Caption { get; init; }
 

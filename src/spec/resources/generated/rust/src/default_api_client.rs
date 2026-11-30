@@ -24,7 +24,7 @@ use crate::api_client::{
 };
 use crate::api_http_response::ApiHttpResponse;
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
-use crate::body_source::BodySource;
+use crate::body_source::{BodySource, MultipartPiece};
 use crate::clock::{Clock, SystemClock};
 use crate::errors::api_error::{ApiError, TransportFailure};
 use crate::errors::configuration_error::ConfigurationError;
@@ -32,6 +32,7 @@ use crate::errors::{
     CancelledError, NetworkError, NetworkTimeoutError, ResponseTooLargeError, StreamError,
 };
 use crate::transport_options::TransportOptions;
+use bytes::Bytes;
 
 /// Lowercased credential-bearing header names that must be stripped
 /// from cross-origin redirects. The fixed entries (`authorization`, `cookie`,
@@ -238,7 +239,9 @@ impl DefaultApiClient {
             Some(RequestBody::Source(source)) => Some(Payload::Source(source.clone())),
             Some(RequestBody::Multipart(fields)) => {
                 let boundary = format!("----RustFormBoundary{}", Uuid::new_v4().simple());
-                let serialized = serialize_multipart_body(fields, &boundary)
+                /* The file parts are streamed from their sources as the request
+                 * is sent, so the body is never built in memory whole. */
+                let source = multipart_source(fields, &boundary)
                     .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
                 /* Keep a declared multipart subtype (multipart/mixed, ...) and
                  * fall back to form-data when the declared value is not a
@@ -269,7 +272,7 @@ impl DefaultApiClient {
                     "Content-Type".to_string(),
                     format!("{}; boundary={}", subtype, boundary),
                 );
-                Some(Payload::Bytes(serialized))
+                Some(Payload::Source(source))
             }
             None => None,
         };
@@ -1614,17 +1617,50 @@ pub(crate) fn same_origin(a: &reqwest::Url, b: &reqwest::Url) -> bool {
 ///
 /// Returns [`ConfigurationError::InvalidArgument`] when a field name holds CR,
 /// LF or NUL characters that would corrupt the Content-Disposition header.
+pub fn multipart_source(
+    fields: &[(String, MultipartValue)],
+    boundary: &str,
+) -> Result<BodySource, ConfigurationError> {
+    Ok(BodySource::multipart(multipart_pieces(fields, boundary)?))
+}
+
+/// The pieces of a multipart body in wire order: the text of every part is
+/// written in memory, and each file part is a piece of its own that is read
+/// from its source as the request is sent.
+fn multipart_pieces(
+    fields: &[(String, MultipartValue)],
+    boundary: &str,
+) -> Result<Vec<MultipartPiece>, ConfigurationError> {
+    let mut pieces: Vec<MultipartPiece> = Vec::new();
+    let mut out: Vec<u8> = Vec::new();
+    for (name, value) in fields {
+        append_multipart_field(&mut pieces, &mut out, boundary, name, value)?;
+    }
+    out.extend_from_slice(b"--");
+    out.extend_from_slice(boundary.as_bytes());
+    out.extend_from_slice(b"--\r\n");
+    pieces.push(MultipartPiece::Bytes(Bytes::from(out)));
+    Ok(pieces)
+}
+
+/// The whole multipart body in memory. Test-only: it reads only parts that hold
+/// their bytes, which is every part a test builds.
+#[cfg(test)]
 pub fn serialize_multipart_body(
     fields: &[(String, MultipartValue)],
     boundary: &str,
 ) -> Result<Vec<u8>, ConfigurationError> {
     let mut out: Vec<u8> = Vec::new();
-    for (name, value) in fields {
-        append_multipart_field(&mut out, boundary, name, value)?;
+    for piece in multipart_pieces(fields, boundary)? {
+        match piece {
+            MultipartPiece::Bytes(bytes) => out.extend_from_slice(&bytes),
+            MultipartPiece::Source(source) => out.extend_from_slice(
+                source
+                    .in_memory()
+                    .expect("a test part holds its bytes in memory"),
+            ),
+        }
     }
-    out.extend_from_slice(b"--");
-    out.extend_from_slice(boundary.as_bytes());
-    out.extend_from_slice(b"--\r\n");
     Ok(out)
 }
 
@@ -1634,12 +1670,13 @@ pub fn serialize_multipart_body(
 /// without a Content-Type header; JSON object parts carry an explicit
 /// `Content-Type: application/json` header (their OAS `encoding.contentType`).
 fn append_multipart_field(
+    pieces: &mut Vec<MultipartPiece>,
     out: &mut Vec<u8>,
     boundary: &str,
     name: &str,
     value: &MultipartValue,
 ) -> Result<(), ConfigurationError> {
-    append_multipart_part(out, boundary, name, value, None, &[])
+    append_multipart_part(pieces, out, boundary, name, value, None, &[])
 }
 
 /// Writes one part. `content_type` and `headers` come from an
@@ -1647,6 +1684,7 @@ fn append_multipart_field(
 /// replaces the one the part would get (a text part that had none gets it),
 /// and each header follows it as `Name: value`, in order.
 fn append_multipart_part(
+    pieces: &mut Vec<MultipartPiece>,
     out: &mut Vec<u8>,
     boundary: &str,
     name: &str,
@@ -1663,7 +1701,7 @@ fn append_multipart_part(
     validate_multipart_field_name(name)?;
     let safe_name = escape_multipart_field_name(name);
     match value {
-        MultipartValue::Bytes(bytes) => {
+        MultipartValue::File(source) => {
             validate_multipart_filename(name)?;
             let mime = mime_for_filename(name);
             let filename_directive = build_filename_directive(name);
@@ -1676,7 +1714,10 @@ fn append_multipart_part(
             out.extend_from_slice(filename_directive.as_bytes());
             out.extend_from_slice(b"\r\n");
             write_part_headers(out, Some(content_type.unwrap_or(mime)), headers);
-            out.extend_from_slice(bytes);
+            /* The head is flushed ahead of the file, which is then streamed from its
+             * source; its bytes never enter the buffer. */
+            pieces.push(MultipartPiece::Bytes(Bytes::from(std::mem::take(out))));
+            pieces.push(MultipartPiece::Source(source.clone()));
             out.extend_from_slice(b"\r\n");
         }
         MultipartValue::Text(text) => {
@@ -1711,7 +1752,7 @@ fn append_multipart_part(
         }
         MultipartValue::List(items) => {
             for item in items {
-                append_multipart_part(out, boundary, name, item, content_type, headers)?;
+                append_multipart_part(pieces, out, boundary, name, item, content_type, headers)?;
             }
         }
         MultipartValue::Encoded {
@@ -1728,6 +1769,7 @@ fn append_multipart_part(
                 validate_multipart_header_text(text)?;
             }
             append_multipart_part(
+                pieces,
                 out,
                 boundary,
                 name,
@@ -1966,6 +2008,7 @@ mod tests {
         SENSITIVE_HEADER_NAMES,
     };
     use crate::api_client::MultipartValue;
+    use crate::body_source::BodySource;
     /* Model-typed cases below are fixture-spec specific and are emitted only
      * for the generator's own golden suite, never for a real client SDK. */
     use crate::models::PhotoMetadata;
@@ -2425,7 +2468,7 @@ mod tests {
     /* ── multipart-file-part-contenttype-from-extension (behavior 4) ──
      *
      * End-to-end through serialize_multipart_body (the serializer the generated
-     * operations actually drive): a file (`MultipartValue::Bytes`) part MUST set
+     * operations actually drive): a file (`MultipartValue::File`) part MUST set
      * its part Content-Type from the field-name extension, falling back to
      * application/octet-stream when the extension is unknown/missing. The field
      * name doubles as the filename, mirroring the other 11 SDKs. */
@@ -2460,7 +2503,7 @@ mod tests {
     ) {
         let fields = [(
             "payload.zzz".to_string(),
-            MultipartValue::Bytes(vec![1, 2, 3]),
+            MultipartValue::File(BodySource::from_bytes(vec![1, 2, 3])),
         )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
@@ -2474,7 +2517,10 @@ mod tests {
     #[test]
     fn test_bhv_serializationwire_061_a_multipart_filename_with_an_embedded_quote_is_backslash_escaped(
     ) {
-        let fields = [("a\"b.txt".to_string(), MultipartValue::Bytes(vec![0x01]))];
+        let fields = [(
+            "a\"b.txt".to_string(),
+            MultipartValue::File(BodySource::from_bytes(vec![0x01])),
+        )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
         assert!(
@@ -2489,7 +2535,7 @@ mod tests {
     ) {
         let fields = [(
             "avatar.png".to_string(),
-            MultipartValue::Bytes(vec![0x89, 0x50, 0x4e, 0x47]),
+            MultipartValue::File(BodySource::from_bytes(vec![0x89, 0x50, 0x4e, 0x47])),
         )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
@@ -2505,7 +2551,7 @@ mod tests {
     ) {
         let fields = [(
             "data.json".to_string(),
-            MultipartValue::Bytes(b"{}".to_vec()),
+            MultipartValue::File(BodySource::from_bytes(b"{}".to_vec())),
         )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
@@ -2518,7 +2564,10 @@ mod tests {
 
     #[test]
     fn test_bhv_serializationwire_040_multipart_file_without_extension_defaults_to_octet_stream() {
-        let fields = [("file".to_string(), MultipartValue::Bytes(vec![1, 2, 3]))];
+        let fields = [(
+            "file".to_string(),
+            MultipartValue::File(BodySource::from_bytes(vec![1, 2, 3])),
+        )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
         assert!(
@@ -2537,7 +2586,7 @@ mod tests {
     ) {
         let fields = [(
             "file".to_string(),
-            MultipartValue::Bytes(vec![0x00, 0x01, 0x02]),
+            MultipartValue::File(BodySource::from_bytes(vec![0x00, 0x01, 0x02])),
         )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
@@ -2558,7 +2607,7 @@ mod tests {
     ) {
         let fields = [(
             "report.pdf".to_string(),
-            MultipartValue::Bytes(b"%PDF-1.4".to_vec()),
+            MultipartValue::File(BodySource::from_bytes(b"%PDF-1.4".to_vec())),
         )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let body_str = String::from_utf8_lossy(&body);
@@ -2573,7 +2622,7 @@ mod tests {
     fn test_bhv_serializationwire_047_multipart_png_file_gets_image_png_content_type() {
         let fields = [(
             "avatar.png".to_string(),
-            MultipartValue::Bytes(vec![0x89, 0x50, 0x4e, 0x47]),
+            MultipartValue::File(BodySource::from_bytes(vec![0x89, 0x50, 0x4e, 0x47])),
         )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
         let expected = b"--BOUNDARY\r\nContent-Disposition: form-data; name=\"avatar.png\"; filename=\"avatar.png\"\r\nContent-Type: image/png\r\n\r\n\x89PNG\r\n--BOUNDARY--\r\n";
@@ -2749,7 +2798,10 @@ mod tests {
         assert!(validate_multipart_field_name("bad\0name").is_err());
         assert!(validate_multipart_field_name("bad\r\nname").is_err());
         assert!(validate_multipart_filename("file\nname.txt").is_err());
-        let fields = [("upload\0.bin".to_string(), MultipartValue::Bytes(vec![1]))];
+        let fields = [(
+            "upload\0.bin".to_string(),
+            MultipartValue::File(BodySource::from_bytes(vec![1])),
+        )];
         assert!(
             serialize_multipart_body(&fields, "B").is_err(),
             "no body may be produced"
@@ -2759,7 +2811,10 @@ mod tests {
     #[test]
     fn test_bhv_serialization_058_a_multipart_part_with_no_filename_is_sent_as_application_octet_stream(
     ) {
-        let fields = [("blob".to_string(), MultipartValue::Bytes(vec![1, 2, 3]))];
+        let fields = [(
+            "blob".to_string(),
+            MultipartValue::File(BodySource::from_bytes(vec![1, 2, 3])),
+        )];
         let body = serialize_multipart_body(&fields, "B").unwrap();
         let text = String::from_utf8_lossy(&body);
         assert!(
@@ -2775,7 +2830,7 @@ mod tests {
         let bytes = vec![0u8, 255, 10, 13, 0x41];
         let fields = [(
             "upload.bin".to_string(),
-            MultipartValue::Bytes(bytes.clone()),
+            MultipartValue::File(BodySource::from_bytes(bytes.clone())),
         )];
         let body = serialize_multipart_body(&fields, "B").unwrap();
         assert!(
@@ -2836,7 +2891,10 @@ mod tests {
     ) {
         /* CJK field name on a bytes (file) part — must also survive as UTF-8. */
         let field_name = "日本.png"; // emits image/png too (behavior 4 cross-check)
-        let fields = [(field_name.to_string(), MultipartValue::Bytes(vec![0, 1, 2]))];
+        let fields = [(
+            field_name.to_string(),
+            MultipartValue::File(BodySource::from_bytes(vec![0, 1, 2])),
+        )];
         let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
 
         let nihon = "日本".as_bytes(); // E6 97 A5 E6 9C AC
@@ -3211,11 +3269,11 @@ mod tests {
         let fields = [
             (
                 "report.pdf".to_string(),
-                MultipartValue::Bytes(vec![1, 2, 3]),
+                MultipartValue::File(BodySource::from_bytes(vec![1, 2, 3])),
             ),
             (
                 "data.unknownext".to_string(),
-                MultipartValue::Bytes(vec![1, 2, 3]),
+                MultipartValue::File(BodySource::from_bytes(vec![1, 2, 3])),
             ),
         ];
         let body = serialize_multipart_body(&fields, "B").unwrap();

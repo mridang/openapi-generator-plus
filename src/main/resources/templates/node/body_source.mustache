@@ -43,7 +43,7 @@ export interface OpenedBody {
   close(): Promise<void>;
 }
 
-type Kind = 'bytes' | 'file' | 'factory' | 'single use';
+type Kind = 'bytes' | 'file' | 'factory' | 'single use' | 'multipart';
 
 /**
  * The body of a request that is sent as it is read, never buffered. An operation whose request
@@ -74,7 +74,8 @@ export class BodySource {
     private readonly path: string | null,
     private readonly factory: BodyStreamFactory | null,
     private readonly stream: BodyStream | null,
-    private readonly knownLength: number | null
+    private readonly knownLength: number | null,
+    private readonly parts: ReadonlyArray<Uint8Array | BodySource> | null = null
   ) {}
 
   /**
@@ -127,6 +128,65 @@ export class BodySource {
     return new BodySource('single use', null, null, null, stream, BodySource.checkedLength(length));
   }
 
+  /**
+   * A multipart request body: the parts are sent in order and each file part is read as it is
+   * sent, never buffered. The body is replayable only when every file part is, and its length
+   * is the sum of the parts when every one of them is known (sent as `Content-Length`).
+   *
+   * @internal used by the transport to build a multipart/form-data body; not part of the public API
+   * @param parts the bytes of the framing and the file parts, in wire order
+   * @returns the body
+   */
+  static composed(parts: ReadonlyArray<Uint8Array | BodySource>): BodySource {
+    return new BodySource('multipart', null, null, null, null, null, parts);
+  }
+
+  /**
+   * Joins the pieces of a multipart body into one stream, reading each stream piece on demand.
+   *
+   * @param pieces the bytes of a part, or the stream of a file part, in wire order
+   * @returns the joined stream
+   */
+  private static joined(pieces: ReadonlyArray<Uint8Array | ReadableStream<Uint8Array>>): ReadableStream<Uint8Array> {
+    let index = 0;
+    let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+    return new ReadableStream<Uint8Array>(
+      {
+        async pull(controller): Promise<void> {
+          for (;;) {
+            if (reader === null) {
+              if (index >= pieces.length) {
+                controller.close();
+                return;
+              }
+              const piece = pieces[index++];
+              if (piece instanceof Uint8Array) {
+                controller.enqueue(piece);
+                return;
+              }
+              reader = piece.getReader();
+            }
+            const step = await reader.read();
+            if (step.done) {
+              reader = null;
+              continue;
+            }
+            controller.enqueue(step.value);
+            return;
+          }
+        },
+        async cancel(reason?: unknown): Promise<void> {
+          const current = reader;
+          reader = null;
+          if (current !== null) {
+            await current.cancel(reason).catch(() => undefined);
+          }
+        }
+      },
+      { highWaterMark: 0 }
+    );
+  }
+
   private static checkedLength(length: number | undefined): number | null {
     if (length === undefined) {
       return null;
@@ -139,7 +199,10 @@ export class BodySource {
 
   /** Whether the body can be sent again, which is what a retry or a redirect needs; `false` only for {@link BodySource.once}. */
   get replayable(): boolean {
-    return this.kind !== 'single use';
+    if (this.kind === 'single use') {
+      return false;
+    }
+    return this.parts === null || this.parts.every((part) => part instanceof Uint8Array || part.replayable);
   }
 
   /** The number of bytes when it is known, otherwise `null`; the size of a file is known once it was opened. */
@@ -178,6 +241,34 @@ export class BodySource {
           throw new Error('The stream factory of a request body returned nothing');
         }
         return BodySource.streamed(made, this.knownLength, true);
+      }
+      case 'multipart': {
+        const openings: OpenedBody[] = [];
+        const pieces: Array<Uint8Array | ReadableStream<Uint8Array>> = [];
+        let total: number | null = 0;
+        try {
+          for (const part of this.parts as ReadonlyArray<Uint8Array | BodySource>) {
+            if (part instanceof Uint8Array) {
+              pieces.push(part);
+              total = total === null ? null : total + part.byteLength;
+              continue;
+            }
+            const opened = await part.open();
+            openings.push(opened);
+            pieces.push(opened.content);
+            total = total === null || opened.length === null ? null : total + opened.length;
+          }
+        } catch (error) {
+          await Promise.all(openings.map((opened) => opened.close()));
+          throw error;
+        }
+        return {
+          content: BodySource.joined(pieces),
+          length: total,
+          close: async () => {
+            await Promise.all(openings.map((opened) => opened.close()));
+          }
+        };
       }
       default: {
         if (this.taken) {

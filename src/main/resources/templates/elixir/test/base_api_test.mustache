@@ -784,10 +784,26 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     Agent.stop(name)
   end
 
-  test "bhv retries 003 a multipart body is not retried" do
+  test "bhv operations 147 multipart parts are built in declaration order" do
     body = {{moduleName}}.DefaultApiClient.build_multipart_body([{"z", "1"}, {"a", "2"}], "BOUNDARY")
 
     assert elem(:binary.match(body, "name=\"z\""), 0) < elem(:binary.match(body, "name=\"a\""), 0)
+  end
+
+  test "bhv retries 003 a multipart body with a single use file part is not retried" do
+    state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 2)
+    body = [{"note", "x"}, {"file", {{moduleName}}.BodySource.once(chunks(["file-bytes"]))}]
+
+    assert {:error, _} = put_thing(state, body, "multipart/form-data")
+    assert length(attempts()) == 1
+  end
+
+  test "bhv retries 003 a multipart body whose file parts are replayable is retried" do
+    state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 2)
+    body = [{"note", "x"}, {"file", {{moduleName}}.BodySource.of("file-bytes")}]
+
+    assert {:ok, _} = put_thing(state, body, "multipart/form-data")
+    assert length(attempts()) == 2
   end
 
   test "bhv serializationwire 023 serializes number query params" do
@@ -2447,9 +2463,10 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = capture_state()
     api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
 
-    options = %{{moduleName}}.Api.Options.AttachPetFilesOptions{file: <<1, 2, 3>>, caption: "hello"}
+    options = %{{moduleName}}.Api.Options.AttachPetFilesOptions{file: {{moduleName}}.BodySource.of(<<1, 2, 3>>), caption: "hello"}
     _result = {{moduleName}}.Api.PetApi.attach_pet_files(api, 1, options)
-    wire = captured_body()
+    # A multipart body is streamed: read it as the transport would.
+    wire = captured_body() |> Enum.to_list() |> IO.iodata_to_binary()
 
     assert wire =~
              ~s(Content-Disposition: form-data; name="caption"\r\n) <>
@@ -2828,12 +2845,12 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(Enum.uniq(ids)) == 3
   end
 
-  test "bhv retries 006 does not replay a multipart body" do
+  test "bhv retries 006 does not replay a multipart body with a single use file part" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
-    body = fn -> "not rewindable" end
+    body = [{"note", "x"}, {"file", {{moduleName}}.BodySource.once(chunks(["file-bytes"]))}]
 
     assert {:error, %{{moduleName}}.Errors.UnauthorizedError{}} =
-             put_thing(oauth_state(client), body, "application/octet-stream")
+             put_thing(oauth_state(client), body, "multipart/form-data")
 
     assert length(api_requests(client)) == 1
     assert length(token_requests(client)) == 1
@@ -4417,6 +4434,34 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:ok, _result} = server |> raw_state(max_retries: 0) |> upload_call(factory)
     assert_received {:uploaded, 2, "xyz"}
     assert server |> RawServer.heads() |> List.last() |> request_headers() |> Map.get("transfer-encoding") == "chunked"
+  end
+
+  test "bhv operations 900 a multipart file part is streamed from a single use source" do
+    server = upload_server([200])
+    state = raw_state(server, max_retries: 0)
+    payload = :binary.copy(Enum.into(0..255, <<>>, &<<&1>>), 12_288)
+    parts = for start <- 0..47, do: binary_part(payload, start * 65_536, 65_536)
+    file = {{moduleName}}.BodySource.once(chunks(parts), byte_size(payload))
+
+    _ =
+      {{moduleName}}.Api.BaseApi.invoke_api_for_result(
+        state,
+        :post,
+        "/pet/1/attachments",
+        [],
+        %{},
+        [{"file", file}, {"caption", "streamed caption"}],
+        ["application/json"],
+        "multipart/mixed",
+        nil,
+        nil,
+        [],
+        %{}
+      )
+
+    assert_received {:uploaded, 1, body}
+    assert :binary.match(body, payload) != :nomatch, "the file part bytes did not arrive intact"
+    assert body =~ "streamed caption"
   end
 
   test "bhv streaming 024 a streamed upload with a known length sends Content Length" do

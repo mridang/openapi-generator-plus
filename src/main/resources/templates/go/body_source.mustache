@@ -1,5 +1,8 @@
 {{>api_info}}
-package {{packageName}}
+// Package bodysource holds the request body source of the SDK: a BodySource that is
+// sent as it is read, and the multipart body built from file parts. The SDK's package
+// re-exports the types, and the options package names BodySource for its file fields.
+package bodysource
 
 import (
 	"bytes"
@@ -154,6 +157,82 @@ func (b *BodySource) WithLength(length int64) *BodySource {
 		return stream, length, err
 	}
 	return &copied
+}
+
+// MultipartPiece is one piece of a multipart body: the framing bytes written
+// around the parts, or a file part, whose source is read as the body is sent.
+type MultipartPiece struct {
+	Bytes []byte
+	File  *BodySource
+}
+
+// ComposeMultipartBody is a multipart request body built from pieces, sent in
+// order. Each file part is opened for a send and read as it is sent, never
+// buffered. The body is replayable only when every file part is, and its length
+// is known (sent as Content-Length) when every piece's length is known.
+func ComposeMultipartBody(pieces []MultipartPiece) *BodySource {
+	replayable := true
+	for _, piece := range pieces {
+		if piece.File != nil && !piece.File.Replayable() {
+			replayable = false
+		}
+	}
+	return &BodySource{
+		kind:       "multipart",
+		length:     -1,
+		replayable: replayable,
+		open: func() (io.ReadCloser, int64, error) {
+			var opened []io.ReadCloser
+			var readers []io.Reader
+			var total int64
+			known := true
+			for _, piece := range pieces {
+				if piece.File == nil {
+					readers = append(readers, bytes.NewReader(piece.Bytes))
+					total += int64(len(piece.Bytes))
+					continue
+				}
+				stream, length, err := piece.File.Open()
+				if err != nil {
+					for _, stream := range opened {
+						_ = stream.Close()
+					}
+					return nil, 0, err
+				}
+				opened = append(opened, stream)
+				readers = append(readers, stream)
+				if length < 0 {
+					known = false
+				} else {
+					total += length
+				}
+			}
+			length := int64(-1)
+			if known {
+				length = total
+			}
+			return &multipartStream{reader: io.MultiReader(readers...), closers: opened}, length, nil
+		},
+	}
+}
+
+// multipartStream reads a multipart body piece after piece and closes the file
+// parts it opened when it is closed. A reader the caller passed in is never closed.
+type multipartStream struct {
+	reader  io.Reader
+	closers []io.ReadCloser
+}
+
+func (m *multipartStream) Read(p []byte) (int, error) { return m.reader.Read(p) }
+
+func (m *multipartStream) Close() error {
+	var first error
+	for _, stream := range m.closers {
+		if err := stream.Close(); err != nil && first == nil {
+			first = err
+		}
+	}
+	return first
 }
 
 // Replayable reports whether the body can be read again for a retry or a redirect.

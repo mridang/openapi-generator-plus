@@ -15,6 +15,7 @@ PetstoreClient\AbstractApiClient::protected function isTextContentType(string $c
 PetstoreClient\AbstractApiClient::protected function jitter(): float
 PetstoreClient\AbstractApiClient::protected function maxResponseBytes(): ?int
 PetstoreClient\AbstractApiClient::protected function monotonic(): float
+PetstoreClient\AbstractApiClient::protected function multipartSource(array $body): array [doc $body: array<string|int,mixed>; return array{0: string, 1: PetstoreClient\BodySource}; throws InvalidArgumentException]
 PetstoreClient\AbstractApiClient::protected function pause(float $seconds): void [doc $seconds: float; throws PetstoreClient\CancelledException]
 PetstoreClient\AbstractApiClient::protected function remainingTimeout(): ?float
 PetstoreClient\AbstractApiClient::protected readonly PetstoreClient\Sleeper $sleeper [doc PetstoreClient\Sleeper]
@@ -119,7 +120,7 @@ PetstoreClient\Api\Options\AddPetOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\AddPetOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\AddPetOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\AddPetOptions::public readonly ?string $rawQuery
-PetstoreClient\Api\Options\AddPetPhotosOptions::public function __construct(promoted array $files, promoted PetstoreClient\Models\PhotoMetadata $metadata, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $files: SplFileObject[]; $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\AddPetPhotosOptions::public function __construct(promoted array $files, promoted PetstoreClient\Models\PhotoMetadata $metadata, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $files: PetstoreClient\BodySource[]; $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\AddPetPhotosOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\AddPetPhotosOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\AddPetPhotosOptions::public readonly ?int $maxRetries
@@ -133,14 +134,14 @@ PetstoreClient\Api\Options\AddPetTreatmentOptions::public readonly ?array $heade
 PetstoreClient\Api\Options\AddPetTreatmentOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\AddPetTreatmentOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\AddPetTreatmentOptions::public readonly ?string $rawQuery
-PetstoreClient\Api\Options\AttachPetFilesOptions::public function __construct(promoted SplFileObject $file, promoted ?string $caption = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\AttachPetFilesOptions::public function __construct(promoted PetstoreClient\BodySource $file, promoted ?string $caption = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?string $caption
 PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly ?string $rawQuery
-PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly SplFileObject $file
+PetstoreClient\Api\Options\AttachPetFilesOptions::public readonly PetstoreClient\BodySource $file
 PetstoreClient\Api\Options\CreateAccountOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\CreateAccountOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\CreateAccountOptions::public readonly ?array $headers
@@ -616,14 +617,14 @@ PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\UpdatePetOptions::public readonly ?string $rawQuery
-PetstoreClient\Api\Options\UploadPetCertificateOptions::public function __construct(promoted SplFileObject $file, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\UploadPetCertificateOptions::public function __construct(promoted PetstoreClient\BodySource $file, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\UploadPetCertificateOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\UploadPetCertificateOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\UploadPetCertificateOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\UploadPetCertificateOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\UploadPetCertificateOptions::public readonly ?string $rawQuery
-PetstoreClient\Api\Options\UploadPetCertificateOptions::public readonly SplFileObject $file
-PetstoreClient\Api\Options\UploadPetDocumentOptions::public function __construct(promoted SplFileObject $file, promoted ?string $documentType = NULL, promoted ?string $notes = NULL, promoted ?bool $isPrimary = NULL, promoted ?int $pageCount = NULL, promoted ?DateTime $takenAt = NULL, promoted ?PetstoreClient\Models\Swatch $swatch = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\UploadPetCertificateOptions::public readonly PetstoreClient\BodySource $file
+PetstoreClient\Api\Options\UploadPetDocumentOptions::public function __construct(promoted PetstoreClient\BodySource $file, promoted ?string $documentType = NULL, promoted ?string $notes = NULL, promoted ?bool $isPrimary = NULL, promoted ?int $pageCount = NULL, promoted ?DateTime $takenAt = NULL, promoted ?PetstoreClient\Models\Swatch $swatch = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly ?DateTime $takenAt
 PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly ?PetstoreClient\Models\Swatch $swatch
@@ -635,7 +636,7 @@ PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly ?int $timeo
 PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly ?string $documentType
 PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly ?string $notes
 PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly ?string $rawQuery
-PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly SplFileObject $file
+PetstoreClient\Api\Options\UploadPetDocumentOptions::public readonly PetstoreClient\BodySource $file
 PetstoreClient\Api\Options\UploadPetScanOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\UploadPetScanOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\UploadPetScanOptions::public readonly ?array $headers

@@ -4496,7 +4496,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
      * transport decides multipart-vs-raw by inspecting the body's runtime
      * type (a plain object becomes multipart; a Uint8Array is sent verbatim), so
      * we hand it the Uint8Array directly when the caller did not pick multipart. */
-    const requestBody: Record<string, unknown> | Uint8Array | Blob | null =
+    const requestBody:
+      Record<string, unknown> | Uint8Array | Blob | BodySource | null =
       (requestContentType ?? "multipart/form-data") === "multipart/form-data"
         ? formBody
         : (options?.file ?? null);

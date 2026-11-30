@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from petstore_client.body_source import BodySource
 from typing import Optional, Mapping
 from petstore_client.transport_options import _validated_call_headers
 
@@ -29,7 +30,7 @@ class UploadPetCertificateOptions:
     may hold only URL query characters and complete percent-encodings.
     """
 
-    file: bytes
+    file: BodySource
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None

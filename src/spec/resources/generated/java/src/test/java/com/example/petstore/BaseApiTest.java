@@ -494,14 +494,16 @@ public class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries006 does not replay a multipart body")
-    void bhvRetries006DoesNotReplayAMultipartBody() {
+    @DisplayName("bhvRetries006 replays a multipart body whose file parts are all replayable")
+    void bhvRetries006AMultipartBodyOfReplayablePartsIsReplayed() throws ApiException {
       var client = new ScriptedApiClient(401, 200);
       var auth = new RotatingTokenAuthenticator(true);
-      assertThrowsExactly(
-          UnauthorizedException.class,
-          () -> callWith(client, auth, Map.of("field", "value"), "multipart/form-data"));
-      assertEquals(1, client.sentHeaders.size());
+      callWith(
+          client,
+          auth,
+          Map.of("field", "value", "avatar", BodySource.of(new byte[] {1})),
+          "multipart/form-data");
+      assertEquals(2, client.sentHeaders.size());
     }
 
     @Test
@@ -515,13 +517,19 @@ public class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries003 a multipart body is not retried")
-    void bhvRetries003AMultipartBodyIsNotRetried() {
+    @DisplayName("bhvRetries003 a multipart body with a single-use file part is not retried")
+    void bhvRetries003AMultipartBodyWithASingleUsePartIsNotRetried() {
       var client = new ScriptedApiClient(401, 200);
       var auth = new RotatingTokenAuthenticator(true);
       assertThrowsExactly(
           UnauthorizedException.class,
-          () -> callWith(client, auth, Map.of("avatar", "bytes"), "multipart/form-data"));
+          () ->
+              callWith(
+                  client,
+                  auth,
+                  Map.of(
+                      "avatar", BodySource.once(new java.io.ByteArrayInputStream(new byte[] {1}))),
+                  "multipart/form-data"));
       assertEquals(1, client.sentHeaders.size());
     }
 

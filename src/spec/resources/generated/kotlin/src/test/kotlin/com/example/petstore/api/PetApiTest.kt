@@ -595,7 +595,7 @@ class PetApiTest {
         @DisplayName("bhvOperations090 uploading a pet certificate sends the certificate and returns the result")
         fun testUploadPetCertificate() {
             val fileBytes = byteArrayOf(0x25, 0x50, 0x44, 0x46)
-            val result = runBlocking { api.uploadPetCertificate(1L, UploadPetCertificateOptions(fileBytes)) }
+            val result = runBlocking { api.uploadPetCertificate(1L, UploadPetCertificateOptions(BodySource.of(fileBytes))) }
 
             assertNotNull(result)
         }
@@ -606,7 +606,7 @@ class PetApiTest {
             val fileBytes = "fake-doc-data".toByteArray()
             val options =
                 UploadPetDocumentOptions(
-                    fileBytes,
+                    BodySource.of(fileBytes),
                     documentType = "vaccination_record",
                     notes = "Annual checkup",
                 )
@@ -618,7 +618,7 @@ class PetApiTest {
         @Test
         @DisplayName("bhvOperations023 adding pet photos sends the photos and returns the pet")
         fun testAddPetPhotos() {
-            val files = listOf(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()))
+            val files = listOf(BodySource.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())))
             runBlocking { api.addPetPhotos(1L, AddPetPhotosOptions(files, PhotoMetadata())) }
         }
 
@@ -898,7 +898,7 @@ class PetApiTest {
             val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
 
             val fileBytes = byteArrayOf(0x25, 0x50, 0x44, 0x46)
-            runBlocking { api.uploadPetCertificate(1L, UploadPetCertificateOptions(fileBytes)) }
+            runBlocking { api.uploadPetCertificate(1L, UploadPetCertificateOptions(BodySource.of(fileBytes))) }
 
             assertEquals("POST", capturedMethod)
             assertTrue(capturedPath!!.contains("/pet/1/certificate"))
@@ -944,7 +944,7 @@ class PetApiTest {
             val fileBytes = "fake-doc-data".toByteArray()
             val options =
                 UploadPetDocumentOptions(
-                    fileBytes,
+                    BodySource.of(fileBytes),
                     documentType = "vaccination_record",
                     notes = "Annual checkup",
                 )
@@ -1008,7 +1008,7 @@ class PetApiTest {
             val fileBytes = "fake-doc-data".toByteArray()
             val options =
                 UploadPetDocumentOptions(
-                    fileBytes,
+                    BodySource.of(fileBytes),
                     documentType = "vaccination_record",
                     notes = "Annual checkup",
                 )
@@ -1058,7 +1058,7 @@ class PetApiTest {
                     .build()
             val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
 
-            val files = listOf(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()))
+            val files = listOf(BodySource.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())))
             val metadata =
                 PhotoMetadata(
                     isPrimary = true,
@@ -1286,7 +1286,7 @@ class PetApiTest {
                 api.uploadPetDocument(
                     1L,
                     UploadPetDocumentOptions(
-                        _file = "doc".toByteArray(),
+                        _file = BodySource.of("doc".toByteArray()),
                         documentType = "vaccination_record",
                         notes = "n",
                     ),
@@ -1616,7 +1616,7 @@ class PetApiTest {
                 api.uploadPetDocument(
                     1L,
                     UploadPetDocumentOptions(
-                        _file = "doc".toByteArray(),
+                        _file = BodySource.of("doc".toByteArray()),
                         isPrimary = true,
                         pageCount = 3L,
                         takenAt = java.time.OffsetDateTime.parse("2024-01-15T10:30:00Z"),
@@ -2331,7 +2331,7 @@ class PetApiTest {
                 api.attachPetFiles(
                     1L,
                     AttachPetFilesOptions(
-                        _file = "img".toByteArray(Charsets.UTF_8),
+                        _file = BodySource.of("img".toByteArray(Charsets.UTF_8)),
                         caption = "hello",
                     ),
                 )
@@ -2351,6 +2351,50 @@ class PetApiTest {
                         "Content-Type: application/octet-stream\r\n\r\nimg\r\n",
                 ),
                 body,
+            )
+        }
+
+        @Test
+        @DisplayName("bhvOperations900 a multipart file part is streamed from a single use source")
+        fun bhvOperations900AMultipartFilePartIsStreamedFromASingleUseSource() {
+            val payload = ByteArray(3 * 1024 * 1024) { i -> (i * 31 + 7).toByte() }
+            var capturedBody: ByteArray? = null
+            val engine =
+                FakeEngine { request ->
+                    capturedBody = request.body.toByteArray()
+                    respond(
+                        content = """{"code":200,"type":"ok","message":"saved"}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+            runBlocking {
+                api.attachPetFiles(
+                    1L,
+                    AttachPetFilesOptions(
+                        _file = BodySource.once(java.io.ByteArrayInputStream(payload), payload.size.toLong()),
+                        caption = "hello",
+                    ),
+                )
+            }
+
+            val body = String(capturedBody!!, Charsets.ISO_8859_1)
+            assertTrue(
+                body.contains(
+                    "Content-Disposition: form-data; name=\"caption\"\r\n" +
+                        "Content-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello",
+                ),
+                body.take(200),
+            )
+            val filePart =
+                "Content-Disposition: form-data; name=\"file\"; filename=\"file\"\r\n" +
+                    "Content-Type: application/octet-stream\r\n\r\n"
+            assertTrue(
+                body.contains(filePart + String(payload, Charsets.ISO_8859_1)),
+                "the file part must carry exactly its bytes",
             )
         }
 
@@ -2672,7 +2716,7 @@ class PetApiTest {
                     runBlocking {
                         api.uploadPetDocument(
                             1L,
-                            UploadPetDocumentOptions(_file = byteArrayOf(1)),
+                            UploadPetDocumentOptions(_file = BodySource.of(byteArrayOf(1))),
                             requestContentType = "application/unknown-type",
                         )
                     }

@@ -516,7 +516,7 @@ public abstract class BaseApi
             terminator,
             options,
             body is not null,
-            body is BodySource { IsReplayable: false },
+            body is not null && !DefaultApiClient.IsReplayableBody(body),
             method,
             RequestPathOf(path),
             ApiClient.TimeProvider,
@@ -1096,8 +1096,9 @@ public abstract class BaseApi
             /* A 401 on an OAuth2 or OpenID Connect call means the cached access
                token is no longer accepted: drop it (the refresh token is kept),
                rebuild the headers and replay the request once. A second 401 is
-               reported below as the usual error. A stream or multipart body was
-               consumed by the first send and is never replayed, and the API key,
+               reported below as the usual error. A single-use body source, or a
+               multipart body holding one, was consumed by the first send and is never
+               replayed, and the API key,
                basic and bearer authenticators never replay. A Digest
                authenticator that accepts the response's challenge answers it in the
                rebuilt headers and is replayed under the same rules (D192). */
@@ -1107,7 +1108,7 @@ public abstract class BaseApi
                     effectiveAuth is IInvalidatableAuthenticator
                     || AcceptsChallenge(effectiveAuth, response.Headers)
                 )
-                && requestBody is null or string or byte[] or BodySource { IsReplayable: true }
+                && DefaultApiClient.IsReplayableBody(requestBody)
             )
             {
                 if (effectiveAuth is IInvalidatableAuthenticator invalidatable)

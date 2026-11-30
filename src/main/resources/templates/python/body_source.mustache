@@ -145,6 +145,7 @@ class BodySource:
         factory: Optional[Callable[[], BodyContent]] = None,
         stream: Optional[BodyContent] = None,
         length: Optional[int] = None,
+        parts: Optional[List[Union[bytes, 'BodySource']]] = None,
     ) -> None:
         self._kind = kind
         self._data = data
@@ -152,6 +153,7 @@ class BodySource:
         self._factory = factory
         self._stream = stream
         self._length = length
+        self._parts = parts
         self._lock = threading.Lock()
         self._taken = False
         self._loop: Optional[asyncio.AbstractEventLoop] = None
@@ -208,6 +210,44 @@ class BodySource:
         """
         return BodySource('single use', stream=stream, length=_checked_length(length))
 
+    @staticmethod
+    def _composed(pieces: List[Union[bytes, 'BodySource']]) -> 'BodySource':
+        """A multipart body made of in-memory bytes and file-part sources, read as it is sent.
+
+        Its length is known only when every source's is, and it is replayable only when every source
+        is. A file part is never read whole into memory.
+        """
+        lengths = [len(piece) if isinstance(piece, bytes) else piece.length for piece in pieces]
+        known = None if any(size is None for size in lengths) else sum(size for size in lengths if size is not None)
+        replayable = all(isinstance(piece, bytes) or piece.replayable for piece in pieces)
+        return BodySource('multipart' if replayable else 'single use', parts=pieces, length=known)
+
+    def _open_parts(self) -> OpenedBody:
+        """Open a composed body for one send: each source is opened in turn and read in chunks."""
+        assert self._parts is not None
+        if not self.replayable:
+            with self._lock:
+                if self._taken:
+                    raise RuntimeError('A single use request body can be sent only once')
+                self._taken = True
+        opened: List[OpenedBody] = []
+
+        def chunks() -> Iterator[bytes]:
+            for piece in self._parts or []:
+                if isinstance(piece, bytes):
+                    if piece:
+                        yield piece
+                    continue
+                stream = piece.open()
+                opened.append(stream)
+                yield from stream
+
+        def close() -> None:
+            for stream in opened:
+                stream.close()
+
+        return OpenedBody(chunks(), close)
+
     @property
     def replayable(self) -> bool:
         """Whether the body can be sent again, which is what a retry or a redirect needs."""
@@ -246,6 +286,8 @@ class BodySource:
             RuntimeError: If a single-use body is opened a second time.
             ValueError: If a factory returned ``None``.
         """
+        if self._parts is not None:
+            return self._open_parts()
         if self._kind == 'bytes':
             assert self._data is not None
             return OpenedBody(_slices(self._data))

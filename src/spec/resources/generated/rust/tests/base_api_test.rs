@@ -3285,6 +3285,14 @@ async fn test_bhv_langrust_030_all_retry_attempts_of_one_call_share_a_single_dea
     assert_eq!(deadlines[0], deadlines[1]);
 }
 
+/// A file part that is a single-use stream: a multipart body that carries it is
+/// not replayed, so it is never sent again.
+fn single_use_file() -> petstore::BodySource {
+    petstore::BodySource::once(futures_util::stream::iter(vec![Ok::<_, std::io::Error>(
+        bytes::Bytes::from_static(&[1, 2, 3]),
+    )]))
+}
+
 #[tokio::test]
 async fn test_bhv_retries_003_a_multipart_body_is_not_retried() {
     let client = ScriptedApiClient::new(
@@ -3297,7 +3305,11 @@ async fn test_bhv_retries_003_a_multipart_body_is_not_retried() {
     );
 
     let outcome = retrying_api(&client)
-        .upload_pet_document(1, Some(&UploadPetDocumentOptions::new(vec![1, 2, 3])), None)
+        .upload_pet_document(
+            1,
+            Some(&UploadPetDocumentOptions::new(single_use_file())),
+            None,
+        )
         .await;
 
     assert!(outcome.is_err());
@@ -3335,7 +3347,11 @@ async fn test_bhv_retries_006_does_not_replay_a_multipart_body() {
     );
 
     let outcome = retrying_api_with(&client, Arc::new(RenewableAuthenticator::new()))
-        .upload_pet_document(1, Some(&UploadPetDocumentOptions::new(vec![1, 2, 3])), None)
+        .upload_pet_document(
+            1,
+            Some(&UploadPetDocumentOptions::new(single_use_file())),
+            None,
+        )
         .await;
 
     assert!(outcome.is_err());

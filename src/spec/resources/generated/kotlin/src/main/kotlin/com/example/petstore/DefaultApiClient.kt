@@ -336,7 +336,7 @@ class DefaultApiClient internal constructor(
         val budget = TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout)
         /* A single-use body has been read to its end by the first request, so there is nothing to
          * send again: it is never retried and the first outcome is reported unchanged. */
-        val maxRetries = if (body is BodySource && !body.isReplayable) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val maxRetries = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
         var attempt = 0
         while (true) {
             val response =
@@ -590,7 +590,7 @@ class DefaultApiClient internal constructor(
                         }
                     }
 
-                    if (nextBody is BodySource && !nextBody.isReplayable) {
+                    if (nextBody != null && !isReplayableRequestBody(nextBody)) {
                         /* The one stream was read to its end by the request that was just sent, so
                          * there is nothing to send again, and it is never buffered to make that
                          * possible. */
@@ -924,6 +924,17 @@ class DefaultApiClient internal constructor(
         // CR/LF/NUL are rejected even when the value is not a ByteArray.
         validateMultipartFieldName(fieldName)
         when (value) {
+            is BodySource -> {
+                // A file part is streamed from its source when the body is sent, never read whole.
+                validateMultipartFilename(fieldName)
+                parts.filePart(
+                    fieldName,
+                    buildFilenameDirective(fieldName),
+                    declaredType ?: contentTypeForFilename(fieldName).toString(),
+                    value,
+                    partHeaders,
+                )
+            }
             is ByteArray -> {
                 validateMultipartFilename(fieldName)
                 // Best-effort per-part MIME sniffing from the filename extension.
@@ -1622,12 +1633,16 @@ internal object RetryPolicy {
  * carries `Content-Disposition` and, for file and JSON parts, `Content-Type`,
  * and nothing else: no `Content-Transfer-Encoding` and no per-part
  * `Content-Length` (RFC 7578 section 4.7). The field name is written as
- * `name="..."` with `\` and `"` backslash-escaped. The whole body is
- * buffered so the request carries one `Content-Length`.
+ * `name="..."` with `\` and `"` backslash-escaped. A body whose file parts are
+ * all in memory is built whole, so it carries one `Content-Length`; a body with a
+ * [BodySource] file part is streamed by [MultipartBodyContent], which reads each
+ * source as it is sent.
  */
 internal class MultipartWriter {
     private val boundary = "----" + generateRequestId().replace("-", "")
-    private val out = java.io.ByteArrayOutputStream()
+
+    /** The body in order: a [ByteArray] of head, text or content bytes, or a [BodySource] file part. */
+    private val segments = mutableListOf<Any>()
 
     /**
      * Appends one part; [filenameDirective] and [contentType] are omitted when null, and each of
@@ -1639,6 +1654,33 @@ internal class MultipartWriter {
         contentType: String?,
         content: ByteArray,
         headers: Map<String, String> = emptyMap(),
+    ) {
+        writeHead(name, filenameDirective, contentType, headers)
+        segments.add(content)
+        segments.add("\r\n".toByteArray(Charsets.UTF_8))
+    }
+
+    /**
+     * Appends one file part whose content is [source], read as the body is sent; the parameters
+     * are those of [part].
+     */
+    fun filePart(
+        name: String,
+        filenameDirective: String?,
+        contentType: String?,
+        source: BodySource,
+        headers: Map<String, String> = emptyMap(),
+    ) {
+        writeHead(name, filenameDirective, contentType, headers)
+        segments.add(source)
+        segments.add("\r\n".toByteArray(Charsets.UTF_8))
+    }
+
+    private fun writeHead(
+        name: String,
+        filenameDirective: String?,
+        contentType: String?,
+        headers: Map<String, String>,
     ) {
         val escapedName = name.replace("\\", "\\\\").replace("\"", "\\\"")
         val head = StringBuilder()
@@ -1658,20 +1700,80 @@ internal class MultipartWriter {
                 .append("\r\n")
         }
         head.append("\r\n")
-        out.write(head.toString().toByteArray(Charsets.UTF_8))
-        out.write(content)
-        out.write("\r\n".toByteArray(Charsets.UTF_8))
+        segments.add(head.toString().toByteArray(Charsets.UTF_8))
     }
 
     /** Closes the body and returns it as request content with the given multipart type. */
     fun build(type: ContentType): io.ktor.http.content.OutgoingContent {
-        out.write("--$boundary--\r\n".toByteArray(Charsets.UTF_8))
-        return io.ktor.http.content.ByteArrayContent(
-            out.toByteArray(),
-            type.withParameter("boundary", boundary),
-        )
+        segments.add("--$boundary--\r\n".toByteArray(Charsets.UTF_8))
+        val contentType = type.withParameter("boundary", boundary)
+        if (segments.none { it is BodySource }) {
+            val out = java.io.ByteArrayOutputStream()
+            for (segment in segments) out.write(segment as ByteArray)
+            return io.ktor.http.content
+                .ByteArrayContent(out.toByteArray(), contentType)
+        }
+        return MultipartBodyContent(segments.toList(), contentType)
     }
 }
+
+/**
+ * A `multipart/form-data` body with at least one [BodySource] file part. The parts are written in
+ * order to the connection: the bytes of a part as they are, and each file part piece by piece as its
+ * source is read, so a file is never held whole in memory. The `Content-Length` is the sum of the
+ * segments when every source knows its length; otherwise the body is chunked.
+ */
+private class MultipartBodyContent(
+    private val segments: List<Any>,
+    override val contentType: ContentType,
+) : OutgoingContent.WriteChannelContent() {
+    override val contentLength: Long? =
+        run {
+            var total = 0L
+            for (segment in segments) {
+                when (segment) {
+                    is ByteArray -> total += segment.size
+                    is BodySource -> {
+                        total += segment.length() ?: return@run null
+                    }
+                }
+            }
+            total
+        }
+
+    override suspend fun writeTo(channel: ByteWriteChannel) {
+        for (segment in segments) {
+            when (segment) {
+                is ByteArray -> channel.writeFully(segment)
+                is BodySource ->
+                    segment.chunks().collect { piece ->
+                        channel.writeFully(piece)
+                        channel.flush()
+                    }
+            }
+        }
+        channel.flush()
+    }
+}
+
+/**
+ * Whether a request body can be sent again, which a retry, a redirect or a 401 refresh needs. A
+ * [BodySource] is replayable unless it is single use; a multipart form is replayable when every
+ * file part in it is. Any other body is replayable.
+ */
+internal fun isReplayableRequestBody(body: Any?): Boolean =
+    when (body) {
+        is BodySource -> body.isReplayable
+        is Map<*, *> -> body.values.all { isReplayableFormValue(ValueSerializer.unwrapFormValue(it)) }
+        else -> true
+    }
+
+private fun isReplayableFormValue(value: Any?): Boolean =
+    when (value) {
+        is BodySource -> value.isReplayable
+        is List<*> -> value.all { it !is BodySource || it.isReplayable }
+        else -> true
+    }
 
 /**
  * The multipart type a form body is sent as: the caller's declared multipart type when it is a

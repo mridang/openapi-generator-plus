@@ -167,7 +167,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     pet_id = :rand.uniform(1_000_000_000)
 
     options = %PetstoreClient.Api.Options.UploadPetCertificateOptions{
-      file: "cert-data"
+      file: PetstoreClient.BodySource.of("cert-data")
     }
 
     assert {:ok, result} = PetstoreClient.Api.PetApi.upload_pet_certificate(api, pet_id, options)
@@ -180,7 +180,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     pet_id = :rand.uniform(1_000_000_000)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: "doc-data",
+      file: PetstoreClient.BodySource.of("doc-data"),
       document_type: "vaccination_record",
       notes: "Annual checkup"
     }
@@ -194,7 +194,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     metadata = %PetstoreClient.Models.PhotoMetadata{caption: "Test photo", is_primary: true}
 
     options = %PetstoreClient.Api.Options.AddPetPhotosOptions{
-      files: [<<0xFF, 0xD8, 0xFF>>],
+      files: [PetstoreClient.BodySource.of(<<0xFF, 0xD8, 0xFF>>)],
       metadata: metadata
     }
 
@@ -820,7 +820,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     pet_id = :rand.uniform(1_000_000_000)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: "doc-data",
+      file: PetstoreClient.BodySource.of("doc-data"),
       document_type: "vaccination_record",
       notes: "Annual checkup"
     }
@@ -841,13 +841,45 @@ defmodule PetstoreClient.Api.PetApiTest do
     refute error.message =~ "GET"
   end
 
+  # Reads one whole request (head and Content-Length body) before answering, so
+  # a streamed body the client is still sending is never cut off by an early close.
+  defp read_whole_request(client, acc \\ "") do
+    case :binary.match(acc, "\r\n\r\n") do
+      :nomatch ->
+        {:ok, data} = :gen_tcp.recv(client, 0)
+        read_whole_request(client, acc <> data)
+
+      {head_end, 4} ->
+        head = binary_part(acc, 0, head_end)
+        expected = head |> String.split("\r\n") |> Enum.find_value(0, &content_length_of/1)
+
+        if byte_size(acc) - (head_end + 4) >= expected do
+          acc
+        else
+          {:ok, data} = :gen_tcp.recv(client, 0)
+          read_whole_request(client, acc <> data)
+        end
+    end
+  end
+
+  defp content_length_of(line) do
+    case String.split(line, ":", parts: 2) do
+      [name, value] ->
+        if String.downcase(String.trim(name)) == "content-length",
+          do: String.to_integer(String.trim(value))
+
+      _ ->
+        nil
+    end
+  end
+
   defp new_pet_api_for_mock(status, content_type, body) do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)
 
     spawn(fn ->
       {:ok, client} = :gen_tcp.accept(socket)
-      {:ok, _data} = :gen_tcp.recv(client, 0)
+      _request = read_whole_request(client)
 
       response =
         "HTTP/1.1 #{status} OK\r\nContent-Type: #{content_type}\r\nContent-Length: #{byte_size(body)}\r\n\r\n#{body}"
@@ -1085,7 +1117,7 @@ defmodule PetstoreClient.Api.PetApiTest do
       )
 
     options = %PetstoreClient.Api.Options.UploadPetCertificateOptions{
-      file: "fake-cert-data"
+      file: PetstoreClient.BodySource.of("fake-cert-data")
     }
 
     assert {:ok, result} =
@@ -1605,7 +1637,9 @@ defmodule PetstoreClient.Api.PetApiTest do
                    PetstoreClient.Api.PetApi.upload_pet_document(
                      api,
                      5,
-                     %PetstoreClient.Api.Options.UploadPetDocumentOptions{file: <<1>>},
+                     %PetstoreClient.Api.Options.UploadPetDocumentOptions{
+                       file: PetstoreClient.BodySource.of(<<1>>)
+                     },
                      content_type: "application/unknown-type"
                    )
                  end
@@ -1761,7 +1795,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
       notes: "n",
       document_type: "vaccination_record",
-      file: "doc"
+      file: PetstoreClient.BodySource.of("doc")
     }
 
     _result = PetstoreClient.Api.PetApi.upload_pet_document(api, 5, options)
@@ -1991,7 +2025,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     raw_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, raw_config)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: payload,
+      file: PetstoreClient.BodySource.of(payload),
       document_type: "vaccination_record",
       notes: "Annual checkup"
     }
@@ -2011,14 +2045,15 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     raw_captured = BodyCapturingApiClient.captured(raw_name)
 
-    # The body is the EXACT raw file bytes — not the parts map, not a multipart
-    # envelope, no boundary marker, not base64, not JSON.
-    assert raw_captured.body == payload
-    refute is_map(raw_captured.body)
-    assert is_binary(raw_captured.body)
-    refute raw_captured.body == Base.encode64(payload)
-    refute String.contains?(to_string(raw_captured.body), "Content-Disposition")
-    refute String.contains?(to_string(raw_captured.body), "boundary")
+    # The body is the caller's BodySource, whose bytes are the EXACT raw file
+    # bytes — not the parts map, not a multipart envelope, no boundary marker,
+    # not base64, not JSON.
+    assert %PetstoreClient.BodySource{} = raw_captured.body
+    sent = PetstoreClient.BodySource.to_binary!(raw_captured.body)
+    assert sent == payload
+    refute sent == Base.encode64(payload)
+    refute String.contains?(sent, "Content-Disposition")
+    refute String.contains?(sent, "boundary")
     # The Content-Type is exactly the selected octet-stream type.
     assert raw_captured.headers["Content-Type"] == "application/octet-stream"
     refute raw_captured.headers["Content-Type"] == "multipart/form-data"
@@ -2040,9 +2075,11 @@ defmodule PetstoreClient.Api.PetApiTest do
     # envelope; the raw payload alone is NOT what went to the transport here.
     assert is_list(mp_captured.body)
     refute mp_captured.body == payload
-    # The file part carries the raw bytes tagged for a file part, and the
+    # The file part carries the caller's BodySource tagged for a file part, and the
     # metadata fields ride alongside — proving multipart, not raw octet-stream.
-    assert List.keyfind(mp_captured.body, "file", 0) == {"file", {:raw, payload}}
+    file_part = List.keyfind(mp_captured.body, "file", 0)
+    assert {"file", {:raw, %PetstoreClient.BodySource{} = file_source}} = file_part
+    assert PetstoreClient.BodySource.to_binary!(file_source) == payload
 
     assert List.keyfind(mp_captured.body, "documentType", 0) ==
              {"documentType", "vaccination_record"}
@@ -2058,7 +2095,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, config)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: "doc",
+      file: PetstoreClient.BodySource.of("doc"),
       is_primary: true,
       page_count: 3,
       taken_at: ~U[2024-01-15 10:30:00Z],

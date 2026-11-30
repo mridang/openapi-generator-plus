@@ -665,7 +665,7 @@ public class PetApiTest
     [Fact]
     public async Task BhvOperations090UploadingAPetCertificateSendsTheCertificateAndReturnsTheResult()
     {
-        var fileData = new MemoryStream(new byte[] { 0x25, 0x50, 0x44, 0x46 });
+        var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46 });
         var result = await _api.UploadPetCertificateAsync(
             1L,
             new UploadPetCertificateOptions { File = fileData }
@@ -678,7 +678,7 @@ public class PetApiTest
     [Fact]
     public async Task BhvOperations091UploadingAPetDocumentSendsTheDocumentAndReturnsTheResult()
     {
-        var fileData = new MemoryStream(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
+        var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
         var result = await _api.UploadPetDocumentAsync(
             1L,
             new UploadPetDocumentOptions
@@ -696,10 +696,10 @@ public class PetApiTest
     [Fact]
     public async Task BhvOperations023AddingPetPhotosSendsThePhotosAndReturnsThePet()
     {
-        var files = new List<Stream>
+        var files = new List<BodySource>
         {
-            new MemoryStream(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }),
-            new MemoryStream(new byte[] { 0xFF, 0xD8, 0xFF, 0xE1 }),
+            BodySource.Of(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }),
+            BodySource.Of(new byte[] { 0xFF, 0xD8, 0xFF, 0xE1 }),
         };
         var metadata = new PhotoMetadata { Caption = "Pet photo", IsPrimary = true };
 
@@ -1692,15 +1692,18 @@ public class PetApiTest
 
         public string Body { get; private set; } = string.Empty;
 
+        public byte[] BodyBytes { get; private set; } = [];
+
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
         {
             ContentType = request.Content?.Headers.ContentType?.MediaType ?? string.Empty;
-            Body = request.Content is null
-                ? string.Empty
-                : await request.Content.ReadAsStringAsync(cancellationToken);
+            BodyBytes = request.Content is null
+                ? []
+                : await request.Content.ReadAsByteArrayAsync(cancellationToken);
+            Body = System.Text.Encoding.UTF8.GetString(BodyBytes);
             return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
             {
                 Content = new StringContent(
@@ -1995,7 +1998,7 @@ public class PetApiTest
             new DefaultApiClient(transport),
             Configuration.Builder().BaseUrl("http://localhost").Build()
         );
-        var fileData = new MemoryStream(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
+        var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
 
         await api.UploadPetDocumentAsync(
             1L,
@@ -2014,7 +2017,7 @@ public class PetApiTest
             new DefaultApiClient(transport),
             Configuration.Builder().BaseUrl("http://localhost").Build()
         );
-        var fileData = new MemoryStream(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
+        var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
 
         await api.UploadPetDocumentAsync(
             1L,
@@ -2386,7 +2389,7 @@ public class PetApiTest
             "{\"code\":200,\"type\":\"\",\"message\":\"success\"}"
         );
 
-        var fileData = new MemoryStream(new byte[] { 0x25, 0x50, 0x44, 0x46 });
+        var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46 });
         var result = await mockApi.UploadPetCertificateAsync(
             1L,
             new UploadPetCertificateOptions { File = fileData }
@@ -2466,26 +2469,24 @@ public class PetApiTest
         var octetApi = new PetApi(octetClient, config);
         await octetApi.UploadPetDocumentWithHttpInfoAsync(
             1L,
-            new UploadPetDocumentOptions { File = new MemoryStream(rawBytes) },
+            new UploadPetDocumentOptions { File = BodySource.Of(rawBytes) },
             "application/octet-stream"
         );
 
         Assert.Equal("application/octet-stream", octetClient.CapturedHeaders["Content-Type"]);
         Assert.NotNull(octetClient.CapturedBody);
-        // The body is the raw binary part (a Stream), never the form-style
-        // Dictionary that drives multipart serialisation.
+        // The body is the raw binary part (the caller's BodySource), never the
+        // form-style Dictionary that drives multipart serialisation.
         Assert.False(
             octetClient.CapturedBody is Dictionary<string, object>,
             "octet-stream selection must NOT send a multipart form Dictionary"
         );
-        Assert.IsAssignableFrom<Stream>(octetClient.CapturedBody);
+        BodySource source = Assert.IsType<BodySource>(octetClient.CapturedBody);
 
         // The exact bytes survive verbatim — no multipart boundary, no base64.
         using var captured = new MemoryStream();
-        await ((Stream)octetClient.CapturedBody!).CopyToAsync(
-            captured,
-            TestContext.Current.CancellationToken
-        );
+        await using Stream opened = source.Open();
+        await opened.CopyToAsync(captured, TestContext.Current.CancellationToken);
         Assert.Equal(rawBytes, captured.ToArray());
 
         // (2) Over-correction guard: the default selection (multipart/form-data)
@@ -2494,14 +2495,14 @@ public class PetApiTest
         // Content-Type header for multipart — the boundary-bearing
         // multipart/form-data type is set later by the transport once it builds
         // the envelope — so the multipart signal here is the form Dictionary
-        // body itself. The "file" part carries the same raw stream.
+        // body itself. The "file" part carries the same BodySource.
         var multipartClient = new HeaderAndBodyCapturingApiClient();
         var multipartApi = new PetApi(multipartClient, config);
         await multipartApi.UploadPetDocumentWithHttpInfoAsync(
             1L,
             new UploadPetDocumentOptions
             {
-                File = new MemoryStream(rawBytes),
+                File = BodySource.Of(rawBytes),
                 DocumentType = "vaccination_record",
                 Notes = "Annual rabies",
             }
@@ -2513,7 +2514,7 @@ public class PetApiTest
         );
         var multipartBody = Assert.IsType<Dictionary<string, object>>(multipartClient.CapturedBody);
         Assert.True(multipartBody.ContainsKey("file"));
-        Assert.IsAssignableFrom<Stream>(multipartBody["file"]);
+        Assert.IsAssignableFrom<BodySource>(multipartBody["file"]);
     }
 
     [Fact]
@@ -2573,7 +2574,7 @@ public class PetApiTest
             new DefaultApiClient(transport),
             Configuration.Builder().BaseUrl("http://localhost").Build()
         );
-        using var fileData = new MemoryStream(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
+        var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D });
 
         await api.AttachPetFilesAsync(
             1L,
@@ -2588,6 +2589,46 @@ public class PetApiTest
         Assert.Matches(
             "Content-Disposition: form-data; name=\"file\"; [^\r\n]*\r\nContent-Type: application/octet-stream\r\n\r\n",
             handler.Body
+        );
+    }
+
+    [Fact]
+    public async Task BhvOperations900AMultipartFilePartIsStreamedFromASingleUseSource()
+    {
+        byte[] payload = new byte[3 * 1024 * 1024];
+        for (int i = 0; i < payload.Length; i++)
+        {
+            payload[i] = (byte)(i * 31 + 7);
+        }
+        using var handler = new MultipartCapturingHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(
+            new DefaultApiClient(transport),
+            Configuration.Builder().BaseUrl("http://localhost").Build()
+        );
+        using var source = new MemoryStream(payload);
+
+        await api.AttachPetFilesAsync(
+            1L,
+            new AttachPetFilesOptions
+            {
+                File = BodySource.Once(source, payload.Length),
+                Caption = "hello",
+            }
+        );
+
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"caption\"\r\nContent-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello",
+            handler.Body,
+            StringComparison.Ordinal
+        );
+        byte[] head = System.Text.Encoding.UTF8.GetBytes(
+            "Content-Disposition: form-data; name=\"file\"; filename=\"file\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+        );
+        byte[] filePart = [.. head, .. payload];
+        Assert.True(
+            handler.BodyBytes.AsSpan().IndexOf(filePart) >= 0,
+            "the file part must carry exactly its bytes"
         );
     }
 
@@ -2999,7 +3040,7 @@ public class PetApiTest
             1L,
             new UploadPetDocumentOptions
             {
-                File = new MemoryStream(new byte[] { 1, 2, 3 }),
+                File = BodySource.Of(new byte[] { 1, 2, 3 }),
                 IsPrimary = true,
                 PageCount = 3,
                 TakenAt = new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero),

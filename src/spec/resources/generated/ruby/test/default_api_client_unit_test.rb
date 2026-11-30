@@ -39,14 +39,12 @@ class MultipartModelPart < Dry::Struct
   attribute :recorded_at, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
 end
 
-# A StringIO that reports +path+ as its file name, as an uploaded file does.
-class NamedUpload < StringIO
-  attr_reader :path
+# The wire bytes of a multipart body: a String as it is, or a body source read to its end.
+def multipart_bytes(body)
+  return body if body.is_a?(String)
+  return body.open.read if body.is_a?(Petstore::Client::BodySource)
 
-  def initialize(content, path)
-    super(content)
-    @path = path
-  end
+  body.read
 end
 
 # A client that pushes +true+ into +closes+ each time it releases the connection
@@ -115,13 +113,13 @@ describe 'DefaultApiClientUnit' do
 
   it 'bhv_misc_096 a multipart part has no Content Transfer Encoding and a text part only its disposition' do
     client = Petstore::Client::DefaultApiClient.new
-    body = client.send(:build_multipart_body, { 'file' => StringIO.new('payload') }, 'b')
+    body = multipart_bytes(client.send(:build_multipart_body, { 'file' => Petstore::Client::BodySource.once(StringIO.new('payload')) }, 'b'))
     _(body).wont_include 'Content-Transfer-Encoding'
   end
 
   it 'bhv_misc_097 each element of a multipart array field is sent as its own part in order' do
     client = Petstore::Client::DefaultApiClient.new
-    body = client.send(:build_multipart_body, { 'tag' => %w[first second] }, 'b')
+    body = multipart_bytes(client.send(:build_multipart_body, { 'tag' => %w[first second] }, 'b'))
     _(body.scan('name="tag"').size).must_equal 2
     _(body.index('first')).must_be :<, body.index('second')
   end
@@ -129,7 +127,7 @@ describe 'DefaultApiClientUnit' do
   it 'bhv_misc_098 a caller stream used as a multipart part is read into the body and never closed by the SDK' do
     stream = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new
-    client.send(:build_multipart_body, { 'file' => stream }, 'b')
+    multipart_bytes(client.send(:build_multipart_body, { 'file' => Petstore::Client::BodySource.once(stream) }, 'b'))
     _(stream.closed?).must_equal false
   end
 
@@ -137,7 +135,7 @@ describe 'DefaultApiClientUnit' do
     file = Tempfile.new('part')
     file.close
     client = Petstore::Client::DefaultApiClient.new
-    _(proc { client.send(:build_multipart_body, { 'file' => file }, 'b') }).must_raise IOError
+    _(proc { multipart_bytes(client.send(:build_multipart_body, { 'file' => Petstore::Client::BodySource.once(file) }, 'b')) }).must_raise IOError
     file.unlink
   end
 
@@ -645,31 +643,31 @@ describe 'DefaultApiClientUnit' do
   it 'bhv_serialization_123 a multipart name with a carriage return line feed or NUL is refused and a quote is escaped' do
     require 'stringio'
     client = Petstore::Client::DefaultApiClient.new
-    io = NamedUpload.new('payload', "a\r\nX-Injected: yes")
+    io = StringIO.new('payload')
     assert_raises(ArgumentError) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+      client.send_request('POST', 'http://localhost/upload', {}, { "a\r\nX-Injected: yes" => Petstore::Client::BodySource.once(io) })
     end
     ["a\r\nb", "a\nb", "a\0b"].each do |bad|
-      _(proc { client.send(:build_multipart_body, { bad => 'v' }, 'b') }).must_raise ArgumentError
+      _(proc { multipart_bytes(client.send(:build_multipart_body, { bad => 'v' }, 'b')) }).must_raise ArgumentError
     end
-    _(client.send(:build_multipart_body, { 'a"b' => 'v' }, 'b')).must_include 'name="a\\"b"'
+    _(multipart_bytes(client.send(:build_multipart_body, { 'a"b' => 'v' }, 'b'))).must_include 'name="a\\"b"'
   end
 
   it 'bhv_serializationwire_043 multipart filename crlf rejected' do
     require 'stringio'
     client = Petstore::Client::DefaultApiClient.new
-    io = NamedUpload.new('payload', "a\r\nX-Injected: yes")
+    io = StringIO.new('payload')
     assert_raises(ArgumentError) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+      client.send_request('POST', 'http://localhost/upload', {}, { "a\r\nX-Injected: yes" => Petstore::Client::BodySource.once(io) })
     end
   end
 
   it 'bhv_serializationwire_050 rejects multipart filename containing NUL' do
     require 'stringio'
     client = Petstore::Client::DefaultApiClient.new
-    io = NamedUpload.new('payload', "a\0b.txt")
+    io = StringIO.new('payload')
     assert_raises(ArgumentError) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+      client.send_request('POST', 'http://localhost/upload', {}, { "a\0b.txt" => Petstore::Client::BodySource.once(io) })
     end
   end
 
@@ -683,14 +681,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new('payload', 'a"b.txt')
+    io = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'a"b.txt' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'filename="a\\"b.txt"'
     stubs.verify_stubbed_calls
   end
@@ -702,7 +700,7 @@ describe 'DefaultApiClientUnit' do
     io = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
     assert_raises(Petstore::Client::Errors::NetworkError) do
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
     end
     _(io.closed?).must_equal false
     stubs.verify_stubbed_calls
@@ -715,7 +713,7 @@ describe 'DefaultApiClientUnit' do
     require 'stringio'
     io = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
     _(io.closed?).must_equal false
     stubs.verify_stubbed_calls
   end
@@ -724,14 +722,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new('payload', '日本.pdf')
+    io = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { '日本.pdf' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include "filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf"
     stubs.verify_stubbed_calls
@@ -741,14 +739,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new('payload', '日本.pdf')
+    io = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { '日本.pdf' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include "filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf"
     stubs.verify_stubbed_calls
@@ -781,7 +779,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
@@ -801,7 +799,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
@@ -831,7 +829,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
@@ -858,7 +856,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
@@ -885,7 +883,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
@@ -913,7 +911,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
@@ -943,14 +941,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new("\x89PNG\r\n".b, 'pic.png')
+    io = StringIO.new("\x89PNG\r\n".b)
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'pic.png' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: image/png'
     stubs.verify_stubbed_calls
   end
@@ -959,15 +957,15 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new("\x89PNG\r\n".b, 'pic.png')
+    io = StringIO.new("\x89PNG\r\n".b)
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
-    _(captured_body.to_s).must_include "Content-Disposition: form-data; name=\"file\"; filename=\"pic.png\"\r\nContent-Type: image/png\r\n\r\n"
+    client.send_request('POST', 'http://localhost/upload', {}, { 'pic.png' => Petstore::Client::BodySource.once(io) })
+    _(captured_body.to_s).must_include "Content-Disposition: form-data; name=\"pic.png\"; filename=\"pic.png\"\r\nContent-Type: image/png\r\n\r\n"
     stubs.verify_stubbed_calls
   end
 
@@ -975,14 +973,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new('PDF-bytes', 'doc.pdf')
+    io = StringIO.new('PDF-bytes')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'doc.pdf' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: application/pdf'
     stubs.verify_stubbed_calls
   end
@@ -997,14 +995,14 @@ describe 'DefaultApiClientUnit' do
       captured_body = nil
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.post('/upload') do |env|
-          captured_body = env.body
+          captured_body = multipart_bytes(env.body)
           [200, {}, '{}']
         end
       end
       require 'stringio'
-      io = NamedUpload.new('bytes', filename)
+      io = StringIO.new('bytes')
       client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-      client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+      client.send_request('POST', 'http://localhost/upload', {}, { filename => Petstore::Client::BodySource.once(io) })
       _(captured_body.to_s).must_include "Content-Type: #{mime}"
       stubs.verify_stubbed_calls
     end
@@ -1014,14 +1012,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new('bytes', 'blob.xyzunknown')
+    io = StringIO.new('bytes')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob.xyzunknown' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
   end
@@ -1030,14 +1028,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new('bytes', 'blob.xyzunknown')
+    io = StringIO.new('bytes')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob.xyzunknown' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
   end
@@ -1046,14 +1044,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
     io = StringIO.new("\x00\x01\x02".b)
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
@@ -1068,7 +1066,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
@@ -1076,7 +1074,7 @@ describe 'DefaultApiClientUnit' do
     # Raw binary bytes (0x00, 0x01, 0x02), an IO with no #path => no filename.
     io = StringIO.new("\x00\x01\x02".b)
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
     _(body_str).must_include 'Content-Disposition: form-data; name="file"; filename="file"'
     _(body_str).must_include 'Content-Type: application/octet-stream'
@@ -1102,14 +1100,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new("\x89PNG\r\n".b, 'PHOTO.PNG')
+    io = StringIO.new("\x89PNG\r\n".b)
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'PHOTO.PNG' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: image/png'
     stubs.verify_stubbed_calls
   end
@@ -1118,14 +1116,14 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     require 'stringio'
-    io = NamedUpload.new('bytes', 'anim.gif')
+    io = StringIO.new('bytes')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'anim.gif' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s).must_include 'Content-Type: image/gif'
     stubs.verify_stubbed_calls
   end
@@ -3174,8 +3172,9 @@ describe 'DefaultApiClientUnit' do
     _(delays).must_be_empty
   end
 
-  it 'bhv_retries_003 a multipart body is not retried' do
-    outcome, envs, delays = run_retry_probe(verb: :post, body: { 'field' => 'value' }) { [503, {}, 'busy'] }
+  it 'bhv_retries_003 a multipart body with a single use file part is not retried' do
+    body = { 'field' => 'value', 'file' => Petstore::Client::BodySource.once(StringIO.new('file-bytes')) }
+    outcome, envs, delays = run_retry_probe(verb: :post, body: body) { [503, {}, 'busy'] }
 
     _(outcome.status_code).must_equal 503
     _(envs.length).must_equal 1
@@ -3408,16 +3407,16 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
-    io = NamedUpload.new('payload', 'x"y\\z.txt')
+    io = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'a"b\\c' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'a"b\\c' => Petstore::Client::BodySource.once(io) })
     body = captured_body.to_s.dup.force_encoding(Encoding::UTF_8)
     _(body).must_include 'name="a\\"b\\\\c"'
-    _(body).must_include 'filename="x\\"y\\\\z.txt"'
+    _(body).must_include 'filename="a\\"b\\\\c"'
     stubs.verify_stubbed_calls
   end
 
@@ -3439,12 +3438,12 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => StringIO.new("\x00\x01".b) })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'blob' => Petstore::Client::BodySource.once(StringIO.new("\x00\x01".b)) })
     _(captured_body.to_s.b).must_include 'Content-Type: application/octet-stream'
     stubs.verify_stubbed_calls
   end
@@ -3454,13 +3453,13 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end
-    io = NamedUpload.new(bytes.dup, 'data.bin')
+    io = StringIO.new(bytes.dup)
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.send_request('POST', 'http://localhost/upload', {}, { 'data' => io })
+    client.send_request('POST', 'http://localhost/upload', {}, { 'data.bin' => Petstore::Client::BodySource.once(io) })
     _(captured_body.to_s.b).must_include "filename=\"data.bin\"\r\nContent-Type: application/octet-stream\r\n\r\n".b + bytes + "\r\n".b
     stubs.verify_stubbed_calls
   end
@@ -3469,7 +3468,7 @@ describe 'DefaultApiClientUnit' do
     captured_body = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/upload') do |env|
-        captured_body = env.body
+        captured_body = multipart_bytes(env.body)
         [200, {}, '{}']
       end
     end

@@ -3299,11 +3299,24 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
     }
   });
 
-  it('bhv retries 003 a multipart body is not retried', async () => {
+  it('bhv retries 003 a multipart body with a single-use file part is not retried', async () => {
+    const single = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(Uint8Array.from([0x89]));
+        controller.close();
+      },
+    });
     const response = await clientPlaying([reply(503), reply(200)]).sendRequest(
-      'POST', 'http://api.example/items', {}, { 'avatar.png': Buffer.from([0x89]) });
+      'POST', 'http://api.example/items', {}, { 'avatar.png': BodySource.once(single) });
     expect(response.statusCode).toBe(503);
     expect(calls).toHaveLength(1);
+  });
+
+  it('bhv retries 003 a multipart body whose file parts are replayable is retried', async () => {
+    const response = await clientPlaying([reply(503), reply(200)]).sendRequest(
+      'POST', 'http://api.example/items', {}, { 'avatar.png': BodySource.of(Uint8Array.from([0x89])) });
+    expect(response.statusCode).toBe(200);
+    expect(calls).toHaveLength(2);
   });
 
   it('bhv retries 019 psr18 timeout budget starts afresh for every call', async () => {
@@ -3761,18 +3774,29 @@ describe('DefaultApiClient multipart parts and bodies (misc behaviours)', () => 
   it('bhv misc 101 a body or multipart file that can no longer be read fails the call not sending empty', async () => {
     const realFetch = global.fetch;
     let sent = false;
-    global.fetch = (async () => {
+    // Like a real fetch, the body is read as it is sent, and a body that fails
+    // to read fails the fetch.
+    global.fetch = (async (_url: unknown, init?: { body?: unknown }) => {
+      const body = init?.body;
+      if (body instanceof ReadableStream) {
+        const reader = (body as ReadableStream<Uint8Array>).getReader();
+        while (!(await reader.read()).done) {
+          // drain
+        }
+      }
       sent = true;
       return new Response('{}', { status: 200 });
     }) as unknown as typeof fetch;
-    class UnreadableSource extends Blob {
-      arrayBuffer(): Promise<ArrayBuffer> {
-        return Promise.reject(new Error('source gone'));
-      }
-    }
+    const unreadable = BodySource.once(
+      new ReadableStream<Uint8Array>({
+        pull(controller): void {
+          controller.error(new Error('source gone'));
+        },
+      }),
+    );
     try {
       await expect(
-        new DefaultApiClient().sendRequest('POST', 'http://api.example/up', {}, { file: new UnreadableSource(['x']) }),
+        new DefaultApiClient().sendRequest('POST', 'http://api.example/up', {}, { file: unreadable }),
       ).rejects.toThrow();
       expect(sent).toBe(false);
     } finally {
