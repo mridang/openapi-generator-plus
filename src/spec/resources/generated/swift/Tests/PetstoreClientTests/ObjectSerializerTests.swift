@@ -1488,10 +1488,9 @@ import Testing
     let json = "{\"location\":[1.5,2,\"x\"],\"name\":\"p\",\"photoUrls\":[]}"
     let decoded = try ObjectSerializer.deserialize(json, as: Pet.self)
     let location = try #require(decoded?.location)
-    #expect(location.count == 3)
-    #expect(location[0].value as? Double == 1.5)
-    #expect(location[1].value as? Int == 2)
-    #expect(location[2].value as? String == "x")
+    #expect(location.0 == 1.5)
+    #expect(location.1 == 2)
+    #expect(location.2 == "x")
     let value = try #require(decoded)
     #expect(try ObjectSerializer.serialize(value).contains("\"location\":[1.5,2,\"x\"]"))
   }
