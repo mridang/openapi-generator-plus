@@ -7111,6 +7111,64 @@ public class DefaultApiClientUnitTest
         Assert.Equal(2, handler.Requests.Count);
     }
 
+    [Fact(
+        DisplayName = "the retry budget ends a call once the injected clock leaves no room for the next wait"
+    )]
+    [Trait("bhv", "clock005")]
+    public async Task TheRetryBudgetEndsACallOnceTheInjectedClockLeavesNoRoomForTheNextWait()
+    {
+        var handler = new SequenceHandler(_ => Respond(503, null));
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).Timeout(1000).Jitter(false).Build()
+        );
+
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(500));
+        time.Advance(TimeSpan.FromMilliseconds(500));
+        var response = await call;
+
+        Assert.Equal(503, response.StatusCode);
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Fact(DisplayName = "a Retry-After given as an HTTP date is counted on the injected clock")]
+    [Trait("bhv", "clock007")]
+    public async Task ARetryAfterGivenAsAnHttpDateIsCountedOnTheInjectedClock()
+    {
+        var time = new FakeTimeProvider();
+        DateTimeOffset now = time.GetUtcNow();
+        DateTimeOffset wholeSecond = new(
+            now.Year,
+            now.Month,
+            now.Day,
+            now.Hour,
+            now.Minute,
+            now.Second,
+            TimeSpan.Zero
+        );
+        string date = wholeSecond
+            .AddSeconds(5)
+            .UtcDateTime.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        var handler = new SequenceHandler(n => n == 0 ? Respond(429, date) : Respond(200, null));
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).Timeout(null).Build()
+        );
+
+        var call = SendGet(client);
+        await time.DriveAsync(call);
+        var response = await call;
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Contains(
+            time.Sleeps,
+            wait => wait >= TimeSpan.FromSeconds(4) && wait <= TimeSpan.FromSeconds(5)
+        );
+    }
+
     [Fact(DisplayName = "the retries never extend the end to end timeout")]
     [Trait("bhv", "retries025")]
     public async Task TheRetriesNeverExtendTheEndToEndTimeout()
@@ -7940,6 +7998,7 @@ public class DefaultApiClientUnitTest
     [Fact(
         DisplayName = "a stalled body fails with the timeout once the injected clock passes the idle timeout"
     )]
+    [Trait("bhv", "clock004")]
     public async Task AStalledBodyFailsWithTheTimeoutOnceTheInjectedClockPassesTheIdleTimeout()
     {
         using RawServer server = RawServer.Serve(
@@ -7967,6 +8026,7 @@ public class DefaultApiClientUnitTest
     [Fact(
         DisplayName = "a call still running when the injected clock passes its timeout fails with the timeout error"
     )]
+    [Trait("bhv", "clock002")]
     public async Task ACallStillRunningWhenTheInjectedClockPassesItsTimeoutFailsWithTheTimeoutError()
     {
         var time = new FakeTimeProvider();
@@ -7987,6 +8047,7 @@ public class DefaultApiClientUnitTest
     [Fact(
         DisplayName = "a call that completes before the injected clock passes its timeout is not cancelled"
     )]
+    [Trait("bhv", "clock003")]
     public async Task ACallThatCompletesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled()
     {
         var handler = new GatedHandler();
@@ -8004,6 +8065,30 @@ public class DefaultApiClientUnitTest
         var response = await call;
 
         Assert.Equal(200, response.StatusCode);
+    }
+
+    [Fact(
+        DisplayName = "a streamed call whose headers never arrive fails with the timeout once the injected clock passes it"
+    )]
+    [Trait("bhv", "clock006")]
+    public async Task AStreamedCallWhoseHeadersNeverArriveFailsWithTheTimeoutOnceTheInjectedClockPassesIt()
+    {
+        using RawServer server = RawServer.Serve(
+            async (self, _, _, _) =>
+            {
+                _ = await self.AwaitReleaseAsync();
+            }
+        );
+        var time = new FakeTimeProvider();
+        using DefaultApiClient client = new(TransportOptions.Builder().TimeProvider(time).Build());
+
+        var open = OpenStreamAsync(client, server, "/items/blob", timeout: 300);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(300));
+        time.Advance(TimeSpan.FromMilliseconds(299));
+        Assert.False(open.IsCompleted);
+
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(() => open);
     }
 
     [Fact(

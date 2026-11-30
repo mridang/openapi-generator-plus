@@ -301,6 +301,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact(DisplayName = "the duration is the time the injected clock advanced between the start and the end of the call")]
+    [Trait("bhv", "clock001")]
     public void TheDurationIsTheTimeTheInjectedClockAdvancedBetweenTheStartAndTheEndOfTheCall()
     {
         var time = new FakeTimeProvider();
