@@ -1485,6 +1485,15 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return true;
     }
 
+    /**
+     * A decimal element is built from its exact text, as a scalar decimal default is, so the
+     * list holds Decimal values and not floats.
+     */
+    @Override
+    protected String formatDecimalDefault(final java.math.BigDecimal value) {
+        return "Decimal(\"" + value.toPlainString() + "\")";
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String inlineEnumType(final CodegenProperty items) {

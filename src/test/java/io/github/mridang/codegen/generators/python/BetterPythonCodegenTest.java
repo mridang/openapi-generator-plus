@@ -277,4 +277,22 @@ class BetterPythonCodegenTest {
     assertEquals("[DefaultsModesEnum.LOW, DefaultsModesEnum.HIGH]", property.defaultValue);
     assertEquals(true, property.vendorExtensions.get("enumClass"));
   }
+
+  @Test
+  void aDecimalArrayDefaultHoldsDecimalsBuiltFromTheirText() {
+    final io.swagger.v3.oas.models.media.NumberSchema amount =
+        new io.swagger.v3.oas.models.media.NumberSchema();
+    amount.setFormat("decimal");
+    final io.swagger.v3.oas.models.media.ArraySchema amounts =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    amounts.setItems(amount);
+    amounts.setDefault(List.of(new java.math.BigDecimal("1.5")));
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("amounts", amounts, false, false);
+
+    assertEquals("[Decimal(\"1.5\")]", property.defaultValue);
+  }
 }
