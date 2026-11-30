@@ -338,6 +338,36 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
+    @Tag("clock001")
+    @DisplayName("the duration a call hook is told is the time the injected clock moved during the call")
+    fun theHookIsToldTheDurationMeasuredOnTheInjectedClock() {
+        val telemetry = Telemetry()
+        val fake = FakeClock()
+        val slow =
+            object : BaseApiTest.CapturingApiClient() {
+                override val clock: Clock = fake
+
+                override suspend fun sendRequest(
+                    method: String,
+                    url: String,
+                    headers: Map<String, String>,
+                    body: Any?,
+                    noRedirect: Boolean,
+                ): ApiHttpResponse {
+                    fake.advance(1500.milliseconds)
+                    return super.sendRequest(method, url, headers, body, noRedirect)
+                }
+            }
+        runCall(slow, OpenTelemetryCallHook.create(telemetry.sdk))
+        val point =
+            telemetry
+                .metric("http.client.request.duration")
+                .histogramData.points
+                .single()
+        assertEquals(1.5, point.sum)
+    }
+
+    @Test
     @Tag("telemetry010")
     @DisplayName("the instrumentation scope is named after the published package and carries the SDK version")
     fun theScopeNamesThePackage() {

@@ -27,6 +27,8 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class DefaultApiClientUnitTest {
     private fun mockClient(
@@ -4194,6 +4196,73 @@ class DefaultApiClientUnitTest {
 
             assertEquals(2, requestCount)
             assertTrue(sleeps.single() in 50_000L..60_000L, "the wait must be the time left until the date: $sleeps")
+        }
+
+        @Test
+        @Tag("clock007")
+        @DisplayName("a Retry After given as an HTTP date is counted down on the injected clock")
+        fun aRetryAfterHttpDateIsCountedDownOnTheInjectedClock() {
+            val now = java.time.Instant.ofEpochMilli(fakeClock.now().toEpochMilliseconds())
+            val date =
+                java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME.format(
+                    java.time.ZonedDateTime
+                        .ofInstant(now, java.time.ZoneOffset.UTC)
+                        .plusSeconds(60),
+                )
+            var answers = 0
+            val engine =
+                FakeEngine { _ ->
+                    answers++
+                    if (answers == 1) {
+                        fakeClock.advance(20.seconds)
+                        respond("{}", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After" to listOf(date)))
+                    } else {
+                        respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                    }
+                }
+            val apiClient =
+                DefaultApiClient(
+                    HttpClient(engine) { followRedirects = false },
+                    TransportOptions
+                        .builder()
+                        .timeout(null)
+                        .clock(fakeClock)
+                        .jitter(false)
+                        .build(),
+                )
+
+            assertEquals(200, get(apiClient).statusCode)
+
+            assertEquals(2, answers)
+            assertTrue(sleeps.single() in 39_000L..40_000L, "the wait must be the time left on the injected clock: $sleeps")
+        }
+
+        @Test
+        @Tag("clock005")
+        @DisplayName("the retry budget ends a call with its last response once the injected clock passes the timeout")
+        fun theRetryBudgetEndsTheCallOnceTheInjectedClockPassesTheTimeout() {
+            val engine =
+                FakeEngine { _ ->
+                    requestCount++
+                    fakeClock.advance(400.milliseconds)
+                    respond("{}", HttpStatusCode.ServiceUnavailable, headersOf("Content-Type", "application/json"))
+                }
+            val apiClient =
+                DefaultApiClient(
+                    HttpClient(engine) { followRedirects = false },
+                    TransportOptions
+                        .builder()
+                        .timeout(1000L)
+                        .maxRetries(2)
+                        .clock(fakeClock)
+                        .jitter(false)
+                        .build(),
+                )
+
+            assertEquals(503, get(apiClient).statusCode)
+
+            assertEquals(2, requestCount, "a third attempt would start after the budget is spent")
+            assertEquals(listOf(500L), sleeps)
         }
     }
 

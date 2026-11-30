@@ -1197,6 +1197,47 @@ class BaseApiTest {
         }
 
         @Test
+        @Tag("clock002")
+        @DisplayName("a call timeout ends the call with a timeout error once the injected clock passes it")
+        fun aCallTimeoutEndsTheCallOnceTheInjectedClockPassesIt() {
+            val clock = FakeClock()
+            val (client, seen) = statusClient(200, clock = clock)
+            val slowAuth =
+                object : Authenticator {
+                    override fun getHost(): String = "http://localhost"
+
+                    override suspend fun getAuthHeaders(): Map<String, String> {
+                        clock.advance(1500.milliseconds)
+                        return mapOf("Authorization" to "Bearer t")
+                    }
+                }
+            assertThrows(NetworkTimeoutException::class.java) {
+                runBlocking { PerCallApi(client).call(callTimeout = 1000L, auth = slowAuth) }
+            }
+            assertTrue(seen.isEmpty())
+        }
+
+        @Test
+        @Tag("clock003")
+        @DisplayName("a call that finishes before the injected clock passes its timeout is not cancelled")
+        fun aCallThatFinishesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled() {
+            val clock = FakeClock()
+            val (client, seen) = statusClient(200, clock = clock)
+            val slowAuth =
+                object : Authenticator {
+                    override fun getHost(): String = "http://localhost"
+
+                    override suspend fun getAuthHeaders(): Map<String, String> {
+                        clock.advance(400.milliseconds)
+                        return mapOf("Authorization" to "Bearer t")
+                    }
+                }
+            val ok = runBlocking { PerCallApi(client).call(callTimeout = 1000L, auth = slowAuth) }
+            assertEquals(200, ok.statusCode)
+            assertEquals(1, seen.size)
+        }
+
+        @Test
         @Tag("transport070")
         @DisplayName("a per call timeout is passed to the transport and never exceeded by the request deadline")
         fun callTimeoutArmsTheRequest() {
