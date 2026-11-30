@@ -682,7 +682,7 @@ impl BaseApi {
         /* The call hook starts once per call, right after the trace context is
          * injected: the headers are final, so it can read and replace any of
          * them. A header it sets stays in this map for every send of the call. */
-        scope.begin(self.config.call_hook(), &mut headers, || CallInfo {
+        scope.begin(self.config.call_hook(), &mut headers, &self.api_client.clock(), || CallInfo {
             operation_id: params.operation_id.to_string(),
             method: params.method.to_ascii_uppercase(),
             url_template: params.url_template.to_string(),

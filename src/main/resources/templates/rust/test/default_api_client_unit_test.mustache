@@ -4868,6 +4868,61 @@ async fn the_idle_timeout_raises_a_network_timeout_error_when_the_server_stalls_
     assert!(stream.next().await.is_none(), "the stream ended with the failure");
 }
 
+/// A clock that stands still until a test moves it: a sleep moves it on by the
+/// wait at once and returns, and the time it has moved is read back.
+struct StillClock {
+    origin: std::time::Instant,
+    elapsed: Mutex<std::time::Duration>,
+}
+
+impl StillClock {
+    fn new() -> Self {
+        Self { origin: std::time::Instant::now(), elapsed: Mutex::new(std::time::Duration::ZERO) }
+    }
+
+    fn elapsed(&self) -> std::time::Duration {
+        *self.elapsed.lock().unwrap()
+    }
+}
+
+impl Clock for StillClock {
+    fn now(&self) -> std::time::SystemTime {
+        std::time::UNIX_EPOCH + self.elapsed()
+    }
+
+    fn instant(&self) -> std::time::Instant {
+        self.origin + self.elapsed()
+    }
+
+    fn sleep(&self, duration: std::time::Duration) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
+        *self.elapsed.lock().unwrap() += duration;
+        Box::pin(std::future::ready(()))
+    }
+}
+
+#[tokio::test]
+async fn a_silent_body_fails_once_the_idle_gap_has_passed_on_the_configured_clock() {
+    let server = RawServer::serve(|conn| {
+        let _ = conn.head(200, &["Transfer-Encoding: chunked"]);
+        conn.await_release();
+    });
+    let clock = Arc::new(StillClock::new());
+    let options = TransportOptions::builder()
+        .clock(clock.clone())
+        .timeout(None)
+        .idle_timeout(Some(300))
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(options));
+    let mut stream = byte_stream_of(open_stream(&client, &server.url("/items/blob")).await);
+
+    let started = std::time::Instant::now();
+    let failure = stream.next().await.expect("the failure is an item").expect_err("a silent body fails");
+    assert!(failure.downcast_ref::<NetworkTimeoutError>().is_some(), "got: {failure}");
+    assert_eq!(std::time::Duration::from_millis(300), clock.elapsed(), "the silence was timed on the clock");
+    assert!(started.elapsed() < std::time::Duration::from_secs(5), "the idle gap was not waited for");
+}
+
 #[tokio::test]
 /* bhv: streaming013 */
 async fn a_body_shorter_than_its_content_length_raises_a_network_error_never_a_silent_short_success() {

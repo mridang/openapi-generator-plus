@@ -12,6 +12,9 @@ use std::error::Error;
 use std::fmt;
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use crate::clock::Clock;
 
 /// What a call is, handed to [`CallHook::start`].
 ///
@@ -42,6 +45,9 @@ pub struct CallOutcome<'a> {
     pub headers: Option<&'a HashMap<String, String>>,
     /// The very error the caller receives, or `None` on success.
     pub error: Option<&'a (dyn Error + 'static)>,
+    /// The time from the start of the call to its end, read on the client's
+    /// clock. Zero when a hook refused the call before it started.
+    pub elapsed: Duration,
 }
 
 /// The error a [`CallObserver`] is given when the call ends without an outcome:
@@ -124,6 +130,7 @@ impl CallHook for ChainHook {
                             status_code: 0,
                             headers: None,
                             error: Some(&CallCancelled),
+                            elapsed: Duration::ZERO,
                         },
                     );
                     resume_unwind(refusal);
@@ -165,6 +172,8 @@ pub(crate) struct CallScope {
     hooked: bool,
     observer: Option<Box<dyn CallObserver>>,
     response: Option<(u16, HashMap<String, String>)>,
+    /// The clock the call is timed on, and the instant the call started.
+    timing: Option<(Arc<dyn Clock>, Instant)>,
 }
 
 impl CallScope {
@@ -173,6 +182,7 @@ impl CallScope {
             hooked: false,
             observer: None,
             response: None,
+            timing: None,
         }
     }
 
@@ -181,17 +191,28 @@ impl CallScope {
         self.hooked
     }
 
-    /// Calls the hook, when one is set. `info` is only built when it is.
+    /// Calls the hook, when one is set, and starts the call's clock on `clock`.
+    /// `info` is only built when a hook is set.
     pub(crate) fn begin(
         &mut self,
         hook: Option<&Arc<dyn CallHook>>,
         headers: &mut HashMap<String, String>,
+        clock: &Arc<dyn Clock>,
         info: impl FnOnce() -> CallInfo,
     ) {
         if let Some(hook) = hook {
             self.hooked = true;
+            self.timing = Some((clock.clone(), clock.instant()));
             let info = info();
             self.observer = hook.start(&info, headers);
+        }
+    }
+
+    /// The time since the call started, read on its clock.
+    fn elapsed(&self) -> Duration {
+        match &self.timing {
+            Some((clock, started)) => clock.instant().saturating_duration_since(*started),
+            None => Duration::ZERO,
         }
     }
 
@@ -217,12 +238,14 @@ impl CallScope {
                 Ok(_) => None,
                 Err(err) => Some(&**err),
             };
+            let elapsed = self.elapsed();
             finish_quietly(
                 observer,
                 &CallOutcome {
                     status_code,
                     headers,
                     error,
+                    elapsed,
                 },
             );
         }
@@ -236,12 +259,14 @@ impl Drop for CallScope {
                 Some((status, headers)) => (*status, Some(headers)),
                 None => (0, None),
             };
+            let elapsed = self.elapsed();
             finish_quietly(
                 observer,
                 &CallOutcome {
                     status_code,
                     headers,
                     error: Some(&CallCancelled),
+                    elapsed,
                 },
             );
         }
@@ -324,7 +349,120 @@ mod tests {
             status_code: 200,
             headers: None,
             error: None,
+            elapsed: Duration::ZERO,
         }
+    }
+
+    /* A clock that stands still until a test moves it, so the time a call takes is
+     * exactly what the test advanced it by. */
+    struct FakeClock {
+        origin: Instant,
+        elapsed: std::sync::Mutex<Duration>,
+    }
+
+    impl FakeClock {
+        fn advance(&self, by: Duration) {
+            *self.elapsed.lock().unwrap() += by;
+        }
+    }
+
+    impl Clock for FakeClock {
+        fn now(&self) -> std::time::SystemTime {
+            std::time::UNIX_EPOCH + *self.elapsed.lock().unwrap()
+        }
+
+        fn instant(&self) -> Instant {
+            self.origin + *self.elapsed.lock().unwrap()
+        }
+
+        fn sleep(
+            &self,
+            duration: Duration,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
+            self.advance(duration);
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    /* Records the elapsed time of the outcome its observer is finished with. */
+    struct Timed(Arc<Mutex<Option<Duration>>>);
+    struct TimedObserver(Arc<Mutex<Option<Duration>>>);
+
+    impl CallHook for Timed {
+        fn start(
+            &self,
+            _info: &CallInfo,
+            _headers: &mut HashMap<String, String>,
+        ) -> Option<Box<dyn CallObserver>> {
+            Some(Box::new(TimedObserver(self.0.clone())))
+        }
+    }
+
+    impl CallObserver for TimedObserver {
+        fn finish(self: Box<Self>, outcome: &CallOutcome<'_>) {
+            *self.0.lock().unwrap() = Some(outcome.elapsed);
+        }
+    }
+
+    fn fake_clock() -> (Arc<FakeClock>, Arc<dyn Clock>) {
+        let clock = Arc::new(FakeClock {
+            origin: Instant::now(),
+            elapsed: std::sync::Mutex::new(Duration::ZERO),
+        });
+        let dyn_clock: Arc<dyn Clock> = clock.clone();
+        (clock, dyn_clock)
+    }
+
+    #[test]
+    fn the_observer_is_told_how_long_the_call_took_on_the_client_clock() {
+        let (clock, dyn_clock) = fake_clock();
+        let seen = Arc::new(Mutex::new(None));
+        let hook: Arc<dyn CallHook> = Arc::new(Timed(seen.clone()));
+        let mut scope = CallScope::new();
+
+        scope.begin(Some(&hook), &mut HashMap::new(), &dyn_clock, info);
+        clock.advance(Duration::from_millis(250));
+        let result: Result<(), Box<dyn Error + Send + Sync>> = Ok(());
+        scope.finish(&result);
+
+        assert_eq!(Some(Duration::from_millis(250)), *seen.lock().unwrap());
+    }
+
+    #[test]
+    fn a_call_dropped_before_it_finishes_is_timed_on_the_client_clock_too() {
+        let (clock, dyn_clock) = fake_clock();
+        let seen = Arc::new(Mutex::new(None));
+        let hook: Arc<dyn CallHook> = Arc::new(Timed(seen.clone()));
+        let mut scope = CallScope::new();
+
+        scope.begin(Some(&hook), &mut HashMap::new(), &dyn_clock, info);
+        clock.advance(Duration::from_millis(100));
+        drop(scope);
+
+        assert_eq!(Some(Duration::from_millis(100)), *seen.lock().unwrap());
+    }
+
+    #[test]
+    fn an_observer_finished_because_a_later_hook_refused_the_call_reports_no_time() {
+        struct Refuser;
+        impl CallHook for Refuser {
+            fn start(
+                &self,
+                _info: &CallInfo,
+                _headers: &mut HashMap<String, String>,
+            ) -> Option<Box<dyn CallObserver>> {
+                panic!("refused");
+            }
+        }
+        let seen = Arc::new(Mutex::new(None));
+        let chained = chain(vec![Arc::new(Timed(seen.clone())), Arc::new(Refuser)]);
+
+        let caught = catch_unwind(AssertUnwindSafe(|| {
+            chained.start(&info(), &mut HashMap::new())
+        }));
+
+        assert!(caught.is_err(), "the refusal reaches the caller");
+        assert_eq!(Some(Duration::ZERO), *seen.lock().unwrap());
     }
 
     #[test]
