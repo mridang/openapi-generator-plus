@@ -1,3 +1,4 @@
+alias petstore_client.GeoPoint = tuple[float, float, str]
 alias petstore_client.errors.ErrorFactory = Callable[[int, collections.abc.Mapping[str, str] | None, str | None, str | None, str | None], ApiException]
 class petstore_client.api.options.add_pet_options.AddPetOptions
 class petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions
@@ -279,6 +280,7 @@ export petstore_client.Error = petstore_client.models.error.Error
 export petstore_client.ForbiddenException = petstore_client.errors.forbidden_exception.ForbiddenException
 export petstore_client.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.GatewayTimeoutException = petstore_client.errors.gateway_timeout_exception.GatewayTimeoutException
+export petstore_client.GeoPoint = petstore_client.GeoPoint
 export petstore_client.GoneException = petstore_client.errors.gone_exception.GoneException
 export petstore_client.InternalServerErrorException = petstore_client.errors.internal_server_error_exception.InternalServerErrorException
 export petstore_client.JsonLinesStream = petstore_client.json_lines_stream.JsonLinesStream
@@ -2314,7 +2316,7 @@ petstore_client.models.pet.Pet.copy_with(self: ~_ModelT, /, **changes: Any) -> ~
 petstore_client.models.pet.Pet.homepage_url: str | None (alias 'homepageUrl')
 petstore_client.models.pet.Pet.id: int | None
 petstore_client.models.pet.Pet.link_template: str | None (alias 'linkTemplate')
-petstore_client.models.pet.Pet.location: list[object] | None
+petstore_client.models.pet.Pet.location: tuple[float, float, str] | None
 petstore_client.models.pet.Pet.model_config: dict
 petstore_client.models.pet.Pet.name: str
 petstore_client.models.pet.Pet.nickname: str | None
@@ -2413,7 +2415,7 @@ petstore_client.models.pet_with_owner.PetWithOwner.copy_with(self: ~_ModelT, /, 
 petstore_client.models.pet_with_owner.PetWithOwner.homepage_url: str | None (alias 'homepageUrl')
 petstore_client.models.pet_with_owner.PetWithOwner.id: int | None
 petstore_client.models.pet_with_owner.PetWithOwner.link_template: str | None (alias 'linkTemplate')
-petstore_client.models.pet_with_owner.PetWithOwner.location: list[object] | None
+petstore_client.models.pet_with_owner.PetWithOwner.location: tuple[float, float, str] | None
 petstore_client.models.pet_with_owner.PetWithOwner.model_config: dict
 petstore_client.models.pet_with_owner.PetWithOwner.name: str
 petstore_client.models.pet_with_owner.PetWithOwner.nickname: str | None
