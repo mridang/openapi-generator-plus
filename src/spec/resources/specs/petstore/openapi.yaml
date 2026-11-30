@@ -3304,6 +3304,7 @@ components:
       type: array
       minItems: 3
       maxItems: 3
+      example: [12.5, -7.25, 'depot']
       prefixItems:
         - type: number
           format: double

@@ -577,7 +577,7 @@ serializationobject008 | A format: uri model field rejects a relative reference
 serializationobject009 | A list of byte arrays is not equal to a map of them
 serializationobject010 | A nickname longer than its declared maximum still decodes and round-trips
 serializationobject011 | A non RFC 3339 date-time "$text" is rejected
-serializationobject012 | A prefixItems tuple (Pet.location) keeps its mixed items in order
+serializationobject012 | A prefixItems tuple (Pet.location) keeps its mixed items in order | multi
 serializationobject013 | A protobuf-JSON duration decodes, encodes back and keeps its sign
 serializationobject014 | A readOnly property is decoded
 serializationobject015 | A uniqueItems array of strings is written in sorted order, as misc111 settles for sets
