@@ -1424,7 +1424,7 @@ class PetApiTest {
   @Test
   @Tag("operations900")
   @DisplayName("a multipart file part is streamed from a single-use source")
-  void aMultipartFilePartIsStreamedFromASingleUseSource() throws Exception {
+  void multipartFilePartIsStreamedFromASingleUseSource() throws Exception {
     byte[] payload = new byte[3 * 1024 * 1024];
     for (int i = 0; i < payload.length; i++) {
       payload[i] = (byte) (i * 31 + 7);

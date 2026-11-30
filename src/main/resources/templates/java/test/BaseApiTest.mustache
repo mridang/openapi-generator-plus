@@ -418,7 +418,7 @@ public class BaseApiTest {
         @Test
         @Tag("retries006")
         @DisplayName("a multipart body of replayable parts is replayed after a 401")
-        void aMultipartBodyOfReplayablePartsIsReplayedAfter401() throws ApiException {
+        void multipartBodyOfReplayablePartsIsReplayedAfter401() throws ApiException {
             var client = new ScriptedApiClient(401, 200);
             var auth = new RotatingTokenAuthenticator(true);
             callWith(
@@ -443,7 +443,7 @@ public class BaseApiTest {
         @Test
         @Tag("retries003")
         @DisplayName("a multipart body with a single-use file part is not retried")
-        void aMultipartBodyWithASingleUseFilePartIsNotRetried() {
+        void multipartBodyWithASingleUseFilePartIsNotRetried() {
             var client = new ScriptedApiClient(401, 200);
             var auth = new RotatingTokenAuthenticator(true);
             assertThrowsExactly(
