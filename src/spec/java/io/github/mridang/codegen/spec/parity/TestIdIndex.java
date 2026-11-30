@@ -69,22 +69,24 @@ public final class TestIdIndex {
     private final List<String> keys;
     private final List<String> scopes;
     private final Set<String> displays;
+    private final List<String> names;
+    private final String suite;
     @Nullable private final String binaryClass;
-
-    Entry(String id, List<String> keys, List<String> scopes) {
-      this(id, keys, scopes, Set.of(), null);
-    }
 
     Entry(
         String id,
         List<String> keys,
         List<String> scopes,
         Set<String> displays,
+        List<String> names,
+        String suite,
         @Nullable String binaryClass) {
       this.id = id;
       this.keys = List.copyOf(keys);
       this.scopes = List.copyOf(scopes);
       this.displays = Set.copyOf(displays);
+      this.names = List.copyOf(names);
+      this.suite = suite;
       this.binaryClass = binaryClass;
     }
 
@@ -101,6 +103,23 @@ public final class TestIdIndex {
     /** The keys that come from a display name rather than the declared identifier. */
     Set<String> displays() {
       return displays;
+    }
+
+    /**
+     * The name a runner reports the test under: its display name when it declares one, else its
+     * identifier, as written in the source.
+     */
+    List<String> names() {
+      return names;
+    }
+
+    /**
+     * The class, module or file the runner reports the test under, as declared: the binary class
+     * name for a JVM test, else the nearest class, module or describe block followed by the name of
+     * the source file. A runner's suite name carries the test's own class or module and its file.
+     */
+    String suite() {
+      return suite;
     }
 
     String id() {
@@ -344,6 +363,11 @@ public final class TestIdIndex {
     return entries.size();
   }
 
+  /** Every test that carries an id, in the order they were read. */
+  List<Entry> entries() {
+    return entries;
+  }
+
   /**
    * Reads every test source of the SDK under {@code root}.
    *
@@ -410,6 +434,7 @@ public final class TestIdIndex {
       String id = metadata.group(1);
       List<String> names = new ArrayList<>();
       Set<String> displayNames = new TreeSet<>();
+      List<String> shownNames = new ArrayList<>();
       int at;
       if (style.nameBefore()) {
         int index = -1;
@@ -438,6 +463,7 @@ public final class TestIdIndex {
           while (m.find()) {
             String shown = joinLiterals(m.group(1));
             names.add(shown);
+            shownNames.add(shown);
             displayNames.add(key(shown));
           }
         }
@@ -458,9 +484,16 @@ public final class TestIdIndex {
       } else {
         scope = nearestScope(style.scope(), text, at);
       }
+      String suite = JVM.contains(language) ? binaryClass : fileStem;
+      if (!JVM.contains(language) && scope != null) {
+        suite = scope + " " + fileStem;
+      }
       scopes.add(scope == null ? "" : BehaviourId.squash(scope));
       scopes.add(BehaviourId.squash(fileStem));
-      entries.add(new Entry(id, keys, scopes, displayNames, binaryClass));
+      List<String> reported = shownNames.isEmpty() ? names : shownNames;
+      entries.add(
+          new Entry(
+              id, keys, scopes, displayNames, reported, suite == null ? "" : suite, binaryClass));
     }
     return entries;
   }
@@ -624,11 +657,24 @@ public final class TestIdIndex {
    * Whether the class a JVM report names is the class the declaration sits in. The reported suite
    * is the binary name of the test's class, {@code package.Outer$Inner}, and the declaration's
    * binary name is built the same way, so a method of {@code Outer$Inner} never takes the id of a
-   * method of {@code Outer$Other}. A test that is not in a class is not constrained.
+   * method of {@code Outer$Other}. A Kotlin {@code @Nested inner class} is the one exception: its
+   * report names the outermost class ({@code package.Outer}), so a nested declaration also
+   * matches that name, and an ambiguity between the nested and the outer test is reported rather
+   * than guessed. A test that is not in a class is not constrained.
    */
   private static boolean fromClass(Entry entry, String suite) {
     String binary = entry.binaryClass();
-    return binary == null || suite.trim().equals(binary);
+    if (binary == null) {
+      return true;
+    }
+    String reported = suite.trim();
+    return reported.equals(binary) || reported.equals(outermostClass(binary));
+  }
+
+  /** The binary name without its nesting: {@code package.Outer} for {@code package.Outer$Inner}. */
+  private static String outermostClass(String binary) {
+    int nested = binary.indexOf('$');
+    return nested < 0 ? binary : binary.substring(0, nested);
   }
 
   /** The part of a binary name after its last package dot or nesting {@code $}. */

@@ -6,10 +6,26 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
+@ResourceLock(value = "generated-csharp", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-dart", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-elixir", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-go", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-java", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-kotlin", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-node", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-php", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-python", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-ruby", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-rust", mode = ResourceAccessMode.READ)
+@ResourceLock(value = "generated-swift", mode = ResourceAccessMode.READ)
 @SuppressWarnings("NullAway.Init")
 class TestIdIndexTest {
 
@@ -87,6 +103,12 @@ class TestIdIndexTest {
                 + "  end\nend\n",
             "Elixir.RetryTest",
             "test retries retries on 503"));
+
+  /** The golden SDK of every language whose tests carry a behaviour id. */
+  private static final List<String> GOLDEN_LANGUAGES =
+      List.of(
+          "java", "kotlin", "csharp", "php", "python", "ruby", "node", "dart", "go", "rust", "swift",
+          "elixir");
 
   @Test
   void shouldReadTheIdFromTheMetadataOfEveryLanguage() {
@@ -340,5 +362,60 @@ class TestIdIndexTest {
             "package p;\n// class Ghost {\nclass Real {\n  @DisplayName(\"a class range\") void m() {}\n}\n");
 
     assertThat(TestIdIndex.jvmBinaryName(masked, masked.indexOf("void m"))).isEqualTo("p.Real");
+  }
+
+  @Test
+  void shouldResolveTheIdsOfTheKotlinTestsOfAnInnerClassInTheGoldenSdk() throws IOException {
+    Path golden =
+        Path.of(
+            "src/spec/resources/generated/kotlin/src/test/kotlin/com/example/petstore/ApiExceptionTest.kt");
+    TestIdIndex index =
+        new TestIdIndex(TestIdIndex.read("kotlin", "ApiExceptionTest", Files.readString(golden)));
+    String suite = "com.example.petstore.ApiExceptionTest";
+
+    assertThat(
+            index.lookup(
+                    suite,
+                    "a URL written into diagnostics keeps scheme, host, port and path and drops query,"
+                        + " userinfo and fragment[jvm]")
+                .id())
+        .contains("errors077");
+    assertThat(
+            index.lookup(suite, "a transport failure message never shows the query string of the request URL[jvm]")
+                .id())
+        .contains("errors078");
+    assertThat(
+            index.lookup(
+                    suite,
+                    "an error built without an HTTP response reports a status code of zero by default[jvm]")
+                .id())
+        .contains("errors084");
+  }
+
+  @Test
+  void everyGoldenTestDeclarationResolvesToItsOwnIdThroughTheReportMatch() {
+    List<String> problems = new ArrayList<>();
+    for (String language : GOLDEN_LANGUAGES) {
+      TestIdIndex index =
+          TestIdIndex.scan(language, Path.of("src/spec/resources/generated", language));
+      if (index.size() == 0) {
+        problems.add(language + ": no test carries an id");
+      }
+      for (TestIdIndex.Entry entry : index.entries()) {
+        String suite = entry.suite();
+        if (language.equals("kotlin") && suite.contains("$")) {
+          suite = suite.substring(0, suite.indexOf('$'));
+        }
+        for (String name : entry.names()) {
+          TestIdIndex.Lookup lookup = index.lookup(suite, name);
+          if (!lookup.ambiguous().isEmpty() || !lookup.id().equals(Optional.of(entry.id()))) {
+            problems.add(
+                language + " " + entry.id() + " reported as \"" + name + "\" in \"" + suite
+                    + "\" resolves to " + lookup.id() + " " + lookup.ambiguous());
+          }
+        }
+      }
+    }
+    assertThat(problems).isEmpty();
   }
 }
