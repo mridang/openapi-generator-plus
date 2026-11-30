@@ -340,6 +340,22 @@ describe TelemetryCallHook do
     _(point.attributes).must_equal telemetry.spans.first.attributes
   end
 
+  # bhv: clock001
+  it 'a failed call reports the duration measured on the injected clock' do
+    clock = FakeClock.new(1000.0)
+    telemetry = RecipeTelemetry.new(clock: clock)
+    client = RecipeClient.new do
+      clock.advance(0.25)
+      Petstore::Client::ApiHttpResponse.new(status_code: 500, body: '{}', headers: { 'content-type' => 'application/json' })
+    end
+
+    _ { api_for(client, telemetry.hook).call('/items/7') }.must_raise Petstore::Client::Errors::ApiError
+
+    point = telemetry.metric('http.client.request.duration').data_points.first
+    _(point.count).must_equal 1
+    _(point.sum).must_be_close_to 0.25, 1e-9
+  end
+
   # bhv: telemetry010
   it 'the instrumentation scope is named after the published package and carries the SDK version' do
     telemetry = RecipeTelemetry.new
