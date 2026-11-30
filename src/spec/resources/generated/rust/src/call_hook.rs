@@ -427,20 +427,19 @@ mod tests {
         scope.finish(&result);
 
         assert_eq!(Some(Duration::from_millis(250)), *seen.lock().unwrap());
-    }
 
-    #[test]
-    fn a_call_dropped_before_it_finishes_is_timed_on_the_client_clock_too() {
-        let (clock, dyn_clock) = fake_clock();
-        let seen = Arc::new(Mutex::new(None));
-        let hook: Arc<dyn CallHook> = Arc::new(Timed(seen.clone()));
-        let mut scope = CallScope::new();
+        let dropped_seen = Arc::new(Mutex::new(None));
+        let dropped_hook: Arc<dyn CallHook> = Arc::new(Timed(dropped_seen.clone()));
+        let mut dropped_scope = CallScope::new();
 
-        scope.begin(Some(&hook), &mut HashMap::new(), &dyn_clock, info);
+        dropped_scope.begin(Some(&dropped_hook), &mut HashMap::new(), &dyn_clock, info);
         clock.advance(Duration::from_millis(100));
-        drop(scope);
+        drop(dropped_scope);
 
-        assert_eq!(Some(Duration::from_millis(100)), *seen.lock().unwrap());
+        assert_eq!(
+            Some(Duration::from_millis(100)),
+            *dropped_seen.lock().unwrap()
+        );
     }
 
     #[test]

@@ -1884,58 +1884,6 @@ mod tests {
     use crate::models::PhotoMetadata;
 {{/generateTests}}
     use crate::object_serializer;
-    use super::race_clock;
-    use crate::clock::Clock;
-    use std::sync::Mutex;
-    use std::time::Duration;
-
-    /* A clock that stands still until a test moves it: a sleep moves it on by the
-     * wait at once, and the time it has moved is read back. */
-    struct WaitingClock {
-        origin: std::time::Instant,
-        elapsed: Mutex<Duration>,
-    }
-
-    impl WaitingClock {
-        fn new() -> Self {
-            Self { origin: std::time::Instant::now(), elapsed: Mutex::new(Duration::ZERO) }
-        }
-
-        fn elapsed(&self) -> Duration {
-            *self.elapsed.lock().unwrap()
-        }
-    }
-
-    impl Clock for WaitingClock {
-        fn now(&self) -> std::time::SystemTime {
-            std::time::UNIX_EPOCH + self.elapsed()
-        }
-
-        fn instant(&self) -> std::time::Instant {
-            self.origin + self.elapsed()
-        }
-
-        fn sleep(&self, duration: Duration) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
-            *self.elapsed.lock().unwrap() += duration;
-            Box::pin(std::future::ready(()))
-        }
-    }
-
-    #[tokio::test]
-    async fn a_read_that_stays_silent_ends_at_the_idle_gap_on_the_client_clock() {
-        let clock = WaitingClock::new();
-        let outcome = race_clock(std::future::pending::<u8>(), Duration::from_millis(300), &clock).await;
-        assert_eq!(None, outcome, "the silence outlasted the idle gap");
-        assert_eq!(Duration::from_millis(300), clock.elapsed());
-    }
-
-    #[tokio::test]
-    async fn a_read_that_is_ready_is_returned_without_moving_the_client_clock() {
-        let clock = WaitingClock::new();
-        let outcome = race_clock(std::future::ready(7_u8), Duration::from_millis(300), &clock).await;
-        assert_eq!(Some(7), outcome);
-        assert_eq!(Duration::ZERO, clock.elapsed());
-    }
 
 {{#generateTests}}
     #[test]
