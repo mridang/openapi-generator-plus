@@ -108,7 +108,7 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ConfigurationTest",
-                "class ConfigurationTest {\n  @Test\n  @Tag(\"config007\")\n"
+                "package com.example;\n\nclass ConfigurationTest {\n  @Test\n  @Tag(\"config007\")\n"
                     + "  void builderIsFluent() {}\n}\n"));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
@@ -140,12 +140,12 @@ class ParityReportParserTest {
         TestIdIndex.read(
             "java",
             "BasicAuthTest",
-            "class BasicAuthTest {\n  @Tag(\"authbasic006\")\n  void redactsSecret() {}\n}\n"));
+            "package com.example;\n\nclass BasicAuthTest {\n  @Tag(\"authbasic006\")\n  void redactsSecret() {}\n}\n"));
     entries.addAll(
         TestIdIndex.read(
             "java",
             "BearerAuthTest",
-            "class BearerAuthTest {\n  @Tag(\"authbearer006\")\n  void redactsSecret() {}\n}\n"));
+            "package com.example;\n\nclass BearerAuthTest {\n  @Tag(\"authbearer006\")\n  void redactsSecret() {}\n}\n"));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, new TestIdIndex(entries));
 
@@ -165,7 +165,7 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ConfigurationTest",
-                "class ConfigurationTest {\n  @Tag(\"config007\")\n  void builderIsFluent() {}\n"
+                "package com.example;\n\nclass ConfigurationTest {\n  @Tag(\"config007\")\n  void builderIsFluent() {}\n"
                     + "  @Tag(\"config008\")\n  void builderIsFluent() {}\n}\n"));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
@@ -206,7 +206,7 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ObjectSerializerTest",
-                "class ObjectSerializerTest {\n  class DeserializationErrorWrappingTests {\n"
+                "package com.example;\n\nclass ObjectSerializerTest {\n  class DeserializationErrorWrappingTests {\n"
                     + "    @Tag(\"serializationobject021\")\n"
                     + "    void anAbsoluteURIIsAcceptedVerbatim(String uri) {}\n  }\n}\n"));
 
@@ -239,7 +239,7 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "SerializerTest",
-                "class SerializerTest {\n  class FirstTests {\n    @Tag(\"serialization001\")\n"
+                "package com.example;\n\nclass SerializerTest {\n  class FirstTests {\n    @Tag(\"serialization001\")\n"
                     + "    void sameName() {}\n  }\n  class SecondTests {\n"
                     + "    @Tag(\"serialization002\")\n    void sameName() {}\n  }\n}\n"));
 
@@ -247,6 +247,101 @@ class ParityReportParserTest {
 
     assertThat(summary.ids().values())
         .containsExactlyInAnyOrder("serialization001", "serialization002");
+    assertThat(summary.errors()).isEmpty();
+  }
+
+  @Test
+  void shouldRecordTheIdOfAJavaTestWhosePackageQualifiedClassNameTheReportNames() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.petstore.ApiExceptionTest'>"
+            + "<testcase classname='com.example.petstore.ApiExceptionTest'"
+            + " name='a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError'/>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ApiExceptionTest",
+                "package com.example.petstore;\n\nclass ApiExceptionTest {\n  @Test\n"
+                    + "  @Tag(\"misc023\")\n  @DisplayName(\"a 5 xx status with no specific class is a"
+                    + " generic server error other statuses a generic error\")\n"
+                    + "  void a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {}\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
+
+    assertThat(summary.ids())
+        .containsExactly(
+            Map.entry(
+                ParitySummary.qualify(
+                    "com.example.petstore.ApiExceptionTest",
+                    "a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError"),
+                "misc023"));
+    assertThat(summary.errors()).isEmpty();
+  }
+
+  @Test
+  void shouldRecordTheIdOfAKotlinTestWhoseReportedNameCarriesTheJvmSuffix() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.petstore.ApiExceptionTest'>"
+            + "<testcase classname='com.example.petstore.ApiExceptionTest'"
+            + " name='a 5xx status with no specific class is a generic server error other statuses"
+            + " a generic error[jvm]'/>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "kotlin",
+                "ApiExceptionTest",
+                "package com.example.petstore\n\nclass ApiExceptionTest {\n    @Test\n"
+                    + "    @Tag(\"misc023\")\n    @DisplayName(\"a 5 xx status with no specific class is a"
+                    + " generic server error other statuses a generic error\")\n"
+                    + "    fun a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {\n    }\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("kotlin", reports, 1L, index);
+
+    assertThat(summary.ids())
+        .containsExactly(
+            Map.entry(
+                ParitySummary.qualify(
+                    "com.example.petstore.ApiExceptionTest",
+                    "a 5xx status with no specific class is a generic server error other statuses"
+                        + " a generic error[jvm]"),
+                "misc023"));
+    assertThat(summary.errors()).isEmpty();
+  }
+
+  @Test
+  void shouldRecordTheIdOfEachNestedJavaClassWhoseDisplayNameMentionsAClass() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.petstore.ObjectSerializerTest$DefaultTests'>"
+            + "<testcase classname='com.example.petstore.ObjectSerializerTest$DefaultTests'"
+            + " name='keepsValues'/>"
+            + "</testsuite>");
+    write(
+        "TEST-b.xml",
+        "<testsuite name='com.example.petstore.ObjectSerializerTest$NativeValueFormatTests'>"
+            + "<testcase classname='com.example.petstore.ObjectSerializerTest$NativeValueFormatTests'"
+            + " name='keepsValues'/>"
+            + "</testsuite>");
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ObjectSerializerTest",
+                "package com.example.petstore;\n\nclass ObjectSerializerTest {\n"
+                    + "  class DefaultTests {\n    @Tag(\"serialization003\")\n"
+                    + "    @DisplayName(\"a value that is not a class is kept\")\n"
+                    + "    void keepsValues() {}\n  }\n"
+                    + "  class NativeValueFormatTests {\n    @Tag(\"serialization004\")\n"
+                    + "    void keepsValues() {}\n  }\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
+
+    assertThat(summary.ids().values())
+        .containsExactlyInAnyOrder("serialization003", "serialization004");
     assertThat(summary.errors()).isEmpty();
   }
 }

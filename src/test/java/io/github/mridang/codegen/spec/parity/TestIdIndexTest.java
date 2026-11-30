@@ -20,13 +20,13 @@ class TestIdIndexTest {
       List.of(
         List.of(
             "java",
-            "class RetryTest {\n  @Test\n  @Tag(\"transport014\")\n"
+            "package com.example;\n\nclass RetryTest {\n  @Test\n  @Tag(\"transport014\")\n"
                 + "  @DisplayName(\"retries on 503\")\n  void retriesOn503() {}\n}\n",
             "com.example.RetryTest",
             "retriesOn503()"),
         List.of(
             "kotlin",
-            "class RetryTest {\n  @Test\n  @Tag(\"transport014\")\n  @DisplayName(\n"
+            "package com.example\n\nclass RetryTest {\n  @Test\n  @Tag(\"transport014\")\n  @DisplayName(\n"
                 + "    \"retries on \" +\n      \"503\",\n  )\n  fun retriesWhenUnavailable() {}\n}\n",
             "com.example.RetryTest",
             "retries on 503[jvm]"),
@@ -248,5 +248,97 @@ class TestIdIndexTest {
     assertThat(index.lookup("SerializerTest$QueryTests", "returnsTheString()").id()).isEmpty();
     assertThat(index.lookup("SerializerTest$PathTests", "returnsTheString()").id())
         .contains("paths001");
+  }
+
+  @Test
+  void shouldMatchAJavaTestByThePackageQualifiedBinaryNameTheReportNames() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ApiExceptionTest",
+                "package com.example.petstore;\n\nclass ApiExceptionTest {\n  @Test\n"
+                    + "  @Tag(\"misc023\")\n  @DisplayName(\"a 5 xx status with no specific class is a"
+                    + " generic server error other statuses a generic error\")\n"
+                    + "  void a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {}\n}\n"));
+
+    assertThat(
+            index.lookup(
+                    "com.example.petstore.ApiExceptionTest",
+                    "a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError")
+                .id())
+        .contains("misc023");
+    assertThat(
+            index.lookup(
+                    "com.example.petstore.ApiExceptionTest",
+                    "a 5 xx status with no specific class is a generic server error other statuses a generic error")
+                .id())
+        .contains("misc023");
+  }
+
+  @Test
+  void shouldNotMatchAJavaTestWhosePackageIsNotTheReportedOne() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ApiExceptionTest",
+                "package com.example.petstore;\n\nclass ApiExceptionTest {\n  @Test\n"
+                    + "  @Tag(\"misc023\")\n  void keepsACause() {}\n}\n"));
+
+    assertThat(index.lookup("com.example.ApiExceptionTest", "keepsACause()").id()).isEmpty();
+  }
+
+  @Test
+  void shouldMatchAKotlinTestWhoseReportedNameCarriesTheJvmSuffix() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "kotlin",
+                "ApiExceptionTest",
+                "package com.example.petstore\n\nclass ApiExceptionTest {\n    @Test\n"
+                    + "    @Tag(\"misc023\")\n    @DisplayName(\"a 5 xx status with no specific class is a"
+                    + " generic server error other statuses a generic error\")\n"
+                    + "    fun a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {\n    }\n}\n"));
+
+    assertThat(
+            index.lookup(
+                    "com.example.petstore.ApiExceptionTest",
+                    "a 5xx status with no specific class is a generic server error other statuses a generic error[jvm]")
+                .id())
+        .contains("misc023");
+  }
+
+  @Test
+  void shouldMatchEachNestedJavaClassByItsPackageQualifiedBinaryName() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "java",
+                "ObjectSerializerTest",
+                "package com.example.petstore;\n\nclass ObjectSerializerTest {\n"
+                    + "  class DefaultTests {\n    @Tag(\"serialization003\")\n"
+                    + "    @DisplayName(\"a value that is not a class is kept\")\n"
+                    + "    void keepsValues() {}\n  }\n"
+                    + "  class NativeValueFormatTests {\n    @Tag(\"serialization004\")\n"
+                    + "    void keepsValues() {}\n  }\n}\n"));
+
+    assertThat(
+            index.lookup("com.example.petstore.ObjectSerializerTest$NativeValueFormatTests", "keepsValues()")
+                .id())
+        .contains("serialization004");
+    assertThat(
+            index.lookup("com.example.petstore.ObjectSerializerTest$DefaultTests", "keepsValues()")
+                .id())
+        .contains("serialization003");
+  }
+
+  @Test
+  void shouldIgnoreAClassKeywordInsideAStringOrComment() {
+    String masked =
+        TestIdIndex.maskLiterals(
+            "package p;\n// class Ghost {\nclass Real {\n  @DisplayName(\"a class range\") void m() {}\n}\n");
+
+    assertThat(TestIdIndex.jvmBinaryName(masked, masked.indexOf("void m"))).isEqualTo("p.Real");
   }
 }

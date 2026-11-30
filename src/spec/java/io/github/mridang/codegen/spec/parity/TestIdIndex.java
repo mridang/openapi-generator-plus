@@ -69,10 +69,10 @@ public final class TestIdIndex {
     private final List<String> keys;
     private final List<String> scopes;
     private final Set<String> displays;
-    private final boolean exactScope;
+    @Nullable private final String binaryClass;
 
     Entry(String id, List<String> keys, List<String> scopes) {
-      this(id, keys, scopes, Set.of(), false);
+      this(id, keys, scopes, Set.of(), null);
     }
 
     Entry(
@@ -80,20 +80,22 @@ public final class TestIdIndex {
         List<String> keys,
         List<String> scopes,
         Set<String> displays,
-        boolean exactScope) {
+        @Nullable String binaryClass) {
       this.id = id;
       this.keys = List.copyOf(keys);
       this.scopes = List.copyOf(scopes);
       this.displays = Set.copyOf(displays);
-      this.exactScope = exactScope;
+      this.binaryClass = binaryClass;
     }
 
     /**
-     * Whether the test may only match a report from its own enclosing class: a JVM test declared
-     * in a nested class is not the same test as a method of that name in a sibling class.
+     * The binary name of the JVM class the test is declared in, {@code package.Outer$Inner}, or
+     * null for a test that is not in a class (or is not a JVM test). A JVM report names the test's
+     * class by this name, so a report only matches a test declared in that very class.
      */
-    boolean exactScope() {
-      return exactScope;
+    @Nullable
+    String binaryClass() {
+      return binaryClass;
     }
 
     /** The keys that come from a display name rather than the declared identifier. */
@@ -198,6 +200,13 @@ public final class TestIdIndex {
   private static final Set<String> JVM = Set.of("java", "kotlin");
 
   private static final Pattern JVM_SCOPE = Pattern.compile("\\b(?:class|object|struct)\\s+(\\w+)");
+
+  private static final Pattern JVM_PACKAGE =
+      Pattern.compile("^\\s*package\\s+([\\w.]+)", Pattern.MULTILINE);
+
+  /** The type declarations and the braces and semicolons that open and close their bodies. */
+  private static final Pattern JVM_TYPE_OR_BRACE =
+      Pattern.compile("\\b(?:class|object|interface|enum)\\s+(\\w+)|([{};])");
 
   private static final Map<String, Style> STYLES =
       Map.ofEntries(
@@ -385,6 +394,7 @@ public final class TestIdIndex {
     if (style == null) {
       return List.of();
     }
+    String masked = JVM.contains(language) ? maskLiterals(text) : text;
     List<Entry> entries = new ArrayList<>();
     List<Integer> starts = new ArrayList<>();
     List<String> before = new ArrayList<>();
@@ -440,10 +450,17 @@ public final class TestIdIndex {
         }
       }
       List<String> scopes = new ArrayList<>();
-      String scope = nearestScope(style.scope(), text, at);
+      String binaryClass = null;
+      String scope;
+      if (JVM.contains(language)) {
+        binaryClass = jvmBinaryName(masked, at);
+        scope = binaryClass == null ? null : simpleName(binaryClass);
+      } else {
+        scope = nearestScope(style.scope(), text, at);
+      }
       scopes.add(scope == null ? "" : BehaviourId.squash(scope));
       scopes.add(BehaviourId.squash(fileStem));
-      entries.add(new Entry(id, keys, scopes, displayNames, JVM.contains(language)));
+      entries.add(new Entry(id, keys, scopes, displayNames, binaryClass));
     }
     return entries;
   }
@@ -556,7 +573,7 @@ public final class TestIdIndex {
     String context = BehaviourId.squash(suite + " " + name);
     List<Candidate> candidates = new ArrayList<>();
     for (Entry entry : entries) {
-      if (entry.exactScope() && !fromClass(entry, suite)) {
+      if (!fromClass(entry, suite)) {
         continue;
       }
       int best = -1;
@@ -605,17 +622,101 @@ public final class TestIdIndex {
 
   /**
    * Whether the class a JVM report names is the class the declaration sits in. The reported suite
-   * is the binary name of the test's class, {@code Outer$Inner}; only its last segment is the
-   * declaring class, so a method of {@code Inner} never takes the id of a method of {@code Other}.
+   * is the binary name of the test's class, {@code package.Outer$Inner}, and the declaration's
+   * binary name is built the same way, so a method of {@code Outer$Inner} never takes the id of a
+   * method of {@code Outer$Other}. A test that is not in a class is not constrained.
    */
   private static boolean fromClass(Entry entry, String suite) {
-    String declared = entry.scopes().get(0);
-    String name = suite.trim();
-    String simple = name.substring(Math.max(name.lastIndexOf('$'), name.lastIndexOf('.')) + 1);
-    if (declared.isEmpty() || simple.isEmpty()) {
-      return true;
+    String binary = entry.binaryClass();
+    return binary == null || suite.trim().equals(binary);
+  }
+
+  /** The part of a binary name after its last package dot or nesting {@code $}. */
+  private static String simpleName(String binary) {
+    return binary.substring(Math.max(binary.lastIndexOf('$'), binary.lastIndexOf('.')) + 1);
+  }
+
+  /**
+   * The source with every comment and string literal blanked out, keeping every offset and every
+   * line break, so that a keyword in a display name ("a class range") is never read as code.
+   */
+  static String maskLiterals(String text) {
+    StringBuilder out = new StringBuilder(text);
+    int n = text.length();
+    int i = 0;
+    while (i < n) {
+      int end;
+      if (text.startsWith("//", i)) {
+        end = text.indexOf('\n', i);
+        end = end < 0 ? n : end;
+      } else if (text.startsWith("/*", i)) {
+        end = text.indexOf("*/", i + 2);
+        end = end < 0 ? n : end + 2;
+      } else if (text.startsWith("\"\"\"", i)) {
+        end = text.indexOf("\"\"\"", i + 3);
+        end = end < 0 ? n : end + 3;
+      } else if (text.charAt(i) == '"' || text.charAt(i) == '\'') {
+        end = literalEnd(text, i);
+      } else {
+        i++;
+        continue;
+      }
+      for (int k = i; k < end; k++) {
+        if (out.charAt(k) != '\n') {
+          out.setCharAt(k, ' ');
+        }
+      }
+      i = end;
     }
-    return BehaviourId.squash(simple).equals(declared);
+    return out.toString();
+  }
+
+  /** Where the quoted literal that opens at {@code start} ends, after its closing quote. */
+  private static int literalEnd(String text, int start) {
+    char quote = text.charAt(start);
+    int j = start + 1;
+    while (j < text.length() && text.charAt(j) != quote && text.charAt(j) != '\n') {
+      j += text.charAt(j) == '\\' ? 2 : 1;
+    }
+    return j < text.length() && text.charAt(j) == quote ? j + 1 : Math.min(j, text.length());
+  }
+
+  /**
+   * The binary name of the JVM class that encloses offset {@code at} in a masked source: the
+   * package, then each enclosing class joined by {@code $}, as the JUnit report names it. Null when
+   * no class encloses the offset.
+   */
+  @Nullable
+  static String jvmBinaryName(String masked, int at) {
+    Matcher pkg = JVM_PACKAGE.matcher(masked);
+    String prefix = pkg.find() ? pkg.group(1) + "." : "";
+    Matcher m = JVM_TYPE_OR_BRACE.matcher(masked);
+    m.region(0, at);
+    List<String> classes = new ArrayList<>();
+    List<Integer> depths = new ArrayList<>();
+    String pending = null;
+    int depth = 0;
+    while (m.find()) {
+      if (m.group(1) != null) {
+        pending = m.group(1);
+      } else if ("{".equals(m.group(2))) {
+        depth++;
+        if (pending != null) {
+          classes.add(pending);
+          depths.add(depth);
+          pending = null;
+        }
+      } else if ("}".equals(m.group(2))) {
+        if (!depths.isEmpty() && depths.get(depths.size() - 1) == depth) {
+          depths.remove(depths.size() - 1);
+          classes.remove(classes.size() - 1);
+        }
+        depth--;
+      } else {
+        pending = null;
+      }
+    }
+    return classes.isEmpty() ? null : prefix + String.join("$", classes);
   }
 
   /** The id a reported test resolved to, or the ids it could not choose between. */
