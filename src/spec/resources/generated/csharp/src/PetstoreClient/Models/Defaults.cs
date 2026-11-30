@@ -212,7 +212,10 @@ public record Defaults
 
     [JsonPropertyName("modes")]
     public List<ModesEnum>? Modes { get; init; } =
-    [global::PetstoreClient.Models.ModesEnum.Low, global::PetstoreClient.Models.ModesEnum.High];
+    [
+        global::PetstoreClient.Models.Defaults.ModesEnum.Low,
+        global::PetstoreClient.Models.Defaults.ModesEnum.High,
+    ];
 
     [JsonPropertyName("amounts")]
     public List<decimal>? Amounts { get; init; } = [1.5m, 2.25m];

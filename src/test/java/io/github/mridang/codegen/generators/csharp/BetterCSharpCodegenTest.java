@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenMediaType;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
 
 class BetterCSharpCodegenTest {
@@ -222,5 +223,28 @@ class BetterCSharpCodegenTest {
     final ReservedWordProbe codegen = new ReservedWordProbe();
     assertThat(codegen.isReserved("record")).isFalse();
     assertThat(codegen.isReserved("volatile")).isTrue();
+  }
+
+  @Test
+  void anInlineEnumArrayDefaultNamesTheMemberThroughItsNestedEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+
+    final CodegenModel model = codegen.fromModel("Defaults", defaults);
+
+    assertThat(model.vars.get(0).defaultValue)
+        .isEqualTo(
+            "[global::OpenApi.Models.Defaults.ModesEnum.Low,"
+                + " global::OpenApi.Models.Defaults.ModesEnum.High]");
   }
 }
