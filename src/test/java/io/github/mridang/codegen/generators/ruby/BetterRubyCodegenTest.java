@@ -294,4 +294,28 @@ class BetterRubyCodegenTest {
     org.junit.jupiter.api.Assertions.assertTrue(
         property.defaultValue.startsWith("[Defaults::ModesEnum::"), property.defaultValue);
   }
+
+  @Test
+  void anInlineEnumArrayKeepsTheScalarTypeOfItsMembers() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterRubyCodegen codegen = new BetterRubyCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "String", property.vendorExtensions.get("enumMemberType"));
+  }
 }
+

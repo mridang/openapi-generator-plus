@@ -9,12 +9,12 @@ module Petstore::Client::Models
       def self.validate!: (String?) -> String?
     end
     class ModesEnum
-      LOW: Array<String>
-      MEDIUM: Array<String>
-      HIGH: Array<String>
-      VALUES: Array[Array<String>]
-      def self.all_vars: () -> Array[Array<String>]
-      def self.validate!: (Array<String>?) -> Array<String>?
+      LOW: String
+      MEDIUM: String
+      HIGH: String
+      VALUES: Array[String]
+      def self.all_vars: () -> Array[String]
+      def self.validate!: (String?) -> String?
     end
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]

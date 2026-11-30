@@ -1239,7 +1239,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         super.postProcessModelProperty(model, property);
         if (markInlineEnumArray(model, property) != null) {
             /* The enum's members keep the scalar type; the property is the array. */
-            property.vendorExtensions.put("enumMemberType", property.dataType);
+            property.vendorExtensions.put("enumMemberType", property.items.dataType);
             property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
                     ? "Set<" : "Array<") + model.classname + "::" + property.enumName + ">";
         }
