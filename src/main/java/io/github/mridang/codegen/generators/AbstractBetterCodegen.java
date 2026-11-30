@@ -2352,6 +2352,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Marks an enum property for emission as its own enum class ({@code enumClass}) and, when the
+     * property is an array whose elements are an inline enum, takes the array off the enum path:
+     * the property stops being an enum (its field and codec are the container ones) and the
+     * model's enum class is named by the returned type. The language then sets the container
+     * type and the item flags it needs.
+     *
+     * @return the enum class the array's elements name, or {@code null} when no array was typed
+     */
+    @Nullable
+    protected final String markInlineEnumArray(
+            final CodegenModel model, final CodegenProperty property) {
+        if (!property.isEnum) {
+            return null;
+        }
+        property.vendorExtensions.put("enumClass", true);
+        model.hasEnums = true;
+        final CodegenProperty items = property.items;
+        if (!property.isContainer || items == null || items.allowableValues == null
+                || property.enumName == null) {
+            return null;
+        }
+        if (property.allowableValues == null) {
+            property.allowableValues = items.allowableValues;
+        }
+        property.isEnum = false;
+        return model.classname + property.enumName;
+    }
+
+    /**
      * Whether the language types an array of an inline enum as a list of that enum, so an element
      * default can name its member. A language whose array is typed as one enum keeps the default
      * dropped until that typing is fixed (D225).

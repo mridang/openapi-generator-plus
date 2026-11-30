@@ -785,6 +785,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return enumType + "." + member;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        return currentModelClassname() + items.datatypeWithEnum;
+    }
+
     /** A {@code date} is a plain string in this SDK, so its default is the text. */
     @Override
     protected String formatDateDefault(final java.time.LocalDate date) {
@@ -2695,6 +2707,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             org.openapitools.codegen.CodegenModel model,
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+        /* An array of an inline enum is typed Array<Model...Enum>, the enum the model exports. */
+        final String enumType = markInlineEnumArray(model, property);
+        if (enumType != null) {
+            property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
+                    ? "Set<" : "Array<") + enumType + ">";
+        }
         if ("time".equals(property.dataFormat)) {
             property.vendorExtensions.put("isTimeFormat", true);
         }

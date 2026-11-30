@@ -132,7 +132,10 @@ export class Defaults {
     new Category({ id: 1, name: "first" }),
   ];
   @Expose({ name: "modes" })
-  readonly modes?: DefaultsModesEnum;
+  readonly modes?: Array<DefaultsModesEnum> = [
+    DefaultsModesEnum.Low,
+    DefaultsModesEnum.High,
+  ];
   @Expose({ name: "amounts" })
   /* Each element of an array of decimals is a JSON number: decode keeps its
    * exact text (no float coercion) and rejects a quoted string. */
@@ -198,6 +201,9 @@ export class Defaults {
     }
     if (this.categories === undefined) {
       this.categories = [new Category({ id: 1, name: "first" })];
+    }
+    if (this.modes === undefined) {
+      this.modes = [DefaultsModesEnum.Low, DefaultsModesEnum.High];
     }
     if (Array.isArray(this.tags)) {
       this.tags = Object.freeze([...this.tags]) as typeof this.tags;
@@ -318,6 +324,13 @@ export class Defaults {
       !((this.dates as unknown) instanceof Set)
     ) {
       throw new TypeError(`dates must be an array, got ${typeof this.dates}`);
+    }
+    if (
+      this.modes != null &&
+      !Array.isArray(this.modes) &&
+      !((this.modes as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`modes must be an array, got ${typeof this.modes}`);
     }
     if (
       this.amounts != null &&
