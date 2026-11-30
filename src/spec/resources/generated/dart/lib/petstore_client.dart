@@ -14,6 +14,7 @@ export 'src/api/pet_api.dart';
 export 'src/api/problems_api.dart';
 export 'src/api/store_api.dart';
 export 'src/api_client.dart';
+export 'src/clock.dart';
 export 'src/api_http_response.dart';
 export 'src/api_result.dart';
 export 'src/api_stream_response.dart';

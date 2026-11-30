@@ -9,19 +9,20 @@
 package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
+import com.example.petstore.Clock;
+import com.example.petstore.SystemClock;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.OAuth2ServerException;
 import com.example.petstore.errors.OAuth2TokenException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.function.LongConsumer;
-import java.util.function.LongSupplier;
 import javax.annotation.Nullable;
 
 /**
@@ -60,10 +61,8 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
   private final List<String> scopes;
   private final OAuth2TokenManager tokenManager;
   private final ObjectMapper objectMapper = new ObjectMapper();
-  /* Waits the given number of seconds between polls; tests replace it so they do not wait. */
-  LongConsumer sleeper = OAuth2DeviceAuthorizationAuthenticator::sleepSeconds;
-  /* The monotonic clock, in nanoseconds, the expiry of a device code is measured with. */
-  LongSupplier monotonicNanos = System::nanoTime;
+  /* The clock the polling waits and the device code expiry are measured with. */
+  private volatile Clock clock = new SystemClock();
 
   /**
    * The answer of the device authorization endpoint (RFC 8628 section 3.2).
@@ -130,6 +129,7 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
   @Override
   public void setApiClient(ApiClient apiClient) {
     tokenManager.setApiClient(apiClient);
+    this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
   }
 
   /**
@@ -186,13 +186,13 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    */
   public void pollForToken(DeviceAuthorization authorization) {
     long interval = authorization.interval();
-    long started = monotonicNanos.getAsLong();
+    long started = clock.nanoTime();
     while (true) {
-      long elapsed = TimeUnit.NANOSECONDS.toSeconds(monotonicNanos.getAsLong() - started);
+      long elapsed = TimeUnit.NANOSECONDS.toSeconds(clock.nanoTime() - started);
       if (elapsed + interval > authorization.expiresIn()) {
         throw new OAuth2TokenException("Device authorization expired before the user approved it");
       }
-      sleeper.accept(interval);
+      waitSeconds(interval);
       Map<String, String> params = new LinkedHashMap<>();
       params.put("grant_type", DEVICE_CODE_GRANT);
       params.put("client_id", clientId);
@@ -254,9 +254,9 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     return node.asText();
   }
 
-  private static void sleepSeconds(long seconds) {
+  private void waitSeconds(long seconds) {
     try {
-      Thread.sleep(TimeUnit.SECONDS.toMillis(seconds));
+      clock.sleep(Duration.ofSeconds(seconds));
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new java.util.concurrent.CancellationException(

@@ -104,6 +104,8 @@ public class TransportOptionsTest
             null,
             null,
             new Dictionary<string, Func<byte[], byte[]>>(),
+            TimeProvider.System,
+            true,
             CancellationToken.None
         );
 

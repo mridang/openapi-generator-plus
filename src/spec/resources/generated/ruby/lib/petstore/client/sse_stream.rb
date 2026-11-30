@@ -54,12 +54,17 @@ module Petstore::Client
     #   off whatever the options say
     # @param method [String] the HTTP method, for errors
     # @param path [String] the request path, for errors
+    # @param clock [#now, #sleep, nil] the source of time for the reconnect wait and the
+    #   +Retry-After+ date; nil uses {SystemClock}
+    # @param jitter [Boolean] whether the reconnect wait has up to 25% of jitter taken off
     # @return [SseStream] the open stream
-    def self.open(opener:, decoder:, terminator:, options:, has_body:, method:, path:, single_use_body: false)
+    def self.open(opener:, decoder:, terminator:, options:, has_body:, method:, path:, single_use_body: false, clock: nil,
+                  jitter: true)
       given = options || StreamOptions.new
       last_event_id = given.last_event_id || ''
       first = connect_to(opener, last_event_id, method, path)
-      new(opener, decoder, terminator, given, has_body, single_use_body, method, path, first, last_event_id)
+      new(opener, decoder, terminator, given, has_body, single_use_body, method, path, first, last_event_id,
+          clock: clock, jitter: jitter)
     end
 
     # Sends the request and checks that the answer is an event stream.
@@ -102,7 +107,10 @@ module Petstore::Client
     private_class_method :new
 
     # @api private
-    def initialize(opener, decoder, terminator, options, has_body, single_use_body, method, path, first, last_event_id)
+    def initialize(opener, decoder, terminator, options, has_body, single_use_body, method, path, first, last_event_id,
+                   clock: nil, jitter: true)
+      @clock = clock || ::Petstore::Client::SystemClock.new
+      @jitter = jitter
       @opener = opener
       @decoder = decoder
       @terminator = terminator
@@ -243,7 +251,8 @@ module Petstore::Client
         raise exhausted(cause) if @max_reconnects.positive? && @consecutive >= @max_reconnects
 
         @consecutive += 1
-        pause(self.class.reconnect_wait_ms(@consecutive, @reconnect_delay, @server_retry, retry_after_of(cause), rand))
+        sample = @jitter ? rand : 0.0
+        pause(self.class.reconnect_wait_ms(@consecutive, @reconnect_delay, @server_retry, retry_after_of(cause), sample))
         begin
           @current = self.class.connect_to(@opener, @last_event_id, @method, @path)
           @parser = EventStream::SseParser.new(@current, @max_event_bytes, @last_event_id)
@@ -278,7 +287,7 @@ module Petstore::Client
       millis = if value.match?(/\A\d+\z/)
                  value.to_i * 1000
                else
-                 ((Time.httpdate(value) - Time.now) * 1000).to_i
+                 ((Time.httpdate(value) - @clock.now) * 1000).to_i
                end
       millis.negative? ? nil : [millis, RETRY_AFTER_CAP_MS].min
     rescue ArgumentError
@@ -286,7 +295,7 @@ module Petstore::Client
     end
 
     def pause(millis)
-      sleep(millis / 1000.0) if millis.positive?
+      @clock.sleep(millis / 1000.0) if millis.positive?
     end
 
     def finish

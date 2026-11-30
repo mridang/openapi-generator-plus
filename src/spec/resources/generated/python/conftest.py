@@ -1,3 +1,4 @@
+import datetime
 import importlib.util
 import os
 import socket
@@ -367,6 +368,43 @@ class RawServer:
                 sock.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
+
+
+class FakeClock:
+    """A hand-written clock that stands still until a test moves it.
+
+    It is passed to the client as its :class:`Clock`, so no test sleeps for real and
+    no test patches the time module. ``sleep`` records the wait and moves time on by it.
+    """
+
+    def __init__(self, start: float = 1_000_000.0) -> None:
+        self._seconds = start
+        self.sleeps: list = []
+
+    def set(self, seconds: float) -> None:
+        self._seconds = seconds
+
+    def advance(self, seconds: float) -> None:
+        self._seconds += seconds
+
+    def now(self) -> datetime.datetime:
+        return datetime.datetime.fromtimestamp(self._seconds, datetime.timezone.utc)
+
+    def monotonic(self) -> float:
+        return self._seconds
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self._seconds += seconds
+
+    async def asleep(self, seconds: float) -> None:
+        self.sleep(seconds)
+
+
+@pytest.fixture
+def fake_clock() -> FakeClock:
+    """A :class:`FakeClock` starting at a fixed epoch second."""
+    return FakeClock()
 
 
 @pytest.fixture

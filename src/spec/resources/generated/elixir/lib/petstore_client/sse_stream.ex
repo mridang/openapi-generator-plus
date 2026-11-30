@@ -62,7 +62,9 @@ defmodule PetstoreClient.SseStream do
   returns (`{:ok, %ApiResult{data: byte_stream}}` or `{:error, exception}`); `opts` are the
   settings of the call; `settings` holds `:decoder` (a function over the `data` text, or `nil`),
   `:terminator` (a `data` value that ends the stream, or `nil`), `:has_body` and `:single_use_body` (a body
-  that can be sent only once, which turns reconnecting off whatever `:max_reconnects` says).
+  that can be sent only once, which turns reconnecting off whatever `:max_reconnects` says), and
+  `:api_client`, whose clock times the reconnect wait and the `Retry-After` date and whose
+  `jitter` transport option says whether the wait has up to 25% of jitter taken off.
   """
   @spec open((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) ::
           {:ok, t()} | {:error, Exception.t()}
@@ -74,7 +76,9 @@ defmodule PetstoreClient.SseStream do
       terminator: Keyword.get(settings, :terminator),
       max_reconnects: max_reconnects(opts, settings),
       delay: Keyword.get(opts, :reconnect_delay) || 1000,
-      max_bytes: Keyword.get(opts, :max_event_bytes) || 1_048_576
+      max_bytes: Keyword.get(opts, :max_event_bytes) || 1_048_576,
+      clock: PetstoreClient.Clock.for_client(Keyword.get(settings, :api_client)),
+      jitter: jitter?(Keyword.get(settings, :api_client))
     }
 
     last_id = Keyword.get(opts, :last_event_id) || ""
@@ -296,17 +300,18 @@ defmodule PetstoreClient.SseStream do
 
       true ->
         attempt = state.consecutive + 1
+        sample = if config.jitter, do: :rand.uniform(), else: 0.0
 
         wait =
           EventStream.reconnect_wait(
             attempt,
             config.delay,
             EventStream.retry(state.parser),
-            retry_after(cause),
-            :rand.uniform()
+            retry_after(cause, config.clock),
+            sample
           )
 
-        if wait > 0, do: Process.sleep(wait)
+        if wait > 0, do: config.clock.sleep(wait)
         reconnected(state, stream, last_id, attempt)
     end
   end
@@ -360,12 +365,17 @@ defmodule PetstoreClient.SseStream do
     end
   end
 
-  defp retry_after(%{status_code: status, response_headers: headers})
+  defp retry_after(%{status_code: status, response_headers: headers}, clock)
        when status in [429, 502, 503, 504] and is_map(headers) do
-    PetstoreClient.Api.BaseApi.retry_after_ms(headers, DateTime.utc_now())
+    PetstoreClient.Api.BaseApi.retry_after_ms(headers, clock.now())
   end
 
-  defp retry_after(_cause), do: nil
+  defp retry_after(_cause, _clock), do: nil
+
+  defp jitter?(%{transport_options: %PetstoreClient.TransportOptions{jitter: jitter}}),
+    do: jitter != false
+
+  defp jitter?(_api_client), do: true
 
   defimpl Enumerable do
     def reduce(stream, acc, fun),

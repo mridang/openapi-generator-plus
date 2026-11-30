@@ -347,7 +347,7 @@ abstract class BaseApi {
         if (body != null && config.validateConstraints) {
             {{invokerPackage}}.ConstraintValidator.validate(body)
         }
-        val callStartedAt = System.nanoTime()
+        val callStartedAt = apiClient.clock.markNow()
         var url = resolveUrl(path)
 
         /* Three-state auth resolution:
@@ -386,7 +386,7 @@ abstract class BaseApi {
         }
         /* A deadline that the credential lookup already used up ends the call here, before the
          * transport is touched. */
-        if (callTimeout != null && (System.nanoTime() - callStartedAt) / 1_000_000L >= callTimeout) {
+        if (callTimeout != null && callStartedAt.elapsedNow().inWholeMilliseconds >= callTimeout) {
             throw {{invokerPackage}}.errors.NetworkTimeoutException(
                 "The call timed out before it was sent",
                 java.net.SocketTimeoutException("end-to-end timeout of $callTimeout ms exhausted"),
@@ -1052,7 +1052,7 @@ abstract class BaseApi {
         }
         return SseStream.open(
             opener, decoder, terminator, options, body != null, body is BodySource && !body.isReplayable,
-            method, requestPathOf(resolveUrl(path)),
+            method, requestPathOf(resolveUrl(path)), apiClient.clock, apiClient.jitter,
         )
     }
 

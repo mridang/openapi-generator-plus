@@ -96,16 +96,14 @@ public class OAuth2DeviceAuthorizationAuthenticator
         _scopes = [.. scopes];
     }
 
-    /* Waits between polls; tests replace it so they do not wait. */
-    internal Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
-
-    /* The monotonic clock, in milliseconds, the expiry of a device code is measured with. */
-    internal Func<long> MonotonicMilliseconds { get; set; } = () => Environment.TickCount64;
+    /* The clock the polling waits and the device code expiry are measured with: the client's clock once one is injected. */
+    private System.TimeProvider _timeProvider = System.TimeProvider.System;
 
     /// <inheritdoc/>
     public void SetApiClient(IApiClient apiClient)
     {
         _tokenManager.SetApiClient(apiClient);
+        _timeProvider = apiClient.TimeProvider;
     }
 
     /// <summary>
@@ -180,10 +178,10 @@ public class OAuth2DeviceAuthorizationAuthenticator
     {
         ArgumentNullException.ThrowIfNull(authorization);
         long interval = authorization.Interval;
-        long started = MonotonicMilliseconds();
+        long started = _timeProvider.GetTimestamp();
         while (true)
         {
-            long elapsed = (MonotonicMilliseconds() - started) / 1000L;
+            long elapsed = (long)_timeProvider.GetElapsedTime(started).TotalSeconds;
             if (elapsed + interval > authorization.ExpiresIn)
             {
                 throw new OAuth2TokenException(
@@ -191,7 +189,8 @@ public class OAuth2DeviceAuthorizationAuthenticator
                 );
             }
 
-            await Delay(TimeSpan.FromSeconds(interval), cancellationToken).ConfigureAwait(false);
+            await Task.Delay(TimeSpan.FromSeconds(interval), _timeProvider, cancellationToken)
+                .ConfigureAwait(false);
             Dictionary<string, string> parameters = new()
             {
                 ["grant_type"] = DeviceCodeGrant,

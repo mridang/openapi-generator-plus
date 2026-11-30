@@ -65,6 +65,7 @@ module Petstore::Client
           @refresh_url = refresh_url || token_url
           @scopes = scopes.freeze
           @token_manager = OAuth2TokenManager.new
+          @clock = ::Petstore::Client::SystemClock.new
         end
 
         # Drop the cached access token so the next request obtains a new one
@@ -82,6 +83,7 @@ module Petstore::Client
         # @return [void]
         def api_client=(client)
           @token_manager.api_client = client
+          @clock = ::Petstore::Client.clock_of(client)
         end
 
         # Ask the device authorization endpoint for a device code and a user
@@ -107,16 +109,16 @@ module Petstore::Client
         # @raise [::Petstore::Client::Errors::OAuth2TokenError] if the device code expires before the user approves it
         def poll_for_token(authorization)
           interval = authorization.interval
-          started = monotonic_now
+          started = @clock.monotonic
           params = {
             'grant_type' => DEVICE_CODE_GRANT_TYPE,
             'client_id' => @client_id,
             'device_code' => authorization.device_code
           }
           loop do
-            raise ::Petstore::Client::Errors::OAuth2TokenError, 'Device authorization expired before the user approved it' if monotonic_now - started + interval > authorization.expires_in
+            raise ::Petstore::Client::Errors::OAuth2TokenError, 'Device authorization expired before the user approved it' if @clock.monotonic - started + interval > authorization.expires_in
 
-            pause(interval)
+            @clock.sleep(interval)
             begin
               @token_manager.exchange(@token_url, params)
               @token_manager.mark_exchanged
@@ -151,16 +153,6 @@ module Petstore::Client
         alias to_s inspect
 
         private
-
-        # Wait +seconds+ between two polls. The tests replace it.
-        def pause(seconds)
-          sleep(seconds)
-        end
-
-        # A monotonic clock reading in seconds. The tests replace it.
-        def monotonic_now
-          Process.clock_gettime(Process::CLOCK_MONOTONIC)
-        end
 
         # A device authorization response that is not a JSON object, or lacks
         # a code or the verification URI, cannot be shown to the user. The

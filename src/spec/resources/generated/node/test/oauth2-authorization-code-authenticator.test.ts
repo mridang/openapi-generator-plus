@@ -15,12 +15,16 @@ import type { ApiClient } from "../src/api-client.js";
 import { OpenAPIError } from "../src/errors/index.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { OAuth2ServerError } from "../src/errors/oauth2-server-error.js";
+import { FakeClock } from "./fake-clock.js";
+
+const testClock = new FakeClock();
 
 class MockApiClient implements ApiClient {
+  readonly clock = testClock;
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   responseBody = "";
   responseStatus = 200;
   queued: Array<{ status: number; body: unknown }> = [];
@@ -34,7 +38,7 @@ class MockApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
   ): Promise<ApiHttpResponse> {
     this.lastMethod = method;
     this.lastUrl = url;
@@ -271,6 +275,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     await authenticator.exchangeCode("my-auth-code");
 
     // Force token expiry
+    testClock.advance(120_000);
 
     mockClient.responseBody = JSON.stringify({
       access_token: "access-token-789",
@@ -329,6 +334,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
+    testClock.advance(120_000);
     await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
@@ -432,6 +438,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     refreshing.setApiClient(mockClient);
 
     await refreshing.exchangeCode("my-auth-code");
+    testClock.advance(120_000);
     await refreshing.getAuthHeadersAsync();
 
     expect(mockClient.calls.map((call) => call.url)).toEqual([
@@ -450,6 +457,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     ];
 
     await authenticator.exchangeCode("first-code");
+    testClock.advance(120_000);
     await authenticator.getAuthHeadersAsync();
 
     expect(Object.fromEntries(mockClient.calls[1]!.params)).toEqual({
@@ -471,6 +479,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     ];
 
     await authenticator.exchangeCode("first-code");
+    testClock.advance(120_000);
     const error = await authenticator
       .getAuthHeadersAsync()
       .catch((e: unknown) => e);
@@ -516,6 +525,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
+    testClock.advance(120_000);
     await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");

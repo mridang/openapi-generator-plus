@@ -16,6 +16,12 @@ import {
   decimalText,
   isDecimal,
 } from "./brand.js";
+import {
+  base64Decode,
+  base64Encode,
+  compareBytes,
+  utf8Bytes,
+} from "./bytes.js";
 
 /**
  * Number of nanoseconds in one second, as a BigInt, for exact
@@ -161,22 +167,27 @@ export function durationFromProtoJson(value: string): Temporal.Duration {
 const BASE64_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/;
 
 /**
- * Decode a `format: byte` base64 string to a Buffer, REJECTING malformed input.
+ * Decode a `format: byte` base64 string to a Uint8Array, REJECTING malformed input.
  *
- * `Buffer.from(s, 'base64')` silently ignores characters outside the base64
+ * A lenient base64 decoder silently ignores characters outside the base64
  * alphabet (so `"!!!!"` decodes to empty bytes rather than erroring) and
  * accepts whitespace, the URL-safe alphabet and missing padding. The raw
  * string must be RFC 4648 section 4 base64: standard alphabet, a length that
  * is a multiple of 4 with `=` padding, and no whitespace or newline. Anything
  * else is rejected, as the decoders in the other SDKs do.
  */
-export function decodeBase64(value: string): Buffer {
+export function decodeBase64(value: string): Uint8Array {
   if (value.length % 4 !== 0 || !BASE64_PATTERN.test(value)) {
     throw new SerializationError(
       `Invalid base64 string: ${JSON.stringify(value)}`,
     );
   }
-  return Buffer.from(value, "base64");
+  return base64Decode(value);
+}
+
+/** Encode the bytes of a `format: byte` value as standard-alphabet padded base64. */
+export function encodeBase64(bytes: Uint8Array): string {
+  return base64Encode(bytes);
 }
 
 /**
@@ -310,7 +321,7 @@ const UUID_SHAPE =
  * order, which the default UTF-16 comparison breaks for astral characters.
  */
 function compareCodePoints(a: string, b: string): number {
-  return Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
+  return compareBytes(utf8Bytes(a), utf8Bytes(b));
 }
 
 /**
@@ -1197,13 +1208,12 @@ export class ObjectSerializer {
           return ObjectSerializer.formatDateTimeOffset(this[_key]);
         /**
          * 2.1 — `format: byte` is base64 on the wire. The model holds a
-         * Buffer; encode it here so callers never see the encoding step.
+         * Uint8Array; encode it here so callers never see the encoding step.
          * Check the raw `this[_key]` (not the replacer's `value`) because
-         * Buffer is an object and JSON.stringify will have already invoked
-         * its toJSON which yields `{ type: 'Buffer', data: [...] }`.
+         * JSON.stringify would otherwise hand over the typed array's own
+         * JSON form, not base64.
          */
-        if (Buffer.isBuffer(this[_key]))
-          return (this[_key] as Buffer).toString("base64");
+        if (this[_key] instanceof Uint8Array) return base64Encode(this[_key]);
         /**
          * 4.8 — `format: time` maps to Temporal.PlainTime and serialises to
          * its canonical ISO 8601 string. `format: duration` maps to
@@ -1878,7 +1888,7 @@ export class ObjectSerializer {
   }
 
   /** Decode a `format: byte` string, rejecting malformed base64 with a SerializationError. */
-  static decodeBase64(value: string): Buffer {
+  static decodeBase64(value: string): Uint8Array {
     return decodeBase64(value);
   }
 
@@ -1886,16 +1896,13 @@ export class ObjectSerializer {
    * The bytes of a binary response that came back as JSON, which happens when an
    * operation declares both a binary and an application/json response and the
    * server picks the JSON one. The caller gets the bytes of that JSON document,
-   * never the parsed object cast to a Buffer.
+   * never the parsed object cast to a Uint8Array.
    */
-  static toBinary(json: unknown): Buffer {
-    if (Buffer.isBuffer(json)) {
+  static toBinary(json: unknown): Uint8Array {
+    if (json instanceof Uint8Array) {
       return json;
     }
-    return Buffer.from(
-      typeof json === "string" ? json : JSON.stringify(json),
-      "utf8",
-    );
+    return utf8Bytes(typeof json === "string" ? json : JSON.stringify(json));
   }
 
   /**
@@ -2019,11 +2026,7 @@ export class ObjectSerializer {
      * padding, never the raw bytes as text.
      */
     if (value instanceof Uint8Array) {
-      return Buffer.from(
-        value.buffer,
-        value.byteOffset,
-        value.byteLength,
-      ).toString("base64");
+      return base64Encode(value);
     }
     /**
      * 4.8 — Temporal types. PlainTime emits its canonical ISO 8601 form

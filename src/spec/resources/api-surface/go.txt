@@ -531,6 +531,7 @@ func petstore/pkg.ServerByName(string) (*petstore/pkg.ServerConfiguration, error
 func petstore/pkg.SetTraceContextPropagator(petstore/pkg.TraceContextPropagatorFunc)
 func petstore/pkg.UnmarshalDurationProtoJSON(string) (time.Duration, error)
 func petstore/pkg.WithCallHook(petstore/pkg.CallHook) petstore/pkg.ClientOption
+func petstore/pkg.WithClock(petstore/pkg.Clock) petstore/pkg.ClientOption
 func petstore/pkg.WithHeaders(map[string]string) petstore/pkg.RequestOption
 func petstore/pkg.WithIdleTimeout(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithLastEventID(string) petstore/pkg.RequestOption
@@ -927,6 +928,7 @@ method (*petstore/pkg.TransportOptions).DefaultHeaders() map[string]string
 method (*petstore/pkg.TransportOptions).FollowRedirects() bool
 method (*petstore/pkg.TransportOptions).IdleTimeout() *int
 method (*petstore/pkg.TransportOptions).InjectRequestID() bool
+method (*petstore/pkg.TransportOptions).Jitter() bool
 method (*petstore/pkg.TransportOptions).MaxRedirects() *int
 method (*petstore/pkg.TransportOptions).MaxResponseBytes() *int64
 method (*petstore/pkg.TransportOptions).MaxRetries() int
@@ -944,6 +946,7 @@ method (*petstore/pkg.TransportOptionsBuilder).FollowRedirects(bool) *petstore/p
 method (*petstore/pkg.TransportOptionsBuilder).HttpClient(petstore/pkg.HttpDoer) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).IdleTimeout(*int) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).InjectRequestID(bool) *petstore/pkg.TransportOptionsBuilder
+method (*petstore/pkg.TransportOptionsBuilder).Jitter(bool) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).MaxRedirects(int) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).MaxResponseBytes(*int64) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).MaxRetries(int) *petstore/pkg.TransportOptionsBuilder
@@ -2230,6 +2233,7 @@ type petstore/pkg.Client struct
 type petstore/pkg.ClientError = petstore/pkg/errors.ClientError
 type petstore/pkg.ClientInterface interface
 type petstore/pkg.ClientOption func(*petstore/pkg.clientSettings)
+type petstore/pkg.Clock = petstore/pkg/internal/clock.Clock
 type petstore/pkg.Configuration struct
 type petstore/pkg.ConfigurationBuilder struct
 type petstore/pkg.ConflictError = petstore/pkg/errors.ConflictError

@@ -43,7 +43,10 @@ module Petstore::Client
         #
         # @param value [ApiClient] the shared API client instance
         # @return [void]
-        attr_writer :api_client
+        def api_client=(value)
+          @api_client = value
+          @clock = ::Petstore::Client.clock_of(value)
+        end
 
         # Create a new token manager.
         #
@@ -52,6 +55,7 @@ module Petstore::Client
         def initialize
           @mutex = Mutex.new
           @api_client = nil
+          @clock = ::Petstore::Client::SystemClock.new
           @access_token = nil
           @refresh_token = nil
           @token_expiry = nil
@@ -210,7 +214,7 @@ module Petstore::Client
         end
 
         def token_still_valid?
-          @access_token && (@token_expiry.nil? || Time.now.to_f < (@token_expiry - @token_margin))
+          @access_token && (@token_expiry.nil? || @clock.now.to_f < (@token_expiry - @token_margin))
         end
 
         # Try to refresh using the existing refresh token.
@@ -360,8 +364,8 @@ module Petstore::Client
           expires_in = parse_expires_in(raw)
 
           lifetime = [expires_in, 0].max
-          @token_expiry = Time.now.to_f + lifetime
-          @token_margin = [EXPIRY_SAFETY_MARGIN_S, lifetime / 2.0].min
+          @token_expiry = @clock.now.to_f + lifetime
+          @token_margin = [EXPIRY_SAFETY_MARGIN_S, (lifetime + 1) / 2].min
         end
 
         def parse_expires_in(raw)

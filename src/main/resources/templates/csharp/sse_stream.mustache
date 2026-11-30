@@ -44,6 +44,8 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
     private ByteStream _current;
     private EventStream.SseParser _parser;
     private string _lastEventId;
+    private readonly System.TimeProvider _timeProvider;
+    private readonly bool _jitter;
     private long? _serverRetry;
     private int _consecutive;
     private long _delivered;
@@ -59,10 +61,14 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
         string method,
         string path,
         ByteStream first,
-        string lastEventId
+        string lastEventId,
+        System.TimeProvider timeProvider,
+        bool jitter
     )
     {
         _opener = opener;
+        _timeProvider = timeProvider;
+        _jitter = jitter;
         _decoder = decoder;
         _terminator = terminator;
         /* A single use body has been read to its end, so a reconnect has nothing to send. */
@@ -88,6 +94,8 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
     /// <param name="singleUseBody">Whether the body can be sent only once, which turns reconnecting off whatever the options say.</param>
     /// <param name="method">The request method, named in errors.</param>
     /// <param name="path">The request path, named in errors.</param>
+    /// <param name="timeProvider">The clock the reconnect wait and the Retry-After date are read on.</param>
+    /// <param name="jitter">Whether the reconnect wait has up to 25% of jitter taken off.</param>
     /// <param name="cancellationToken">Token that cancels the first request.</param>
     /// <returns>The open stream.</returns>
     internal static async Task<SseStream<T>> OpenAsync(
@@ -99,6 +107,8 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
         bool singleUseBody,
         string method,
         string path,
+        System.TimeProvider timeProvider,
+        bool jitter,
         CancellationToken cancellationToken
     )
     {
@@ -107,7 +117,8 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
         ByteStream first = await ConnectToAsync(opener, lastEventId, method, path, cancellationToken)
             .ConfigureAwait(false);
         return new SseStream<T>(
-            opener, decoder, terminator, given, hasBody, singleUseBody, method, path, first, lastEventId);
+            opener, decoder, terminator, given, hasBody, singleUseBody, method, path, first, lastEventId,
+            timeProvider, jitter);
     }
 
     /// <summary>The HTTP status code of the current connection.</summary>
@@ -296,10 +307,14 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
             }
             int attempt = ++_consecutive;
             long wait = ReconnectWaitMilliseconds(
-                attempt, _reconnectDelay, _serverRetry, RetryAfterOf(cause), DefaultApiClient.Jitter());
+                attempt,
+                _reconnectDelay,
+                _serverRetry,
+                RetryAfterOf(cause, _timeProvider.GetUtcNow()),
+                DefaultApiClient.JitterSample(_jitter));
             if (wait > 0)
             {
-                await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromMilliseconds(wait), _timeProvider, cancellationToken).ConfigureAwait(false);
             }
             try
             {
@@ -320,7 +335,7 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
         }
     }
 
-    private static long? RetryAfterOf(ApiException? failure)
+    private static long? RetryAfterOf(ApiException? failure, DateTimeOffset now)
     {
         if (
             failure is not null
@@ -332,7 +347,7 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
             {
                 if (string.Equals(header.Key, "retry-after", StringComparison.OrdinalIgnoreCase))
                 {
-                    TimeSpan? parsed = DefaultApiClient.ParseRetryAfter(header.Value, DateTimeOffset.UtcNow);
+                    TimeSpan? parsed = DefaultApiClient.ParseRetryAfter(header.Value, now);
                     return parsed is { } delay ? (long)delay.TotalMilliseconds : null;
                 }
             }

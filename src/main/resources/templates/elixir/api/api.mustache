@@ -892,7 +892,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
       decoder: {{#vendorExtensions.op.streamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItemDecode}}}") end{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}nil{{/vendorExtensions.op.streamTyped}},
       terminator: {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
       has_body: {{#bodyParam}}true{{/bodyParam}}{{^bodyParam}}{{#hasFormParams}}true{{/hasFormParams}}{{^hasFormParams}}false{{/hasFormParams}}{{/bodyParam}},
-      single_use_body: {{#bodyParam}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/bodyParam}}{{^bodyParam}}false{{/bodyParam}}
+      single_use_body: {{#bodyParam}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/bodyParam}}{{^bodyParam}}false{{/bodyParam}},
+      api_client: api.api_client
     )
 {{/vendorExtensions.op.streamsSse}}
 {{#vendorExtensions.op.streamsJsonLines}}

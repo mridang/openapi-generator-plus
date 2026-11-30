@@ -143,18 +143,19 @@ impl OAuth2DeviceAuthorizationAuthenticator {
         params.insert("grant_type".to_string(), DEVICE_CODE_GRANT_TYPE.to_string());
         params.insert("client_id".to_string(), self.client_id.clone());
         params.insert("device_code".to_string(), authorization.device_code.clone());
-        /* tokio's clock, so a test with paused time does not wait. */
-        let started = tokio::time::Instant::now();
+        /* The injected clock: a test moves it forward instead of waiting. */
+        let clock = self.token_manager.clock();
+        let started = clock.instant();
         let lifetime = Duration::from_secs(authorization.expires_in);
         let mut interval = authorization.interval;
         loop {
             let wait = Duration::from_secs(interval);
-            if started.elapsed() + wait > lifetime {
+            if clock.instant().duration_since(started) + wait > lifetime {
                 return Err(Box::new(OAuth2TokenError::new(
                     "Device authorization expired before the user approved it".to_string(),
                 )));
             }
-            tokio::time::sleep(wait).await;
+            clock.sleep(wait).await;
             let error = match self
                 .token_manager
                 .exchange(&self.token_url, &params, &HashMap::new())

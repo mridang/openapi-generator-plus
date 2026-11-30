@@ -157,12 +157,12 @@
      * only correct when multipart/form-data is the selected Content-Type.
      * For a binary single-part type (e.g. application/octet-stream) the wire
      * body must be the RAW bytes of the binary part, NOT a multipart envelope
-     * and NOT a base64 string — mirror the raw-Buffer path taken by an
+     * and NOT a base64 string — mirror the raw-bytes path taken by an
      * operation whose body is a single binary part. The
      * transport decides multipart-vs-raw by inspecting the body's runtime
-     * type (a plain object becomes multipart; a Buffer is sent verbatim), so
-     * we hand it the Buffer directly when the caller did not pick multipart. */
-    const requestBody: Record<string, unknown> | Buffer | Blob | null =
+     * type (a plain object becomes multipart; a Uint8Array is sent verbatim), so
+     * we hand it the Uint8Array directly when the caller did not pick multipart. */
+    const requestBody: Record<string, unknown> | Uint8Array | Blob | null =
       (requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}') ===
       'multipart/form-data'
         ? formBody

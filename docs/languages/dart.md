@@ -91,6 +91,32 @@ Pass options with `--additional-properties` or a config file. Options that apply
 - Testing your code: `abstract interface class <Group>ApiInterface` in the group file and `ClientInterface` in `client.dart`. `BaseApi` is public, so the implicit interface of the class would force a fake to implement its members; the explicit interface avoids that. A fake implements the interface and forwards `noSuchMethod`. The tests read the source files, because Dart has no run-time reflection.
 - With `generateExamples` on, the package ships `examples/quickstart.dart`, an `async main` that imports the package by its own name, builds a client with `Client.withToken` from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws a `StateError`), calls the example operation and closes the client in a `finally` block. `make examples` runs `dart analyze --fatal-warnings --fatal-infos` over `examples/`, and `make examples-run` runs it with `dart run`. The README Usage fence is the quickstart's statements.
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Dart a clock extends `Clock` (`now()`, `elapsed()` and `sleep(duration)`) and is passed as the client parameter `clock`; the default is `SystemClock()`, and `jitter(false)` on the transport options builder turns jitter off.
+
+```dart
+class FixedClock extends Clock {
+  @override
+  DateTime now() => fixedWallClock;
+
+  @override
+  Duration elapsed() => Duration.zero;
+
+  @override
+  Future<void> sleep(Duration duration) async {}
+}
+
+final client = Client.withToken(
+  host: 'https://api.example.com',
+  accessToken: 'your-token',
+  transportOptions: TransportOptionsBuilder().jitter(false).build(),
+  clock: FixedClock(),
+);
+```
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

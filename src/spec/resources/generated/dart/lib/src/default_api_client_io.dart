@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
 import 'abstract_api_client.dart';
+import 'clock.dart';
 import 'errors/api_exception.dart';
 import 'errors/response_too_large_exception.dart';
 import 'transport_options.dart';
@@ -38,13 +39,17 @@ class DefaultApiClient extends AbstractApiClient {
   /// failure to read/load/parse a caller-supplied custom CA certificate
   /// is caught and rethrown as an [ArgumentError] instead of leaking a raw
   /// `dart:io` FileSystemException / TlsException.
-  factory DefaultApiClient({TransportOptions? transportOptions}) {
+  factory DefaultApiClient({
+    TransportOptions? transportOptions,
+    Clock clock = const SystemClock(),
+  }) {
     final options = transportOptions ?? TransportOptionsBuilder().build();
     return DefaultApiClient._(
       options,
       options.httpClient ?? _createClient(options),
       AbstractApiClient.buildProxyAuthHeader(options.proxy),
       options.httpClient == null,
+      clock,
     );
   }
 
@@ -53,6 +58,7 @@ class DefaultApiClient extends AbstractApiClient {
     super.client,
     super.proxyAuth, [
     super.ownsClient,
+    super.clock,
   ]);
 
   /// Decodes a streamed body with the dart:io codecs as it arrives. An empty

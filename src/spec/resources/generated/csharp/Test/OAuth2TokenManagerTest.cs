@@ -19,6 +19,9 @@ public class OAuth2TokenManagerTest
     {
         private readonly Queue<ApiHttpResponse> _responses = new();
 
+        /// <summary>The clock the SDK reads time from in this test; a fake clock where a test needs one.</summary>
+        public TimeProvider TimeProvider { get; set; } = TimeProvider.System;
+
         internal void Enqueue(string body, int statusCode = 200)
         {
             _responses.Enqueue(
@@ -141,6 +144,52 @@ public class OAuth2TokenManagerTest
         );
 
         Assert.Equal("tok123", token);
+    }
+
+    [Fact]
+    public async Task BhvAuthoauthtwotokenmgr800AnInjectedClockDecidesWhenACachedTokenExpires()
+    {
+        var client = new FakeApiClient();
+        var time = new FakeTimeProvider();
+        client.TimeProvider = time;
+        client.Enqueue("{\"access_token\":\"fresh\",\"expires_in\":60}");
+        client.Enqueue("{\"access_token\":\"fresh\",\"expires_in\":60}");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        var url = new Uri("https://auth.example.com/token");
+        var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
+
+        Assert.Equal(
+            "fresh",
+            await manager.GetAccessTokenAsync(
+                url,
+                parameters,
+                cancellationToken: TestContext.Current.CancellationToken
+            )
+        );
+        Assert.Equal(1, client.CallCount);
+
+        time.Advance(TimeSpan.FromSeconds(29));
+        Assert.Equal(
+            "fresh",
+            await manager.GetAccessTokenAsync(
+                url,
+                parameters,
+                cancellationToken: TestContext.Current.CancellationToken
+            )
+        );
+        Assert.Equal(1, client.CallCount);
+
+        time.Advance(TimeSpan.FromSeconds(2));
+        Assert.Equal(
+            "fresh",
+            await manager.GetAccessTokenAsync(
+                url,
+                parameters,
+                cancellationToken: TestContext.Current.CancellationToken
+            )
+        );
+        Assert.Equal(2, client.CallCount);
     }
 
     [Fact]
@@ -2119,7 +2168,7 @@ public class OAuth2TokenManagerTest
 
     private static OAuth2DeviceAuthorizationAuthenticator DeviceAuthenticator(
         FakeApiClient client,
-        List<long>? slept = null
+        FakeTimeProvider? time = null
     )
     {
         var auth = new OAuth2DeviceAuthorizationAuthenticator(
@@ -2129,12 +2178,8 @@ public class OAuth2TokenManagerTest
             TokenUrl,
             DeviceScopes
         );
+        client.TimeProvider = time ?? new FakeTimeProvider();
         auth.SetApiClient(client);
-        auth.Delay = (wait, _) =>
-        {
-            slept?.Add((long)wait.TotalSeconds);
-            return Task.CompletedTask;
-        };
         return auth;
     }
 
@@ -2267,12 +2312,12 @@ public class OAuth2TokenManagerTest
         client.Enqueue("{\"error\":\"slow_down\"}", 400);
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
         client.Enqueue("{\"access_token\":\"device-token\",\"expires_in\":3600}");
-        var slept = new List<long>();
-        var auth = DeviceAuthenticator(client, slept);
+        var time = new FakeTimeProvider();
+        var auth = DeviceAuthenticator(client, time);
 
         await auth.PollForTokenAsync(DeviceCode(600, 5), TestContext.Current.CancellationToken);
 
-        Assert.Equal(SlowDownDelays, slept);
+        Assert.Equal(SlowDownDelays.Select(seconds => TimeSpan.FromSeconds(seconds)), time.Sleeps);
     }
 
     [Theory]
@@ -2303,13 +2348,6 @@ public class OAuth2TokenManagerTest
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
         var auth = DeviceAuthenticator(client);
-        long milliseconds = 0;
-        auth.Delay = (wait, _) =>
-        {
-            milliseconds += (long)wait.TotalMilliseconds;
-            return Task.CompletedTask;
-        };
-        auth.MonotonicMilliseconds = () => milliseconds;
 
         var thrown = await Assert.ThrowsAsync<OAuth2TokenException>(() =>
             auth.PollForTokenAsync(DeviceCode(12, 5), TestContext.Current.CancellationToken)
@@ -2348,8 +2386,8 @@ public class OAuth2TokenManagerTest
             "https://api.example.com",
             "my-client"
         );
+        client.TimeProvider = new FakeTimeProvider();
         auth.SetApiClient(client);
-        auth.Delay = (_, _) => Task.CompletedTask;
 
         await auth.PollForTokenAsync(
             await auth.RequestDeviceAuthorizationAsync(TestContext.Current.CancellationToken),

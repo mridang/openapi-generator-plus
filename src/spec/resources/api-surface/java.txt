@@ -1,9 +1,11 @@
 com.example.petstore.ApiClient: public abstract com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object)
+com.example.petstore.ApiClient: public default boolean jitter()
 com.example.petstore.ApiClient: public default com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, boolean)
 com.example.petstore.ApiClient: public default com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, boolean, boolean)
 com.example.petstore.ApiClient: public default com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.Integer, java.lang.Integer)
 com.example.petstore.ApiClient: public default com.example.petstore.ApiHttpResponse sendTokenRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object)
 com.example.petstore.ApiClient: public default com.example.petstore.ApiStreamResponse sendStreaming(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.Integer, java.lang.Integer, java.lang.Integer)
+com.example.petstore.ApiClient: public default com.example.petstore.Clock clock()
 com.example.petstore.ApiClient: public default void close()
 com.example.petstore.ApiHttpResponse: public com.example.petstore.ApiHttpResponse(int, java.lang.String, java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.ApiHttpResponse: public final boolean equals(java.lang.Object)
@@ -109,6 +111,9 @@ com.example.petstore.ClientInterface: public abstract com.example.petstore.api.P
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.ProblemsApiInterface getProblems()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.StoreApiInterface getStore()
 com.example.petstore.ClientInterface: public abstract void close()
+com.example.petstore.Clock: public abstract java.time.Instant instant()
+com.example.petstore.Clock: public abstract long nanoTime()
+com.example.petstore.Clock: public abstract void sleep(java.time.Duration) throws java.lang.InterruptedException
 com.example.petstore.Configuration$Builder: public com.example.petstore.Configuration build()
 com.example.petstore.Configuration$Builder: public com.example.petstore.Configuration$Builder baseUrl(java.lang.String)
 com.example.petstore.Configuration$Builder: public com.example.petstore.Configuration$Builder callHook(com.example.petstore.CallHook)
@@ -124,12 +129,14 @@ com.example.petstore.Configuration: public java.lang.String toString()
 com.example.petstore.Configuration: public java.util.Map<java.lang.String, java.lang.String> getDefaultHeaders()
 com.example.petstore.Configuration: public static com.example.petstore.Configuration defaultConfiguration()
 com.example.petstore.Configuration: public static com.example.petstore.Configuration$Builder builder()
+com.example.petstore.DefaultApiClient: public boolean jitter()
 com.example.petstore.DefaultApiClient: public com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object)
 com.example.petstore.DefaultApiClient: public com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, boolean)
 com.example.petstore.DefaultApiClient: public com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, boolean, boolean)
 com.example.petstore.DefaultApiClient: public com.example.petstore.ApiHttpResponse sendRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.Integer, java.lang.Integer)
 com.example.petstore.DefaultApiClient: public com.example.petstore.ApiHttpResponse sendTokenRequest(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object)
 com.example.petstore.DefaultApiClient: public com.example.petstore.ApiStreamResponse sendStreaming(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.Integer, java.lang.Integer, java.lang.Integer)
+com.example.petstore.DefaultApiClient: public com.example.petstore.Clock clock()
 com.example.petstore.DefaultApiClient: public com.example.petstore.DefaultApiClient()
 com.example.petstore.DefaultApiClient: public com.example.petstore.DefaultApiClient(com.example.petstore.TransportOptions)
 com.example.petstore.DefaultApiClient: public void close()
@@ -236,7 +243,7 @@ com.example.petstore.SseStream: public java.lang.Object next()
 com.example.petstore.SseStream: public java.lang.String toString()
 com.example.petstore.SseStream: public java.util.Map<java.lang.String, java.lang.String> getHeaders()
 com.example.petstore.SseStream: public java.util.concurrent.Flow$Publisher<com.example.petstore.ServerSentEvent<T>> asPublisher()
-com.example.petstore.SseStream: public static <T> com.example.petstore.SseStream<T> open(java.util.function.Function<java.lang.String, com.example.petstore.ByteStream>, java.util.function.Function<java.lang.String, T>, java.lang.String, com.example.petstore.StreamOptions, boolean, boolean, java.lang.String, java.lang.String)
+com.example.petstore.SseStream: public static <T> com.example.petstore.SseStream<T> open(java.util.function.Function<java.lang.String, com.example.petstore.ByteStream>, java.util.function.Function<java.lang.String, T>, java.lang.String, com.example.petstore.StreamOptions, boolean, boolean, com.example.petstore.Clock, boolean, java.lang.String, java.lang.String)
 com.example.petstore.SseStream: public static <T> com.example.petstore.SseStream<T> open(java.util.function.Function<java.lang.String, com.example.petstore.ByteStream>, java.util.function.Function<java.lang.String, T>, java.lang.String, com.example.petstore.StreamOptions, boolean, java.lang.String, java.lang.String)
 com.example.petstore.SseStream: public void close()
 com.example.petstore.StreamOptions: public com.example.petstore.StreamOptions idleTimeout(java.lang.Integer)
@@ -251,10 +258,15 @@ com.example.petstore.StreamOptions: public java.lang.Integer getMaxReconnects()
 com.example.petstore.StreamOptions: public java.lang.Integer getReconnectDelay()
 com.example.petstore.StreamOptions: public java.lang.String getLastEventId()
 com.example.petstore.StreamOptions: public java.lang.String toString()
+com.example.petstore.SystemClock: public com.example.petstore.SystemClock()
+com.example.petstore.SystemClock: public java.time.Instant instant()
+com.example.petstore.SystemClock: public long nanoTime()
+com.example.petstore.SystemClock: public void sleep(java.time.Duration) throws java.lang.InterruptedException
 com.example.petstore.TraceContextUtil: public static void injectTraceContext(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions build()
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder caCertPath(java.lang.String)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder cancellationToken(com.example.petstore.CancellationToken)
+com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder clock(com.example.petstore.Clock)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder contentDecoder(java.lang.String, com.example.petstore.TransportOptions$ContentDecoder)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder defaultHeader(java.lang.String, java.lang.String)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder defaultHeaders(java.util.Map<java.lang.String, java.lang.String>)
@@ -262,6 +274,7 @@ com.example.petstore.TransportOptions$Builder: public com.example.petstore.Trans
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder httpClient(java.net.http.HttpClient)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder idleTimeout(java.lang.Integer)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder injectRequestId(boolean)
+com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder jitter(boolean)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder maxRedirects(java.lang.Integer)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder maxResponseBytes(java.lang.Long)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder maxRetries(int)
@@ -272,8 +285,10 @@ com.example.petstore.TransportOptions$Builder: public com.example.petstore.Trans
 com.example.petstore.TransportOptions$ContentDecoder: public abstract byte[] decode(byte[]) throws java.io.IOException
 com.example.petstore.TransportOptions: public boolean isFollowRedirects()
 com.example.petstore.TransportOptions: public boolean isInjectRequestId()
+com.example.petstore.TransportOptions: public boolean isJitter()
 com.example.petstore.TransportOptions: public boolean isVerifySsl()
 com.example.petstore.TransportOptions: public com.example.petstore.CancellationToken getCancellationToken()
+com.example.petstore.TransportOptions: public com.example.petstore.Clock getClock()
 com.example.petstore.TransportOptions: public int getMaxRetries()
 com.example.petstore.TransportOptions: public java.lang.Integer getIdleTimeout()
 com.example.petstore.TransportOptions: public java.lang.Integer getMaxRedirects()
@@ -3524,6 +3539,7 @@ public final class com.example.petstore.ServerVariable
 public final class com.example.petstore.Servers
 public final class com.example.petstore.SseStream<T> implements java.util.Iterator<com.example.petstore.ServerSentEvent<T>>, java.lang.AutoCloseable
 public final class com.example.petstore.StreamOptions
+public final class com.example.petstore.SystemClock implements com.example.petstore.Clock
 public final class com.example.petstore.TraceContextUtil
 public final class com.example.petstore.TransportOptions
 public final class com.example.petstore.TransportOptions$Builder
@@ -3728,6 +3744,7 @@ public interface com.example.petstore.ApiClient extends java.lang.AutoCloseable
 public interface com.example.petstore.CallHook
 public interface com.example.petstore.CallObserver
 public interface com.example.petstore.ClientInterface extends java.lang.AutoCloseable
+public interface com.example.petstore.Clock
 public interface com.example.petstore.TransportOptions$ContentDecoder
 public interface com.example.petstore.api.PetApi$GetExternalPetInfoServer
 public interface com.example.petstore.api.PetApi$GetMultiServerPetInfoServer

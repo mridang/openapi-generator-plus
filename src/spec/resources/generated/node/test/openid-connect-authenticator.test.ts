@@ -15,21 +15,18 @@ import { OAuth2TokenError } from "../src/errors/oauth2-token-error.js";
 import { SerializationError } from "../src/errors/serialization-error.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { FakeClock } from "./fake-clock.js";
 
-/** The authenticator with its clock moved forward by the test instead of waiting. */
-class ClockedOpenIdConnectAuthenticator extends OpenIdConnectAuthenticator {
-  elapsedMs = 0;
-
-  protected override now(): number {
-    return Date.now() + this.elapsedMs;
-  }
-}
+/* The clock of the current test, replaced before each test so that time moved
+ * by one test never leaks into the next. */
+let testClock = new FakeClock();
 
 class MockApiClient implements ApiClient {
+  readonly clock: FakeClock = testClock;
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   responses: ApiHttpResponse[] = [];
   callCount = 0;
 
@@ -37,7 +34,7 @@ class MockApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
   ): Promise<ApiHttpResponse> {
     this.lastMethod = method;
     this.lastUrl = url;
@@ -54,11 +51,12 @@ class MockApiClient implements ApiClient {
 }
 
 describe("OpenIdConnectAuthenticator", () => {
-  let authenticator: ClockedOpenIdConnectAuthenticator;
+  let authenticator: OpenIdConnectAuthenticator;
   let mockClient: MockApiClient;
 
-  beforeEach(() => {
-    authenticator = new ClockedOpenIdConnectAuthenticator(
+  /* A fresh authenticator on a fresh mock client, both on the current test clock. */
+  const freshAuthenticator = (): void => {
+    authenticator = new OpenIdConnectAuthenticator(
       "https://api.example.com",
       "https://auth.example.com/.well-known/openid-configuration",
       "my-client-id",
@@ -68,6 +66,11 @@ describe("OpenIdConnectAuthenticator", () => {
     );
     mockClient = new MockApiClient();
     authenticator.setApiClient(mockClient);
+  };
+
+  beforeEach(() => {
+    testClock = new FakeClock();
+    freshAuthenticator();
   });
 
   test("bhv auth 001 a synchronous header call on a credential that needs an async step raises an error", () => {
@@ -177,7 +180,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   test("bhv misc 201 a failed OIDC discovery request reports its request path without the query string", async () => {
-    authenticator = new ClockedOpenIdConnectAuthenticator(
+    authenticator = new OpenIdConnectAuthenticator(
       "https://api.example.com",
       "https://auth.example.com/.well-known/openid-configuration?tenant=a",
       "my-client-id",
@@ -342,7 +345,7 @@ describe("OpenIdConnectAuthenticator", () => {
       ];
       const query = new URL(await authenticator.buildAuthorizationUrl())
         .searchParams;
-      authenticator.elapsedMs = 1000;
+      testClock.advance(1000);
       await authenticator.exchangeCode("my-auth-code");
 
       expect(mockClient.callCount).toBe(3);
@@ -605,7 +608,7 @@ describe("OpenIdConnectAuthenticator", () => {
         discovery("https://auth.example.com/authorize-2", cacheControl),
       ];
       const first = await authenticator.buildAuthorizationUrl();
-      authenticator.elapsedMs = seconds * 1000;
+      testClock.advance(seconds * 1000);
       const second = await authenticator.buildAuthorizationUrl();
       return [first, second];
     }
@@ -733,7 +736,7 @@ describe("OpenIdConnectAuthenticator", () => {
         tokenResponse("after-rediscovery"),
       ];
       await authenticator.buildAuthorizationUrl();
-      authenticator.elapsedMs = 61_000;
+      testClock.advance(61_000);
       await authenticator.exchangeCode("my-auth-code");
 
       expect(mockClient.lastUrl).toBe("https://auth.example.com/token-2");
@@ -746,6 +749,7 @@ describe("OpenIdConnectAuthenticator", () => {
         [undefined, 86399, 1],
         [undefined, 86401, 2],
       ] as const) {
+        freshAuthenticator();
         await urlsAfter(seconds, cacheControl);
 
         expect(mockClient.callCount).toBe(fetches);

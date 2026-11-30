@@ -9,6 +9,8 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
+import com.example.petstore.Clock
+import com.example.petstore.SystemClock
 import com.example.petstore.errors.OAuth2ServerException
 import com.example.petstore.errors.OAuth2TokenException
 import kotlinx.coroutines.sync.Mutex
@@ -21,7 +23,6 @@ import kotlinx.serialization.json.jsonObject
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import kotlin.math.floor
-import kotlin.time.Clock
 
 /**
  * Manages OAuth2 token lifecycle including fetching, caching, and refreshing tokens.
@@ -72,6 +73,10 @@ class OAuth2TokenManager {
      */
     internal var apiClient: ApiClient? = null
 
+    /** The clock the expiry is measured with: the client's clock once one is injected. */
+    private val clock: Clock
+        get() = apiClient?.clock ?: SystemClock
+
     /**
      * Single-flight refresh lock. Held across the suspending [fetchToken] call so
      * that N concurrent coroutines that observe an expired token do not all stampede
@@ -117,7 +122,7 @@ class OAuth2TokenManager {
     ): Boolean {
         if (token == null) return false
         if (expiry == null) return true
-        return Clock.System.now().toEpochMilliseconds() < expiry
+        return clock.now().toEpochMilliseconds() < expiry
     }
 
     /**
@@ -441,10 +446,10 @@ class OAuth2TokenManager {
             val expiresIn = minOf(parseExpiresIn(expiresInElement), MAX_EXPIRES_IN_SECONDS)
             this.tokenExpiryMs =
                 if (expiresIn > 0L) {
-                    val bufferSecs = minOf(expiresIn / 2L, EXPIRY_SAFETY_MARGIN_SECONDS)
-                    Clock.System.now().toEpochMilliseconds() + (expiresIn - bufferSecs) * 1000L
+                    val bufferSecs = minOf((expiresIn + 1L) / 2L, EXPIRY_SAFETY_MARGIN_SECONDS)
+                    clock.now().toEpochMilliseconds() + (expiresIn - bufferSecs) * 1000L
                 } else {
-                    Clock.System.now().toEpochMilliseconds()
+                    clock.now().toEpochMilliseconds()
                 }
         } else {
             /* No expires_in: the lifetime is unknown, so the token has no expiry (as in

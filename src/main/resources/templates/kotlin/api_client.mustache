@@ -98,4 +98,12 @@ interface ApiClient : AutoCloseable {
     override fun close() {
         // No-op by default. Implementations override to release resources.
     }
+
+    /** The clock this transport reads time from; [DefaultApiClient] returns the one set in its [TransportOptions]. */
+    val clock: Clock
+        get() = SystemClock
+
+    /** Whether retry and reconnect waits are reduced by up to 25% of jitter; [DefaultApiClient] returns [TransportOptions.jitter]. */
+    val jitter: Boolean
+        get() = true
 }

@@ -4,6 +4,8 @@ package {{invokerPackage}}.auth.oauth;
 
 import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
+import {{invokerPackage}}.Clock;
+import {{invokerPackage}}.SystemClock;
 import {{invokerPackage}}.errors.OAuth2ServerException;
 import {{invokerPackage}}.errors.OAuth2TokenException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -44,6 +46,8 @@ public class OAuth2TokenManager {
 
     private final ObjectMapper objectMapper;
     @Nullable private ApiClient apiClient;
+    /** The clock the expiry is measured with: the client's clock once one is injected. */
+    private volatile Clock clock = new SystemClock();
     @Nullable private String    accessToken;
     /** The instant until which the token is served from the cache: the expiry
      * minus the safety margin, or null when the server gave no lifetime. */
@@ -72,6 +76,7 @@ public class OAuth2TokenManager {
      */
     public void setApiClient(ApiClient apiClient) {
         this.apiClient = apiClient;
+        this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
     }
 
     /**
@@ -142,7 +147,7 @@ public class OAuth2TokenManager {
         requireRunning();
         if (accessToken != null
                 && (tokenExpiry == null
-                        || Instant.now().isBefore(tokenExpiry))) {
+                        || clock.instant().isBefore(tokenExpiry))) {
             return accessToken;
         }
         boolean refreshGrant = "refresh_token".equals(params.get("grant_type"));
@@ -330,9 +335,9 @@ public class OAuth2TokenManager {
                 long expiresIn = parseExpiresIn(json.get("expires_in"));
                 if (expiresIn > 0L) {
                     long marginSecs = Math.min(EXPIRY_SAFETY_MARGIN_SECONDS, (expiresIn + 1L) / 2L);
-                    this.tokenExpiry = Instant.now().plusSeconds(expiresIn - marginSecs);
+                    this.tokenExpiry = clock.instant().plusSeconds(expiresIn - marginSecs);
                 } else {
-                    this.tokenExpiry = Instant.now();
+                    this.tokenExpiry = clock.instant();
                 }
             } else {
                 /* No lifetime given (RFC 6749 section 5.1 makes expires_in

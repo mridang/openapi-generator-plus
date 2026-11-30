@@ -159,6 +159,16 @@ Choose the operations with the normaliser rather than a generator option: the `F
 --openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"
 ```
 
+## Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Elixir a clock is a module implementing the `PetstoreClient.Clock` behaviour (`now/0`, `monotonic_ms/0` and `sleep/1`), passed as the transport option `clock:`; the default is `PetstoreClient.Clock.System`, and the transport option `jitter: false` turns jitter off.
+
+```elixir
+transport = PetstoreClient.TransportOptions.new(clock: MyApp.FakeClock, jitter: false)
+```
+
 ## Testing
 
 The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from StreamData (`stream_data` ~> 1.1), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.

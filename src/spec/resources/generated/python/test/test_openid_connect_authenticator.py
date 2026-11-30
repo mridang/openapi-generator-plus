@@ -12,7 +12,7 @@ import re
 import threading
 import time
 import pytest
-from typing import Any, Dict, List, NamedTuple, cast
+from typing import Any, Dict, List, NamedTuple, Optional, cast
 from urllib.parse import urlparse, parse_qs
 
 from petstore_client.auth.oauth.openid_connect_authenticator import (
@@ -25,6 +25,8 @@ from petstore_client.errors.not_found_exception import NotFoundException
 from petstore_client.errors import ApiException, SerializationException
 from petstore_client.errors.oauth2_token_exception import OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.clock import Clock
+from petstore_client.default_api_client import DefaultApiClient, RequestHandle
 
 
 class _SentRequest(NamedTuple):
@@ -35,15 +37,17 @@ class _SentRequest(NamedTuple):
     no_redirect: bool
 
 
-class _ScriptedApiClient:
+class _ScriptedApiClient(DefaultApiClient):
     """An ApiClient that answers with its replies in order, repeating the last one, and
     keeps every request it was sent.
 
     A reply is an ApiHttpResponse to return, an exception to raise, or a function
-    that is called with the request and returns the response.
+    that is called with the request and returns the response. It carries ``clock`` as
+    the default client does, so an authenticator times its caches on that clock.
     """
 
-    def __init__(self, *replies: Any) -> None:
+    def __init__(self, *replies: Any, clock: Optional[Clock] = None) -> None:
+        super().__init__(clock=clock)
         self.replies: List[Any] = list(replies)
         self.requests: List[_SentRequest] = []
 
@@ -54,6 +58,8 @@ class _ScriptedApiClient:
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        handle: Optional[RequestHandle] = None,
+        deadline: Optional[float] = None,
     ) -> ApiHttpResponse:
         self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
         if not self.replies:
@@ -390,8 +396,10 @@ class TestOpenIdConnectAuthenticator:
             auth.build_authorization_url()
 
 
-def _discovery_client(cache_control: Any) -> _ScriptedApiClient:
-    api_client = _ScriptedApiClient()
+def _discovery_client(
+    cache_control: Any, clock: Optional[Clock] = None
+) -> _ScriptedApiClient:
+    api_client = _ScriptedApiClient(clock=clock)
     headers = {"content-type": "application/json"}
     if cache_control is not None:
         headers["cache-control"] = cache_control
@@ -546,23 +554,27 @@ class TestDiscoveryCacheLifetime:
         assert _parse_max_age(headers) == expected
 
     def test_bhv_authoidc_001_a_max_age_beyond_one_year_is_clamped_to_one_year(
-        self,
+        self, fake_clock: Any
     ) -> None:
         # A max-age beyond one year is capped at one year: the cached discovery
-        # expiry must not be pushed further out than that.
+        # document is used for one year and fetched again after it.
         auth = _create_authenticator()
-        auth.set_api_client(_discovery_client("max-age=9999999999"))
+        api_client = _discovery_client("max-age=9999999999", clock=fake_clock)
+        auth.set_api_client(api_client)
 
-        before = time.monotonic()
+        auth.build_authorization_url()
+        fake_clock.advance(31_535_999)
+        auth.build_authorization_url()
+        assert len(api_client.requests) == 1
+
+        fake_clock.advance(1)
         auth.build_authorization_url()
 
-        assert (
-            before + 31_536_000 - 60
-            < auth._discovery_expiry
-            <= time.monotonic() + 31_536_000
-        )
+        assert len(api_client.requests) == 2
 
-    def test_bhv_authoidc_009_failed_rediscovery_keeps_the_old_delegate(self) -> None:
+    def test_bhv_authoidc_009_failed_rediscovery_keeps_the_old_delegate(
+        self, fake_clock: Any
+    ) -> None:
         auth = _create_authenticator()
         discovery = _discovery_client("max-age=100").replies[0]
         failing = ApiHttpResponse(
@@ -571,7 +583,7 @@ class TestDiscoveryCacheLifetime:
             headers={"content-type": "text/html"},
         )
         answers = {"discovery_up": True}
-        api_client = _ScriptedApiClient()
+        api_client = _ScriptedApiClient(clock=fake_clock)
 
         def respond(
             method: str, url: str, *args: Any, **kwargs: Any
@@ -590,8 +602,8 @@ class TestDiscoveryCacheLifetime:
         auth.set_api_client(api_client)
         auth.exchange_code("the-code")
         answers["discovery_up"] = False
-        # Move the cached expiry into the past instead of waiting out the max-age.
-        auth._discovery_expiry = time.monotonic() - 1
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
         with pytest.raises(InternalServerErrorException) as exc_info:
             auth.get_auth_headers()
         assert type(exc_info.value) is InternalServerErrorException
@@ -599,10 +611,10 @@ class TestDiscoveryCacheLifetime:
         assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
     def test_bhv_authoidc_020_rediscovery_after_max_age_expiry_keeps_the_exchanged_session(
-        self,
+        self, fake_clock: Any
     ) -> None:
         auth = _create_authenticator()
-        api_client = _discovery_client("max-age=100")
+        api_client = _discovery_client("max-age=100", clock=fake_clock)
         discovery = api_client.replies[0]
 
         def respond(
@@ -621,24 +633,25 @@ class TestDiscoveryCacheLifetime:
         api_client.replies = [respond]
         auth.set_api_client(api_client)
         auth.exchange_code("the-code")
-        # Move the cached expiry into the past instead of waiting out the max-age.
-        auth._discovery_expiry = time.monotonic() - 1
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
         # The cached document has expired: it is fetched again, and the code
         # exchange made before it must still count.
         assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
     def test_bhv_authoidc_031_a_cached_discovery_document_is_fetched_again_once_its_max_age_has_elapsed(
-        self,
+        self, fake_clock: Any
     ) -> None:
         auth = _create_authenticator()
-        api_client = _discovery_client("max-age=100")
+        api_client = _discovery_client("max-age=100", clock=fake_clock)
         auth.set_api_client(api_client)
         auth.build_authorization_url()
+        fake_clock.advance(99)
         auth.build_authorization_url()
         assert len(api_client.requests) == 1
 
-        # Move the cached expiry into the past instead of waiting out the max-age.
-        auth._discovery_expiry = time.monotonic() - 1
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(1)
         auth.build_authorization_url()
 
         assert len(api_client.requests) == 2
@@ -671,7 +684,7 @@ class TestDiscoveryCacheLifetime:
         assert len(api_client.requests) == 1
 
     def test_bhv_auth_029_after_the_cached_discovery_document_expires_later_calls_use_the_newly_fetched_endpoints(
-        self,
+        self, fake_clock: Any
     ) -> None:
         auth = _create_authenticator()
         documents = [
@@ -684,7 +697,7 @@ class TestDiscoveryCacheLifetime:
                 "token_endpoint": "https://auth2.example.com/token",
             },
         ]
-        api_client = _ScriptedApiClient()
+        api_client = _ScriptedApiClient(clock=fake_clock)
 
         def respond(
             method: str, url: str, *args: Any, **kwargs: Any
@@ -709,8 +722,8 @@ class TestDiscoveryCacheLifetime:
         api_client.replies = [respond]
         auth.set_api_client(api_client)
         assert urlparse(auth.build_authorization_url()).netloc == "auth.example.com"
-        # Move the cached expiry into the past instead of waiting out the max-age.
-        auth._discovery_expiry = time.monotonic() - 1
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
         assert urlparse(auth.build_authorization_url()).netloc == "auth2.example.com"
         auth.exchange_code("the-code")
 
@@ -898,10 +911,10 @@ class TestOidcPkceAndInvalidation:
         assert re.fullmatch(r"[A-Za-z0-9_-]{43}", params["nonce"][0])
 
     def test_bhv_authoidc_021_rediscovery_keeps_the_pkce_verifier_of_the_authorization_url(
-        self,
+        self, fake_clock: Any
     ) -> None:
         auth = _create_authenticator()
-        api_client = _ScriptedApiClient()
+        api_client = _ScriptedApiClient(clock=fake_clock)
         endpoints = {"token_endpoint": "https://auth.example.com/token"}
 
         def respond(
@@ -931,8 +944,8 @@ class TestOidcPkceAndInvalidation:
         auth.set_api_client(api_client)
         params = parse_qs(urlparse(auth.build_authorization_url()).query)
         endpoints["token_endpoint"] = "https://auth.example.com/moved/token"
-        # Move the cached expiry into the past instead of waiting out the max-age.
-        auth._discovery_expiry = time.monotonic() - 1
+        # The max-age of 100 s runs out on the injected clock.
+        fake_clock.advance(100)
         auth.exchange_code("the-code")
 
         token_call = api_client.requests[-1]

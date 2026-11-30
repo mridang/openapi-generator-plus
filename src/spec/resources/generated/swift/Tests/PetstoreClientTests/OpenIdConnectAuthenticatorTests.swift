@@ -18,7 +18,31 @@ import Testing
 
   // MARK: - Mock ApiClient
 
+  /// A clock a test moves forward itself: a wait ends at once and only `advance` moves time on.
+  private final class FakeDiscoveryClock: SDKClock, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _elapsed: TimeInterval = 0
+
+    func advance(_ seconds: TimeInterval) {
+      lock.withLock { _elapsed += seconds }
+    }
+
+    func now() -> Date {
+      Date(timeIntervalSince1970: 1_700_000_000 + lock.withLock { _elapsed })
+    }
+
+    func uptime() -> Duration {
+      .seconds(lock.withLock { _elapsed })
+    }
+
+    func sleep(for duration: Duration) async throws {
+      advance(TimeInterval(duration.components.seconds))
+    }
+  }
+
   private final class MockApiClient: ApiClient, @unchecked Sendable {
+    /// The clock the authenticator reads; the system clock unless a test sets its own.
+    var clock: any SDKClock = SystemClock()
     var responses: [Result<ApiHttpResponse, Error>] = []
     var lastMethod: String = ""
     var lastURL: String = ""
@@ -443,11 +467,13 @@ import Testing
         makeResponse(
           body: "{\"access_token\":\"at-1\",\"token_type\":\"Bearer\",\"expires_in\":3600}")))
 
+    let clock = FakeDiscoveryClock()
+    client.clock = clock
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
     _ = try await auth.buildAuthorizationURL()
-    try await Task.sleep(nanoseconds: 1_100_000_000)
+    clock.advance(1.1)
     _ = try await auth.buildAuthorizationURL()
     try await auth.exchangeCode("the-code")
 
@@ -485,6 +511,8 @@ import Testing
           ApiHttpResponse(
             statusCode: 200, body: Self.discoveryJSON, headers: ["Cache-Control": "max-age=1"])))
     }
+    let clock = FakeDiscoveryClock()
+    client.clock = clock
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
@@ -492,7 +520,7 @@ import Testing
     _ = try await auth.buildAuthorizationURL()
     #expect(client.getCount == 1, "a document within its max-age is served from the cache")
 
-    try await Task.sleep(nanoseconds: 1_100_000_000)
+    clock.advance(1.1)
     _ = try await auth.buildAuthorizationURL()
 
     #expect(client.getCount == 2)

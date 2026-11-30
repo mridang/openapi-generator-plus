@@ -83,6 +83,10 @@ kotlin {
         // consumes a deprecated symbol, so DEPRECATION is suppressed globally
         // rather than annotated on each generated test.
         freeCompilerArgs.add("-Xwarning-level=DEPRECATION:disabled")
+        // The injectable clock (D232) is built on kotlin.time.Clock and kotlin.time.Instant,
+        // which Kotlin 2.2 still marks experimental. The SDK opts in once for the module
+        // instead of annotating every file that reads the time.
+        optIn.add("kotlin.time.ExperimentalTime")
     }
 
     sourceSets {

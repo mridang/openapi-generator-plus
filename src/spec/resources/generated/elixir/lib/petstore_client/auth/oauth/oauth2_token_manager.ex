@@ -178,7 +178,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
       Agent.get_and_update(
         manager,
         fn state ->
-          now = System.monotonic_time(:millisecond)
+          now = PetstoreClient.Clock.for_client(state.api_client).monotonic_ms()
 
           cond do
             state.access_token && (is_nil(state.token_expiry) || now < state.token_expiry) ->
@@ -496,15 +496,21 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
           case parse_expires_in(parsed["expires_in"]) do
             expires_in when expires_in > 0 ->
               lifetime_ms = min(expires_in, @max_expires_in_seconds) * 1000
-              margin_ms = min(@max_expiry_margin_ms, div(lifetime_ms, 2))
+              margin_ms = min(@max_expiry_margin_ms, div(div(lifetime_ms, 1000) + 1, 2) * 1000)
 
               %{
                 new_state
-                | token_expiry: System.monotonic_time(:millisecond) + lifetime_ms - margin_ms
+                | token_expiry:
+                    PetstoreClient.Clock.for_client(new_state.api_client).monotonic_ms() +
+                      lifetime_ms - margin_ms
               }
 
             _ ->
-              %{new_state | token_expiry: System.monotonic_time(:millisecond)}
+              %{
+                new_state
+                | token_expiry:
+                    PetstoreClient.Clock.for_client(new_state.api_client).monotonic_ms()
+              }
           end
       end
 

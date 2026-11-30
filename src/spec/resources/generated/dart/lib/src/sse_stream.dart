@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'byte_stream.dart';
+import 'clock.dart';
 import 'errors/api_exception.dart';
 import 'errors/network_exception.dart';
 import 'errors/serialization_exception.dart';
@@ -49,6 +50,8 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     this._path,
     ByteStream first,
     this._lastEventId,
+    this._clock,
+    this._jitter,
   ) : _maxReconnects = singleUseBody
           ? 0
           : (given.maxReconnects ?? (hasBody ? 0 : 5)),
@@ -61,6 +64,8 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
   static const int _maxReconnectDelayMillis = 30000;
 
   final Future<ByteStream> Function(String lastEventId) _opener;
+  final Clock _clock;
+  final bool _jitter;
   final T Function(String data)? _decoder;
   final String? _terminator;
   final int _maxReconnects;
@@ -98,6 +103,8 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     bool singleUseBody = false,
     required String method,
     required String path,
+    Clock clock = const SystemClock(),
+    bool jitter = true,
   }) async {
     final given = options ?? const StreamOptions();
     final lastEventId = given.lastEventId ?? '';
@@ -113,6 +120,8 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
       path,
       first,
       lastEventId,
+      clock,
+      jitter,
     );
   }
 
@@ -309,8 +318,8 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
           _consecutive,
           _reconnectDelay,
           _serverRetry,
-          _retryAfterMillis(cause),
-          Random().nextDouble(),
+          _retryAfterMillis(cause, _clock.now()),
+          _jitter ? Random().nextDouble() : 0,
         ),
       );
       if (_closed) {
@@ -334,7 +343,7 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     }
   }
 
-  static int? _retryAfterMillis(ApiException? failure) {
+  static int? _retryAfterMillis(ApiException? failure, DateTime now) {
     if (failure == null || failure is NetworkException) {
       return null;
     }
@@ -344,7 +353,7 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
         !(status == 429 || status == 502 || status == 503 || status == 504)) {
       return null;
     }
-    return retryAfterOf(headers)?.inMilliseconds;
+    return retryAfterOf(headers, now)?.inMilliseconds;
   }
 
   /// How long to wait before reconnect number [attempt] (1 for the first): the
@@ -375,11 +384,12 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     }
     final waiting = Completer<void>();
     _waiting = waiting;
-    final timer = Timer(Duration(milliseconds: millis), () {
-      if (!waiting.isCompleted) waiting.complete();
-    });
+    unawaited(
+      _clock.sleep(Duration(milliseconds: millis)).then((_) {
+        if (!waiting.isCompleted) waiting.complete();
+      }),
+    );
     return waiting.future.whenComplete(() {
-      timer.cancel();
       _waiting = null;
     });
   }

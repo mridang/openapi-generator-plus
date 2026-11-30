@@ -1,6 +1,7 @@
 {{>api_info}}
 
 import type { ApiClient } from '../../api-client{{importFileExtension}}';
+import { systemClock, type Clock } from '../../clock{{importFileExtension}}';
 import type { HttpAwareAuthenticator } from '../http-aware-authenticator{{importFileExtension}}';
 import { OAuth2ServerError } from '../../errors/oauth2-server-error{{importFileExtension}}';
 import { OAuth2TokenError } from '../../errors/oauth2-token-error{{importFileExtension}}';
@@ -57,10 +58,8 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
   private readonly refreshUrl: string;
   private readonly scopes: readonly string[];
   private readonly tokenManager: OAuth2TokenManager;
-  /* The wait between polls and the monotonic clock, replaced by the tests. */
-  private sleep: (milliseconds: number) => Promise<void> = (milliseconds) =>
-    new Promise((resolve) => setTimeout(resolve, milliseconds));
-  private now: () => number = () => performance.now();
+  /* The clock that paces the polls and measures the expiry of the device code. */
+  private clock: Clock = systemClock;
 
   /**
    * Create a new device authorization authenticator.
@@ -95,6 +94,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * @param apiClient the shared API client instance
    */
   setApiClient(apiClient: ApiClient): void {
+    this.clock = apiClient.clock ?? systemClock;
     this.tokenManager.setApiClient(apiClient);
   }
 
@@ -157,14 +157,14 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * @throws OAuth2TokenError if the device code expires before the user approves it
    */
   async pollForToken(authorization: DeviceAuthorization): Promise<void> {
-    const started = this.now();
+    const started = this.clock.monotonic();
     let interval = authorization.interval;
     for (;;) {
-      const elapsedSeconds = (this.now() - started) / 1000;
+      const elapsedSeconds = (this.clock.monotonic() - started) / 1000;
       if (elapsedSeconds + interval > authorization.expiresIn) {
         throw new OAuth2TokenError('Device authorization expired before the user approved it');
       }
-      await this.sleep(interval * 1000);
+      await this.clock.sleep(interval * 1000);
       try {
         await this.tokenManager.exchange(this.tokenUrl, {
           grant_type: DEVICE_CODE_GRANT,

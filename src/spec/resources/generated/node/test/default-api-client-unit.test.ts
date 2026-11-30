@@ -170,8 +170,8 @@ class PausingApiClient extends DefaultApiClient {
     return Promise.resolve();
   }
 
-  protected override jitter(): number {
-    return this.sample() ?? super.jitter();
+  protected override jitterSample(): number {
+    return this.sample() ?? super.jitterSample();
   }
 }
 
@@ -3559,7 +3559,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     // so the gzip-lie guard runs on every runtime.
     const valid = zlib.gzipSync(Buffer.from('{"userId":1}', "utf-8"));
     const out = await DefaultApiClient.ensureDecoded(valid, "gzip");
-    expect(out.toString("utf-8")).toBe('{"userId":1}');
+    expect(new TextDecoder().decode(out)).toBe('{"userId":1}');
   });
 
   it("bhv langnode 075 an already decoded body is left untouched by decoding", async () => {
@@ -3567,7 +3567,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     // so ensureDecoded must pass the plaintext through unchanged.
     const decoded = Buffer.from('{"userId":1}', "utf-8");
     const out = await DefaultApiClient.ensureDecoded(decoded, "gzip");
-    expect(out.toString("utf-8")).toBe('{"userId":1}');
+    expect(new TextDecoder().decode(out)).toBe('{"userId":1}');
   });
 
   it("bhv transport 073 a response claiming a compression encoding with a corrupt stream raises the API error", async () => {
@@ -3731,7 +3731,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
       Buffer.from('{"userId":1}', "utf-8"),
       "identity",
     );
-    expect(direct.toString("utf-8")).toBe('{"userId":1}');
+    expect(new TextDecoder().decode(direct)).toBe('{"userId":1}');
   });
 });
 
@@ -4803,7 +4803,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
       const wire =
         encoding === "gzip" ? zlib.gzipSync(plain) : zlib.deflateSync(plain);
       const out = await DefaultApiClient.ensureDecoded(wire, encoding);
-      expect(out.toString("utf-8")).toBe(content);
+      expect(new TextDecoder().decode(out)).toBe(content);
     }
   });
 
@@ -6291,9 +6291,9 @@ describe("DefaultApiClient streaming", () => {
       },
     );
 
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "abcd",
-    );
+    expect(
+      new TextDecoder().decode(await asByteStream(response).readAll()),
+    ).toBe("abcd");
   });
 
   it("bhv streaming 011 the idle timeout raises a network timeout error when the server stalls mid body", async () => {
@@ -6374,9 +6374,9 @@ describe("DefaultApiClient streaming", () => {
     const response = await streamOf(server, "/items/blob");
 
     expect(response.statusCode).toBe(200);
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "hello",
-    );
+    expect(
+      new TextDecoder().decode(await asByteStream(response).readAll()),
+    ).toBe("hello");
     expect(server.hits).toBe(2);
   });
 
@@ -6424,9 +6424,9 @@ describe("DefaultApiClient streaming", () => {
       null,
     );
 
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "landed",
-    );
+    expect(
+      new TextDecoder().decode(await asByteStream(response).readAll()),
+    ).toBe("landed");
     const sentToOrigin = origin.heads[0]!.toLowerCase();
     const sentToTarget = target.heads[0]!.toLowerCase();
     expect(sentToOrigin).toContain("authorization: bearer secret-token");
@@ -6576,7 +6576,7 @@ describe("DefaultApiClient streaming", () => {
 
     const stream = asByteStream(await streamOf(server, "/items/blob"));
 
-    expect((await stream.readAll()).equals(payload)).toBe(true);
+    expect(await stream.readAll()).toEqual(new Uint8Array(payload));
     expect(String(stream)).toBe(
       "ByteStream{statusCode=200, bytesDelivered=100000}",
     );

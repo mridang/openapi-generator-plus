@@ -1,4 +1,4 @@
-AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true]) [uses http:Client]
+AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true, Clock clock = const SystemClock()]) [uses http:Client]
 AbstractApiClient::CancellationToken? get cancellationToken
 AbstractApiClient::Future<ApiHttpResponse> sendAdmittedRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
 AbstractApiClient::Future<ApiHttpResponse> sendRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
@@ -9,7 +9,9 @@ AbstractApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, St
 AbstractApiClient::String? get proxyAuthHeader
 AbstractApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
 AbstractApiClient::Uint8List decompressBytesWithin(Uint8List bytes, String contentEncoding, int maxBytes)
+AbstractApiClient::bool get jitter
 AbstractApiClient::bool isNetworkError(Object error)
+AbstractApiClient::final Clock clock
 AbstractApiClient::int get maxRetries
 AbstractApiClient::int? get timeoutMillis
 AbstractApiClient::static String decodeText(Uint8List bytes, String contentType)
@@ -290,8 +292,8 @@ Circle::String toString()
 Circle::bool ==(Object other)
 Circle::final double radius
 Circle::int get hashCode
-Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook})
-Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook})
+Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
+Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::final PetApi pet
 Client::final ProblemsApi problems
 Client::final StoreApi store
@@ -306,6 +308,13 @@ ClientInterface::PetApiInterface get pet
 ClientInterface::ProblemsApiInterface get problems
 ClientInterface::StoreApiInterface get store
 ClientInterface::void close()
+Clock::Clock()
+Clock::DateTime now()
+Clock::Duration elapsed()
+Clock::Future<void> sleep(Duration duration)
+ClockedApiClient::Clock get clock
+ClockedApiClient::ClockedApiClient()
+ClockedApiClient::bool get jitter
 Color::Color(String value)
 Color::String toJson()
 Color::String toString()
@@ -345,7 +354,7 @@ CreateAccountOptions::final Map<String, String>? headers
 CreateAccountOptions::final String? rawQuery
 CreateAccountOptions::final int? maxRetries
 CreateAccountOptions::final int? timeout
-DefaultApiClient::DefaultApiClient({TransportOptions? transportOptions})
+DefaultApiClient::DefaultApiClient({TransportOptions? transportOptions, Clock clock = const SystemClock()})
 DefaultApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytesWithin(Uint8List bytes, String contentEncoding, int maxBytes)
@@ -1890,7 +1899,7 @@ SseStream::StreamSubscription<ServerSentEvent<T>> listen(void Function(ServerSen
 SseStream::String get lastEventId
 SseStream::String toString()
 SseStream::int get statusCode
-SseStream::static Future<SseStream<T>> open<T>({required Future<ByteStream> Function(String) opener, T Function(String)? decoder, String? terminator, StreamOptions? options, bool hasBody = false, bool singleUseBody = false, required String method, required String path})
+SseStream::static Future<SseStream<T>> open<T>({required Future<ByteStream> Function(String) opener, T Function(String)? decoder, String? terminator, StreamOptions? options, bool hasBody = false, bool singleUseBody = false, required String method, required String path, Clock clock = const SystemClock(), bool jitter = true})
 SseStream::static int reconnectWaitMillis(int attempt, int base, int? serverRetry, int? retryAfter, double jitterSample)
 SsoAuthAuthenticator::SsoAuthAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
 Stage::Stage(String value)
@@ -2109,6 +2118,10 @@ Swatch::enum value green
 Swatch::enum value red
 Swatch::final String value
 Swatch::static Swatch fromJson(String value)
+SystemClock::DateTime now()
+SystemClock::Duration elapsed()
+SystemClock::Future<void> sleep(Duration duration)
+SystemClock::SystemClock()
 Tag::Map<String, dynamic> toJson()
 Tag::String toString()
 Tag::Tag copyWith({Object? id = copyUnset, Object? name = copyUnset})
@@ -2152,6 +2165,7 @@ TransportOptions::final String? userAgent
 TransportOptions::final Uri? proxy
 TransportOptions::final bool followRedirects
 TransportOptions::final bool injectRequestId
+TransportOptions::final bool jitter
 TransportOptions::final bool verifySsl
 TransportOptions::final int maxRetries
 TransportOptions::final int? idleTimeout
@@ -2169,6 +2183,7 @@ TransportOptionsBuilder::TransportOptionsBuilder followRedirects(bool val)
 TransportOptionsBuilder::TransportOptionsBuilder httpClient(Client? val) [uses http:Client]
 TransportOptionsBuilder::TransportOptionsBuilder idleTimeout(int? val)
 TransportOptionsBuilder::TransportOptionsBuilder injectRequestId(bool val)
+TransportOptionsBuilder::TransportOptionsBuilder jitter(bool val)
 TransportOptionsBuilder::TransportOptionsBuilder maxRedirects(int? val)
 TransportOptionsBuilder::TransportOptionsBuilder maxResponseBytes(int? val)
 TransportOptionsBuilder::TransportOptionsBuilder maxRetries(int val)
@@ -2304,13 +2319,14 @@ WetFood::bool ==(Object other)
 WetFood::final String foodType
 WetFood::final int volumeMl
 WetFood::int get hashCode
-abstract class AbstractApiClient implements RetryingApiClient, AdmittingStreamingApiClient
+abstract class AbstractApiClient implements RetryingApiClient, AdmittingStreamingApiClient, ClockedApiClient
 abstract class AccessTokenInvalidating
 abstract class AdmittingApiClient implements ApiClient
 abstract class AdmittingStreamingApiClient implements AdmittingApiClient, StreamingApiClient
 abstract class ApiClient
 abstract class Authenticator
 abstract class BaseAuthenticator implements Authenticator
+abstract class Clock
 abstract class GetExternalPetInfoServer
 abstract class GetMemoServer
 abstract class GetMultiServerPetInfoServer
@@ -2325,6 +2341,7 @@ abstract class Vehicle
 abstract interface class CallHook
 abstract interface class CallObserver
 abstract interface class ClientInterface
+abstract interface class ClockedApiClient
 abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
@@ -2550,6 +2567,7 @@ class StrictTag
 class SubmitAllowanceOptions
 class Subscription
 class Surgery
+class SystemClock extends Clock
 class Tag
 class TakeLockOptions
 class TooManyRequestsException extends ClientException

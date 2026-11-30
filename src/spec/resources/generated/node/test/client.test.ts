@@ -44,6 +44,7 @@ import {
 import { OpenIdConnectAuthenticator } from "../src/auth/oauth/openid-connect-authenticator.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { Pet } from "../src/models/index.js";
+import { FakeClock } from "./fake-clock.js";
 
 describe("Client", () => {
   const authenticator = new BearerAuthenticator("/api/v3", "test-token");
@@ -671,7 +672,7 @@ describe("Client", () => {
       const client = new Client(new BearerAuthenticator(baseUrl, "test-token"));
       const open = await client.pet.getPetAvatar(1);
       const reader = open.getReader();
-      expect(Buffer.from((await reader.read()).value!).toString("utf8")).toBe(
+      expect(new TextDecoder().decode((await reader.read()).value!)).toBe(
         "tick",
       );
 
@@ -906,12 +907,14 @@ describe("scheme authenticators the spec declares", () => {
       url: string;
       params: URLSearchParams;
     }> = [];
+    const clock = new FakeClock();
     const client: ApiClient = {
+      clock,
       async sendRequest(
         method: string,
         url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ): Promise<ApiHttpResponse> {
         calls.push({
           method,

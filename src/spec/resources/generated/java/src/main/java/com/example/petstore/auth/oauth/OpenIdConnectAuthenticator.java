@@ -10,6 +10,8 @@ package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
+import com.example.petstore.Clock;
+import com.example.petstore.SystemClock;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.OAuth2TokenException;
@@ -68,6 +70,10 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   private final String redirectUri;
   private final List<String> scopes;
   @Nullable private ApiClient apiClient;
+
+  /** The clock discovery expiry and the id_token expiry are measured with. */
+  private volatile Clock clock = new SystemClock();
+
   @Nullable private OAuth2AuthorizationCodeAuthenticator delegate;
   @Nullable private String discoveredEndpoints;
   private Instant discoveryExpiry = Instant.EPOCH;
@@ -111,10 +117,11 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   @Override
   public synchronized void setApiClient(ApiClient apiClient) {
     this.apiClient = apiClient;
+    this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
   }
 
   private synchronized OAuth2AuthorizationCodeAuthenticator getDelegate() {
-    if (delegate != null && Instant.now().isBefore(discoveryExpiry)) {
+    if (delegate != null && clock.instant().isBefore(discoveryExpiry)) {
       return delegate;
     }
     if (apiClient == null) {
@@ -193,7 +200,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     JsonNode issuer = discovery.get("issuer");
     discoveredIssuer = issuer != null && issuer.isTextual() ? issuer.asText() : null;
     current.setApiClient(apiClient);
-    discoveryExpiry = Instant.now().plusSeconds(parseMaxAge(response.headers()));
+    discoveryExpiry = clock.instant().plusSeconds(parseMaxAge(response.headers()));
     return current;
   }
 
@@ -353,7 +360,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     if (exp == null || !exp.isNumber()) {
       throw new OAuth2TokenException("The id_token is malformed");
     }
-    if (Instant.now().getEpochSecond() >= exp.asDouble() + ID_TOKEN_CLOCK_SKEW_SECONDS) {
+    if (clock.instant().getEpochSecond() >= exp.asDouble() + ID_TOKEN_CLOCK_SKEW_SECONDS) {
       throw new OAuth2TokenException("The id_token has expired");
     }
   }

@@ -116,6 +116,10 @@ class TransportOptions {
   /// request with a multipart body is never retried.
   final int maxRetries;
 
+  /// Whether each retry wait is reduced by up to 25% of random jitter. `false`
+  /// makes the backoff exactly the computed delay.
+  final bool jitter;
+
   /// The longest a streamed response body may stay silent, in milliseconds, or
   /// null when it is disabled.
   ///
@@ -170,6 +174,7 @@ class TransportOptions {
     required this.injectRequestId,
     required this.httpClient,
     required this.maxRetries,
+    required this.jitter,
     required this.idleTimeout,
     required this.maxResponseBytes,
     required Map<String, ContentDecoder> contentDecoders,
@@ -256,6 +261,7 @@ class TransportOptionsBuilder {
   bool _injectRequestId = false;
   http.Client? _httpClient;
   int _maxRetries = 2;
+  bool _jitter = true;
   int? _idleTimeout = 60000;
   int? _maxResponseBytes;
   final Map<String, ContentDecoder> _contentDecoders = {};
@@ -395,6 +401,15 @@ class TransportOptionsBuilder {
     return this;
   }
 
+  /// Set whether retry waits carry random jitter.
+  ///
+  /// `true` (the default) reduces each backoff by up to 25%; `false` waits
+  /// exactly the computed delay.
+  TransportOptionsBuilder jitter(bool val) {
+    _jitter = val;
+    return this;
+  }
+
   /// Set the largest buffered response body the client reads, in bytes,
   /// counted as received and after decompression.
   ///
@@ -482,6 +497,7 @@ class TransportOptionsBuilder {
       injectRequestId: _injectRequestId,
       httpClient: _httpClient,
       maxRetries: _maxRetries,
+      jitter: _jitter,
       idleTimeout: _idleTimeout,
       maxResponseBytes: _maxResponseBytes,
       contentDecoders: Map<String, ContentDecoder>.of(_contentDecoders),

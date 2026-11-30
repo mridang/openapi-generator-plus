@@ -45,6 +45,7 @@ public partial class OpenIdConnectAuthenticator
     private IApiClient? _apiClient;
     private OAuth2AuthorizationCodeAuthenticator? _delegate;
     private DateTimeOffset _discoveryExpiry = DateTimeOffset.MinValue;
+    private System.TimeProvider _timeProvider = System.TimeProvider.System;
     private string? _discoveredEndpoints;
     private readonly object _discoveryLock = new();
     private Task<OAuth2AuthorizationCodeAuthenticator>? _discovery;
@@ -102,11 +103,12 @@ public partial class OpenIdConnectAuthenticator
     public void SetApiClient(IApiClient apiClient)
     {
         _apiClient = apiClient;
+        _timeProvider = apiClient.TimeProvider;
     }
 
     private async Task<OAuth2AuthorizationCodeAuthenticator> GetDelegateAsync()
     {
-        if (_delegate is not null && DateTimeOffset.UtcNow < _discoveryExpiry)
+        if (_delegate is not null && _timeProvider.GetUtcNow() < _discoveryExpiry)
         {
             return _delegate;
         }
@@ -128,7 +130,7 @@ public partial class OpenIdConnectAuthenticator
         {
             /* A caller that arrives after the first discovery finished and cleared
                the shared task must see its result, not start a second request. */
-            if (_delegate is not null && DateTimeOffset.UtcNow < _discoveryExpiry)
+            if (_delegate is not null && _timeProvider.GetUtcNow() < _discoveryExpiry)
             {
                 return _delegate;
             }
@@ -229,7 +231,7 @@ public partial class OpenIdConnectAuthenticator
                 ? issuerClaim.GetString()
                 : null;
         _delegate.SetApiClient(_apiClient);
-        _discoveryExpiry = DateTimeOffset.UtcNow.AddSeconds(ParseMaxAge(response.Headers));
+        _discoveryExpiry = _timeProvider.GetUtcNow().AddSeconds(ParseMaxAge(response.Headers));
         return _delegate;
     }
 
@@ -450,7 +452,7 @@ public partial class OpenIdConnectAuthenticator
         {
             throw new OAuth2TokenException("The id_token is malformed");
         }
-        if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= expSeconds + IdTokenClockSkewSeconds)
+        if (_timeProvider.GetUtcNow().ToUnixTimeSeconds() >= expSeconds + IdTokenClockSkewSeconds)
         {
             throw new OAuth2TokenException("The id_token has expired");
         }

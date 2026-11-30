@@ -1,0 +1,36 @@
+{{>api_info}}
+
+import type { Clock } from '../src/clock{{importFileExtension}}';
+
+/**
+ * A clock the test moves by hand. It starts at the real time it is created
+ * at, so a timestamp built from `Date.now()` in a test stays valid, and it
+ * never waits: `sleep` only advances the clock.
+ */
+export class FakeClock implements Clock {
+  private wall: number;
+  private elapsed = 0;
+
+  constructor(start: number = Date.now()) {
+    this.wall = start;
+  }
+
+  now(): number {
+    return this.wall;
+  }
+
+  monotonic(): number {
+    return this.elapsed;
+  }
+
+  sleep(ms: number): Promise<void> {
+    this.advance(ms);
+    return Promise.resolve();
+  }
+
+  /** Move the clock forward by `ms` milliseconds. */
+  advance(ms: number): void {
+    this.wall += ms;
+    this.elapsed += ms;
+  }
+}
