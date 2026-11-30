@@ -4124,8 +4124,8 @@ describe 'DefaultApiClientUnit' do
     response = stream_of(server, '/items/blob', client)
     _(response.body.read(2)).must_equal 'ab'
 
+    reading = Thread.new { response.body.read(1) }
     error = assert_raises({{moduleName}}::Errors::NetworkTimeoutError) do
-      reading = Thread.new { response.body.read(1) }
       clock.advance(0.5) until reading.join(0.01)
     end
     _(error.status_code).must_equal 0
