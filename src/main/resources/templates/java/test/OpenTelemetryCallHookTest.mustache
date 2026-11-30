@@ -233,7 +233,6 @@ class OpenTelemetryCallHookTest {
 
     @Test
     @Tag("telemetry009")
-    @Tag("clock001")
     @DisplayName("the duration histogram records one value in seconds per call with the spans attributes")
     void theDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes() {
         ManualClock clock = new ManualClock();
@@ -249,6 +248,22 @@ class OpenTelemetryCallHookTest {
         assertEquals(1L, point.getCount());
         assertEquals(0.25, point.getSum());
         assertEquals(onlySpan().getAttributes().asMap(), point.getAttributes().asMap());
+    }
+
+    @Test
+    @Tag("clock001")
+    @DisplayName("the duration a call hook is told is the time the injected clock moved during the call")
+    void theDurationAFailedCallHookIsToldIsTheTimeTheInjectedClockMovedDuringTheCall() {
+        ManualClock clock = new ManualClock();
+        CallInfo timed = new CallInfo("echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
+        OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
+        CallObserver observer = hook.start(timed, new HashMap<>());
+        clock.advance(Duration.ofMillis(500));
+        observer.finish(new CallOutcome(503, Map.of(), null));
+
+        HistogramPointData point = metric("http.client.request.duration").getHistogramData().getPoints().iterator().next();
+        assertEquals(1L, point.getCount());
+        assertEquals(0.5, point.getSum());
     }
 
     @Test
