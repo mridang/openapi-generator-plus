@@ -318,7 +318,7 @@ field petstore/pkg/models.Pet.Category *petstore/pkg/models.Category `json:"cate
 field petstore/pkg/models.Pet.HomepageUrl *string `json:"homepageUrl,omitempty"`
 field petstore/pkg/models.Pet.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.Pet.LinkTemplate *string `json:"linkTemplate,omitempty"`
-field petstore/pkg/models.Pet.Location *[]any `json:"location,omitempty"`
+field petstore/pkg/models.Pet.Location *petstore/pkg/models.GeoPoint `json:"location,omitempty"`
 field petstore/pkg/models.Pet.Name string `json:"name"`
 field petstore/pkg/models.Pet.Nickname *string `json:"nickname,omitempty"`
 field petstore/pkg/models.Pet.OwnerEmail *string `json:"ownerEmail,omitempty"`
@@ -358,7 +358,7 @@ field petstore/pkg/models.PetWithOwner.Category *petstore/pkg/models.Category `j
 field petstore/pkg/models.PetWithOwner.HomepageUrl *string `json:"homepageUrl,omitempty"`
 field petstore/pkg/models.PetWithOwner.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.PetWithOwner.LinkTemplate *string `json:"linkTemplate,omitempty"`
-field petstore/pkg/models.PetWithOwner.Location *[]any `json:"location,omitempty"`
+field petstore/pkg/models.PetWithOwner.Location *petstore/pkg/models.GeoPoint `json:"location,omitempty"`
 field petstore/pkg/models.PetWithOwner.Name string `json:"name"`
 field petstore/pkg/models.PetWithOwner.Nickname *string `json:"nickname,omitempty"`
 field petstore/pkg/models.PetWithOwner.OwnerEmail *string `json:"ownerEmail,omitempty"`
@@ -1656,7 +1656,7 @@ method (petstore/pkg/models.Pet).WithCategory(petstore/pkg/models.Category) pets
 method (petstore/pkg/models.Pet).WithHomepageUrl(string) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithId(int64) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithLinkTemplate(string) petstore/pkg/models.Pet
-method (petstore/pkg/models.Pet).WithLocation([]any) petstore/pkg/models.Pet
+method (petstore/pkg/models.Pet).WithLocation(petstore/pkg/models.GeoPoint) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithName(string) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithNickname(string) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithOwnerEmail(string) petstore/pkg/models.Pet
@@ -1774,7 +1774,7 @@ method (petstore/pkg/models.PetWithOwner).WithCategory(petstore/pkg/models.Categ
 method (petstore/pkg/models.PetWithOwner).WithHomepageUrl(string) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithId(int64) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithLinkTemplate(string) petstore/pkg/models.PetWithOwner
-method (petstore/pkg/models.PetWithOwner).WithLocation([]any) petstore/pkg/models.PetWithOwner
+method (petstore/pkg/models.PetWithOwner).WithLocation(petstore/pkg/models.GeoPoint) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithName(string) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithNickname(string) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithOwnerEmail(string) petstore/pkg/models.PetWithOwner
@@ -2424,6 +2424,7 @@ type petstore/pkg/models.EdgeCasesPhaseEnum string
 type petstore/pkg/models.Employee struct
 type petstore/pkg/models.Error struct
 type petstore/pkg/models.Freeform struct
+type petstore/pkg/models.GeoPoint = petstore/pkg/tuple.Tuple3[float64, float64, string]
 type petstore/pkg/models.Ledger struct
 type petstore/pkg/models.Letter struct
 type petstore/pkg/models.Medication struct
