@@ -57,7 +57,7 @@ A schema named `Error` is generated as `ModelError`.
 | `opentelemetry-api` 1.62.0 (compile only) | W3C trace context when OpenTelemetry is on the class path, and the `OpenTelemetryCallHook` adapter in the JVM source set |
 | `org.brotli:dec` and `zstd-jni` (optional at run time) | decoding `br` and `zstd` responses; they are not declared in the main dependencies, so add them yourself to enable those encodings |
 
-The generated project also configures ktlint, detekt, Kover and Dokka, and tests run on `kotlin-test-junit5` with Ktor's mock engine; none of those are runtime dependencies.
+The generated project also configures ktlint, detekt, Kover and Dokka, and tests run on `kotlin-test-junit5` against a hand-written fake Ktor engine (no mock library); none of those are runtime dependencies.
 
 ## Generator options
 

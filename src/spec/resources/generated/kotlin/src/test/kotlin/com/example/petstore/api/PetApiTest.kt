@@ -8,6 +8,7 @@
 package com.example.petstore.api
 
 import com.example.petstore.*
+import com.example.petstore.FakeEngine
 import com.example.petstore.api.options.AddPetOptions
 import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AttachPetFilesOptions
@@ -27,10 +28,9 @@ import com.example.petstore.auth.PetStoreBearerAuthenticator
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.SerializationException
 import com.example.petstore.models.*
+import com.example.petstore.respond
+import com.example.petstore.toByteArray
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
@@ -92,7 +92,7 @@ class PetApiTest {
         fallback: Authenticator? = null,
     ): PetApi {
         val engine =
-            MockEngine { request ->
+            FakeEngine { request ->
                 captured.requests++
                 captured.authorization = request.headers["Authorization"]
                 captured.apiKey = request.headers["X-API-Key"]
@@ -121,7 +121,7 @@ class PetApiTest {
             capture: (io.ktor.client.request.HttpRequestData, String) -> Unit,
         ): PetApi {
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capture(request, String(request.body.toByteArray(), Charsets.UTF_8))
                     respond(
                         content = responseBody,
@@ -140,7 +140,7 @@ class PetApiTest {
             baseUrl: String = "http://localhost",
         ): PetApi {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(content = "{}", status = status, headers = headersOf("Content-Type", "application/json"))
                 }
             return PetApi(DefaultApiClient(HttpClient(engine)), Configuration.builder().baseUrl(baseUrl).build())
@@ -196,7 +196,7 @@ class PetApiTest {
         fun bhvMisc007AMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type", "application/json"))
                 }
@@ -264,7 +264,7 @@ class PetApiTest {
         fun bhvMisc012ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type", "application/json"))
                 }
@@ -307,7 +307,7 @@ class PetApiTest {
         @Test
         @DisplayName("bhvMisc024 a transport failure keeps the underlying transport error reachable as its cause")
         fun bhvMisc024ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() {
-            val engine = MockEngine { throw java.io.IOException("refused") }
+            val engine = FakeEngine { throw java.io.IOException("refused") }
             val transport =
                 com.example.petstore.TransportOptions
                     .builder()
@@ -332,7 +332,7 @@ class PetApiTest {
         @DisplayName("bhvErrors091 the rendered error message includes the method and path with path parameters substituted")
         fun bhvErrors091TheRenderedErrorMessageIncludesTheMethodAndPathWithPathParametersSubstituted() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(content = "{}", status = HttpStatusCode.NotFound, headers = headersOf("Content-Type", "application/json"))
                 }
             val config =
@@ -727,7 +727,7 @@ class PetApiTest {
         @DisplayName("bhvOperations063 get Pet Avatar Thumbnail rejects malformed base64 with a Serialization Error")
         fun testGetPetAvatarThumbnailRejectsMalformedBase64() {
             val engine =
-                MockEngine {
+                FakeEngine {
                     respond(
                         content = "\"!!not*base64??\"",
                         status = HttpStatusCode.OK,
@@ -756,7 +756,7 @@ class PetApiTest {
             var capturedBodyBytes: ByteArray? = null
             var capturedContentType: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedMethod = request.method.value
                     capturedPath = request.url.encodedPath
                     capturedBodyBytes = request.body.toByteArray()
@@ -798,7 +798,7 @@ class PetApiTest {
             // raw bytes and assert the header reflects the selection.
             var capturedContentType: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedContentType =
                         request.body.contentType?.toString()
                             ?: request.headers["Content-Type"]
@@ -835,7 +835,7 @@ class PetApiTest {
             val accepts = mutableListOf<String?>()
             val bodies = mutableListOf<ByteArray>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     contentTypes.add(request.body.contentType?.toString() ?: request.headers["Content-Type"])
                     accepts.add(request.headers["Accept"])
                     bodies.add(request.body.toByteArray())
@@ -881,7 +881,7 @@ class PetApiTest {
             var capturedMethod: String? = null
             var capturedPath: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedMethod = request.method.value
                     capturedPath = request.url.encodedPath
                     respond(
@@ -921,7 +921,7 @@ class PetApiTest {
             var capturedBodyBytes: ByteArray? = null
             var capturedContentType: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedMethod = request.method.value
                     capturedPath = request.url.encodedPath
                     capturedBodyBytes = request.body.toByteArray()
@@ -987,7 +987,7 @@ class PetApiTest {
             var capturedBodyBytes: ByteArray? = null
             var capturedContentType: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBodyBytes = request.body.toByteArray()
                     capturedContentType =
                         request.body.contentType?.toString()
@@ -1043,7 +1043,7 @@ class PetApiTest {
             // and the date-time string.
             var capturedBody: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
                     respond(
                         content = "[]",
@@ -1087,7 +1087,7 @@ class PetApiTest {
         @DisplayName("bhvOperations037 error handling returns a not found error for a missing pet")
         fun testErrorHandlingNotFound() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = """{"code":404,"message":"Pet not found"}""",
                         status = HttpStatusCode.NotFound,
@@ -1112,7 +1112,7 @@ class PetApiTest {
         @DisplayName("bhvOperations038 error handling raises the server error for a failing pet call")
         fun testErrorHandlingServerError() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = """{"code":500,"message":"Internal Server Error"}""",
                         status = HttpStatusCode.InternalServerError,
@@ -1140,7 +1140,7 @@ class PetApiTest {
             // receives a 2xx with an empty body must surface a typed
             // ApiException from the plain convenience method, never a silent null.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "",
                         status = HttpStatusCode.OK,
@@ -1168,7 +1168,7 @@ class PetApiTest {
         @DisplayName("bhvOperations130 a malformed 2xx JSON body propagates the deserialization error")
         fun malformedSuccessJsonPropagatesTheDeserializationError() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "{\"id\":1,\"name\":",
                         status = HttpStatusCode.OK,
@@ -1208,7 +1208,7 @@ class PetApiTest {
         @DisplayName("bhvOperations136 a bare JSON null body from a model operation raises an API error naming the operation")
         fun bareNullBodyThrowsAnApiExceptionNamingTheOperation() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "null",
                         status = HttpStatusCode.OK,
@@ -1252,7 +1252,7 @@ class PetApiTest {
                     .build()
             for ((status, expected) in table) {
                 val engine =
-                    MockEngine { _ ->
+                    FakeEngine { _ ->
                         respond(
                             content = "{}",
                             status = HttpStatusCode.fromValue(status),
@@ -1322,7 +1322,7 @@ class PetApiTest {
         fun operationWithoutAChosenServerUsesTheClientBaseUrl() {
             var requested = ""
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     requested = request.url.toString()
                     respond(
                         content = "{}",
@@ -1347,7 +1347,7 @@ class PetApiTest {
         fun testGetPetByNameSendsRequiredQuery() {
             var capturedQuery: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1374,7 +1374,7 @@ class PetApiTest {
         fun testGetPetTagAllowReservedKeepsReservedCharactersLiteral() {
             var capturedQuery: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1404,7 +1404,7 @@ class PetApiTest {
         fun testGetPetByNote157() {
             var capturedQuery: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1431,7 +1431,7 @@ class PetApiTest {
         fun testGetPetByNote158() {
             var capturedQuery: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1458,7 +1458,7 @@ class PetApiTest {
         fun testGetPetByNote159() {
             var capturedQuery: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1485,7 +1485,7 @@ class PetApiTest {
         fun testGetPetTagAllowReservedEncodesFragmentDelimiter() {
             var capturedQuery: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1516,7 +1516,7 @@ class PetApiTest {
             capture: (io.ktor.client.request.HttpRequestData, String) -> Unit,
         ): PetApi {
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capture(request, String(request.body.toByteArray(), Charsets.UTF_8))
                     respond(
                         content = responseBody,
@@ -1668,7 +1668,7 @@ class PetApiTest {
             val queries = mutableListOf<String>()
             val headers = mutableListOf<String?>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     queries.add(request.url.encodedQuery)
                     headers.add(request.headers["X-Fingerprint"])
                     respond(
@@ -1702,7 +1702,7 @@ class PetApiTest {
         fun testGetPetByNameRejectsDotSegments() {
             val paths = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     paths.add(request.url.encodedPath)
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1736,7 +1736,7 @@ class PetApiTest {
         fun bhvOperations051GetPetByNameRejectsADotSegmentBeforeDispatch() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1774,7 +1774,7 @@ class PetApiTest {
             // absent.
             var capturedQuery: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedQuery = request.url.encodedQuery
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -1891,7 +1891,7 @@ class PetApiTest {
             // required cookie (getPetSummary session), not only query parameters.
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type", "application/json"))
                 }
@@ -2000,7 +2000,7 @@ class PetApiTest {
         fun testUnsecuredOperationSendsNoCredential() {
             var authorization: String? = "unset"
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     authorization = request.headers["Authorization"]
                     respond(
                         content = "{}",
@@ -2026,7 +2026,7 @@ class PetApiTest {
         fun bhvLangkotlin052TheClientRoutesEachOperationToTheFirstDeclaredSchemeItHoldsACredentialFor() {
             var authorization: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     authorization = request.headers["Authorization"]
                     respond(
                         content = """{"id":1,"name":"x","photoUrls":[]}""",
@@ -2056,7 +2056,7 @@ class PetApiTest {
             // token reaches the wire.
             var capturedAuth: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedAuth = request.headers["Authorization"]
                     respond(
                         content = """{"id":1,"name":"x","photoUrls":[]}""",
@@ -2156,7 +2156,7 @@ class PetApiTest {
         @DisplayName("bhvOperations034 downloading a binary mock returns the bytes")
         fun testDownloadBinaryMock() {
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "FAKE_BINARY_DATA",
                         status = HttpStatusCode.OK,
@@ -2186,7 +2186,7 @@ class PetApiTest {
             var capturedBody: String? = null
             var capturedContentType: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedContentType =
                         request.body.contentType?.toString()
                             ?: request.headers["Content-Type"]
@@ -2227,7 +2227,7 @@ class PetApiTest {
         fun testSetPetPreferencesFormFieldsFollowDeclarationOrder() {
             var capturedBody: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
                     respond(
                         content = """{"code":200,"type":"ok","message":"saved"}""",
@@ -2258,7 +2258,7 @@ class PetApiTest {
         fun bhvSerializationwire501AFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral() {
             var capturedBody: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
                     respond(
                         content = """{"code":200,"type":"ok","message":"saved"}""",
@@ -2287,7 +2287,7 @@ class PetApiTest {
         fun bhvSerializationwire502AFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator() {
             var capturedBody: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
                     respond(
                         content = """{"code":200,"type":"ok","message":"saved"}""",
@@ -2316,7 +2316,7 @@ class PetApiTest {
         fun bhvSerializationwire503AMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition() {
             var capturedBody: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBody = String(request.body.toByteArray(), Charsets.UTF_8)
                     respond(
                         content = """{"code":200,"type":"ok","message":"saved"}""",
@@ -2403,7 +2403,7 @@ class PetApiTest {
         fun testSetPetPreferencesAcceptsPerCallHeaders() {
             var capturedTrace: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedTrace = request.headers["X-Trace"]
                     respond(
                         content = """{"code":200,"type":"ok","message":"saved"}""",
@@ -2434,7 +2434,7 @@ class PetApiTest {
             var capturedHeader: String? = null
             var capturedBody: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     if (request.method.value == "GET") {
                         capturedUrl = request.url.toString()
                         capturedHeader = request.headers["Report-Date"]
@@ -2591,7 +2591,7 @@ class PetApiTest {
         fun bhvOperations052GetPetByNameThrowsWhenRequiredPathParamIsEmpty() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(
                         content = """{"id":1,"name":"Rex","photoUrls":[]}""",
@@ -2618,7 +2618,7 @@ class PetApiTest {
         fun bhvOperations056GetPetSummaryRefusesAnEmptyRequiredCookieBeforeSending() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type", "application/json"))
                 }
@@ -2661,7 +2661,7 @@ class PetApiTest {
             var capturedBytes: ByteArray? = null
             var capturedContentType: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     capturedBytes = request.body.toByteArray()
                     capturedContentType =
                         request.body.contentType?.toString()
@@ -2704,7 +2704,7 @@ class PetApiTest {
         fun bhvOperations093UploadPetDocumentRejectsAnUndeclaredRequestContentType() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type", "application/json"))
                 }
@@ -2732,7 +2732,7 @@ class PetApiTest {
 
         private fun apiRecordingUrls(urls: MutableList<String>): PetApi {
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     urls.add(request.url.toString())
                     respond(
                         content =
@@ -2844,7 +2844,7 @@ class PetApiTest {
             // literal. The SDK must JSON-parse it (dropping the quotes) and then
             // base64-decode the inner string to the original bytes.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "\"dGVzdC1pbWFnZQ==\"",
                         status = HttpStatusCode.OK,
@@ -2899,7 +2899,7 @@ class PetApiTest {
         fun testLegalCookieValueIsSentRaw() {
             var cookie: String? = null
             val engine =
-                MockEngine { request ->
+                FakeEngine { request ->
                     cookie = request.headers["Cookie"]
                     respond(content = "", status = HttpStatusCode.OK)
                 }
@@ -2916,7 +2916,7 @@ class PetApiTest {
         fun testIllegalCookieValueFailsBeforeSending() {
             var requests = 0
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     requests++
                     respond(content = "", status = HttpStatusCode.OK)
                 }
@@ -2940,7 +2940,7 @@ class PetApiTest {
             // declared return type must propagate the deserialize error, never be
             // silently returned as the raw response string.
             val engine =
-                MockEngine { _ ->
+                FakeEngine { _ ->
                     respond(
                         content = "{not valid json",
                         status = HttpStatusCode.OK,
@@ -3019,7 +3019,7 @@ class PetApiTest {
                 .NotFoundException("Pet not found")
         val fake = FakePetApi(typed)
         val engine =
-            MockEngine { _ ->
+            FakeEngine { _ ->
                 respond(
                     content = """{"code":404,"message":"Pet not found"}""",
                     status = HttpStatusCode.NotFound,
