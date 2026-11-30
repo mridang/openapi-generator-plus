@@ -9,6 +9,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'category.dart';
 import 'swatch.dart';
 
 /// Defaults is a model class generated from the OpenAPI schema.
@@ -66,6 +67,16 @@ class Defaults {
 
   final Map<String, int>? limits;
 
+  final DateTime? since;
+
+  final List<Swatch>? swatches;
+
+  final List<DateTime>? dates;
+
+  final List<DateTime>? stamps;
+
+  final List<Category>? categories;
+
   const Defaults({
     this.retries = 3,
     /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
@@ -87,6 +98,11 @@ class Defaults {
     this.enabled = true,
     this.tags = const <String>['alpha', 'beta'],
     this.limits = const <String, int>{'low': 1, 'high': 9},
+    this.since,
+    this.swatches = const <Swatch>[Swatch.red, Swatch.blue],
+    this.dates,
+    this.stamps,
+    this.categories = const <Category>[Category(id: 1, name: 'first')],
   });
 
   /// Creates a [Defaults] from a JSON map.
@@ -181,6 +197,47 @@ class Defaults {
         limits: json.containsKey('limits')
             ? ((json['limits'] as Map<String, dynamic>?)?.cast<String, int>())
             : const <String, int>{'low': 1, 'high': 9},
+        since: json.containsKey('since')
+            ? (json['since'] != null
+                  ? DateTime.parse(json['since'] as String)
+                  : null)
+            : DateTime.parse('2024-01-02'),
+
+        swatches: json.containsKey('swatches')
+            ? (json['swatches'] != null
+                  ? deserializeArray(
+                      json['swatches'] as List,
+                      (e) => Swatch.fromJson(e as String),
+                    )
+                  : null)
+            : const <Swatch>[Swatch.red, Swatch.blue],
+        dates: json.containsKey('dates')
+            ? (json['dates'] != null
+                  ? deserializeArray(
+                      json['dates'] as List,
+                      (e) => DateTime.parse(e as String),
+                    )
+                  : null)
+            : <DateTime>[
+                DateTime.parse('2024-01-02'),
+                DateTime.parse('2024-03-04'),
+              ],
+        stamps: json.containsKey('stamps')
+            ? (json['stamps'] != null
+                  ? deserializeArray(
+                      json['stamps'] as List,
+                      (e) => parseDateTime(e as String),
+                    )
+                  : null)
+            : <DateTime>[DateTime.parse('2024-01-02T03:04:05Z')],
+        categories: json.containsKey('categories')
+            ? (json['categories'] != null
+                  ? deserializeArray(
+                      json['categories'] as List,
+                      (e) => Category.fromJson(e as Map<String, dynamic>),
+                    )
+                  : null)
+            : const <Category>[Category(id: 1, name: 'first')],
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Defaults: $e', e);
@@ -229,6 +286,33 @@ class Defaults {
     if (limits != null) {
       json['limits'] = limits;
     }
+    if (since != null) {
+      json['since'] = since!.toIso8601String().substring(0, 10);
+    }
+    if (swatches != null) {
+      json['swatches'] = wireListOrNull(
+        swatches,
+        swatches?.map((e) => e.toJson()),
+      );
+    }
+    if (dates != null) {
+      json['dates'] = wireListOrNull(
+        dates,
+        dates?.map((e) => e.toIso8601String().substring(0, 10)),
+      );
+    }
+    if (stamps != null) {
+      json['stamps'] = wireListOrNull(
+        stamps,
+        stamps?.map((e) => formatDateTimeOffset(e)),
+      );
+    }
+    if (categories != null) {
+      json['categories'] = wireListOrNull(
+        categories,
+        categories?.map((e) => e.toJson()),
+      );
+    }
     return json;
   }
 
@@ -250,6 +334,11 @@ class Defaults {
     Object? enabled = copyUnset,
     Object? tags = copyUnset,
     Object? limits = copyUnset,
+    Object? since = copyUnset,
+    Object? swatches = copyUnset,
+    Object? dates = copyUnset,
+    Object? stamps = copyUnset,
+    Object? categories = copyUnset,
   }) {
     return Defaults(
       retries: copyField<int>(retries, this.retries),
@@ -264,6 +353,11 @@ class Defaults {
       enabled: copyField<bool>(enabled, this.enabled),
       tags: copyField<List<String>>(tags, this.tags),
       limits: copyField<Map<String, int>>(limits, this.limits),
+      since: copyField<DateTime>(since, this.since),
+      swatches: copyField<List<Swatch>>(swatches, this.swatches),
+      dates: copyField<List<DateTime>>(dates, this.dates),
+      stamps: copyField<List<DateTime>>(stamps, this.stamps),
+      categories: copyField<List<Category>>(categories, this.categories),
     );
   }
 
@@ -286,7 +380,12 @@ class Defaults {
         ceiling == other.ceiling &&
         enabled == other.enabled &&
         const DeepCollectionEquality().equals(tags, other.tags) &&
-        const DeepCollectionEquality().equals(limits, other.limits);
+        const DeepCollectionEquality().equals(limits, other.limits) &&
+        since == other.since &&
+        const DeepCollectionEquality().equals(swatches, other.swatches) &&
+        const DeepCollectionEquality().equals(dates, other.dates) &&
+        const DeepCollectionEquality().equals(stamps, other.stamps) &&
+        const DeepCollectionEquality().equals(categories, other.categories);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -308,6 +407,11 @@ class Defaults {
     enabled,
     const DeepCollectionEquality().hash(tags),
     const DeepCollectionEquality().hash(limits),
+    since,
+    const DeepCollectionEquality().hash(swatches),
+    const DeepCollectionEquality().hash(dates),
+    const DeepCollectionEquality().hash(stamps),
+    const DeepCollectionEquality().hash(categories),
   ]);
 
   /// Dumps every field; lists, maps
@@ -316,5 +420,5 @@ class Defaults {
   /// unchanged.
   @override
   String toString() =>
-      'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits)';
+      'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits, since: $since, swatches: $swatches, dates: $dates, stamps: $stamps, categories: $categories)';
 }

@@ -9,6 +9,7 @@ import { Pet } from "./pet.js";
 import { Expose, Type, Transform } from "class-transformer";
 import {
   decodeBase64,
+  encodeBase64,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
 
@@ -75,23 +76,22 @@ export class PetPassport {
    * @example dGVzdC10aHVtYm5haWw=
    */
   @Expose({ name: "thumbnail" })
-  /** 2.1 — `format: byte` round-trips Buffer <-> base64 string at the serde boundary. */
+  /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(
     ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
     { toClassOnly: true },
   )
   @Transform(
-    ({ value }) =>
-      Buffer.isBuffer(value) ? (value as Buffer).toString("base64") : value,
+    ({ value }) => (value instanceof Uint8Array ? encodeBase64(value) : value),
     { toPlainOnly: true },
   )
-  readonly thumbnail?: Buffer;
+  readonly thumbnail?: Uint8Array;
   /**
    * Base64-encoded scans of each passport page
    */
   @Expose({ name: "scans" })
   /*
-   * 2.1 — array of `format: byte`. Each element round-trips Buffer <->
+   * 2.1 — array of `format: byte`. Each element round-trips Uint8Array <->
    * base64 string at the serde boundary, mirroring the scalar byte
    * field. The @Transform sees the whole array, so map per element;
    * non-array values pass through untouched.
@@ -109,12 +109,12 @@ export class PetPassport {
     ({ value }) =>
       Array.isArray(value)
         ? value.map((__e) =>
-            Buffer.isBuffer(__e) ? (__e as Buffer).toString("base64") : __e,
+            __e instanceof Uint8Array ? encodeBase64(__e) : __e,
           )
         : value,
     { toPlainOnly: true },
   )
-  readonly scans?: Array<Buffer>;
+  readonly scans?: Array<Uint8Array>;
   @Expose({ name: "issuedAt" })
   @Type(() => Date)
   /* A JSON number or boolean is not a date-time: @Type(() => Date) would turn it
@@ -144,17 +144,16 @@ export class PetPassport {
    * Embedded chip data (OAS 3.1 contentEncoding form) Content media type: application/octet-stream
    */
   @Expose({ name: "biometricChip" })
-  /** 2.1 — `format: byte` round-trips Buffer <-> base64 string at the serde boundary. */
+  /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(
     ({ value }) => (typeof value === "string" ? decodeBase64(value) : value),
     { toClassOnly: true },
   )
   @Transform(
-    ({ value }) =>
-      Buffer.isBuffer(value) ? (value as Buffer).toString("base64") : value,
+    ({ value }) => (value instanceof Uint8Array ? encodeBase64(value) : value),
     { toPlainOnly: true },
   )
-  readonly biometricChip?: Buffer;
+  readonly biometricChip?: Uint8Array;
 
   constructor(data?: Partial<PetPassport>) {
     Object.assign(
@@ -176,7 +175,7 @@ export class PetPassport {
    * field, a value of the wrong type, an unknown enum string, a malformed
    * date, UUID, URI or base64 value all fail here, loudly, and the checked
    * values are stored back in their final form (a Set for a `uniqueItems`
-   * array, a Buffer for a base64 string, a lower-case UUID).
+   * array, a Uint8Array for a base64 string, a lower-case UUID).
    *
    * @throws TypeError when the decoded value breaks the schema
    */
@@ -191,16 +190,19 @@ export class PetPassport {
     }
     /**
      * 2.1 — format: byte. The wire form is base64; the model field is a
-     * Buffer. Lives outside the isString block because typeMapping
-     * (ByteArray to Buffer) flips isString to false at codegen time.
+     * Uint8Array. Lives outside the isString block because typeMapping
+     * (ByteArray to Uint8Array) flips isString to false at codegen time.
      */
     if (this.thumbnail != null && typeof this.thumbnail === "string") {
       Object.assign(this, {
         thumbnail: decodeBase64(this.thumbnail as unknown as string),
       });
-    } else if (this.thumbnail != null && !Buffer.isBuffer(this.thumbnail)) {
+    } else if (
+      this.thumbnail != null &&
+      !(this.thumbnail instanceof Uint8Array)
+    ) {
       throw new TypeError(
-        `thumbnail must be a Buffer or base64 string, got ${typeof this.thumbnail}`,
+        `thumbnail must be a Uint8Array or base64 string, got ${typeof this.thumbnail}`,
       );
     }
     if (
@@ -212,9 +214,9 @@ export class PetPassport {
     }
     /**
      * 2.1 — array of `format: byte`. The wire form is base64 per element;
-     * the model field is Array<Buffer>. The @Transform decorator handles
+     * the model field is Array<Uint8Array>. The @Transform decorator handles
      * the ObjectSerializer path, but a hand-constructed model bypasses it,
-     * so decode any base64 string element here and reject non-Buffer,
+     * so decode any base64 string element here and reject non-Uint8Array,
      * non-string elements.
      */
     if (this.scans != null && Array.isArray(this.scans)) {
@@ -222,9 +224,9 @@ export class PetPassport {
         if (typeof __e === "string") {
           return decodeBase64(__e);
         }
-        if (__e != null && !Buffer.isBuffer(__e)) {
+        if (__e != null && !(__e instanceof Uint8Array)) {
           throw new TypeError(
-            `scans elements must be a Buffer or base64 string, got ${typeof __e}`,
+            `scans elements must be a Uint8Array or base64 string, got ${typeof __e}`,
           );
         }
         return __e;
@@ -233,8 +235,8 @@ export class PetPassport {
     }
     /**
      * 2.1 — format: byte. The wire form is base64; the model field is a
-     * Buffer. Lives outside the isString block because typeMapping
-     * (ByteArray to Buffer) flips isString to false at codegen time.
+     * Uint8Array. Lives outside the isString block because typeMapping
+     * (ByteArray to Uint8Array) flips isString to false at codegen time.
      */
     if (this.biometricChip != null && typeof this.biometricChip === "string") {
       Object.assign(this, {
@@ -242,10 +244,10 @@ export class PetPassport {
       });
     } else if (
       this.biometricChip != null &&
-      !Buffer.isBuffer(this.biometricChip)
+      !(this.biometricChip instanceof Uint8Array)
     ) {
       throw new TypeError(
-        `biometricChip must be a Buffer or base64 string, got ${typeof this.biometricChip}`,
+        `biometricChip must be a Uint8Array or base64 string, got ${typeof this.biometricChip}`,
       );
     }
     /* `format: date-time`: an unparseable wire value becomes an Invalid Date
@@ -278,7 +280,7 @@ export class PetPassport {
   /**
    * Value-equality across all declared fields. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
-   * Buffers and Date values are compared structurally; nested model fields
+   * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a
    * recursive structural compare. Mirrors the value-equality exposed by the
    * other SDKs (node-model-equality). Decimal fields compare by numeric value.
@@ -353,8 +355,8 @@ export class PetPassport {
     ) {
       return (a as { equals(o: unknown): boolean }).equals(b);
     }
-    if (Buffer.isBuffer(a) && Buffer.isBuffer(b)) {
-      return a.equals(b);
+    if (a instanceof Uint8Array && b instanceof Uint8Array) {
+      return a.length === b.length && a.every((octet, i) => octet === b[i]);
     }
     if (a instanceof Date && b instanceof Date) {
       return a.getTime() === b.getTime();

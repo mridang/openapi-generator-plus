@@ -953,12 +953,21 @@ describe {{moduleName}}::ObjectSerializer do
       _(filled.enabled).must_equal(true)
       _(filled.tags).must_equal(%w[alpha beta])
       _(filled.limits).must_equal({ 'low' => 1, 'high' => 9 })
+      _(filled.since).must_equal(Date.new(2024, 1, 2))
+      _(filled.swatches).must_equal([{{moduleName}}::Models::Swatch::RED, {{moduleName}}::Models::Swatch::BLUE])
+      _(filled.dates).must_equal([Date.new(2024, 1, 2), Date.new(2024, 3, 4)])
+      _(filled.stamps).must_equal([Time.utc(2024, 1, 2, 3, 4, 5)])
+      _(filled.categories).must_equal([{{moduleName}}::Models::Category.new(id: 1, name: 'first')])
 
-      given = {{moduleName}}::ObjectSerializer.deserialize('{"enabled":false,"tags":["x"],"limits":{"mid":5}}', 'Defaults')
+      given = {{moduleName}}::ObjectSerializer.deserialize(
+        '{"enabled":false,"tags":["x"],"limits":{"mid":5},"swatches":["green"],"categories":[]}', 'Defaults'
+      )
       _(given).must_be_kind_of({{moduleName}}::Models::Defaults)
       _(given.enabled).must_equal(false)
       _(given.tags).must_equal(['x'])
       _(given.limits).must_equal({ 'mid' => 5 })
+      _(given.swatches).must_equal([{{moduleName}}::Models::Swatch::GREEN])
+      _(given.categories).must_equal([])
     end
 
     # bhv: serialization095

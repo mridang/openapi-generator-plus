@@ -13,6 +13,7 @@ require 'tod'
 require 'dry-struct'
 require_relative '../types'
 require_relative 'swatch'
+require_relative 'category'
 
 # :nodoc:
 module Petstore::Client
@@ -58,7 +59,12 @@ module Petstore::Client
         ceiling: 'ceiling',
         enabled: 'enabled',
         tags: 'tags',
-        limits: 'limits'
+        limits: 'limits',
+        since: 'since',
+        swatches: 'swatches',
+        dates: 'dates',
+        stamps: 'stamps',
+        categories: 'categories'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -79,7 +85,12 @@ module Petstore::Client
         ceiling: 'Integer',
         enabled: 'Boolean',
         tags: 'Array<String>',
-        limits: 'Hash<String, Integer>'
+        limits: 'Hash<String, Integer>',
+        since: 'Date',
+        swatches: 'Array<Swatch>',
+        dates: 'Array<Date>',
+        stamps: 'Array<Time>',
+        categories: 'Array<Category>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -168,6 +179,11 @@ module Petstore::Client
       attribute :enabled, Types::Any.optional.meta(omittable: true).default(true)
       attribute :tags, Types::Any.optional.meta(omittable: true).default(['alpha', 'beta'].freeze)
       attribute :limits, Types::Any.optional.meta(omittable: true).default({ 'low' => 1, 'high' => 9 }.freeze)
+      attribute :since, Types::Any.optional.meta(omittable: true).default(Date.iso8601('2024-01-02').freeze)
+      attribute :swatches, Types::Any.optional.meta(omittable: true).default([Swatch::RED, Swatch::BLUE].freeze)
+      attribute :dates, Types::Any.optional.meta(omittable: true).default([Date.iso8601('2024-01-02').freeze, Date.iso8601('2024-03-04').freeze].freeze)
+      attribute :stamps, Types::Any.optional.meta(omittable: true).default([Time.iso8601('2024-01-02T03:04:05.000+00:00').freeze].freeze)
+      attribute :categories, Types::Any.optional.meta(omittable: true).default([Category.new(id: 1, name: 'first')].freeze)
     end
   end
 end

@@ -23,6 +23,8 @@ namespace Test;
 
 public class DefaultApiClientUnitTest
 {
+    private static readonly TimeSpan[] OneSecondWait = [TimeSpan.FromSeconds(1)];
+
     [Fact(DisplayName = "sends get request and returns response")]
     [Trait("bhv", "transport054")]
     public async Task SendsGetRequestAndReturnsResponse()
@@ -7065,20 +7067,17 @@ public class DefaultApiClientUnitTest
     public async Task WaitsForARetryAfterGivenInSeconds()
     {
         var handler = new SequenceHandler(n => n == 0 ? Respond(429, "1") : Respond(200, null));
+        var time = new FakeTimeProvider();
         var client = new DefaultApiClient(
             new HttpClient(handler),
-            TransportOptions.Builder().Build()
+            TransportOptions.Builder().TimeProvider(time).Build()
         );
-        var watch = System.Diagnostics.Stopwatch.StartNew();
 
         var response = await SendGet(client);
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(2, handler.Requests.Count);
-        Assert.True(
-            watch.Elapsed >= TimeSpan.FromMilliseconds(900),
-            "the wait must follow Retry-After"
-        );
+        Assert.Equal(OneSecondWait, time.Sleeps);
     }
 
     [Fact(DisplayName = "the retries never extend the end to end timeout")]
@@ -8365,6 +8364,8 @@ public class DefaultApiClientUnitTest
             false,
             "GET",
             "/items/events",
+            TimeProvider.System,
+            true,
             default
         );
     }

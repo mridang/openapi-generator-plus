@@ -16,16 +16,18 @@ class MockApiClient implements ApiClient {
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   responseBody = "";
   responseStatus = 200;
+  requestCount = 0;
 
   async sendRequest(
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
   ): Promise<ApiHttpResponse> {
+    this.requestCount += 1;
     this.lastMethod = method;
     this.lastUrl = url;
     this.lastHeaders = headers;
@@ -169,7 +171,6 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
 
   // bhv: misc198
   test("a new client credentials grant without expires in clears the expiry of the previous token", async () => {
-    const sendSpy = jest.spyOn(mockClient, "sendRequest");
     mockClient.responseBody = JSON.stringify({
       access_token: "expiring-cc-token",
       expires_in: 0,
@@ -185,7 +186,7 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
     expect(await authenticator.getAuthHeadersAsync()).toEqual({
       Authorization: "Bearer open-cc-token",
     });
-    expect(sendSpy).toHaveBeenCalledTimes(2);
+    expect(mockClient.requestCount).toBe(2);
   });
   // bhv: authoauthtwoclientcred003
   test("caches token across calls", async () => {
@@ -196,14 +197,13 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
       access_token: "cached-cc-token",
       expires_in: 3600,
     });
-    const sendSpy = jest.spyOn(mockClient, "sendRequest");
 
     const headers1 = await authenticator.getAuthHeadersAsync();
     const headers2 = await authenticator.getAuthHeadersAsync();
 
     expect(headers1["Authorization"]).toBe("Bearer cached-cc-token");
     expect(headers2["Authorization"]).toBe("Bearer cached-cc-token");
-    expect(sendSpy).toHaveBeenCalledTimes(1);
+    expect(mockClient.requestCount).toBe(1);
   });
 
   // bhv: authoauthtwoclientcred002

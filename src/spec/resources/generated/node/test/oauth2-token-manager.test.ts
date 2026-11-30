@@ -13,6 +13,7 @@ import { ApiError } from "../src/errors/api-error.js";
 import { OpenAPIError } from "../src/errors/open-api-error.js";
 import type { ApiClient, SendRequestOptions } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { FakeClock } from "./fake-clock.js";
 import {
   OAuth2DeviceAuthorizationAuthenticator,
   type DeviceAuthorization,
@@ -20,10 +21,12 @@ import {
 import { DeviceAuthDeviceAuthorizationAuthenticator } from "../src/index.js";
 
 class MockApiClient implements ApiClient {
+  constructor(readonly clock: FakeClock = new FakeClock()) {}
+
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   lastOptions: SendRequestOptions | undefined = undefined;
   responseBody = "";
   responseStatus = 200;
@@ -36,7 +39,7 @@ class MockApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
     options?: SendRequestOptions,
   ): Promise<ApiHttpResponse> {
     this.lastMethod = method;
@@ -56,10 +59,12 @@ class MockApiClient implements ApiClient {
 describe("OAuth2TokenManager", () => {
   let tokenManager: OAuth2TokenManager;
   let mockClient: MockApiClient;
+  let clock: FakeClock;
 
   beforeEach(() => {
     tokenManager = new OAuth2TokenManager();
-    mockClient = new MockApiClient();
+    clock = new FakeClock();
+    mockClient = new MockApiClient(clock);
     tokenManager.setApiClient(mockClient);
   });
 
@@ -129,6 +134,27 @@ describe("OAuth2TokenManager", () => {
     expect(tokenManager.getRefreshToken()).toBe("refresh-456");
   });
 
+  // bhv: authoauthtwotokenmgr800
+  test("an injected clock decides when a cached token expires", async () => {
+    mockClient.responseBody = JSON.stringify({
+      access_token: "token-1",
+      expires_in: 60,
+    });
+    const url = "https://auth.example.com/token";
+    const grant = { grant_type: "client_credentials" };
+
+    await tokenManager.getAccessToken(url, grant);
+    expect(mockClient.callCount).toBe(1);
+
+    clock.advance(29_000);
+    await tokenManager.getAccessToken(url, grant);
+    expect(mockClient.callCount).toBe(1);
+
+    clock.advance(2_000);
+    await tokenManager.getAccessToken(url, grant);
+    expect(mockClient.callCount).toBe(2);
+  });
+
   // bhv: authoauthtwotokenmgr025
   test("returns cached token when not expired", async () => {
     mockClient.responseBody = JSON.stringify({
@@ -166,8 +192,7 @@ describe("OAuth2TokenManager", () => {
     });
 
     // Simulate token expiry by manipulating time
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
+    clock.advance(120_000);
 
     mockClient.responseBody = JSON.stringify({
       access_token: "token-2",
@@ -181,7 +206,6 @@ describe("OAuth2TokenManager", () => {
       },
     );
 
-    Date.now = originalNow;
     expect(token).toBe("token-2");
   });
 
@@ -221,6 +245,7 @@ describe("OAuth2TokenManager", () => {
     // performs a fresh network round-trip.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -256,6 +281,7 @@ describe("OAuth2TokenManager", () => {
   test("ignores non string refresh token", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         const body =
@@ -298,6 +324,7 @@ describe("OAuth2TokenManager", () => {
     // MUST NOT clobber the cached refresh_token.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         if (n === 1) {
@@ -400,6 +427,7 @@ describe("OAuth2TokenManager", () => {
     // immediately stale so the very next call refetches.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         if (n === 1) {
@@ -485,7 +513,7 @@ describe("OAuth2TokenManager", () => {
         _method: string,
         _url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ) => {
         bodies.push(String(body));
         return replies.shift() as ApiHttpResponse;
@@ -529,7 +557,7 @@ describe("OAuth2TokenManager", () => {
         _method: string,
         _url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ) => {
         bodies.push(String(body));
         return replies.shift() as ApiHttpResponse;
@@ -664,6 +692,7 @@ describe("OAuth2TokenManager", () => {
   test("expires in of zero is stale at once", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -699,6 +728,7 @@ describe("OAuth2TokenManager", () => {
     for (const raw of ["0x10", "1e3", "3600d", "Infinity", "+3600"]) {
       let calls = 0;
       const stepClient: ApiClient = {
+        clock,
         async sendRequest(): Promise<ApiHttpResponse> {
           calls++;
           return {
@@ -883,6 +913,7 @@ describe("OAuth2TokenManager", () => {
     const bodies: URLSearchParams[] = [];
     const urls: string[] = [];
     const client: ApiClient = {
+      clock,
       async sendRequest(
         _method,
         url,
@@ -971,6 +1002,7 @@ describe("OAuth2TokenManager", () => {
   test("token request is a form post accepting json", async () => {
     const headers: Array<Record<string, string>> = [];
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(
         _method,
         _url,
@@ -1163,25 +1195,20 @@ describe("OAuth2TokenManager", () => {
   // bhv: authoauthtwotokenmgr039
   test("token without expires in is cached indefinitely", async () => {
     mockClient.responseBody = JSON.stringify({ access_token: "forever" });
-    const originalNow = Date.now;
 
-    try {
-      await tokenManager.getAccessToken("https://auth.example.com/token", {
+    await tokenManager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    clock.advance(10 * 365 * 24 * 3600 * 1000);
+    const token = await tokenManager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 10 * 365 * 24 * 3600 * 1000;
-      const token = await tokenManager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
+      },
+    );
 
-      expect(token).toBe("forever");
-      expect(mockClient.callCount).toBe(1);
-    } finally {
-      Date.now = originalNow;
-    }
+    expect(token).toBe("forever");
+    expect(mockClient.callCount).toBe(1);
   });
 
   // bhv: authoauthtwotokenmgr003
@@ -1200,29 +1227,24 @@ describe("OAuth2TokenManager", () => {
     ]);
     const manager = new OAuth2TokenManager();
     manager.setApiClient(client);
-    const originalNow = Date.now;
 
-    try {
+    await manager.getAccessToken(
+      "https://auth.example.com/token",
+      originalParams,
+    );
+    clock.advance(2 * 3600 * 1000);
+    expect(
       await manager.getAccessToken(
         "https://auth.example.com/token",
         originalParams,
-      );
-      Date.now = () => originalNow() + 2 * 3600 * 1000;
-      expect(
-        await manager.getAccessToken(
-          "https://auth.example.com/token",
-          originalParams,
-        ),
-      ).toBe("second");
-      expect(
-        await manager.getAccessToken(
-          "https://auth.example.com/token",
-          originalParams,
-        ),
-      ).toBe("second");
-    } finally {
-      Date.now = originalNow;
-    }
+      ),
+    ).toBe("second");
+    expect(
+      await manager.getAccessToken(
+        "https://auth.example.com/token",
+        originalParams,
+      ),
+    ).toBe("second");
     expect(bodies.map((b) => b.get("grant_type"))).toEqual([
       "authorization_code",
       "refresh_token",
@@ -1318,6 +1340,7 @@ describe("OAuth2TokenManager", () => {
     // token is reused for the first half of its life instead of never.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -1362,6 +1385,7 @@ describe("OAuth2TokenManager", () => {
   test("expires in applies one margin capped at half the lifetime", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -1373,29 +1397,25 @@ describe("OAuth2TokenManager", () => {
     };
     const manager = new OAuth2TokenManager();
     manager.setApiClient(stepClient);
-    const originalNow = Date.now;
 
-    try {
-      await manager.getAccessToken("https://auth.example.com/token", {
+    await manager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    clock.advance(31_000);
+    const second = await manager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 31_000;
-      const second = await manager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
-      expect(second).toBe("half2");
-    } finally {
-      Date.now = originalNow;
-    }
+      },
+    );
+    expect(second).toBe("half2");
   });
 
   // bhv: authoauthtwotokenmgr005
   test("an expires in beyond one year is clamped to one year", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -1410,23 +1430,18 @@ describe("OAuth2TokenManager", () => {
     };
     const manager = new OAuth2TokenManager();
     manager.setApiClient(stepClient);
-    const originalNow = Date.now;
 
-    try {
-      await manager.getAccessToken("https://auth.example.com/token", {
+    await manager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    clock.advance(31_536_000_000);
+    const second = await manager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 31_536_000_000;
-      const second = await manager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
-      expect(second).toBe("clamp2");
-    } finally {
-      Date.now = originalNow;
-    }
+      },
+    );
+    expect(second).toBe("clamp2");
   });
 
   const refusedWithoutEcho = async (tokenType: unknown): Promise<void> => {
@@ -1672,6 +1687,7 @@ describe("OAuth2TokenManager", () => {
       },
     ];
     const client: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         return queued.shift()!;
       },
@@ -1696,6 +1712,7 @@ describe("OAuth2TokenManager", () => {
   test("a cancelled token refresh is rethrown and the original grant is not run as a fallback", async () => {
     let calls = 0;
     const client: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         calls++;
         if (calls === 1) {
@@ -1732,6 +1749,7 @@ describe("OAuth2TokenManager", () => {
   test("token state set and read from several threads never shows a value that was not set", async () => {
     let calls = 0;
     const client: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         calls++;
         return {
@@ -1802,13 +1820,33 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
   type Answer = { status: number; body: string };
   type Sent = { url: string; body: string };
 
-  const sequenceClient = (answers: Answer[], sent: Sent[]): ApiClient =>
+  /* A fake clock that records every wait, in seconds, and never waits. */
+  class PollClock extends FakeClock {
+    readonly slept: number[] = [];
+
+    override sleep(ms: number): Promise<void> {
+      this.slept.push(ms / 1000);
+      return super.sleep(ms);
+    }
+  }
+
+  const clocks = new WeakMap<
+    OAuth2DeviceAuthorizationAuthenticator,
+    PollClock
+  >();
+
+  const sequenceClient = (
+    answers: Answer[],
+    sent: Sent[],
+    clock: PollClock,
+  ): ApiClient =>
     ({
+      clock,
       sendRequest: async (
         _method: string,
         url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ) => {
         sent.push({ url, body: String(body) });
         const answer = answers.shift();
@@ -1835,24 +1873,15 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
       "https://auth.example.com/token",
       scopes,
     );
-    auth.setApiClient(sequenceClient(answers, sent));
+    const clock = new PollClock();
+    clocks.set(auth, clock);
+    auth.setApiClient(sequenceClient(answers, sent, clock));
     return auth;
   };
 
-  const fakeTime = (auth: OAuth2DeviceAuthorizationAuthenticator): number[] => {
-    const slept: number[] = [];
-    let clock = 0;
-    const seams = auth as unknown as {
-      sleep: (ms: number) => Promise<void>;
-      now: () => number;
-    };
-    seams.sleep = async (ms: number) => {
-      slept.push(ms / 1000);
-      clock += ms;
-    };
-    seams.now = () => clock;
-    return slept;
-  };
+  /* The waits, in seconds, that the authenticator made on its injected clock. */
+  const fakeTime = (auth: OAuth2DeviceAuthorizationAuthenticator): number[] =>
+    clocks.get(auth)!.slept;
 
   const pending: Answer = {
     status: 400,
@@ -2034,6 +2063,8 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
       "https://api.example.com",
       "device-client",
     );
+    const clock = new PollClock();
+    clocks.set(auth, clock);
     auth.setApiClient(
       sequenceClient(
         [
@@ -2044,9 +2075,9 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
           granted,
         ],
         sent,
+        clock,
       ),
     );
-    fakeTime(auth);
 
     await auth.pollForToken(await auth.requestDeviceAuthorization());
 

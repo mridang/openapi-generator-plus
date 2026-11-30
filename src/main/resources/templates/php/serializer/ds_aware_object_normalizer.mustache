@@ -259,7 +259,10 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
                     if ($innerIsContainer && is_array($item)) {
                         /** @var string $innerType */
                         $items[$itemKey] = \{{invokerPackage}}\ObjectSerializer::deserialize($item, $innerType);
-                    } elseif ($innerType !== null && is_array($item) && class_exists($innerType)) {
+                    } elseif (
+                        $innerType !== null
+                        && ((is_array($item) && class_exists($innerType)) || enum_exists($innerType))
+                    ) {
                         /* AbstractObjectNormalizer's parent stores the chain
                          * Serializer on a nullable property — Symfony's
                          * Serializer constructor calls setSerializer on every

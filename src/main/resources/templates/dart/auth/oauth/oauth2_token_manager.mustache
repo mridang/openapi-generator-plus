@@ -7,6 +7,7 @@ import 'package:http/http.dart' show RequestAbortedException;
 import '../../api_client.dart';
 import '../../api_http_response.dart';
 import '../../cancellation_token.dart';
+import '../../clock.dart';
 import '../../errors/cancelled_exception.dart';
 import '../../errors/oauth2_server_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
@@ -19,15 +20,13 @@ import '../../value_serializer.dart';
 /// honour the same transport configuration (proxy, TLS, timeouts) as regular
 /// API calls.
 class OAuth2TokenManager {
-  /// Safety margin applied to token expiry checks so that we refresh slightly
-  /// before the token actually expires, avoiding a race against the server clock.
-  static const Duration _expirySafetyMargin = Duration(seconds: 60);
-
   /// The safety margin for a token of [lifetimeSeconds]: one margin, applied
-  /// once, capped at half the lifetime so a short-lived token is still reused.
+  /// once, of half the lifetime rounded up to whole seconds and capped at 60 s,
+  /// so a token of 30 to 120 seconds is still reused for part of its life and a
+  /// token of one second or less is never reused. The same rule holds in every SDK.
   static Duration _marginFor(int lifetimeSeconds) {
-    final half = Duration(milliseconds: lifetimeSeconds * 500);
-    return half < _expirySafetyMargin ? half : _expirySafetyMargin;
+    final halfRoundedUp = (lifetimeSeconds + 1) ~/ 2;
+    return Duration(seconds: halfRoundedUp < 60 ? halfRoundedUp : 60);
   }
 
   /// Ceiling applied to a parsed `expires_in` (one year, the same in every
@@ -41,6 +40,7 @@ class OAuth2TokenManager {
   static final RegExp _expiresInPattern = RegExp(r'^[0-9]+(\.[0-9]+)?$');
 
   ApiClient? _apiClient;
+  Clock _clock = const SystemClock();
   String _accessToken = '';
   String _refreshToken = '';
   DateTime? _tokenExpiry;
@@ -71,6 +71,9 @@ class OAuth2TokenManager {
   /// Sets the shared API client for making token requests.
   void setApiClient(ApiClient client) {
     _apiClient = client;
+    _clock = client is ClockedApiClient
+        ? (client as ClockedApiClient).clock
+        : const SystemClock();
   }
 
   /// Returns the current refresh token, if any.
@@ -109,7 +112,7 @@ class OAuth2TokenManager {
     throwIfCancelled([cancellationToken]);
     while (true) {
       if (_accessToken.isNotEmpty &&
-          (_tokenExpiry == null || DateTime.now().isBefore(_tokenExpiry!))) {
+          (_tokenExpiry == null || _clock.now().isBefore(_tokenExpiry!))) {
         return _accessToken;
       }
 
@@ -389,10 +392,10 @@ class OAuth2TokenManager {
        * (preferable to caching a token of unknown lifetime forever). */
       final expiresIn = _parseExpiresIn(parsed['expires_in']);
       if (expiresIn > 0) {
-        _tokenExpiry = DateTime.now().add(
+        _tokenExpiry = _clock.now().add(
             Duration(seconds: expiresIn) - _marginFor(expiresIn));
       } else {
-        _tokenExpiry = DateTime.now();
+        _tokenExpiry = _clock.now();
       }
     } else {
       /* No expires_in means no expiry: a stale instant from a previous grant

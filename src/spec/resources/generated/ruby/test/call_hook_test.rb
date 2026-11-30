@@ -27,15 +27,10 @@ describe Petstore::Client::CallHook do
     _(log).must_equal ['start first', 'start second', 'start third', 'finish third', 'finish second', 'finish first']
 
     skipped = [] # : Array[String]
-    silent = Object.new
-    silent.define_singleton_method(:start) do |_info, headers|
-      headers['X-Silent'] = 'yes'
-      nil
-    end
     last = RecordingCallHook.new('last', skipped)
     headers = {} # : Hash[String, String]
 
-    observer = Petstore::Client::CallHook.chain(silent, last).start(info, headers)
+    observer = Petstore::Client::CallHook.chain(SilentCallHook.new, last).start(info, headers)
     observer.finish(outcome)
 
     _(skipped).must_equal ['start last', 'finish last']
@@ -43,15 +38,9 @@ describe Petstore::Client::CallHook do
 
   # bhv: langruby022
   it 'every observer in a call hook chain runs even when one of them fails' do
-    failing = Object.new
-    failing.define_singleton_method(:start) do |_info, _headers|
-      observer = Object.new
-      observer.define_singleton_method(:finish) { |_outcome| raise 'finish failed' }
-      observer
-    end
     after = RecordingCallHook.new('after')
 
-    Petstore::Client::CallHook.chain(after, failing).start(info, {}).finish(outcome)
+    Petstore::Client::CallHook.chain(after, FailingFinishCallHook.new).start(info, {}).finish(outcome)
 
     _(after.outcomes).must_equal [outcome]
   end

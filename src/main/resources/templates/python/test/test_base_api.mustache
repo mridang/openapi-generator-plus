@@ -2250,7 +2250,7 @@ class TestTypedErrorBody:
         assert err.get_typed_error_body(Category) is None
 
     @pytest.mark.bhv("errors030")
-    def test_the_typed_error_body_accessor_returns_null_without_a_response_body(self) -> None:
+    def test_get_typed_error_body_returns_null_when_there_is_no_response_body(self) -> None:
         err = BadRequestException(message='boom', response_headers={}, response_body=None)
         assert err.get_typed_error_body(Category) is None
 
@@ -2634,8 +2634,10 @@ def _retry_api(server: ScriptedServer, **options: Any) -> StubApi:
         builder.timeout(options['timeout'])
     if 'inject_request_id' in options:
         builder.inject_request_id(options['inject_request_id'])
+    if 'jitter' in options:
+        builder.jitter(options['jitter'])
     return StubApi(
-        api_client=DefaultApiClient(builder.build()),
+        api_client=DefaultApiClient(builder.build(), clock=options.get('clock')),
         config=Configuration(base_url=server.url),
     )
 
@@ -2723,34 +2725,30 @@ class TestAutomaticRetries:
         assert len(server.requests) == 1
 
     @pytest.mark.bhv("langpython033")
-    async def test_the_backoff_waits_before_the_retry(self, scripted: Any) -> None:
+    async def test_the_backoff_waits_before_the_retry(self, scripted: Any, fake_clock: Any) -> None:
         server = scripted((503, {}, '{}'), _OK)
-        started = time.monotonic()
 
-        await _get(_retry_api(server))
+        await _get(_retry_api(server, clock=fake_clock, jitter=False))
 
-        # 0.5 s with up to 25% jitter taken off.
-        assert 0.35 <= time.monotonic() - started < 3
+        assert fake_clock.sleeps == [0.5]
 
     @pytest.mark.bhv("retries026")
-    async def test_waits_for_a_retry_after_given_in_seconds(self, scripted: Any) -> None:
+    async def test_waits_for_a_retry_after_given_in_seconds(self, scripted: Any, fake_clock: Any) -> None:
         server = scripted((429, {'Retry-After': '1'}, '{}'), _OK)
-        started = time.monotonic()
 
-        await _get(_retry_api(server))
+        await _get(_retry_api(server, clock=fake_clock))
 
-        assert time.monotonic() - started >= 0.9
+        assert fake_clock.sleeps == [1.0]
         assert len(server.requests) == 2
 
     @pytest.mark.bhv("retries050")
-    async def test_a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date(self, scripted: Any) -> None:
-        when = formatdate(time.time() + 2, usegmt=True)
+    async def test_a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date(self, scripted: Any, fake_clock: Any) -> None:
+        when = formatdate(fake_clock.now().timestamp() + 2, usegmt=True)
         server = scripted((503, {'Retry-After': when}, '{}'), _OK)
-        started = time.monotonic()
 
-        await _get(_retry_api(server))
+        await _get(_retry_api(server, clock=fake_clock))
 
-        assert time.monotonic() - started >= 0.9
+        assert fake_clock.sleeps == [2.0]
         assert len(server.requests) == 2
 
     @pytest.mark.bhv("retries025")

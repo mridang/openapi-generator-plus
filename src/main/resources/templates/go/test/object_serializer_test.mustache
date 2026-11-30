@@ -592,9 +592,24 @@ func TestObjectSerializer_ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty(
 	if filled.Limits == nil || !reflect.DeepEqual(*filled.Limits, map[string]int32{"low": 1, "high": 9}) {
 		t.Errorf("expected limits default {low: 1, high: 9}, got %v", filled.Limits)
 	}
+	if filled.Since == nil || *filled.Since != (civil.Date{Year: 2024, Month: 1, Day: 2}) {
+		t.Errorf("expected since default 2024-01-02, got %v", filled.Since)
+	}
+	if filled.Swatches == nil || !reflect.DeepEqual(*filled.Swatches, []models.Swatch{models.SwatchRed, models.SwatchBlue}) {
+		t.Errorf("expected swatches default [red blue], got %v", filled.Swatches)
+	}
+	if filled.Dates == nil || !reflect.DeepEqual(*filled.Dates, []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}) {
+		t.Errorf("expected dates default [2024-01-02 2024-03-04], got %v", filled.Dates)
+	}
+	if filled.Stamps == nil || len(*filled.Stamps) != 1 || !(*filled.Stamps)[0].Time().Equal(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC)) {
+		t.Errorf("expected stamps default [2024-01-02T03:04:05Z], got %v", filled.Stamps)
+	}
+	if filled.Categories == nil || !reflect.DeepEqual(*filled.Categories, []models.Category{models.Category{}.WithId(1).WithName("first")}) {
+		t.Errorf("expected categories default [{id 1, name first}], got %v", filled.Categories)
+	}
 
 	var given models.Defaults
-	if err := deserialize([]byte(`{"enabled":false,"tags":["x"],"limits":{"mid":5}}`), &given); err != nil {
+	if err := deserialize([]byte(`{"enabled":false,"tags":["x"],"limits":{"mid":5},"swatches":["green"],"categories":[]}`), &given); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if given.Enabled == nil || *given.Enabled {
@@ -605,6 +620,12 @@ func TestObjectSerializer_ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty(
 	}
 	if given.Limits == nil || !reflect.DeepEqual(*given.Limits, map[string]int32{"mid": 5}) {
 		t.Errorf("expected limits {mid: 5}, got %v", given.Limits)
+	}
+	if given.Swatches == nil || !reflect.DeepEqual(*given.Swatches, []models.Swatch{models.SwatchGreen}) {
+		t.Errorf("expected swatches [green], got %v", given.Swatches)
+	}
+	if given.Categories == nil || len(*given.Categories) != 0 {
+		t.Errorf("expected categories [], got %v", given.Categories)
 	}
 }
 

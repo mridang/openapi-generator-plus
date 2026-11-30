@@ -196,4 +196,25 @@ public interface ApiClient extends AutoCloseable {
     default void close() {
         /* No-op by default. Implementations override to release resources. */
     }
+
+    /**
+     * The clock this transport reads time from: token and discovery expiry, HTTP dates, call
+     * deadlines and the waits of retries, reconnects and device-flow polling. The default is a
+     * {@link SystemClock}; {@link DefaultApiClient} returns the clock set in its {@link TransportOptions}.
+     *
+     * @return the clock; never {@code null}
+     */
+    default Clock clock() {
+        return new SystemClock();
+    }
+
+    /**
+     * Whether retry and reconnect waits are reduced by up to 25% of jitter. The default is
+     * {@code true}; {@link DefaultApiClient} returns {@link TransportOptions#isJitter()}.
+     *
+     * @return {@code true} when jitter applies
+     */
+    default boolean jitter() {
+        return true;
+    }
 }

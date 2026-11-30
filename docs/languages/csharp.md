@@ -148,6 +148,21 @@ using var us = Client.WithToken("https://us.api.example.com", "us-token");
 
 Disposing one client does not affect the other.
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In C# the clock is a `System.TimeProvider` (`GetUtcNow()`, `GetTimestamp()` and `CreateTimer(...)`, which `Task.Delay` uses for its waits) and is set with `TransportOptions.Builder().TimeProvider(...)`; the default is `TimeProvider.System`, and `Jitter(false)` on the same builder turns jitter off.
+
+```csharp
+sealed class FixedClock : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => DateTimeOffset.Parse("2026-01-01T00:00:00Z");
+}
+
+var options = TransportOptions.Builder().TimeProvider(new FixedClock()).Jitter(false).Build();
+```
+
 ### Renaming types, fields and parameters
 
 The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `Models/Animal.cs`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
@@ -189,7 +204,6 @@ The generated test suite round-trips every model in the specification (D220). Ea
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - Native AOT is not supported, because the serialization layer relies on reflection and custom converters.
 - A request body and a JSON, text or form response body are read and sent whole. A binary response, a JSON Lines response and a server-sent events response are streams, and a raw binary request body is a `BodySource` that is sent as it is read; a multipart body is buffered.
 - A multipart request body keeps the subtype the spec declares (`multipart/mixed`) with a generated boundary; a declared value that is not a plain `multipart/<token>` is sent as `multipart/form-data`.

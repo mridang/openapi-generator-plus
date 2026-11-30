@@ -1349,6 +1349,11 @@ public static class ObjectSerializerTest
         private static readonly Dictionary<string, int> DefaultLimits = new() { ["low"] = 1, ["high"] = 9 };
         private static readonly List<string> GivenTags = ["x"];
         private static readonly Dictionary<string, int> GivenLimits = new() { ["mid"] = 5 };
+        private static readonly List<Swatch> DefaultSwatches = [Swatch.Red, Swatch.Blue];
+        private static readonly List<DateOnly> DefaultDates = [new DateOnly(2024, 1, 2), new DateOnly(2024, 3, 4)];
+        private static readonly List<DateTimeOffset> DefaultStamps = [new DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.Zero)];
+        private static readonly List<Category> DefaultCategories = [new Category { Id = 1, Name = "first" }];
+        private static readonly List<Swatch> GivenSwatches = [Swatch.Green];
         private readonly ObjectSerializer _serializer = new();
 
         [Fact(DisplayName = "referenced enum field rejects an unknown wire value")]
@@ -1425,12 +1430,19 @@ public static class ObjectSerializerTest
             Assert.True(filled!.Enabled);
             Assert.Equal(DefaultTags, filled.Tags);
             Assert.Equal(DefaultLimits, filled.Limits);
+            Assert.Equal(new DateOnly(2024, 1, 2), filled.Since);
+            Assert.Equal(DefaultSwatches, filled.Swatches);
+            Assert.Equal(DefaultDates, filled.Dates);
+            Assert.Equal(DefaultStamps, filled.Stamps);
+            Assert.Equal(DefaultCategories, filled.Categories);
 
-            var given = _serializer.Deserialize<Defaults>("{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}}");
+            var given = _serializer.Deserialize<Defaults>("{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5},\"swatches\":[\"green\"],\"categories\":[]}");
             Assert.NotNull(given);
             Assert.False(given!.Enabled);
             Assert.Equal(GivenTags, given.Tags);
             Assert.Equal(GivenLimits, given.Limits);
+            Assert.Equal(GivenSwatches, given.Swatches);
+            Assert.Empty(given.Categories!);
         }
 
         [Fact(DisplayName = "numeric schema defaults are exact typed values")]

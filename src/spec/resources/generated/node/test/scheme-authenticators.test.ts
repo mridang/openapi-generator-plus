@@ -35,6 +35,9 @@ import {
 } from "../src/index.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { FakeClock } from "./fake-clock.js";
+
+const testClock = new FakeClock();
 
 describe("SchemeAuthenticators", () => {
   // bhv: langnode100
@@ -454,13 +457,14 @@ describe("SchemeAuthenticators", () => {
       (_unused, index) => `value-${index}`,
     );
 
-  type Recorded = Array<{ url: string; body: string | Buffer | null }>;
+  type Recorded = Array<{ url: string; body: string | Uint8Array | null }>;
   const recordingClient = (sent: Recorded): ApiClient => ({
+    clock: testClock,
     async sendRequest(
       _method: string,
       url: string,
       _headers: Record<string, string>,
-      body: string | Buffer | null,
+      body: string | Uint8Array | null,
     ): Promise<ApiHttpResponse> {
       sent.push({ url, body });
       return {
@@ -732,13 +736,8 @@ describe("SchemeAuthenticators", () => {
       auth.setApiClient(recordingClient(sent));
 
       await auth.getAuthHeadersAsync();
-      const originalNow = Date.now;
-      Date.now = () => originalNow() + 120_000;
-      try {
-        await auth.getAuthHeadersAsync();
-      } finally {
-        Date.now = originalNow;
-      }
+      testClock.advance(120_000);
+      await auth.getAuthHeadersAsync();
 
       expect(sent.map((call) => call.url)).toEqual([
         auth.tokenUrl,

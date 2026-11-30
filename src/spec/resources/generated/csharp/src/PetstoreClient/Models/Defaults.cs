@@ -111,6 +111,43 @@ public record Defaults
     [JsonPropertyName("limits")]
     public Dictionary<string, int>? Limits { get; init; } = new() { ["low"] = 1, ["high"] = 9 };
 
+    [JsonPropertyName("since")]
+    public DateOnly? Since { get; init; } =
+        global::System.DateOnly.Parse(
+            "2024-01-02",
+            global::System.Globalization.CultureInfo.InvariantCulture
+        );
+
+    [JsonPropertyName("swatches")]
+    public List<Swatch>? Swatches { get; init; } =
+    [global::PetstoreClient.Models.Swatch.Red, global::PetstoreClient.Models.Swatch.Blue];
+
+    [JsonPropertyName("dates")]
+    public List<DateOnly>? Dates { get; init; } =
+    [
+        global::System.DateOnly.Parse(
+            "2024-01-02",
+            global::System.Globalization.CultureInfo.InvariantCulture
+        ),
+        global::System.DateOnly.Parse(
+            "2024-03-04",
+            global::System.Globalization.CultureInfo.InvariantCulture
+        ),
+    ];
+
+    [JsonPropertyName("stamps")]
+    public List<DateTimeOffset>? Stamps { get; init; } =
+    [
+        global::System.DateTimeOffset.Parse(
+            "2024-01-02T03:04:05Z",
+            global::System.Globalization.CultureInfo.InvariantCulture
+        ),
+    ];
+
+    [JsonPropertyName("categories")]
+    public List<Category>? Categories { get; init; } =
+    [new global::PetstoreClient.Models.Category { Id = 1, Name = "first" }];
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Defaults? other)
     {
@@ -135,6 +172,23 @@ public record Defaults
                         this.Limits,
                         other.Limits
                     )
+                    && EqualityComparer<DateOnly?>.Default.Equals(this.Since, other.Since)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Swatches,
+                        other.Swatches
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Dates,
+                        other.Dates
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Stamps,
+                        other.Stamps
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Categories,
+                        other.Categories
+                    )
             );
     }
 
@@ -153,6 +207,11 @@ public record Defaults
         hash.Add(this.Enabled);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
+        hash.Add(this.Since);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Swatches));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Dates));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Stamps));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Categories));
         return hash.ToHashCode();
     }
 
@@ -180,6 +239,14 @@ public record Defaults
         sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
         sb.Append(", Limits=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
+        sb.Append(", Since=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Since));
+        sb.Append(", Swatches=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Swatches));
+        sb.Append(", Dates=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Dates));
+        sb.Append(", Stamps=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Stamps));
+        sb.Append(", Categories=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Categories));
         sb.Append('}');
         return sb.ToString();
     }

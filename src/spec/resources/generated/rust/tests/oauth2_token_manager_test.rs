@@ -22,6 +22,7 @@ use petstore::auth::oauth::{
 use petstore::auth::Authenticator;
 use petstore::OAuth2AuthorizationCodeError;
 use petstore::{ApiError, ConfigurationError, NetworkError, NetworkTimeoutError};
+use petstore::{Clock, SystemClock};
 use petstore::{OAuth2ServerError, OAuth2TokenError};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
@@ -33,11 +34,56 @@ struct FakeApiClient {
     last_no_redirect: Mutex<Option<bool>>,
     last_headers: Mutex<HashMap<String, String>>,
     requests: Mutex<Vec<(String, String)>>,
-    sent_at: Mutex<Vec<tokio::time::Instant>>,
+    sent_at: Mutex<Vec<std::time::Instant>>,
+    clock: Arc<dyn Clock>,
+}
+
+/// A clock the test moves forward itself: a wait ends at once and only `advance`
+/// moves time on, so a test about expiry or polling never sleeps.
+struct FakeClock {
+    wall: std::time::SystemTime,
+    origin: std::time::Instant,
+    elapsed: Mutex<std::time::Duration>,
+}
+
+impl FakeClock {
+    fn new() -> Self {
+        Self {
+            wall: std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000),
+            origin: std::time::Instant::now(),
+            elapsed: Mutex::new(std::time::Duration::ZERO),
+        }
+    }
+
+    fn advance(&self, by: std::time::Duration) {
+        *self.elapsed.lock().unwrap() += by;
+    }
+}
+
+impl Clock for FakeClock {
+    fn now(&self) -> std::time::SystemTime {
+        self.wall + *self.elapsed.lock().unwrap()
+    }
+
+    fn instant(&self) -> std::time::Instant {
+        self.origin + *self.elapsed.lock().unwrap()
+    }
+
+    fn sleep(
+        &self,
+        duration: std::time::Duration,
+    ) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+        self.advance(duration);
+        Box::pin(std::future::ready(()))
+    }
 }
 
 impl FakeApiClient {
     fn new() -> Self {
+        Self::with_clock(Arc::new(SystemClock))
+    }
+
+    fn with_clock(clock: Arc<dyn Clock>) -> Self {
         Self {
             responses: Mutex::new(Vec::new()),
             last_url: Mutex::new(None),
@@ -46,6 +92,7 @@ impl FakeApiClient {
             last_headers: Mutex::new(HashMap::new()),
             requests: Mutex::new(Vec::new()),
             sent_at: Mutex::new(Vec::new()),
+            clock,
         }
     }
 
@@ -69,6 +116,10 @@ impl FakeApiClient {
 }
 
 impl ApiClient for FakeApiClient {
+    fn clock(&self) -> Arc<dyn Clock> {
+        self.clock.clone()
+    }
+
     fn send_request(
         &self,
         method: &str,
@@ -121,10 +172,7 @@ impl ApiClient for FakeApiClient {
             .lock()
             .unwrap()
             .push((url.to_string(), sent_body));
-        self.sent_at
-            .lock()
-            .unwrap()
-            .push(tokio::time::Instant::now());
+        self.sent_at.lock().unwrap().push(self.clock.instant());
         let response = {
             let mut responses = self.responses.lock().unwrap();
             responses.remove(0)
@@ -205,6 +253,45 @@ async fn a_bearer_or_absent_token_type_is_accepted() {
 
 /// A 60 second token is reused on every call until it nears expiry, rather than
 /// being fetched again on each call.
+/// An injected clock decides when a cached token expires: a 60 s token is served
+/// from the cache for 30 s (its margin is half its lifetime), then fetched again.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr800 */
+async fn an_injected_clock_decides_when_a_cached_token_expires() {
+    let clock = Arc::new(FakeClock::new());
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
+    client.enqueue(r#"{"access_token":"first","expires_in":60}"#, 200);
+    client.enqueue(r#"{"access_token":"second","expires_in":60}"#, 200);
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    let mut params = HashMap::new();
+    params.insert("grant_type".to_string(), "client_credentials".to_string());
+    let url = "https://auth.example.com/token";
+
+    let first = manager
+        .get_access_token(url, &params)
+        .await
+        .expect("should succeed");
+    assert_eq!("first", first);
+    assert_eq!(1, client.requests().len());
+
+    clock.advance(std::time::Duration::from_secs(29));
+    let cached = manager
+        .get_access_token(url, &params)
+        .await
+        .expect("should succeed");
+    assert_eq!("first", cached);
+    assert_eq!(1, client.requests().len());
+
+    clock.advance(std::time::Duration::from_secs(2));
+    let fresh = manager
+        .get_access_token(url, &params)
+        .await
+        .expect("should succeed");
+    assert_eq!("second", fresh);
+    assert_eq!(2, client.requests().len());
+}
+
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr004 */
 async fn a_token_with_a_60_second_lifetime_is_reused_and_not_fetched_on_every_call() {
@@ -904,7 +991,7 @@ async fn token_post_requests_no_redirect_from_transport() {
     );
 }
 
-/// misc185: stopping twice is a no-op, and a token request after stop fails with a typed error
+/// stopping twice is a no-op, and a token request after stop fails with a typed error
 /// and a fixed message.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: misc185 */
@@ -937,7 +1024,7 @@ async fn stopping_a_token_manager_twice_is_a_no_op_and_a_later_token_request_fai
     assert_eq!(0, client.requests().len());
 }
 
-/// misc172: a token request is sent once, even when the token endpoint answers 503,
+/// a token request is sent once, even when the token endpoint answers 503,
 /// which a retrying call would repeat.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: misc172 */
@@ -2115,7 +2202,7 @@ async fn a_token_error_keeps_a_valid_error_code_when_its_optional_fields_are_mal
     assert_eq!(None, server_error.code());
 }
 
-/// auth056: expires_in is honoured only as a plain decimal, with ASCII padding allowed; any other value marks the token stale.
+/// expires_in is honoured only as a plain decimal, with ASCII padding allowed; any other value marks the token stale.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: auth056 */
 async fn an_expires_in_value_is_honoured_only_as_a_decimal_number_otherwise_the_token_is_stale() {
@@ -2421,11 +2508,12 @@ async fn polling_posts_the_device_code_grant_and_keeps_polling_while_authorizati
 #[tokio::test(start_paused = true)]
 /* bhv: authoauthtwodevice703 */
 async fn a_slow_down_answer_adds_five_seconds_to_the_polling_interval() {
-    let client = Arc::new(FakeApiClient::new());
+    let clock = Arc::new(FakeClock::new());
+    let client = Arc::new(FakeApiClient::with_clock(clock.clone()));
     client.enqueue(r#"{"error":"slow_down"}"#, 400);
     client.enqueue(r#"{"access_token":"device-token"}"#, 200);
     let authenticator = device_authenticator(client.clone(), vec![]);
-    let started = tokio::time::Instant::now();
+    let started = clock.instant();
 
     authenticator
         .poll_for_token(&device_authorization(600, 5))

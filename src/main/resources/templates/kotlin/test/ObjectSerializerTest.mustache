@@ -955,14 +955,28 @@ class ObjectSerializerTest {
             assertEquals(true, filled!!.enabled)
             assertEquals(listOf("alpha", "beta"), filled.tags)
             assertEquals(mapOf("low" to 1, "high" to 9), filled.limits)
+            assertEquals(java.time.LocalDate.of(2024, 1, 2), filled.since)
+            assertEquals(listOf({{modelPackage}}.Swatch.RED, {{modelPackage}}.Swatch.BLUE), filled.swatches)
+            assertEquals(
+                listOf(java.time.LocalDate.of(2024, 1, 2), java.time.LocalDate.of(2024, 3, 4)),
+                filled.dates,
+            )
+            assertEquals(
+                listOf(java.time.OffsetDateTime.of(2024, 1, 2, 3, 4, 5, 0, java.time.ZoneOffset.UTC)),
+                filled.stamps,
+            )
+            assertEquals(listOf({{modelPackage}}.Category(id = 1L, name = "first")), filled.categories)
 
             val given = serializer.deserialize<{{modelPackage}}.Defaults>(
-                "{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}}",
+                "{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}," +
+                    "\"swatches\":[\"green\"],\"categories\":[]}",
             )
             assertNotNull(given)
             assertEquals(false, given!!.enabled)
             assertEquals(listOf("x"), given.tags)
             assertEquals(mapOf("mid" to 5), given.limits)
+            assertEquals(listOf({{modelPackage}}.Swatch.GREEN), given.swatches)
+            assertEquals(emptyList<{{modelPackage}}.Category>(), given.categories)
         }
 
         @Test

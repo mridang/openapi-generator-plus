@@ -251,7 +251,7 @@ async fn proxy_with_credentials_injects_basic_authorization() {
     assert_eq!(without_credentials.status_code(), 407);
 }
 
-/* transport062: with verification off, a certificate that fails validation is accepted,
+/* with verification off, a certificate that fails validation is accepted,
  * and the same certificate is refused once verification is on. */
 #[tokio::test]
 /* bhv: transport062 */
@@ -290,7 +290,7 @@ async fn with_tls_verification_disabled_a_certificate_that_fails_validation_is_a
     );
 }
 
-/* transport063: an authenticating proxy that is sent no credentials answers 407 and
+/* an authenticating proxy that is sent no credentials answers 407 and
  * challenges with Proxy-Authenticate. */
 #[tokio::test]
 /* bhv: transport063 */
@@ -343,7 +343,7 @@ async fn authenticating_proxy_refuses_a_request_without_credentials() {
     assert_eq!(answer.status_code(), 407);
 }
 
-/* transport065: a configured CA is the only trust anchor. A public CA that the system store
+/* a configured CA is the only trust anchor. A public CA that the system store
  * trusts is refused next to it, so the configured bundle replaces the system store. */
 #[tokio::test]
 /* bhv: transport065 */

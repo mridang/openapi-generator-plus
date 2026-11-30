@@ -441,11 +441,19 @@ import Testing
         #expect(filled?.enabled == true)
         #expect(filled?.tags == ["alpha", "beta"])
         #expect(filled?.limits == ["low": 1, "high": 9])
+        #expect(filled?.since == DateComponents(year: 2024, month: 1, day: 2))
+        #expect(filled?.swatches == [Swatch.red, Swatch.blue])
+        #expect(filled?.dates == [DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4)])
+        #expect(filled?.stamps == [Date(timeIntervalSince1970: 1_704_164_645)])
+        #expect(filled?.categories == [Category(id: 1, name: "first")])
         let given = try ObjectSerializer.deserialize(
-            "{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}}", as: Defaults.self)
+            "{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5},\"swatches\":[\"green\"],\"categories\":[]}",
+            as: Defaults.self)
         #expect(given?.enabled == false)
         #expect(given?.tags == ["x"])
         #expect(given?.limits == ["mid": 5])
+        #expect(given?.swatches == [Swatch.green])
+        #expect(given?.categories == [])
     }
 
     /* A string default from the schema is applied as the exact literal, quotes, backslashes, control characters

@@ -55,7 +55,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle014
-  it 'a client built without a token reads it from the environment' do
+  it 'reads the token from the environment when none is passed' do
     prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
     variable = "#{prefix}_TOKEN"
     saved = ENV.fetch(variable, nil)
@@ -255,7 +255,7 @@ describe 'Client' do
     keywords = Petstore::Client::Petstore.instance_method(:initialize).parameters
                                                   .filter_map { |kind, name| name if kind == :key }
 
-    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth sso_auth call_hook]
+    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth sso_auth call_hook clock]
   end
 
   # bhv: lifecycle030
@@ -424,8 +424,13 @@ describe 'Client' do
   # bhv: lifecycle035
   it 'a request after close fails with the closed client error and never reaches the transport' do
     reached = []
-    conn = Faraday.new
-    conn.define_singleton_method(:run_request) { |*_args, **_kwargs, &_block| reached << true }
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/ping') do
+        reached << true
+        [200, {}, '']
+      end
+    end
+    conn = Faraday.new { |f| f.adapter :test, stubs }
     transport = Petstore::Client::TransportOptions.builder.connection(conn).build
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')
     client = Petstore::Client::Petstore.new(authenticator, transport)
@@ -440,15 +445,13 @@ describe 'Client' do
 
   # bhv: lifecycle007
   it 'close on a client with a supplied transport leaves that transport usable' do
-    conn = Faraday.new
-    closed = [] # : Array[bool]
-    conn.define_singleton_method(:close) { closed << true }
+    conn = RecordingCloseConnection.new
     transport = Petstore::Client::TransportOptions.builder.connection(conn).build
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')
 
     Petstore::Client::Petstore.new(authenticator, transport).close
 
-    _(closed).must_be_empty
+    _(conn.closes).must_be_empty
   end
 
   # bhv: config025

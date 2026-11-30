@@ -216,9 +216,9 @@ class DefaultApiClientUnitTest {
                     .httpClient(HttpClient(engine) { followRedirects = false })
                     .injectRequestId(true)
                     .maxRetries(2)
+                    .clock(FakeClock())
                     .build()
             val apiClient = DefaultApiClient(transport)
-            apiClient.sleeper = { }
             runBlocking { apiClient.sendRequest("GET", "http://localhost/test", emptyMap(), null) }
             assertEquals(3, ids.size)
             assertEquals(3, ids.filterNotNull().toSet().size)
@@ -2976,8 +2976,7 @@ class DefaultApiClientUnitTest {
                 served++
                 exchange.sendResponseHeaders(if (served == 1) 503 else 200, -1)
             }) { port ->
-                val apiClient = DefaultApiClient(TransportOptions.builder().build())
-                apiClient.sleeper = { }
+                val apiClient = DefaultApiClient(TransportOptions.builder().clock(FakeClock()).build())
                 val response = runBlocking { apiClient.sendRequest("GET", "http://127.0.0.1:$port/items", emptyMap(), null) }
                 assertEquals(200, response.statusCode)
                 assertEquals(2, served)
@@ -3496,7 +3495,8 @@ class DefaultApiClientUnitTest {
     @DisplayName("automatic retries")
     inner class AutomaticRetries {
 
-        private val sleeps = mutableListOf<Long>()
+        private val fakeClock = FakeClock()
+        private val sleeps: MutableList<Long> get() = fakeClock.sleeps
         private val seenHeaders = mutableListOf<Headers>()
         private val seenBodies = mutableListOf<String>()
         private var requestCount = 0
@@ -3509,7 +3509,8 @@ class DefaultApiClientUnitTest {
             timeout: Long? = null,
             injectRequestId: Boolean = false,
             retryAfter: String? = null,
-            jitter: Double = 0.0,
+            jitter: Boolean = false,
+            clock: Clock = fakeClock,
         ): DefaultApiClient {
             val engine =
                 MockEngine { request ->
@@ -3541,11 +3542,10 @@ class DefaultApiClientUnitTest {
                     .timeout(timeout)
                     .maxRetries(maxRetries)
                     .injectRequestId(injectRequestId)
+                    .clock(clock)
+                    .jitter(jitter)
                     .build()
-            val apiClient = DefaultApiClient(httpClient, transport)
-            apiClient.sleeper = { sleeps.add(it) }
-            apiClient.jitterSource = { jitter }
-            return apiClient
+            return DefaultApiClient(httpClient, transport)
         }
 
         private fun get(
@@ -3660,31 +3660,26 @@ class DefaultApiClientUnitTest {
         @Tag("retries027")
         @DisplayName("backoff doubles from half a second to eight seconds with quarter jitter")
         fun backoffDoublesUpToEightSecondsWithQuarterJitter() {
-            val apiClient = retrying(listOf(503), maxRetries = 6, jitter = 0.0)
+            val apiClient = retrying(listOf(503), maxRetries = 6)
 
             get(apiClient)
 
             assertEquals(listOf(500L, 1000L, 2000L, 4000L, 8000L, 8000L), sleeps)
 
-            sleeps.clear()
-            requestCount = 0
-            val shortest = retrying(listOf(503), maxRetries = 1, jitter = 0.999999)
-            get(shortest)
-            assertEquals(1, sleeps.size)
-            assertTrue(sleeps[0] in 375L..376L, "the shortest wait is 75% of 500 ms, got ${sleeps[0]}")
+            val shortest = kotlin.time.Instant.fromEpochMilliseconds(0)
+            val wait = RetryPolicy.delayMillis(0, null, 0.999999, shortest)
+            assertTrue(wait in 375L..376L, "the shortest wait is 75% of 500 ms, got $wait")
         }
 
         @Test
         @Tag("retries030")
         @DisplayName("the retry backoff jitter takes at most a quarter off the delay")
         fun jitterTakesAtMostAQuarterOffTheDelay() {
+            val now = kotlin.time.Instant.fromEpochMilliseconds(0)
             for (jitter in listOf(0.0, 0.5, 0.999999)) {
-                sleeps.clear()
-                requestCount = 0
-                get(retrying(listOf(503), maxRetries = 1, jitter = jitter))
+                val wait = RetryPolicy.delayMillis(0, null, jitter, now)
 
-                assertEquals(1, sleeps.size, "one retry for jitter $jitter")
-                assertTrue(sleeps[0] in 375L..500L, "jitter $jitter must leave 375 to 500 ms, got ${sleeps[0]}")
+                assertTrue(wait in 375L..500L, "jitter $jitter must leave 375 to 500 ms, got $wait")
             }
         }
 
@@ -3692,16 +3687,15 @@ class DefaultApiClientUnitTest {
         @Tag("retries041")
         @DisplayName("the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter")
         fun backoffStartsAtHalfASecondAndHasUpToAQuarterTakenOff() {
-            val apiClient = retrying(listOf(503), maxRetries = 5, jitter = 0.0)
+            val apiClient = retrying(listOf(503), maxRetries = 5)
 
             get(apiClient)
 
             assertEquals(listOf(500L, 1000L, 2000L, 4000L, 8000L), sleeps)
 
-            sleeps.clear()
-            requestCount = 0
-            get(retrying(listOf(503), maxRetries = 1, jitter = 0.999999))
-            assertTrue(sleeps[0] in 375L..376L, "the shortest first wait is 75% of 500 ms, got ${sleeps[0]}")
+            val now = kotlin.time.Instant.fromEpochMilliseconds(0)
+            val wait = RetryPolicy.delayMillis(0, null, 0.999999, now)
+            assertTrue(wait in 375L..376L, "the shortest first wait is 75% of 500 ms, got $wait")
         }
 
         @Test
@@ -3741,7 +3735,7 @@ class DefaultApiClientUnitTest {
         @Tag("retries022")
         @DisplayName("retry After as an HTTP date is honoured")
         fun retryAfterParsing() {
-            val now = java.time.Instant.parse("2030-01-01T00:00:00Z")
+            val now = kotlin.time.Instant.parse("2030-01-01T00:00:00Z")
             assertEquals(
                 10_000L,
                 RetryPolicy.parseRetryAfter("Tue, 01 Jan 2030 00:00:10 GMT", now),
@@ -3776,7 +3770,6 @@ class DefaultApiClientUnitTest {
             // Each call's 1 s budget is spent to 600 ms by its own wait. A budget shared across
             // calls would have 400 ms left for the second call and stop its retry.
             val apiClient = retrying(listOf(503, 200, 503, 200), timeout = 1000L, retryAfter = "0.6")
-            apiClient.sleeper = { kotlinx.coroutines.delay(it) }
 
             assertEquals(200, get(apiClient).statusCode)
             assertEquals(200, get(apiClient).statusCode)
@@ -3799,8 +3792,7 @@ class DefaultApiClientUnitTest {
         @Tag("retries028")
         @DisplayName("cancelling the caller during the wait stops the retrying")
         fun cancellationStopsTheRetrying() {
-            val apiClient = retrying(listOf(503), retryAfter = "30")
-            apiClient.sleeper = { kotlinx.coroutines.delay(it) }
+            val apiClient = retrying(listOf(503), retryAfter = "30", clock = SystemClock)
             var caught: Throwable? = null
             runBlocking {
                 val job =
@@ -4661,26 +4653,27 @@ class DefaultApiClientUnitTest {
                 attempts++
                 respond("", HttpStatusCode.ServiceUnavailable)
             }
-            val started = System.nanoTime()
+            val clock = FakeClock()
             val response = runBlocking {
-                DefaultApiClient(HttpClient(engine) { followRedirects = false }, TransportOptions.builder().build())
-                    .sendRequest("GET", "http://localhost/busy", emptyMap(), null)
+                DefaultApiClient(
+                    HttpClient(engine) { followRedirects = false },
+                    TransportOptions.builder().clock(clock).jitter(false).build(),
+                ).sendRequest("GET", "http://localhost/busy", emptyMap(), null)
             }
             assertThrows(ApiException::class.java) {
                 throw ApiException.fromResponse(response.statusCode, response.headers, response.body)
             }
-            val elapsedMillis = (System.nanoTime() - started) / 1_000_000L
             assertEquals(3, attempts)
-            assertTrue(elapsedMillis >= 1000L, "elapsed: $elapsedMillis")
+            assertEquals(listOf(500L, 1000L), clock.sleeps)
         }
 
         @Test
         @Tag("misc169")
         @DisplayName("the retry pause starts at half a second doubles each attempt and caps at eight seconds")
         fun theRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAtEightSeconds() {
-            assertEquals(500L, RetryPolicy.delayMillis(0, null, 0.0))
-            assertEquals(1000L, RetryPolicy.delayMillis(1, null, 0.0))
-            assertEquals(8000L, RetryPolicy.delayMillis(10, null, 0.0))
+            assertEquals(500L, RetryPolicy.delayMillis(0, null, 0.0, kotlin.time.Instant.fromEpochMilliseconds(0)))
+            assertEquals(1000L, RetryPolicy.delayMillis(1, null, 0.0, kotlin.time.Instant.fromEpochMilliseconds(0)))
+            assertEquals(8000L, RetryPolicy.delayMillis(10, null, 0.0, kotlin.time.Instant.fromEpochMilliseconds(0)))
         }
 
         @Test

@@ -96,7 +96,7 @@ public class TransportOptionsTest
         var fromConstructor = new TransportOptions(
             true, null, null, 10000, true, null, null, new Dictionary<string, string>(),
             false, null, null, 3, null, null, new Dictionary<string, Func<byte[], byte[]>>(),
-            CancellationToken.None);
+            TimeProvider.System, true, CancellationToken.None);
 
         Assert.Equal(0, fromBuilder.MaxRetries);
         Assert.Equal(3, fromConstructor.MaxRetries);

@@ -1,0 +1,41 @@
+{{>api_info}}
+
+// Package clock is the source of time of the SDK: the wall clock, elapsed time
+// and cancellable waits. The SDK reads time only through a Clock, so a test can
+// inject a clock that it moves by hand. System is the default.
+package clock
+
+import (
+	"context"
+	"time"
+)
+
+// Clock is the source of time. Now is the wall clock. Since reports the time
+// elapsed since t, a time that Now returned. Sleep waits for d and returns nil,
+// or ctx.Err() when the context ends first.
+type Clock interface {
+	Now() time.Time
+	Since(t time.Time) time.Duration
+	Sleep(ctx context.Context, d time.Duration) error
+}
+
+// System is the system clock: time.Now, time.Since and a timer.
+type System struct{}
+
+// Now returns the current wall-clock time.
+func (System) Now() time.Time { return time.Now() }
+
+// Since returns the time elapsed since t.
+func (System) Since(t time.Time) time.Duration { return time.Since(t) }
+
+// Sleep waits for d, or until ctx ends.
+func (System) Sleep(ctx context.Context, d time.Duration) error {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}

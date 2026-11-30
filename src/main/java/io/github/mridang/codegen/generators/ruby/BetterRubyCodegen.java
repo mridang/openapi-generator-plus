@@ -314,6 +314,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
             new SupportingFileSpec("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb"),
             new SupportingFileSpec("configuration.mustache", libPath, "configuration.rb"),
+            new SupportingFileSpec("system_clock.mustache", libPath, "system_clock.rb"),
             new SupportingFileSpec("transport_options.mustache", libPath, "transport_options.rb"),
             new SupportingFileSpec("server_configuration.mustache", libPath, "server_configuration.rb"),
             new SupportingFileSpec("server_variable.mustache", libPath, "server_variable.rb"),
@@ -765,6 +766,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
+                if (model != null && model.vars != null) {
+                    requireDefaultElementTypes(model);
+                }
                 if (model == null || model.vars == null || !model.classname.equals(classname)) {
                     continue;
                 }
@@ -776,6 +780,38 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return result;
+    }
+
+    /**
+     * Lists in {@code vendorExtensions.defaultRequires} the files of the enums and models that
+     * a container default builds (D225): the default is evaluated when the class body loads,
+     * so those constants must be loaded first. A file the sibling-default path already
+     * requires is left out, so no file is required twice.
+     */
+    private void requireDefaultElementTypes(final CodegenModel model) {
+        final Set<String> sibling = new HashSet<>();
+        for (final CodegenProperty prop : model.vars) {
+            if (Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
+                    && prop.vendorExtensions.get("siblingDefaultEnumFile") != null) {
+                sibling.add(String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumFile")));
+            }
+        }
+        final Set<String> files = new java.util.TreeSet<>();
+        for (final CodegenProperty prop : model.vars) {
+            final CodegenProperty inner = prop.mostInnerItems;
+            if (!Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault"))
+                    || inner == null || inner.complexType == null
+                    || inner.complexType.equals(model.classname)) {
+                continue;
+            }
+            final String file = toModelFilename(inner.complexType);
+            if (!sibling.contains(file)) {
+                files.add(file);
+            }
+        }
+        if (!files.isEmpty()) {
+            model.vendorExtensions.put("defaultRequires", new ArrayList<>(files));
+        }
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */
@@ -1146,6 +1182,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             return toContainerDefaultValue(resolved);
         }
@@ -1166,6 +1206,41 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "::" + member;
+    }
+
+    /** A {@code Date}, as {@code ObjectSerializer} decodes a {@code date}. */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "Date.iso8601('" + date + "').freeze";
+    }
+
+    /** A {@code Time}, as {@code ObjectSerializer} decodes a {@code date-time}. */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return "Time.iso8601('" + wireDateTime(dateTime) + "').freeze";
+    }
+
+    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
+    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
+        return dateTime.format(
+                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
+    }
+
+    /** Builds the struct with keyword arguments named after its attributes. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(field.varName + ": " + field.literal);
+        }
+        return modelType + ".new(" + String.join(", ", arguments) + ")";
     }
 
     /**

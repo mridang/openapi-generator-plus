@@ -1430,12 +1430,10 @@ describe Petstore::Client::DefaultApiClient do
           [200, { 'content-type' => 'text/plain' }, 'ok']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/r', {}, 'secret=payload')
-        end
+      assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/r', {}, 'secret=payload')
       end
     end
 
@@ -1446,14 +1444,12 @@ describe Petstore::Client::DefaultApiClient do
           [307, { 'location' => 'http://insecure.example.com/upload' }, '']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-        end
-        _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+      err = assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
+      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
     end
 
     # bhv: retries010
@@ -1463,14 +1459,12 @@ describe Petstore::Client::DefaultApiClient do
           [307, { 'location' => 'http://insecure.example.com/upload' }, '']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-        end
-        _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+      err = assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
+      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
     end
 
     # bhv: retries011
@@ -1480,14 +1474,12 @@ describe Petstore::Client::DefaultApiClient do
           [308, { 'location' => 'http://insecure.example.com/upload' }, '']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-        end
-        _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+      err = assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
+      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
     end
   end
 
@@ -1676,14 +1668,14 @@ describe Petstore::Client::DefaultApiClient do
   end
 
   describe 'injected Faraday connection' do
-    def injected_connection(seen)
+    def injected_connection(seen, klass = Faraday::Connection)
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.get('/ping') do |env|
           seen << env.request_headers
           [200, { 'content-type' => 'text/plain' }, 'pong']
         end
       end
-      Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
+      klass.new('http://localhost') { |f| f.adapter :test, stubs }
     end
 
     # bhv: lifecycle042
@@ -1724,13 +1716,11 @@ describe Petstore::Client::DefaultApiClient do
 
     # bhv: lifecycle045
     it 'closing the SDK client does not close an HTTP client or session the caller supplied' do
-      conn = injected_connection([])
-      closed = [] # : Array[bool]
-      conn.define_singleton_method(:close) { closed << true }
+      conn = injected_connection([], RecordingCloseConnection)
       client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(conn).build)
       client.send_request(:GET, 'http://localhost/ping', {}, nil)
       client.close
-      _(closed).must_be_empty
+      _(conn.closes).must_be_empty
     end
 
     # bhv: lifecycle043
@@ -1764,13 +1754,11 @@ describe Petstore::Client::DefaultApiClient do
 
     # bhv: lifecycle009
     it 'closing a client never closes a transport the caller supplied' do
-      conn = injected_connection([])
-      closed = [] # : Array[bool]
-      conn.define_singleton_method(:close) { closed << true }
+      conn = injected_connection([], RecordingCloseConnection)
       client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(conn).build)
       client.send_request(:GET, 'http://localhost/ping', {}, nil)
       client.close
-      _(closed).must_be_empty
+      _(conn.closes).must_be_empty
     end
   end
 end

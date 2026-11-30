@@ -2985,7 +2985,7 @@ fn start_unfinished_redirect_server() -> (String, std::sync::mpsc::Receiver<bool
     (format!("http://{}", addr), released_rx)
 }
 
-/// transport064: the response of a refused redirect is released, so its connection closes.
+/// the response of a refused redirect is released, so its connection closes.
 /// The wait blocks its thread, so the test runs on a multi-thread runtime that keeps driving
 /// the connection task meanwhile.
 #[tokio::test(flavor = "multi_thread")]
@@ -4209,7 +4209,7 @@ async fn closing_during_in_flight_requests_releases_resources_only_after_the_las
     );
 }
 
-/// redirects046: a chain within the redirect limit is followed to its target; a chain one past it fails with the canonical message.
+/// a chain within the redirect limit is followed to its target; a chain one past it fails with the canonical message.
 #[tokio::test]
 /* bhv: redirects046 */
 async fn a_redirect_chain_past_the_configured_limit_raises_a_too_many_redirects_error_with_the_3xx_status(
@@ -4238,7 +4238,7 @@ async fn a_redirect_chain_past_the_configured_limit_raises_a_too_many_redirects_
     assert!(err.contains("Too many redirects (exceeded 3)"), "{}", err);
 }
 
-/// redirects047: a refused redirect in one request does not change the outcome of a successful request running at the same time.
+/// a refused redirect in one request does not change the outcome of a successful request running at the same time.
 #[tokio::test]
 /* bhv: redirects047 */
 async fn a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concurrent_requests() {
@@ -4267,7 +4267,7 @@ async fn a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concur
     );
 }
 
-/// redirects048: a 301 or 302 turns a POST into a bodyless GET, while PUT, PATCH, DELETE, HEAD and GET keep their method.
+/// a 301 or 302 turns a POST into a bodyless GET, while PUT, PATCH, DELETE, HEAD and GET keep their method.
 #[tokio::test]
 /* bhv: redirects048 */
 async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_methods_keep_theirs() {
@@ -4323,7 +4323,7 @@ async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_metho
     }
 }
 
-/// redirects049: a 307 or 308 repeats the request with the same method and body, and redirects are followed by default.
+/// a 307 or 308 repeats the request with the same method and body, and redirects are followed by default.
 #[tokio::test]
 /* bhv: redirects049 */
 async fn a_307_or_308_repeats_the_request_with_the_same_method_and_body_and_redirects_are_followed()
@@ -4358,7 +4358,7 @@ async fn a_307_or_308_repeats_the_request_with_the_same_method_and_body_and_redi
     }
 }
 
-/// redirects051: a 303 turns a follow-up POST into a bodyless GET, and a HEAD request stays HEAD.
+/// a 303 turns a follow-up POST into a bodyless GET, and a HEAD request stays HEAD.
 #[tokio::test]
 /* bhv: redirects051 */
 async fn a_303_turns_a_follow_up_request_into_a_get_except_that_a_head_request_stays_head() {
@@ -4396,7 +4396,7 @@ async fn a_303_turns_a_follow_up_request_into_a_get_except_that_a_head_request_s
     }
 }
 
-/// redirects052: a redirect to a different origin removes Authorization, Cookie, Proxy-Authorization and every custom secret-named header.
+/// a redirect to a different origin removes Authorization, Cookie, Proxy-Authorization and every custom secret-named header.
 #[tokio::test]
 /* bhv: redirects052 */
 async fn a_redirect_to_a_different_origin_removes_authorization_cookie_and_secret_headers() {
@@ -6516,7 +6516,7 @@ async fn an_sse_comment_line_such_as_a_heartbeat_is_skipped_but_counts_as_idle_t
     assert_eq!(1, server.hits(), "no reconnect was needed");
 }
 
-/* misc173: a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
+/* a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
 #[tokio::test]
 /* bhv: misc173 */
 async fn a_body_is_replayed_across_a_307_or_308_from_https_to_http_only_when_it_is_empty() {

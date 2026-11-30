@@ -556,6 +556,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("errors/StreamException.mustache", errorsFolder, "StreamException.kt"),
             new SupportingFileSpec("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.kt"),
             new SupportingFileSpec("errors/PaginationException.mustache", errorsFolder, "PaginationException.kt"),
+            new SupportingFileSpec("clock.mustache", invokerFolder, "Clock.kt"),
+            new SupportingFileSpec("system_clock.mustache", invokerFolder, "SystemClock.kt"),
             new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.kt"),
             new SupportingFileSpec("default_api_client.mustache", invokerFolder, "DefaultApiClient.kt"),
             new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.kt"),
@@ -727,6 +729,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     new SupportingFile(
                             "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt"));
             supportingFiles.add(
+                    new SupportingFile("test/FakeClock.mustache", testFolder, "FakeClock.kt"));
+            supportingFiles.add(
                     new SupportingFile(
                             "test/SquidContainer.mustache", testFolder, "SquidContainer.kt"));
             supportingFiles.add(
@@ -848,6 +852,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(unaliased);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
             final String containerDefault = toContainerDefaultValue(unaliased);
             if (containerDefault != null) {
@@ -902,10 +910,48 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "." + member;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "java.time.LocalDate.parse(\"" + date + "\")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return "java.time.OffsetDateTime.parse(\"" + dateTime + "\")";
+    }
+
+    /** Calls the model's constructor with a named argument per property the default sets. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(field.varName + " = " + field.literal);
+        }
+        return modelType + "(" + String.join(", ", arguments) + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
         final String factory = Boolean.TRUE.equals(schema.getUniqueItems()) ? "setOf(" : "listOf(";
+        /* Several elements that are calls (a date, a model) wrap one per line: detekt's
+         * ParameterWrapping rejects them run on the constructor line. */
+        if (elements.size() > 1 && elements.stream().anyMatch(each -> each.contains("("))) {
+            final StringBuilder wrapped = new StringBuilder(factory).append('\n');
+            for (final String element : elements) {
+                wrapped.append("        ").append(element).append(",\n");
+            }
+            return wrapped.append("    )").toString();
+        }
         return factory + String.join(", ", elements) + ")";
     }
 

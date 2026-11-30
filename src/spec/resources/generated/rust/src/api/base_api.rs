@@ -22,6 +22,7 @@ use crate::auth::Authenticator;
 use crate::body_source::BodySource;
 use crate::byte_stream::ByteStream;
 use crate::call_hook::{CallInfo, CallScope};
+use crate::clock::Clock;
 use crate::configuration::Configuration;
 use crate::errors::api_error::ApiError;
 use crate::errors::configuration_error::ConfigurationError;
@@ -796,11 +797,12 @@ impl BaseApi {
         } else {
             0
         };
+        let clock = self.api_client.clock();
         let deadline = params
             .call
             .timeout
             .or_else(|| self.api_client.request_timeout())
-            .map(|budget| std::time::Instant::now() + budget);
+            .map(|budget| clock.instant() + budget);
         let send_options = RequestOptions::new()
             .deadline(deadline)
             .idle_timeout(params.call.idle_timeout);
@@ -843,8 +845,9 @@ impl BaseApi {
                         && is_idempotent_method(params.method)
                         && is_retryable_error(err.as_ref())
                     {
-                        let delay = retry_delay(attempt, None);
-                        if fits_budget(deadline, delay)
+                        let delay =
+                            retry_delay(attempt, None, jitter_sample(self.api_client.jitter()));
+                        if fits_budget(clock.as_ref(), deadline, delay)
                             && refresh_request_headers(
                                 effective_auth,
                                 &mut headers,
@@ -855,7 +858,7 @@ impl BaseApi {
                             )
                             .await
                         {
-                            tokio::time::sleep(delay).await;
+                            clock.sleep(delay).await;
                             attempt += 1;
                             continue;
                         }
@@ -907,9 +910,13 @@ impl BaseApi {
                     .headers()
                     .iter()
                     .find(|(name, _)| name.eq_ignore_ascii_case("retry-after"))
-                    .and_then(|(_, value)| parse_retry_after(value));
-                let delay = retry_delay(attempt, retry_after);
-                if fits_budget(deadline, delay)
+                    .and_then(|(_, value)| parse_retry_after(value, clock.now()));
+                let delay = retry_delay(
+                    attempt,
+                    retry_after,
+                    jitter_sample(self.api_client.jitter()),
+                );
+                if fits_budget(clock.as_ref(), deadline, delay)
                     && refresh_request_headers(
                         effective_auth,
                         &mut headers,
@@ -920,7 +927,7 @@ impl BaseApi {
                     )
                     .await
                 {
-                    tokio::time::sleep(delay).await;
+                    clock.sleep(delay).await;
                     attempt += 1;
                     continue;
                 }
@@ -1076,6 +1083,8 @@ impl BaseApi {
             single_use_body,
             &method,
             &request_path,
+            self.api_client.clock(),
+            self.api_client.jitter(),
         )
         .await
     }
@@ -1391,24 +1400,40 @@ pub(crate) fn is_idempotent_method(method: &str) -> bool {
     )
 }
 
-/// Parses a `Retry-After` value: whole seconds or an HTTP date. A date in the
-/// past is a zero wait; anything else unparseable is `None`.
-pub(crate) fn parse_retry_after(value: &str) -> Option<std::time::Duration> {
+/// Parses a `Retry-After` value: whole seconds or an HTTP date read against
+/// `now`, the wall clock of the client. A date in the past is a zero wait;
+/// anything else unparseable is `None`.
+pub(crate) fn parse_retry_after(
+    value: &str,
+    now: std::time::SystemTime,
+) -> Option<std::time::Duration> {
     let value = value.trim();
     if let Ok(seconds) = value.parse::<u64>() {
         return Some(std::time::Duration::from_secs(seconds));
     }
     let date = chrono::DateTime::parse_from_rfc2822(value).ok()?;
-    let wait = date.with_timezone(&chrono::Utc) - chrono::Utc::now();
+    let wait = date.with_timezone(&chrono::Utc) - chrono::DateTime::<chrono::Utc>::from(now);
     Some(wait.to_std().unwrap_or_default())
+}
+
+/// A uniform sample in [0, 1) that takes up to 25% off a retry delay, or `0.0`
+/// (no jitter) when the client turned jitter off.
+pub(crate) fn jitter_sample(enabled: bool) -> f64 {
+    if enabled {
+        f64::from(uuid::Uuid::new_v4().as_u128() as u32) / f64::from(u32::MAX)
+    } else {
+        0.0
+    }
 }
 
 /// The wait before retry number `attempt + 1` (`attempt` counts from 0): the
 /// `Retry-After` value capped at 60 s when the server sent one, otherwise 0.5 s
-/// doubled per attempt up to 8 s and reduced by up to 25% jitter.
+/// doubled per attempt up to 8 s and reduced by `jitter` times 25%, where
+/// `jitter` is a sample in [0, 1) (`0.0` gives the exact computed delay).
 pub(crate) fn retry_delay(
     attempt: u32,
     retry_after: Option<std::time::Duration>,
+    jitter: f64,
 ) -> std::time::Duration {
     match retry_after {
         Some(wait) => wait.min(std::time::Duration::from_millis(RETRY_AFTER_CAP_MS)),
@@ -1416,17 +1441,20 @@ pub(crate) fn retry_delay(
             let base = RETRY_BASE_DELAY_MS
                 .saturating_mul(1u64 << attempt.min(16))
                 .min(RETRY_MAX_DELAY_MS);
-            let random = f64::from(uuid::Uuid::new_v4().as_u128() as u32) / f64::from(u32::MAX);
-            std::time::Duration::from_millis((base as f64 * (1.0 - 0.25 * random)) as u64)
+            std::time::Duration::from_millis((base as f64 * (1.0 - 0.25 * jitter)) as u64)
         }
     }
 }
 
 /// Whether a wait of `delay` leaves time in the end-to-end budget for another
-/// request. Without a deadline there is no budget to protect.
-fn fits_budget(deadline: Option<std::time::Instant>, delay: std::time::Duration) -> bool {
+/// request, read on `clock`. Without a deadline there is no budget to protect.
+fn fits_budget(
+    clock: &dyn Clock,
+    deadline: Option<std::time::Instant>,
+    delay: std::time::Duration,
+) -> bool {
     match deadline {
-        Some(deadline) => std::time::Instant::now() + delay < deadline,
+        Some(deadline) => clock.instant() + delay < deadline,
         None => true,
     }
 }
@@ -1724,9 +1752,9 @@ mod tests {
     fn falls_back_to_the_backoff_when_retry_after_is_not_understood() {
         /* The first retry waits 0.5 s less up to 25% jitter when Retry-After is not understood. */
         for header in ["", "soon", "-5", "nan", "inf"] {
-            let parsed = parse_retry_after(header);
+            let parsed = parse_retry_after(header, UNIX_EPOCH);
             assert!(parsed.is_none(), "{:?} must not parse", header);
-            let delay = retry_delay(0, parsed);
+            let delay = retry_delay(0, parsed, jitter_sample(true));
             assert!(
                 delay >= std::time::Duration::from_millis(375),
                 "{:?}: {:?}",
@@ -1743,10 +1771,35 @@ mod tests {
     }
 
     use super::{
-        build_query_string, fits_budget, is_retryable_error, is_retryable_status,
+        build_query_string, fits_budget, is_retryable_error, is_retryable_status, jitter_sample,
         parse_retry_after, retry_delay, serialize_body, BaseApi, CallOptions, InvokeApiParams,
     };
     use crate::api_client::{ApiClient, RequestBody};
+    use crate::clock::Clock;
+    use std::future::Future;
+    use std::pin::Pin;
+    use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+    /* A clock that stands still at the instant it was built with. The tests
+     * choose the instants they pass in, so no test waits on the system clock. */
+    struct FixedClock {
+        wall: SystemTime,
+        at: Instant,
+    }
+
+    impl Clock for FixedClock {
+        fn now(&self) -> SystemTime {
+            self.wall
+        }
+
+        fn instant(&self) -> Instant {
+            self.at
+        }
+
+        fn sleep(&self, _duration: Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+            Box::pin(std::future::ready(()))
+        }
+    }
     use crate::api_http_response::ApiHttpResponse;
     use crate::ConfigurationBuilder;
     use std::collections::HashMap;
@@ -1767,22 +1820,23 @@ mod tests {
     #[test]
     /* bhv: retries022 */
     fn retry_after_as_an_http_date_is_honoured() {
-        use std::time::Duration;
-        assert_eq!(Some(Duration::from_secs(7)), parse_retry_after(" 7 "));
+        /* 784111777 is the Unix time of "Sun, 06 Nov 1994 08:49:37 GMT", the wall clock of this test. */
+        let now = UNIX_EPOCH + Duration::from_secs(784_111_777);
+        assert_eq!(Some(Duration::from_secs(7)), parse_retry_after(" 7 ", now));
         assert_eq!(
             Some(Duration::ZERO),
-            parse_retry_after("Sun, 06 Nov 1994 08:49:37 GMT")
+            parse_retry_after("Sun, 06 Nov 1994 08:49:37 GMT", now)
         );
-        let later = chrono::Utc::now() + chrono::Duration::seconds(30);
-        let wait = parse_retry_after(&later.format("%a, %d %b %Y %H:%M:%S GMT").to_string())
-            .expect("an HTTP date");
-        assert!(
-            wait <= Duration::from_secs(30) && wait >= Duration::from_secs(28),
-            "{:?}",
-            wait
+        assert_eq!(
+            Some(Duration::from_secs(30)),
+            parse_retry_after("Sun, 06 Nov 1994 08:50:07 GMT", now)
         );
-        assert_eq!(None, parse_retry_after("soon"));
-        assert_eq!(None, parse_retry_after("-3"));
+        assert_eq!(
+            Some(Duration::ZERO),
+            parse_retry_after("Sun, 06 Nov 1994 08:49:00 GMT", now)
+        );
+        assert_eq!(None, parse_retry_after("soon", now));
+        assert_eq!(None, parse_retry_after("-3", now));
     }
 
     #[test]
@@ -1790,7 +1844,7 @@ mod tests {
     fn the_retry_pause_starts_at_half_a_second_doubles_each_attempt_and_caps_at_eight_seconds() {
         for attempt in 0u32..6 {
             let base_ms = (500u64 << attempt).min(8_000) as f64;
-            let delay_ms = retry_delay(attempt, None).as_millis() as f64;
+            let delay_ms = retry_delay(attempt, None, jitter_sample(true)).as_millis() as f64;
             assert!(
                 delay_ms >= base_ms * 0.75 && delay_ms <= base_ms * 1.25,
                 "attempt {attempt}: {delay_ms} ms"
@@ -1811,7 +1865,7 @@ mod tests {
             (9, 8_000),
         ] {
             for _ in 0..20 {
-                let delay = retry_delay(attempt, None);
+                let delay = retry_delay(attempt, None, jitter_sample(true));
                 assert!(
                     delay <= Duration::from_millis(base_ms),
                     "attempt {}: {:?}",
@@ -1835,7 +1889,7 @@ mod tests {
         for attempt in 0..5u32 {
             let base_ms = 500u64 * (1u64 << attempt);
             for _ in 0..50 {
-                let delay = retry_delay(attempt, None);
+                let delay = retry_delay(attempt, None, jitter_sample(true));
                 assert!(
                     delay >= Duration::from_millis(base_ms * 3 / 4),
                     "attempt {}: {:?}",
@@ -1858,11 +1912,11 @@ mod tests {
     ) {
         use std::time::Duration;
         for _ in 0..50 {
-            let first = retry_delay(0, None);
+            let first = retry_delay(0, None, jitter_sample(true));
             assert!(first <= Duration::from_millis(500), "{:?}", first);
             assert!(first >= Duration::from_millis(375), "{:?}", first);
             for attempt in 4..=12u32 {
-                let delay = retry_delay(attempt, None);
+                let delay = retry_delay(attempt, None, jitter_sample(true));
                 assert!(
                     delay <= Duration::from_millis(8_000),
                     "attempt {}: {:?}",
@@ -1877,6 +1931,14 @@ mod tests {
                 );
             }
         }
+        assert_eq!(
+            Duration::from_millis(500),
+            retry_delay(0, None, jitter_sample(false))
+        );
+        assert_eq!(
+            Duration::from_millis(8_000),
+            retry_delay(12, None, jitter_sample(false))
+        );
     }
 
     #[test]
@@ -1885,22 +1947,29 @@ mod tests {
         use std::time::Duration;
         assert_eq!(
             Duration::from_secs(3),
-            retry_delay(0, Some(Duration::from_secs(3)))
+            retry_delay(0, Some(Duration::from_secs(3)), 0.0)
         );
         assert_eq!(
             Duration::from_secs(60),
-            retry_delay(0, Some(Duration::from_secs(3_600)))
+            retry_delay(0, Some(Duration::from_secs(3_600)), 0.0)
         );
     }
 
     #[test]
     /* bhv: misc164 */
     fn a_retry_whose_wait_fits_within_the_remaining_timeout_budget_is_sent() {
-        use std::time::{Duration, Instant};
-        assert!(fits_budget(None, Duration::from_secs(600)));
-        let deadline = Instant::now() + Duration::from_secs(10);
-        assert!(fits_budget(Some(deadline), Duration::from_secs(1)));
-        assert!(!fits_budget(Some(deadline), Duration::from_secs(20)));
+        let clock = FixedClock {
+            wall: UNIX_EPOCH,
+            at: Instant::now(),
+        };
+        assert!(fits_budget(&clock, None, Duration::from_secs(600)));
+        let deadline = clock.at + Duration::from_secs(10);
+        assert!(fits_budget(&clock, Some(deadline), Duration::from_secs(1)));
+        assert!(!fits_budget(
+            &clock,
+            Some(deadline),
+            Duration::from_secs(20)
+        ));
     }
 
     /// Answers every request with a fixed body and Content-Type.
@@ -2053,7 +2122,7 @@ mod tests {
         (format!("http://{}", addr), accepted)
     }
 
-    /* retries042: a request that times out is sent once, even with a retry budget. */
+    /* a request that times out is sent once, even with a retry budget. */
     #[tokio::test]
     /* bhv: retries042 */
     async fn a_timeout_is_not_retried() {
@@ -2144,7 +2213,7 @@ mod tests {
         (base_url, captured)
     }
 
-    /* retries044: every retry carries a request id that differs from the attempts before it. */
+    /* every retry carries a request id that differs from the attempts before it. */
     #[tokio::test]
     /* bhv: retries044 */
     async fn when_request_ids_are_supplied_each_retry_is_sent_with_an_identifier_that_differs_from_earlier_ones(
@@ -2206,7 +2275,7 @@ mod tests {
         );
     }
 
-    /* headers030: a default header in another case replaces the negotiated Accept
+    /* a default header in another case replaces the negotiated Accept
      * instead of being sent beside it. */
     #[tokio::test]
     /* bhv: headers030 */
@@ -2653,7 +2722,7 @@ mod tests {
 
     impl std::error::Error for TlsCause {}
 
-    /* misc161: a request that never got a response is sent again only for an idempotent method. */
+    /* a request that never got a response is sent again only for an idempotent method. */
     #[tokio::test]
     /* bhv: misc161 */
     async fn after_a_dropped_connection_a_post_or_patch_is_sent_once_while_query_is_replayed() {
@@ -2694,7 +2763,7 @@ mod tests {
         }
     }
 
-    /* misc170: a TLS or certificate failure is a network error that is never retried. */
+    /* a TLS or certificate failure is a network error that is never retried. */
     #[test]
     /* bhv: misc170 */
     fn a_tls_or_certificate_failure_is_a_network_error_on_the_first_attempt_and_is_never_retried() {
@@ -3824,11 +3893,13 @@ mod tests {
             ],
             log.clone(),
         );
+        let clock = Arc::new(RecordingClock::default());
         let transport = crate::transport_options::TransportOptionsBuilder::new()
+            .clock(clock.clone())
+            .jitter(false)
             .build()
             .expect("valid transport options");
         let api = api_with_transport(&origin_url, transport);
-        let started = std::time::Instant::now();
 
         let Err(err) = api.invoke_api(get_params()).await else {
             panic!("a 503 that outlives the retries must surface as an error");
@@ -3836,11 +3907,46 @@ mod tests {
 
         assert_eq!(503, status_of(err.as_ref()));
         assert_eq!(3, log.lock().unwrap().len());
-        assert!(
-            started.elapsed() >= std::time::Duration::from_millis(1100),
-            "{:?}",
-            started.elapsed()
+        assert_eq!(
+            vec![Duration::from_millis(500), Duration::from_secs(1)],
+            *clock.slept.lock().unwrap()
         );
+    }
+
+    /* A clock that never waits: each sleep is recorded and moves its time on by the duration. */
+    struct RecordingClock {
+        origin: Instant,
+        slept: std::sync::Mutex<Vec<Duration>>,
+    }
+
+    impl Default for RecordingClock {
+        fn default() -> Self {
+            Self {
+                origin: Instant::now(),
+                slept: std::sync::Mutex::new(Vec::new()),
+            }
+        }
+    }
+
+    impl RecordingClock {
+        fn elapsed(&self) -> Duration {
+            self.slept.lock().unwrap().iter().sum()
+        }
+    }
+
+    impl Clock for RecordingClock {
+        fn now(&self) -> SystemTime {
+            UNIX_EPOCH + Duration::from_secs(1_700_000_000) + self.elapsed()
+        }
+
+        fn instant(&self) -> Instant {
+            self.origin + self.elapsed()
+        }
+
+        fn sleep(&self, duration: Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+            self.slept.lock().unwrap().push(duration);
+            Box::pin(std::future::ready(()))
+        }
     }
 
     /* The headers each connection of an event stream was sent, and a token that is new on every request. */

@@ -44,6 +44,7 @@ import {
 import { OpenIdConnectAuthenticator } from "../src/auth/oauth/openid-connect-authenticator.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { Pet } from "../src/models/index.js";
+import { FakeClock } from "./fake-clock.js";
 
 describe("Client", () => {
   const authenticator = new BearerAuthenticator("/api/v3", "test-token");
@@ -149,7 +150,7 @@ describe("Client", () => {
     });
 
     // bhv: lifecycle014
-    test("a client built without a token reads it from the environment", () => {
+    test("reads the token from the environment when none is passed", () => {
       process.env[variable] = "from-env";
 
       expect(Client.withToken("/api/v3")).toBeDefined();
@@ -708,7 +709,7 @@ describe("Client", () => {
       const client = new Client(new BearerAuthenticator(baseUrl, "test-token"));
       const open = await client.pet.getPetAvatar(1);
       const reader = open.getReader();
-      expect(Buffer.from((await reader.read()).value!).toString("utf8")).toBe(
+      expect(new TextDecoder().decode((await reader.read()).value!)).toBe(
         "tick",
       );
 
@@ -956,12 +957,14 @@ describe("scheme authenticators the spec declares", () => {
       url: string;
       params: URLSearchParams;
     }> = [];
+    const clock = new FakeClock();
     const client: ApiClient = {
+      clock,
       async sendRequest(
         method: string,
         url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ): Promise<ApiHttpResponse> {
         calls.push({
           method,
@@ -983,16 +986,6 @@ describe("scheme authenticators the spec declares", () => {
     beforeEach(() => {
       calls.length = 0;
     });
-
-    async function pastExpiry<T>(run: () => Promise<T>): Promise<T> {
-      const originalNow = Date.now;
-      Date.now = () => originalNow() + 120_000;
-      try {
-        return await run();
-      } finally {
-        Date.now = originalNow;
-      }
-    }
 
     // bhv: auth050
     test("the client credentials grant posts the declared scopes joined by a plus to the token URL", async () => {
@@ -1023,7 +1016,7 @@ describe("scheme authenticators the spec declares", () => {
       auth.setApiClient(client);
 
       await auth.getAuthHeadersAsync();
-      await pastExpiry(() => auth.getAuthHeadersAsync());
+      await auth.getAuthHeadersAsync();
 
       expect(calls.map((call) => call.url)).toEqual([
         "https://auth.example.com/oauth/token",
@@ -1035,7 +1028,7 @@ describe("scheme authenticators the spec declares", () => {
     });
 
     // bhv: authoauthtwoauthcode020
-    test("the authorization code scheme wrapper sends the spec scopes and urls", async () => {
+    test("scheme wrapper sends the spec scopes and urls", async () => {
       const auth = new UserAuthAuthorizationCodeAuthenticator(
         host,
         "cid",
@@ -1055,7 +1048,7 @@ describe("scheme authenticators the spec declares", () => {
         "https://auth.example.com/authorize?response_type=code&client_id=cid&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb&scope=pets%3Aread%20pets%3Awrite",
       );
       await auth.exchangeCode("the-code");
-      await pastExpiry(() => auth.getAuthHeadersAsync());
+      await auth.getAuthHeadersAsync();
 
       expect(calls.map((call) => call.url)).toEqual([
         "https://auth.example.com/oauth/token",

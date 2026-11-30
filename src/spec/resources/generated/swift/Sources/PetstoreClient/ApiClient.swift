@@ -13,6 +13,14 @@ import Foundation
 /// ``sendRequest(method:url:headers:body:)``. The default implementation uses
 /// `URLSession`.
 public protocol ApiClient: Sendable {
+  /// The clock the client reads the time from and waits on. ``DefaultApiClient`` returns
+  /// ``TransportOptions/clock``; a client that does not say gets the system clock.
+  var clock: any SDKClock { get }
+
+  /// Whether a retry backoff takes up to 25% off its delay. ``DefaultApiClient`` returns
+  /// ``TransportOptions/jitter``; a client that does not say gets `true`.
+  var jitter: Bool { get }
+
   /// Send an HTTP request and return the response.
   ///
   /// - Parameters:
@@ -111,5 +119,17 @@ extension ApiClient {
 
   public func close() {
     /* No-op by default. Implementations override to release resources. */
+  }
+}
+
+extension ApiClient {
+  /// The system clock, unless the client says otherwise.
+  public var clock: any SDKClock {
+    SystemClock()
+  }
+
+  /// Jitter on, unless the client says otherwise.
+  public var jitter: Bool {
+    true
   }
 }

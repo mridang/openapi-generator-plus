@@ -71,8 +71,11 @@ module Petstore::Client
     # @param device_auth [Auth::Authenticator, nil] credential of the +deviceAuth+ security scheme
     # @param sso_auth [Auth::Authenticator, nil] credential of the +ssoAuth+ security scheme
     # @param call_hook [#start, nil] the hook that runs around every call, see {CallHook}
+    # @param clock [#now, #monotonic, #sleep, nil] the clock for token expiry, deadlines, retry backoff
+    #   and polling; +nil+ uses {SystemClock}
     # @raise [ArgumentError] when no credential is given
-    def initialize(authenticator = nil, transport_options = nil, pet_store_basic: nil, admin_basic: nil, archive_digest: nil, pet_store_bearer: nil, service_token: nil, api_key_header: nil, internal_api_key: nil, api_key_query: nil, session_cookie: nil, api_key: nil, machine_auth: nil, legacy_auth: nil, user_auth: nil, browser_auth: nil, device_auth: nil, sso_auth: nil, call_hook: nil)
+    def initialize(authenticator = nil, transport_options = nil, pet_store_basic: nil, admin_basic: nil, archive_digest: nil, pet_store_bearer: nil, service_token: nil, api_key_header: nil, internal_api_key: nil, api_key_query: nil, session_cookie: nil, api_key: nil, machine_auth: nil, legacy_auth: nil, user_auth: nil, browser_auth: nil, device_auth: nil, sso_auth: nil, call_hook: nil,
+                   clock: nil)
       # @type var schemes: Hash[String, Auth::Authenticator]
       schemes = {}
       schemes['petStoreBasic'] = pet_store_basic unless pet_store_basic.nil?
@@ -96,7 +99,7 @@ module Petstore::Client
       raise ArgumentError, 'A base URL is required: pass the host to the client' if first_credential.host.to_s.strip.empty?
 
       transport_options ||= TransportOptions.builder.build
-      api_client = DefaultApiClient.new(transport_options)
+      api_client = DefaultApiClient.new(transport_options, clock: clock)
       @api_client = api_client
       [authenticator, *schemes.values].compact.each do |credential|
         credential.api_client = api_client if credential.is_a?(Auth::HttpAwareAuthenticator)
@@ -138,9 +141,9 @@ module Petstore::Client
     # @param token_provider [#call, nil] Returns the Bearer token for one request.
     # @param call_hook [#start, nil] The hook that runs around every call, see {CallHook}.
     # @return [Petstore] Configured client instance.
-    def self.with_token(host, access_token = nil, transport_options = nil, token_provider: nil, call_hook: nil)
+    def self.with_token(host, access_token = nil, transport_options = nil, token_provider: nil, call_hook: nil, clock: nil)
       new(Auth::BearerAuthenticator.new(host, access_token, token_provider: token_provider), transport_options,
-          call_hook: call_hook)
+          call_hook: call_hook, clock: clock)
     end
 
     # Creates a client from a ready-made authenticator.
@@ -156,8 +159,8 @@ module Petstore::Client
     # @param transport_options [TransportOptions, nil] Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
     # @param call_hook [#start, nil] The hook that runs around every call, see {CallHook}.
     # @return [Petstore] Configured client instance.
-    def self.with_authenticator(authenticator, transport_options = nil, call_hook: nil)
-      new(authenticator, transport_options, call_hook: call_hook)
+    def self.with_authenticator(authenticator, transport_options = nil, call_hook: nil, clock: nil)
+      new(authenticator, transport_options, call_hook: call_hook, clock: clock)
     end
   end
 end

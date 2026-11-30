@@ -738,7 +738,7 @@ async fn when_the_first_code_exchange_fails_no_session_is_recorded() {
     );
 }
 
-/// auth048: the authorize URL is the declared endpoint with the exact response_type, client id and space-encoded scopes, and the code exchange and refresh go to the declared URLs.
+/// the authorize URL is the declared endpoint with the exact response_type, client id and space-encoded scopes, and the code exchange and refresh go to the declared URLs.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: auth048 */
 async fn the_authorization_code_flow_builds_the_exact_authorize_url_with_the_declared_scopes() {
@@ -771,7 +771,7 @@ async fn the_authorization_code_flow_builds_the_exact_authorize_url_with_the_dec
     assert!(refresh_body.contains("grant_type=refresh_token"), "{}", refresh_body);
 }
 
-/// auth053: a code exchange replaces the session, so a refresh token held before it is discarded when the new response carries none.
+/// a code exchange replaces the session, so a refresh token held before it is discarded when the new response carries none.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: auth053 */
 async fn exchanging_a_code_discards_any_refresh_token_previously_held() {

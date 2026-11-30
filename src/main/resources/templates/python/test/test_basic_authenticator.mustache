@@ -1,4 +1,6 @@
 {{>api_info}}
+from typing import Any
+
 import pytest
 
 from {{packageName}}.auth.basic_authenticator import BasicAuthenticator
@@ -141,12 +143,12 @@ class TestBasicRedactedRepr:
 class TestBasicSchemeWrappers:
     @pytest.mark.bhv("authbasic001")
     def test_basic_credentials_are_read_from_the_environment_when_none_are_passed(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
         import importlib
 
-        monkeypatch.setenv('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', 'alice')
-        monkeypatch.setenv('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD', 's3cret')
+        environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', 'alice')
+        environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD', 's3cret')
         cls = getattr(importlib.import_module('{{packageName}}.auth.pet_store_basic_authenticator'), 'PetStoreBasicAuthenticator')
 
         auth = cls('https://api.example.com')
@@ -156,14 +158,14 @@ class TestBasicSchemeWrappers:
     @pytest.mark.parametrize('username_value', [None, ''])
     @pytest.mark.bhv("authbasic003")
     def test_missing_or_empty_credentials_fail_at_construction(
-        self, monkeypatch: pytest.MonkeyPatch, username_value: str | None
+        self, environment: Any, username_value: str | None
     ) -> None:
         import importlib
 
-        monkeypatch.delenv('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', raising=False)
+        environment.unset('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME')
         if username_value is not None:
-            monkeypatch.setenv('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', username_value)
-        monkeypatch.setenv('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD', 's3cret')
+            environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', username_value)
+        environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD', 's3cret')
         cls = getattr(importlib.import_module('{{packageName}}.auth.pet_store_basic_authenticator'), 'PetStoreBasicAuthenticator')
 
         with pytest.raises(ValueError, match='Missing the credential'):

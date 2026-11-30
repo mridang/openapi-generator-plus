@@ -2402,7 +2402,7 @@ fn query_sent(url: &str) -> &str {
     url.split_once('?').map(|(_, query)| query).unwrap_or("")
 }
 
-/* misc083: a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written. */
+/* a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written. */
 #[tokio::test]
 /* bhv: misc083 */
 async fn a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exactly_as_written() {
@@ -2418,7 +2418,7 @@ async fn a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exa
     assert_eq!("status=sold&a=1&a=2&b=%20x%2B&c=%7E", query_sent(&urls[0]));
 }
 
-/* options800: a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
+/* a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
 #[tokio::test]
 /* bhv: options800 */
 async fn pet_api_a_raw_query_with_a_character_not_allowed_in_a_query_is_refused() {
@@ -2447,7 +2447,7 @@ async fn pet_api_a_raw_query_with_a_character_not_allowed_in_a_query_is_refused(
     }
 }
 
-/* options801: a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing. */
+/* a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing. */
 #[tokio::test]
 /* bhv: options801 */
 async fn a_raw_query_on_a_call_with_no_query_parameters_starts_the_query_and_an_empty_one_adds_nothing(
@@ -4016,7 +4016,7 @@ async fn calling_an_operation_without_per_call_options_reaches_the_fake_with_the
         calls[0]
     );
 }
-/// auth043: an operation sends the credential of the scheme it names and no other scheme's credential.
+/// an operation sends the credential of the scheme it names and no other scheme's credential.
 #[tokio::test]
 /* bhv: auth043 */
 async fn each_operation_sends_only_the_credential_of_the_scheme_it_names() {
@@ -4026,7 +4026,7 @@ async fn each_operation_sends_only_the_credential_of_the_scheme_it_names() {
     assert!(!request.contains("authorization:"), "request: {}", request);
 }
 
-/// auth044: an operation that declares no security requirement sends no credential, even when the client holds one.
+/// an operation that declares no security requirement sends no credential, even when the client holds one.
 #[tokio::test]
 /* bhv: auth044 */
 async fn an_operation_that_declares_no_security_requirement_sends_no_credential_on_the_wire() {
@@ -4050,7 +4050,7 @@ async fn an_operation_that_declares_no_security_requirement_sends_no_credential_
     );
 }
 
-/// auth045: a credential supplied for the operation's scheme replaces a default Authorization header set on the client.
+/// a credential supplied for the operation's scheme replaces a default Authorization header set on the client.
 #[tokio::test]
 /* bhv: auth045 */
 async fn an_operations_scheme_credential_replaces_the_default_authorization_header() {
@@ -4081,7 +4081,7 @@ async fn an_operations_scheme_credential_replaces_the_default_authorization_head
     assert!(!request.contains("default-token"), "request: {}", request);
 }
 
-/// auth046: an operation with no security of its own inherits the document-level security, so the client's credential is sent.
+/// an operation with no security of its own inherits the document-level security, so the client's credential is sent.
 #[tokio::test]
 /* bhv: auth046 */
 async fn an_operation_that_inherits_document_level_security_sends_the_clients_authenticator() {
@@ -4104,7 +4104,7 @@ async fn an_operation_that_inherits_document_level_security_sends_the_clients_au
     );
 }
 
-/// auth047: with none of an operation's schemes held, no scheme credential is sent on the wire.
+/// with none of an operation's schemes held, no scheme credential is sent on the wire.
 #[tokio::test]
 /* bhv: auth047 */
 async fn with_several_schemes_the_client_uses_the_first_it_holds_and_sends_none_when_it_holds_none()
@@ -4132,7 +4132,7 @@ fn start_empty_ok_server() -> String {
     base_url
 }
 
-/// operations160: an operation whose server is an external variant is sent to that variant's URL.
+/// an operation whose server is an external variant is sent to that variant's URL.
 #[tokio::test]
 /* bhv: operations160 */
 async fn a_call_to_an_external_variant_operation_is_sent_to_the_url_of_the_generated_server_variant(
@@ -4150,7 +4150,7 @@ async fn a_call_to_an_external_variant_operation_is_sent_to_the_url_of_the_gener
     );
 }
 
-/// operations162: a date-only parameter is written as a bare date in the path and the query, with no time component.
+/// a date-only parameter is written as a bare date in the path and the query, with no time component.
 #[tokio::test]
 /* bhv: operations162 */
 async fn a_date_only_parameter_is_sent_as_a_bare_date_in_form_query_header_and_path_positions() {
@@ -4176,7 +4176,7 @@ async fn a_date_only_parameter_is_sent_as_a_bare_date_in_form_query_header_and_p
     );
 }
 
-/// operations165: a path parameter with a matrix style is written into the path as `;name=value`.
+/// a path parameter with a matrix style is written into the path as `;name=value`.
 #[tokio::test]
 /* bhv: operations165 */
 async fn a_path_parameter_is_written_using_the_serialization_style_the_operation_declares() {
@@ -4193,7 +4193,7 @@ async fn a_path_parameter_is_written_using_the_serialization_style_the_operation
     );
 }
 
-/// operations163: a request with no body sends no Content-Type, even when the default header is supplied in lower case.
+/// a request with no body sends no Content-Type, even when the default header is supplied in lower case.
 #[tokio::test]
 /* bhv: operations163 */
 async fn a_request_with_no_body_sends_no_content_type_header_whatever_the_default_headers_case() {

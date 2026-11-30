@@ -103,6 +103,19 @@ Response bodies are decoded by `URLSession`, with a bundled inflater for gzip an
 - With `generateExamples` on, the package declares `examples/` as the executable target `Quickstart`: `examples/quickstart.swift` is an `@main` struct that reads `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws `ConfigurationError.invalidArgument`), builds a client with `Client.withToken`, calls the example operation and closes the client with `defer`. `make examples` builds that target under the strict flags and `make examples-run` runs it. `make format` and `make lint` run swift-format on `examples/` too.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request throws `OAuth2TokenError.stopped` ("The token manager has been stopped.") and sends nothing. Stopping twice does nothing.
 
+## Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Swift a clock conforms to `SDKClock` (`now()`, `uptime()` and `sleep(for:)`) and is set with `TransportOptions.builder().clock(...)`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off.
+
+```swift
+let transport = try TransportOptions.builder()
+    .clock(myClock)
+    .jitter(false)
+    .build()
+```
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.
@@ -175,7 +188,6 @@ The generated test suite round-trips every model in the specification (D220). Ea
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - A request body and a JSON, text or form response body are read whole into memory. Only a binary, a JSON Lines and a server-sent events response is a stream. A stream call on a `URLSession` you supplied uses that session's own timeouts and delegate rules. Apple's `URLSession` does not fail on a compressed body it cannot decode but hands it over as it arrived, so a corrupt compressed JSON Lines body ends with a `SerializationError` at its first line there, and with an `ApiError` carrying the real status on Linux.
 - On Linux there is no proxy support and no CA pinning. Both throw a `ConfigurationError`. SOCKS proxies are rejected on every platform.
 - The redirect rules are the SDK's on every platform. On Linux, `URLSession` sends no body on a redirect it follows, so a 307 or 308 that keeps its method and has a body is sent again by the SDK itself.

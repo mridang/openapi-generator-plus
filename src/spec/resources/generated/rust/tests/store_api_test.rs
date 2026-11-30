@@ -816,7 +816,7 @@ async fn a_time_query_parameter_keeps_its_fractional_seconds_when_non_zero() {
     );
 }
 
-/* options053: a per-call header is sent on the call that carries it and never on the next call. */
+/* a per-call header is sent on the call that carries it and never on the next call. */
 /// Answers every connection with 503 and counts the requests it receives.
 fn new_store_api_for_always_503_mock(requests: Arc<Mutex<usize>>) -> StoreApi {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
@@ -840,7 +840,7 @@ fn new_store_api_for_always_503_mock(requests: Arc<Mutex<usize>>) -> StoreApi {
     StoreApi::new(Arc::new(client), config, None)
 }
 
-/* misc296: with no retry setting, a failed request is retried twice (three requests). */
+/* with no retry setting, a failed request is retried twice (three requests). */
 #[tokio::test]
 /* bhv: misc296 */
 async fn by_default_a_failed_request_is_retried_twice_with_backoff_so_three_requests_reach_the_wire(
@@ -858,7 +858,7 @@ async fn by_default_a_failed_request_is_retried_twice_with_backoff_so_three_requ
     );
 }
 
-/* misc299: a header the caller sets on a call replaces the transport default of the same name on the wire. */
+/* a header the caller sets on a call replaces the transport default of the same name on the wire. */
 #[tokio::test]
 /* bhv: misc299 */
 async fn a_header_set_by_the_caller_is_sent_with_its_own_value_overriding_the_transport_default() {
@@ -940,7 +940,7 @@ async fn per_call_options_such_as_timeout_retry_limit_and_headers_take_effect_on
     );
 }
 
-/* options054: an operation takes its per-call options as one argument next to its own arguments. */
+/* an operation takes its per-call options as one argument next to its own arguments. */
 #[tokio::test]
 /* bhv: options054 */
 async fn an_operation_accepts_per_call_request_options_alongside_its_other_arguments() {
@@ -971,7 +971,7 @@ async fn an_operation_accepts_per_call_request_options_alongside_its_other_argum
     );
 }
 
-/* options055: a call without per-call options leaves the client's timeout and retry limit in force. */
+/* a call without per-call options leaves the client's timeout and retry limit in force. */
 #[tokio::test]
 /* bhv: options055 */
 async fn a_call_made_without_per_call_options_keeps_the_client_timeout_retry_limit_and_headers() {
@@ -995,7 +995,7 @@ async fn a_call_made_without_per_call_options_keeps_the_client_timeout_retry_lim
     assert_eq!(ApiClient::max_retries(client.as_ref()), 0);
 }
 
-/* options056: a zero per-call timeout is refused before any request is sent. */
+/* a zero per-call timeout is refused before any request is sent. */
 #[tokio::test]
 /* bhv: options056 */
 async fn a_per_call_timeout_of_zero_or_less_or_a_negative_retry_count_is_refused_before_sending() {
@@ -1015,7 +1015,7 @@ async fn a_per_call_timeout_of_zero_or_less_or_a_negative_retry_count_is_refused
     );
 }
 
-/* serialization010: a body is sent with exactly the content type the caller declared, with no charset added. */
+/* a body is sent with exactly the content type the caller declared, with no charset added. */
 #[tokio::test]
 /* bhv: serialization010 */
 async fn a_body_is_sent_with_exactly_the_content_type_the_caller_declared_with_no_charset_added() {
@@ -1039,7 +1039,7 @@ async fn a_body_is_sent_with_exactly_the_content_type_the_caller_declared_with_n
     );
 }
 
-/* serialization014: an optional query parameter left unset produces no query entry at all. */
+/* an optional query parameter left unset produces no query entry at all. */
 #[tokio::test]
 /* bhv: serialization014 */
 async fn a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all() {
@@ -1061,7 +1061,7 @@ async fn a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry
     );
 }
 
-/* serialization008: a content-typed parameter is JSON-encoded once, then percent-encoded once for its location. */
+/* a content-typed parameter is JSON-encoded once, then percent-encoded once for its location. */
 #[tokio::test]
 /* bhv: serialization008 */
 async fn a_content_typed_parameter_is_json_encoded_once_then_encoded_by_its_location_only_as_needed(
@@ -1093,7 +1093,7 @@ async fn a_content_typed_parameter_is_json_encoded_once_then_encoded_by_its_loca
     );
 }
 
-/* headers032: the Accept header lists media types without quality weights. */
+/* the Accept header lists media types without quality weights. */
 #[tokio::test]
 /* bhv: headers032 */
 async fn the_accept_header_lists_media_types_without_quality_weights() {
@@ -1120,7 +1120,7 @@ async fn the_accept_header_lists_media_types_without_quality_weights() {
     );
 }
 
-/* headers501: the declared response headers of get_memo are read by name, without case, in their
+/* the declared response headers of get_memo are read by name, without case, in their
  * declared types, and an absent one is left empty. */
 #[test]
 /* bhv: headers501 */
@@ -1142,7 +1142,7 @@ fn typed_response_headers_read_each_declared_header_in_its_type_leaving_absent_o
     );
 }
 
-/* headers502: a declared response header that does not parse is a SerializationError. */
+/* a declared response header that does not parse is a SerializationError. */
 #[test]
 /* bhv: headers502 */
 fn a_response_header_that_does_not_parse_as_its_declared_type_raises_a_serialization_error() {
@@ -1156,7 +1156,7 @@ fn a_response_header_that_does_not_parse_as_its_declared_type_raises_a_serializa
     );
 }
 
-/* headers800: a date-time response header is read into the SDK's DateTime. */
+/* a date-time response header is read into the SDK's DateTime. */
 #[test]
 /* bhv: headers800 */
 fn a_date_time_response_header_is_read_into_the_date_time_type() {
@@ -1175,7 +1175,7 @@ fn a_date_time_response_header_is_read_into_the_date_time_type() {
     );
 }
 
-/* headers801: a date-time response header that is not RFC 3339 is a SerializationError. */
+/* a date-time response header that is not RFC 3339 is a SerializationError. */
 #[test]
 /* bhv: headers801 */
 fn a_date_time_response_header_that_is_not_rfc3339_raises_a_serialization_error() {
@@ -1189,7 +1189,7 @@ fn a_date_time_response_header_that_is_not_rfc3339_raises_a_serialization_error(
     );
 }
 
-/* transport068: a call that is dropped before it runs sends no request. */
+/* a call that is dropped before it runs sends no request. */
 #[tokio::test]
 /* bhv: transport068 */
 async fn a_call_whose_cancellation_has_already_happened_raises_the_cancellation_error_and_sends_nothing(
@@ -1387,7 +1387,7 @@ async fn a_success_response_is_decoded_by_the_decoder_for_the_status_code_actual
     );
 }
 
-/// servers031: an operation under a path item that declares its own servers is sent to the one chosen.
+/// an operation under a path item that declares its own servers is sent to the one chosen.
 #[tokio::test]
 /* bhv: servers031 */
 async fn an_operation_under_a_path_item_with_its_own_servers_is_sent_to_a_server_chosen_from_them()
@@ -1448,7 +1448,7 @@ impl petstore::api_client::ApiClient for MethodRecordingApiClient {
     }
 }
 
-/// operations166: a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method.
+/// a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method.
 #[tokio::test]
 /* bhv: operations166 */
 async fn a_patch_head_options_or_trace_operation_is_sent_with_its_own_http_method() {

@@ -474,7 +474,7 @@ async fn an_explicit_accept_header_parameter_beats_the_config_default_and_the_ne
     );
 }
 
-/* operations501: a per-call Accept picks one of the media types the success response declares,
+/* a per-call Accept picks one of the media types the success response declares,
  * and it is the only Accept header on the wire. */
 #[tokio::test]
 /* bhv: operations501 */
@@ -1770,7 +1770,7 @@ fn network_error_kinds_report_status_zero() {
 
 #[test]
 /* bhv: errors030 */
-fn the_typed_error_body_accessor_returns_null_without_a_response_body() {
+fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
     #[derive(serde::Deserialize, Debug, PartialEq)]
     struct Problem {
         title: String,
@@ -2325,6 +2325,7 @@ struct ScriptedApiClient {
     budget: Option<std::time::Duration>,
     authorizations: Mutex<Vec<Option<String>>>,
     deadlines: Mutex<Vec<Option<std::time::Instant>>>,
+    clock: Option<Arc<SleepRecordingClock>>,
 }
 
 impl ScriptedApiClient {
@@ -2335,7 +2336,22 @@ impl ScriptedApiClient {
             budget,
             authorizations: Mutex::new(Vec::new()),
             deadlines: Mutex::new(Vec::new()),
+            clock: None,
         })
+    }
+
+    /* The scripted client on a clock that records its waits instead of sleeping. */
+    fn recording(script: Vec<Scripted>, retries: u32) -> (Arc<Self>, Arc<SleepRecordingClock>) {
+        let clock = Arc::new(SleepRecordingClock::new());
+        let client = Arc::new(ScriptedApiClient {
+            script: Mutex::new(script),
+            retries,
+            budget: None,
+            authorizations: Mutex::new(Vec::new()),
+            deadlines: Mutex::new(Vec::new()),
+            clock: Some(clock.clone()),
+        });
+        (client, clock)
     }
 
     fn calls(&self) -> usize {
@@ -2394,6 +2410,53 @@ impl {{packageName}}::api_client::ApiClient for ScriptedApiClient {
 
     fn request_timeout(&self) -> Option<std::time::Duration> {
         self.budget
+    }
+
+    fn clock(&self) -> Arc<dyn Clock> {
+        match &self.clock {
+            Some(clock) => clock.clone(),
+            None => Arc::new(SystemClock),
+        }
+    }
+}
+
+/// A clock that never waits: each sleep is recorded and moves its time on by the duration.
+struct SleepRecordingClock {
+    wall: std::time::SystemTime,
+    origin: std::time::Instant,
+    slept: Mutex<Vec<std::time::Duration>>,
+}
+
+impl SleepRecordingClock {
+    fn new() -> Self {
+        Self {
+            wall: std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000),
+            origin: std::time::Instant::now(),
+            slept: Mutex::new(Vec::new()),
+        }
+    }
+
+    fn sleeps(&self) -> Vec<std::time::Duration> {
+        self.slept.lock().unwrap().clone()
+    }
+
+    fn elapsed(&self) -> std::time::Duration {
+        self.slept.lock().unwrap().iter().sum()
+    }
+}
+
+impl Clock for SleepRecordingClock {
+    fn now(&self) -> std::time::SystemTime {
+        self.wall + self.elapsed()
+    }
+
+    fn instant(&self) -> std::time::Instant {
+        self.origin + self.elapsed()
+    }
+
+    fn sleep(&self, duration: std::time::Duration) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
+        self.slept.lock().unwrap().push(duration);
+        Box::pin(std::future::ready(()))
     }
 }
 
@@ -2575,19 +2638,17 @@ async fn every_retry_is_a_fresh_request_that_carries_the_same_authentication_hea
 #[tokio::test]
 /* bhv: retries026 */
 async fn waits_for_a_retry_after_given_in_seconds() {
-    let client = ScriptedApiClient::new(
+    let (client, clock) = ScriptedApiClient::recording(
         vec![Scripted::Status(429, Some("1")), Scripted::Status(200, None)],
         2,
-        None,
     );
-    let started = std::time::Instant::now();
 
     retrying_api(&client)
         .delete_pet(1, None)
         .await
         .expect("the retry succeeds");
 
-    assert!(started.elapsed() >= std::time::Duration::from_millis(900), "waited {:?}", started.elapsed());
+    assert_eq!(vec![std::time::Duration::from_secs(1)], clock.sleeps());
 }
 
 #[tokio::test]
@@ -2819,7 +2880,7 @@ async fn an_operation_that_declares_no_security_never_sends_the_clients_default_
     );
 }
 
-// operations155: an operation sends its query parameters in the order the specification declares them.
+// an operation sends its query parameters in the order the specification declares them.
 #[tokio::test]
 /* bhv: operations155 */
 async fn an_operation_sends_its_query_parameters_in_the_order_the_specification_declares_them() {
@@ -2839,7 +2900,7 @@ async fn an_operation_sends_its_query_parameters_in_the_order_the_specification_
     assert!(status < born && born < page, "query parameters must follow the spec order: {}", url);
 }
 
-// operations156: an operation sends its form-encoded body fields in the order the specification declares them.
+// an operation sends its form-encoded body fields in the order the specification declares them.
 #[tokio::test]
 /* bhv: operations156 */
 async fn an_operation_sends_its_form_encoded_body_fields_in_the_order_the_specification_declares_them() {
@@ -2866,7 +2927,7 @@ async fn an_operation_sends_its_form_encoded_body_fields_in_the_order_the_specif
     );
 }
 
-// serialization040: a form-encoded body writes each date, date-time and boolean in its canonical wire text.
+// a form-encoded body writes each date, date-time and boolean in its canonical wire text.
 #[tokio::test]
 /* bhv: serialization040 */
 async fn a_form_encoded_body_writes_date_times_durations_numbers_and_booleans_in_canonical_text() {
@@ -3574,20 +3635,19 @@ async fn the_max_retries_setting_allows_that_many_retries_after_the_first_attemp
 #[tokio::test]
 /* bhv: retries050 */
 async fn a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date() {
-    let when = (chrono::Utc::now() + chrono::TimeDelta::seconds(2))
+    let when = chrono::DateTime::from_timestamp(1_700_000_002, 0)
+        .expect("a valid instant")
         .format("%a, %d %b %Y %H:%M:%S GMT")
         .to_string();
     let when: &'static str = Box::leak(when.into_boxed_str());
-    let client = ScriptedApiClient::new(
+    let (client, clock) = ScriptedApiClient::recording(
         vec![Scripted::Status(503, Some(when)), Scripted::Status(200, None)],
         2,
-        None,
     );
-    let started = std::time::Instant::now();
 
     retrying_api(&client).delete_pet(1, None).await.expect("the retry succeeds");
 
-    assert!(started.elapsed() >= std::time::Duration::from_millis(900), "{:?}", started.elapsed());
+    assert_eq!(vec![std::time::Duration::from_secs(2)], clock.sleeps());
     assert_eq!(2, client.calls());
 }
 
@@ -4604,7 +4664,7 @@ async fn a_stream_body_is_never_retried() {
     assert_eq!(1, server.hits());
 }
 
-/* retries045: a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed. */
+/* a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed. */
 #[tokio::test]
 /* bhv: retries045 */
 async fn a_streamed_request_body_is_sent_once_so_after_a_401_that_invalidates_the_token_it_is_not_replayed() {
@@ -4625,7 +4685,7 @@ async fn a_streamed_request_body_is_sent_once_so_after_a_401_that_invalidates_th
     assert_eq!(1, client.authorizations.lock().unwrap().len());
 }
 
-/* misc217: a binary upload accepts in-memory bytes and a stream as input without writing a temporary file. */
+/* a binary upload accepts in-memory bytes and a stream as input without writing a temporary file. */
 #[tokio::test]
 /* bhv: misc217 */
 async fn a_binary_upload_accepts_in_memory_bytes_and_a_stream_without_writing_a_temporary_file() {

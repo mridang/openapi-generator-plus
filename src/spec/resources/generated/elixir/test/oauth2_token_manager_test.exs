@@ -1,8 +1,51 @@
 defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
+
+  # A clock the test moves forward itself. Its state is the named agent `FakeClock`, started per
+  # test, so the module is not run concurrently.
+  defmodule FakeClock do
+    @behaviour PetstoreClient.Clock
+
+    def start do
+      Agent.start_link(fn -> %{elapsed_ms: 0, pauses: []} end, name: __MODULE__)
+    end
+
+    def reset, do: Agent.update(__MODULE__, fn _ -> %{elapsed_ms: 0, pauses: []} end)
+
+    def advance(milliseconds) do
+      Agent.update(__MODULE__, &%{&1 | elapsed_ms: &1.elapsed_ms + milliseconds})
+    end
+
+    def pauses, do: Agent.get(__MODULE__, & &1.pauses)
+
+    @impl true
+    def now,
+      do:
+        DateTime.add(
+          ~U[2024-01-01 00:00:00Z],
+          Agent.get(__MODULE__, & &1.elapsed_ms) |> div(1000),
+          :second
+        )
+
+    @impl true
+    def monotonic_ms, do: Agent.get(__MODULE__, & &1.elapsed_ms)
+
+    @impl true
+    def sleep(milliseconds) do
+      Agent.update(__MODULE__, fn state ->
+        %{
+          state
+          | elapsed_ms: state.elapsed_ms + milliseconds,
+            pauses: state.pauses ++ [div(milliseconds, 1000)]
+        }
+      end)
+
+      :ok
+    end
+  end
 
   defmodule FakeApiClient do
-    defstruct [:agent]
+    defstruct [:agent, clock: nil]
 
     def new(responses) do
       {:ok, agent} =
@@ -548,6 +591,58 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert first == "edge1"
       assert second == "edge2"
       assert FakeApiClient.call_count(fake_client) == 2
+    end
+
+    @tag bhv: "authoauthtwotokenmgr800"
+    test "an injected clock decides when a cached token expires" do
+      start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+
+      fake_client = %{
+        FakeApiClient.new([
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 200,
+            body: Jason.encode!(%{"access_token" => "first", "expires_in" => 60})
+          },
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 200,
+            body: Jason.encode!(%{"access_token" => "second", "expires_in" => 60})
+          }
+        ])
+        | clock: FakeClock
+      }
+
+      {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
+      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
+      params = %{"grant_type" => "client_credentials"}
+      token_url = "https://auth.example.com/token"
+
+      assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
+               manager,
+               token_url,
+               params
+             ) == "first"
+
+      assert FakeApiClient.call_count(fake_client) == 1, "the first call fetches a token"
+
+      FakeClock.advance(29_000)
+
+      assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
+               manager,
+               token_url,
+               params
+             ) == "first"
+
+      assert FakeApiClient.call_count(fake_client) == 1, "the token is cached for 30 s"
+
+      FakeClock.advance(2_000)
+
+      assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
+               manager,
+               token_url,
+               params
+             ) == "second"
+
+      assert FakeApiClient.call_count(fake_client) == 2, "the token expired after 30 s"
     end
 
     @tag bhv: "authoauthtwotokenmgr004"
@@ -2131,10 +2226,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       }
     end
 
-    # A device authenticator on `fake_client` whose pauses are recorded and
-    # advance a fake monotonic clock instead of sleeping.
+    # A device authenticator on `fake_client`, which polls on the fake clock: its pauses are
+    # recorded and move the clock forward instead of sleeping.
     defp device_authenticator(fake_client, scopes \\ ["read", "write"]) do
-      {:ok, clock} = Agent.start_link(fn -> %{now: 0, pauses: []} end)
+      if Process.whereis(FakeClock) do
+        FakeClock.reset()
+      else
+        start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+      end
 
       auth =
         OAuth2DeviceAuthorizationAuthenticator.new(
@@ -2142,17 +2241,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
           "device_client",
           "https://auth.example.com/device",
           "https://auth.example.com/token",
-          scopes,
-          sleep: fn seconds ->
-            Agent.update(clock, fn state ->
-              %{now: state.now + seconds * 1000, pauses: state.pauses ++ [seconds]}
-            end)
-          end,
-          clock: fn -> Agent.get(clock, & &1.now) end
+          scopes
         )
-        |> OAuth2DeviceAuthorizationAuthenticator.set_api_client(fake_client)
+        |> OAuth2DeviceAuthorizationAuthenticator.set_api_client(%{
+          fake_client
+          | clock: FakeClock
+        })
 
-      {auth, fn -> Agent.get(clock, & &1.pauses) end}
+      {auth, fn -> FakeClock.pauses() end}
     end
 
     defp device_authorization(expires_in \\ 600, interval \\ 5) do

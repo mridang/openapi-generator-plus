@@ -154,6 +154,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "dart", "bodysourcefilesio", "dart:io file reading of a body source, chosen by conditional import");
     allow(ALLOWED_EXTRA, "dart", "bodysourcefilesweb", "the browser stand-in for file reading of a body source, chosen by conditional import");
     allow(ALLOWED_EXTRA, "swift", "streamtransfer", "the URLSession delegate that feeds the AsyncThrowingStream, because AsyncBytes is absent on Linux");
+    allow(ALLOWED_EXTRA, "node", "bytes", "the Uint8Array helpers (base64, UTF-8, concatenation) that replace Buffer, because the SDK runs without Node's Buffer");
     allow(ALLOWED_EXTRA, "dart", "retryafter", "the Retry-After parser shared by the retry loop and the server-sent events reconnect");
     allow(ALLOWED_EXTRA, "go", "doc", "a go package description can only live in a package comment file");
     allow(
@@ -200,6 +201,21 @@ class GeneratedFileLayoutTest {
           "the optional OpenTelemetry adapter, shipped only where the language has a stable API package");
     }
     allow(ALLOWED_EXTRA, "go", "otelhook", "the optional OpenTelemetry adapter, its own Go package");
+    for (String language :
+        Arrays.asList("dart", "elixir", "go", "java", "kotlin", "node", "python", "rust")) {
+      allow(
+          ALLOWED_EXTRA,
+          language,
+          "clock",
+          "the injectable clock (D232); C# uses System.TimeProvider and PHP the PSR-20 ClockInterface, so they ship no clock interface");
+    }
+    allow(ALLOWED_EXTRA, "swift", "sdkclock", "the injectable clock (D232), named SDKClock so it does not shadow Swift's Clock");
+    allow(ALLOWED_EXTRA, "java", "systemclock", "the default clock (D232) in its own file, one public type per Java file");
+    allow(ALLOWED_EXTRA, "kotlin", "systemclock", "the default clock (D232) object, one public type per file as in Java");
+    allow(ALLOWED_EXTRA, "php", "systemclock", "the default PSR-20 clock (D232), one class per PHP file");
+    allow(ALLOWED_EXTRA, "ruby", "systemclock", "the default clock (D232); Ruby duck-types the clock, so only the default ships, in a file named after its one constant");
+    allow(ALLOWED_EXTRA, "php", "sleeper", "PSR-20 has no sleep, so the wait of the clock (D232) is its own interface");
+    allow(ALLOWED_EXTRA, "php", "systemsleeper", "the default sleeper (D232), one class per PHP file");
     allow(ALLOWED_EXTRA, "dart", "abstractapiclient", "dart base class the io and web clients extend");
     allow(ALLOWED_EXTRA, "node", "abstractapiclient", "TypeScript base class the node and web clients extend");
     allow(ALLOWED_EXTRA, "php", "abstractapiclient", "PHP base class the PSR-18 client extends");

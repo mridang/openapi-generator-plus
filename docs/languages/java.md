@@ -151,6 +151,21 @@ try (Client eu = Client.withToken("https://eu.api.example.com", "eu-token");
 
 Closing one client does not affect the other.
 
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Java a clock implements `Clock` (`instant()`, `nanoTime()` and `sleep(Duration)`) and is set with `TransportOptions.builder().clock(...)`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off.
+
+```java
+Clock clock = new Clock() {
+    public Instant instant() { return Instant.parse("2026-01-01T00:00:00Z"); }
+    public long nanoTime() { return 0L; }
+    public void sleep(Duration duration) { }
+};
+TransportOptions options = TransportOptions.builder().clock(clock).jitter(false).build();
+```
+
 ### Renaming types, fields and parameters
 
 The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `models/Animal.java`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
@@ -191,7 +206,6 @@ The generated test suite round-trips every model in the specification (D220). Ea
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - A request body and a JSON, text or form response body are read whole into memory. Only a binary response is a stream; there is no JSON Lines or server-sent events API yet.
 - Schema constraints (`pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `multipleOf`, `minItems`, `maxItems`) are not checked on the client by default; the server validates them. `Configuration.builder().validateConstraints(true)` turns on the opt-in check of request bodies (D189).
 - `dependentRequired` and `dependentSchemas` are not enforced.

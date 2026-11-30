@@ -107,6 +107,8 @@ public class EventStreamTest
             singleUseBody,
             hasBody ? "POST" : "GET",
             "/events",
+            TimeProvider.System,
+            true,
             default
         );
     }
@@ -302,6 +304,8 @@ public class EventStreamTest
             false,
             "GET",
             "/events",
+            TimeProvider.System,
+            true,
             default
         );
 
@@ -509,6 +513,8 @@ public class EventStreamTest
             false,
             "GET",
             "/events",
+            TimeProvider.System,
+            true,
             default
         );
 

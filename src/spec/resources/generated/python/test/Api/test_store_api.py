@@ -614,6 +614,19 @@ class TestStoreApiFixtureOperations:
         assert isinstance(result.actual_instance, ReservationReceipt)
         assert result.actual_instance.receipt_code == "R-1"
 
+    @pytest.mark.bhv("misc048")
+    async def test_a_success_status_no_declared_response_names_decodes_as_the_operations_union_return_type(
+        self,
+    ) -> None:
+        api, _ = _create_mock_server(
+            202, "application/json", '{"reservationId":7,"quantity":2}'
+        )
+
+        result = await api.reserve_stock()
+
+        assert isinstance(result.actual_instance, Reservation)
+        assert result.actual_instance.reservation_id == 7
+
     @pytest.mark.bhv("operations122")
     async def test_test_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header(
         self,

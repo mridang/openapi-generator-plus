@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'delegate'
 require 'logger'
 require 'opentelemetry/sdk'
 require 'opentelemetry-metrics-sdk'
@@ -97,6 +98,33 @@ class RecipeClient
   end
 end
 
+# A span that counts how often it is finished and otherwise is the real span.
+class RecipeCountingSpan < SimpleDelegator
+  def initialize(span, count)
+    super(span)
+    @count = count
+  end
+
+  def finish(*finish_args, **finish_kwargs)
+    @count[0] += 1
+    __getobj__.finish(*finish_args, **finish_kwargs)
+  end
+end
+
+# A tracer whose spans are RecipeCountingSpans, each recorded in +ends+.
+class RecipeCountingTracer
+  def initialize(tracer, ends)
+    @tracer = tracer
+    @ends = ends
+  end
+
+  def start_span(*args, **kwargs)
+    count = [0]
+    @ends << count
+    RecipeCountingSpan.new(@tracer.start_span(*args, **kwargs), count)
+  end
+end
+
 # A tracer provider whose spans count how often they are ended.
 class RecipeCountingTracerProvider
   attr_reader :ends
@@ -107,20 +135,7 @@ class RecipeCountingTracerProvider
   end
 
   def tracer(name, version)
-    tracer = @provider.tracer(name, version)
-    ends = @ends
-    wrapper = Object.new
-    wrapper.define_singleton_method(:start_span) do |*args, **kwargs|
-      span = tracer.start_span(*args, **kwargs)
-      count = [0]
-      ends << count
-      span.define_singleton_method(:finish) do |*finish_args, **finish_kwargs|
-        count[0] += 1
-        super(*finish_args, **finish_kwargs)
-      end
-      span
-    end
-    wrapper
+    RecipeCountingTracer.new(@provider.tracer(name, version), @ends)
   end
 end
 
@@ -277,8 +292,7 @@ describe TelemetryCallHook do
       end
     end
     connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).build)
-    client.define_singleton_method(:pause) { |_seconds| nil }
+    client = SeamDefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).build)
 
     api_for(client, telemetry.hook).call('/items/7')
 

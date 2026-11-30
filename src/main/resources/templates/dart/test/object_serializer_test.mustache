@@ -416,15 +416,25 @@ void main() {
       expect(filled!.enabled, isTrue);
       expect(filled.tags, equals(<String>['alpha', 'beta']));
       expect(filled.limits, equals(<String, int>{'low': 1, 'high': 9}));
+      expect(filled.since, equals(DateTime.parse('2024-01-02')));
+      expect(filled.swatches, equals(<Swatch>[Swatch.red, Swatch.blue]));
+      expect(
+        filled.dates,
+        equals(<DateTime>[DateTime.parse('2024-01-02'), DateTime.parse('2024-03-04')]),
+      );
+      expect(filled.stamps, equals(<DateTime>[DateTime.utc(2024, 1, 2, 3, 4, 5)]));
+      expect(filled.categories, equals(const <Category>[Category(id: 1, name: 'first')]));
 
       final given = deserialize<Defaults>(
-        '{"enabled":false,"tags":["x"],"limits":{"mid":5}}',
+        '{"enabled":false,"tags":["x"],"limits":{"mid":5},"swatches":["green"],"categories":[]}',
         Defaults.fromJson,
       );
       expect(given, isNotNull);
       expect(given!.enabled, isFalse);
       expect(given.tags, equals(<String>['x']));
       expect(given.limits, equals(<String, int>{'mid': 5}));
+      expect(given.swatches, equals(<Swatch>[Swatch.green]));
+      expect(given.categories, isEmpty);
     });
 
     // A `default` written next to a `$ref` (an OAS 3.1 sibling keyword, D60,

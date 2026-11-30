@@ -98,6 +98,7 @@ Only `invokerPackage` and `packageVersion` are declared as options in the genera
 - **Object-valued query and header parameters.** A model, a `\Ds\Map` or an associative array passed as a query or header parameter is written by its wire names per its style (D139): `form` exploded as one `key=value` entry per property, `form` not exploded as `name=k1,v1,k2,v2`, `simple` as `k1,v1,k2,v2`. A `null` entry is left out and a nested object fails with `SerializationException`.
 - **No validation at construction.** A model constructor never validates values (PHP's native types are the only check); the wrong type or an enum string that is not a case is reported when decoding, as a `SerializationException`.
 - **Defaults beside a reference.** An optional property that is a `$ref` with a `default` written next to it starts at that default in the constructor (`?Availability $availability = Availability::ON_HOLD` for an enum, a literal for a referenced string, integer, number or boolean), so a decoded model without the key and `new Model(...)` agree; an explicit `null` is kept.
+- **Container defaults.** An optional `Ds\Vector`, `Ds\Set` or `Ds\Map` with a schema default is a nullable constructor parameter with a `null` default (`?\Ds\Vector $swatches = null`), and the constructor fills it with the default when the argument is null, so `new Model()` and a decoded model without the key agree and the property itself is never null. Passing `null` explicitly also gets the default.
 - **Unions.** A `oneOf` or `anyOf` model is a wrapper class with `fromX()`, `isX()` and `asX()` for each variant, plus `getActualInstance()`. An operation with several `2xx` responses returns a union decoded by the status that arrived.
 - **Optional arguments.** Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme, and per-call `timeout`, `headers`, `maxRetries`, `rawQuery` and `cancellationToken` go in it (`new OperationOptions(timeout: 2000)`); `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused with `InvalidArgumentException` when the options object is built, before the request is sent (D208); no options object has an `auth` field. `timeout` and `maxRetries` need the bundled transport or a subclass of `AbstractApiClient`. The per-call timeout, like the transport one (default 60 seconds), is one end-to-end deadline that covers connecting, every redirect hop and the whole body read of a buffered call (D137).
 - **Lifecycle.** `$client->close()` is graceful and idempotent: a request already sent finishes, every later request fails with a `\LogicException` whose message is `client closed`, and only a transport the SDK created is released, never a PSR-18 or `ApiClient` you supplied. `close()` cancels no request in flight; cancel one with its `CancellationToken`.
@@ -121,6 +122,19 @@ Only `invokerPackage` and `packageVersion` are declared as options in the genera
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.
+
+### Clock
+
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In PHP the clock is a PSR-20 `Psr\Clock\ClockInterface` and the wait is a `Sleeper`, set with `TransportOptions::builder()->clock(...)` and `->sleeper(...)`; the defaults are `SystemClock` and `SystemSleeper`, and `->jitter(false)` on the same builder turns jitter off. PSR-20 has no monotonic clock, so PHP reads call deadlines and the transport budget from the same injected clock as the wall-clock time.
+
+```php
+use Psr\Clock\ClockInterface;
+
+$options = TransportOptions::builder()->clock($clock)->sleeper($sleeper)->jitter(false)->build();
+$client = new Client($authenticator, $options);
+```
 
 ### Hooks around every call
 
@@ -190,8 +204,8 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
+- The injected clock does not reach the deadline of a `CancellationToken` (`CancellationScope` reads `hrtime`), nor the OpenTelemetry hook's call timing. Both keep the system monotonic clock.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - The generated README states that the Symfony serializer takes `int64` values through `float`, so values above 2^53 may lose precision on 64-bit PHP. See Under review.
 - A bare `number` (and `format: float` or `double`) is a `float`, so `0.1 + 0.2` is not exact. `format: decimal` is an exact `BigDecimal`, also inside a `oneOf` or `anyOf` variant decoded from a response (#188); a decimal in a non-discriminated `oneOf` or an `anyOf` held in a model field is still read from its `float`.
 - `date` and `date-time` are mutable `\DateTime` objects, which can be changed in place even inside a `readonly` model.

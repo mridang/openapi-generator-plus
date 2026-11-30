@@ -1222,10 +1222,16 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert filled.enabled === true
       assert filled.tags == ["alpha", "beta"]
       assert filled.limits == %{"low" => 1, "high" => 9}
+      assert filled.since == ~D[2024-01-02]
+      assert filled.swatches == [:red, :blue]
+      assert filled.dates == [~D[2024-01-02], ~D[2024-03-04]]
+      assert [stamp] = filled.stamps
+      assert DateTime.compare(stamp, ~U[2024-01-02 03:04:05Z]) == :eq
+      assert filled.categories == [%{{moduleName}}.Models.Category{id: 1, name: "first"}]
 
       given =
         {{moduleName}}.ObjectSerializer.deserialize(
-          ~s({"enabled":false,"tags":["x"],"limits":{"mid":5}}),
+          ~s({"enabled":false,"tags":["x"],"limits":{"mid":5},"swatches":["green"],"categories":[]}),
           "Defaults"
         )
 
@@ -1233,6 +1239,8 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert given.enabled === false
       assert given.tags == ["x"]
       assert given.limits == %{"mid" => 5}
+      assert given.swatches == [:green]
+      assert given.categories == []
     end
 
     @tag bhv: "serializationobject111"

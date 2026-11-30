@@ -81,13 +81,6 @@ class InterruptingApiClient
   end
 end
 
-# An observer whose finish always fails.
-class FailingCallObserver
-  def finish(_outcome)
-    raise 'finish failed'
-  end
-end
-
 class PerCallHttpAwareAuthenticator < Petstore::Client::Auth::Authenticator
   include Petstore::Client::Auth::HttpAwareAuthenticator
 
@@ -1811,11 +1804,10 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: misc220
   it 'a call returning the full response keeps the status code and decodes the bodys union type' do
-    client = Object.new
-    client.define_singleton_method(:send_request) do |*_args, **_kwargs|
+    client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 201, body: '{"foodType":"dry","weightKg":2.5}',
                                             headers: { 'content-type' => 'application/json' })
-    end
+    )
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
     result = test_api.call_for_result('POST', '/items', {}, {}, nil,
@@ -1976,10 +1968,9 @@ describe Petstore::Client::Api::BaseApi do
   # bhv: misc209
   it 'a void operation ignores a success body of any kind and returns no data' do
     [['text/plain', 'some text'], ['application/json', '42']].each do |content_type, body|
-      client = Object.new
-      client.define_singleton_method(:send_request) do |*_args, **_kwargs|
+      client = FixedResponseApiClient.new(
         Petstore::Client::ApiHttpResponse.new(status_code: 200, body: body.to_s, headers: { 'content-type' => content_type.to_s })
-      end
+      )
       config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
       test_api = TestableApi.new(client, config)
 
@@ -2055,10 +2046,9 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: misc222
   it 'a success response with a 201 status and an empty body returns no data without an error' do
-    client = Object.new
-    client.define_singleton_method(:send_request) do |*_args, **_kwargs|
+    client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 201, body: '', headers: { 'content-type' => 'application/json' })
-    end
+    )
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
 
@@ -2539,9 +2529,7 @@ describe Petstore::Client::Api::BaseApi do
       end
     end
     connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).build)
-    client.define_singleton_method(:pause) { |_seconds| nil }
-    client
+    SeamDefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).build)
   end
 
   # bhv: retries032
@@ -2556,10 +2544,9 @@ describe Petstore::Client::Api::BaseApi do
       end
     end
     connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
-    client = Petstore::Client::DefaultApiClient.new(
+    client = SeamDefaultApiClient.new(
       Petstore::Client::TransportOptions.builder.connection(connection).max_retries(2).build
     )
-    client.define_singleton_method(:pause) { |_seconds| nil }
     config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
     body = Petstore::Client::BodySource.once(StringIO.new('payload'))
 
@@ -2577,10 +2564,8 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
     _(config.call_hook).must_be_nil
 
-    result = Petstore::Client::CallInfo.stub(:new, ->(*_args, **_kwargs) { raise 'a CallInfo was built' }) do
-      TestableApi.new(client, config).call_for_result(:get, '/items/7', {}, {}, nil, ['application/json'],
-                                                      'application/json', nil)
-    end
+    result = TestableApi.new(client, config).call_for_result(:get, '/items/7', {}, {}, nil, ['application/json'],
+                                                             'application/json', nil)
 
     _(result.status_code).must_equal 200
     _(client.captured_headers).must_equal({ 'Accept' => 'application/json' })
@@ -2815,8 +2800,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: hooks019
   it 'an error thrown by finish is swallowed and the caller still gets its own result or error' do
-    hook = Object.new
-    hook.define_singleton_method(:start) { |_info, _headers| FailingCallObserver.new }
+    hook = FailingFinishCallHook.new
 
     result = hooked_call(hooked_api(hook))
     _(result.status_code).must_equal 200

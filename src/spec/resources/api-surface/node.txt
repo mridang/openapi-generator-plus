@@ -11,7 +11,7 @@ Account.static readonly __requiredNullableFields: ReadonlySet<string>
 Account.static readonly __stringDecimalFields: ReadonlySet<string>
 Account.static readonly __uuidFields: ReadonlySet<string>
 Account.with(patch: Partial<Account>): Account
-AddPetPhotosOptions.readonly files: (Buffer<ArrayBufferLike> | Blob)[]
+AddPetPhotosOptions.readonly files: (Uint8Array<ArrayBufferLike> | Blob)[]
 AddPetPhotosOptions.readonly metadata: PhotoMetadata
 AdminBasicAuthenticator.constructor(host: string, username?: string, password?: string)
 Allowance.__validate(): void
@@ -44,7 +44,8 @@ AllowanceTier.static readonly __requiredNullableFields: ReadonlySet<string>
 AllowanceTier.static readonly __stringDecimalFields: ReadonlySet<string>
 AllowanceTier.static readonly __uuidFields: ReadonlySet<string>
 AllowanceTier.with(patch: Partial<AllowanceTier>): AllowanceTier
-ApiClient.sendRequest(method: string, url: string, headers: Record<string, string>, body: string | Buffer | Record<string, unknown> | BodySource | null, options?: SendRequestOptions): Promise<ApiHttpResponse>
+ApiClient.readonly clock?: Clock | undefined
+ApiClient.sendRequest(method: string, url: string, headers: Record<string, string>, body: string | Uint8Array | Record<string, unknown> | BodySource | null, options?: SendRequestOptions): Promise<ApiHttpResponse>
 ApiError.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ApiError.get isRetryable: boolean
 ApiError.get requestId: string | null
@@ -92,7 +93,7 @@ ApiResult.readonly rawBody: string
 ApiResult.readonly statusCode: number
 ApiStreamResponse.close(): Promise<void>
 ApiStreamResponse.constructor(statusCode: number, headers: Readonly<Record<string, string>>, body: ReadableStream<Uint8Array>)
-ApiStreamResponse.readBounded(maxBytes: number): Promise<Buffer>
+ApiStreamResponse.readBounded(maxBytes: number): Promise<Uint8Array>
 ApiStreamResponse.readonly body: ReadableStream<Uint8Array<ArrayBufferLike>>
 ApiStreamResponse.readonly headers: Readonly<Record<string, string>>
 ApiStreamResponse.readonly statusCode: number
@@ -100,13 +101,13 @@ ApiStreamResponse.toJSON(): Record<string, unknown>
 ApiStreamResponse.toString(): string
 ArchiveDigestAuthenticator.constructor(host: string, username?: string, password?: string)
 AttachPetFilesOptions.readonly caption?: string | undefined
-AttachPetFilesOptions.readonly file: Buffer<ArrayBufferLike> | Blob
+AttachPetFilesOptions.readonly file: Uint8Array<ArrayBufferLike> | Blob
 AttachPetFilesRequest.__validate(): void
 AttachPetFilesRequest.constructor(data?: Partial<AttachPetFilesRequest>)
 AttachPetFilesRequest.equals(other: unknown): boolean
 AttachPetFilesRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 AttachPetFilesRequest.readonly caption?: string | undefined
-AttachPetFilesRequest.readonly file: Buffer<ArrayBufferLike>
+AttachPetFilesRequest.readonly file: Uint8Array<ArrayBufferLike>
 AttachPetFilesRequest.static readonly __decimalFields: ReadonlySet<string>
 AttachPetFilesRequest.static readonly __propertyNames: ReadonlySet<string>
 AttachPetFilesRequest.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -151,9 +152,9 @@ BinaryVault.__validate(): void
 BinaryVault.constructor(data?: Partial<BinaryVault>)
 BinaryVault.equals(other: unknown): boolean
 BinaryVault.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
-BinaryVault.readonly labels?: { [key: string]: Buffer<ArrayBufferLike>; } | undefined
-BinaryVault.readonly seal?: Buffer<ArrayBufferLike> | undefined
-BinaryVault.readonly shards?: Buffer<ArrayBufferLike>[] | undefined
+BinaryVault.readonly labels?: { [key: string]: Uint8Array<ArrayBufferLike>; } | undefined
+BinaryVault.readonly seal?: Uint8Array<ArrayBufferLike> | undefined
+BinaryVault.readonly shards?: Uint8Array<ArrayBufferLike>[] | undefined
 BinaryVault.static readonly __decimalFields: ReadonlySet<string>
 BinaryVault.static readonly __propertyNames: ReadonlySet<string>
 BinaryVault.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -164,14 +165,14 @@ Blobs.[key: string]: unknown
 Blobs.__validate(): void
 Blobs.constructor(data?: Partial<Blobs>)
 Blobs.equals(other: unknown): boolean
-Blobs.get additionalProperties: Record<string, Buffer<ArrayBufferLike>>
+Blobs.get additionalProperties: Record<string, Uint8Array<ArrayBufferLike>>
 Blobs.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Blobs.readonly label?: string | undefined
 Blobs.static __additionalPropertiesKeyOf(instance: object): { value: unknown; } | undefined
 Blobs.static __holdAdditionalPropertiesKey(instance: object, value: unknown): void
 Blobs.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Blobs.static readonly __decimalFields: ReadonlySet<string>
-Blobs.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, Buffer>
+Blobs.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, Uint8Array>
 Blobs.static readonly __propertyNames: ReadonlySet<string>
 Blobs.static readonly __requiredNullableFields: ReadonlySet<string>
 Blobs.static readonly __stringDecimalFields: ReadonlySet<string>
@@ -189,7 +190,7 @@ BodySource.toString(): string
 BrowserAuthImplicitAuthenticator.constructor(host: string, clientId?: string)
 ByteStream.close(): Promise<void>
 ByteStream.constructor(statusCode: number, headers: Readonly<Record<string, string>>, source: ReadableStream<Uint8Array>)
-ByteStream.readAll(): Promise<Buffer>
+ByteStream.readAll(): Promise<Uint8Array>
 ByteStream.readonly headers: Readonly<Record<string, string>>
 ByteStream.readonly statusCode: number
 ByteStream.toJSON(): Record<string, unknown>
@@ -261,6 +262,10 @@ ClientInterface.readonly pet: PetApiInterface
 ClientInterface.readonly problems: ProblemsApiInterface
 ClientInterface.readonly store: StoreApiInterface
 ClientOptions.readonly callHook?: CallHook | undefined
+ClientOptions.readonly clock?: Clock | undefined
+Clock.monotonic(): number
+Clock.now(): number
+Clock.sleep(ms: number, signal?: AbortSignal): Promise<void>
 Configuration.constructor(options?: Partial<{ baseUrl: string; defaultHeaders: Record<string, string>; callHook: CallHook; validateConstraints: boolean; }>)
 Configuration.readonly baseUrl: string
 Configuration.readonly callHook: CallHook | undefined
@@ -297,32 +302,39 @@ Counters.static readonly __uuidFields: ReadonlySet<string>
 Counters.with(patch: Partial<Counters>): Counters
 DefaultApiClient.close(): Promise<void>
 DefaultApiClient.constructor()
+DefaultApiClient.constructor(transportOptions: TransportOptions | undefined, clock: Clock)
 DefaultApiClient.constructor(transportOptions: TransportOptions)
 DefaultApiClient.protected builtInEncodings(): string
 DefaultApiClient.protected closed: boolean
+DefaultApiClient.protected jitterSample(): number
+DefaultApiClient.protected pause(ms: number, signal?: AbortSignal): Promise<void>
 DefaultApiClient.protected prepareDispatcher(): Promise<unknown>
 DefaultApiClient.protected readonly transportOptions: TransportOptions
 DefaultApiClient.protected releaseTransport(): Promise<void>
 DefaultApiClient.protected static isDecodeFailure(error: unknown): boolean
 DefaultApiClient.protected static transportError(error: unknown, method: string, url: string): ApiError
 DefaultApiClient.protected supportedEncodings(): string
-DefaultApiClient.sendRequest(method: string, url: string, headers: Record<string, string>, body: string | Buffer | Record<string, unknown> | BodySource | null, options?: SendRequestOptions): Promise<ApiHttpResponse>
-DefaultApiClient.sendStreaming(method: string, url: string, headers: Record<string, string>, body: string | Buffer | Record<string, unknown> | BodySource | null, callOptions?: SendStreamingOptions): Promise<ApiStreamResponse>
+DefaultApiClient.readonly clock: Clock
+DefaultApiClient.readonly jitter: boolean
+DefaultApiClient.sendRequest(method: string, url: string, headers: Record<string, string>, body: string | Uint8Array | Record<string, unknown> | BodySource | null, options?: SendRequestOptions): Promise<ApiHttpResponse>
+DefaultApiClient.sendStreaming(method: string, url: string, headers: Record<string, string>, body: string | Uint8Array | Record<string, unknown> | BodySource | null, callOptions?: SendStreamingOptions): Promise<ApiStreamResponse>
 DefaultApiClient.static buildContentDisposition(name: string, filename: string): string
 DefaultApiClient.static buildDispatcher(transportOptions: TransportOptions): ProxyAgent | Agent | undefined [uses undici:Agent, undici:ProxyAgent]
 DefaultApiClient.static collectHeaders(response: Response): Record<string, string>
-DefaultApiClient.static decodeBody(buf: Buffer, contentType?: string): string
-DefaultApiClient.static ensureDecoded(buf: Buffer, contentEncoding: string, statusCode?: number, responseHeaders?: Record<string, string> | null, cap?: { readonly limit: number; readonly tooLarge: () => ApiError; }, decoders?: ReadonlyMap<string, ContentDecoder>): Promise<Buffer>
+DefaultApiClient.static decodeBody(buf: Uint8Array, contentType?: string): string
+DefaultApiClient.static ensureDecoded(buf: Uint8Array, contentEncoding: string, statusCode?: number, responseHeaders?: Record<string, string> | null, cap?: { readonly limit: number; readonly tooLarge: () => ApiError; }, decoders?: ReadonlyMap<string, ContentDecoder>): Promise<Uint8Array>
 DefaultApiClient.static mimeTypeForFilename(filename: string): string
 DefaultApiClient.static redactUrl(url: string): string
-DefaultApiClient.static retryAfterMillis(value: string | undefined): number | null
-DefaultApiClient.static textOrBase64(bytes: Buffer, contentType: string): string
-DefaultApiClient.static zstdDecoder: ((buf: Buffer, maxOutputLength?: number) => Promise<Buffer>) | null
+DefaultApiClient.static retryAfterMillis(value: string | undefined, now: number): number | null
+DefaultApiClient.static textOrBase64(bytes: Uint8Array, contentType: string): string
+DefaultApiClient.static zstdDecoder: ((buf: Uint8Array, maxOutputLength?: number) => Promise<Uint8Array>) | null
 Defaults.__validate(): void
 Defaults.constructor(data?: Partial<Defaults>)
 Defaults.equals(other: unknown): boolean
 Defaults.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Defaults.readonly categories?: Category[] | undefined
 Defaults.readonly ceiling?: number | undefined
+Defaults.readonly dates?: string[] | undefined
 Defaults.readonly enabled?: boolean | undefined
 Defaults.readonly greeting?: string | undefined
 Defaults.readonly label?: string | null | undefined
@@ -331,7 +343,10 @@ Defaults.readonly mode?: DefaultsModeEnum | undefined
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal]
 Defaults.readonly retries?: number | undefined
 Defaults.readonly scale?: number | undefined
+Defaults.readonly since?: string | undefined
+Defaults.readonly stamps?: Date[] | undefined
 Defaults.readonly swatch?: Swatch | undefined
+Defaults.readonly swatches?: Swatch[] | undefined
 Defaults.readonly tags?: string[] | undefined
 Defaults.readonly weight?: number | undefined
 Defaults.static readonly __decimalFields: ReadonlySet<string>
@@ -489,11 +504,11 @@ GetPetTagOptions.readonly criteria?: PetCriteria | undefined
 GetPetTagOptions.readonly criteriaCsv?: PetCriteria | undefined
 GetPetTagOptions.readonly criteriaDeep?: PetCriteria | undefined
 GetPetTagOptions.readonly filter?: string | undefined
-GetPetTagOptions.readonly fingerprint?: Buffer<ArrayBufferLike> | undefined
+GetPetTagOptions.readonly fingerprint?: Uint8Array<ArrayBufferLike> | undefined
 GetPetTagOptions.readonly revision?: string | undefined
 GetPetTagOptions.readonly sizes?: string[] | undefined
 GetPetTagOptions.readonly xCriteria?: PetCriteria | undefined
-GetPetTagOptions.readonly xFingerprint?: Buffer<ArrayBufferLike> | undefined
+GetPetTagOptions.readonly xFingerprint?: Uint8Array<ArrayBufferLike> | undefined
 GetStagingPetInfoServer.abstract getUrl(): string
 GetStagingPetInfoServerStagingServer.constructor(environment: GetStagingPetInfoServerEnvironment, version: GetStagingPetInfoServerVersion)
 GetStagingPetInfoServerStagingServer.getUrl(): string
@@ -747,6 +762,7 @@ OpenIdConnectAuthenticator.getCookieParams(): Record<string, string>
 OpenIdConnectAuthenticator.getHost(): string
 OpenIdConnectAuthenticator.getQueryParams(): Record<string, string>
 OpenIdConnectAuthenticator.invalidateAccessToken(): void
+OpenIdConnectAuthenticator.protected now(): number
 OpenIdConnectAuthenticator.setApiClient(apiClient: ApiClient): void
 OpenIdConnectAuthenticator.toJSON(): Record<string, string>
 OpenedBody.close(): Promise<void>
@@ -872,8 +888,8 @@ PetApi.getExternalPetInfoWithHttpInfo(petId: number, server?: GetExternalPetInfo
 PetApi.getMultiServerPetInfo(petId: number, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
 PetApi.getMultiServerPetInfoWithHttpInfo(petId: number, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApi.getPetAvatar(petId: number, requestOptions?: RequestOptions): Promise<ByteStream>
-PetApi.getPetAvatarThumbnail(petId: number, requestOptions?: RequestOptions): Promise<Buffer>
-PetApi.getPetAvatarThumbnailWithHttpInfo(petId: number, requestOptions?: RequestOptions): Promise<ApiResult<Buffer>>
+PetApi.getPetAvatarThumbnail(petId: number, requestOptions?: RequestOptions): Promise<Uint8Array>
+PetApi.getPetAvatarThumbnailWithHttpInfo(petId: number, requestOptions?: RequestOptions): Promise<ApiResult<Uint8Array>>
 PetApi.getPetAvatarWithHttpInfo(petId: number, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetById(petId: number, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<Pet>
 PetApi.getPetByIdWithHttpInfo(petId: number, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
@@ -966,8 +982,8 @@ PetApiInterface.getExternalPetInfoWithHttpInfo(petId: number, server?: GetExtern
 PetApiInterface.getMultiServerPetInfo(petId: number, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
 PetApiInterface.getMultiServerPetInfoWithHttpInfo(petId: number, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApiInterface.getPetAvatar(petId: number, requestOptions?: RequestOptions): Promise<ByteStream>
-PetApiInterface.getPetAvatarThumbnail(petId: number, requestOptions?: RequestOptions): Promise<Buffer>
-PetApiInterface.getPetAvatarThumbnailWithHttpInfo(petId: number, requestOptions?: RequestOptions): Promise<ApiResult<Buffer>>
+PetApiInterface.getPetAvatarThumbnail(petId: number, requestOptions?: RequestOptions): Promise<Uint8Array>
+PetApiInterface.getPetAvatarThumbnailWithHttpInfo(petId: number, requestOptions?: RequestOptions): Promise<ApiResult<Uint8Array>>
 PetApiInterface.getPetAvatarWithHttpInfo(petId: number, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetById(petId: number, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<Pet>
 PetApiInterface.getPetByIdWithHttpInfo(petId: number, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
@@ -1150,11 +1166,11 @@ PetPassport.__validate(): void
 PetPassport.constructor(data?: Partial<PetPassport>)
 PetPassport.equals(other: unknown): boolean
 PetPassport.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
-PetPassport.readonly biometricChip?: Buffer<ArrayBufferLike> | undefined
+PetPassport.readonly biometricChip?: Uint8Array<ArrayBufferLike> | undefined
 PetPassport.readonly issuedAt?: Date | undefined
 PetPassport.readonly pet?: Pet | undefined
-PetPassport.readonly scans?: Buffer<ArrayBufferLike>[] | undefined
-PetPassport.readonly thumbnail?: Buffer<ArrayBufferLike> | undefined
+PetPassport.readonly scans?: Uint8Array<ArrayBufferLike>[] | undefined
+PetPassport.readonly thumbnail?: Uint8Array<ArrayBufferLike> | undefined
 PetPassport.static readonly __decimalFields: ReadonlySet<string>
 PetPassport.static readonly __propertyNames: ReadonlySet<string>
 PetPassport.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -1469,7 +1485,7 @@ SetPetAvatarRequest.__validate(): void
 SetPetAvatarRequest.constructor(data?: Partial<SetPetAvatarRequest>)
 SetPetAvatarRequest.equals(other: unknown): boolean
 SetPetAvatarRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
-SetPetAvatarRequest.readonly data: Buffer<ArrayBufferLike>
+SetPetAvatarRequest.readonly data: Uint8Array<ArrayBufferLike>
 SetPetAvatarRequest.readonly mimeType: string
 SetPetAvatarRequest.static readonly __decimalFields: ReadonlySet<string>
 SetPetAvatarRequest.static readonly __propertyNames: ReadonlySet<string>
@@ -1549,7 +1565,7 @@ SseStream.get headers: Readonly<Record<string, string>>
 SseStream.get statusCode: number
 SseStream.next(): Promise<IteratorResult<ServerSentEvent<T>>>
 SseStream.return(): Promise<IteratorResult<ServerSentEvent<T>>>
-SseStream.static open<T>(opener: (lastEventId: string) => Promise<ByteStream>, decoder: ((data: string) => T) | null, terminator: string | null, options: StreamOptions | undefined, hasBody: boolean, singleUseBody: boolean, method: string, path: string, signal?: AbortSignal): Promise<SseStream<T>>
+SseStream.static open<T>(opener: (lastEventId: string) => Promise<ByteStream>, decoder: ((data: string) => T) | null, terminator: string | null, options: StreamOptions | undefined, hasBody: boolean, singleUseBody: boolean, method: string, path: string, signal?: AbortSignal, clock?: Clock, jitter?: boolean): Promise<SseStream<T>>
 SseStream.toJSON(): Record<string, unknown>
 SseStream.toString(): string
 SsoAuthAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
@@ -1771,7 +1787,7 @@ Tag.static readonly __uuidFields: ReadonlySet<string>
 Tag.with(patch: Partial<Tag>): Tag
 TooManyRequestsError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 TooManyRequestsError.get retryAfter: number | null
-TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; idleTimeout?: number | null; maxResponseBytes?: number | null; contentDecoders?: ReadonlyMap<string, ContentDecoder>; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; cancellationToken?: AbortSignal | null; })
+TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; jitter?: boolean; idleTimeout?: number | null; maxResponseBytes?: number | null; contentDecoders?: ReadonlyMap<string, ContentDecoder>; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; cancellationToken?: AbortSignal | null; })
 TransportOptions.readonly caCertPath: string | null
 TransportOptions.readonly cancellationToken: AbortSignal | null
 TransportOptions.readonly contentDecoders: ReadonlyMap<string, ContentDecoder>
@@ -1781,6 +1797,7 @@ TransportOptions.readonly fetchOptions: Readonly<Record<string, unknown>> | null
 TransportOptions.readonly followRedirects: boolean
 TransportOptions.readonly idleTimeout: number | null
 TransportOptions.readonly injectRequestId: boolean
+TransportOptions.readonly jitter: boolean
 TransportOptions.readonly maxRedirects: number | null
 TransportOptions.readonly maxResponseBytes: number | null
 TransportOptions.readonly maxRetries: number
@@ -1802,6 +1819,7 @@ TransportOptionsBuilder.fetchOptions(fetchOptions: Record<string, unknown> | nul
 TransportOptionsBuilder.followRedirects(followRedirects: boolean): this
 TransportOptionsBuilder.idleTimeout(idleTimeout: number | null): this
 TransportOptionsBuilder.injectRequestId(injectRequestId: boolean): this
+TransportOptionsBuilder.jitter(jitter: boolean): this
 TransportOptionsBuilder.maxRedirects(maxRedirects: number | null): this
 TransportOptionsBuilder.maxResponseBytes(maxResponseBytes: number | null): this
 TransportOptionsBuilder.maxRetries(maxRetries: number): this
@@ -1861,9 +1879,9 @@ UnexpectedFailureError.constructor(statusCode: number, message?: string, respons
 UnexpectedFailureError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
 UnprocessableEntityError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UnsupportedMediaTypeError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-UploadPetCertificateOptions.readonly file: Buffer<ArrayBufferLike> | Blob
+UploadPetCertificateOptions.readonly file: Uint8Array<ArrayBufferLike> | Blob
 UploadPetDocumentOptions.readonly documentType?: string | undefined
-UploadPetDocumentOptions.readonly file: Buffer<ArrayBufferLike> | Blob
+UploadPetDocumentOptions.readonly file: Uint8Array<ArrayBufferLike> | Blob
 UploadPetDocumentOptions.readonly isPrimary?: boolean | undefined
 UploadPetDocumentOptions.readonly notes?: string | undefined
 UploadPetDocumentOptions.readonly pageCount?: number | undefined
@@ -2108,6 +2126,7 @@ const SubscriptionIntervalEnum: { readonly MONTHLY: "month"; readonly YEARLY: "y
 const Swatch: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
 const Tier: { readonly Small: "s"; readonly Medium: "m"; readonly Large: "l"; }
 const UploadPetDocumentDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
+const systemClock: Clock
 enum ApiKeyLocation
 enum ClientAuthMethod
 export Decimal from decimal.js
@@ -2129,6 +2148,7 @@ interface CallOutcome
 interface ChallengeAuthenticator extends Authenticator
 interface ClientInterface
 interface ClientOptions
+interface Clock
 interface DeletePetOptions
 interface DeviceAuthorization
 interface FindPetsByStatusOptions
@@ -2200,7 +2220,7 @@ type ReadingLevelType = number | string
 type ReadingShapeType = Array<string> | { [key: string]: string }
 type ReserveStockResponse = Reservation | ReservationReceipt
 type Separator = (typeof Separator)[keyof typeof Separator]
-type SetPetAvatarThumbnailRequest = Array<Buffer> | Buffer
+type SetPetAvatarThumbnailRequest = Array<Uint8Array> | Uint8Array
 type Stage = (typeof Stage)[keyof typeof Stage]
 type StatusErrorFactory = (statusCode: number, message: string, responseHeaders: Record<string, string> | null, responseBody: string | null, errorBody: unknown, options?: ApiErrorOptions,) => ApiError
 type SubscriptionIntervalEnum = (typeof SubscriptionIntervalEnum)[keyof typeof SubscriptionIntervalEnum]

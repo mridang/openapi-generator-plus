@@ -2736,6 +2736,64 @@ func retryApi(t *testing.T, srv *scriptedServer, configure func(*petstore.Transp
 	return petstore.NewPetApi(client, config, authenticator, petstore.Credentials{})
 }
 
+// sleepRecordingClock is a clock that never waits: each sleep is recorded and
+// moves its time on by the duration.
+type sleepRecordingClock struct {
+	mu    sync.Mutex
+	now   time.Time
+	slept []time.Duration
+}
+
+func newSleepRecordingClock() *sleepRecordingClock {
+	return &sleepRecordingClock{now: time.Unix(1_700_000_000, 0)}
+}
+
+func (c *sleepRecordingClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.now
+}
+
+func (c *sleepRecordingClock) Since(t time.Time) time.Duration { return c.Now().Sub(t) }
+
+func (c *sleepRecordingClock) Sleep(_ context.Context, d time.Duration) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.slept = append(c.slept, d)
+	c.now = c.now.Add(d)
+	return nil
+}
+
+func (c *sleepRecordingClock) sleeps() []time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return append([]time.Duration(nil), c.slept...)
+}
+
+// clockedRetryApi is retryApi with the given clock in place of the system one.
+func clockedRetryApi(t *testing.T, srv *scriptedServer, configure func(*petstore.TransportOptionsBuilder), clk petstore.Clock) petstore.PetApiInterface {
+	t.Helper()
+	builder := petstore.NewTransportOptionsBuilder()
+	if configure != nil {
+		configure(builder)
+	}
+	transport, err := builder.Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client, err := petstore.NewClientWithCredentials(srv.URL, petstore.Credentials{}, transport, petstore.WithClock(clk))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+	return client.PetApi()
+}
+
+func addPetVia(api petstore.PetApiInterface) error {
+	_, err := api.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
+	return err
+}
+
 func addPetCall(api *petstore.PetApi) error {
 	_, err := api.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
 	return err
@@ -2751,18 +2809,17 @@ func getPetCall(api *petstore.PetApi) error {
 func TestBaseApi_ByDefaultAFailedRequestIsRetriedTwiceWithBackoffSoThreeRequestsReachTheWire(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 500}, scriptedReply{status: 503}, scriptedReply{status: 200})
-	api := retryApi(t, srv, nil, nil)
+	clk := newSleepRecordingClock()
+	api := clockedRetryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.Jitter(false) }, clk)
 
-	started := time.Now()
-	if err := addPetCall(api); err != nil {
+	if err := addPetVia(api); err != nil {
 		t.Fatalf("expected the third attempt to succeed, got %v", err)
 	}
 	if got := srv.hits.Load(); got != 3 {
 		t.Errorf("expected 3 requests, got %d", got)
 	}
-	/* 0.5 s and 1 s, each reduced by at most 25% jitter. */
-	if elapsed := time.Since(started); elapsed < 1100*time.Millisecond {
-		t.Errorf("expected the backoff to wait about 1.5 s, waited %v", elapsed)
+	if got, want := clk.sleeps(), []time.Duration{500 * time.Millisecond, time.Second}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected the backoff waits %v, got %v", want, got)
 	}
 }
 
@@ -2819,31 +2876,30 @@ func TestBaseApi_DoesNotReplayOtherStatuses(t *testing.T) {
 func TestBaseApi_WaitsForARetryAfterGivenInSeconds(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 429, retryAfter: "1"}, scriptedReply{status: 200})
-	api := retryApi(t, srv, nil, nil)
+	clk := newSleepRecordingClock()
+	api := clockedRetryApi(t, srv, nil, clk)
 
-	started := time.Now()
-	if err := addPetCall(api); err != nil {
+	if err := addPetVia(api); err != nil {
 		t.Fatalf("expected the retry to succeed, got %v", err)
 	}
-	/* The first backoff is at most 0.5 s, so waiting a second proves the header. */
-	if elapsed := time.Since(started); elapsed < 950*time.Millisecond {
-		t.Errorf("expected to wait the Retry-After second, waited %v", elapsed)
+	if got, want := clk.sleeps(), []time.Duration{time.Second}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected to wait the Retry-After second, waited %v", got)
 	}
 }
 
 // bhv: retries022
 func TestBaseApi_RetryAfterAsAnHTTPDateIsHonoured(t *testing.T) {
 	t.Parallel()
-	date := time.Now().Add(2 * time.Second).UTC().Format(http.TimeFormat)
+	clk := newSleepRecordingClock()
+	date := clk.Now().Add(2 * time.Second).UTC().Format(http.TimeFormat)
 	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: date}, scriptedReply{status: 200})
-	api := retryApi(t, srv, nil, nil)
+	api := clockedRetryApi(t, srv, nil, clk)
 
-	started := time.Now()
-	if err := addPetCall(api); err != nil {
+	if err := addPetVia(api); err != nil {
 		t.Fatalf("expected the retry to succeed, got %v", err)
 	}
-	if elapsed := time.Since(started); elapsed < 600*time.Millisecond {
-		t.Errorf("expected to wait for the Retry-After date, waited %v", elapsed)
+	if got, want := clk.sleeps(), []time.Duration{2 * time.Second}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected to wait for the Retry-After date, waited %v", got)
 	}
 }
 

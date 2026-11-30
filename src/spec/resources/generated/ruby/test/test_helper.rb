@@ -190,6 +190,81 @@ end
 
 ENV['CA_CERT_PATH'] = File.join(Dir.pwd, 'test', 'fixtures', 'certs', 'ca.pem')
 
+# An observer whose finish always fails.
+class FailingCallObserver
+  def finish(_outcome)
+    raise 'finish failed'
+  end
+end
+
+# A call hook that adds a header and returns no observer, so a chain skips it.
+class SilentCallHook
+  def start(_info, headers)
+    headers['X-Silent'] = 'yes'
+    nil
+  end
+end
+
+# A call hook whose observer fails when it finishes.
+class FailingFinishCallHook
+  def start(_info, _headers)
+    FailingCallObserver.new
+  end
+end
+
+# A Faraday connection that records each close instead of closing, so a test
+# can see whether the SDK closed a connection it was handed.
+class RecordingCloseConnection < Faraday::Connection
+  def closes
+    @closes ||= []
+  end
+
+  def close
+    closes << true
+  end
+end
+
+# A DefaultApiClient that owns the Faraday connection it is given: the
+# connection is built by the client's own seam rather than supplied through
+# TransportOptions (a supplied connection belongs to the caller and is never
+# closed by the client), so closing the client closes this connection.
+class OwnedConnectionApiClient < Petstore::Client::DefaultApiClient
+  def initialize(transport_options, connection)
+    super(transport_options)
+    @owned_connection = connection
+  end
+
+  private
+
+  def build_connection
+    @owned_connection
+  end
+end
+
+# A DefaultApiClient whose retry waits are recorded in +pauses+ instead of
+# slept, and whose backoff jitter is +jitter_sample+ when one is given.
+class SeamDefaultApiClient < Petstore::Client::DefaultApiClient
+  attr_reader :pauses
+
+  def initialize(transport_options = nil, jitter_sample: nil, on_pause: nil)
+    super(transport_options)
+    @pauses = []
+    @jitter_sample = jitter_sample
+    @on_pause = on_pause
+  end
+
+  private
+
+  def pause(seconds)
+    @pauses << seconds
+    @on_pause&.call(seconds)
+  end
+
+  def jitter_sample
+    @jitter_sample || super
+  end
+end
+
 # A call hook that records what it is told, for the tests of the hook. It runs
 # +edit+ with the headers when it starts and writes to +log+, when given, the
 # order in which it started and finished.
@@ -234,6 +309,42 @@ end
 # cut it short or reset the connection, which neither the shared mock server
 # nor a plain HTTP server can do. +script+ runs once per connection with the
 # server, the socket, the number of the hit and the request head.
+# A hand-written clock that stands still until a test moves it. It is the +clock+ a fake
+# API client carries, so no test sleeps for real or stubs the time methods. +sleeps+
+# records each wait, and a wait moves the clock on by its length.
+class FakeClock
+  attr_reader :sleeps
+
+  def initialize(seconds = Time.now.to_f)
+    @seconds = seconds.to_f
+    @sleeps = []
+  end
+
+  def set(seconds)
+    @seconds = seconds.to_f
+    self
+  end
+
+  def advance(seconds)
+    @seconds += seconds
+    self
+  end
+
+  def now
+    Time.at(@seconds)
+  end
+
+  def monotonic
+    @seconds
+  end
+
+  def sleep(seconds)
+    @sleeps << seconds
+    @seconds += seconds
+    seconds
+  end
+end
+
 class RawServer
   attr_reader :hits, :heads
 

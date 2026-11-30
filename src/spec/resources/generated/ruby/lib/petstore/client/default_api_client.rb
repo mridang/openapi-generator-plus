@@ -170,6 +170,17 @@ module Petstore::Client
       end
     end
 
+    # The clock this client reads and waits on.
+    # @return [#now, #monotonic, #sleep]
+    attr_reader :clock
+
+    # Whether retry and reconnect waits have up to 25% of jitter taken off.
+    #
+    # @return [Boolean] the +jitter+ setting of the transport options
+    def jitter
+      @transport_options.jitter
+    end
+
     # Create a client with default transport settings.
     #
     # Equivalent to +DefaultApiClient.new(TransportOptions.builder.build)+.
@@ -179,9 +190,12 @@ module Petstore::Client
     # @overload initialize(transport_options)
     #   Creates a client configured from the given {TransportOptions}.
     #   @param transport_options [TransportOptions] transport configuration to apply
-    def initialize(transport_options = nil)
+    #   @param clock [#now, #monotonic, #sleep, nil] the clock for deadlines, retry backoff and
+    #     Retry-After dates; +nil+ uses {SystemClock}
+    def initialize(transport_options = nil, clock: nil)
       super()
       @transport_options = transport_options || TransportOptions.builder.build
+      @clock = clock || SystemClock.new
       @closed = false
       @in_flight = 0
       @streams = [] # : Array[StreamBody]
@@ -355,7 +369,7 @@ module Petstore::Client
       timeout_ms = timeout == false ? nil : (timeout || @transport_options.timeout)
       ms = timeout_ms
       seconds = ms ? ms.to_f / 1000.0 : nil
-      deadline = seconds ? (Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds.to_f).to_f : nil
+      deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
       response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
                                        timeout_ms, max_retries || @transport_options.max_retries)
@@ -424,7 +438,7 @@ module Petstore::Client
                        idle_ms)
       timeout_ms = timeout == false ? nil : (timeout || @transport_options.timeout)
       seconds = timeout_ms ? timeout_ms.to_f / 1000.0 : nil
-      deadline = seconds ? (Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds.to_f).to_f : nil
+      deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
       hop = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
                                   timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms))
@@ -718,7 +732,7 @@ module Petstore::Client
         end
         delay = retry_delay(attempt, response)
         # No retry may start once the budget would be spent by the wait.
-        out_of_time = deadline && (Process.clock_gettime(Process::CLOCK_MONOTONIC) + delay) >= deadline
+        out_of_time = deadline && (@clock.monotonic + delay) >= deadline
         return give_up(failure, response) if out_of_time
 
         if retry_headers
@@ -787,8 +801,14 @@ module Petstore::Client
       asked = response && retry_after(response.headers)
       return asked if asked
 
-      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min
-      backoff * (1.0 - (RETRY_JITTER * rand))
+      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f
+      backoff * (1.0 - (RETRY_JITTER * jitter_sample))
+    end
+
+    # The sample in [0, 1) that the backoff of +retry_delay+ is scaled by, or
+    # 0.0 when the +jitter+ transport option is off.
+    def jitter_sample
+      @transport_options.jitter ? rand : 0.0
     end
 
     # The wait a +Retry-After+ header asks for (delta-seconds or an HTTP date),
@@ -809,14 +829,14 @@ module Petstore::Client
     # Seconds from now until the HTTP date +text+ (negative once it is past),
     # or +nil+ when +text+ is not an HTTP date.
     def http_date_wait(text)
-      Time.httpdate(text) - Time.now
+      Time.httpdate(text) - @clock.now
     rescue ArgumentError
       nil
     end
 
     # Wait +seconds+ between two attempts.
     def pause(seconds)
-      sleep(seconds)
+      @clock.sleep(seconds)
     end
 
     # Send one hop of a call. With a +deadline+ (a monotonic clock reading)
@@ -831,7 +851,7 @@ module Petstore::Client
         end
       end
 
-      remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      remaining = deadline - @clock.monotonic
       raise Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms") if remaining <= 0
 
       # The socket timeouts bound each read; the outer deadline bounds the hop as a
@@ -955,7 +975,7 @@ module Petstore::Client
     # and this returns, with the status and headers, as soon as they arrive.
     # Only the wait for them is bounded by the call's budget.
     def open_hop(method, url, body, headers, deadline, timeout_ms, stream)
-      remaining = deadline ? deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC) : nil
+      remaining = deadline ? deadline - @clock.monotonic : nil
       raise Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms") if remaining && remaining <= 0
 
       hop = StreamBody.new(method: method.to_s.upcase, url: url, idle_ms: stream.idle_ms)
@@ -976,7 +996,7 @@ module Petstore::Client
         sink.push_head(response.status, response.headers)
         sink.push_data(response.body) if response.body.is_a?(String)
       end
-      hop.await_head(remaining) || raise(Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms"))
+      hop.await_head(remaining&.to_f) || raise(Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms"))
     end
 
     # Faraday's +run_request+ refuses any verb outside its eight fixed ones,

@@ -3556,11 +3556,11 @@ func TestDefaultApiClient_DefaultHeadersTheCallerSuppliesReplaceTheSDKUserAgentA
 }
 
 // A caller-supplied HTTP client's own default headers are sent on the wire with each request.
-type misc267HeaderTransport struct {
+type callerHeaderTransport struct {
 	base http.RoundTripper
 }
 
-func (m misc267HeaderTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+func (m callerHeaderTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	clone := req.Clone(req.Context())
 	clone.Header.Set("X-Client-Default", "caller")
 	return m.base.RoundTrip(clone)
@@ -3575,7 +3575,7 @@ func TestDefaultApiClient_ACallerSuppliedHTTPClientsOwnDefaultHeadersAreSentOnTh
 		w.WriteHeader(200)
 	}))
 	defer server.Close()
-	own := &http.Client{Transport: misc267HeaderTransport{base: http.DefaultTransport}}
+	own := &http.Client{Transport: callerHeaderTransport{base: http.DefaultTransport}}
 	transport, buildErr := NewTransportOptionsBuilder().HttpClient(own).Build()
 	if buildErr != nil {
 		t.Fatal(buildErr)

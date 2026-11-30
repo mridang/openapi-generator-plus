@@ -7,6 +7,8 @@
 
 """Unit tests for resolve_credential: the order every per-scheme credential follows."""
 
+from typing import Any
+
 import pytest
 
 from petstore_client.auth._credentials import resolve_credential
@@ -17,67 +19,67 @@ VARIABLE = "SDK_TEST_CREDENTIAL"
 class TestResolveCredential:
     @pytest.mark.bhv("authscheme009")
     def test_a_credential_passed_explicitly_wins_over_its_environment_variable(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(VARIABLE, "from-environment")
+        environment.set(VARIABLE, "from-environment")
 
         assert resolve_credential("passed", VARIABLE, "token") == "passed"
 
     @pytest.mark.bhv("langpython059")
     def test_the_environment_fills_a_value_that_was_not_passed(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(VARIABLE, "from-environment")
+        environment.set(VARIABLE, "from-environment")
 
         assert resolve_credential(None, VARIABLE, "token") == "from-environment"
 
     @pytest.mark.bhv("auth003")
     def test_an_empty_or_unset_environment_variable_counts_as_no_value(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(VARIABLE, "")
+        environment.set(VARIABLE, "")
 
         with pytest.raises(ValueError, match=VARIABLE):
             resolve_credential(None, VARIABLE, "token")
 
     @pytest.mark.bhv("misc205")
     def test_when_a_credential_is_found_nowhere_the_error_names_the_variable_that_should_supply_it(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.delenv(VARIABLE, raising=False)
+        environment.unset(VARIABLE)
 
         with pytest.raises(ValueError, match="'token'.*" + VARIABLE):
             resolve_credential(None, VARIABLE, "token")
 
     @pytest.mark.bhv("auth040")
     def test_an_environment_variable_that_is_set_but_empty_is_treated_as_unset(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(VARIABLE, "")
+        environment.set(VARIABLE, "")
 
         with pytest.raises(ValueError, match=VARIABLE):
             resolve_credential(None, VARIABLE, "token")
 
     @pytest.mark.bhv("auth041")
     def test_a_value_passed_to_a_constructor_takes_precedence_over_the_same_environment_variable(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(VARIABLE, "from-environment")
+        environment.set(VARIABLE, "from-environment")
 
         assert resolve_credential("explicit", VARIABLE, "token") == "explicit"
 
     @pytest.mark.bhv("auth042")
     def test_an_explicitly_passed_empty_value_is_rejected_by_its_own_validation_not_the_environment(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(VARIABLE, "from-environment")
+        environment.set(VARIABLE, "from-environment")
 
         assert resolve_credential("", VARIABLE, "token") == ""
 
     @pytest.mark.bhv("misc207")
     def test_a_credential_not_passed_to_the_constructor_is_read_from_the_matching_environment_variable(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv(VARIABLE, "from-env")
+        environment.set(VARIABLE, "from-env")
 
         assert resolve_credential(None, VARIABLE, "token") == "from-env"

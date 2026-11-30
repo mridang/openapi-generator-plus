@@ -650,6 +650,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("constraint_validator.mustache", libDir, "constraint_validator.ex"),
             new SupportingFileSpec("trace_context_util.mustache", libDir, "trace_context_util.ex"),
             new SupportingFileSpec("cancellation_token.mustache", libDir, "cancellation_token.ex"),
+            new SupportingFileSpec("clock.mustache", libDir, "clock.ex"),
             new SupportingFileSpec("call_info.mustache", libDir, "call_info.ex"),
             new SupportingFileSpec("call_outcome.mustache", libDir, "call_outcome.ex"),
             new SupportingFileSpec("call_hook.mustache", libDir, "call_hook.ex"),
@@ -912,6 +913,10 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             return toContainerDefaultValue(resolved);
         }
@@ -944,6 +949,52 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         return null;
+    }
+
+    /** The enum module's atom: the member name lower-cased, as a sibling enum default is. */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        final String atom = member.toLowerCase(Locale.ROOT);
+        return atom.matches("[a-z_][a-zA-Z0-9_]*") ? ":" + atom : ":\"" + atom + "\"";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "~D[" + date + "]";
+    }
+
+    /**
+     * Writes the value the decoder builds: the wall-clock time at the wire offset, in
+     * {@code Etc/UTC} with the offset kept on the struct, at millisecond precision.
+     */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        final int offset = dateTime.getOffset().getTotalSeconds();
+        final String micros = String.valueOf(dateTime.getNano() / 1000 / 1000 * 1000);
+        if (offset == 0) {
+            return "~U[" + dateTime.toLocalDate() + " "
+                    + String.format(Locale.ROOT, "%02d:%02d:%02d.%03d",
+                            dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond(),
+                            dateTime.getNano() / 1_000_000)
+                    + "Z]";
+        }
+        return "%DateTime{year: " + dateTime.getYear() + ", month: " + dateTime.getMonthValue()
+                + ", day: " + dateTime.getDayOfMonth() + ", hour: " + dateTime.getHour()
+                + ", minute: " + dateTime.getMinute() + ", second: " + dateTime.getSecond()
+                + ", microsecond: {" + micros + ", 3}, time_zone: \"Etc/UTC\", zone_abbr: \"UTC\","
+                + " utc_offset: " + offset + ", std_offset: 0}";
+    }
+
+    /** A struct literal of the model; the properties it leaves out keep their defaults. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> pairs = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            pairs.add(field.varName + ": " + field.literal);
+        }
+        return "%" + moduleName + ".Models." + modelType + "{" + String.join(", ", pairs) + "}";
     }
 
     /** {@inheritDoc} */

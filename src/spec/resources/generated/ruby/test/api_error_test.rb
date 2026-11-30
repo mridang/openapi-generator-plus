@@ -2,6 +2,18 @@
 
 require 'test_helper'
 
+# An error schema whose factory builds an ApiError tagged with +tag+, so a test
+# can tell which schema a response was decoded with.
+class TaggedErrorFactory
+  def initialize(tag)
+    @tag = tag
+  end
+
+  def from_error_response(status, headers, body, **)
+    Petstore::Client::Errors::ApiError.new(status_code: status, message: @tag, response_headers: headers, response_body: body)
+  end
+end
+
 describe Petstore::Client::Errors::ApiError do
   parallelize_me!
 
@@ -804,13 +816,7 @@ describe Petstore::Client::Errors::ApiError do
   # bhv: misc080
   it 'a response body is decoded with the schema of its own status code so other bodies are refused' do
     errors = Petstore::Client::Errors
-    tagged = lambda do |tag|
-      Class.new do
-        define_singleton_method(:from_error_response) do |status, headers, body, **|
-          errors::ApiError.new(status_code: status, message: tag, response_headers: headers, response_body: body)
-        end
-      end
-    end
+    tagged = ->(tag) { TaggedErrorFactory.new(tag) }
     schemas = { '404' => tagged.call('exact'), '4XX' => tagged.call('range'), 'default' => tagged.call('default') }
     from = ->(status, declared) { errors::ApiError.from_response(status, {}, '{}', error_schemas: declared) }
 
@@ -824,13 +830,7 @@ describe Petstore::Client::Errors::ApiError do
   # bhv: errors203
   it 'the error factory of an operation is chosen by exact status then range then default' do
     errors = Petstore::Client::Errors
-    tagged = lambda do |tag|
-      Class.new do
-        define_singleton_method(:from_error_response) do |status, headers, body, **|
-          errors::ApiError.new(status_code: status, message: tag, response_headers: headers, response_body: body)
-        end
-      end
-    end
+    tagged = ->(tag) { TaggedErrorFactory.new(tag) }
     schemas = { '404' => tagged.call('exact'), '4XX' => tagged.call('range'), 'default' => tagged.call('default') }
     from = ->(status, declared) { errors::ApiError.from_response(status, {}, '{}', error_schemas: declared) }
 

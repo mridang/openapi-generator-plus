@@ -473,16 +473,14 @@ class OpenIdConnectAuthenticatorTest {
                     Map.of("Cache-Control", "max-age=3600"));
         };
 
+        OAuth2TokenManagerTest.FakeClock clock = new OAuth2TokenManagerTest.FakeClock();
         OpenIdConnectAuthenticator auth = createAuthenticator();
-        auth.setApiClient(client);
+        auth.setApiClient(OAuth2TokenManagerTest.withClock(client, clock));
         auth.buildAuthorizationUrl(null);
         assertEquals(1, getCalls.get());
 
-        // Move the cached expiry into the past instead of waiting out the max-age.
-        java.lang.reflect.Field expiryField =
-                OpenIdConnectAuthenticator.class.getDeclaredField("discoveryExpiry");
-        expiryField.setAccessible(true);
-        expiryField.set(auth, java.time.Instant.now().minusSeconds(1));
+        // The injected clock moves past the max-age of the cached discovery document.
+        clock.advance(java.time.Duration.ofSeconds(3601));
 
         auth.buildAuthorizationUrl(null);
         assertEquals(2, getCalls.get());

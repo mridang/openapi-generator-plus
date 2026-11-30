@@ -14,9 +14,12 @@ PetstoreClient\AbstractApiClient::protected function guessMimeType(?string $path
 PetstoreClient\AbstractApiClient::protected function isTextContentType(string $contentType): bool [doc $contentType: string; return bool]
 PetstoreClient\AbstractApiClient::protected function jitter(): float
 PetstoreClient\AbstractApiClient::protected function maxResponseBytes(): ?int
+PetstoreClient\AbstractApiClient::protected function monotonic(): float
 PetstoreClient\AbstractApiClient::protected function pause(float $seconds): void [doc $seconds: float; throws PetstoreClient\CancelledException]
 PetstoreClient\AbstractApiClient::protected function remainingTimeout(): ?float
+PetstoreClient\AbstractApiClient::protected readonly PetstoreClient\Sleeper $sleeper [doc PetstoreClient\Sleeper]
 PetstoreClient\AbstractApiClient::protected readonly PetstoreClient\TransportOptions $transportOptions [doc PetstoreClient\TransportOptions]
+PetstoreClient\AbstractApiClient::protected readonly Psr\Clock\ClockInterface $clock [doc Psr\Clock\ClockInterface]
 PetstoreClient\AbstractApiClient::protected static function escapeMultipartFieldName(string $name): string [doc $name: string; return string]
 PetstoreClient\AbstractApiClient::protected static function isRedirectStatus(int $code): bool
 PetstoreClient\AbstractApiClient::protected static function isUsableWebUrl(string $url): bool
@@ -1417,13 +1420,17 @@ PetstoreClient\Models\Counters::public function withAdditionalProperties(Ds\Map 
 PetstoreClient\Models\Counters::public function withLabel(?string $label): PetstoreClient\Models\Counters
 PetstoreClient\Models\Counters::public readonly ?string $label
 PetstoreClient\Models\Counters::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,int>]
+PetstoreClient\Models\Defaults::protected const DATE_PROPERTIES = [ 0 => 'since', 1 => 'dates']
+PetstoreClient\Models\Defaults::protected const DATE_TIME_ITEM_PROPERTIES = [ 0 => 'stamps']
 PetstoreClient\Models\Defaults::protected const INT32_PROPERTIES = [ 0 => 'retries']
 PetstoreClient\Models\Defaults::protected const REQUIRED_NULLABLE_PROPERTIES = [ 0 => 'label']
-PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000, bool $enabled = true, Ds\Vector $tags = new Ds\Vector, Ds\Map $limits = new Ds\Map) [doc $tags: Ds\Vector<string>; $limits: Ds\Map<string,int>]
+PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000, bool $enabled = true, ?Ds\Vector $tags = NULL, ?Ds\Map $limits = NULL, DateTime $since = new DateTime, ?Ds\Vector $swatches = NULL, ?Ds\Vector $dates = NULL, ?Ds\Vector $stamps = NULL, ?Ds\Vector $categories = NULL) [doc $tags: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $swatches: Ds\Vector<PetstoreClient\Models\Swatch>|null; $dates: Ds\Vector<DateTime>|null; $stamps: Ds\Vector<DateTime>|null; $categories: Ds\Vector<PetstoreClient\Models\Category>|null]
 PetstoreClient\Models\Defaults::public function __toString(): string
 PetstoreClient\Models\Defaults::public function equals(mixed $other): bool
 PetstoreClient\Models\Defaults::public function hash(): mixed
+PetstoreClient\Models\Defaults::public function withCategories(Ds\Vector $categories): PetstoreClient\Models\Defaults [doc $categories: Ds\Vector<PetstoreClient\Models\Category>]
 PetstoreClient\Models\Defaults::public function withCeiling(int $ceiling): PetstoreClient\Models\Defaults
+PetstoreClient\Models\Defaults::public function withDates(Ds\Vector $dates): PetstoreClient\Models\Defaults [doc $dates: Ds\Vector<DateTime>]
 PetstoreClient\Models\Defaults::public function withEnabled(bool $enabled): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withGreeting(string $greeting): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withLabel(?string $label): PetstoreClient\Models\Defaults
@@ -1432,12 +1439,20 @@ PetstoreClient\Models\Defaults::public function withMode(PetstoreClient\Models\D
 PetstoreClient\Models\Defaults::public function withRatio(float $ratio): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withRetries(int $retries): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withScale(float $scale): PetstoreClient\Models\Defaults
+PetstoreClient\Models\Defaults::public function withSince(DateTime $since): PetstoreClient\Models\Defaults
+PetstoreClient\Models\Defaults::public function withStamps(Ds\Vector $stamps): PetstoreClient\Models\Defaults [doc $stamps: Ds\Vector<DateTime>]
 PetstoreClient\Models\Defaults::public function withSwatch(?PetstoreClient\Models\Swatch $swatch): PetstoreClient\Models\Defaults
+PetstoreClient\Models\Defaults::public function withSwatches(Ds\Vector $swatches): PetstoreClient\Models\Defaults [doc $swatches: Ds\Vector<PetstoreClient\Models\Swatch>]
 PetstoreClient\Models\Defaults::public function withTags(Ds\Vector $tags): PetstoreClient\Models\Defaults [doc $tags: Ds\Vector<string>]
 PetstoreClient\Models\Defaults::public function withWeight(float $weight): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public readonly ?PetstoreClient\Models\Swatch $swatch
 PetstoreClient\Models\Defaults::public readonly ?string $label
+PetstoreClient\Models\Defaults::public readonly DateTime $since
 PetstoreClient\Models\Defaults::public readonly Ds\Map $limits [doc Ds\Map<string,int>]
+PetstoreClient\Models\Defaults::public readonly Ds\Vector $categories [doc Ds\Vector<PetstoreClient\Models\Category>]
+PetstoreClient\Models\Defaults::public readonly Ds\Vector $dates [doc Ds\Vector<DateTime>]
+PetstoreClient\Models\Defaults::public readonly Ds\Vector $stamps [doc Ds\Vector<DateTime>]
+PetstoreClient\Models\Defaults::public readonly Ds\Vector $swatches [doc Ds\Vector<PetstoreClient\Models\Swatch>]
 PetstoreClient\Models\Defaults::public readonly Ds\Vector $tags [doc Ds\Vector<string>]
 PetstoreClient\Models\Defaults::public readonly PetstoreClient\Models\DefaultsModeEnum $mode
 PetstoreClient\Models\Defaults::public readonly bool $enabled
@@ -2317,12 +2332,13 @@ PetstoreClient\Servers::public static function byName(string $name): PetstoreCli
 PetstoreClient\Servers::public static function server0(): PetstoreClient\ServerConfiguration
 PetstoreClient\Servers::public static function server1(): PetstoreClient\ServerConfiguration
 PetstoreClient\Servers::public static function server2(): PetstoreClient\ServerConfiguration
+PetstoreClient\Sleeper::abstract public function sleep(float $seconds): void [doc $seconds: float; throws PetstoreClient\CancelledException]
 PetstoreClient\SseStream::public function __toString(): string
 PetstoreClient\SseStream::public function close(): void
 PetstoreClient\SseStream::public function getHeaders(): array [doc return array<string,string>]
 PetstoreClient\SseStream::public function getIterator(): Generator [doc return Generator<int,PetstoreClient\ServerSentEvent<PetstoreClient\T>>]
 PetstoreClient\SseStream::public function getStatusCode(): int
-PetstoreClient\SseStream::public static function open(Closure $opener, ?Closure $decoder, ?string $terminator, ?PetstoreClient\StreamOptions $options, bool $hasBody, string $method, string $path, ?Closure $pause = NULL, bool $singleUseBody = false): PetstoreClient\SseStream [doc $opener: callable; $decoder: callable|null; $terminator: string|null; $pause: callable|null; $singleUseBody: bool; return PetstoreClient\SseStream<mixed>; throws PetstoreClient\Errors\ApiException]
+PetstoreClient\SseStream::public static function open(Closure $opener, ?Closure $decoder, ?string $terminator, ?PetstoreClient\StreamOptions $options, bool $hasBody, string $method, string $path, ?Closure $pause = NULL, bool $singleUseBody = false, ?Psr\Clock\ClockInterface $clock = NULL, ?PetstoreClient\Sleeper $sleeper = NULL, bool $jitter = true): PetstoreClient\SseStream [doc $opener: callable; $decoder: callable|null; $terminator: string|null; $pause: callable|null; $singleUseBody: bool; $jitter: bool; return PetstoreClient\SseStream<mixed>; throws PetstoreClient\Errors\ApiException]
 PetstoreClient\StreamOptions::public function __construct(promoted ?int $idleTimeout = NULL, promoted ?int $maxReconnects = NULL, promoted ?int $reconnectDelay = NULL, promoted ?string $lastEventId = NULL, promoted ?int $maxEventBytes = NULL) [doc $idleTimeout: int|null; $maxReconnects: int|null; $reconnectDelay: int|null; $lastEventId: string|null; $maxEventBytes: int|null]
 PetstoreClient\StreamOptions::public readonly ?int $idleTimeout
 PetstoreClient\StreamOptions::public readonly ?int $maxEventBytes
@@ -2330,9 +2346,14 @@ PetstoreClient\StreamOptions::public readonly ?int $maxReconnects
 PetstoreClient\StreamOptions::public readonly ?int $reconnectDelay
 PetstoreClient\StreamOptions::public readonly ?string $lastEventId
 PetstoreClient\StreamingApiClient::abstract public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = NULL, ?int $maxRetries = NULL, ?int $idleTimeoutMs = NULL): PetstoreClient\ByteStream [doc $method: string; $url: string; $headers: array<string,string>; $body: mixed; $timeoutMs: int|null; $maxRetries: int|null; $idleTimeoutMs: int|null; return PetstoreClient\ByteStream; throws PetstoreClient\Errors\ApiException]
-PetstoreClient\TransportOptions::public function __construct(promoted bool $verifySsl = true, promoted ?string $caCertPath = NULL, promoted ?string $proxy = NULL, promoted ?int $timeout = 60000, promoted bool $followRedirects = true, promoted ?int $maxRedirects = NULL, promoted ?string $userAgent = 'petstoreclient/1.0.0 (php)', promoted array $defaultHeaders = [), promoted bool $injectRequestId = false, promoted int $maxRetries = 2, ?int $idleTimeout = 60000, promoted ?int $maxResponseBytes = NULL, array $contentDecoders = [), promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $verifySsl: bool; $caCertPath: string|null; $proxy: string|null; $timeout: int|null; $followRedirects: bool; $maxRedirects: int|null; $userAgent: string|null; $defaultHeaders: array<string,string>; $injectRequestId: bool; $maxRetries: int; $idleTimeout: int|null; $maxResponseBytes: int|null; $contentDecoders: array<string,callable>; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\SystemClock::public function now(): DateTimeImmutable
+PetstoreClient\SystemClock::public static function of(object $apiClient): Psr\Clock\ClockInterface
+PetstoreClient\SystemSleeper::public function sleep(float $seconds): void
+PetstoreClient\TransportOptions::public function __construct(promoted bool $verifySsl = true, promoted ?string $caCertPath = NULL, promoted ?string $proxy = NULL, promoted ?int $timeout = 60000, promoted bool $followRedirects = true, promoted ?int $maxRedirects = NULL, promoted ?string $userAgent = 'petstoreclient/1.0.0 (php)', promoted array $defaultHeaders = [), promoted bool $injectRequestId = false, promoted int $maxRetries = 2, ?int $idleTimeout = 60000, promoted ?int $maxResponseBytes = NULL, array $contentDecoders = [), promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL, promoted ?Psr\Clock\ClockInterface $clock = NULL, promoted ?PetstoreClient\Sleeper $sleeper = NULL, promoted bool $jitter = true) [doc $verifySsl: bool; $caCertPath: string|null; $proxy: string|null; $timeout: int|null; $followRedirects: bool; $maxRedirects: int|null; $userAgent: string|null; $defaultHeaders: array<string,string>; $injectRequestId: bool; $maxRetries: int; $idleTimeout: int|null; $maxResponseBytes: int|null; $contentDecoders: array<string,callable>; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\TransportOptions::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\TransportOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\TransportOptions::public readonly ?PetstoreClient\Sleeper $sleeper
+PetstoreClient\TransportOptions::public readonly ?Psr\Clock\ClockInterface $clock
 PetstoreClient\TransportOptions::public readonly ?int $idleTimeout [doc int|null]
 PetstoreClient\TransportOptions::public readonly ?int $maxRedirects
 PetstoreClient\TransportOptions::public readonly ?int $maxResponseBytes
@@ -2344,22 +2365,26 @@ PetstoreClient\TransportOptions::public readonly array $contentDecoders [doc arr
 PetstoreClient\TransportOptions::public readonly array $defaultHeaders
 PetstoreClient\TransportOptions::public readonly bool $followRedirects
 PetstoreClient\TransportOptions::public readonly bool $injectRequestId
+PetstoreClient\TransportOptions::public readonly bool $jitter
 PetstoreClient\TransportOptions::public readonly bool $verifySsl
 PetstoreClient\TransportOptions::public readonly int $maxRetries
 PetstoreClient\TransportOptions::public static function builder(): PetstoreClient\TransportOptionsBuilder [doc return PetstoreClient\TransportOptionsBuilder]
 PetstoreClient\TransportOptionsBuilder::public function build(): PetstoreClient\TransportOptions [doc return PetstoreClient\TransportOptions]
 PetstoreClient\TransportOptionsBuilder::public function caCertPath(?string $caCertPath): PetstoreClient\TransportOptionsBuilder [doc $caCertPath: string|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function cancellationToken(?PetstoreClient\CancellationToken $cancellationToken): PetstoreClient\TransportOptionsBuilder [doc $cancellationToken: PetstoreClient\CancellationToken|null; return self]
+PetstoreClient\TransportOptionsBuilder::public function clock(?Psr\Clock\ClockInterface $clock): PetstoreClient\TransportOptionsBuilder [doc $clock: Psr\Clock\ClockInterface|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function contentDecoder(string $encoding, callable $decoder): PetstoreClient\TransportOptionsBuilder [doc $encoding: string; $decoder: callable; return self; throws InvalidArgumentException]
 PetstoreClient\TransportOptionsBuilder::public function defaultHeader(string $name, string $value): PetstoreClient\TransportOptionsBuilder [doc $name: string; $value: string; return self]
 PetstoreClient\TransportOptionsBuilder::public function defaultHeaders(array $headers): PetstoreClient\TransportOptionsBuilder [doc $headers: array<string,string>; return self]
 PetstoreClient\TransportOptionsBuilder::public function followRedirects(bool $followRedirects): PetstoreClient\TransportOptionsBuilder [doc $followRedirects: bool; return self]
 PetstoreClient\TransportOptionsBuilder::public function idleTimeout(?int $idleTimeout): PetstoreClient\TransportOptionsBuilder [doc $idleTimeout: int|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function injectRequestId(bool $injectRequestId): PetstoreClient\TransportOptionsBuilder [doc $injectRequestId: bool; return self]
+PetstoreClient\TransportOptionsBuilder::public function jitter(bool $jitter): PetstoreClient\TransportOptionsBuilder [doc $jitter: bool; return self]
 PetstoreClient\TransportOptionsBuilder::public function maxRedirects(?int $maxRedirects): PetstoreClient\TransportOptionsBuilder [doc $maxRedirects: int|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function maxResponseBytes(?int $maxResponseBytes): PetstoreClient\TransportOptionsBuilder [doc $maxResponseBytes: int|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function maxRetries(int $maxRetries): PetstoreClient\TransportOptionsBuilder [doc $maxRetries: int; return self]
 PetstoreClient\TransportOptionsBuilder::public function proxy(?string $proxy): PetstoreClient\TransportOptionsBuilder [doc $proxy: string|null; return self]
+PetstoreClient\TransportOptionsBuilder::public function sleeper(?PetstoreClient\Sleeper $sleeper): PetstoreClient\TransportOptionsBuilder [doc $sleeper: PetstoreClient\Sleeper|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function timeout(?int $timeout): PetstoreClient\TransportOptionsBuilder [doc $timeout: int|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function userAgent(?string $userAgent): PetstoreClient\TransportOptionsBuilder [doc $userAgent: string|null; return self]
 PetstoreClient\TransportOptionsBuilder::public function verifySsl(bool $verifySsl): PetstoreClient\TransportOptionsBuilder [doc $verifySsl: bool; return self]
@@ -2651,6 +2676,8 @@ final class PetstoreClient\ServerVariable
 final class PetstoreClient\Servers
 final class PetstoreClient\SseStream implements IteratorAggregate, Stringable, Traversable
 final class PetstoreClient\StreamOptions
+final class PetstoreClient\SystemClock implements Psr\Clock\ClockInterface
+final class PetstoreClient\SystemSleeper implements PetstoreClient\Sleeper
 final class PetstoreClient\TransportOptions
 final class PetstoreClient\TransportOptionsBuilder
 final readonly class PetstoreClient\Auth\OAuth\DeviceAuthorization
@@ -2666,4 +2693,5 @@ interface PetstoreClient\Auth\HttpAwareAuthenticator extends PetstoreClient\Auth
 interface PetstoreClient\CallHook
 interface PetstoreClient\CallObserver
 interface PetstoreClient\ClientInterface
+interface PetstoreClient\Sleeper
 interface PetstoreClient\StreamingApiClient

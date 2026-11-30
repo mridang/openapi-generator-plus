@@ -2197,11 +2197,41 @@ import Testing
   }
 
   private func retryClient(
-    maxRetries: Int = 2, timeout: Int? = 10000,
+    maxRetries: Int = 2, timeout: Int? = 10000, clock: any SDKClock = SystemClock(),
     handler: @escaping (URLRequest) -> ScriptedReply
   ) throws -> (DefaultApiClient, String) {
-    let transport = try TransportOptionsBuilder().maxRetries(maxRetries).timeout(timeout).build()
+    let transport = try TransportOptionsBuilder().maxRetries(maxRetries).timeout(timeout).clock(
+      clock
+    ).build()
     return try makeClient(transport: transport, handler: handler)
+  }
+
+  /// A clock that never waits: each sleep is recorded and moves its time on by the duration.
+  private final class SleepRecordingClock: SDKClock, @unchecked Sendable {
+    private let lock = NSLock()
+    private var elapsed: TimeInterval = 0
+    private var recorded: [Duration] = []
+
+    var sleeps: [Duration] {
+      lock.withLock { recorded }
+    }
+
+    func now() -> Date {
+      Date(timeIntervalSince1970: 1_700_000_000 + lock.withLock { elapsed })
+    }
+
+    func uptime() -> Duration {
+      .seconds(lock.withLock { elapsed })
+    }
+
+    func sleep(for duration: Duration) async throws {
+      let seconds =
+        Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
+      lock.withLock {
+        recorded.append(duration)
+        elapsed += seconds
+      }
+    }
   }
 
   // bhv: retries038
@@ -2754,16 +2784,16 @@ import Testing
   @Test("waits for a retry after given in seconds")
   func testWaitsForARetryAfterGivenInSeconds() async throws {
     var calls = 0
-    let (client, origin) = try retryClient { _ in
+    let clock = SleepRecordingClock()
+    let (client, origin) = try retryClient(clock: clock) { _ in
       calls += 1
       return calls < 2 ? (Data(), 503, ["Retry-After": "1"]) : (Data("{}".utf8), 200, [:])
     }
-    let started = Date()
     let response = try await client.sendRequest(
       method: "GET", url: origin + "/retry-after", headers: [:], body: nil)
     #expect(response.statusCode == 200)
     #expect(calls == 2)
-    #expect(Date().timeIntervalSince(started) >= 0.9)
+    #expect(clock.sleeps == [.seconds(1)])
   }
 
   /* Cancelling the caller while the retry wait runs ends the call at once, with no second request. */

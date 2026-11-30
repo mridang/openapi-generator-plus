@@ -15,8 +15,8 @@ A cell with a name in backticks is the type as it appears in the generated code.
 | `string` `time` | `LocalTime` | `LocalTime` | `TimeOnly` | `\DateTimeImmutable` | `TimeOfDay` (a `datetime.time`) | `Tod::TimeOfDay` | `Temporal.PlainTime` | `String` | `string` | `chrono::NaiveTime` | `DateComponents` (hour, minute, second, nanosecond) | `Time.t()` |
 | `string` `duration` | `java.time.Duration` | `java.time.Duration` | `TimeSpan` | `\DateInterval` (a `PreciseDuration` subclass) | `ProtobufDuration` (a `timedelta`) | `ISO8601::Duration` | `Temporal.Duration` | `Duration` | `time.Duration` | `chrono::TimeDelta` | `Duration` | `Duration.t()` |
 | `string` `uuid` | `java.util.UUID` | `kotlin.uuid.Uuid` | `Guid` | `Symfony\Component\Uid\Uuid` | `uuid.UUID` | `String` (validated, lowercased) | `UUID` (branded string) | `UuidValue` (SDK type) | `uuid.UUID` | `uuid::Uuid` | `UUID` | `String.t()` |
-| `string` `byte` | `byte[]` | `ByteArray` | `byte[]` | `string` (raw bytes) | `Base64Bytes` (annotated `bytes`) | `String` (binary encoding) | `Buffer` | `Uint8List` | `[]byte` | `Vec<u8>` | `Data` | `binary()` |
-| `string` `binary`, request body and file upload (a response is a `ByteStream`, see below) | `InputStream` | `ByteArray` | `System.IO.Stream` | `string` for bodies, `\SplFileObject` for files | `bytes` | `String`, or `File` and `StringIO` for files | `Buffer` (a body also accepts `Blob`) | `Uint8List` | `io.Reader` | `Vec<u8>` | `Data` | `binary()` |
+| `string` `byte` | `byte[]` | `ByteArray` | `byte[]` | `string` (raw bytes) | `Base64Bytes` (annotated `bytes`) | `String` (binary encoding) | `Uint8Array` | `Uint8List` | `[]byte` | `Vec<u8>` | `Data` | `binary()` |
+| `string` `binary`, request body and file upload (a response is a `ByteStream`, see below) | `InputStream` | `ByteArray` | `System.IO.Stream` | `string` for bodies, `\SplFileObject` for files | `bytes` | `String`, or `File` and `StringIO` for files | `Uint8Array` (a body also accepts `Blob`) | `Uint8List` | `io.Reader` | `Vec<u8>` | `Data` | `binary()` |
 | `string` `uri` | `java.net.URI` | `java.net.URI` | `System.Uri` | `string` | `UrlStr` (a `str` checked as an absolute URI) | `String` (checked) | `URI` (branded string) | `String` (checked on decode) | `string` | `String` | `String` | `String.t()` |
 | `string` `email`, `hostname` | `String` | `String` | `string` | `string` | `StrictStr` | `String` | `string` (`Email` is a branded string) | `String` | `string` | `String` | `String` | `String.t()` |
 | `string` `ipv4` | `String` (checked) | `String` (checked) | `System.Net.IPAddress` | `string` (checked) | `Ipv4Address` (an `ipaddress.IPv4Address`) | `IPAddr` | `string` (checked) | `String` (checked) | `netip.Addr` | `std::net::Ipv4Addr` | `String` (checked) | `:inet.ip4_address()` |
@@ -91,7 +91,7 @@ A bare `type: number` with no format is exact in Java, Kotlin (`BigDecimal`), C#
 
 ## Binary data
 
-`byte` is a base64 string on the wire and raw bytes in the language: `byte[]`, `ByteArray`, `Buffer`, `Uint8List`, `[]byte`, `Vec<u8>`, `Data`, `binary()`. PHP gives back a raw string, and Ruby a binary-encoded `String`. A binary response is a `ByteStream` in every language (a read-all helper reads it into memory), a raw binary request body is a `BodySource`, and multipart file parts are native streams or byte arrays as the language prefers. JSON and text responses are read whole.
+`byte` is a base64 string on the wire and raw bytes in the language: `byte[]`, `ByteArray`, `Uint8Array`, `Uint8List`, `[]byte`, `Vec<u8>`, `Data`, `binary()`. PHP gives back a raw string, and Ruby a binary-encoded `String`. A binary response is a `ByteStream` in every language (a read-all helper reads it into memory), a raw binary request body is a `BodySource`, and multipart file parts are native streams or byte arrays as the language prefers. JSON and text responses are read whole.
 
 ## Collections and free-form objects
 
@@ -120,7 +120,7 @@ Everything in this section is a proposal from a review of the current mappings a
 - Decimals. Add an opt-in `bigint` or string for `int64` values beyond 2^53. Decide whether a bare `type: number` with no format should also become the exact decimal type in the SDKs that keep a float for it (D135 covers `format: decimal` only).
 - URIs and IP addresses. Map `ipv4` and `ipv6` to `java.net.InetAddress` (through `InetAddress.ofLiteral`) in Java and Kotlin when the floor reaches Java 22, and `uri` to `\Uri\Rfc3986\Uri` in PHP when its floor reaches 8.5, as D146 requires once the type exists.
 - Unions. Generate sealed interfaces with final variants in Java, Kotlin (for non-discriminated unions) and Dart.
-- Free-form objects and binary. Use `kotlinx.serialization.json.JsonElement` in Kotlin and `System.Text.Json.Nodes.JsonNode` in C# in place of `Any` and `object`. Return and accept `Uint8Array` in Node instead of `Buffer`. Offer a streaming path for binary bodies in Kotlin and Dart.
+- Free-form objects and binary. Use `kotlinx.serialization.json.JsonElement` in Kotlin and `System.Text.Json.Nodes.JsonNode` in C# in place of `Any` and `object`. Offer a streaming path for binary bodies in Kotlin and Dart.
 - Maps. Instantiate Java maps with `LinkedHashMap` so decoded `additionalProperties` keep the order on the wire.
 
 The review also raised floor questions that belong to the language pages and the owner: whether C#, Python and Ruby should move to the oldest release that is still supported upstream, and how the Elixir floor in `mix.exs` (`~> 1.17`) relates to the floor named in a comment in the Elixir generator.

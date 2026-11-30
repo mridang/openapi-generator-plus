@@ -49,6 +49,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 
 class BaseApiTest {
     class TestableApi(
@@ -998,7 +999,10 @@ class BaseApiTest {
             )
     }
 
-    private fun statusClient(vararg statuses: Int): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
+    private fun statusClient(
+        vararg statuses: Int,
+        clock: FakeClock = FakeClock(),
+    ): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
         val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
         val engine =
             MockEngine { request ->
@@ -1006,8 +1010,7 @@ class BaseApiTest {
                 val status = statuses[minOf(seen.size - 1, statuses.size - 1)]
                 respond("{}", HttpStatusCode.fromValue(status), headersOf("Content-Type", "application/json"))
             }
-        val client = DefaultApiClient(HttpClient(engine))
-        client.sleeper = { }
+        val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().clock(clock).build())
         return Pair(client, seen)
     }
 
@@ -1176,13 +1179,14 @@ class BaseApiTest {
         @Tag("misc030")
         @DisplayName("a request whose deadline has already passed raises a timeout error and sends nothing")
         fun aRequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutErrorAndSendsNothing() {
-            val (client, seen) = statusClient(200)
+            val clock = FakeClock()
+            val (client, seen) = statusClient(200, clock = clock)
             val slowAuth =
                 object : Authenticator {
                     override fun getHost(): String = "http://localhost"
 
                     override suspend fun getAuthHeaders(): Map<String, String> {
-                        Thread.sleep(50)
+                        clock.advance(50.milliseconds)
                         return mapOf("Authorization" to "Bearer t")
                     }
                 }
@@ -1239,12 +1243,15 @@ class BaseApiTest {
                 DefaultApiClient(
                     TransportOptions
                         .builder()
-                        .httpClient(HttpClient(engine) { followRedirects = false })
-                        .timeout(null)
+                        .httpClient(
+                            HttpClient(engine) {
+                                followRedirects = false
+                            },
+                        ).timeout(null)
                         .maxRetries(1)
+                        .clock(FakeClock())
                         .build(),
                 )
-            client.sleeper = { }
             val ok = runBlocking { PerCallApi(client).call() }
             assertEquals(200, ok.statusCode)
             assertEquals(2, seen.size)
@@ -1321,9 +1328,9 @@ class BaseApiTest {
                     .httpClient(HttpClient(engine) { followRedirects = false })
                     .timeout(5000L)
                     .maxRetries(2)
+                    .clock(FakeClock())
                     .build()
             val client = DefaultApiClient(transport)
-            client.sleeper = { }
             runBlocking { PerCallApi(client).call() }
             assertEquals(3, seen.size)
             assertEquals("config", seen[2].headers["X-Layer"])
@@ -1354,9 +1361,9 @@ class BaseApiTest {
                             .httpClient(HttpClient(engine) { followRedirects = false })
                             .timeout(5000L)
                             .maxRetries(2)
+                            .clock(FakeClock())
                             .build(),
                     )
-                client.sleeper = { }
                 return Pair(client, seen)
             }
             val (overridden, seenOverridden) = retryingClient()
@@ -3313,7 +3320,7 @@ class BaseApiTest {
 
         @Test
         @Tag("errors030")
-        @DisplayName("the typed error body accessor returns null without a response body")
+        @DisplayName("get Typed Error Body returns null when there is no response body")
         fun returnsNullWhenThereIsNoResponseBody() {
             val ex = BadRequestException("boom", emptyMap(), "", null)
             assertNull(ex.getTypedErrorBody<com.example.petstore.models.Category>())
@@ -3566,8 +3573,15 @@ class BaseApiTest {
                 followRedirects = false
                 install(io.ktor.client.plugins.HttpTimeout)
             }
-        val client = DefaultApiClient(http, TransportOptions.builder().maxRetries(2).build())
-        client.sleeper = { }
+        val client =
+            DefaultApiClient(
+                http,
+                TransportOptions
+                    .builder()
+                    .maxRetries(2)
+                    .clock(FakeClock())
+                    .build(),
+            )
         return Pair(client, seen)
     }
 

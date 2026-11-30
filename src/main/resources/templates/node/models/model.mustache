@@ -650,9 +650,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   @Transform(({ value }) => (isTemporalValue(value, 'Duration') ? durationToProtoJson(value as Temporal.Duration) : value), { toPlainOnly: true })
 {{/vendorExtensions.isDurationFormat}}
 {{#isByteArray}}
-  /** 2.1 — `format: byte` round-trips Buffer <-> base64 string at the serde boundary. */
+  /** 2.1 — `format: byte` round-trips Uint8Array <-> base64 string at the serde boundary. */
   @Transform(({ value }) => (typeof value === 'string' ? decodeBase64(value) : value), { toClassOnly: true })
-  @Transform(({ value }) => (Buffer.isBuffer(value) ? (value as Buffer).toString('base64') : value), { toPlainOnly: true })
+  @Transform(({ value }) => (value instanceof Uint8Array ? encodeBase64(value) : value), { toPlainOnly: true })
 {{/isByteArray}}
 {{#isDateTime}}
   @Type(() => Date)
@@ -715,7 +715,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#items}}
 {{#isByteArray}}
   /*
-   * 2.1 — array of `format: byte`. Each element round-trips Buffer <->
+   * 2.1 — array of `format: byte`. Each element round-trips Uint8Array <->
    * base64 string at the serde boundary, mirroring the scalar byte
    * field. The @Transform sees the whole array, so map per element;
    * non-array values pass through untouched.
@@ -730,7 +730,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   @Transform(
     ({ value }) =>
       Array.isArray(value)
-        ? value.map((__e) => (Buffer.isBuffer(__e) ? (__e as Buffer).toString('base64') : __e))
+        ? value.map((__e) => (__e instanceof Uint8Array ? encodeBase64(__e) : __e))
         : value,
     { toPlainOnly: true }
   )
@@ -769,7 +769,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#items}}
 {{#isByteArray}}
   /*
-   * 2.1 — map of `format: byte`. Each value round-trips Buffer <->
+   * 2.1 — map of `format: byte`. Each value round-trips Uint8Array <->
    * base64 string at the serde boundary, mirroring the scalar/array byte
    * fields. The @Transform sees the whole record, so map per value;
    * non-object values pass through untouched.
@@ -792,7 +792,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
         ? Object.fromEntries(
             Object.entries(value as Record<string, unknown>).map(([__k, __v]) => [
               __k,
-              Buffer.isBuffer(__v) ? (__v as Buffer).toString('base64') : __v,
+              __v instanceof Uint8Array ? encodeBase64(__v) : __v,
             ])
           )
         : value,
@@ -965,7 +965,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * field, a value of the wrong type, an unknown enum string, a malformed
    * date, UUID, URI or base64 value all fail here, loudly, and the checked
    * values are stored back in their final form (a Set for a `uniqueItems`
-   * array, a Buffer for a base64 string, a lower-case UUID).
+   * array, a Uint8Array for a base64 string, a lower-case UUID).
    *
    * @throws TypeError when the decoded value breaks the schema
    */
@@ -1137,13 +1137,13 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#isByteArray}}
     /**
      * 2.1 — format: byte. The wire form is base64; the model field is a
-     * Buffer. Lives outside the isString block because typeMapping
-     * (ByteArray to Buffer) flips isString to false at codegen time.
+     * Uint8Array. Lives outside the isString block because typeMapping
+     * (ByteArray to Uint8Array) flips isString to false at codegen time.
      */
     if (this.{{name}} != null && typeof this.{{name}} === 'string') {
       Object.assign(this, { {{name}}: decodeBase64(this.{{name}} as unknown as string) });
-    } else if (this.{{name}} != null && !Buffer.isBuffer(this.{{name}})) {
-      throw new TypeError(`{{name}} must be a Buffer or base64 string, got ${typeof this.{{name}}}`);
+    } else if (this.{{name}} != null && !(this.{{name}} instanceof Uint8Array)) {
+      throw new TypeError(`{{name}} must be a Uint8Array or base64 string, got ${typeof this.{{name}}}`);
     }
 {{/isByteArray}}
 {{#isString}}
@@ -1217,9 +1217,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#isByteArray}}
     /**
      * 2.1 — array of `format: byte`. The wire form is base64 per element;
-     * the model field is Array<Buffer>. The @Transform decorator handles
+     * the model field is Array<Uint8Array>. The @Transform decorator handles
      * the ObjectSerializer path, but a hand-constructed model bypasses it,
-     * so decode any base64 string element here and reject non-Buffer,
+     * so decode any base64 string element here and reject non-Uint8Array,
      * non-string elements.
      */
     if (this.{{name}} != null && Array.isArray(this.{{name}})) {
@@ -1227,13 +1227,13 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
         if (typeof __e === 'string') {
           return decodeBase64(__e);
         }
-        if (__e != null && !Buffer.isBuffer(__e)) {
-          throw new TypeError(`{{name}} elements must be a Buffer or base64 string, got ${typeof __e}`);
+        if (__e != null && !(__e instanceof Uint8Array)) {
+          throw new TypeError(`{{name}} elements must be a Uint8Array or base64 string, got ${typeof __e}`);
         }
         return __e;
-      {{! The map produces an array of decoded Buffers; cast to the array type
-          (the surrounding field is byte[] -> Buffer[]), not the item's scalar
-          Buffer dataType which is what the items-context dataType resolves to. }}
+      {{! The map produces an array of decoded Uint8Arrays; cast to the array type
+          (the surrounding field is byte[] -> Uint8Array[]), not the item's scalar
+          Uint8Array dataType which is what the items-context dataType resolves to. }}
       });
       Object.assign(this, { {{name}}: decoded });
     }
@@ -1373,6 +1373,8 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#hasEnums}}
 {{#vars}}
 {{#isEnum}}
+{{^items.isEnum}}
+{{^vendorExtensions.prop.itemsComplexTypeIsEnum}}
     if (this.{{name}} != null) {
       {{! Enums are const objects (no numeric reverse mapping), so Object.values() yields exactly the wire values. }}
       const {{name}}Values = Object.values({{classname}}{{enumName}});
@@ -1383,6 +1385,8 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
         );
       }
     }
+{{/vendorExtensions.prop.itemsComplexTypeIsEnum}}
+{{/items.isEnum}}
 {{/isEnum}}
 {{/vars}}
 {{/hasEnums}}
@@ -1398,6 +1402,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#vars}}
 {{^isEnum}}
 {{#vendorExtensions.prop.complexTypeIsEnum}}
+{{^items}}
     if (this.{{name}} != null) {
       const {{name}}Values = Object.values({{complexType}});
       if (!({{name}}Values as readonly unknown[]).includes(this.{{name}})) {
@@ -1407,6 +1412,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
         );
       }
     }
+{{/items}}
 {{/vendorExtensions.prop.complexTypeIsEnum}}
 {{#vendorExtensions.prop.itemsComplexTypeIsEnum}}
     if (this.{{name}} != null && Array.isArray(this.{{name}})) {
@@ -1473,7 +1479,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * Value-equality across all declared fields{{#isAdditionalPropertiesTrue}} (including the
    * additionalProperties index keys){{/isAdditionalPropertiesTrue}}. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
-   * Buffers and Date values are compared structurally; nested model fields
+   * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a
    * recursive structural compare. Mirrors the value-equality exposed by the
    * other SDKs (node-model-equality). Decimal fields compare by numeric value.
@@ -1551,8 +1557,8 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     ) {
       return (a as { equals(o: unknown): boolean }).equals(b);
     }
-    if (Buffer.isBuffer(a) && Buffer.isBuffer(b)) {
-      return a.equals(b);
+    if (a instanceof Uint8Array && b instanceof Uint8Array) {
+      return a.length === b.length && a.every((octet, i) => octet === b[i]);
     }
     if (a instanceof Date && b instanceof Date) {
       return a.getTime() === b.getTime();

@@ -1,5 +1,7 @@
 {{>api_info}}
 
+import { concatBytes } from './bytes{{importFileExtension}}';
+
 /**
  * An HTTP response whose body has not been read yet: the status code, the
  * lower-cased headers and the open body. It is what
@@ -41,7 +43,7 @@ export class ApiStreamResponse {
    * @param maxBytes the most bytes to read
    * @returns the bytes read, at most `maxBytes`
    */
-  async readBounded(maxBytes: number): Promise<Buffer> {
+  async readBounded(maxBytes: number): Promise<Uint8Array> {
     const chunks: Uint8Array[] = [];
     let total = 0;
     const reader = this.body.getReader();
@@ -59,7 +61,7 @@ export class ApiStreamResponse {
     } finally {
       await reader.cancel().catch(() => undefined);
     }
-    return Buffer.concat(chunks).subarray(0, maxBytes);
+    return concatBytes(chunks).subarray(0, maxBytes);
   }
 
   /** Closes the body, which aborts the connection. Never throws and can be called again. */

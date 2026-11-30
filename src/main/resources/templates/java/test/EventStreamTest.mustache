@@ -320,7 +320,7 @@ class EventStreamTest {
                 SseStream.open(
                         onceBody, null, null,
                         new StreamOptions().reconnectDelay(1).maxReconnects(5),
-                        true, true, "POST", "/events");
+                        true, true, new SystemClock(), true, "POST", "/events");
         assertEquals(List.of("a"), dataOf(singleUse));
         assertEquals(1, onceBody.lastIds.size(), "a single use body is never sent again");
     }

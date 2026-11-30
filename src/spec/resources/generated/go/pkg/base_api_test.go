@@ -382,7 +382,7 @@ func TestBaseApiUnit_TheRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAt
 	now := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
 	for retries := 0; retries < 8; retries++ {
 		base := min(retryInitialDelay<<retries, retryMaxDelay)
-		if delay := retryDelay(retries, nil, now); delay > base || delay < base*3/4 {
+		if delay := retryDelay(retries, nil, now, true); delay > base || delay < base*3/4 {
 			t.Errorf("retry %d: expected a wait between %v and %v, got %v", retries, base*3/4, base, delay)
 		}
 	}

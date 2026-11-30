@@ -150,6 +150,31 @@ afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
+/* A client that records each backoff wait instead of sleeping, and takes its jitter from the test when it gives one. */
+class PausingApiClient extends DefaultApiClient {
+  private readonly pauses: number[];
+  private readonly sample: () => number | undefined;
+
+  constructor(
+    options: TransportOptions,
+    pauses: number[],
+    sample: () => number | undefined = () => undefined,
+  ) {
+    super(options);
+    this.pauses = pauses;
+    this.sample = sample;
+  }
+
+  protected override pause(ms: number): Promise<void> {
+    this.pauses.push(ms);
+    return Promise.resolve();
+  }
+
+  protected override jitterSample(): number {
+    return this.sample() ?? super.jitterSample();
+  }
+}
+
 const reverse = (encoded: Uint8Array): Uint8Array =>
   Uint8Array.from(encoded).reverse();
 const zstdAvailable = typeof zlib.zstdDecompress === "function";
@@ -3698,7 +3723,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     // so the gzip-lie guard runs on every runtime.
     const valid = zlib.gzipSync(Buffer.from('{"userId":1}', "utf-8"));
     const out = await DefaultApiClient.ensureDecoded(valid, "gzip");
-    expect(out.toString("utf-8")).toBe('{"userId":1}');
+    expect(new TextDecoder().decode(out)).toBe('{"userId":1}');
   });
 
   // bhv: langnode075
@@ -3707,7 +3732,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     // so ensureDecoded must pass the plaintext through unchanged.
     const decoded = Buffer.from('{"userId":1}', "utf-8");
     const out = await DefaultApiClient.ensureDecoded(decoded, "gzip");
-    expect(out.toString("utf-8")).toBe('{"userId":1}');
+    expect(new TextDecoder().decode(out)).toBe('{"userId":1}');
   });
 
   // bhv: transport073
@@ -3879,7 +3904,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
       Buffer.from('{"userId":1}', "utf-8"),
       "identity",
     );
-    expect(direct.toString("utf-8")).toBe('{"userId":1}');
+    expect(new TextDecoder().decode(direct)).toBe('{"userId":1}');
   });
 });
 
@@ -4400,22 +4425,13 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
   type Step = Response | Error;
   let delays: number[];
   let calls: Array<{ headers: Record<string, string>; body?: unknown }>;
+  let jitterSample: number | undefined;
 
   /* Every backoff wait is recorded and skipped, so the schedule is checked without sleeping. */
   beforeEach(() => {
     delays = [];
     calls = [];
-    jest.spyOn(globalThis, "setTimeout").mockImplementation(((
-      handler: () => void,
-      ms?: number,
-    ) => {
-      delays.push(ms ?? 0);
-      handler();
-      return 0 as unknown as NodeJS.Timeout;
-    }) as unknown as typeof setTimeout);
-  });
-  afterEach(() => {
-    jest.restoreAllMocks();
+    jitterSample = undefined;
   });
 
   /* A client whose fetch plays the steps in order and repeats the last one. */
@@ -4438,7 +4454,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     }) as unknown as typeof fetch;
     const builder = TransportOptions.builder().fetch(scripted);
     configure(builder);
-    return new DefaultApiClient(builder.build());
+    return new PausingApiClient(builder.build(), delays, () => jitterSample);
   }
 
   const reply = (
@@ -4603,7 +4619,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
 
   // bhv: retries041
   it("the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(0);
+    jitterSample = 0;
     await send(
       clientPlaying([reply(500)], (builder) =>
         builder.maxRetries(6).timeout(null),
@@ -4612,7 +4628,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays).toEqual([500, 1000, 2000, 4000, 8000, 8000]);
 
     delays = [];
-    jest.spyOn(Math, "random").mockReturnValue(1);
+    jitterSample = 1;
     await send(
       clientPlaying([reply(500)], (builder) =>
         builder.maxRetries(6).timeout(null),
@@ -4623,7 +4639,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
 
   // bhv: retries030
   it("the retry backoff jitter takes at most a quarter off the delay", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(1);
+    jitterSample = 1;
     await send(clientPlaying([reply(503), reply(200)]));
     expect(delays).toEqual([375]);
   });
@@ -5011,7 +5027,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
       const wire =
         encoding === "gzip" ? zlib.gzipSync(plain) : zlib.deflateSync(plain);
       const out = await DefaultApiClient.ensureDecoded(wire, encoding);
-      expect(out.toString("utf-8")).toBe(content);
+      expect(new TextDecoder().decode(out)).toBe(content);
     }
   });
 
@@ -5203,21 +5219,12 @@ describe("automatic retries misc behaviours", () => {
   type Step = Response | Error;
   let delays: number[];
   let calls: Array<{ headers: Record<string, string>; body?: unknown }>;
+  let jitterSample: number | undefined;
 
   beforeEach(() => {
     delays = [];
     calls = [];
-    jest.spyOn(globalThis, "setTimeout").mockImplementation(((
-      handler: () => void,
-      ms?: number,
-    ) => {
-      delays.push(ms ?? 0);
-      handler();
-      return 0 as unknown as NodeJS.Timeout;
-    }) as unknown as typeof setTimeout);
-  });
-  afterEach(() => {
-    jest.restoreAllMocks();
+    jitterSample = undefined;
   });
 
   function playing(
@@ -5239,7 +5246,7 @@ describe("automatic retries misc behaviours", () => {
     }) as unknown as typeof fetch;
     const builder = TransportOptions.builder().fetch(scripted);
     configure(builder);
-    return new DefaultApiClient(builder.build());
+    return new PausingApiClient(builder.build(), delays, () => jitterSample);
   }
   const reply = (
     status: number,
@@ -5291,7 +5298,7 @@ describe("automatic retries misc behaviours", () => {
 
   // bhv: misc168
   it("with no retry setting a failing request is sent three times with pauses between", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(0);
+    jitterSample = 0;
     await send(playing([reply(503)]));
     expect(calls).toHaveLength(3);
     expect(delays).toEqual([500, 1000]);
@@ -5438,7 +5445,7 @@ describe("automatic retries misc behaviours", () => {
 
   // bhv: misc228
   it("an unparseable Retry After header is ignored and the retry uses the normal backoff delay", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(0);
+    jitterSample = 0;
     await send(playing([reply(503, { "Retry-After": "soon" }), reply(200)]));
     expect(calls).toHaveLength(2);
     expect(delays).toEqual([500]);
@@ -6569,9 +6576,9 @@ describe("DefaultApiClient streaming", () => {
       },
     );
 
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "abcd",
-    );
+    expect(
+      new TextDecoder().decode(await asByteStream(response).readAll()),
+    ).toBe("abcd");
   });
 
   // bhv: streaming011
@@ -6656,9 +6663,9 @@ describe("DefaultApiClient streaming", () => {
     const response = await streamOf(server, "/items/blob");
 
     expect(response.statusCode).toBe(200);
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "hello",
-    );
+    expect(
+      new TextDecoder().decode(await asByteStream(response).readAll()),
+    ).toBe("hello");
     expect(server.hits).toBe(2);
   });
 
@@ -6708,9 +6715,9 @@ describe("DefaultApiClient streaming", () => {
       null,
     );
 
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "landed",
-    );
+    expect(
+      new TextDecoder().decode(await asByteStream(response).readAll()),
+    ).toBe("landed");
     const sentToOrigin = origin.heads[0]!.toLowerCase();
     const sentToTarget = target.heads[0]!.toLowerCase();
     expect(sentToOrigin).toContain("authorization: bearer secret-token");
@@ -6865,7 +6872,7 @@ describe("DefaultApiClient streaming", () => {
 
     const stream = asByteStream(await streamOf(server, "/items/blob"));
 
-    expect((await stream.readAll()).equals(payload)).toBe(true);
+    expect(await stream.readAll()).toEqual(new Uint8Array(payload));
     expect(String(stream)).toBe(
       "ByteStream{statusCode=200, bytesDelivered=100000}",
     );

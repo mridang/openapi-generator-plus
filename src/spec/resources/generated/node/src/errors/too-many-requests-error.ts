@@ -8,6 +8,7 @@
 import { ApiError } from "./api-error.js";
 import type { ApiErrorOptions } from "./api-error.js";
 import { ClientError } from "./client-error.js";
+import { systemClock } from "../clock.js";
 
 /**
  * Exception for HTTP 429 Too Many Requests.
@@ -41,7 +42,7 @@ export class TooManyRequestsError<T = unknown> extends ClientError<T> {
       if (/^\d+(\.\d+)?$/.test(value)) {
         return Number(value);
       }
-      const seconds = Math.ceil((Date.parse(value) - Date.now()) / 1000);
+      const seconds = Math.ceil((Date.parse(value) - systemClock.now()) / 1000);
       return Number.isFinite(seconds) ? Math.max(seconds, 0) : null;
     }
     return null;

@@ -149,14 +149,15 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.max_retries(2).build)
+    connection = Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
+    client = Petstore::Client::DefaultApiClient.new(
+      Petstore::Client::TransportOptions.builder.max_retries(2).connection(connection).build
+    )
     token_auth = Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(
       'http://localhost', 'my_client_id', 'my_client_secret', 'http://localhost/token', %w[read]
     )
     token_auth.api_client = client
-    client.stub(:build_connection, Faraday.new('http://localhost') { |f| f.adapter :test, stubs }) do
-      _(-> { token_auth.auth_headers }).must_raise ::Petstore::Client::Errors::OpenAPIError
-    end
+    _(-> { token_auth.auth_headers }).must_raise ::Petstore::Client::Errors::OpenAPIError
 
     _(requests).must_equal 1
   end

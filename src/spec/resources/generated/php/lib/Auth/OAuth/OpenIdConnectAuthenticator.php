@@ -15,6 +15,8 @@ namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
 use PetstoreClient\CancellationToken;
+use PetstoreClient\SystemClock;
+use Psr\Clock\ClockInterface;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\BaseAuthenticator;
@@ -74,6 +76,9 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     /** @var int Unix timestamp at which the cached discovery document expires. */
     private int $discoveryExpiry = 0;
 
+    /** @var ClockInterface|null The clock the discovery max-age and id_token lifetimes are read on. */
+    private ?ClockInterface $clock = null;
+
     /** @var string|null The issuer named by the last discovery document. */
     private ?string $discoveredIssuer = null;
 
@@ -124,6 +129,15 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     public function setApiClient(ApiClient $apiClient): void
     {
         $this->apiClient = $apiClient;
+        $this->clock = SystemClock::of($apiClient);
+    }
+
+    /**
+     * The clock the discovery max-age and id_token lifetimes are read on.
+     */
+    private function clock(): ClockInterface
+    {
+        return $this->clock ?? new SystemClock();
     }
 
     /**
@@ -139,7 +153,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     {
         if (
             $this->delegate instanceof OAuth2AuthorizationCodeAuthenticator
-            && time() < $this->discoveryExpiry
+            && $this->clock()->now()->getTimestamp() < $this->discoveryExpiry
         ) {
             return $this->delegate;
         }
@@ -247,7 +261,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
         $this->discoveredEndpoints = $endpoints;
         $this->discoveredIssuer = is_string($issuer) ? $issuer : null;
         $this->delegate->setApiClient($apiClient);
-        $this->discoveryExpiry = time() + $this->parseMaxAge($response->headers);
+        $this->discoveryExpiry = $this->clock()->now()->getTimestamp() + $this->parseMaxAge($response->headers);
 
         return $this->delegate;
     }
@@ -365,7 +379,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
         if (!is_int($exp) && !is_float($exp)) {
             throw new OAuth2TokenException('The id_token is malformed');
         }
-        if (time() >= $exp + self::ID_TOKEN_CLOCK_SKEW_SECONDS) {
+        if ($this->clock()->now()->getTimestamp() >= $exp + self::ID_TOKEN_CLOCK_SKEW_SECONDS) {
             throw new OAuth2TokenException('The id_token has expired');
         }
     }

@@ -79,6 +79,10 @@ import io.ktor.client.plugins.pluginOrNull
  *   afterwards, with a [kotlinx.coroutines.CancellationException], never a timeout. It is merged
  *   with the cancellation of the coroutine that makes the call: either one cancels the call.
  *   `null` (the default) sets none.
+ * @property clock The source of time the SDK reads: token and discovery expiry, HTTP dates, call
+ *   deadlines and the waits of retries, reconnects and device-flow polling. [SystemClock] by default.
+ * @property jitter Whether retry and reconnect waits are reduced by up to 25% of jitter. `true` by
+ *   default; `false` makes every such wait exactly the computed delay.
  */
 class TransportOptions private constructor(
     val verifySsl: Boolean,
@@ -96,6 +100,8 @@ class TransportOptions private constructor(
     val maxResponseBytes: Long?,
     val contentDecoders: Map<String, (ByteArray) -> ByteArray>,
     val cancellationToken: kotlinx.coroutines.Job?,
+    val clock: Clock,
+    val jitter: Boolean,
 ) {
     companion object {
         /* The proxy URL with any user-info replaced by `***@`, so an error message or a string
@@ -172,6 +178,8 @@ class TransportOptions private constructor(
         }
 
         private var cancellationToken: kotlinx.coroutines.Job? = null
+        private var clock: Clock = SystemClock
+        private var jitter: Boolean = true
 
         /**
          * See [TransportOptions.cancellationToken].
@@ -182,6 +190,22 @@ class TransportOptions private constructor(
         fun cancellationToken(cancellationToken: kotlinx.coroutines.Job?): Builder = apply {
             this.cancellationToken = cancellationToken
         }
+
+        /**
+         * Set the source of time. See [TransportOptions.clock].
+         *
+         * @param clock the clock; the default is [SystemClock]
+         * @return this builder
+         */
+        fun clock(clock: Clock): Builder = apply { this.clock = clock }
+
+        /**
+         * Enable or disable retry and reconnect jitter. See [TransportOptions.jitter].
+         *
+         * @param jitter `true` to apply up to 25% jitter (default), `false` for exact delays
+         * @return this builder
+         */
+        fun jitter(jitter: Boolean): Builder = apply { this.jitter = jitter }
 
         /**
          * Enable or disable TLS certificate verification.
@@ -413,6 +437,8 @@ class TransportOptions private constructor(
                 maxResponseBytes,
                 java.util.Collections.unmodifiableMap(LinkedHashMap(contentDecoders)),
                 cancellationToken,
+                clock,
+                jitter,
             )
         }
     }
