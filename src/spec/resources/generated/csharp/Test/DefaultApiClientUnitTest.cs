@@ -8088,7 +8088,7 @@ public class DefaultApiClientUnitTest
         Assert.False(open.IsCompleted);
 
         time.Advance(TimeSpan.FromMilliseconds(1));
-        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(() => open);
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(async () => await open);
     }
 
     [Fact(

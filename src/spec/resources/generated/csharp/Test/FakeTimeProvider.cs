@@ -38,10 +38,7 @@ internal sealed class FakeTimeProvider : TimeProvider
     /// <summary>Move the clock forward by <paramref name="duration"/>, firing every held timer that comes due.</summary>
     public void Advance(TimeSpan duration)
     {
-        if (duration < TimeSpan.Zero)
-        {
-            throw new ArgumentOutOfRangeException(nameof(duration));
-        }
+        ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
         TimeSpan target;
         lock (_gate)
         {
