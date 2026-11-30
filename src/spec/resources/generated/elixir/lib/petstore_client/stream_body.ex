@@ -63,7 +63,9 @@ defmodule PetstoreClient.StreamBody do
     # Linked, so that an owner still waiting for the headers (or for the next
     # piece of the body) goes down with the process that opened it, whatever
     # way that process ended.
-    {owner, monitor} = :erlang.spawn_opt(fn -> run(caller, ref, spec) end, [:link, :monitor])
+    {owner, monitor} =
+      :erlang.spawn_opt(fn -> run(caller, ref, spec, clock) end, [:link, :monitor])
+
     register(spec.owners, owner)
 
     await_head(
@@ -241,12 +243,12 @@ defmodule PetstoreClient.StreamBody do
   # The owner process
   # ---------------------------------------------------------------------------
 
-  defp run(caller, ref, spec) do
+  defp run(caller, ref, spec, clock) do
     monitor = Process.monitor(caller)
 
     case Req.request(spec.req, spec.options ++ [into: :self]) do
       {:ok, %Req.Response{} = response} ->
-        state = start_state(response, spec, monitor)
+        state = start_state(response, spec, monitor, clock)
         send(caller, {ref, {:head, response.status, state.headers}})
         serve(state)
 
@@ -269,7 +271,7 @@ defmodule PetstoreClient.StreamBody do
       )
   end
 
-  defp start_state(%Req.Response{} = response, spec, monitor) do
+  defp start_state(%Req.Response{} = response, spec, monitor, clock) do
     headers = PetstoreClient.DefaultApiClient.normalize_headers(response.headers)
     decoder = decoder_for(Map.get(headers, "content-encoding"))
 
@@ -291,6 +293,7 @@ defmodule PetstoreClient.StreamBody do
       wire: 0,
       declared: declared_length(spec.method, response.status, headers),
       idle: spec.idle_timeout,
+      clock: clock,
       monitor: monitor,
       owners: spec.owners,
       tokens: Map.get(spec, :cancellation_token, []),
@@ -364,7 +367,7 @@ defmodule PetstoreClient.StreamBody do
   defp await(%{mode: :buffered} = state, ref, from), do: deliver_buffered(state, ref, from)
 
   defp await(state, ref, from) do
-    idle_at = if state.idle, do: System.monotonic_time(:millisecond) + state.idle
+    idle_at = if state.idle, do: state.clock.monotonic_ms() + state.idle
     await_wire(state, ref, from, idle_at)
   end
 
@@ -388,19 +391,19 @@ defmodule PetstoreClient.StreamBody do
       {:DOWN, ^monitor, :process, _pid, _reason} ->
         stop(state, nil)
     after
-      wire_wait(idle_at, state.tokens) -> wire_waited(state, ref, from, idle_at)
+      wire_wait(idle_at, state.tokens, state.clock) -> wire_waited(state, ref, from, idle_at)
     end
   end
 
-  defp wire_wait(idle_at, []), do: remaining(idle_at, PetstoreClient.Clock.System)
-  defp wire_wait(idle_at, _tokens), do: min(10, remaining(idle_at, PetstoreClient.Clock.System))
+  defp wire_wait(idle_at, [], clock), do: remaining(idle_at, clock)
+  defp wire_wait(idle_at, _tokens, clock), do: min(10, remaining(idle_at, clock))
 
   defp wire_waited(state, ref, from, idle_at) do
     cond do
       PetstoreClient.CancellationToken.any_cancelled?(state.tokens) ->
         cancelled(state, ref, from)
 
-      idle_at == nil or System.monotonic_time(:millisecond) < idle_at ->
+      idle_at == nil or state.clock.monotonic_ms() < idle_at ->
         await_wire(state, ref, from, idle_at)
 
       true ->

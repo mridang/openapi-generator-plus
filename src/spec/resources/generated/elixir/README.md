@@ -389,7 +389,7 @@ defmodule TelemetryCallHook do
       )
 
     {headers,
-     %{span: span, meter: meter, attributes: attributes, started: System.monotonic_time()}}
+     %{span: span, meter: meter, attributes: attributes, clock: info.clock, started: info.clock.monotonic_ms()}}
   end
 
   @impl true
@@ -415,9 +415,7 @@ defmodule TelemetryCallHook do
     if failure, do: :otel_span.set_status(state.span, :opentelemetry.status(:error, failure))
     :otel_span.end_span(state.span)
 
-    seconds =
-      System.convert_time_unit(System.monotonic_time() - state.started, :native, :nanosecond) /
-        1_000_000_000
+    seconds = (state.clock.monotonic_ms() - state.started) / 1_000
 
     context = :otel_ctx.get_current()
     :otel_counter.create(state.meter, :"http.client.request.count", %{unit: :"{request}"})

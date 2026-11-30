@@ -71,42 +71,40 @@ defmodule PetstoreClient.CancellationToken do
   end
 
   @doc false
-  # Waits for `task` until it replies, `timeout` milliseconds pass (`:infinity`
+  # Waits for `task` until it replies, `timeout` milliseconds pass on `clock` (`:infinity`
   # for no limit) or one of `tokens` is cancelled. A cancelled or overrun task is
   # killed. Answers `{:ok, reply}`, `:cancelled` or `:timeout`.
-  @spec await(Task.t(), [t() | nil], non_neg_integer() | :infinity) ::
+  @spec await(Task.t(), [t() | nil], non_neg_integer() | :infinity, module()) ::
           {:ok, term()} | :cancelled | :timeout
-  def await(task, tokens, timeout) do
-    stop_at =
-      if timeout == :infinity, do: :infinity, else: System.monotonic_time(:millisecond) + timeout
-
-    wait(task, tokens, stop_at)
+  def await(task, tokens, timeout, clock) do
+    stop_at = if timeout == :infinity, do: :infinity, else: clock.monotonic_ms() + timeout
+    wait(task, tokens, stop_at, clock)
   end
 
-  defp wait(task, tokens, stop_at) do
+  defp wait(task, tokens, stop_at, clock) do
     if any_cancelled?(tokens) do
       _ = Task.shutdown(task, :brutal_kill)
       :cancelled
     else
-      case Task.yield(task, slice(stop_at)) do
+      case Task.yield(task, slice(stop_at, clock)) do
         {:ok, reply} -> {:ok, reply}
         {:exit, reason} -> exit(reason)
-        nil -> wait_more(task, tokens, stop_at)
+        nil -> wait_more(task, tokens, stop_at, clock)
       end
     end
   end
 
-  defp wait_more(task, tokens, stop_at) do
-    if stop_at != :infinity and System.monotonic_time(:millisecond) >= stop_at do
+  defp wait_more(task, tokens, stop_at, clock) do
+    if stop_at != :infinity and clock.monotonic_ms() >= stop_at do
       case Task.shutdown(task, :brutal_kill) do
         {:ok, reply} -> {:ok, reply}
         _gone -> :timeout
       end
     else
-      wait(task, tokens, stop_at)
+      wait(task, tokens, stop_at, clock)
     end
   end
 
-  defp slice(:infinity), do: @poll_ms
-  defp slice(stop_at), do: min(@poll_ms, max(stop_at - System.monotonic_time(:millisecond), 0))
+  defp slice(:infinity, _clock), do: @poll_ms
+  defp slice(stop_at, clock), do: min(@poll_ms, max(stop_at - clock.monotonic_ms(), 0))
 end

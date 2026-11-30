@@ -1363,7 +1363,7 @@ defmodule {{moduleName}}.DefaultApiClient do
     total = if deadline, do: max(deadline - {{moduleName}}.Clock.for_client(client).monotonic_ms(), 0), else: :infinity
     task = Task.async(req_fun)
 
-    case {{moduleName}}.CancellationToken.await(task, tokens, total) do
+    case {{moduleName}}.CancellationToken.await(task, tokens, total, {{moduleName}}.Clock.for_client(client)) do
       {:ok, {:ok, result}} ->
         result
 

@@ -3,6 +3,29 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
   alias PetstoreClient.DefaultApiClient
 
+  # A clock the test moves forward itself. Its time is a named agent, so the call's task, the owner
+  # of a streamed body and the test all read the same time.
+  defmodule FakeClock do
+    @moduledoc false
+    @behaviour PetstoreClient.Clock
+
+    def start, do: Agent.start_link(fn -> 0 end, name: __MODULE__)
+
+    def advance(milliseconds), do: Agent.update(__MODULE__, &(&1 + milliseconds))
+
+    @impl true
+    def now, do: DateTime.add(~U[2024-01-01 00:00:00Z], div(monotonic_ms(), 1000), :second)
+
+    @impl true
+    def monotonic_ms, do: Agent.get(__MODULE__, & &1)
+
+    @impl true
+    def sleep(milliseconds) do
+      advance(milliseconds)
+      :ok
+    end
+  end
+
   # ── Helpers ────────────────────────────────────────────────────────────────
 
   # Starts a TCP server that handles ONE request and returns the given response.
@@ -2734,6 +2757,34 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     end
   end
 
+  test "the call timeout is counted on the clock of the client and ends a call the clock has passed" do
+    start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+    {socket, port} = start_watching_server()
+
+    transport =
+      PetstoreClient.TransportOptions.new(timeout: 60_000, max_retries: 0, clock: FakeClock)
+
+    client = DefaultApiClient.new(transport)
+    token = PetstoreClient.CancellationToken.new()
+
+    task =
+      Task.async(fn ->
+        try do
+          DefaultApiClient.send_request(client, :get, "http://127.0.0.1:#{port}/slow", %{}, nil,
+            cancellation_token: token
+          )
+        rescue
+          error -> error
+        end
+      end)
+
+    assert_receive :request_received, 5_000
+    :ok = FakeClock.advance(60_000)
+
+    assert %PetstoreClient.Errors.NetworkTimeoutError{} = Task.await(task, 1_000)
+    :gen_tcp.close(socket)
+  end
+
   @tag bhv: "misc029"
   test "a cancellation or deadline set by the caller surfaces as the callers own error" do
     {socket, port} = start_watching_server()
@@ -4392,6 +4443,49 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
            "the stall ended by the idle timeout and not by the server"
 
     assert RawServer.hits(server) == 1, "a stalled body is not retried"
+  end
+
+  test "the idle timeout is counted on the clock of the client and ends a stalled body the clock has passed" do
+    start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+
+    server =
+      RawServer.start(fn server, socket, _hit, _head ->
+        RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
+        RawServer.chunk(socket, "ab")
+        RawServer.hold(server)
+      end)
+
+    token = PetstoreClient.CancellationToken.new()
+
+    response =
+      stream_from(server, "/items/blob", %{}, [idle_timeout: 60_000, cancellation_token: token],
+        clock: FakeClock
+      )
+
+    assert Enum.take(response.body, 1) == ["ab"]
+
+    reader =
+      Task.async(fn ->
+        try do
+          Enum.to_list(response.body)
+        rescue
+          error -> error
+        end
+      end)
+
+    # The stall is only ever measured on the fake clock, so the test moves it past the idle timeout
+    # until the read gives up. The read may start after one move, so the loop moves it again.
+    error =
+      Enum.find_value(1..500, fn _attempt ->
+        FakeClock.advance(60_000)
+
+        case Task.yield(reader, 10) do
+          {:ok, reply} -> reply
+          nil -> nil
+        end
+      end)
+
+    assert %PetstoreClient.Errors.NetworkTimeoutError{status_code: 0} = error
   end
 
   @tag bhv: "streaming013"
