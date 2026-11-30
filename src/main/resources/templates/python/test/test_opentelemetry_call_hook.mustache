@@ -376,17 +376,14 @@ class TestMetrics:
         assert point.count == 1
         assert point.sum == pytest.approx(2.5)
 
-    @pytest.mark.bhv("clock001")
-    async def test_a_call_that_fails_records_its_duration_on_the_clock_the_hook_was_given(
-        self, recorded: _Recorded, fake_clock: Any
-    ) -> None:
+        failed = _Recorded()
         transport = _Ticking(fake_clock, seconds=1.5, reply=NetworkException('refused'))
-        await _fail(recorded.api(transport, hook=recorded.hook(fake_clock)), NetworkException)
+        await _fail(failed.api(transport, hook=failed.hook(fake_clock)), NetworkException)
 
-        _, duration = recorded.metric('http.client.request.duration')
-        (point,) = duration.data.data_points
-        assert point.count == 1
-        assert point.sum == pytest.approx(1.5)
+        _, failed_duration = failed.metric('http.client.request.duration')
+        (failed_point,) = failed_duration.data.data_points
+        assert failed_point.count == 1
+        assert failed_point.sum == pytest.approx(1.5)
 
     @pytest.mark.bhv("telemetry010")
     async def test_the_instrumentation_scope_is_named_after_the_published_package_and_carries_the_sdk_version(self, recorded: _Recorded) -> None:
