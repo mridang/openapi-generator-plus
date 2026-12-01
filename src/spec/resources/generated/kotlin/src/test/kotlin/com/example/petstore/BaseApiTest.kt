@@ -3735,6 +3735,18 @@ class BaseApiTest {
             assertEquals("o", seen["X-Op"])
             assertEquals("c", seen["X-Call"])
             assertEquals("Bearer replaced", client.capturedHeaders["Authorization"])
+            // A client-level bearer credential is authenticated before the hook starts, so the first attempt's start sees it.
+            val clientLevel = RecordingHook()
+            runBlocking {
+                HookedApi(
+                    CapturingApiClient(),
+                    clientLevel,
+                    authenticator =
+                        com.example.petstore.auth
+                            .BearerAuthenticator("http://localhost", "secret-token-123"),
+                ).call()
+            }
+            assertEquals("Bearer secret-token-123", clientLevel.seen.single()["Authorization"])
         }
 
         @Test
