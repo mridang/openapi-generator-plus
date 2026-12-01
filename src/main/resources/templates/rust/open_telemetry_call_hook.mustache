@@ -549,24 +549,20 @@ mod tests {
         assert_eq!("s", durations[0].unit);
         assert!(durations[0].sum >= 0.0 && durations[0].sum < 60.0, "{}", durations[0].sum);
         assert_eq!(attributes(&finished(&h)[0]), durations[0].attributes);
-    }
 
-    #[test]
-    fn the_duration_histogram_records_the_time_the_call_reports_from_the_client_clock() {
-        let h = harness();
+        let h2 = harness();
         let mut headers = HashMap::new();
-        let observer = h.hook.start(&info(), &mut headers).expect("an observer");
+        let observer = h2.hook.start(&info(), &mut headers).expect("an observer");
         observer.finish(&CallOutcome {
             status_code: 200,
             headers: None,
             error: None,
             elapsed: std::time::Duration::from_millis(250),
         });
-
-        let durations: Vec<_> =
-            points(&h).into_iter().filter(|p| p.name == "http.client.request.duration").collect();
-        assert_eq!(1, durations.len());
-        assert_eq!(0.25, durations[0].sum);
+        let clock_durations: Vec<_> =
+            points(&h2).into_iter().filter(|p| p.name == "http.client.request.duration").collect();
+        assert_eq!(1, clock_durations.len());
+        assert_eq!(0.25, clock_durations[0].sum, "the duration is the time the call reports");
     }
 
     #[test]

@@ -440,10 +440,7 @@ mod tests {
             Some(Duration::from_millis(100)),
             *dropped_seen.lock().unwrap()
         );
-    }
 
-    #[test]
-    fn an_observer_finished_because_a_later_hook_refused_the_call_reports_no_time() {
         struct Refuser;
         impl CallHook for Refuser {
             fn start(
