@@ -2456,7 +2456,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final Map<String, Object> source : declared) {
             final Map<String, Object> row = new HashMap<>(source);
             final String kind = Objects.requireNonNull((String) row.get("kind"));
-            final boolean setCookie = "set-cookie".equalsIgnoreCase(String.valueOf(row.get("wireName")));
+            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
             final String itemType;
             final String parser;
             switch (setCookie ? "set-cookie" : kind) {
@@ -2612,5 +2612,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected Set<String> getReservedEnumMemberNames() {
         return Set.of("value");
+    }
+
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 }

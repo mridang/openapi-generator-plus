@@ -966,7 +966,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 parser = kind;
             }
             header.put("parser", parser);
-            header.put("isSetCookie", "set-cookie".equalsIgnoreCase(String.valueOf(row.get("wireName"))));
+            header.put("isSetCookie", isSetCookie(String.valueOf(row.get("wireName"))));
             // A header of any other schema (a date, a uuid) is read as the
             // string it is on the wire, so its reader is typed String; a
             // date-time is a Time.
@@ -2360,5 +2360,13 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected Set<String> getReservedEnumMemberNames() {
         return Set.of("VALUES");
+    }
+
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 }
