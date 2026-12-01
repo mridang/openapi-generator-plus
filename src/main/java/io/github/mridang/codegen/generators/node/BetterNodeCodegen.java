@@ -2387,7 +2387,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             header.put("tsType", isArray ? "Array<" + itemType + ">" : itemType);
             header.put("fieldName", toParamName(String.valueOf(header.get("wireName"))));
             /* A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma. */
-            header.put("setCookie", "set-cookie".equals(String.valueOf(header.get("wireName")).toLowerCase(Locale.ROOT)));
+            header.put("setCookie", "set-cookie".equalsIgnoreCase(String.valueOf(header.get("wireName"))));
             header.put("parser", parser);
             header.put("hasParser", parser != null);
             headers.add(header);

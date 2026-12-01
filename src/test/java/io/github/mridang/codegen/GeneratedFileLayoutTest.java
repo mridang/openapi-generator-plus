@@ -229,6 +229,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "swift", "anycodable", "Swift has no dynamic JSON value type, so one is shipped");
     allow(ALLOWED_EXTRA, "elixir", "apimodule", "the macro every generated API module uses");
     allow(ALLOWED_EXTRA, "node", "brand", "TypeScript nominal-type brand helper");
+    allow(ALLOWED_EXTRA, "node", "responseheaders", "the ResponseHeaders container that results, errors and streams share, kept in its own TypeScript module");
     allow(ALLOWED_EXTRA, "php", "clientlifecycle", "PHP closes the transport through an explicit lifecycle");
     allow(ALLOWED_EXTRA, "php", "compositeauthenticator", "PHP chains authenticators in one composite");
     allow(ALLOWED_EXTRA, "php", "noauth", "PHP null object for an unauthenticated client");
