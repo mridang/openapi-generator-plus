@@ -441,4 +441,19 @@ class BetterJavaCodegenTest {
         assertTrue(source.contains("resolveCredential(clientId,"), source);
         assertTrue(source.contains("resolveCredential(clientSecret,"), source);
     }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterJavaCodegen codegen = new BetterJavaCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "Level.ofString(\"high\")", codegen.formatUnionDefault("Level", 0, "String", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "Level.ofLong(7L)", codegen.formatUnionDefault("Level", 1, "Long", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterJavaCodegen().formatUnionDefault("Level", 0, "List<String>", "x"));
+  }
 }
