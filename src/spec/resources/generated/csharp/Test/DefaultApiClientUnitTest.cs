@@ -8082,6 +8082,7 @@ public class DefaultApiClientUnitTest
         var time = new FakeTimeProvider();
         using DefaultApiClient client = new(TransportOptions.Builder().TimeProvider(time).Build());
 
+#pragma warning disable CA2025 // the stalled stream is awaited below, before the client is disposed
         var open = OpenStreamAsync(client, server, "/items/blob", timeout: 300);
         await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(300));
         time.Advance(TimeSpan.FromMilliseconds(299));
@@ -8094,6 +8095,7 @@ public class DefaultApiClientUnitTest
             Assert.Fail("the stalled call should have timed out");
         }
         catch (NetworkTimeoutException) { }
+#pragma warning restore CA2025
     }
 
     [Fact(
