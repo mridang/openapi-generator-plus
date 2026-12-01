@@ -2641,6 +2641,18 @@ describe {{moduleName}}::Api::BaseApi do
     _(seen['X-Default']).must_equal 'd'
     _(seen['Accept']).must_equal 'application/json'
     _(client.captured_headers['Authorization']).must_equal 'Bearer replaced'
+
+    # The bearer credential is already in the headers the hook's start sees on the first attempt.
+    bearer_client = CapturingApiClient.new
+    bearer_hook = RecordingCallHook.new
+    bearer_config = {{moduleName}}::Configuration.builder.base_url('https://api.example.com')
+                                                 .call_hook(bearer_hook).build
+    bearer = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'first-token')
+
+    hooked_call(TestableApi.new(bearer_client, bearer_config, bearer))
+
+    _(bearer_hook.seen_headers.first['Authorization']).must_equal 'Bearer first-token'
+    _(bearer_client.captured_headers['Authorization']).must_equal 'Bearer first-token'
   end
 
   # bhv: hooks006
