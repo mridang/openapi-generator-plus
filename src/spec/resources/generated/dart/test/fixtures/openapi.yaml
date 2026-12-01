@@ -3767,6 +3767,19 @@ components:
           default:
             - 1.5
             - 2.25
+        # Union defaults (D235): a scalar union and an array of a referenced union. Each value
+        # matches exactly one branch of its union by JSON type.
+        measure:
+          anyOf:
+            - type: string
+            - type: integer
+          default: 7
+        readings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReadingLevel'
+          default:
+            - high
 
     # Named string enum used as the leaf of a nested container (array<map<enum>>)
     # to exercise enum-leaf deep deserialization (must not be routed through the

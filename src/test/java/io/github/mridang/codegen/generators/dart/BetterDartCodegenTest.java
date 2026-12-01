@@ -471,4 +471,19 @@ class BetterDartCodegenTest {
     assertThat(property.defaultValue)
         .isEqualTo("const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high]");
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.string('high')", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.int(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterDartCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "[]"));
+  }
 }

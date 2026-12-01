@@ -10,6 +10,8 @@ import 'package:collection/collection.dart';
 import '../object_serializer.dart';
 
 import 'category.dart';
+import 'defaults_measure.dart';
+import 'reading_level.dart';
 import 'swatch.dart';
 
 /// Defaults is a model class generated from the OpenAPI schema.
@@ -110,6 +112,10 @@ class Defaults {
 
   final List<Decimal>? amounts;
 
+  final DefaultsMeasure? measure;
+
+  final List<ReadingLevel>? readings;
+
   const Defaults({
     this.retries = 3,
     /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
@@ -141,6 +147,8 @@ class Defaults {
       DefaultsModesEnum.high,
     ],
     this.amounts,
+    this.measure = DefaultsMeasure.int(7),
+    this.readings = const <ReadingLevel>[ReadingLevel.string('high')],
   });
 
   /// Creates a [Defaults] from a JSON map.
@@ -299,6 +307,23 @@ class Defaults {
                     )
                   : null)
             : <Decimal>[Decimal.parse('1.5'), Decimal.parse('2.25')],
+        /* Cross-cutting `default-applies-only-when-absent`: apply the default
+         solely when the key is OMITTED; an explicit `null` is preserved as
+         null per the JSON-Schema contract. */
+        measure: json.containsKey('measure')
+            ? (json['measure'] != null
+                  ? DefaultsMeasure.fromJson(json['measure'])
+                  : null)
+            : DefaultsMeasure.int(7),
+        readings: json.containsKey('readings')
+            ? (json['readings'] != null
+                  ? deserializeArray(
+                      json['readings'] as List,
+                      (Object? e) =>
+                          ReadingLevel.fromJson(e as Map<String, dynamic>),
+                    )
+                  : null)
+            : const <ReadingLevel>[ReadingLevel.string('high')],
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Defaults: $e', e);
@@ -380,6 +405,15 @@ class Defaults {
     if (amounts != null) {
       json['amounts'] = wireListOrNull(amounts, amounts);
     }
+    if (measure != null) {
+      json['measure'] = measure?.toJson();
+    }
+    if (readings != null) {
+      json['readings'] = wireListOrNull(
+        readings,
+        readings?.map((e) => e.toJson()),
+      );
+    }
     return json;
   }
 
@@ -408,6 +442,8 @@ class Defaults {
     Object? categories = copyUnset,
     Object? modes = copyUnset,
     Object? amounts = copyUnset,
+    Object? measure = copyUnset,
+    Object? readings = copyUnset,
   }) {
     return Defaults(
       retries: copyField<int>(retries, this.retries),
@@ -429,6 +465,8 @@ class Defaults {
       categories: copyField<List<Category>>(categories, this.categories),
       modes: copyField<List<DefaultsModesEnum>>(modes, this.modes),
       amounts: copyField<List<Decimal>>(amounts, this.amounts),
+      measure: copyField<DefaultsMeasure>(measure, this.measure),
+      readings: copyField<List<ReadingLevel>>(readings, this.readings),
     );
   }
 
@@ -458,7 +496,9 @@ class Defaults {
         const DeepCollectionEquality().equals(stamps, other.stamps) &&
         const DeepCollectionEquality().equals(categories, other.categories) &&
         const DeepCollectionEquality().equals(modes, other.modes) &&
-        const DeepCollectionEquality().equals(amounts, other.amounts);
+        const DeepCollectionEquality().equals(amounts, other.amounts) &&
+        measure == other.measure &&
+        const DeepCollectionEquality().equals(readings, other.readings);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -487,6 +527,8 @@ class Defaults {
     const DeepCollectionEquality().hash(categories),
     const DeepCollectionEquality().hash(modes),
     const DeepCollectionEquality().hash(amounts),
+    measure,
+    const DeepCollectionEquality().hash(readings),
   ]);
 
   /// Dumps every field; lists, maps
@@ -495,5 +537,5 @@ class Defaults {
   /// unchanged.
   @override
   String toString() =>
-      'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits, since: $since, swatches: $swatches, dates: $dates, stamps: $stamps, categories: $categories, modes: $modes, amounts: $amounts)';
+      'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits, since: $since, swatches: $swatches, dates: $dates, stamps: $stamps, categories: $categories, modes: $modes, amounts: $amounts, measure: $measure, readings: $readings)';
 }

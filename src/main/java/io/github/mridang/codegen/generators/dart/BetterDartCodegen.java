@@ -781,6 +781,20 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        /* Only a scalar branch has a named constructor the union declares, and the constructors
+         * are const, so the default stays a const expression. */
+        if (!java.util.Set.of("String", "int", "double", "bool").contains(branchType)) {
+            return null;
+        }
+        return unionType + "." + Character.toLowerCase(branchType.charAt(0))
+                + branchType.substring(1) + "(" + literal + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
     }

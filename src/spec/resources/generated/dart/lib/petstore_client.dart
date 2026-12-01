@@ -115,6 +115,7 @@ export 'src/models/circle.dart';
 export 'src/models/color.dart';
 export 'src/models/counters.dart';
 export 'src/models/defaults.dart';
+export 'src/models/defaults_measure.dart';
 export 'src/models/department.dart';
 export 'src/models/dry_food.dart';
 export 'src/models/edge_cases.dart';
