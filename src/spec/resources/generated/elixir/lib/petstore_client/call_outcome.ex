@@ -20,8 +20,9 @@ defmodule PetstoreClient.CallOutcome do
   * `error` - The very error the caller receives, or `nil` on success. A call
     that ends with an exit or a throw carries `{:exit, reason}` or
     `{:throw, value}`.
-  * `duration` - The time from the start of the call to its end, on the client's
-    clock.
+  * `duration` - The time on the client's clock from the start of the call to its
+    end. The start is read once the hook's `start` has returned, so the hook's
+    own time is not counted; the end is read before `finish` runs.
   """
   @type t :: %__MODULE__{
           status_code: non_neg_integer(),

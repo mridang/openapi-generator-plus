@@ -176,6 +176,22 @@ defmodule PetstoreClient.CallHookRecipeTest do
     def send_request(_method, _url, _headers, _body), do: exit(:shutdown)
   end
 
+  # A hook whose start takes 100 ms on the fake clock. That time is before the start of the
+  # call, so it must not appear in the duration.
+  defmodule SlowStartHook do
+    @moduledoc false
+    @behaviour PetstoreClient.CallHook
+
+    @impl true
+    def start(_info, headers) do
+      FakeClock.advance(100)
+      {headers, nil}
+    end
+
+    @impl true
+    def finish(_state, _outcome), do: :ok
+  end
+
   @store :call_hook_recipe_metrics
   @scope_name "petstore_client"
   @scope_version "1.0.0"
@@ -492,16 +508,38 @@ defmodule PetstoreClient.CallHookRecipeTest do
     client =
       %{
         AnsweringApiClient.new(fn ->
-          FakeClock.advance(2_500)
+          FakeClock.advance(250)
           %PetstoreClient.ApiHttpResponse{status_code: 200, headers: %{}, body: ""}
         end)
         | clock: FakeClock
       }
 
-    assert {:ok, _} = call(client, template("t_clock"))
+    config =
+      PetstoreClient.Configuration.new(
+        base_url: "https://API.Example.com:8443",
+        call_hook: PetstoreClient.CallHook.chain([SlowStartHook, {TelemetryCallHook, []}])
+      )
+
+    state = %{config: config, api_client: client}
+    operation = [operation: {"findThings", template("t_clock")}]
+
+    assert {:ok, _} =
+             PetstoreClient.Api.BaseApi.invoke_api(
+               state,
+               :get,
+               "/things",
+               %{},
+               %{},
+               nil,
+               ["application/json"],
+               "application/json",
+               nil,
+               nil,
+               operation
+             )
 
     point = point_for(:"http.client.request.duration", template("t_clock"))
-    assert {1, 2.5} = point.value
+    assert {1, 0.25} = point.value
   end
 
   @tag bhv: "telemetry010"

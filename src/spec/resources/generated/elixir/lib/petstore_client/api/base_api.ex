@@ -682,10 +682,9 @@ defmodule PetstoreClient.Api.BaseApi do
   # ---------------------------------------------------------------------------
 
   # The hook context of one call, or nil when no hook is set. The state of the
-  # hook (its observer and the headers it changed) lives in the calling process
+  # hook (its observer, the headers it changed and the reading of the client's
+  # clock taken once its `start` has returned) lives in the calling process
   # under the key of `ref`, because the request is built inside the retry loop.
-  # `started` is the reading of the client's clock when the call starts, so the
-  # outcome can carry the duration of the call.
   defp call_hook_context(state, method, url, call) do
     case Map.get(state.config, :call_hook) do
       nil ->
@@ -704,17 +703,30 @@ defmodule PetstoreClient.Api.BaseApi do
           clock: PetstoreClient.Clock.for_client(state.api_client)
         }
 
-        %{ref: make_ref(), hook: hook, info: info, started: info.clock.monotonic_ms()}
+        %{ref: make_ref(), hook: hook, info: info}
     end
   end
 
-  # The time from the start of the call to now, on the client's clock. A call
-  # without a hook reports no outcome, so it has no duration to measure.
+  # The time from the start of the call to now, on the client's clock. The start
+  # is read once the hook's `start` has returned (see `apply_call_hook/3`), so the
+  # hook's own time is not counted, and the end is read here, before `finish`
+  # runs. A call that the hook never started (refused, or failed before its
+  # start) has no observer and is not finished, so it reports no duration.
   defp call_duration(nil), do: %Duration{}
 
-  defp call_duration(%{info: %{clock: clock}, started: started}) do
-    milliseconds = clock.monotonic_ms() - started
-    %Duration{second: div(milliseconds, 1000), microsecond: {rem(milliseconds, 1000) * 1000, 6}}
+  defp call_duration(%{info: %{clock: clock}} = hook) do
+    case Process.get(call_hook_key(hook)) do
+      %{started: started} ->
+        milliseconds = clock.monotonic_ms() - started
+
+        %Duration{
+          second: div(milliseconds, 1000),
+          microsecond: {rem(milliseconds, 1000) * 1000, 6}
+        }
+
+      _not_started ->
+        %Duration{}
+    end
   end
 
   defp server_address(url) do
@@ -739,7 +751,15 @@ defmodule PetstoreClient.Api.BaseApi do
     case Process.get(key) do
       nil ->
         {new_headers, observer} = start_call_hook(hook, headers)
-        Process.put(key, %{observer: observer, delta: header_delta(headers, new_headers)})
+        # The start of the call is the clock reading after `start` has returned.
+        started = hook.info.clock.monotonic_ms()
+
+        Process.put(key, %{
+          observer: observer,
+          delta: header_delta(headers, new_headers),
+          started: started
+        })
+
         new_headers
 
       %{delta: delta} ->
