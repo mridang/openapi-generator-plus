@@ -363,6 +363,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             new SupportingFileSpec("call_hook.mustache", libPath, "call_hook.rb"),
             new SupportingFileSpec("api_response.mustache", libPath, "api_http_response.rb"),
             new SupportingFileSpec("api_result.mustache", libPath, "api_result.rb"),
+            new SupportingFileSpec("response_headers.mustache", libPath, "response_headers.rb"),
             new SupportingFileSpec("api_stream_response.mustache", libPath, "api_stream_response.rb"),
             new SupportingFileSpec("body_source.mustache", libPath, "body_source.rb"),
             new SupportingFileSpec("cancellation_token.mustache", libPath, "cancellation_token.rb"),
@@ -965,6 +966,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 parser = kind;
             }
             header.put("parser", parser);
+            header.put("isSetCookie", "set-cookie".equalsIgnoreCase(String.valueOf(row.get("wireName"))));
             // A header of any other schema (a date, a uuid) is read as the
             // string it is on the wire, so its reader is typed String; a
             // date-time is a Time.

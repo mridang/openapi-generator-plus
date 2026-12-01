@@ -2228,7 +2228,7 @@ describe Petstore::Client::Api::BaseApi do
     end
 
     _(err.status_code).must_equal 200
-    _(err.response_headers['X-Trace']).must_equal 'abc'
+    _(err.response_headers.get('X-Trace')).must_equal 'abc'
     _(err.response_body).must_equal 'not json'
     _(err.request_method).must_equal 'GET'
     _(err.request_path).must_equal '/v1/items/7'
@@ -2696,7 +2696,7 @@ describe Petstore::Client::Api::BaseApi do
 
     outcome = hook.outcomes.first
     _(outcome.status_code).must_equal 200
-    _(outcome.headers).must_equal({ 'content-type' => 'application/json', 'x-trace' => 'abc' })
+    _(outcome.headers.to_h).must_equal({ 'content-type' => 'application/json', 'x-trace' => 'abc' })
     _(outcome.headers).must_be :frozen?
     _(outcome.error).must_be_nil
   end
@@ -2710,7 +2710,7 @@ describe Petstore::Client::Api::BaseApi do
 
     outcome = hook.outcomes.first
     _(outcome.status_code).must_equal 404
-    _(outcome.headers['x-trace']).must_equal 'abc'
+    _(outcome.headers.get('x-trace')).must_equal 'abc'
     _(outcome.error).must_be_same_as err
   end
 
@@ -2767,7 +2767,7 @@ describe Petstore::Client::Api::BaseApi do
 
     outcome = hook.outcomes.first
     _(outcome.status_code).must_equal 200
-    _(outcome.headers['x-trace']).must_equal 'abc'
+    _(outcome.headers.get('x-trace')).must_equal 'abc'
     _(outcome.error).must_be_same_as err
   end
 

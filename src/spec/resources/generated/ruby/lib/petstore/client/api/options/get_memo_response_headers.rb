@@ -13,7 +13,7 @@ module Petstore::Client
       # The response headers the get_memo operation declares, read in
       # their declared types. A header the response does not carry is nil.
       #
-      # Build one from the raw response headers with +from_headers+, for example
+      # Build one from the response headers with +from_headers+, for example
       # the +headers+ of the ApiResult a +_with_http_info+ call returns.
       # @!attribute [r] x_revision
       #   @return [Integer, nil] the +X-Revision+ header: The revision of the memo
@@ -40,28 +40,31 @@ module Petstore::Client
           freeze
         end
 
-        # Reads the declared headers from raw response headers, matching each
-        # name without regard to case.
+        # Reads the declared headers from the response headers, matching each
+        # name without regard to case. A list header reads every line of a
+        # Set-Cookie header, since a cookie may carry a comma; any other list
+        # header is split on its commas.
         #
-        # @param headers [Hash{String => String}] the raw response headers
+        # @param headers [ResponseHeaders, Hash{String => String}] the response headers
         # @return [GetMemoResponseHeaders] the headers in their declared types
         # @raise [Petstore::Client::Errors::SerializationError] when a header value
         #   does not parse as its declared type
         def self.from_headers(headers)
+          headers = ::Petstore::Client::ResponseHeaders.wrap(headers)
           new(
-            x_revision: header_value(headers, 'X-Revision')&.then { |value| parse_value('X-Revision', 'integer', 'integer', value) },
-            x_labels: header_value(headers, 'X-Labels')&.split(',')&.map { |item| parse_value('X-Labels', 'string', 'string', item.strip) },
-            x_archived: header_value(headers, 'X-Archived')&.then { |value| parse_value('X-Archived', 'boolean', 'boolean', value) },
-            x_expires_at: header_value(headers, 'X-Expires-At')&.then { |value| parse_value('X-Expires-At', 'date-time', 'date-time', value) }
+            x_revision: headers.get('X-Revision')&.then { |value| parse_value('X-Revision', 'integer', 'integer', value) },
+            x_labels: headers.get('X-Labels')&.split(',')&.map { |item| parse_value('X-Labels', 'string', 'string', item.strip) },
+            x_archived: headers.get('X-Archived')&.then { |value| parse_value('X-Archived', 'boolean', 'boolean', value) },
+            x_expires_at: headers.get('X-Expires-At')&.then { |value| parse_value('X-Expires-At', 'date-time', 'date-time', value) }
           )
         end
 
-        # The value of the header +name+, whatever the casing of its key, or nil.
-        def self.header_value(headers, name)
-          headers.each { |key, value| return value.to_s if key.to_s.casecmp?(name) }
-          nil
+        # Every line of the header +name+, or nil when the response did not carry it.
+        def self.lines_of(headers, name)
+          lines = headers.get_all(name)
+          lines.empty? ? nil : lines
         end
-        private_class_method :header_value
+        private_class_method :lines_of
 
         # One value parsed by +parser+; a value that does not parse raises a
         # SerializationError naming the header and its +kind+.

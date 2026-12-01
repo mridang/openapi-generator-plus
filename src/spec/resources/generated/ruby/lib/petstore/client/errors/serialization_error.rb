@@ -30,7 +30,7 @@ module Petstore::Client
       # response already attached is kept.
       #
       # @param status_code [Integer] the HTTP status code of the response
-      # @param headers [Hash{String => String}, nil] the response headers
+      # @param headers [ResponseHeaders, nil] the response headers
       # @param body [String, nil] the raw response body
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
@@ -39,7 +39,7 @@ module Petstore::Client
         return self unless @status_code.nil?
 
         @status_code = status_code
-        @response_headers = headers
+        @response_headers = ResponseHeaders.wrap(headers)
         @response_body = body
         @request_method = request_method.to_s.upcase
         @request_path = request_path.to_s.split('?', 2).first

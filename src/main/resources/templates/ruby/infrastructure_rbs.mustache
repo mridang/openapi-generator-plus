@@ -43,10 +43,10 @@
 
   class CallOutcome < Data
     attr_reader status_code: Integer
-    attr_reader headers: Hash[String, String]?
+    attr_reader headers: ResponseHeaders?
     attr_reader error: Exception?
-    def self.new: (status_code: Integer, headers: Hash[String, String]?, error: Exception?) -> CallOutcome
-                | (Integer, Hash[String, String]?, Exception?) -> CallOutcome
+    def self.new: (status_code: Integer, headers: ResponseHeaders?, error: Exception?) -> CallOutcome
+                | (Integer, ResponseHeaders?, Exception?) -> CallOutcome
   end
 
   module CallHook
@@ -169,19 +169,33 @@
     def self.by_name: (String) -> ServerConfiguration
   end
 
+  # The headers of a response, every line of each header kept in order.
+  # get joins repeated lines with ", " except Set-Cookie, whose first line it
+  # returns; get_all returns every line. Frozen after construction.
+  class ResponseHeaders
+    def initialize: (?(Hash[untyped, untyped]?)) -> void
+    def self.wrap: (ResponseHeaders | Hash[untyped, untyped]) -> ResponseHeaders
+                 | (nil) -> nil
+    def get: (String) -> String?
+    def get_all: (String) -> Array[String]
+    def to_h: () -> Hash[String, String]
+    def empty?: () -> bool
+    def without: (*String) -> ResponseHeaders
+  end
+
   class ApiHttpResponse
     attr_reader status_code: Integer
     attr_reader body: String
-    attr_reader headers: Hash[String, String]
-    def initialize: (status_code: Integer, body: String, headers: Hash[String, String]) -> void
+    attr_reader headers: ResponseHeaders
+    def initialize: (status_code: Integer, body: String, headers: ResponseHeaders | Hash[String, String]) -> void
   end
 
   class ApiResult[T]
     attr_reader status_code: Integer
     attr_reader data: T
     attr_reader raw_body: String
-    attr_reader headers: Hash[String, String]
-    def initialize: (status_code: Integer, data: T, raw_body: String, headers: Hash[String, String]) -> void
+    attr_reader headers: ResponseHeaders
+    def initialize: (status_code: Integer, data: T, raw_body: String, headers: ResponseHeaders | Hash[String, String]) -> void
   end
 
   interface _StreamSource
@@ -191,9 +205,9 @@
 
   class ApiStreamResponse
     attr_reader status_code: Integer
-    attr_reader headers: Hash[String, String]
+    attr_reader headers: ResponseHeaders
     attr_reader body: _StreamSource
-    def initialize: (status_code: Integer, headers: Hash[String, String], body: _StreamSource) -> void
+    def initialize: (status_code: Integer, headers: ResponseHeaders | Hash[String, String], body: _StreamSource) -> void
     def read_bounded: (Integer) -> ApiHttpResponse
     def close: () -> void
     def inspect: () -> String
@@ -256,9 +270,9 @@
   class ByteStream
     CHUNK_SIZE: Integer
     attr_reader status_code: Integer
-    attr_reader headers: Hash[String, String]
+    attr_reader headers: ResponseHeaders
     attr_reader bytes_delivered: Integer
-    def initialize: (status_code: Integer, headers: Hash[String, String], source: _StreamSource) -> void
+    def initialize: (status_code: Integer, headers: ResponseHeaders | Hash[String, String], source: _StreamSource) -> void
     def read: (?Integer? length, ?String? outbuf) -> String?
     def read_partial: (?Integer) -> String?
     def each: (?Integer) ?{ (String) -> void } -> (Enumerator[String, ByteStream] | ByteStream)
@@ -343,7 +357,7 @@
     include Enumerable[untyped]
     def initialize: (source: ByteStream, decoder: (^(String) -> untyped)?, max_line_bytes: Integer, method: String, path: String) -> void
     def status_code: () -> Integer
-    def headers: () -> Hash[String, String]
+    def headers: () -> ResponseHeaders
     def each: () { (untyped) -> void } -> self
             | () -> Enumerator[untyped, self]
     def close: () -> void
@@ -368,7 +382,7 @@
     def self.connect_to: (_Opener, String, String, String) -> ByteStream
     def self.reconnect_wait_ms: (Integer, Integer, Integer?, Integer?, Float) -> Integer
     def status_code: () -> Integer
-    def headers: () -> Hash[String, String]
+    def headers: () -> ResponseHeaders
     def each: () { (ServerSentEvent) -> void } -> self
             | () -> Enumerator[ServerSentEvent, self]
     def close: () -> void
@@ -424,7 +438,7 @@
     class LinkPages[T]
       def initialize: (String, ^(String?) -> ApiResult[untyped], ^(untyped) -> Array[T]?, ^(ApiResult[untyped]) -> String?, String) -> void
       def next_page: () -> Page[T, nil]?
-      def self.link_header_of: (Hash[String, String]) -> String?
+      def self.link_header_of: (ResponseHeaders) -> String?
       private
       def fetch_page: () -> ApiResult[untyped]
       def repeated_error: () -> Errors::PaginationError
@@ -451,12 +465,11 @@
     WAIT_SLICE_S: Float
     SINK_KEY: Symbol
     attr_reader status: Integer?
-    attr_reader headers: Hash[String, String]?
+    attr_reader headers: ResponseHeaders?
     def initialize: (method: String, url: String, idle_ms: (Integer | Float)?, ?clock: untyped) -> void
     def start: () { (StreamBody) -> void } -> StreamBody
     def push_head: (Integer, untyped) -> void
     def push_data: (String) -> void
-    def self.lower_cased: (untyped) -> Hash[String, String]
     def await_head: (Float?) -> StreamBody?
     def decode_with: (String?) -> void
     def on_release: () { (StreamBody) -> void } -> void
@@ -491,14 +504,14 @@
 {{/brandedErrorRoot}}
     class ApiError < {{apiErrorParent}}
       attr_reader status_code: Integer
-      attr_reader response_headers: Hash[String, String]?
+      attr_reader response_headers: ResponseHeaders?
       attr_reader response_body: String?
       attr_reader error_body: untyped
       attr_reader request_method: String?
       attr_reader request_path: String?
-      def self.from_response: (Integer, Hash[String, String]?, String?, ?request_method: String?, ?request_path: String?, ?error_schemas: Hash[String, untyped]?) -> ApiError
+      def self.from_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?, ?error_schemas: Hash[String, untyped]?) -> ApiError
       def self.declared_error_class: (Hash[String, untyped]?, Integer) -> untyped
-      def self.status_fallback: (Integer, Hash[String, String]?, String?, Exception, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.status_fallback: (Integer, ResponseHeaders?, String?, Exception, ?request_method: String?, ?request_path: String?) -> ApiError
       def self.parse_error_body: (String?) -> untyped
       def initialize: (?untyped) -> void
       def detail_message: () -> String
@@ -519,82 +532,82 @@
     end
 
     class BadRequestError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class UnauthorizedError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ForbiddenError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class NotFoundError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ConflictError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class PaymentRequiredError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class MethodNotAllowedError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class RequestTimeoutError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class GoneError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class PayloadTooLargeError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class UnsupportedMediaTypeError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class LockedError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class NotImplementedError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class BadGatewayError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ServiceUnavailableError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class GatewayTimeoutError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class UnprocessableEntityError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class TooManyRequestsError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ServerError < ApiError
     end
 
     class InternalServerError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: Hash[String, String]?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class NetworkError < ApiError
@@ -613,7 +626,7 @@
 
     class ResponseTooLargeError < ApiError
       attr_reader limit: Integer
-      def initialize: (limit: Integer, ?status_code: Integer, ?response_headers: Hash[String, String]?, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (limit: Integer, ?status_code: Integer, ?response_headers: ResponseHeaders?, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class PaginationError < {{apiErrorParent}}
@@ -624,17 +637,17 @@
     class SerializationError < {{apiErrorParent}}
       attr_reader cause: Exception?
       attr_reader status_code: Integer?
-      attr_reader response_headers: Hash[String, String]?
+      attr_reader response_headers: ResponseHeaders?
       attr_reader response_body: String?
       attr_reader request_method: String?
       attr_reader request_path: String?
       def initialize: (String, ?Exception?) -> void
-      def with_response: (status_code: Integer, headers: Hash[String, String]?, body: String?, request_method: String?, request_path: String?) -> SerializationError
+      def with_response: (status_code: Integer, headers: ResponseHeaders?, body: String?, request_method: String?, request_path: String?) -> SerializationError
     end
 
 {{#errorSchemas}}
     class {{className}} < {{parentClassName}}
-      def self.from_error_response: (Integer, Hash[String, String]?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.from_error_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
       def error_body: () -> ::{{moduleName}}::Models::{{schemaName}}
     end
 
@@ -1103,7 +1116,7 @@
         private
         def resolve_delegate: () -> OAuth2AuthorizationCodeAuthenticator
         def discover_delegate: () -> OAuth2AuthorizationCodeAuthenticator
-        def parse_max_age: (Hash[String, String]?) -> Integer
+        def parse_max_age: (ResponseHeaders?) -> Integer
         def validate_discovery!: (Hash[String, untyped], untyped, untyped) -> void
         def secure_endpoint?: (String) -> bool
         def parse_discovery: (String?) -> Hash[String, untyped]
@@ -1195,12 +1208,10 @@
       def credentialed_headers: (Hash[String, String], untyped, untyped, String) -> Hash[String, String]
       def rebuilt_headers: (Hash[String, String], untyped, bool, Hash[Symbol, untyped]?, bool, untyped, String) -> Hash[String, String]
       def request_target_of: (String) -> String
-      def header_value: (Hash[untyped, untyped], String) -> String?
       def header_delta: (Hash[String, String], Hash[String, String]) -> Hash[Symbol, untyped]
       def apply_header_delta: (Hash[String, String], Hash[Symbol, untyped], Array[String]) -> void
       def call_info_of: (Symbol, String, String, String?) -> CallInfo
       def server_address_of: (String) -> String
-      def lower_cased_headers: (Hash[String, String]?) -> Hash[String, String]?
       def error_outcome: (untyped) -> CallOutcome
       def finish_call: (_CallObserver, CallOutcome) -> void
       def dispatch_request: (Symbol, String, Hash[String, String], untyped, ^(?bool) -> Hash[String, String], ?Hash[Symbol, untyped]) -> ApiHttpResponse

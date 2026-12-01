@@ -21,7 +21,7 @@ module {{moduleName}}
       # discovery both use it.
       #
       # @param status_code [Integer] the HTTP status code of the response
-      # @param headers [Hash{String => String}] the response headers
+      # @param headers [ResponseHeaders, Hash{String => String}, nil] the response headers
       # @param body [String, nil] the raw response body
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
@@ -97,7 +97,7 @@ module {{moduleName}}
       # failure as its +cause+.
       #
       # @param status_code [Integer] the HTTP status code of the response
-      # @param headers [Hash{String => String}, nil] the response headers
+      # @param headers [ResponseHeaders, nil] the response headers
       # @param body [String, nil] the raw response body
       # @param cause [Exception] why the body could not be decoded
       # @param request_method [String, nil] the HTTP method of the request
@@ -154,6 +154,7 @@ module {{moduleName}}
         # string, which can hold a credential.
         @request_method = @request_method.to_s.upcase unless @request_method.nil?
         @request_path = @request_path.to_s.split('?', 2).first unless @request_path.nil?
+        @response_headers = ResponseHeaders.wrap(@response_headers)
       end
 
       # Whether repeating the request can succeed: the status is 408, 409, 429 or
@@ -168,10 +169,7 @@ module {{moduleName}}
       #
       # @return [String, nil] the request id, or nil when the header is absent
       def request_id
-        return nil if response_headers.nil?
-
-        pair = response_headers.find { |name, _| name.to_s.casecmp?('x-request-id') }
-        pair&.last
+        response_headers&.get('x-request-id')
       end
 
       # Override to_s to display a friendly error message
@@ -229,11 +227,14 @@ module {{moduleName}}
       private
 
       # The response headers with every credential value replaced by +***+.
+      # Every Set-Cookie line is masked, so the masked form names the header
+      # once, whatever the number of cookies.
       #
       # @return [Hash{String => String}]
       def rendered_headers
-        headers = ::{{moduleName}}::TransportOptions.redact_headers(response_headers || {})
+        headers = ::{{moduleName}}::TransportOptions.redact_headers(response_headers.to_h)
         headers.each_key { |name| headers[name] = '***' if CREDENTIAL_RESPONSE_HEADERS.include?(name.to_s.downcase) }
+        headers['set-cookie'] = '***' unless response_headers.get_all('set-cookie').empty?
         headers
       end
 

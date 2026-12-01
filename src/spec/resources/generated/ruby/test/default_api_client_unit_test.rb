@@ -374,7 +374,7 @@ describe 'DefaultApiClientUnit' do
     response = client.send_request('GET', 'http://localhost/raw', {}, nil)
     _(response.status_code).must_equal 201
     _(response.body).must_equal 'raw-body'
-    _(response.headers['x-raw']).must_equal 'yes'
+    _(response.headers.get('x-raw')).must_equal 'yes'
     stubs.verify_stubbed_calls
   end
 
@@ -385,8 +385,8 @@ describe 'DefaultApiClientUnit' do
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     response = client.send_request('GET', 'http://localhost/names', {}, nil)
-    _(response.headers['x-mixed-case']).must_equal 'v'
-    _(response.headers.keys.grep(/[A-Z]/)).must_be_empty
+    _(response.headers.get('x-mixed-case')).must_equal 'v'
+    _(response.headers.to_h.keys.grep(/[A-Z]/)).must_be_empty
     stubs.verify_stubbed_calls
   end
 
@@ -397,7 +397,7 @@ describe 'DefaultApiClientUnit' do
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     response = client.send_request('GET', 'http://localhost/echo', {}, nil)
-    _(response.headers['x-test-header']).must_equal 'test-value'
+    _(response.headers.get('x-test-header')).must_equal 'test-value'
     stubs.verify_stubbed_calls
   end
 
@@ -462,8 +462,8 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     response = client.send_request('GET', 'http://localhost/multi-header', {}, nil)
     _(response.status_code).must_equal 200
-    _(response.headers['x-custom-value']).must_include 'val1'
-    _(response.headers['x-custom-value']).must_include 'val2'
+    _(response.headers.get('x-custom-value')).must_include 'val1'
+    _(response.headers.get('x-custom-value')).must_include 'val2'
     stubs.verify_stubbed_calls
   end
 
@@ -1407,7 +1407,7 @@ describe 'DefaultApiClientUnit' do
     # The 3xx surfaces to the caller verbatim and the redirect target is
     # never hit -- the token manager inspects/rejects the 3xx itself.
     _(resp.status_code).must_equal 308
-    _(resp.headers['location']).must_equal 'https://attacker.example.com/steal'
+    _(resp.headers.get('location')).must_equal 'https://attacker.example.com/steal'
     _(follow_up_hit).must_equal false
   end
 
@@ -2384,9 +2384,9 @@ describe 'DefaultApiClientUnit' do
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     response = client.send_request('GET', 'http://localhost/gz', {}, nil)
-    _(response.headers.key?('content-encoding')).must_equal false
-    _(response.headers.key?('content-length')).must_equal false
-    _(response.headers['x-kept']).must_equal 'yes'
+    _(response.headers.get('content-encoding')).must_be_nil
+    _(response.headers.get('content-length')).must_be_nil
+    _(response.headers.get('x-kept')).must_equal 'yes'
     stubs.verify_stubbed_calls
   end
 
@@ -2400,8 +2400,8 @@ describe 'DefaultApiClientUnit' do
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     response = client.send_request('GET', 'http://localhost/plain', {}, nil)
-    _(response.headers['content-encoding']).must_equal 'identity'
-    _(response.headers['content-length']).must_equal '11'
+    _(response.headers.get('content-encoding')).must_equal 'identity'
+    _(response.headers.get('content-length')).must_equal '11'
     stubs.verify_stubbed_calls
   end
 
@@ -2441,7 +2441,7 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     first = client.send_request('GET', 'http://localhost/first', {}, nil)
     client.send_request('GET', 'http://localhost/second', {}, nil)
-    _(first.headers['set-cookie']).must_equal 'sid=abc'
+    _(first.headers.get('set-cookie')).must_equal 'sid=abc'
     _(seen.length).must_equal 1
     _(seen.first.key?('cookie')).must_equal false
     stubs.verify_stubbed_calls
@@ -3593,7 +3593,7 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     resp = client.send_request(:GET, 'http://localhost/moved', {}, nil)
     _(resp.status_code).must_equal 302
-    _(resp.headers['location']).must_equal 'http://localhost/final'
+    _(resp.headers.get('location')).must_equal 'http://localhost/final'
   end
 
   # bhv: redirects015
@@ -3938,8 +3938,8 @@ describe 'DefaultApiClientUnit' do
 
     _(response.status_code).must_equal 200
     _(response.body).must_equal '{"ok":true}'
-    _(response.headers['x-seen-accept-encoding'].end_with?(', x-reverse')).must_equal true
-    _(response.headers.key?('content-encoding')).must_equal false
+    _(response.headers.get('x-seen-accept-encoding').end_with?(', x-reverse')).must_equal true
+    _(response.headers.get('content-encoding')).must_be_nil
     thread.join
   end
 

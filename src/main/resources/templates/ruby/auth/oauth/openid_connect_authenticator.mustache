@@ -309,15 +309,15 @@ module {{moduleName}}
 
         # Parse `Cache-Control: max-age=<seconds>` from response headers.
         #
-        # @param headers [Hash{String => String}] response headers
+        # @param headers [ResponseHeaders, nil] response headers
         # @return [Integer] the parsed max-age in seconds (at most one year), or 86400 if absent
         def parse_max_age(headers)
           return DEFAULT_DISCOVERY_MAX_AGE_SECONDS if headers.nil?
 
-          cache_control = headers.find { |k, _| k.to_s.downcase == 'cache-control' }
+          cache_control = headers.get('cache-control')
           return DEFAULT_DISCOVERY_MAX_AGE_SECONDS unless cache_control
 
-          match = cache_control[1].match(/max-age=(\d+)/i)
+          match = cache_control.match(/max-age=(\d+)/i)
           match ? [match[1].to_i, MAX_DISCOVERY_MAX_AGE_SECONDS].min : DEFAULT_DISCOVERY_MAX_AGE_SECONDS
         end
       end

@@ -262,8 +262,7 @@ module Petstore::Client
       #
       # @api private
       def self.link_header_of(headers)
-        found = headers.find { |name, _value| name.to_s.casecmp?('link') }
-        found&.last
+        headers.get('link')
       end
 
       private

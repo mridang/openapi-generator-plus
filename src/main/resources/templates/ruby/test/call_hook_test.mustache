@@ -12,7 +12,7 @@ describe {{moduleName}}::CallHook do
     )
   end
 
-  let(:outcome) { {{moduleName}}::CallOutcome.new(status_code: 200, headers: {}, error: nil) }
+  let(:outcome) { {{moduleName}}::CallOutcome.new(status_code: 200, headers: {{moduleName}}::ResponseHeaders.new, error: nil) }
 
   # bhv: hooks020
   it 'chained hooks start in order finish their observers in reverse and skip a no op hook' do
@@ -54,7 +54,7 @@ describe {{moduleName}}::CallHook do
     _(info.server_address).must_equal 'api.example.com'
     _(info).must_be :frozen?
     _(outcome.status_code).must_equal 200
-    _(outcome.headers).must_equal({})
+    _(outcome.headers.to_h).must_equal({})
     _(outcome.error).must_be_nil
     _(outcome).must_be :frozen?
   end
