@@ -2025,6 +2025,15 @@ describe {{moduleName}}::ObjectSerializer do
       _([pet.location.item0, pet.location.item1, pet.location.item2]).must_equal([1.5, 2.5, 'depot'])
       _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(pet))['location']).must_equal([1.5, 2.5, 'depot'])
     end
+
+    # bhv: serializationobject012
+    it 'a tuple declared inline in a property keeps its order and round trips' do
+      json = '{"kind":"letter","route":["depot",3]}'
+      letter = {{moduleName}}::ObjectSerializer.deserialize(json, 'Letter')
+      _(letter.route.item0).must_equal 'depot'
+      _(letter.route.item1).must_equal 3
+      _({{moduleName}}::ObjectSerializer.serialize(letter)).must_include '"route":["depot",3]'
+    end
   end
 
   # #98: OAS 3.1 type arrays become a union of their types; type null is an
