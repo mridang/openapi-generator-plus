@@ -3883,11 +3883,3 @@ PetstoreClient: struct WatchNoticesOptions
 PetstoreClient: struct WatchOrdersOptions
 PetstoreClient: struct WetFood
 PetstoreClient: typealias ErrorFactory = (Int, [String: String]?, String, String?, String?) -> ApiError
-[ForkJoinPool-1-worker-2] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - ========================================
-[ForkJoinPool-1-worker-2] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - Generator: swift-plus
-[ForkJoinPool-1-worker-2] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - Output directory: /home/runner/work/openapi-generator-plus/openapi-generator-plus/src/spec/resources/generated/swift
-[ForkJoinPool-1-worker-2] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - Test: generatedCodeShouldNotContainInlineComments()
-[ForkJoinPool-1-worker-3] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - ========================================
-[ForkJoinPool-1-worker-3] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - Generator: java-plus
-[ForkJoinPool-1-worker-3] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - Output directory: /home/runner/work/openapi-generator-plus/openapi-generator-plus/src/spec/resources/generated/java
-[ForkJoinPool-1-worker-3] INFO io.github.mridang.codegen.spec.AbstractIntegrationSpec - Test: generatedCodeShouldNotContainInlineComments()
