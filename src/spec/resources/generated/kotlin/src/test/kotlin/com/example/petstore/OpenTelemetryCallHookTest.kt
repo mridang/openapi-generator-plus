@@ -36,6 +36,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Tests for OpenTelemetryCallHook. Some tests register a global OpenTelemetry instance, so the
@@ -304,8 +305,11 @@ class OpenTelemetryCallHookTest {
     @DisplayName("the duration histogram records one value in seconds per call with the spans attributes")
     fun theDurationIsRecordedInSeconds() {
         val telemetry = Telemetry()
+        val fake = FakeClock()
         val slow =
             object : BaseApiTest.CapturingApiClient() {
+                override val clock: Clock = fake
+
                 override suspend fun sendRequest(
                     method: String,
                     url: String,
@@ -313,7 +317,7 @@ class OpenTelemetryCallHookTest {
                     body: Any?,
                     noRedirect: Boolean,
                 ): ApiHttpResponse {
-                    kotlinx.coroutines.delay(60)
+                    fake.advance(250.milliseconds)
                     return super.sendRequest(method, url, headers, body, noRedirect)
                 }
             }
@@ -322,7 +326,7 @@ class OpenTelemetryCallHookTest {
         assertEquals("s", metric.unit)
         val point = metric.histogramData.points.single()
         assertEquals(1L, point.count)
-        assertTrue(point.sum >= 0.05 && point.sum < 30.0, point.sum.toString())
+        assertEquals(0.25, point.sum)
         assertEquals(
             telemetry
                 .spans()
@@ -331,6 +335,36 @@ class OpenTelemetryCallHookTest {
                 .asMap(),
             point.attributes.asMap(),
         )
+    }
+
+    @Test
+    @Tag("clock001")
+    @DisplayName("the duration a call hook is told is the time the injected clock moved during the call")
+    fun theHookIsToldTheDurationMeasuredOnTheInjectedClock() {
+        val telemetry = Telemetry()
+        val fake = FakeClock()
+        val slow =
+            object : BaseApiTest.CapturingApiClient() {
+                override val clock: Clock = fake
+
+                override suspend fun sendRequest(
+                    method: String,
+                    url: String,
+                    headers: Map<String, String>,
+                    body: Any?,
+                    noRedirect: Boolean,
+                ): ApiHttpResponse {
+                    fake.advance(1500.milliseconds)
+                    return super.sendRequest(method, url, headers, body, noRedirect)
+                }
+            }
+        runCall(slow, OpenTelemetryCallHook.create(telemetry.sdk))
+        val point =
+            telemetry
+                .metric("http.client.request.duration")
+                .histogramData.points
+                .single()
+        assertEquals(1.5, point.sum)
     }
 
     @Test

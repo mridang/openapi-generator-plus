@@ -578,7 +578,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		}
 
 		/* A deadline spent while the credential was being obtained is a timeout: the
-		 * request never reaches the transport (misc030). */
+		 * request never reaches the transport (misc030). The budget is read from
+		 * the clock; the context also carries the budget as a real deadline. */
+		if !budgetDeadline.IsZero() && !clk.Now().Before(budgetDeadline) {
+			return "", nil, errors_pkg.NewNetworkTimeoutError("the call timed out before it was sent", context.DeadlineExceeded)
+		}
 		if deadline, ok := ctx.Deadline(); ok && !clk.Now().Before(deadline) {
 			return "", nil, errors_pkg.NewNetworkTimeoutError("the call timed out before it was sent", context.DeadlineExceeded)
 		}
@@ -596,7 +600,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if hook != nil && params.call != nil {
 			if !params.call.started {
 				info := newCallInfo(params.operationID, params.method, params.urlTemplate, requestURL)
-				if startErr := params.call.begin(ctx, hook, info, headers); startErr != nil {
+				if startErr := params.call.begin(ctx, hook, info, headers, clk); startErr != nil {
 					return "", nil, startErr
 				}
 			} else {
@@ -666,9 +670,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	}
 	if timeout > 0 && (maxRetries > 0 || callTimeout != nil) {
 		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, timeout)
+		ctx, cancel = clock.WithTimeout(ctx, clk, timeout)
 		defer cancel()
-		budgetDeadline, _ = ctx.Deadline()
+		budgetDeadline = clk.Now().Add(timeout)
 	}
 	invalidator, canReplay := effectiveAuth.(auth.AccessTokenInvalidator)
 	/* A BodySource that can be read once only is never replayed or retried: the
@@ -735,7 +739,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if err != nil {
 			attachRequestContext(err, params.method, requestPath)
 			if !streamBody && retries < maxRetries && isIdempotentMethod(params.method) && isRetryableTransportError(err) {
-				proceed, cancelErr := waitBeforeRetry(ctx, clk, jitter, retries, nil)
+				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, nil)
 				if cancelErr != nil {
 					return nil, nil, cancelErr
 				}
@@ -775,7 +779,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			continue
 		}
 		if !streamBody && retries < maxRetries && isRetryableStatus(response.StatusCode) {
-			proceed, cancelErr := waitBeforeRetry(ctx, clk, jitter, retries, response.Headers)
+			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers)
 			if cancelErr != nil {
 				return nil, nil, cancelErr
 			}
@@ -929,12 +933,12 @@ func retryDelay(retries int, headers map[string]string, now time.Time, jitter bo
 }
 
 // waitBeforeRetry sleeps the retry delay. It reports false, without waiting,
-// when the delay would outlast the context deadline, which ends the retries,
-// and returns a cancellation error when the caller cancels the context while
-// it waits.
-func waitBeforeRetry(ctx context.Context, clk clock.Clock, jitter bool, retries int, headers map[string]string) (bool, error) {
+// when the delay would outlast the budget (budgetDeadline, read from the clock;
+// zero for none), which ends the retries, and returns a cancellation error when
+// the caller cancels the context while it waits.
+func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers map[string]string) (bool, error) {
 	delay := retryDelay(retries, headers, clk.Now(), jitter)
-	if deadline, ok := ctx.Deadline(); ok && deadline.Sub(clk.Now()) <= delay {
+	if !budgetDeadline.IsZero() && budgetDeadline.Sub(clk.Now()) <= delay {
 		return false, nil
 	}
 	if err := clk.Sleep(ctx, delay); err != nil {

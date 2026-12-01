@@ -18,6 +18,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -357,6 +358,21 @@ func TestOtelHook_TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpan
 	}
 	if got, want := attributeMap(histogram.DataPoints[0].Attributes.ToSlice()), attributeMap(span.Attributes()); fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("expected the span's attributeMap %v, got %v", want, got)
+	}
+
+	// The duration the histogram records is the one the call measured on the client's
+	// clock (CallOutcome.Duration), not the real time the hook itself took.
+	timed := newOtelHarness(t, otelOkReply())
+	observer, err := timed.hook.Start(context.Background(), petstore.CallInfo{OperationID: "getPetById", Method: "GET", URLTemplate: "/pet/{petId}", ServerAddress: "example.com"}, map[string]string{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	observer.Finish(petstore.CallOutcome{StatusCode: 200, Duration: 1500 * time.Millisecond})
+
+	_, timedByName := timed.metrics(t)
+	timedHistogram := timedByName["http.client.request.duration"].Data.(metricdata.Histogram[float64])
+	if len(timedHistogram.DataPoints) != 1 || timedHistogram.DataPoints[0].Sum != 1.5 {
+		t.Errorf("expected one value of 1.5 s, got %+v", timedHistogram.DataPoints)
 	}
 }
 

@@ -2913,6 +2913,99 @@ func TestBaseApi_RetryAfterAsAnHTTPDateIsHonoured(t *testing.T) {
 	}
 }
 
+// The Retry-After date is read on the injected clock, not the wall clock: the
+// clock is set in 2001, so the wall clock would put the date long in the past.
+// bhv: clock007
+func TestBaseApi_ARetryAfterDateIsCountedOnTheInjectedClockNotTheWallClock(t *testing.T) {
+	t.Parallel()
+	clk := newSleepRecordingClock()
+	clk.now = time.Unix(1_000_000_000, 0)
+	date := clk.Now().Add(2 * time.Second).UTC().Format(http.TimeFormat)
+	srv := newScriptedServer(t, scriptedReply{status: 503, retryAfter: date}, scriptedReply{status: 200})
+	api := clockedRetryApi(t, srv, nil, clk)
+
+	if err := addPetVia(api); err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+	if got, want := clk.sleeps(), []time.Duration{2 * time.Second}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected to wait 2 s counted on the injected clock, waited %v", got)
+	}
+}
+
+// The retry budget is decided on the injected clock: the first backoff fits in
+// the 1.2 s budget, the second (one second) does not, so the 503 is returned.
+// bhv: clock005
+func TestBaseApi_TheRetryBudgetIsMeasuredOnTheInjectedClock(t *testing.T) {
+	t.Parallel()
+	srv := newScriptedServer(t, scriptedReply{status: 503})
+	timeout := 1200
+	clk := newSleepRecordingClock()
+	api := clockedRetryApi(t, srv, func(b *{{packageName}}.TransportOptionsBuilder) { b.MaxRetries(10).Timeout(&timeout).Jitter(false) }, clk)
+
+	var serverErr *apierrors.ServerError
+	if err := addPetVia(api); !errors.As(err, &serverErr) {
+		t.Fatalf("expected the last 503 to be returned, got %T: %v", err, err)
+	}
+	if got := srv.hits.Load(); got != 2 {
+		t.Errorf("expected 2 requests before the budget ran out, got %d", got)
+	}
+	if got, want := clk.sleeps(), []time.Duration{500 * time.Millisecond}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected only the first 500 ms backoff before the budget ran out, waited %v", got)
+	}
+}
+
+// clockDurationHook records the duration that every call reports to its observer.
+type clockDurationHook struct {
+	mu        sync.Mutex
+	durations []time.Duration
+}
+
+func (h *clockDurationHook) Start(_ context.Context, _ {{packageName}}.CallInfo, _ map[string]string) ({{packageName}}.CallObserver, error) {
+	return clockDurationObserver{hook: h}, nil
+}
+
+func (h *clockDurationHook) recorded() []time.Duration {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return append([]time.Duration(nil), h.durations...)
+}
+
+type clockDurationObserver struct {
+	hook *clockDurationHook
+}
+
+func (o clockDurationObserver) Finish(outcome {{packageName}}.CallOutcome) {
+	o.hook.mu.Lock()
+	defer o.hook.mu.Unlock()
+	o.hook.durations = append(o.hook.durations, outcome.Duration)
+}
+
+// The duration a call hook is told is the time the call took on the injected
+// clock, here the 500 ms backoff before the retry that succeeds.
+// bhv: clock001
+func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T) {
+	t.Parallel()
+	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})
+	clk := newSleepRecordingClock()
+	hook := &clockDurationHook{}
+	transport, err := {{packageName}}.NewTransportOptionsBuilder().Jitter(false).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client, err := {{packageName}}.New{{clientClassName}}WithCredentials(srv.URL, {{packageName}}.Credentials{}, transport, {{packageName}}.WithClock(clk), {{packageName}}.WithCallHook(hook))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+
+	if err := addPetVia(client.PetApi()); err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+	if got, want := hook.recorded(), []time.Duration{500 * time.Millisecond}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected the hook to be told a 500 ms call, got %v", got)
+	}
+}
+
 // bhv: retries025
 func TestBaseApi_TheRetriesNeverExtendTheEndToEndTimeout(t *testing.T) {
 	t.Parallel()

@@ -1326,6 +1326,86 @@ import FoundationNetworking
         #expect(server.hits == 1, "a stalled body is not retried")
     }
 
+    /* The idle timeout of a stalled body is measured and waited on the client's clock: the clock moves on past the timeout and the body is cut off. */
+    // bhv: clock004
+    @Test("the idle timeout of a stalled body is waited on the client's clock")
+    func testTheIdleTimeoutOfAStalledBodyIsWaitedOnTheClientsClock() async throws {
+        let server = try RawServer { connection, _, _ in
+            connection.head(200, "Transfer-Encoding: chunked")
+            connection.chunk("ab")
+            connection.server.awaitRelease()
+        }
+        defer { server.stop() }
+        let clock = ManualClock()
+        let client = try DefaultApiClient(
+            transportOptions: try TransportOptionsBuilder().idleTimeout(300).clock(clock).build())
+        let stream = ByteStream(response: try await open(server, client: client))
+        var iterator = stream.makeAsyncIterator()
+        #expect(text(try await take(2, from: &iterator)) == "ab")
+        let error = await #expect(throws: NetworkTimeoutError.self) {
+            _ = try await iterator.next()
+        }
+        #expect(error?.statusCode == 0)
+        #expect(clock.uptime() >= .milliseconds(300))
+        #expect(server.hits == 1, "a stalled body is not retried")
+    }
+
+    /* The call timeout is waited on the client's clock: a server that holds the headers for a 60 second budget fails the call at once when the injected clock is moved past the budget. */
+    // bhv: clock002
+    @Test("the call timeout ends a call once the injected clock passes it")
+    func testTheCallTimeoutEndsACallOnceTheInjectedClockPassesIt() async throws {
+        let server = try RawServer { connection, _, _ in connection.server.awaitRelease() }
+        defer { server.stop() }
+        let client = try DefaultApiClient(
+            transportOptions: try TransportOptionsBuilder().timeout(60000).maxRetries(0).clock(ManualClock()).build())
+        let started = Date()
+        let error = await #expect(throws: NetworkTimeoutError.self) {
+            _ = try await client.sendRequest(
+                method: "GET", url: server.url("/items/blob"), headers: [:], body: nil,
+                noRedirect: false, refreshHeaders: nil, timeout: nil, maxRetries: 0)
+        }
+        #expect(error?.statusCode == 0)
+        #expect(Date().timeIntervalSince(started) < 5, "the 60 second budget ended on the fake clock, not on the wall clock")
+    }
+
+    /* A call that answers before the injected clock passes its timeout is not cancelled and gets its response. */
+    // bhv: clock003
+    @Test("a call that finishes before the injected clock passes its timeout is not cancelled")
+    func testACallThatFinishesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled() async throws {
+        let clock = ManualClock()
+        let (client, origin) = try makeClient(
+            transport: try TransportOptionsBuilder().timeout(5000).maxRetries(0).clock(clock).build()
+        ) { _ in (Data("{}".utf8), 200, [:]) }
+        let response = try await client.sendRequest(
+            method: "GET", url: origin + "/quick", headers: [:], body: nil)
+        #expect(response.statusCode == 200)
+        #expect(clock.uptime() < .seconds(5), "the fake clock never passed the timeout")
+    }
+
+    /* The response header deadline of a streamed call is read on the injected clock: after a 503 wait moves the clock one
+       second, the header wait of the retry gets only the half second left of the 1.5 second budget. */
+    // bhv: clock006
+    @Test("the response header deadline of a streamed call is read on the injected clock")
+    func testTheResponseHeaderDeadlineOfAStreamedCallIsReadOnTheInjectedClock() async throws {
+        let server = try RawServer { connection, hit, _ in
+            if hit == 1 {
+                connection.head(503, "Retry-After: 1", "Content-Length: 0")
+                return
+            }
+            connection.server.awaitRelease()
+        }
+        defer { server.stop() }
+        let clock = SleepRecordingClock()
+        let client = try DefaultApiClient(
+            transportOptions: try TransportOptionsBuilder().timeout(1500).clock(clock).build())
+        let started = Date()
+        await #expect(throws: NetworkTimeoutError.self) {
+            _ = try await open(server, client: client)
+        }
+        #expect(clock.sleeps == [.seconds(1)])
+        #expect(Date().timeIntervalSince(started) < 1.4, "the retry waited on the 0.5 second left on the clock, not the full budget")
+    }
+
     /* A connection reset in the middle of the body raises a network error and the default retries do not apply to it. */
     // bhv: streaming012
     @Test("a connection reset in the middle of the body raises a network error and is not retried")
@@ -2609,6 +2689,42 @@ import FoundationNetworking
         #expect(response.statusCode == 200)
         #expect(calls == 2)
         #expect(clock.sleeps == [.seconds(1)])
+    }
+
+    /* The retry budget is read on the injected clock: the first 1 second wait moves the clock on, so the second 1 second
+       wait would pass the 1.5 second budget and the last 503 is returned without another request. */
+    // bhv: clock005
+    @Test("the retry budget ends a call once the injected clock passes it")
+    func testTheRetryBudgetEndsACallOnceTheInjectedClockPassesIt() async throws {
+        var calls = 0
+        let clock = SleepRecordingClock()
+        let (client, origin) = try retryClient(timeout: 1500, clock: clock) { _ in
+            calls += 1
+            return (Data(), 503, ["Retry-After": "1"])
+        }
+        let response = try await client.sendRequest(
+            method: "GET", url: origin + "/retry-budget", headers: [:], body: nil)
+        #expect(response.statusCode == 503)
+        #expect(calls == 2)
+        #expect(clock.sleeps == [.seconds(1)])
+    }
+
+    /* A Retry-After given as an HTTP date is counted from the injected clock's wall time: a date two seconds after it is a two second wait. */
+    // bhv: clock007
+    @Test("a retry after given as an HTTP date is counted on the injected clock")
+    func testARetryAfterGivenAsAnHTTPDateIsCountedOnTheInjectedClock() async throws {
+        var calls = 0
+        let clock = SleepRecordingClock()
+        let (client, origin) = try retryClient(clock: clock) { _ in
+            calls += 1
+            return calls < 2
+                ? (Data(), 503, ["Retry-After": "Tue, 14 Nov 2023 22:13:22 GMT"])
+                : (Data("{}".utf8), 200, [:])
+        }
+        let response = try await client.sendRequest(
+            method: "GET", url: origin + "/retry-date", headers: [:], body: nil)
+        #expect(response.statusCode == 200)
+        #expect(clock.sleeps == [.seconds(2)])
     }
 
     /* Cancelling the caller while the retry wait runs ends the call at once, with no second request. */

@@ -10,6 +10,8 @@ import 'package:http/testing.dart';
 import 'package:opentelemetry/sdk.dart' as otel_sdk;
 import 'package:test/test.dart';
 import 'package:petstore_client/src/api/base_api.dart';
+
+import 'fake_clock.dart';
 import 'package:opentelemetry/api.dart' as otel;
 import 'package:petstore_client/petstore_client.dart';
 
@@ -70,17 +72,16 @@ class OpenTelemetryCallHook implements CallHook {
         headers[name] = value;
       }
     });
-    return _SpanObserver(this, span, attributes, Stopwatch()..start());
+    return _SpanObserver(this, span, attributes);
   }
 }
 
 class _SpanObserver implements CallObserver {
-  _SpanObserver(this._hook, this._span, this._attributes, this._clock);
+  _SpanObserver(this._hook, this._span, this._attributes);
 
   final OpenTelemetryCallHook _hook;
   final otel.Span _span;
   final List<otel.Attribute> _attributes;
-  final Stopwatch _clock;
 
   @override
   void finish(CallOutcome outcome) {
@@ -98,7 +99,7 @@ class _SpanObserver implements CallObserver {
     _span.setAttributes(attributes);
     _span.end();
     _hook.onRequest?.call(attributes);
-    _hook.onDuration?.call(_clock.elapsedMicroseconds / 1e6, attributes);
+    _hook.onDuration?.call(outcome.elapsed.inMicroseconds / 1e6, attributes);
   }
 
   static String? _errorType(CallOutcome outcome) {
@@ -327,6 +328,15 @@ void main() {
           setup.durations.single.$2.map((a) => a.key).toSet(),
           equals(setup.counts.single.map((a) => a.key).toSet()),
         );
+
+        final clocked = _Setup(
+          clock: FakeClock(),
+          answerAfter: const Duration(milliseconds: 250),
+        );
+
+        await clocked.call();
+
+        expect(clocked.durations.single.$1, equals(0.25));
       },
     );
 
@@ -428,8 +438,13 @@ void main() {
 /// finished span in memory, and to a transport that answers with the given
 /// statuses in turn.
 class _Setup {
-  _Setup({int status = 200, List<int>? statuses, int maxRetries = 2})
-    : _statuses = statuses ?? [status] {
+  _Setup({
+    int status = 200,
+    List<int>? statuses,
+    int maxRetries = 2,
+    this.clock,
+    this.answerAfter = Duration.zero,
+  }) : _statuses = statuses ?? [status] {
     provider = otel_sdk.TracerProviderBase(
       processors: [otel_sdk.SimpleSpanProcessor(exporter)],
     );
@@ -443,6 +458,7 @@ class _Setup {
     _api = _Api(
       MockClient((request) async {
         sentHeaders.add(Map<String, String>.of(request.headers));
+        clock?.advance(answerAfter);
         final next = _statuses.length > 1
             ? _statuses.removeAt(0)
             : _statuses.first;
@@ -454,8 +470,15 @@ class _Setup {
       }),
       hook,
       maxRetries: maxRetries,
+      clock: clock ?? const SystemClock(),
     );
   }
+
+  /// The clock the client measures the call with, when the test moves it.
+  final FakeClock? clock;
+
+  /// How far the transport moves [clock] before it answers.
+  final Duration answerAfter;
 
   final List<int> _statuses;
 
@@ -497,19 +520,24 @@ class _Setup {
 }
 
 class _Api extends BaseApi {
-  _Api(http.Client transport, CallHook hook, {int maxRetries = 2})
-    : super(
-        apiClient: DefaultApiClient(
-          transportOptions: TransportOptionsBuilder()
-              .httpClient(transport)
-              .maxRetries(maxRetries)
-              .build(),
-        ),
-        config: ConfigurationBuilder()
-            .baseUrl('https://api.example.com')
-            .callHook(hook)
-            .build(),
-      );
+  _Api(
+    http.Client transport,
+    CallHook hook, {
+    int maxRetries = 2,
+    Clock clock = const SystemClock(),
+  }) : super(
+         apiClient: DefaultApiClient(
+           transportOptions: TransportOptionsBuilder()
+               .httpClient(transport)
+               .maxRetries(maxRetries)
+               .build(),
+           clock: clock,
+         ),
+         config: ConfigurationBuilder()
+             .baseUrl('https://api.example.com')
+             .callHook(hook)
+             .build(),
+       );
 
   @override
   Future<void> sleepBeforeRetry(Duration delay) async {}

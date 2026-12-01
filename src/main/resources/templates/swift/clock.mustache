@@ -6,7 +6,7 @@ import Foundation
 /// A clock gives the wall-clock time (token expiry, the `exp` of an id_token, the date of a
 /// `Retry-After` header), the uptime (deadlines, the lifetime of a cached token and of OpenID
 /// discovery metadata; it never goes backwards when the wall clock is set) and a sleep (retry
-/// backoff, the reconnect delay of an event stream, device flow polling). Pass an implementation
+/// backoff, the reconnect delay of an event stream, the idle timeout of a streamed body, device flow polling). Pass an implementation
 /// to ``TransportOptionsBuilder/clock(_:)``; the default is ``SystemClock``, read as `.system`.
 /// Tests pass a clock they move forward themselves, so nothing waits on the real time.
 public protocol SDKClock: Sendable {
@@ -18,6 +18,33 @@ public protocol SDKClock: Sendable {
 
     /// Suspends for `duration` on this clock.
     func sleep(for duration: Duration) async throws
+}
+
+/// A clock a test moves forward itself. A transport deadline waits on it through ``deadline(after:)``
+/// rather than through ``SDKClock/sleep(for:)``, so the wait is never recorded as a retry sleep.
+protocol DeadlineClock: SDKClock {
+    /// Suspends until `duration` has passed on this clock, for a transport deadline.
+    func deadline(after duration: Duration) async throws
+}
+
+extension SDKClock {
+    /// Waits `seconds` for a transport watchdog. A ``DeadlineClock`` is waited on through its
+    /// deadline; any other clock, and one whose deadline returns without time passing on it, is
+    /// waited on in real time for what is left, so the watchdog always ends.
+    func awaitTransportDeadline(_ seconds: TimeInterval) async {
+        let wait = Duration.seconds(max(seconds, 0))
+        guard let fake = self as? DeadlineClock else {
+            try? await Task.sleep(for: wait)
+            return
+        }
+        let realStart = ContinuousClock.now
+        let before = fake.uptime()
+        try? await fake.deadline(after: wait)
+        let realWaited = realStart.duration(to: ContinuousClock.now)
+        if fake.uptime() == before, realWaited < wait {
+            try? await Task.sleep(for: wait - realWaited)
+        }
+    }
 }
 
 /// The system clock: `Date()` for the wall-clock time, the monotonic clock for the uptime and

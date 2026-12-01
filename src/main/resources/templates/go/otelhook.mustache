@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"strconv"
-	"time"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -99,7 +98,6 @@ func New(options ...Option) *Hook {
 // Start starts the span, writes the traceparent header and returns the observer
 // that ends the span and records the metrics.
 func (h *Hook) Start(ctx context.Context, info {{packageName}}.CallInfo, headers map[string]string) ({{packageName}}.CallObserver, error) {
-	started := time.Now()
 	spanContext, span := h.tracer.Start(ctx, info.OperationID,
 		trace.WithSpanKind(trace.SpanKindClient),
 		trace.WithAttributes(requestAttributes(info)...))
@@ -108,20 +106,20 @@ func (h *Hook) Start(ctx context.Context, info {{packageName}}.CallInfo, headers
 		propagator = otel.GetTextMapPropagator()
 	}
 	propagator.Inject(spanContext, propagation.MapCarrier(headers))
-	return &observer{hook: h, ctx: ctx, info: info, span: span, started: started}, nil
+	return &observer{hook: h, ctx: ctx, info: info, span: span}, nil
 }
 
 // observer keeps the caller's context so the metrics are recorded in it, the
 // way the other SDKs record them in the ambient context of the call.
 type observer struct {
-	hook    *Hook
-	ctx     context.Context
-	info    {{packageName}}.CallInfo
-	span    trace.Span
-	started time.Time
+	hook *Hook
+	ctx  context.Context
+	info {{packageName}}.CallInfo
+	span trace.Span
 }
 
-// Finish ends the span and records the count and the duration.
+// Finish ends the span and records the count and the duration. The duration is
+// the one the call measured on the clock of the client (CallOutcome.Duration).
 func (o *observer) Finish(outcome {{packageName}}.CallOutcome) {
 	attributes := requestAttributes(o.info)
 	if outcome.StatusCode > 0 {
@@ -139,7 +137,7 @@ func (o *observer) Finish(outcome {{packageName}}.CallOutcome) {
 	}
 	set := metric.WithAttributes(attributes...)
 	o.hook.count.Add(ctx, 1, set)
-	o.hook.duration.Record(ctx, time.Since(o.started).Seconds(), set)
+	o.hook.duration.Record(ctx, outcome.Duration.Seconds(), set)
 }
 
 func requestAttributes(info {{packageName}}.CallInfo) []attribute.KeyValue {

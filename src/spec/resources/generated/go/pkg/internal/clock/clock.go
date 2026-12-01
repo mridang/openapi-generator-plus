@@ -14,6 +14,7 @@ package clock
 
 import (
 	"context"
+	"sync"
 	"time"
 )
 
@@ -24,6 +25,16 @@ type Clock interface {
 	Now() time.Time
 	Since(t time.Time) time.Duration
 	Sleep(ctx context.Context, d time.Duration) error
+}
+
+// Timer is implemented by a clock that can also fire a function once a duration
+// has passed on it. The SDK's deadlines and idle watchdogs use it when the clock
+// has one, so they move with the clock; a clock without it leaves them to the
+// system timer.
+type Timer interface {
+	// AfterFunc calls f in its own goroutine once d has passed on the clock. The
+	// returned stop function cancels that call and reports whether it did.
+	AfterFunc(d time.Duration, f func()) (stop func() bool)
 }
 
 // System is the system clock: time.Now, time.Since and a timer.
@@ -45,4 +56,76 @@ func (System) Sleep(ctx context.Context, d time.Duration) error {
 	case <-ctx.Done():
 		return ctx.Err()
 	}
+}
+
+// AfterFunc is time.AfterFunc: f runs once d has passed in real time.
+func (System) AfterFunc(d time.Duration, f func()) (stop func() bool) {
+	return time.AfterFunc(d, f).Stop
+}
+
+// AfterFunc calls f in its own goroutine once d has passed on clk, unless the
+// returned stop function is called first; stop reports whether it stopped f.
+func AfterFunc(clk Clock, d time.Duration, f func()) (stop func() bool) {
+	if timer, ok := clk.(Timer); ok {
+		return timer.AfterFunc(d, f)
+	}
+	return System{}.AfterFunc(d, f)
+}
+
+// WithTimeout is context.WithTimeout on clk. The returned context is done with
+// context.DeadlineExceeded once d has passed on the clock, or with the parent's
+// error when the parent ends first. Its Deadline is the real one that
+// context.WithTimeout(parent, d) sets: the transport still gets a deadline that
+// the standard library and the system timer enforce on real I/O, as a backstop,
+// while the clock decides when the budget has passed.
+func WithTimeout(parent context.Context, clk Clock, d time.Duration) (context.Context, context.CancelFunc) {
+	bounded, cancelBounded := context.WithTimeout(parent, d)
+	ctx := &timeoutContext{Context: bounded, done: make(chan struct{})}
+	stop := AfterFunc(clk, d, func() { ctx.finish(context.DeadlineExceeded) })
+	go func() {
+		select {
+		case <-bounded.Done():
+			ctx.finish(bounded.Err())
+		case <-ctx.done:
+		}
+	}()
+	return ctx, func() {
+		ctx.finish(context.Canceled)
+		stop()
+		cancelBounded()
+	}
+}
+
+// timeoutContext is the context WithTimeout returns: values, the deadline and
+// the parent's cancellation come from the context it wraps, and the done state
+// is also set by the clock.
+type timeoutContext struct {
+	context.Context
+	done chan struct{}
+	once sync.Once
+	mu   sync.Mutex
+	err  error
+}
+
+// Deadline returns the deadline WithTimeout set, or the parent's if it is earlier.
+func (c *timeoutContext) Deadline() (time.Time, bool) { return c.Context.Deadline() }
+
+// Done is closed when the context ends.
+func (c *timeoutContext) Done() <-chan struct{} { return c.done }
+
+// Err returns nil until the context ends, then why it ended.
+func (c *timeoutContext) Err() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.err
+}
+
+// finish ends the context with err, once.
+func (c *timeoutContext) finish(err error) {
+	c.once.Do(func() {
+		c.mu.Lock()
+		c.err = err
+		c.mu.Unlock()
+		close(c.done)
+	})
 }

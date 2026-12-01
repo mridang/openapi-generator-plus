@@ -362,7 +362,7 @@
 @type PetstoreClient.ByteStream.t() :: %PetstoreClient.ByteStream{closer: (-> :ok), counters: :atomics.atomics_ref(), headers: %{optional(String.t()) => String.t()}, source: Enumerable.t(), status_code: integer()}
 @type PetstoreClient.CallHook.headers() :: %{optional(String.t()) => String.t()}
 @type PetstoreClient.CallHook.t() :: module() | {module(), term()}
-@type PetstoreClient.CallInfo.t() :: %PetstoreClient.CallInfo{method: String.t(), operation_id: String.t(), server_address: String.t(), url: String.t(), url_template: String.t()}
+@type PetstoreClient.CallInfo.t() :: %PetstoreClient.CallInfo{clock: module(), method: String.t(), operation_id: String.t(), server_address: String.t(), url: String.t(), url_template: String.t()}
 @type PetstoreClient.CallOutcome.t() :: %PetstoreClient.CallOutcome{error: Exception.t() | {:exit, term()} | {:throw, term()} | nil, headers: %{optional(String.t()) => String.t()} | nil, status_code: non_neg_integer()}
 @type PetstoreClient.CancellationToken.t() :: %PetstoreClient.CancellationToken{ref: :atomics.atomics_ref()}
 @type PetstoreClient.Client.t() :: %PetstoreClient.Client{api_client: PetstoreClient.DefaultApiClient.t(), authenticator: term() | nil, pet: PetstoreClient.Api.PetApi.t(), problems: PetstoreClient.Api.ProblemsApi.t(), schemes: %{optional(String.t()) => term()}, store: PetstoreClient.Api.StoreApi.t()}
@@ -1914,7 +1914,7 @@ defstruct PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator [:client_auth_me
 defstruct PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator [:api_client, :client_id, :client_secret, :delegate, :discovery_cache, :discovery_expiry, :host, :openid_connect_url, :redirect_uri, :scopes]
 defstruct PetstoreClient.BodySource [:kind, :length, :replayable, :source]
 defstruct PetstoreClient.ByteStream [:closer, :counters, :headers, :source, :status_code]
-defstruct PetstoreClient.CallInfo [:method, :operation_id, :server_address, :url, :url_template]
+defstruct PetstoreClient.CallInfo [:clock, :method, :operation_id, :server_address, :url, :url_template]
 defstruct PetstoreClient.CallOutcome [:error, :headers, :status_code]
 defstruct PetstoreClient.CancellationToken [:ref]
 defstruct PetstoreClient.Client [:api_client, :authenticator, :pet, :problems, :schemes, :store]

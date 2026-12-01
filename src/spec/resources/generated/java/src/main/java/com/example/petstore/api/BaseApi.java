@@ -916,7 +916,8 @@ public abstract class BaseApi {
                   method.toUpperCase(java.util.Locale.ROOT),
                   urlTemplate,
                   stripQueryAndFragment(urlWithoutQuery),
-                  serverAddressOf(urlWithoutQuery)),
+                  serverAddressOf(urlWithoutQuery),
+                  apiClient.clock()),
               headers);
     }
     if (observer == null) {

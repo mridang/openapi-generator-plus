@@ -77,31 +77,32 @@ interface StreamLife {
 }
 
 /**
- * The timer of the header phase of a streaming call: it aborts the request
- * with a `TimeoutError` unless {@link stop} is called first, which the client
- * does as soon as the response headers are accepted.
+ * A timer on the client's clock that aborts a request with a `TimeoutError`
+ * unless {@link stop} is called first. A buffered call stops it when the call
+ * ends; a streaming call stops it as soon as the response headers are accepted.
  */
-class HeaderDeadline {
+class Deadline {
   readonly signal: AbortSignal | undefined;
-  private readonly timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly cancel: (() => void) | undefined;
 
-  constructor(timeout: number | null) {
+  constructor(timeout: number | null, clock: Clock) {
     if (timeout == null) {
       this.signal = undefined;
+      this.cancel = undefined;
       return;
     }
     const controller = new AbortController();
     this.signal = controller.signal;
-    this.timer = setTimeout(() => {
+    this.cancel = clock.schedule(timeout, () => {
       controller.abort(
         new DOMException("The operation timed out.", "TimeoutError"),
       );
-    }, timeout);
+    });
   }
 
   /** Disarms the timer; the request is never timed out after this. */
   stop(): void {
-    clearTimeout(this.timer);
+    this.cancel?.();
   }
 }
 
@@ -224,7 +225,7 @@ export abstract class AbstractApiClient implements ApiClient {
   /**
    * Classify a failure raised by `fetch` or by the response body read.
    *
-   * The `AbortSignal.timeout` signal rejects with a `DOMException` named
+   * The deadline signal of a call rejects with a `DOMException` named
    * `TimeoutError`, and undici reports its own connect / headers / body
    * timeouts as a `TypeError` whose cause carries a `UND_ERR_*_TIMEOUT` code:
    * both are a {@link NetworkTimeoutError}. Any other `TypeError` means no
@@ -512,17 +513,28 @@ export abstract class AbstractApiClient implements ApiClient {
       options?.timeout !== undefined
         ? options.timeout
         : this.transportOptions.timeout;
-    const deadline = timeout != null ? AbortSignal.timeout(timeout) : undefined;
-    return this.withRetries(
-      method,
-      headers,
-      body,
-      options,
-      timeout,
-      deadline,
-      (attemptHeaders) =>
-        this.sendOnce(method, url, attemptHeaders, body, options, deadline),
-    );
+    const deadline = new Deadline(timeout, this.clock);
+    try {
+      return await this.withRetries(
+        method,
+        headers,
+        body,
+        options,
+        timeout,
+        deadline.signal,
+        (attemptHeaders) =>
+          this.sendOnce(
+            method,
+            url,
+            attemptHeaders,
+            body,
+            options,
+            deadline.signal,
+          ),
+      );
+    } finally {
+      deadline.stop();
+    }
   }
 
   /**
@@ -689,7 +701,7 @@ export abstract class AbstractApiClient implements ApiClient {
       options?.idleTimeout !== undefined
         ? options.idleTimeout
         : this.transportOptions.idleTimeout;
-    const header = new HeaderDeadline(timeout);
+    const header = new Deadline(timeout, this.clock);
     let response: ApiStreamResponse;
     try {
       response = await this.withRetries(
@@ -839,6 +851,7 @@ export abstract class AbstractApiClient implements ApiClient {
             result = await AbstractApiClient.readWithIdle(
               reader,
               ctx.idleTimeout,
+              this.clock,
               () => {
                 idle = true;
                 attempt.abort();
@@ -891,23 +904,24 @@ export abstract class AbstractApiClient implements ApiClient {
   private static readWithIdle(
     reader: ReadableStreamDefaultReader<Uint8Array>,
     idleTimeout: number | null,
+    clock: Clock,
     onIdle: () => void,
   ): Promise<BodyReadResult> {
     if (idleTimeout == null || idleTimeout <= 0) {
       return reader.read();
     }
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
+      const cancel = clock.schedule(idleTimeout, () => {
         onIdle();
         reject(new Error("idle timeout"));
-      }, idleTimeout);
+      });
       reader.read().then(
         (result) => {
-          clearTimeout(timer);
+          cancel();
           resolve(result);
         },
         (error: unknown) => {
-          clearTimeout(timer);
+          cancel();
           reject(error);
         },
       );

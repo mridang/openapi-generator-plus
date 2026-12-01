@@ -8,7 +8,6 @@
  */
 
 use std::collections::HashMap;
-use std::time::Instant;
 
 use opentelemetry::global::BoxedTracer;
 use opentelemetry::metrics::{Counter, Histogram, Meter, MeterProvider};
@@ -150,7 +149,6 @@ impl CallHook for OpenTelemetryCallHook {
             attributes,
             counter: self.counter.clone(),
             duration: self.duration.clone(),
-            started: Instant::now(),
         }))
     }
 }
@@ -160,12 +158,12 @@ struct Observer {
     attributes: Vec<KeyValue>,
     counter: Counter<u64>,
     duration: Histogram<f64>,
-    started: Instant,
 }
 
 impl CallObserver for Observer {
     fn finish(self: Box<Self>, outcome: &CallOutcome<'_>) {
-        let elapsed = self.started.elapsed().as_secs_f64();
+        /* The duration is the one the call reports, measured on the client's clock. */
+        let elapsed = outcome.elapsed.as_secs_f64();
         let mut attributes = self.attributes.clone();
         if outcome.status_code != 0 {
             attributes.push(KeyValue::new(
@@ -227,6 +225,7 @@ mod tests {
     use crate::api_client::{ApiClient, RequestBody};
     use crate::api_http_response::ApiHttpResponse;
     use crate::call_hook::CallScope;
+    use crate::clock::{Clock, SystemClock};
     use crate::errors::ApiError;
     use crate::ConfigurationBuilder;
     use opentelemetry::trace::Span as _;
@@ -289,6 +288,7 @@ mod tests {
                 Some(&response_headers)
             },
             error,
+            elapsed: std::time::Duration::ZERO,
         });
         headers
     }
@@ -549,6 +549,7 @@ mod tests {
                 status_code: 200,
                 headers: None,
                 error: None,
+                elapsed: std::time::Duration::ZERO,
             });
         }
 
@@ -625,6 +626,25 @@ mod tests {
             durations[0].sum
         );
         assert_eq!(attributes(&finished(&h)[0]), durations[0].attributes);
+
+        let h2 = harness();
+        let mut headers = HashMap::new();
+        let observer = h2.hook.start(&info(), &mut headers).expect("an observer");
+        observer.finish(&CallOutcome {
+            status_code: 200,
+            headers: None,
+            error: None,
+            elapsed: std::time::Duration::from_millis(250),
+        });
+        let clock_durations: Vec<_> = points(&h2)
+            .into_iter()
+            .filter(|p| p.name == "http.client.request.duration")
+            .collect();
+        assert_eq!(1, clock_durations.len());
+        assert_eq!(
+            0.25, clock_durations[0].sum,
+            "the duration is the time the call reports"
+        );
     }
 
     #[test]
@@ -660,6 +680,7 @@ mod tests {
                 status_code: 200,
                 headers: None,
                 error: None,
+                elapsed: std::time::Duration::ZERO,
             });
         assert!(
             finished(&h).is_empty(),
@@ -716,7 +737,8 @@ mod tests {
         let dropped = harness();
         let hook: Arc<dyn CallHook> = dropped.hook.clone();
         let mut scope = CallScope::new();
-        scope.begin(Some(&hook), &mut HashMap::new(), info);
+        let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+        scope.begin(Some(&hook), &mut HashMap::new(), &clock, info);
         drop(scope);
         assert_eq!(1, finished(&dropped).len());
         assert_eq!(

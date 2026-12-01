@@ -3757,6 +3757,100 @@ test('a Retry After header given as an HTTP date is honoured as the time left un
     expect($client->pauses[0])->toBeGreaterThan(25.0)->toBeLessThanOrEqual(30.0);
 })->group('retries050');
 
+test('a Retry After HTTP date is counted on the injected clock', function (): void {
+    $clock = new FakeClock(1000.0);
+    /** @var \ArrayObject<int, string> $log */
+    $log = new \ArrayObject();
+    $date = gmdate('D, d M Y H:i:s', 1030) . ' GMT';
+    $options = TransportOptions::builder()->clock($clock)->maxRetries(1)->timeout(null)->build();
+    $client = retryTestClient([[503, ['Retry-After' => $date]], 200], $options, $log);
+
+    $client->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
+
+    expect($client->pauses)->toBe([30.0]);
+})->group('clock007');
+
+test('the retry budget ends the call once the injected clock passes it', function (): void {
+    $clock = new FakeClock(1000.0);
+    $sent = 0;
+    $mock = new MockHttpClient(function () use ($clock, &$sent): MockResponse {
+        $sent++;
+        $clock->advance(2);
+
+        return new MockResponse('{}', ['http_code' => 503]);
+    });
+    $options = TransportOptions::builder()->clock($clock)->timeout(2000)->maxRetries(3)->build();
+    $client = new StubbedDefaultApiClient($mock, $options);
+
+    $response = $client->sendWithRetries('GET', 'http://example.com/flaky', static fn (): array => [], null);
+
+    expect($response->statusCode)->toBe(503);
+    expect($sent)->toBe(1);
+    expect($client->pauses)->toBe([]);
+})->group('clock005');
+
+test('a call timeout ends the call once the injected clock passes it', function (): void {
+    $clock = new FakeClock(1000.0);
+    $sent = 0;
+    $mock = new MockHttpClient(function () use ($clock, &$sent): MockResponse {
+        $sent++;
+        $clock->advance(2);
+
+        return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'http://example.com/next']]);
+    });
+    $client = new StubbedDefaultApiClient($mock, TransportOptions::builder()->clock($clock)->timeout(2000)->build());
+
+    expect(fn (): mixed => $client->sendRequest('GET', 'http://example.com/start', [], null))
+        ->toThrow(NetworkTimeoutException::class);
+    expect($sent)->toBe(1);
+
+    $cancelClock = new FakeClock(1000.0);
+    $token = new CancellationToken();
+    CancellationScope::cancelAfter($token, 2000, $cancelClock);
+
+    $cancelClock->advance(1);
+    expect($token->isCancelled())->toBeFalse();
+    $cancelClock->advance(1);
+    expect($token->isCancelled())->toBeTrue();
+})->group('clock002');
+
+test('a call that finishes before the injected clock passes its timeout is not cancelled', function (): void {
+    $clock = new FakeClock(1000.0);
+    $sent = 0;
+    $mock = new MockHttpClient(function () use ($clock, &$sent): MockResponse {
+        $sent++;
+        if ($sent === 1) {
+            $clock->advance(1);
+
+            return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'http://example.com/next']]);
+        }
+
+        return new MockResponse('{}', ['http_code' => 200, 'response_headers' => ['Content-Type' => 'application/json']]);
+    });
+    $client = new StubbedDefaultApiClient($mock, TransportOptions::builder()->clock($clock)->timeout(2000)->build());
+
+    $response = $client->sendRequest('GET', 'http://example.com/start', [], null);
+
+    expect($response->statusCode)->toBe(200);
+    expect($sent)->toBe(2);
+})->group('clock003');
+
+test('the header deadline of a streamed call ends it once the injected clock passes it', function (): void {
+    $clock = new FakeClock(1000.0);
+    $sent = 0;
+    $mock = new MockHttpClient(function () use ($clock, &$sent): MockResponse {
+        $sent++;
+        $clock->advance(2);
+
+        return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'http://example.com/next']]);
+    });
+    $client = new StubbedDefaultApiClient($mock, TransportOptions::builder()->clock($clock)->build());
+
+    expect(fn (): mixed => $client->sendStreaming('GET', 'http://example.com/start', [], null, 2000))
+        ->toThrow(NetworkTimeoutException::class);
+    expect($sent)->toBe(1);
+})->group('clock006');
+
 test('a request with a body fails with status 307 when a redirect downgrades https to http', function (): void {
     /* Gap 3.3 / T-D2: a 307 from an HTTPS origin pointing at an HTTP URL
      * must NOT replay the body in plaintext. The downgrade is refused by

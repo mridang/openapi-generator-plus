@@ -17,6 +17,28 @@ package com.example.petstore;
  * @param url the request URL without its query string and fragment
  * @param serverAddress the lower-case host of the request URL, without port and without the
  *     brackets of an IPv6 literal
+ * @param clock the clock the client was built with; a hook that measures a duration reads its
+ *     monotonic reading here, so a fake clock times the call the same way it times retries
  */
 public record CallInfo(
-    String operationId, String method, String urlTemplate, String url, String serverAddress) {}
+    String operationId,
+    String method,
+    String urlTemplate,
+    String url,
+    String serverAddress,
+    Clock clock) {
+
+  /**
+   * Creates the description of a call timed by the {@link SystemClock}.
+   *
+   * @param operationId the operation id exactly as written in the spec
+   * @param method the upper-case HTTP method
+   * @param urlTemplate the spec path template of the operation without the server base path
+   * @param url the request URL without its query string and fragment
+   * @param serverAddress the lower-case host of the request URL
+   */
+  public CallInfo(
+      String operationId, String method, String urlTemplate, String url, String serverAddress) {
+    this(operationId, method, urlTemplate, url, serverAddress, new SystemClock());
+  }
+}

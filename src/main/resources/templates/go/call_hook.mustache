@@ -6,6 +6,9 @@ import (
 	"maps"
 	"net/url"
 	"strings"
+	"time"
+
+	"{{packageName}}/pkg/internal/clock"
 )
 
 // CallInfo says what a call is. It is handed to CallHook.Start once per
@@ -34,6 +37,9 @@ type CallOutcome struct {
 	Headers map[string]string
 	// Error is the very error the caller receives, or nil on success.
 	Error error
+	// Duration is the time the call took on the clock of the client, from the
+	// hook's Start to the end of the call, retries and waits included.
+	Duration time.Duration
 }
 
 // CallObserver is returned by CallHook.Start and is told how the call ended.
@@ -128,18 +134,23 @@ func finishObserver(observer CallObserver, outcome CallOutcome) {
 // edits the hook made to the headers (so a rebuilt attempt keeps them) and the
 // last response that arrived.
 type callState struct {
-	started  bool
-	observer CallObserver
-	set      map[string]string
-	removed  []string
-	status   int
-	headers  map[string]string
+	started   bool
+	clk       clock.Clock
+	startedAt time.Time
+	observer  CallObserver
+	set       map[string]string
+	removed   []string
+	status    int
+	headers   map[string]string
 }
 
 // begin runs the hook once, on the final headers of the first attempt, and
-// keeps its edits as a delta for the attempts that follow.
-func (s *callState) begin(ctx context.Context, hook CallHook, info CallInfo, headers map[string]string) error {
+// keeps its edits as a delta for the attempts that follow. The duration of the
+// call is read from clk, the clock of the client.
+func (s *callState) begin(ctx context.Context, hook CallHook, info CallInfo, headers map[string]string, clk clock.Clock) error {
 	s.started = true
+	s.clk = clk
+	s.startedAt = clk.Now()
 	before := maps.Clone(headers)
 	observer, err := hook.Start(ctx, info, headers)
 	if err != nil {
@@ -190,7 +201,12 @@ func (s *callState) end(failure *error) {
 	if s.observer == nil {
 		return
 	}
-	outcome := CallOutcome{StatusCode: s.status, Headers: maps.Clone(s.headers), Error: *failure}
+	outcome := CallOutcome{
+		StatusCode: s.status,
+		Headers:    maps.Clone(s.headers),
+		Error:      *failure,
+		Duration:   s.clk.Since(s.startedAt),
+	}
 	observer := s.observer
 	s.observer = nil
 	finishObserver(observer, outcome)

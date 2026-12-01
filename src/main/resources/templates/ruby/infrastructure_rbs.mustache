@@ -448,10 +448,11 @@
     CLOSED_MESSAGE: String
     QUEUE_CAPACITY: Integer
     ABORT_WAIT_S: Integer
+    WAIT_SLICE_S: Float
     SINK_KEY: Symbol
     attr_reader status: Integer?
     attr_reader headers: Hash[String, String]?
-    def initialize: (method: String, url: String, idle_ms: (Integer | Float)?) -> void
+    def initialize: (method: String, url: String, idle_ms: (Integer | Float)?, ?clock: untyped) -> void
     def start: () { (StreamBody) -> void } -> StreamBody
     def push_head: (Integer, untyped) -> void
     def push_data: (String) -> void
@@ -468,6 +469,7 @@
     def request_path_of: (String) -> String
     def check_readable: () -> void
     def take: (Integer) -> String
+    def next_event: (Float?) -> untyped
     def pull: () -> void
     def handle: (untyped) -> void
     def receive: (String) -> void

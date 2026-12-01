@@ -70,6 +70,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
 
   private let policy: SessionDelegate
   private let idleTimeout: TimeInterval?
+  private let clock: any SDKClock
   private let lock = NSLock()
   private let continuation: AsyncThrowingStream<Data, Error>.Continuation
   private var stream: AsyncThrowingStream<Data, Error>?
@@ -96,9 +97,11 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
   /// - Parameters:
   ///   - policy: Applies the SDK's redirect and challenge rules.
   ///   - idleTimeout: The longest silence in the body, in seconds, or nil for none.
-  init(policy: SessionDelegate, idleTimeout: TimeInterval?) {
+  ///   - clock: The clock the silence is measured and waited on.
+  init(policy: SessionDelegate, idleTimeout: TimeInterval?, clock: any SDKClock) {
     self.policy = policy
     self.idleTimeout = idleTimeout
+    self.clock = clock
     let (body, made) = AsyncThrowingStream<Data, Error>.makeStream(
       of: Data.self, throwing: Error.self, bufferingPolicy: .unbounded)
     self.continuation = made
@@ -234,13 +237,11 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
       early = []
       let reached = pendingEnd
       pendingEnd = nil
-      lastActivity = StreamTransfer.now()
+      lastActivity = now()
       return reached
     }
     if let end = end {
       finish(end)
-    } else if let idle = idleTimeout {
-      startWatchdog(idle)
     }
   }
 
@@ -315,37 +316,43 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     return lock.withLock { task === candidate }
   }
 
-  private static func now() -> UInt64 {
-    return DispatchTime.now().uptimeNanoseconds
+  /// The clock reading in nanoseconds, for the silence of the body.
+  private func now() -> UInt64 {
+    let parts = clock.uptime().components
+    return UInt64(max(parts.seconds, 0)) &* 1_000_000_000
+      &+ UInt64(max(parts.attoseconds, 0) / 1_000_000_000)
   }
 
+  /// Starts the watchdog for one read that waits for data. It runs only while
+  /// the reader waits (``willRead()`` to ``didRead(bytes:)``), so a clock that
+  /// moves on its own is never advanced while nothing is waiting.
   private func startWatchdog(_ idle: TimeInterval) {
-    let timer = Task.detached { [weak self] in
+    let clock = self.clock
+    let timer = Task.detached { [weak self, clock] in
       while !Task.isCancelled {
         guard let wait = self?.idleRemaining(idle) else { return }
         if wait <= 0 {
           self?.idleExpired(idle)
           return
         }
-        try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+        await clock.awaitTransportDeadline(wait)
       }
     }
     let stale: Bool = lock.withLock {
       if ended { return true }
+      watchdog?.cancel()
       watchdog = timer
       return false
     }
     if stale { timer.cancel() }
   }
 
-  /// Seconds until the body counts as stalled, or nil when the stream has ended.
-  /// The silence is measured while the reader waits for data, never while the
-  /// transfer is held back by a reader that is not reading.
+  /// Seconds until the body counts as stalled, or nil when the stream has ended
+  /// or the reader is no longer waiting.
   private func idleRemaining(_ idle: TimeInterval) -> TimeInterval? {
     return lock.withLock {
-      if ended { return nil }
-      if !waiting { return idle }
-      let elapsed = Double(StreamTransfer.now() &- lastActivity) / 1_000_000_000
+      if ended || !waiting { return nil }
+      let elapsed = Double(now() &- lastActivity) / 1_000_000_000
       return idle - elapsed
     }
   }
@@ -365,20 +372,27 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
   func willRead() {
     lock.withLock {
       waiting = true
-      lastActivity = StreamTransfer.now()
+      lastActivity = now()
+    }
+    if let idle = idleTimeout {
+      startWatchdog(idle)
     }
   }
 
   func didRead(bytes: Int) {
-    lock.withLock {
+    let timer: Task<Void, Never>? = lock.withLock {
       waiting = false
-      lastActivity = StreamTransfer.now()
+      lastActivity = now()
       pending = max(pending - bytes, 0)
       if suspended && pending <= StreamTransfer.lowWater {
         suspended = false
         task?.resume()
       }
+      let running = watchdog
+      watchdog = nil
+      return running
     }
+    timer?.cancel()
   }
 
   func urlSession(
@@ -418,7 +432,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     lock.withLock {
       guard task === dataTask, !ended else { return }
       received += data.count
-      lastActivity = StreamTransfer.now()
+      lastActivity = now()
       pending += data.count
       if committed {
         continuation.yield(data)

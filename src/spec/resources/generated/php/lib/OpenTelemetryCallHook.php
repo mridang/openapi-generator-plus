@@ -26,6 +26,7 @@ use OpenTelemetry\API\Trace\StatusCode;
 use OpenTelemetry\API\Trace\TracerProviderInterface;
 use OpenTelemetry\Context\Context;
 use OpenTelemetry\Context\Propagation\TextMapPropagatorInterface;
+use Psr\Clock\ClockInterface;
 
 /**
  * A {@see CallHook} that records one span, one request count and one duration
@@ -88,7 +89,8 @@ final class OpenTelemetryCallHook implements CallHook
         if (!class_exists(Globals::class)) {
             return null;
         }
-        $startedAt = hrtime(true);
+        $clock = $info->clock ?? new SystemClock();
+        $startedAt = (float) $clock->now()->format('U.u');
         $tracerProvider = $this->tracerProvider ?? Globals::tracerProvider();
         $meterProvider = $this->meterProvider ?? Globals::meterProvider();
         $propagator = $this->propagator ?? Globals::propagator();
@@ -124,6 +126,7 @@ final class OpenTelemetryCallHook implements CallHook
             $span,
             $attributes,
             $startedAt,
+            $clock,
             $meter->createCounter('http.client.request.count', '{request}'),
             $meter->createHistogram('http.client.request.duration', 's'),
         ) implements CallObserver {
@@ -135,7 +138,8 @@ final class OpenTelemetryCallHook implements CallHook
             public function __construct(
                 private readonly SpanInterface $span,
                 private readonly array $attributes,
-                private readonly int|float $startedAt,
+                private readonly float $startedAt,
+                private readonly ClockInterface $clock,
                 private readonly CounterInterface $counter,
                 private readonly HistogramInterface $histogram,
             ) {
@@ -161,7 +165,7 @@ final class OpenTelemetryCallHook implements CallHook
                 }
                 $this->span->end();
                 $this->counter->add(1, $attributes);
-                $this->histogram->record((hrtime(true) - $this->startedAt) / 1e9, $attributes);
+                $this->histogram->record((float) $this->clock->now()->format('U.u') - $this->startedAt, $attributes);
             }
 
             private function errorType(CallOutcome $outcome): ?string

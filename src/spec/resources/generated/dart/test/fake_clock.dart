@@ -9,12 +9,14 @@ import 'package:petstore_client/petstore_client.dart';
 
 /// A clock the test moves by hand. It starts at the real time it is created at,
 /// so a timestamp built from [DateTime.now] in a test stays valid, and it never
-/// waits: [sleep] only advances the clock.
+/// waits: [sleep] only advances the clock. Actions given to [schedule] run
+/// during the [advance] that passes their time, in the order they are due.
 class FakeClock implements Clock {
   FakeClock([DateTime? start]) : _wall = start ?? DateTime.now();
 
   DateTime _wall;
   Duration _elapsed = Duration.zero;
+  final List<_Scheduled> _scheduled = [];
 
   @override
   DateTime now() => _wall;
@@ -28,9 +30,45 @@ class FakeClock implements Clock {
     return Future<void>.value();
   }
 
-  /// Move the clock forward by [by].
+  @override
+  void Function() schedule(Duration duration, void Function() action) {
+    final entry = _Scheduled(_elapsed + duration, action);
+    _scheduled.add(entry);
+    return () {
+      entry.cancelled = true;
+    };
+  }
+
+  /// Move the clock forward by [by], running the scheduled actions that are
+  /// due by then.
   void advance(Duration by) {
     _wall = _wall.add(by);
     _elapsed += by;
+    while (true) {
+      _Scheduled? next;
+      for (final entry in _scheduled) {
+        if (!entry.cancelled &&
+            entry.due <= _elapsed &&
+            (next == null || entry.due < next.due)) {
+          next = entry;
+        }
+      }
+      if (next == null) {
+        return;
+      }
+      _scheduled.remove(next);
+      next.action();
+    }
   }
+}
+
+class _Scheduled {
+  _Scheduled(this.due, this.action);
+
+  /// The elapsed time at which the action is due.
+  final Duration due;
+
+  final void Function() action;
+
+  bool cancelled = false;
 }

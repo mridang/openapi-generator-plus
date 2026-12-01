@@ -71,13 +71,15 @@ com/example/petstore/CallInfo: public final fun component2 ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun component3 ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun component4 ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun component5 ()Ljava/lang/String;
-com/example/petstore/CallInfo: public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/CallInfo;
+com/example/petstore/CallInfo: public final fun component6 ()Lcom/example/petstore/Clock;
+com/example/petstore/CallInfo: public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;)Lcom/example/petstore/CallInfo;
+com/example/petstore/CallInfo: public final fun getClock ()Lcom/example/petstore/Clock;
 com/example/petstore/CallInfo: public final fun getMethod ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun getOperationId ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun getServerAddress ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun getUrl ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun getUrlTemplate ()Ljava/lang/String;
-com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;)V
 com/example/petstore/CallInfo: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/CallInfo: public fun hashCode ()I
 com/example/petstore/CallInfo: public fun toString ()Ljava/lang/String;

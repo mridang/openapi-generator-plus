@@ -4106,10 +4106,16 @@ public class BaseApiTest {
       hookedCall(new CapturingApiClient(), hook, "http://localhost", "/items/7", query);
 
       assertEquals(1, hook.infos.size());
+      CallInfo seen = hook.infos.get(0);
       assertEquals(
           new CallInfo(
-              "echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost"),
-          hook.infos.get(0));
+              "echo_operation",
+              "GET",
+              "/items/{id}",
+              "http://localhost/items/7",
+              "localhost",
+              seen.clock()),
+          seen);
     }
 
     @Test
@@ -4918,6 +4924,69 @@ public class BaseApiTest {
         assertThrows(
             com.example.petstore.errors.NetworkTimeoutException.class,
             () -> testApi.timed(slow, 20));
+    assertEquals("The call timed out before it was sent", timeout.getMessage());
+    assertEquals("", client.capturedUrl);
+  }
+
+  @Test
+  @Tag("clock002")
+  @DisplayName(
+      "a call whose credential fetch moves the injected clock past its timeout fails before it is"
+          + " sent")
+  void theCallWhoseCredentialFetchMovesTheInjectedClockPastItsTimeoutFailsBeforeItIsSent() {
+    java.util.concurrent.atomic.AtomicLong monotonic = new java.util.concurrent.atomic.AtomicLong();
+    Clock clock =
+        new Clock() {
+          @Override
+          public java.time.Instant instant() {
+            return java.time.Instant.EPOCH;
+          }
+
+          @Override
+          public long nanoTime() {
+            return monotonic.get();
+          }
+
+          @Override
+          public void sleep(java.time.Duration duration) {
+            monotonic.addAndGet(duration.toNanos());
+          }
+        };
+    var client =
+        new CapturingApiClient() {
+          @Override
+          public Clock clock() {
+            return clock;
+          }
+        };
+    var testApi = new TestableApi(client, "http://localhost");
+    Authenticator slow =
+        new Authenticator() {
+          @Override
+          public String getHost() {
+            return "";
+          }
+
+          @Override
+          public Map<String, String> getAuthHeaders() {
+            monotonic.addAndGet(java.time.Duration.ofMillis(1500).toNanos());
+            return Map.of("Authorization", "Bearer t");
+          }
+
+          @Override
+          public Map<String, String> getQueryParams() {
+            return Map.of();
+          }
+
+          @Override
+          public Map<String, String> getCookieParams() {
+            return Map.of();
+          }
+        };
+    var timeout =
+        assertThrows(
+            com.example.petstore.errors.NetworkTimeoutException.class,
+            () -> testApi.timed(slow, 1000));
     assertEquals("The call timed out before it was sent", timeout.getMessage());
     assertEquals("", client.capturedUrl);
   }

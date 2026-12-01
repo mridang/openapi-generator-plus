@@ -7099,11 +7099,74 @@ public class DefaultApiClientUnitTest
             TransportOptions.Builder().TimeProvider(time).Build()
         );
 
-        var response = await SendGet(client);
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(OneSecondWait[0]);
+        time.Advance(OneSecondWait[0] - TimeSpan.FromMilliseconds(1));
+        Assert.Single(handler.Requests);
+
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        var response = await call;
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(2, handler.Requests.Count);
-        Assert.Equal(OneSecondWait, time.Sleeps);
+    }
+
+    [Fact(
+        DisplayName = "the retry budget ends a call once the injected clock leaves no room for the next wait"
+    )]
+    [Trait("bhv", "clock005")]
+    public async Task TheRetryBudgetEndsACallOnceTheInjectedClockLeavesNoRoomForTheNextWait()
+    {
+        var handler = new SequenceHandler(_ => Respond(503, null));
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).Timeout(1000).Jitter(false).Build()
+        );
+
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(500));
+        time.Advance(TimeSpan.FromMilliseconds(500));
+        var response = await call;
+
+        Assert.Equal(503, response.StatusCode);
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Fact(DisplayName = "a Retry-After given as an HTTP date is counted on the injected clock")]
+    [Trait("bhv", "clock007")]
+    public async Task ARetryAfterGivenAsAnHttpDateIsCountedOnTheInjectedClock()
+    {
+        var time = new FakeTimeProvider();
+        DateTimeOffset now = time.GetUtcNow();
+        DateTimeOffset wholeSecond = new(
+            now.Year,
+            now.Month,
+            now.Day,
+            now.Hour,
+            now.Minute,
+            now.Second,
+            TimeSpan.Zero
+        );
+        string date = wholeSecond
+            .AddSeconds(5)
+            .UtcDateTime.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        var handler = new SequenceHandler(n => n == 0 ? Respond(429, date) : Respond(200, null));
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).Timeout(null).Build()
+        );
+
+        var call = SendGet(client);
+        await time.DriveAsync(call);
+        var response = await call;
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Contains(
+            time.Sleeps,
+            wait => wait >= TimeSpan.FromSeconds(4) && wait <= TimeSpan.FromSeconds(5)
+        );
     }
 
     [Fact(DisplayName = "the retries never extend the end to end timeout")]
@@ -7930,6 +7993,109 @@ public class DefaultApiClientUnitTest
             "the stall ended by the idle timeout and not by the server"
         );
         Assert.Equal(1, server.Hits);
+    }
+
+    [Fact(
+        DisplayName = "a stalled body fails with the timeout once the injected clock passes the idle timeout"
+    )]
+    [Trait("bhv", "clock004")]
+    public async Task AStalledBodyFailsWithTheTimeoutOnceTheInjectedClockPassesTheIdleTimeout()
+    {
+        using RawServer server = RawServer.Serve(
+            async (self, socket, _, _) =>
+            {
+                await RawServer.HeadAsync(socket, 200, "Transfer-Encoding: chunked");
+                _ = await self.AwaitReleaseAsync();
+            }
+        );
+        var time = new FakeTimeProvider();
+        using DefaultApiClient client = new(
+            TransportOptions.Builder().TimeProvider(time).Timeout(null).IdleTimeout(60000).Build()
+        );
+        using ApiStreamResponse response = await OpenStreamAsync(client, server, "/items/blob");
+
+        var read = response.Body.ReadAsync(new byte[1]).AsTask();
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(60000));
+        time.Advance(TimeSpan.FromMilliseconds(59999));
+        Assert.False(read.IsCompleted);
+
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(() => read);
+    }
+
+    [Fact(
+        DisplayName = "a call still running when the injected clock passes its timeout fails with the timeout error"
+    )]
+    [Trait("bhv", "clock002")]
+    public async Task ACallStillRunningWhenTheInjectedClockPassesItsTimeoutFailsWithTheTimeoutError()
+    {
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(new HangingHandler()),
+            TransportOptions.Builder().TimeProvider(time).Timeout(300).MaxRetries(0).Build()
+        );
+
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(300));
+        time.Advance(TimeSpan.FromMilliseconds(299));
+        Assert.False(call.IsCompleted);
+
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(() => call);
+    }
+
+    [Fact(
+        DisplayName = "a call that completes before the injected clock passes its timeout is not cancelled"
+    )]
+    [Trait("bhv", "clock003")]
+    public async Task ACallThatCompletesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled()
+    {
+        var handler = new GatedHandler();
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).Timeout(300).MaxRetries(0).Build()
+        );
+
+        var call = SendGet(client);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(300));
+        time.Advance(TimeSpan.FromMilliseconds(299));
+        handler.Release.SetResult();
+
+        var response = await call;
+
+        Assert.Equal(200, response.StatusCode);
+    }
+
+    [Fact(
+        DisplayName = "a streamed call whose headers never arrive fails with the timeout once the injected clock passes it"
+    )]
+    [Trait("bhv", "clock006")]
+    public async Task AStreamedCallWhoseHeadersNeverArriveFailsWithTheTimeoutOnceTheInjectedClockPassesIt()
+    {
+        using RawServer server = RawServer.Serve(
+            async (self, _, _, _) =>
+            {
+                _ = await self.AwaitReleaseAsync();
+            }
+        );
+        var time = new FakeTimeProvider();
+        using DefaultApiClient client = new(TransportOptions.Builder().TimeProvider(time).Build());
+
+#pragma warning disable CA2025 // the stalled stream is awaited below, before the client is disposed
+        var open = OpenStreamAsync(client, server, "/items/blob", timeout: 300);
+        await time.AwaitArmedAsync(TimeSpan.FromMilliseconds(300));
+        time.Advance(TimeSpan.FromMilliseconds(299));
+        Assert.False(open.IsCompleted);
+
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        try
+        {
+            _ = await open;
+            Assert.Fail("the stalled call should have timed out");
+        }
+        catch (NetworkTimeoutException) { }
+#pragma warning restore CA2025
     }
 
     [Fact(

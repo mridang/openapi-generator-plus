@@ -3,6 +3,7 @@
 import * as sdk from '../src/index{{importFileExtension}}';
 import { ApiError } from '../src/errors/api-error{{importFileExtension}}';
 import * as errors from '../src/errors/index{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
 import {
   {{errorPrefix}}Error,
   ClientError,
@@ -575,6 +576,21 @@ describe('ApiError', () => {
       const seconds = tooMany({ 'retry-after': new Date(Date.now() + 30_000).toUTCString() }).retryAfter;
       expect(seconds).toBeGreaterThanOrEqual(28);
       expect(seconds).toBeLessThanOrEqual(31);
+    });
+
+    // bhv: clock007
+    test('the seconds left until an HTTP date are read on the clock the error was built with', () => {
+      const clock = new FakeClock(Date.UTC(2024, 0, 1, 0, 0, 0));
+      const error = new TooManyRequestsError(
+        'm',
+        { 'retry-after': new Date(Date.UTC(2024, 0, 1, 0, 0, 30)).toUTCString() },
+        null,
+        null,
+        { clock }
+      );
+      expect(error.retryAfter).toBe(30);
+      clock.advance(10_000);
+      expect(error.retryAfter).toBe(20);
     });
 
     // bhv: langnode004

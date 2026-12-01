@@ -2421,6 +2421,7 @@ PetstoreClient.Models.WetFood: public string FoodType { get; init; }
 PetstoreClient.Models.WetFood: public virtual bool Equals(PetstoreClient.Models.WetFood? other)
 PetstoreClient.OpenTelemetryCallHook: public .ctor()
 PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IMeterFactory? meterFactory)
+PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IMeterFactory? meterFactory, System.TimeProvider timeProvider)
 PetstoreClient.OpenTelemetryCallHook: public PetstoreClient.ICallObserver? Start(PetstoreClient.CallInfo info, System.Collections.Generic.IDictionary<string, string> headers)
 PetstoreClient.OpenTelemetryCallHook: public void Dispose()
 PetstoreClient.Page<T, TCursor>: public .ctor(System.Collections.Generic.IEnumerable<T?> items, TCursor? nextCursor, PetstoreClient.IApiResult result)

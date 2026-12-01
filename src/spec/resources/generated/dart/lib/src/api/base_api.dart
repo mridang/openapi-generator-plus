@@ -202,7 +202,7 @@ class BaseApi {
     String urlTemplate = '',
     CancellationToken? cancellationToken,
   }) {
-    final run = _CallRun(config.callHook, operationId, urlTemplate);
+    final run = _CallRun(config.callHook, operationId, urlTemplate, _clock);
     return run.observe<ApiHttpResponse>(
       () => _send(
         run: run,
@@ -498,21 +498,19 @@ class BaseApi {
           );
           response = (first || budgetMs == null)
               ? await pending
-              : await pending.timeout(
+              : await raceClockTimeout<ApiHttpResponse>(
+                  pending,
+                  timeSource,
                   _budgetLeft(budgetMs, elapsedMs),
-                  onTimeout: () {
-                    /* A stream that opens after the budget is gone is never
+                  () => NetworkTimeoutException(
+                    message: 'Request timed out after $budgetMs ms',
+                  ),
+                  /* A stream that opens after the budget is gone is never
                    * handed out, so its connection is dropped. */
-                    unawaited(
-                      pending.then<void>((opened) {
-                        if (opened is _StreamReply) {
-                          return opened.stream.close();
-                        }
-                      }, onError: (Object _) {}),
-                    );
-                    throw NetworkTimeoutException(
-                      message: 'Request timed out after $budgetMs ms',
-                    );
+                  (ApiHttpResponse opened) async {
+                    if (opened is _StreamReply) {
+                      await opened.stream.close();
+                    }
                   },
                 );
         } on _HookStartFailure catch (e) {
@@ -736,7 +734,7 @@ class BaseApi {
     int? idleTimeout,
     CancellationToken? cancellationToken,
   }) {
-    final run = _CallRun(config.callHook, operationId, urlTemplate);
+    final run = _CallRun(config.callHook, operationId, urlTemplate, _clock);
     return run.observe<ApiResult<ByteStream>>(() async {
       final response = await _send(
         run: run,
@@ -1095,7 +1093,7 @@ class BaseApi {
     String urlTemplate = '',
     CancellationToken? cancellationToken,
   }) {
-    final run = _CallRun(config.callHook, operationId, urlTemplate);
+    final run = _CallRun(config.callHook, operationId, urlTemplate, _clock);
     return run.observe<ApiResult<T>>(
       () => _sendForResult<T>(
         run: run,
@@ -1684,12 +1682,14 @@ class _HookStartFailure {
 /// observer [CallHook.start] returned and the header edits the hook made, which
 /// are applied again to every further send of the call.
 class _CallRun {
-  _CallRun(this._hook, this._operationId, this._urlTemplate);
+  _CallRun(this._hook, this._operationId, this._urlTemplate, this._clock);
 
   final CallHook? _hook;
   final String _operationId;
   final String _urlTemplate;
+  final Clock _clock;
   bool _started = false;
+  Duration? _startedAt;
   CallObserver? _observer;
 
   /// The edits the hook made to the headers, by header name; null removes it.
@@ -1722,6 +1722,7 @@ class _CallRun {
       return;
     }
     _started = true;
+    _startedAt = _clock.elapsed();
     final before = Map<String, String>.of(headers);
     try {
       _observer = hook.start(
@@ -1748,6 +1749,13 @@ class _CallRun {
     }
   }
 
+  /// Time since the hook started the call, on the client's clock: the duration
+  /// the observer is given in its [CallOutcome]. Zero before the hook started.
+  Duration _elapsed() {
+    final started = _startedAt;
+    return started == null ? Duration.zero : _clock.elapsed() - started;
+  }
+
   /// Runs [body] and tells the observer how it ended: [describe] gives the
   /// status and the headers of a result, and an error thrown by [body] is
   /// reported and rethrown as it is.
@@ -1771,6 +1779,7 @@ class _CallRun {
         statusCode: status,
         headers: _lowerCased(headers),
         error: null,
+        elapsed: _elapsed(),
       ),
     );
     return result;
@@ -1791,12 +1800,13 @@ class _CallRun {
     }
   }
 
-  static CallOutcome _outcomeOfError(Object error) {
+  CallOutcome _outcomeOfError(Object error) {
     if (error is ApiException) {
       return CallOutcome(
         statusCode: error.statusCode,
         headers: _lowerCasedOrNull(error.responseHeaders),
         error: error,
+        elapsed: _elapsed(),
       );
     }
     if (error is SerializationException) {
@@ -1804,9 +1814,15 @@ class _CallRun {
         statusCode: error.statusCode ?? 0,
         headers: _lowerCasedOrNull(error.responseHeaders),
         error: error,
+        elapsed: _elapsed(),
       );
     }
-    return CallOutcome(statusCode: 0, headers: null, error: error);
+    return CallOutcome(
+      statusCode: 0,
+      headers: null,
+      error: error,
+      elapsed: _elapsed(),
+    );
   }
 
   static Map<String, String>? _lowerCasedOrNull(Map<String, String>? headers) =>

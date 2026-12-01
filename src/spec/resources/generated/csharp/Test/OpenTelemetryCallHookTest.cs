@@ -374,6 +374,23 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact(
+        DisplayName = "the duration is the time the injected clock advanced between the start and the end of the call"
+    )]
+    [Trait("bhv", "clock001")]
+    public void TheDurationIsTheTimeTheInjectedClockAdvancedBetweenTheStartAndTheEndOfTheCall()
+    {
+        var time = new FakeTimeProvider();
+        using var hook = new OpenTelemetryCallHook(null, time);
+
+        ICallObserver? observer = hook.Start(Info, new Dictionary<string, string>());
+        time.Advance(TimeSpan.FromMilliseconds(1500));
+        observer!.Finish(new CallOutcome(200, NoHeaders, null));
+
+        var duration = Assert.Single(_measurements, m => m.Name == "http.client.request.duration");
+        Assert.Equal(1.5, (double)duration.Value);
+    }
+
+    [Fact(
         DisplayName = "the instrumentation scope is named after the published package and carries the SDK version"
     )]
     [Trait("bhv", "telemetry010")]

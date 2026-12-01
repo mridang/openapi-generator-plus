@@ -272,15 +272,18 @@ require 'opentelemetry-metrics-api'
 
 # A call hook that records one span, one request count and one duration per
 # call. It needs the opentelemetry-api and opentelemetry-metrics-api gems, and
-# does nothing until you configure an OpenTelemetry SDK or pass providers.
+# does nothing until you configure an OpenTelemetry SDK or pass providers. The
+# duration is read on +clock+, the same clock the client is given, so it follows
+# a fake clock in tests.
 class TelemetryCallHook
   # Ends the span and records the count and the duration of one call.
   class Observer
-    def initialize(span, attributes, count, duration, started)
+    def initialize(span, attributes, count, duration, clock, started)
       @span = span
       @attributes = attributes
       @count = count
       @duration = duration
+      @clock = clock
       @started = started
     end
 
@@ -293,7 +296,7 @@ class TelemetryCallHook
       @span.status = OpenTelemetry::Trace::Status.error(failure) if failure
       @span.finish
       @count.add(1, attributes: attributes)
-      @duration.record(Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started, attributes: attributes)
+      @duration.record(@clock.monotonic - @started, attributes: attributes)
     end
 
     private
@@ -312,7 +315,9 @@ class TelemetryCallHook
     end
   end
 
-  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider)
+  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider,
+                 clock: ::Petstore::Client::SystemClock.new)
+    @clock = clock
     @tracer = tracer_provider.tracer('petstore_client', ::Petstore::Client::VERSION)
     meter = meter_provider.meter('petstore_client', version: ::Petstore::Client::VERSION)
     @count = meter.create_counter('http.client.request.count', unit: '{request}')
@@ -327,7 +332,7 @@ class TelemetryCallHook
     }
     span = @tracer.start_span(info.operation_id, kind: :client, attributes: attributes)
     OpenTelemetry.propagation.inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
-    Observer.new(span, attributes, @count, @duration, Process.clock_gettime(Process::CLOCK_MONOTONIC))
+    Observer.new(span, attributes, @count, @duration, @clock, @clock.monotonic)
   end
 end
 ```

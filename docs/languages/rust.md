@@ -80,7 +80,7 @@ Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The default
 
 The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
 
-In Rust a clock implements the `Clock` trait (`now`, `instant` and `sleep`) and is set with `TransportOptions::builder().clock(Arc::new(...))`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off.
+In Rust a clock implements the `Clock` trait (`now`, `instant` and `sleep`) and is set with `TransportOptions::builder().clock(Arc::new(...))`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off. `CallOutcome` has a public `elapsed: Duration` field, measured on the clock and zero when a hook refuses the call before it starts. The per-request timeouts of `reqwest` stay on real time.
 
 ```rust
 use std::sync::Arc;

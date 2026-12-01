@@ -838,6 +838,7 @@ impl ApiClient for DefaultApiClient {
                     self.closed.clone(),
                     self.streams.clone(),
                     body_tokens,
+                    self.transport_options.clock(),
                 );
                 /* A body the server compressed is decoded as it arrives, and the two
                  * headers that described the compressed body are dropped as the
@@ -1066,6 +1067,22 @@ async fn attach_payload(
     }
 }
 
+/// Runs `work` until it finishes or `wait` has passed on `clock`; `None` means
+/// the wait ran out first. The wait starts only once `work` is not ready when it
+/// is first polled, so a result that is already there never moves the clock.
+/// Waiting on the client's clock lets a test move time instead of sleeping.
+async fn race_clock<T>(
+    work: impl Future<Output = T>,
+    wait: Duration,
+    clock: &dyn Clock,
+) -> Option<T> {
+    tokio::select! {
+        biased;
+        done = work => Some(done),
+        _ = async { clock.sleep(wait).await } => None,
+    }
+}
+
 /// Sends one request of a call. A streamed call waits for the headers under
 /// the end-to-end `deadline` and under nothing after that: reqwest's own
 /// per-request timeout would run on through the body, so it is not set on a
@@ -1082,9 +1099,9 @@ async fn send_hop(
             .await
             .map_err(|e| transport_error_before(e, deadline, clock)),
         Some(limit) => {
-            match tokio::time::timeout(remaining_budget(clock, limit), builder.send()).await {
-                Ok(sent) => sent.map_err(|e| transport_error_before(e, deadline, clock)),
-                Err(_) => Err(timed_out_error(
+            match race_clock(builder.send(), remaining_budget(clock, limit), clock).await {
+                Some(sent) => sent.map_err(|e| transport_error_before(e, deadline, clock)),
+                None => Err(timed_out_error(
                     "the response headers did not arrive in time",
                 )),
             }
@@ -1094,21 +1111,24 @@ async fn send_hop(
 
 /// The body of a streamed response as the stream the SDK hands out: one item
 /// per chunk, ending after the last. A read that stays silent for `idle` fails
-/// with `NetworkTimeoutError`; a connection reset or a body that ends before
-/// its declared length fails with `StreamError`; closing the client ends the
-/// stream with `ConfigurationError::InvalidState`. A failure is the last item,
-/// and dropping the stream drops the response, which aborts the connection.
+/// with `NetworkTimeoutError`, and the silence is timed on `clock`. A connection
+/// reset or a body that ends before its declared length fails with
+/// `StreamError`; closing the client ends the stream with
+/// `ConfigurationError::InvalidState`. A failure is the last item, and dropping
+/// the stream drops the response, which aborts the connection.
 fn wire_body(
     response: reqwest::Response,
     idle: Option<Duration>,
     closed: Arc<AtomicBool>,
     signal: Arc<tokio::sync::Notify>,
     tokens: Vec<tokio_util::sync::CancellationToken>,
+    clock: Arc<dyn Clock>,
 ) -> BodyStream {
     Box::pin(futures_util::stream::unfold(Some(response), move |state| {
         let closed = closed.clone();
         let signal = signal.clone();
         let tokens = tokens.clone();
+        let clock = clock.clone();
         async move {
             let mut response = state?;
             /* Created before the flag is read, so a close in between still wakes it. */
@@ -1139,9 +1159,9 @@ fn wire_body(
             };
             let read = async {
                 match idle {
-                    Some(gap) => match tokio::time::timeout(gap, response.chunk()).await {
-                        Ok(chunk) => chunk.map_err(body_failure),
-                        Err(_) => Err(idle_failure(gap)),
+                    Some(gap) => match race_clock(response.chunk(), gap, clock.as_ref()).await {
+                        Some(chunk) => chunk.map_err(body_failure),
+                        None => Err(idle_failure(gap)),
                     },
                     None => response.chunk().await.map_err(body_failure),
                 }
@@ -2013,6 +2033,73 @@ mod tests {
      * for the generator's own golden suite, never for a real client SDK. */
     use crate::models::PhotoMetadata;
     use crate::object_serializer;
+
+    use super::race_clock;
+    use crate::clock::Clock;
+    use std::sync::Mutex;
+    use std::time::Duration;
+
+    /* A clock that stands still until a test moves it: a sleep moves it on by the
+     * wait at once, and the time it has moved is read back. */
+    struct WaitingClock {
+        origin: std::time::Instant,
+        elapsed: Mutex<Duration>,
+    }
+
+    impl WaitingClock {
+        fn new() -> Self {
+            Self {
+                origin: std::time::Instant::now(),
+                elapsed: Mutex::new(Duration::ZERO),
+            }
+        }
+
+        fn elapsed(&self) -> Duration {
+            *self.elapsed.lock().unwrap()
+        }
+    }
+
+    impl Clock for WaitingClock {
+        fn now(&self) -> std::time::SystemTime {
+            std::time::UNIX_EPOCH + self.elapsed()
+        }
+
+        fn instant(&self) -> std::time::Instant {
+            self.origin + self.elapsed()
+        }
+
+        fn sleep(
+            &self,
+            duration: Duration,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
+            *self.elapsed.lock().unwrap() += duration;
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: clock004 */
+    async fn a_read_that_stays_silent_ends_at_the_idle_gap_on_the_client_clock() {
+        let clock = WaitingClock::new();
+        let outcome = race_clock(
+            std::future::pending::<u8>(),
+            Duration::from_millis(300),
+            &clock,
+        )
+        .await;
+        assert_eq!(None, outcome, "the silence outlasted the idle gap");
+        assert_eq!(Duration::from_millis(300), clock.elapsed());
+    }
+
+    #[tokio::test]
+    /* bhv: clock003 */
+    async fn a_read_that_is_ready_is_returned_without_moving_the_client_clock() {
+        let clock = WaitingClock::new();
+        let outcome =
+            race_clock(std::future::ready(7_u8), Duration::from_millis(300), &clock).await;
+        assert_eq!(Some(7), outcome);
+        assert_eq!(Duration::ZERO, clock.elapsed());
+    }
 
     #[test]
     /* bhv: transport066 */

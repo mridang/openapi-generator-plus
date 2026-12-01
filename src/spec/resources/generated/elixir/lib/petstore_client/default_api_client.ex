@@ -1430,7 +1430,12 @@ defmodule PetstoreClient.DefaultApiClient do
 
     task = Task.async(req_fun)
 
-    case PetstoreClient.CancellationToken.await(task, tokens, total) do
+    case PetstoreClient.CancellationToken.await(
+           task,
+           tokens,
+           total,
+           PetstoreClient.Clock.for_client(client)
+         ) do
       {:ok, {:ok, result}} ->
         result
 

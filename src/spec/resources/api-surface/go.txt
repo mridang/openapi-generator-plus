@@ -90,6 +90,7 @@ field petstore/pkg.CallInfo.OperationID string
 field petstore/pkg.CallInfo.ServerAddress string
 field petstore/pkg.CallInfo.URL string
 field petstore/pkg.CallInfo.URLTemplate string
+field petstore/pkg.CallOutcome.Duration time.Duration
 field petstore/pkg.CallOutcome.Error error
 field petstore/pkg.CallOutcome.Headers map[string]string
 field petstore/pkg.CallOutcome.StatusCode int

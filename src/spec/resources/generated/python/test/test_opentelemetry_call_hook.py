@@ -60,6 +60,30 @@ class _Transport(DefaultApiClient):
         return reply
 
 
+class _Ticking(_Transport):
+    """A transport whose every send takes ``seconds`` on the fake clock, then replies or raises."""
+
+    def __init__(self, clock: Any, seconds: float, reply: Any = _OK) -> None:
+        super().__init__(reply)
+        self._fake_clock = clock
+        self._seconds = seconds
+
+    def send_request(
+        self,
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+        handle: Any = None,
+        deadline: Optional[float] = None,
+    ) -> ApiHttpResponse:
+        self._fake_clock.advance(self._seconds)
+        return super().send_request(
+            method, url, headers, body, no_redirect, handle, deadline
+        )
+
+
 class _Api(BaseApi):
     async def get(self, **extra: Any) -> Any:
         return await self._invoke_api_for_result(
@@ -84,8 +108,10 @@ class _Recorded:
         self.reader = InMemoryMetricReader()
         self.meter_provider = MeterProvider(metric_readers=[self.reader])
 
-    def hook(self) -> OpenTelemetryCallHook:
-        return OpenTelemetryCallHook(self.tracer_provider, self.meter_provider)
+    def hook(self, clock: Any = None) -> OpenTelemetryCallHook:
+        return OpenTelemetryCallHook(
+            self.tracer_provider, self.meter_provider, clock=clock
+        )
 
     def api(
         self,
@@ -365,6 +391,30 @@ class TestMetrics:
         assert point.count == 1
         assert 0 <= point.sum < 5
         assert dict(point.attributes or {}) == dict(span.attributes or {})
+
+    @pytest.mark.bhv("clock001")
+    async def test_the_duration_is_measured_on_the_clock_the_hook_was_given_and_not_the_system_clock(
+        self, recorded: _Recorded, fake_clock: Any
+    ) -> None:
+        await recorded.api(
+            _Ticking(fake_clock, seconds=2.5), hook=recorded.hook(fake_clock)
+        ).get()
+
+        _, duration = recorded.metric("http.client.request.duration")
+        (point,) = duration.data.data_points
+        assert point.count == 1
+        assert point.sum == pytest.approx(2.5)
+
+        failed = _Recorded()
+        transport = _Ticking(fake_clock, seconds=1.5, reply=NetworkException("refused"))
+        await _fail(
+            failed.api(transport, hook=failed.hook(fake_clock)), NetworkException
+        )
+
+        _, failed_duration = failed.metric("http.client.request.duration")
+        (failed_point,) = failed_duration.data.data_points
+        assert failed_point.count == 1
+        assert failed_point.sum == pytest.approx(1.5)
 
     @pytest.mark.bhv("telemetry010")
     async def test_the_instrumentation_scope_is_named_after_the_published_package_and_carries_the_sdk_version(

@@ -104,7 +104,7 @@ These are answers to questions that come up often, each built from what the gene
 
 The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
 
-In Ruby a clock is any object that answers `now`, `monotonic` and `sleep(seconds)`, passed as the client option `clock:`; the default is `SystemClock`, and `jitter(false)` on the transport options builder turns jitter off.
+In Ruby a clock is any object that answers `now`, `monotonic` and `sleep(seconds)`, passed as the client option `clock:`; the default is `SystemClock`, and `jitter(false)` on the transport options builder turns jitter off. `TelemetryCallHook` takes a `clock:` keyword, and `StreamBody` takes `clock:` for its idle timeout and head wait. The `Timeout.timeout` that bounds one hop (`run_hop`) stays on real time.
 
 ```ruby
 options = Petstore::Client::TransportOptions.builder.jitter(false).build
@@ -176,7 +176,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
-- The injected clock does not reach the call-hook timing (`call_hook_recipe`), which keeps `Process.clock_gettime`.
+- `TelemetryCallHook` measures its durations on the `clock:` it is given, the system clock by default; pass the client's clock to make the durations follow it.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - A model never validates when it is constructed: a value of the wrong type, or an inline enum string the spec does not list, is held as given (a required property still has to be present and not `nil`). Decoding is where the check happens: a wrong type or an unknown enum value fails the decode loudly with `SerializationError`. See the type mapping above.
 - A `BigDecimal` keeps no trailing zero of its own, so the SDK remembers the decimal places of each decoded value in a weak side table and writes `12.50` back as `12.50`; a `BigDecimal` you build yourself is written as it is.

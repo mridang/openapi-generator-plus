@@ -56,9 +56,10 @@ ApiError.readonly requestPath: string | null
 ApiError.readonly responseBody: string | null
 ApiError.readonly responseHeaders: Record<string, string> | null
 ApiError.readonly statusCode: number
-ApiError.static fromResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }, errorSchemas?: ErrorSchemas): ApiError
+ApiError.static fromResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }, errorSchemas?: ErrorSchemas): ApiError
 ApiError.toString(): string
 ApiErrorOptions.readonly cause?: unknown
+ApiErrorOptions.readonly clock?: Clock | undefined
 ApiErrorOptions.readonly requestMethod?: string | undefined
 ApiErrorOptions.readonly requestPath?: string | undefined
 ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | undefined, location: ApiKeyLocation)
@@ -265,6 +266,7 @@ ClientOptions.readonly callHook?: CallHook | undefined
 ClientOptions.readonly clock?: Clock | undefined
 Clock.monotonic(): number
 Clock.now(): number
+Clock.schedule(ms: number, callback: () => void): () => void
 Clock.sleep(ms: number, signal?: AbortSignal): Promise<void>
 Configuration.constructor(options?: Partial<{ baseUrl: string; defaultHeaders: Record<string, string>; callHook: CallHook; validateConstraints: boolean; }>)
 Configuration.readonly baseUrl: string
@@ -602,7 +604,7 @@ MemberNotFound.static readonly __stringDecimalFields: ReadonlySet<string>
 MemberNotFound.static readonly __uuidFields: ReadonlySet<string>
 MemberNotFound.with(patch: Partial<MemberNotFound>): MemberNotFound
 MemberNotFoundError.constructor(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: MemberNotFound | null, options?: ApiErrorOptions)
-MemberNotFoundError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
+MemberNotFoundError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
 Memo.__validate(): void
 Memo.constructor(data?: Partial<Memo>)
 Memo.equals(other: unknown): boolean
@@ -1307,7 +1309,7 @@ ProjectNotFound.static readonly __stringDecimalFields: ReadonlySet<string>
 ProjectNotFound.static readonly __uuidFields: ReadonlySet<string>
 ProjectNotFound.with(patch: Partial<ProjectNotFound>): ProjectNotFound
 ProjectNotFoundError.constructor(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: ProjectNotFound | null, options?: ApiErrorOptions)
-ProjectNotFoundError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
+ProjectNotFoundError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
 Reading.__validate(): void
 Reading.constructor(data?: Partial<Reading>)
 Reading.equals(other: unknown): boolean
@@ -1356,7 +1358,7 @@ RejectedRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 RejectedRequest.static readonly __uuidFields: ReadonlySet<string>
 RejectedRequest.with(patch: Partial<RejectedRequest>): RejectedRequest
 RejectedRequestError.constructor(statusCode: number, message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: RejectedRequest | null, options?: ApiErrorOptions)
-RejectedRequestError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
+RejectedRequestError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
 RequestOptions.readonly headers?: Readonly<Record<string, string>> | undefined
 RequestOptions.readonly maxRetries?: number | undefined
 RequestOptions.readonly rawQuery?: string | undefined
@@ -1585,7 +1587,7 @@ StateConflict.static readonly __stringDecimalFields: ReadonlySet<string>
 StateConflict.static readonly __uuidFields: ReadonlySet<string>
 StateConflict.with(patch: Partial<StateConflict>): StateConflict
 StateConflictError.constructor(statusCode: number, message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: StateConflict | null, options?: ApiErrorOptions)
-StateConflictError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
+StateConflictError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
 StockItem.__validate(): void
 StockItem.constructor(data?: Partial<StockItem>)
 StockItem.equals(other: unknown): boolean
@@ -1879,7 +1881,7 @@ UnexpectedFailure.static readonly __stringDecimalFields: ReadonlySet<string>
 UnexpectedFailure.static readonly __uuidFields: ReadonlySet<string>
 UnexpectedFailure.with(patch: Partial<UnexpectedFailure>): UnexpectedFailure
 UnexpectedFailureError.constructor(statusCode: number, message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: UnexpectedFailure | null, options?: ApiErrorOptions)
-UnexpectedFailureError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
+UnexpectedFailureError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
 UnprocessableEntityError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UnsupportedMediaTypeError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UploadPetCertificateOptions.readonly file: BodySource
@@ -1903,7 +1905,7 @@ UpstreamFailure.static readonly __stringDecimalFields: ReadonlySet<string>
 UpstreamFailure.static readonly __uuidFields: ReadonlySet<string>
 UpstreamFailure.with(patch: Partial<UpstreamFailure>): UpstreamFailure
 UpstreamFailureError.constructor(statusCode: number, message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: UpstreamFailure | null, options?: ApiErrorOptions)
-UpstreamFailureError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
+UpstreamFailureError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
 UserAuthAuthorizationCodeAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
 Vehicle.__validate(): void
 Vehicle.constructor(data?: Partial<Vehicle>)
@@ -2191,6 +2193,7 @@ interface UploadPetCertificateOptions
 interface UploadPetDocumentOptions
 interface WatchOrdersOptions
 interface opentelemetry/OpenTelemetryCallHookOptions
+opentelemetry/OpenTelemetryCallHookOptions.readonly clock?: Clock | undefined
 opentelemetry/OpenTelemetryCallHookOptions.readonly meterProvider?: MeterProvider | undefined [uses @opentelemetry/api:MeterProvider]
 opentelemetry/OpenTelemetryCallHookOptions.readonly propagator?: TextMapPropagator<any> | undefined [uses @opentelemetry/api:TextMapPropagator]
 opentelemetry/OpenTelemetryCallHookOptions.readonly tracerProvider?: TracerProvider | undefined [uses @opentelemetry/api:TracerProvider]
@@ -2204,7 +2207,7 @@ type DefaultsModeEnum = (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum]
 type DefaultsModesEnum = (typeof DefaultsModesEnum)[keyof typeof DefaultsModesEnum]
 type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhaseEnum]
 type Email = string & { readonly __brand: "Email" }
-type ErrorSchemaFactory = (statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string },) => ApiError
+type ErrorSchemaFactory = (statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiError
 type ErrorSchemas = Readonly< Partial<Record<string, ErrorSchemaFactory>> >
 type FindPetsByStatusStatusEnum = (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum]
 type GeoPoint = [number, number, string]

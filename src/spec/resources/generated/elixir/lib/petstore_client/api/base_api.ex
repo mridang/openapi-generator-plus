@@ -698,7 +698,8 @@ defmodule PetstoreClient.Api.BaseApi do
           method: method |> Atom.to_string() |> String.upcase(),
           url_template: url_template,
           url: bare_url,
-          server_address: server_address(bare_url)
+          server_address: server_address(bare_url),
+          clock: PetstoreClient.Clock.for_client(state.api_client)
         }
 
         %{ref: make_ref(), hook: hook, info: info}

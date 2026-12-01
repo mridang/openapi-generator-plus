@@ -9,6 +9,7 @@ use PetstoreClient\Errors\NetworkTimeoutException;
 use PetstoreClient\Errors\NotFoundException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\OpenTelemetryCallHook;
+use PetstoreClient\Test\FakeClock;
 use PetstoreClient\Test\HookTelemetry;
 use OpenTelemetry\API\Instrumentation\Configurator;
 use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
@@ -210,6 +211,26 @@ test('the duration histogram records one value in seconds per call with the span
     expect($point->sum)->toBeGreaterThanOrEqual(0);
     expect($point->sum)->toBeLessThan(5);
     expect($point->attributes->toArray())->toBe($exported[0]->getAttributes()->toArray());
+
+    // The duration the histogram records is the one the call measured on its clock, not the wall clock.
+    [$timedTracer, , $timedMeter, $timedReader, $timedMetrics] = HookTelemetry::providers();
+    $clock = new FakeClock(1000.0);
+    $info = new CallInfo(
+        'findThings',
+        'GET',
+        '/things/{id}',
+        'https://api.example.com/things/7',
+        'api.example.com',
+        $clock
+    );
+    $timedHeaders = [];
+
+    $observer = OpenTelemetryCallHook::create($timedTracer, $timedMeter)->start($info, $timedHeaders);
+    $clock->advance(3);
+    $observer?->finish(new CallOutcome(200, [], null));
+
+    $timedDuration = HookTelemetry::histogram(HookTelemetry::metrics($timedReader, $timedMetrics)['http.client.request.duration']);
+    expect($timedDuration->sum)->toBe(3.0);
 })->group('telemetry009');
 
 test('the instrumentation scope is named after the published package and carries the SDK version', function (): void {

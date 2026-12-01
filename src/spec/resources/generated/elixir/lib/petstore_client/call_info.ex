@@ -21,15 +21,27 @@ defmodule PetstoreClient.CallInfo do
   * `url` - The request URL without query string and fragment.
   * `server_address` - The host of the request URL, lower-case, without port
     and without the brackets of an IPv6 literal.
+  * `clock` - The clock the client reads (a module implementing
+    `#{inspect(PetstoreClient.Clock)}`). A hook times a call with its
+    `monotonic_ms/0`, so a test that gives the client a clock sees the durations
+    on that clock.
   """
   @type t :: %__MODULE__{
           operation_id: String.t(),
           method: String.t(),
           url_template: String.t(),
           url: String.t(),
-          server_address: String.t()
+          server_address: String.t(),
+          clock: module()
         }
 
   @enforce_keys [:operation_id, :method, :url_template, :url, :server_address]
-  defstruct [:operation_id, :method, :url_template, :url, :server_address]
+  defstruct [
+    :operation_id,
+    :method,
+    :url_template,
+    :url,
+    :server_address,
+    clock: PetstoreClient.Clock.System
+  ]
 end

@@ -99,7 +99,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 
 The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
 
-In Node a clock implements `Clock` (`now()`, `monotonic()` and `sleep(ms, signal?)`) and is passed as the client option `clock`; the default is `systemClock`, and `jitter(false)` on the transport options builder turns jitter off.
+In Node a clock implements `Clock` (`now()`, `monotonic()` and `sleep(ms, signal?)`) and is passed as the client option `clock`; the default is `systemClock`, and `jitter(false)` on the transport options builder turns jitter off. `Clock.schedule(ms, callback)` runs `callback` after `ms` and returns a function that stops it; the OpenTelemetry hook takes a `clock` option, the system clock when omitted; and `TooManyRequestsError.retryAfter` reads the clock the error was built with. The socket timeouts handed to `undici` stay on real time.
 
 ```ts
 const clock: Clock = {

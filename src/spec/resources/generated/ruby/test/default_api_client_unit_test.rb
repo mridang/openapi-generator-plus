@@ -2705,6 +2705,49 @@ describe 'DefaultApiClientUnit' do
     thread.join
   end
 
+  # bhv: clock002
+  it 'a call timeout ends the call once the injected clock passes it so the next hop is never sent' do
+    clock = FakeClock.new(1000.0)
+    envs = []
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/r') do |env|
+        envs << env
+        clock.advance(1.5)
+        [302, { 'Location' => 'http://localhost/s' }, '']
+      end
+      stub.get('/s') do |env|
+        envs << env
+        [200, { 'content-type' => 'text/plain' }, 'ok']
+      end
+    end
+    options = Petstore::Client::TransportOptions.builder.timeout(1_000).build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), options), clock: clock)
+
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+      client.send_request(:GET, 'http://localhost/r', {}, nil)
+    end
+    _(error.status_code).must_equal 0
+    _(envs.length).must_equal 1
+  end
+
+  # bhv: clock003
+  it 'a call that answers before the injected clock passes its timeout is returned' do
+    clock = FakeClock.new(1000.0)
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/r') do
+        clock.advance(0.9)
+        [200, { 'content-type' => 'text/plain' }, 'ok']
+      end
+    end
+    options = Petstore::Client::TransportOptions.builder.timeout(1_000).build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), options), clock: clock)
+
+    response = client.send_request(:GET, 'http://localhost/r', {}, nil)
+
+    _(response.status_code).must_equal 200
+    _(response.body).must_equal 'ok'
+  end
+
   # bhv: transport094
   it 'a per call timeout bounds the whole call including the body and a trickling body fails in budget' do
     port, thread = serve_once do |socket|
@@ -3286,6 +3329,51 @@ describe 'DefaultApiClientUnit' do
     _outcome, _envs, delays = run_retry_probe(options: long_budget, &ok_after(1, [503, { 'Retry-After' => '3600' }, 'later']))
 
     _(delays).must_equal [60.0]
+  end
+
+  # bhv: clock005
+  it 'the retry budget ends the call once the injected clock passes the timeout so no further attempt is sent' do
+    clock = FakeClock.new(1000.0)
+    envs = []
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      10.times do
+        stub.get('/r') do |env|
+          envs << env
+          [503, { 'content-type' => 'text/plain' }, 'busy']
+        end
+      end
+    end
+    options = Petstore::Client::TransportOptions.builder.timeout(1_000).build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), options), clock: clock)
+
+    response = client.send_request(:GET, 'http://localhost/r', {}, nil)
+
+    _(response.status_code).must_equal 503
+    _(envs.length).must_equal 2
+    _(clock.sleeps.length).must_equal 1
+  end
+
+  # bhv: clock007
+  it 'a Retry After HTTP date is waited out on the injected clock as the time left until that date' do
+    clock = FakeClock.new(1_800_000_000.0)
+    date = (clock.now.utc + 30).httpdate
+    answer = ok_after(1, [503, { 'retry-after' => date }, 'later'])
+    attempt = 0
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      3.times do
+        stub.get('/r') do
+          attempt += 1
+          answer.call(attempt)
+        end
+      end
+    end
+    options = Petstore::Client::TransportOptions.builder.timeout(300_000).build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), options), clock: clock)
+
+    response = client.send_request(:GET, 'http://localhost/r', {}, nil)
+
+    _(response.status_code).must_equal 200
+    _(clock.sleeps).must_equal [30.0]
   end
 
   # bhv: retries050
@@ -4095,6 +4183,47 @@ describe 'DefaultApiClientUnit' do
     _(error.status_code).must_equal 0
     _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 5
     _(server.hits).must_equal 1
+  ensure
+    server&.close
+  end
+
+  # bhv: clock004
+  it 'the idle timeout is measured on the client clock so advancing it ends a silent body' do
+    clock = FakeClock.new(1000.0)
+    server = RawServer.serve do |self_server, socket, _hit, _head|
+      RawHttp.head(socket, 200, 'Transfer-Encoding: chunked')
+      RawHttp.chunk(socket, 'ab')
+      self_server.await_release
+    end
+    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.idle_timeout(300).build,
+                                                    clock: clock)
+    response = stream_of(server, '/items/blob', client)
+    _(response.body.read(2)).must_equal 'ab'
+
+    reading = Thread.new { response.body.read(1) }
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+      clock.advance(0.5) until reading.join(0.01)
+    end
+    _(error.status_code).must_equal 0
+    _(server.hits).must_equal 1
+  ensure
+    server&.close
+  end
+
+  # bhv: clock006
+  it 'the response header deadline of a streamed call is read on the injected clock' do
+    clock = FakeClock.new(1000.0)
+    server = RawServer.serve do |self_server, _socket, _hit, _head|
+      self_server.await_release
+    end
+    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(300).build,
+                                                    clock: clock)
+    waiting = Thread.new { stream_of(server, '/items/blob', client) }
+
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+      clock.advance(0.5) until waiting.join(0.01)
+    end
+    _(error.status_code).must_equal 0
   ensure
     server&.close
   end

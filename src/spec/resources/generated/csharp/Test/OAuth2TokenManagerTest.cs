@@ -2297,6 +2297,16 @@ public class OAuth2TokenManagerTest
             interval
         );
 
+    /// <summary>Polls to its end on <paramref name="time"/>: the clock moves to each wait the poll arms.</summary>
+    private static Task PollAsync(
+        OAuth2DeviceAuthorizationAuthenticator auth,
+        FakeTimeProvider time,
+        DeviceAuthorization authorization
+    ) =>
+        time.DriveAsync(
+            auth.PollForTokenAsync(authorization, TestContext.Current.CancellationToken)
+        );
+
     [Fact(
         DisplayName = "the device authorization request posts the client id and space separated scopes"
     )]
@@ -2409,9 +2419,10 @@ public class OAuth2TokenManagerTest
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
         client.Enqueue("{\"access_token\":\"device-token\",\"expires_in\":3600}");
-        var auth = DeviceAuthenticator(client);
+        var time = new FakeTimeProvider();
+        var auth = DeviceAuthenticator(client, time);
 
-        await auth.PollForTokenAsync(DeviceCode(600, 5), TestContext.Current.CancellationToken);
+        await PollAsync(auth, time, DeviceCode(600, 5));
 
         Assert.Equal(DeviceGrantBodies, client.Bodies);
         Assert.Equal(new[] { TokenUrl, TokenUrl, TokenUrl }, client.Urls);
@@ -2428,7 +2439,7 @@ public class OAuth2TokenManagerTest
         var time = new FakeTimeProvider();
         var auth = DeviceAuthenticator(client, time);
 
-        await auth.PollForTokenAsync(DeviceCode(600, 5), TestContext.Current.CancellationToken);
+        await PollAsync(auth, time, DeviceCode(600, 5));
 
         Assert.Equal(SlowDownDelays.Select(seconds => TimeSpan.FromSeconds(seconds)), time.Sleeps);
     }
@@ -2443,10 +2454,11 @@ public class OAuth2TokenManagerTest
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
         client.Enqueue("{\"error\":\"" + code + "\"}", 400);
-        var auth = DeviceAuthenticator(client);
+        var time = new FakeTimeProvider();
+        var auth = DeviceAuthenticator(client, time);
 
         var thrown = await Assert.ThrowsAsync<OAuth2ServerException>(() =>
-            auth.PollForTokenAsync(DeviceCode(600, 5), TestContext.Current.CancellationToken)
+            PollAsync(auth, time, DeviceCode(600, 5))
         );
 
         Assert.Equal(code, thrown.Code);
@@ -2460,10 +2472,11 @@ public class OAuth2TokenManagerTest
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
-        var auth = DeviceAuthenticator(client);
+        var time = new FakeTimeProvider();
+        var auth = DeviceAuthenticator(client, time);
 
         var thrown = await Assert.ThrowsAsync<OAuth2TokenException>(() =>
-            auth.PollForTokenAsync(DeviceCode(12, 5), TestContext.Current.CancellationToken)
+            PollAsync(auth, time, DeviceCode(12, 5))
         );
 
         Assert.Equal("Device authorization expired before the user approved it", thrown.Message);
@@ -2478,12 +2491,13 @@ public class OAuth2TokenManagerTest
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"device-token\",\"expires_in\":3600}");
-        var auth = DeviceAuthenticator(client);
+        var time = new FakeTimeProvider();
+        var auth = DeviceAuthenticator(client, time);
 
         var before = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
         );
-        await auth.PollForTokenAsync(DeviceCode(600, 5), TestContext.Current.CancellationToken);
+        await PollAsync(auth, time, DeviceCode(600, 5));
         var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal("Must call PollForTokenAsync() before making API requests", before.Message);
@@ -2505,13 +2519,14 @@ public class OAuth2TokenManagerTest
             "https://api.example.com",
             "my-client"
         );
-        client.TimeProvider = new FakeTimeProvider();
+        var time = new FakeTimeProvider();
+        client.TimeProvider = time;
         auth.SetApiClient(client);
 
-        await auth.PollForTokenAsync(
-            await auth.RequestDeviceAuthorizationAsync(TestContext.Current.CancellationToken),
+        var authorization = await auth.RequestDeviceAuthorizationAsync(
             TestContext.Current.CancellationToken
         );
+        await PollAsync(auth, time, authorization);
 
         Assert.Equal(
             new[]

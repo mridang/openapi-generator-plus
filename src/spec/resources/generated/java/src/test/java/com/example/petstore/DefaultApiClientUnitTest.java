@@ -5688,6 +5688,153 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  @Tag("clock003")
+  @DisplayName("a call that finishes before the injected clock passes its timeout is not cancelled")
+  void theCallThatFinishesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled() throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    HttpServer scripted =
+        scriptedServer(n -> n == 1 ? new Reply(503, "1") : new Reply(200, ""), hits);
+    try {
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
+      ApiHttpResponse response =
+          new DefaultApiClient(
+                  TransportOptions.builder()
+                      .clock(new SleepRecordingClock(slept))
+                      .timeout(5000)
+                      .jitter(false)
+                      .build())
+              .sendRequest("GET", urlOf(scripted), Map.of(), null);
+      assertEquals(200, response.statusCode());
+      assertEquals(
+          2, hits.get(), "the clock is 1 s short of the 5 s timeout, so the retry is sent");
+      assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
+    } finally {
+      scripted.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("clock004")
+  @DisplayName("a stalled streamed body fails once the injected clock passes its idle timeout")
+  void theStalledStreamedBodyFailsOnceTheInjectedClockPassesItsIdleTimeout() throws Exception {
+    ManualClock clock = new ManualClock();
+    try (RawServer server =
+        RawServer.serve(
+            (self, socket, hit, head) -> {
+              rawHead(socket, 200, "Transfer-Encoding: chunked");
+              rawChunk(socket, "ab");
+              self.awaitRelease();
+            })) {
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().clock(clock).idleTimeout(300).build());
+      ApiStreamResponse response =
+          client.sendStreaming("GET", server.url("/items/blob"), Map.of(), null, null, null, null);
+      assertEquals("ab", text(response.body().readNBytes(2)));
+      java.util.concurrent.ExecutorService reader =
+          java.util.concurrent.Executors.newSingleThreadExecutor();
+      try {
+        java.util.concurrent.Future<Integer> stalled = reader.submit(() -> response.body().read());
+        clock.awaitScheduled();
+        clock.advance(java.time.Duration.ofMillis(299));
+        assertFalse(stalled.isDone(), "299 ms of silence is inside the 300 ms idle timeout");
+        clock.advance(java.time.Duration.ofMillis(1));
+        java.util.concurrent.ExecutionException failure =
+            assertThrows(
+                java.util.concurrent.ExecutionException.class,
+                () -> stalled.get(5, java.util.concurrent.TimeUnit.SECONDS));
+        assertInstanceOf(
+            com.example.petstore.errors.NetworkTimeoutException.class, failure.getCause());
+      } finally {
+        reader.shutdownNow();
+      }
+      assertEquals(1, server.hits.get(), "a stalled body is not retried");
+    }
+  }
+
+  @Test
+  @Tag("clock005")
+  @DisplayName("the retry budget ends a call once the injected clock passes its timeout")
+  void theRetryBudgetEndsACallOnceTheInjectedClockPassesItsTimeout() throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    HttpServer scripted = scriptedServer(n -> new Reply(503, "1"), hits);
+    try {
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
+      ApiHttpResponse response =
+          new DefaultApiClient(
+                  TransportOptions.builder()
+                      .clock(new SleepRecordingClock(slept))
+                      .timeout(1500)
+                      .maxRetries(5)
+                      .jitter(false)
+                      .build())
+              .sendRequest("GET", urlOf(scripted), Map.of(), null);
+      assertEquals(503, response.statusCode());
+      assertEquals(2, hits.get(), "the 500 ms left on the clock cannot cover the next 1 s wait");
+      assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
+    } finally {
+      scripted.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("clock006")
+  @DisplayName(
+      "a streamed call reads the time left of its response header deadline on the injected clock")
+  void theStreamedCallReadsTheTimeLeftOfItsResponseHeaderDeadlineOnTheInjectedClock()
+      throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    HttpServer scripted = scriptedServer(n -> new Reply(503, "1"), hits);
+    try {
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
+      DefaultApiClient client =
+          new DefaultApiClient(
+              TransportOptions.builder()
+                  .clock(new SleepRecordingClock(slept))
+                  .jitter(false)
+                  .build());
+      try (ApiStreamResponse response =
+          client.sendStreaming("GET", urlOf(scripted), Map.of(), null, 1500, 5, null)) {
+        assertEquals(503, response.statusCode());
+      }
+      assertEquals(
+          2,
+          hits.get(),
+          "the 500 ms left of the 1500 ms header deadline cannot cover the next 1 s wait");
+      assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
+    } finally {
+      scripted.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("clock007")
+  @DisplayName("a retry after given as an HTTP date is counted on the injected clock")
+  void theRetryAfterGivenAsAnHTTPDateIsCountedOnTheInjectedClock() throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    HttpServer scripted =
+        scriptedServer(
+            n -> n == 1 ? new Reply(429, "Thu, 01 Jan 2026 00:00:30 GMT") : new Reply(200, ""),
+            hits);
+    try {
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
+      ApiHttpResponse response =
+          new DefaultApiClient(
+                  TransportOptions.builder()
+                      .clock(new SleepRecordingClock(slept))
+                      .jitter(false)
+                      .build())
+              .sendRequest("GET", urlOf(scripted), Map.of(), null);
+      assertEquals(200, response.statusCode());
+      assertEquals(
+          List.of(java.time.Duration.ofSeconds(30)),
+          slept,
+          "30 s remain on the clock until that date");
+    } finally {
+      scripted.stop(0);
+    }
+  }
+
+  @Test
   @Tag("misc229")
   @DisplayName("a per call max retries value overrides the client setting for that call")
   void perCallMaxRetriesValueOverridesTheClientSettingForThatCall() throws Exception {
@@ -7029,6 +7176,82 @@ class DefaultApiClientUnitTest {
         assertEquals(200, followed.statusCode(), status + ": a replayable body follows it");
         assertEquals(1, landed.size());
         assertTrue(java.util.Arrays.equals(data, landed.get(0).bytes()));
+      }
+    }
+  }
+
+  /**
+   * A clock that moves only when a test advances it. A sleep moves it on without being recorded,
+   * and a scheduled task runs on the thread that advances the clock once the time passes its delay.
+   */
+  private static final class ManualClock implements Clock, SystemClock.Scheduler {
+    private java.time.Instant now = java.time.Instant.parse("2026-01-01T00:00:00Z");
+    private long nanos;
+    private final List<Scheduled> scheduled = new java.util.ArrayList<>();
+
+    private static final class Scheduled {
+      final long dueNanos;
+      final Runnable task;
+
+      Scheduled(long dueNanos, Runnable task) {
+        this.dueNanos = dueNanos;
+        this.task = task;
+      }
+    }
+
+    @Override
+    public synchronized java.time.Instant instant() {
+      return now;
+    }
+
+    @Override
+    public synchronized long nanoTime() {
+      return nanos;
+    }
+
+    @Override
+    public void sleep(java.time.Duration duration) {
+      advance(duration);
+    }
+
+    @Override
+    public synchronized Runnable schedule(java.time.Duration delay, Runnable task) {
+      Scheduled entry = new Scheduled(nanos + delay.toNanos(), task);
+      scheduled.add(entry);
+      notifyAll();
+      return () -> {
+        synchronized (this) {
+          scheduled.remove(entry);
+        }
+      };
+    }
+
+    /** Moves the clock on by {@code duration} and runs the tasks whose delay has now passed. */
+    void advance(java.time.Duration duration) {
+      List<Runnable> due = new java.util.ArrayList<>();
+      synchronized (this) {
+        now = now.plus(duration);
+        nanos += duration.toNanos();
+        for (java.util.Iterator<Scheduled> it = scheduled.iterator(); it.hasNext(); ) {
+          Scheduled entry = it.next();
+          if (entry.dueNanos <= nanos) {
+            due.add(entry.task);
+            it.remove();
+          }
+        }
+      }
+      due.forEach(Runnable::run);
+    }
+
+    /** Waits until the SDK has scheduled a task on this clock, failing after five seconds. */
+    synchronized void awaitScheduled() throws InterruptedException {
+      long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+      while (scheduled.isEmpty()) {
+        long left = deadline - System.nanoTime();
+        if (left <= 0) {
+          throw new AssertionError("the SDK scheduled no task on the clock");
+        }
+        wait(java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(left) + 1);
       }
     }
   }

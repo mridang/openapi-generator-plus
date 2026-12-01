@@ -41,6 +41,7 @@ public sealed class OpenTelemetryCallHook : ICallHook, IDisposable
     private readonly Meter _meter;
     private readonly Counter<long> _count;
     private readonly Histogram<double> _duration;
+    private readonly System.TimeProvider _clock;
 
     /// <summary>
     /// Creates the hook with the source and meter named after this package.
@@ -53,7 +54,17 @@ public sealed class OpenTelemetryCallHook : ICallHook, IDisposable
     /// </summary>
     /// <param name="meterFactory">The factory that creates the meter, or null for a plain meter.</param>
     public OpenTelemetryCallHook(IMeterFactory? meterFactory)
+        : this(meterFactory, System.TimeProvider.System) { }
+
+    /// <summary>
+    /// Creates the hook, taking its meter from the given factory and measuring the call duration on the given clock.
+    /// </summary>
+    /// <param name="meterFactory">The factory that creates the meter, or null for a plain meter.</param>
+    /// <param name="timeProvider">The clock the duration is measured on; pass the client's clock (TransportOptions.TimeProvider) when one is injected.</param>
+    public OpenTelemetryCallHook(IMeterFactory? meterFactory, System.TimeProvider timeProvider)
     {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        _clock = timeProvider;
         _source = new ActivitySource(ScopeName, ScopeVersion);
         _meter = meterFactory is null
             ? new Meter(ScopeName, ScopeVersion)
@@ -68,7 +79,7 @@ public sealed class OpenTelemetryCallHook : ICallHook, IDisposable
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(headers);
 
-        long started = Stopwatch.GetTimestamp();
+        long started = _clock.GetTimestamp();
         Activity? parent = Activity.Current;
         Activity? activity = _source.StartActivity(info.OperationId, ActivityKind.Client);
         /* The span is not left as the ambient current activity: the hook runs
@@ -110,7 +121,7 @@ public sealed class OpenTelemetryCallHook : ICallHook, IDisposable
     {
         public void Finish(CallOutcome outcome)
         {
-            double seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
+            double seconds = owner._clock.GetElapsedTime(started).TotalSeconds;
             string? errorType = ErrorTypeOf(outcome);
             KeyValuePair<string, object?>[] tags = TagsOf(outcome, errorType);
             owner._count.Add(1, tags);

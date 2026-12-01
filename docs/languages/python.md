@@ -119,7 +119,7 @@ These are answers to questions that come up often, each built from what the gene
 
 The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
 
-In Python a clock follows the `Clock` protocol (`now()`, `monotonic()`, `sleep(seconds)` and `async asleep(seconds)`) and is passed as the client keyword `clock=`; the default is `SystemClock()`, and `jitter(False)` on the transport options builder turns jitter off.
+In Python a clock follows the `Clock` protocol (`now()`, `monotonic()`, `sleep(seconds)` and `async asleep(seconds)`) and is passed as the client keyword `clock=`; the default is `SystemClock()`, and `jitter(False)` on the transport options builder turns jitter off. The OpenTelemetry hook takes a keyword-only `clock` argument, the system clock by default. The socket idle timeout stays on real time.
 
 ```python
 from petstore_client.clock import SystemClock  # the default; any object with now(), monotonic(), sleep() and asleep() works
@@ -189,7 +189,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
-- The injected clock does not reach the OpenTelemetry hook's call timing, which keeps `time.monotonic()`.
+- The OpenTelemetry hook measures on the clock passed as its keyword-only `clock` argument, the system clock by default; pass the client's clock to make the durations follow it.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - The transport is urllib3, not httpx. A session decision named httpx, but the generated code, its dependencies and its tests use urllib3. The generated `Client` does not yet forward a transport; only `DefaultApiClient` accepts one.
 - A JSON, text or form request body and a JSON, text or form response body are held in memory. A binary, JSON Lines or server-sent events response is a stream, and a raw binary request body is sent from a `BodySource` as it is read; a multipart body streams its file parts (see Uploads).

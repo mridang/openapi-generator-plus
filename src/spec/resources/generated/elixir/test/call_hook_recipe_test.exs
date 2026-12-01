@@ -58,7 +58,13 @@ defmodule PetstoreClient.CallHookRecipeTest do
         )
 
       {headers,
-       %{span: span, meter: meter, attributes: attributes, started: System.monotonic_time()}}
+       %{
+         span: span,
+         meter: meter,
+         attributes: attributes,
+         clock: info.clock,
+         started: info.clock.monotonic_ms()
+       }}
     end
 
     @impl true
@@ -84,9 +90,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
       if failure, do: :otel_span.set_status(state.span, :opentelemetry.status(:error, failure))
       :otel_span.end_span(state.span)
 
-      seconds =
-        System.convert_time_unit(System.monotonic_time() - state.started, :native, :nanosecond) /
-          1_000_000_000
+      seconds = (state.clock.monotonic_ms() - state.started) / 1_000
 
       context = :otel_ctx.get_current()
       :otel_counter.create(state.meter, :"http.client.request.count", %{unit: :"{request}"})
@@ -136,8 +140,31 @@ defmodule PetstoreClient.CallHookRecipeTest do
   end
 
   # A transport that answers from a function and records the headers it was given.
+  # A clock the test moves forward inside the answer of the transport. The hook must time the
+  # call on the clock of the client, not on the system clock. It keeps its time in the calling
+  # process, which runs the transport and the hook.
+  defmodule FakeClock do
+    @moduledoc false
+    @behaviour PetstoreClient.Clock
+
+    def advance(milliseconds),
+      do: Process.put({__MODULE__, :elapsed}, monotonic_ms() + milliseconds)
+
+    @impl true
+    def now, do: DateTime.add(~U[2024-01-01 00:00:00Z], div(monotonic_ms(), 1000), :second)
+
+    @impl true
+    def monotonic_ms, do: Process.get({__MODULE__, :elapsed}, 0)
+
+    @impl true
+    def sleep(milliseconds) do
+      advance(milliseconds)
+      :ok
+    end
+  end
+
   defmodule AnsweringApiClient do
-    defstruct [:agent, :answer]
+    defstruct [:agent, :answer, clock: nil]
 
     def new(answer) do
       {:ok, agent} = Agent.start_link(fn -> [] end)
@@ -465,6 +492,23 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert sum >= 0 and sum < 5
     assert point.attributes == span.attributes
     assert point.unit == :s
+  end
+
+  @tag bhv: "clock001"
+  test "the duration is timed on the clock of the client and not on the system clock" do
+    client =
+      %{
+        AnsweringApiClient.new(fn ->
+          FakeClock.advance(2_500)
+          %PetstoreClient.ApiHttpResponse{status_code: 200, headers: %{}, body: ""}
+        end)
+        | clock: FakeClock
+      }
+
+    assert {:ok, _} = call(client, template("t_clock"))
+
+    point = point_for(:"http.client.request.duration", template("t_clock"))
+    assert {1, 2.5} = point.value
   end
 
   @tag bhv: "telemetry010"

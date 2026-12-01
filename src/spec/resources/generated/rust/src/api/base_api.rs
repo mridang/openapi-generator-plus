@@ -728,13 +728,18 @@ impl BaseApi {
         /* The call hook starts once per call, right after the trace context is
          * injected: the headers are final, so it can read and replace any of
          * them. A header it sets stays in this map for every send of the call. */
-        scope.begin(self.config.call_hook(), &mut headers, || CallInfo {
-            operation_id: params.operation_id.to_string(),
-            method: params.method.to_ascii_uppercase(),
-            url_template: params.url_template.to_string(),
-            url: strip_query_and_fragment(&request_url[..url_end]).to_string(),
-            server_address: server_address_of(&request_url[..url_end]),
-        });
+        scope.begin(
+            self.config.call_hook(),
+            &mut headers,
+            &self.api_client.clock(),
+            || CallInfo {
+                operation_id: params.operation_id.to_string(),
+                method: params.method.to_ascii_uppercase(),
+                url_template: params.url_template.to_string(),
+                url: strip_query_and_fragment(&request_url[..url_end]).to_string(),
+                server_address: server_address_of(&request_url[..url_end]),
+            },
+        );
         let hooked = scope.is_hooked();
 
         /* Serialize body. For multipart/form-data we hand the structured

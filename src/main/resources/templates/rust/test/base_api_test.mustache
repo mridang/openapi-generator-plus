@@ -2342,11 +2342,20 @@ impl ScriptedApiClient {
 
     /* The scripted client on a clock that records its waits instead of sleeping. */
     fn recording(script: Vec<Scripted>, retries: u32) -> (Arc<Self>, Arc<SleepRecordingClock>) {
+        Self::recording_within(script, retries, None)
+    }
+
+    /* As `recording`, with an end-to-end budget that the call is read against on the same clock. */
+    fn recording_within(
+        script: Vec<Scripted>,
+        retries: u32,
+        budget: Option<std::time::Duration>,
+    ) -> (Arc<Self>, Arc<SleepRecordingClock>) {
         let clock = Arc::new(SleepRecordingClock::new());
         let client = Arc::new(ScriptedApiClient {
             script: Mutex::new(script),
             retries,
-            budget: None,
+            budget,
             authorizations: Mutex::new(Vec::new()),
             deadlines: Mutex::new(Vec::new()),
             clock: Some(clock.clone()),
@@ -3657,6 +3666,45 @@ async fn a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left
 
     assert_eq!(vec![std::time::Duration::from_secs(2)], clock.sleeps());
     assert_eq!(2, client.calls());
+}
+
+#[tokio::test]
+/* bhv: clock007 */
+async fn a_retry_after_http_date_is_waited_as_the_time_left_on_the_clock_after_earlier_waits() {
+    let when = chrono::DateTime::from_timestamp(1_700_000_012, 0)
+        .expect("a valid instant")
+        .format("%a, %d %b %Y %H:%M:%S GMT")
+        .to_string();
+    let when: &'static str = Box::leak(when.into_boxed_str());
+    let (client, clock) = ScriptedApiClient::recording(
+        vec![Scripted::Status(503, Some("5")), Scripted::Status(503, Some(when)), Scripted::Status(200, None)],
+        2,
+    );
+
+    retrying_api(&client).delete_pet(1, None).await.expect("the retry succeeds");
+
+    assert_eq!(
+        vec![std::time::Duration::from_secs(5), std::time::Duration::from_secs(7)],
+        clock.sleeps(),
+        "the date is 12 s after the clock's start and 5 s of waiting have passed"
+    );
+    assert_eq!(3, client.calls());
+}
+
+#[tokio::test]
+/* bhv: clock005 */
+async fn the_retry_budget_ends_the_call_once_the_injected_clock_has_passed_it() {
+    let (client, clock) = ScriptedApiClient::recording_within(
+        vec![Scripted::Status(503, Some("2")), Scripted::Status(503, Some("2")), Scripted::Status(200, None)],
+        2,
+        Some(std::time::Duration::from_secs(3)),
+    );
+
+    let outcome = retrying_api(&client).delete_pet(1, None).await;
+
+    assert!(outcome.is_err(), "the second wait would end after the budget");
+    assert_eq!(2, client.calls());
+    assert_eq!(vec![std::time::Duration::from_secs(2)], clock.sleeps());
 }
 
 #[tokio::test]
