@@ -12,6 +12,8 @@ import type {
   CallObserver,
   CallOutcome,
 } from "../src/call-hook.js";
+import { FakeClock } from "./fake-clock.js";
+import { Temporal } from "temporal-polyfill";
 
 const info: CallInfo = {
   operationId: "listItems",
@@ -19,8 +21,14 @@ const info: CallInfo = {
   urlTemplate: "/items",
   url: "https://api.example.com/items",
   serverAddress: "api.example.com",
+  clock: new FakeClock(),
 };
-const outcome: CallOutcome = { statusCode: 200, headers: {}, error: null };
+const outcome: CallOutcome = {
+  statusCode: 200,
+  headers: {},
+  error: null,
+  duration: Temporal.Duration.from({ milliseconds: 0 }),
+};
 
 describe("chain", () => {
   // bhv: hooks020

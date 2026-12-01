@@ -19,7 +19,10 @@ final class FakeClock implements ClockInterface
 
     public function now(): DateTimeImmutable
     {
-        return new DateTimeImmutable('@' . (int) floor($this->seconds));
+        $whole = (int) floor($this->seconds);
+        $microseconds = (int) round(($this->seconds - $whole) * 1_000_000);
+
+        return (new DateTimeImmutable('@' . $whole))->modify('+' . $microseconds . ' microseconds');
     }
 
     /** Move the clock to the given epoch second. */

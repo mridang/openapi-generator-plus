@@ -18,31 +18,37 @@ public class CallHookTest
         "GET",
         "/items/{id}",
         "http://localhost/items/7",
-        "localhost"
+        "localhost",
+        TimeProvider.System
     );
 
     private sealed class Probe(
         string name,
         List<string> log,
         bool observes = true,
-        Exception? failOnStart = null
+        Exception? failOnStart = null,
+        FakeTimeProvider? clock = null
     ) : ICallHook
     {
+        public List<CallOutcome> Outcomes { get; } = [];
+
         public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
         {
             log.Add("start " + name);
+            clock?.Advance(TimeSpan.FromSeconds(2));
             if (failOnStart is not null)
             {
                 throw failOnStart;
             }
             headers["X-" + name] = name;
-            return observes ? new Observer(name, log) : null;
+            return observes ? new Observer(this, name, log) : null;
         }
 
-        private sealed class Observer(string name, List<string> log) : ICallObserver
+        private sealed class Observer(Probe owner, string name, List<string> log) : ICallObserver
         {
             public void Finish(CallOutcome outcome)
             {
+                owner.Outcomes.Add(outcome);
                 log.Add("finish " + name + " " + outcome.StatusCode);
             }
         }
@@ -63,7 +69,7 @@ public class CallHookTest
         );
 
         ICallObserver? observer = chain.Start(Info, headers);
-        observer!.Finish(new CallOutcome(204, null, null));
+        observer!.Finish(new CallOutcome(204, null, null, TimeSpan.Zero));
 
         Assert.Equal(["start a", "start b", "start c", "finish c 204", "finish a 204"], log);
         Assert.Equal(["X-a", "X-b", "X-c"], headers.Keys);
@@ -89,17 +95,28 @@ public class CallHookTest
     {
         var log = new List<string>();
         var failure = new InvalidOperationException("refused");
+        var clock = new FakeTimeProvider();
+        var info = new CallInfo(
+            "op",
+            "GET",
+            "/items/{id}",
+            "http://localhost/items/7",
+            "localhost",
+            clock
+        );
+        var first = new Probe("a", log);
         ICallHook chain = ICallHook.Chain(
-            new Probe("a", log),
-            new Probe("b", log, failOnStart: failure)
+            first,
+            new Probe("b", log, failOnStart: failure, clock: clock)
         );
 
         var thrown = Assert.Throws<InvalidOperationException>(() =>
-            chain.Start(Info, new Dictionary<string, string>())
+            chain.Start(info, new Dictionary<string, string>())
         );
 
         Assert.Same(failure, thrown);
         Assert.Equal(["start a", "start b", "finish a 0"], log);
+        Assert.Equal(TimeSpan.Zero, Assert.Single(first.Outcomes).Duration);
     }
 
     [Fact(DisplayName = "a call hook chain refuses a null hook list")]

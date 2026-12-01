@@ -25,7 +25,7 @@ import type { ReadableSpan } from "@opentelemetry/sdk-trace-base";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { BaseApi } from "../src/api/base-api.js";
-import type { CallHook, CallInfo } from "../src/call-hook.js";
+import type { CallHook, CallInfo, CallOutcome } from "../src/call-hook.js";
 import { Configuration } from "../src/configuration.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
 import {
@@ -36,6 +36,7 @@ import {
 import { createOpenTelemetryCallHook } from "../src/opentelemetry-call-hook.js";
 import { FakeClock } from "./fake-clock.js";
 import { TransportOptions } from "../src/transport-options.js";
+import { Temporal } from "temporal-polyfill";
 
 /* A client that retries without waiting out the backoff, so a retried call takes no time. */
 class InstantRetryClient extends DefaultApiClient {
@@ -101,9 +102,14 @@ const info: CallInfo = {
   urlTemplate: "/items/{id}",
   url: "https://api.example.com/items/7",
   serverAddress: "api.example.com",
+  clock: new FakeClock(),
 };
 
-function telemetry(clock?: FakeClock) {
+function took(milliseconds: number): Temporal.Duration {
+  return Temporal.Duration.from({ milliseconds });
+}
+
+function telemetry() {
   const exporter = new InMemorySpanExporter();
   const tracerProvider = new BasicTracerProvider({
     spanProcessors: [new SimpleSpanProcessor(exporter)],
@@ -114,7 +120,6 @@ function telemetry(clock?: FakeClock) {
     tracerProvider,
     meterProvider,
     propagator: new W3CTraceContextPropagator(),
-    ...(clock !== undefined ? { clock } : {}),
   });
   const points = async (): Promise<Point[]> => {
     const { resourceMetrics } = await reader.collect();
@@ -134,20 +139,24 @@ function telemetry(clock?: FakeClock) {
   return { hook, exporter, points };
 }
 
-/** Runs one call through the hook the way the SDK does and returns what the observer was given. */
+/** Runs one call through the hook the way the SDK does, the call having taken `milliseconds`. */
 function run(
   hook: CallHook,
-  outcome: {
-    statusCode: number;
-    headers: Record<string, string> | null;
-    error: unknown;
-  },
+  outcome: Omit<CallOutcome, "duration">,
   headers: Record<string, string> = {},
+  milliseconds = 0,
 ): void {
-  hook.start(info, headers)?.finish(outcome);
+  hook
+    .start(info, headers)
+    ?.finish({ ...outcome, duration: took(milliseconds) });
 }
 
-const ok = { statusCode: 200, headers: {}, error: null };
+const ok: CallOutcome = {
+  statusCode: 200,
+  headers: {},
+  error: null,
+  duration: took(0),
+};
 
 function scripted(...steps: Array<number | Error>): {
   client: ApiClient;
@@ -359,13 +368,10 @@ describe("OpenTelemetryCallHook", () => {
   });
 
   // bhv: clock001
-  test("the duration histogram measures the time the injected clock moved during the call", async () => {
-    const clock = new FakeClock();
-    const { hook, points } = telemetry(clock);
+  test("the duration histogram records the outcome duration in seconds", async () => {
+    const { hook, points } = telemetry();
 
-    const observer = hook.start(info, {});
-    clock.advance(1500);
-    observer?.finish(ok);
+    run(hook, ok, {}, 1500);
 
     const [duration] = (await points()).filter(
       (point) => point.name === "http.client.request.duration",

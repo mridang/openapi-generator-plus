@@ -449,10 +449,9 @@ const authenticator = new BearerAuthenticator('https://api.example.com', 'your-t
 const timing: CallHook = {
   start(info, headers) {
     headers['X-Caller'] = 'billing';
-    const started = performance.now();
     return {
       finish(outcome) {
-        console.log(info.operationId, outcome.statusCode, performance.now() - started);
+        console.log(info.operationId, outcome.statusCode, outcome.duration.total({ unit: 'milliseconds' }));
       },
     };
   },
@@ -461,9 +460,9 @@ const timing: CallHook = {
 const client = new {{clientClassName}}(authenticator, undefined, { callHook: timing });
 ```
 
-`start` receives a `CallInfo` (`operationId` exactly as written in the spec, the upper-case `method`, the `urlTemplate`, the `url` without its query string and fragment, and the `serverAddress`) and the final request headers, which it may edit: an edit is on every send of the call. It returns an observer, or nothing. `finish` receives a `CallOutcome` (`statusCode`, 0 when no response arrived, the lower-cased `headers`, null when no response arrived, and the `error` the caller receives, or null) exactly once, whatever the outcome. An error thrown by `start` reaches the caller unchanged and nothing is sent; an error thrown by `finish` is swallowed. `chain(...hooks)` combines hooks: it starts them in the order given and finishes their observers in the reverse order. The hook goes on the `Configuration` builder (`.callHook(hook)`) or in the client options.
+`start` receives a `CallInfo` (`operationId` exactly as written in the spec, the upper-case `method`, the `urlTemplate`, the `url` without its query string and fragment, the `serverAddress` and the `clock` the client was built with) and the final request headers, which it may edit: an edit is on every send of the call. It returns an observer, or nothing. `finish` receives a `CallOutcome` (`statusCode`, 0 when no response arrived, the lower-cased `headers`, null when no response arrived, the `error` the caller receives, or null, and the `duration`, the time from the start of the call to its end, on the client's clock) exactly once, whatever the outcome. An error thrown by `start` reaches the caller unchanged and nothing is sent; an error thrown by `finish` is swallowed. `chain(...hooks)` combines hooks: it starts them in the order given and finishes their observers in the reverse order. The hook goes on the `Configuration` builder (`.callHook(hook)`) or in the client options.
 
-For OpenTelemetry, the `{{npmName}}/opentelemetry` entry point provides `createOpenTelemetryCallHook()`. It records one span named with the operation id (kind client), one `http.client.request.count` and one `http.client.request.duration` (seconds) per call, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` and `error.type` attributes, and writes `traceparent` itself. It is built on `@opentelemetry/api`, an optional peer dependency, and records nothing when no provider is registered. Pass `{ tracerProvider, meterProvider }` to use providers other than the global ones.
+For OpenTelemetry, the `{{npmName}}/opentelemetry` entry point provides `createOpenTelemetryCallHook()`. It records one span named with the operation id (kind client), one `http.client.request.count` and one `http.client.request.duration` (seconds) per call, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` and `error.type` attributes, and writes `traceparent` itself. The duration is the call's `duration`, so it follows the clock the client was built with. It is built on `@opentelemetry/api`, an optional peer dependency, and records nothing when no provider is registered. Pass `{ tracerProvider, meterProvider }` to use providers other than the global ones.
 
 ```typescript file
 import { BearerAuthenticator, {{clientClassName}} } from '{{npmName}}';

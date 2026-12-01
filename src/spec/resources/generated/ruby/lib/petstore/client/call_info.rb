@@ -17,7 +17,9 @@ module Petstore::Client
   # server base path, for example +/items/{id}+. +url+ is the request URL
   # without its query string and fragment. +server_address+ is the host of
   # the request URL, lower-case, without port and without the brackets of an
-  # IPv6 literal.
+  # IPv6 literal. +clock+ is the clock the client was built with, the one it
+  # reads for deadlines and retries, or the system clock when the caller gave
+  # none.
   #
   # @!attribute [r] operation_id
   #   @return [String]
@@ -29,5 +31,7 @@ module Petstore::Client
   #   @return [String]
   # @!attribute [r] server_address
   #   @return [String]
-  CallInfo = Data.define(:operation_id, :http_method, :url_template, :url, :server_address)
+  # @!attribute [r] clock
+  #   @return [#now, #monotonic, #sleep]
+  CallInfo = Data.define(:operation_id, :http_method, :url_template, :url, :server_address, :clock)
 end

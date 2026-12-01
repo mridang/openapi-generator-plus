@@ -163,7 +163,8 @@ struct Observer {
 impl CallObserver for Observer {
     fn finish(self: Box<Self>, outcome: &CallOutcome<'_>) {
         /* The duration is the one the call reports, measured on the client's clock. */
-        let elapsed = outcome.elapsed.as_secs_f64();
+        let elapsed = outcome.duration.num_seconds() as f64
+            + f64::from(outcome.duration.subsec_nanos()) / 1e9;
         let mut attributes = self.attributes.clone();
         if outcome.status_code != 0 {
             attributes.push(KeyValue::new(
@@ -268,6 +269,7 @@ mod tests {
             url_template: "/items/{id}".to_string(),
             url: "http://localhost/items/7".to_string(),
             server_address: "localhost".to_string(),
+            clock: Arc::new(SystemClock),
         }
     }
 
@@ -288,7 +290,7 @@ mod tests {
                 Some(&response_headers)
             },
             error,
-            elapsed: std::time::Duration::ZERO,
+            duration: chrono::TimeDelta::zero(),
         });
         headers
     }
@@ -549,7 +551,7 @@ mod tests {
                 status_code: 200,
                 headers: None,
                 error: None,
-                elapsed: std::time::Duration::ZERO,
+                duration: chrono::TimeDelta::zero(),
             });
         }
 
@@ -634,7 +636,7 @@ mod tests {
             status_code: 200,
             headers: None,
             error: None,
-            elapsed: std::time::Duration::from_millis(250),
+            duration: chrono::TimeDelta::milliseconds(250),
         });
         let clock_durations: Vec<_> = points(&h2)
             .into_iter()
@@ -680,7 +682,7 @@ mod tests {
                 status_code: 200,
                 headers: None,
                 error: None,
-                elapsed: std::time::Duration::ZERO,
+                duration: chrono::TimeDelta::zero(),
             });
         assert!(
             finished(&h).is_empty(),

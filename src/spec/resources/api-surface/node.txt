@@ -197,12 +197,14 @@ ByteStream.readonly statusCode: number
 ByteStream.toJSON(): Record<string, unknown>
 ByteStream.toString(): string
 CallHook.start(info: CallInfo, headers: Record<string, string>): CallObserver | void
+CallInfo.readonly clock: Clock
 CallInfo.readonly method: string
 CallInfo.readonly operationId: string
 CallInfo.readonly serverAddress: string
 CallInfo.readonly url: string
 CallInfo.readonly urlTemplate: string
 CallObserver.finish(outcome: CallOutcome): void
+CallOutcome.readonly duration: Temporal.Duration [uses temporal-spec:Temporal.Duration]
 CallOutcome.readonly error: unknown
 CallOutcome.readonly headers: Readonly<Record<string, string>> | null
 CallOutcome.readonly statusCode: number
@@ -2193,7 +2195,6 @@ interface UploadPetCertificateOptions
 interface UploadPetDocumentOptions
 interface WatchOrdersOptions
 interface opentelemetry/OpenTelemetryCallHookOptions
-opentelemetry/OpenTelemetryCallHookOptions.readonly clock?: Clock | undefined
 opentelemetry/OpenTelemetryCallHookOptions.readonly meterProvider?: MeterProvider | undefined [uses @opentelemetry/api:MeterProvider]
 opentelemetry/OpenTelemetryCallHookOptions.readonly propagator?: TextMapPropagator<any> | undefined [uses @opentelemetry/api:TextMapPropagator]
 opentelemetry/OpenTelemetryCallHookOptions.readonly tracerProvider?: TracerProvider | undefined [uses @opentelemetry/api:TracerProvider]

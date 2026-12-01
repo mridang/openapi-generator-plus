@@ -195,12 +195,13 @@ enum petstore::models::SubscriptionIntervalEnum
 enum petstore::models::Swatch
 enum petstore::models::Tier
 enum petstore::models::Vehicle
+field petstore::CallInfo::clock: Arc<dyn petstore::Clock>
 field petstore::CallInfo::method: String
 field petstore::CallInfo::operation_id: String
 field petstore::CallInfo::server_address: String
 field petstore::CallInfo::url: String
 field petstore::CallInfo::url_template: String
-field petstore::CallOutcome::elapsed: Duration
+field petstore::CallOutcome::duration: chrono::TimeDelta
 field petstore::CallOutcome::error: Option<&'a dyn Error + 'static>
 field petstore::CallOutcome::headers: Option<&'a HashMap<String, String>>
 field petstore::CallOutcome::status_code: u16
@@ -3168,7 +3169,6 @@ impl PartialEq for petstore::models::Vehicle
 impl PartialEq for petstore::models::WetFood
 impl PartialOrd for petstore::date_time::DateTime
 impl StructuralPartialEq for petstore::CallCancelled
-impl StructuralPartialEq for petstore::CallInfo
 impl StructuralPartialEq for petstore::JsonValue
 impl StructuralPartialEq for petstore::ServerVariable
 impl StructuralPartialEq for petstore::StreamOptions

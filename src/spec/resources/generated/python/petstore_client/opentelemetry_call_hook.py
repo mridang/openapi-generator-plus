@@ -22,7 +22,6 @@ from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapProp
 from opentelemetry.util.types import AttributeValue
 
 from petstore_client.call_hook import CallInfo, CallObserver, CallOutcome
-from petstore_client.clock import Clock, SystemClock
 from petstore_client.errors import NetworkException, NetworkTimeoutException
 from petstore_client.errors.serialization_exception import SerializationException
 
@@ -59,10 +58,9 @@ class _Observer:
         self._hook = hook
         self._span = span
         self._attributes = attributes
-        self._began = hook._clock.monotonic()
 
     def finish(self, outcome: CallOutcome) -> None:
-        seconds = self._hook._clock.monotonic() - self._began
+        seconds = outcome.duration.total_seconds()
         attributes: Dict[str, AttributeValue] = dict(self._attributes)
         if outcome.status_code > 0:
             attributes["http.response.status_code"] = outcome.status_code
@@ -94,18 +92,13 @@ class OpenTelemetryCallHook:
     Args:
         tracer_provider: The tracer provider to use instead of the global one.
         meter_provider: The meter provider to use instead of the global one.
-        clock: The clock the duration is measured on. Pass the clock of the client
-            the hook serves so both read the same time; ``None`` uses the system clock.
     """
 
     def __init__(
         self,
         tracer_provider: Optional[TracerProvider] = None,
         meter_provider: Optional[MeterProvider] = None,
-        *,
-        clock: Optional[Clock] = None,
     ) -> None:
-        self._clock: Clock = SystemClock() if clock is None else clock
         if tracer_provider is not None:
             self._tracer = tracer_provider.get_tracer(_SCOPE_NAME, _SCOPE_VERSION)
         else:

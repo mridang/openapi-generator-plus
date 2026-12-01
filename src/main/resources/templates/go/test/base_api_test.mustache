@@ -2702,6 +2702,9 @@ type scriptedServer struct {
 	auth []string
 	hook []string // the X-Hook header of each request, in order
 	hits atomic.Int32
+	// beforeReply, when set before the first request, runs on every request
+	// before its reply is written; a test uses it to move a fake clock on.
+	beforeReply func()
 }
 
 func newScriptedServer(t *testing.T, script ...scriptedReply) *scriptedServer {
@@ -2713,6 +2716,9 @@ func newScriptedServer(t *testing.T, script ...scriptedReply) *scriptedServer {
 		srv.auth = append(srv.auth, r.Header.Get("Authorization"))
 		srv.hook = append(srv.hook, r.Header.Get("X-Hook"))
 		srv.mu.Unlock()
+		if srv.beforeReply != nil {
+			srv.beforeReply()
+		}
 		reply := script[min(n, len(script)-1)]
 		w.Header().Set("Content-Type", "application/json")
 		if reply.retryAfter != "" {
@@ -2778,6 +2784,14 @@ func (c *sleepRecordingClock) sleeps() []time.Duration {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return append([]time.Duration(nil), c.slept...)
+}
+
+// advance moves the time on by d without recording a sleep, as work that takes
+// time does (a transport that is slow to answer, a hook that is slow to start).
+func (c *sleepRecordingClock) advance(d time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.now = c.now.Add(d)
 }
 
 // clockedRetryApi is retryApi with the given clock in place of the system one.
@@ -2954,13 +2968,24 @@ func TestBaseApi_TheRetryBudgetIsMeasuredOnTheInjectedClock(t *testing.T) {
 	}
 }
 
-// clockDurationHook records the duration that every call reports to its observer.
+// clockDurationHook records the duration that every call reports to its observer,
+// and the clock that every call is started with.
 type clockDurationHook struct {
 	mu        sync.Mutex
 	durations []time.Duration
+	clocks    []{{packageName}}.Clock
+	// slowStart, when set, is the clock the hook moves on by 100 ms inside its
+	// own Start; that time is not part of the call duration.
+	slowStart *sleepRecordingClock
 }
 
-func (h *clockDurationHook) Start(_ context.Context, _ {{packageName}}.CallInfo, _ map[string]string) ({{packageName}}.CallObserver, error) {
+func (h *clockDurationHook) Start(_ context.Context, info {{packageName}}.CallInfo, _ map[string]string) ({{packageName}}.CallObserver, error) {
+	if h.slowStart != nil {
+		h.slowStart.advance(100 * time.Millisecond)
+	}
+	h.mu.Lock()
+	h.clocks = append(h.clocks, info.Clock)
+	h.mu.Unlock()
 	return clockDurationObserver{hook: h}, nil
 }
 
@@ -2968,6 +2993,12 @@ func (h *clockDurationHook) recorded() []time.Duration {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	return append([]time.Duration(nil), h.durations...)
+}
+
+func (h *clockDurationHook) startedOn() []{{packageName}}.Clock {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return append([]{{packageName}}.Clock(nil), h.clocks...)
 }
 
 type clockDurationObserver struct {
@@ -2981,13 +3012,17 @@ func (o clockDurationObserver) Finish(outcome {{packageName}}.CallOutcome) {
 }
 
 // The duration a call hook is told is the time the call took on the injected
-// clock, here the 500 ms backoff before the retry that succeeds.
+// clock, from just after the hook's Start returns to the outcome. Here the two
+// sends each take 250 ms on the fake clock, with the 500 ms backoff between
+// them, so the call is 1 s; the 100 ms the hook moves the clock on inside its
+// own Start is excluded.
 // bhv: clock001
 func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})
 	clk := newSleepRecordingClock()
-	hook := &clockDurationHook{}
+	srv.beforeReply = func() { clk.advance(250 * time.Millisecond) }
+	hook := &clockDurationHook{slowStart: clk}
 	transport, err := {{packageName}}.NewTransportOptionsBuilder().Jitter(false).Build()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -3001,8 +3036,34 @@ func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T
 	if err := addPetVia(client.PetApi()); err != nil {
 		t.Fatalf("expected the retry to succeed, got %v", err)
 	}
-	if got, want := hook.recorded(), []time.Duration{500 * time.Millisecond}; !reflect.DeepEqual(got, want) {
-		t.Errorf("expected the hook to be told a 500 ms call, got %v", got)
+	if got, want := hook.recorded(), []time.Duration{time.Second}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected the hook to be told a 1 s call with the 100 ms start excluded, got %v", got)
+	}
+}
+
+// bhv: hooks002
+// The call hook is started with the clock the client was built with, so a hook
+// that reads its start from CallInfo.Clock reads the same clock as the SDK.
+func TestBaseApi_TheCallHookIsStartedWithTheClockTheClientWasBuiltWith(t *testing.T) {
+	t.Parallel()
+	srv := newScriptedServer(t, scriptedReply{status: 200})
+	clk := newSleepRecordingClock()
+	hook := &clockDurationHook{}
+	transport, err := {{packageName}}.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client, err := {{packageName}}.New{{clientClassName}}WithCredentials(srv.URL, {{packageName}}.Credentials{}, transport, {{packageName}}.WithClock(clk), {{packageName}}.WithCallHook(hook))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+
+	if err := addPetVia(client.PetApi()); err != nil {
+		t.Fatalf("expected the call to succeed, got %v", err)
+	}
+	if got := hook.startedOn(); len(got) != 1 || got[0] != {{packageName}}.Clock(clk) {
+		t.Errorf("expected one start on the client clock, got %v", got)
 	}
 }
 
@@ -3981,8 +4042,13 @@ func TestBaseApi_StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutIt
 		URL:           server.URL + "/pet/findByStatus",
 		ServerAddress: "127.0.0.1",
 	}
-	if hook.infos[0] != want {
-		t.Errorf("expected %+v, got %+v", want, hook.infos[0])
+	got := hook.infos[0]
+	if got.Clock == nil {
+		t.Errorf("expected the info to carry the client clock, got none")
+	}
+	got.Clock = nil
+	if got != want {
+		t.Errorf("expected %+v, got %+v", want, got)
 	}
 	if hook.infos[1].OperationID != "getPetById" || hook.infos[1].URLTemplate != "/pet/{petId}" || hook.infos[1].URL != server.URL+"/pet/7" {
 		t.Errorf("unexpected info of the second call: %+v", hook.infos[1])

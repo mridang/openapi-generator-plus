@@ -201,6 +201,8 @@ import Testing
     var startError: (any Error)?
     var finishError: (any Error)?
     var returnsObserver = true
+    /// Moves a fake clock on by its duration inside `start`, as the hook's own work would.
+    var clockAdvancedOnStart: (clock: ManualClock, by: Duration)?
 
     var infos: [CallInfo] { lock.withLock { recordedInfos } }
     var seenHeaders: [[String: String]] { lock.withLock { recordedHeaders } }
@@ -210,6 +212,9 @@ import Testing
       lock.withLock {
         recordedInfos.append(info)
         recordedHeaders.append(headers)
+      }
+      if let advance = clockAdvancedOnStart {
+        advance.clock.advance(by: advance.by)
       }
       if let startError = startError {
         throw startError
@@ -1144,13 +1149,17 @@ import Testing
   @Test("finish gets the duration of the call measured on the client's clock")
   func testFinishGetsTheDurationOfTheCallMeasuredOnTheClientsClock() async throws {
     let hook = RecordingHook()
+    let clock = ManualClock()
+    /* The hook's own start takes 100 ms and is excluded: the clock is read after it returns. */
+    hook.clockAdvancedOnStart = (clock, .milliseconds(100))
     let transport = ScriptedTransport(
-      [.status(200)], clock: ManualClock(), elapse: .milliseconds(250))
+      [.status(200)], clock: clock, elapse: .milliseconds(250))
 
     _ = try await hookedApi(hook, transport: transport).getPetById(petId: 7)
 
     let outcome = try #require(hook.outcomes.first)
     #expect(outcome.duration == .milliseconds(250))
+    #expect((hook.infos.first?.clock as? ManualClock) === clock)
   }
 
   // bhv: hooks011

@@ -58,7 +58,7 @@ defmodule {{moduleName}}.CallHookTest do
     assert headers == %{"X-Order" => "ab"}
     assert events() == [started: :a, started: :skipped, started: :b]
 
-    :ok = {{moduleName}}.CallHook.finish_one(chained, observer, %{{moduleName}}.CallOutcome{status_code: 200, headers: %{}})
+    :ok = {{moduleName}}.CallHook.finish_one(chained, observer, %{{moduleName}}.CallOutcome{status_code: 200, headers: %{}, duration: %Duration{}})
 
     assert events() == [finished: :b, finished: :a]
   end
@@ -70,7 +70,7 @@ defmodule {{moduleName}}.CallHookTest do
     {_headers, observer} = {{moduleName}}.CallHook.start_one(chained, info(), %{})
     events()
 
-    assert :ok = {{moduleName}}.CallHook.finish_one(chained, observer, %{{moduleName}}.CallOutcome{})
+    assert :ok = {{moduleName}}.CallHook.finish_one(chained, observer, %{{moduleName}}.CallOutcome{duration: %Duration{}})
     assert events() == [finished: :c, finished: :b, finished: :a]
   end
 

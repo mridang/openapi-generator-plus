@@ -26,11 +26,14 @@ final readonly class CallOutcome
      * @param array<string, string>|null $headers    the lower-cased response headers, or null when no
      *                                               response arrived
      * @param \Throwable|null            $error      the very error the caller receives, or null on success
+     * @param \DateInterval              $duration   the time from the start of the call to its end, on the
+     *                                               client's clock
      */
     public function __construct(
         public int $statusCode,
         public ?array $headers,
         public ?\Throwable $error,
+        public \DateInterval $duration,
     ) {
     }
 }

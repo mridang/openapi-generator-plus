@@ -21,12 +21,15 @@ class RecipeApi < {{moduleName}}::Api::BaseApi
   end
 end
 
-# Answers each request from the block and keeps the headers it was sent.
+# Answers each request from the block and keeps the headers it was sent. It
+# carries +clock+, the clock the client was built with, which the call outcome's
+# duration is measured on.
 class RecipeClient
-  attr_reader :sent
+  attr_reader :sent, :clock
 
-  def initialize(&answer)
+  def initialize(clock: {{moduleName}}::SystemClock.new, &answer)
     @answer = answer
+    @clock = clock
     @sent = [] # : Array[Hash[String, String]]
   end
 
@@ -81,15 +84,14 @@ end
 class RecipeTelemetry
   attr_reader :hook, :span_exporter, :metric_exporter, :tracer_provider
 
-  def initialize(tracer_provider: nil, clock: {{moduleName}}::SystemClock.new)
+  def initialize(tracer_provider: nil)
     @span_exporter = OpenTelemetry::SDK::Trace::Export::InMemorySpanExporter.new
     @tracer_provider = OpenTelemetry::SDK::Trace::TracerProvider.new
     @tracer_provider.add_span_processor(OpenTelemetry::SDK::Trace::Export::SimpleSpanProcessor.new(@span_exporter))
     @metric_exporter = OpenTelemetry::SDK::Metrics::Export::InMemoryMetricPullExporter.new
     @meter_provider = OpenTelemetry::SDK::Metrics::MeterProvider.new
     @meter_provider.add_metric_reader(@metric_exporter)
-    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider,
-                                  clock: clock)
+    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider)
   end
 
   def spans
@@ -256,8 +258,8 @@ describe TelemetryCallHook do
   # bhv: telemetry009
   it 'the duration histogram records one value in seconds per call with the spans attributes' do
     clock = FakeClock.new(1000.0)
-    telemetry = RecipeTelemetry.new(clock: clock)
-    client = RecipeClient.new do
+    telemetry = RecipeTelemetry.new
+    client = RecipeClient.new(clock: clock) do
       clock.advance(0.02)
       {{moduleName}}::ApiHttpResponse.new(status_code: 200, body: '{}', headers: { 'content-type' => 'application/json' })
     end
@@ -276,8 +278,8 @@ describe TelemetryCallHook do
   # bhv: clock001
   it 'a failed call reports the duration measured on the injected clock' do
     clock = FakeClock.new(1000.0)
-    telemetry = RecipeTelemetry.new(clock: clock)
-    client = RecipeClient.new do
+    telemetry = RecipeTelemetry.new
+    client = RecipeClient.new(clock: clock) do
       clock.advance(0.25)
       {{moduleName}}::ApiHttpResponse.new(status_code: 500, body: '{}', headers: { 'content-type' => 'application/json' })
     end

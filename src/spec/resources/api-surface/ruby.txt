@@ -821,6 +821,7 @@ Petstore::Client::ByteStream#to_s() [doc return: String]
 Petstore::Client::ByteStream.new(status_code:, headers:, source:) [doc param status_code: Integer; param headers: Hash{String => String}; param source: #read, #close; return: ByteStream]
 Petstore::Client::ByteStream::CHUNK_SIZE = 16384
 Petstore::Client::CallHook.chain(*hooks) [doc param hooks: Array<#start>; return: #start]
+Petstore::Client::CallInfo#clock() [doc return: #now, #monotonic, #sleep]
 Petstore::Client::CallInfo#http_method() [doc return: String]
 Petstore::Client::CallInfo#operation_id() [doc return: String]
 Petstore::Client::CallInfo#server_address() [doc return: String]
@@ -830,6 +831,7 @@ Petstore::Client::CallInfo.[](*)
 Petstore::Client::CallInfo.inspect()
 Petstore::Client::CallInfo.members()
 Petstore::Client::CallInfo.new(*)
+Petstore::Client::CallOutcome#duration() [doc return: ISO8601::Duration]
 Petstore::Client::CallOutcome#error() [doc return: Exception, nil]
 Petstore::Client::CallOutcome#headers() [doc return: Hash{String => String}, nil]
 Petstore::Client::CallOutcome#status_code() [doc return: Integer]

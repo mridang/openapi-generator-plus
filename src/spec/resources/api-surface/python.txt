@@ -1949,9 +1949,10 @@ petstore_client.call_hook.CallHook.__init__(self, *args, **kwargs)
 petstore_client.call_hook.CallHook.start(self, info: petstore_client.call_hook.CallInfo, headers: dict[str, str]) -> petstore_client.call_hook.CallObserver | None
 petstore_client.call_hook.CallInfo.__delattr__(self, name)
 petstore_client.call_hook.CallInfo.__eq__(self, other)
-petstore_client.call_hook.CallInfo.__init__(self, operation_id: str, method: str, url_template: str, url: str, server_address: str) -> None
+petstore_client.call_hook.CallInfo.__init__(self, operation_id: str, method: str, url_template: str, url: str, server_address: str, clock: petstore_client.clock.Clock) -> None
 petstore_client.call_hook.CallInfo.__repr__(self)
 petstore_client.call_hook.CallInfo.__setattr__(self, name, value)
+petstore_client.call_hook.CallInfo.clock: petstore_client.clock.Clock
 petstore_client.call_hook.CallInfo.method: str
 petstore_client.call_hook.CallInfo.operation_id: str
 petstore_client.call_hook.CallInfo.server_address: str
@@ -1961,10 +1962,11 @@ petstore_client.call_hook.CallObserver.__init__(self, *args, **kwargs)
 petstore_client.call_hook.CallObserver.finish(self, outcome: petstore_client.call_hook.CallOutcome) -> None
 petstore_client.call_hook.CallOutcome.__delattr__(self, name)
 petstore_client.call_hook.CallOutcome.__eq__(self, other)
-petstore_client.call_hook.CallOutcome.__init__(self, status_code: int, headers: collections.abc.Mapping[str, str] | None, error: BaseException | None) -> None
+petstore_client.call_hook.CallOutcome.__init__(self, status_code: int, headers: collections.abc.Mapping[str, str] | None, error: BaseException | None, duration: datetime.timedelta) -> None
 petstore_client.call_hook.CallOutcome.__post_init__(self) -> None
 petstore_client.call_hook.CallOutcome.__repr__(self)
 petstore_client.call_hook.CallOutcome.__setattr__(self, name, value)
+petstore_client.call_hook.CallOutcome.duration: datetime.timedelta
 petstore_client.call_hook.CallOutcome.error: BaseException | None
 petstore_client.call_hook.CallOutcome.headers: collections.abc.Mapping[str, str] | None
 petstore_client.call_hook.CallOutcome.status_code: int
@@ -2695,7 +2697,7 @@ petstore_client.models.wet_food.WetFood.copy_with(self: ~_ModelT, /, **changes: 
 petstore_client.models.wet_food.WetFood.food_type: str (alias 'foodType')
 petstore_client.models.wet_food.WetFood.model_config: dict
 petstore_client.models.wet_food.WetFood.volume_ml: int (alias 'volumeMl')
-petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook.__init__(self, tracer_provider: opentelemetry.trace.TracerProvider | None = None, meter_provider: opentelemetry.metrics.MeterProvider | None = None, *, clock: petstore_client.clock.Clock | None = None) -> None
+petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook.__init__(self, tracer_provider: opentelemetry.trace.TracerProvider | None = None, meter_provider: opentelemetry.metrics.MeterProvider | None = None) -> None
 petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook.start(self, info: petstore_client.call_hook.CallInfo, headers: dict[str, str]) -> petstore_client.call_hook.CallObserver | None
 petstore_client.page.Page.__delattr__(self, name)
 petstore_client.page.Page.__eq__(self, other)

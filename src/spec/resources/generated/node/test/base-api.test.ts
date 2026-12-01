@@ -68,6 +68,7 @@ import { Paginator } from "../src/paginator.js";
 import type { Page } from "../src/paginator.js";
 import { PaginationError } from "../src/errors/pagination-error.js";
 import { Temporal } from "temporal-polyfill";
+import { FakeClock } from "./fake-clock.js";
 
 /* A client that retries without waiting out the backoff, so a retried call takes no time. */
 class InstantRetryClient extends DefaultApiClient {
@@ -3726,6 +3727,17 @@ describe("BaseApi call hook", () => {
     return { client, sent };
   }
 
+  /* A client whose every send moves the fake clock by `ms`, so the call takes exactly that long. */
+  function timed(clock: FakeClock, ms: number, inner: ApiClient): ApiClient {
+    return {
+      clock,
+      sendRequest: (method, url, headers, body, options) => {
+        clock.advance(ms);
+        return inner.sendRequest(method, url, headers, body, options);
+      },
+    };
+  }
+
   /* A hook that records what it is told and optionally edits the headers. */
   function recording(
     edit: (headers: Record<string, string>) => void = () => undefined,
@@ -3805,11 +3817,12 @@ describe("BaseApi call hook", () => {
   });
 
   // bhv: hooks002
-  test("start is called once per call with the operation id method and URL without its query", async () => {
+  test("start is called once per call with the operation id method URL without its query and the client clock", async () => {
+    const clock = new FakeClock();
     const { client } = scripted({ status: 200 });
     const { hook, seen } = recording();
 
-    await hooked(client, hook).callForResult(
+    await hooked({ ...client, clock }, hook).callForResult(
       "get",
       "/items/7",
       { a: 1 },
@@ -3824,7 +3837,7 @@ describe("BaseApi call hook", () => {
       "/items/{id}",
     );
 
-    expect(seen.infos).toEqual([
+    expect(seen.infos).toMatchObject([
       {
         operationId: "getItem",
         method: "GET",
@@ -3833,6 +3846,7 @@ describe("BaseApi call hook", () => {
         serverAddress: "api.example.com",
       },
     ]);
+    expect(seen.infos[0]!.clock).toBe(clock);
     expect(seen.order).toEqual(["start", "finish"]);
   });
 
@@ -3893,17 +3907,28 @@ describe("BaseApi call hook", () => {
 
   // bhv: hooks011
   test("finish gets the status and lower cased response headers with no error on a 2xx", async () => {
+    const clock = new FakeClock();
     const { client } = scripted({
       status: 204,
       headers: { "X-Request-Id": "abc" },
     });
     const { hook, seen } = recording();
+    /* The hook's own start takes 100 ms on the clock; the duration leaves that out and keeps the 250 ms of the send. */
+    const slowStart: CallHook = {
+      start: (info, headers) => {
+        clock.advance(100);
+        return hook.start(info, headers);
+      },
+    };
 
-    await get(hooked(client, hook));
+    await get(hooked(timed(clock, 250, client), slowStart));
 
-    expect(seen.outcomes).toEqual([
+    expect(seen.outcomes).toMatchObject([
       { statusCode: 204, headers: { "x-request-id": "abc" }, error: null },
     ]);
+    expect(seen.outcomes[0]!.duration.total({ unit: "milliseconds" })).toBe(
+      250,
+    );
     expect(Object.isFrozen(seen.outcomes[0]!.headers)).toBe(true);
   });
 
@@ -3924,14 +3949,18 @@ describe("BaseApi call hook", () => {
   // bhv: hooks013
   test("finish gets status 0 null headers and the network error when no response arrived", async () => {
     const failure = new NetworkError("connection refused");
+    const clock = new FakeClock();
     const { client } = scripted(failure);
     const { hook, seen } = recording();
 
-    await expect(get(hooked(client, hook))).rejects.toBe(failure);
+    await expect(get(hooked(timed(clock, 40, client), hook))).rejects.toBe(
+      failure,
+    );
 
-    expect(seen.outcomes).toEqual([
+    expect(seen.outcomes).toMatchObject([
       { statusCode: 0, headers: null, error: failure },
     ]);
+    expect(seen.outcomes[0]!.duration.total({ unit: "milliseconds" })).toBe(40);
   });
 
   // bhv: hooks014
@@ -3994,7 +4023,7 @@ describe("BaseApi call hook", () => {
     const { client, sent } = scripted({ status: 200 });
     const { hook, seen } = recording();
 
-    const error = await hooked(client, hook)
+    const error = await hooked({ ...client, clock: new FakeClock() }, hook)
       .callForResult(
         "POST",
         "/items",
@@ -4009,7 +4038,10 @@ describe("BaseApi call hook", () => {
 
     expect(error).toBeInstanceOf(SerializationError);
     expect(sent).toHaveLength(0);
-    expect(seen.outcomes).toEqual([{ statusCode: 0, headers: null, error }]);
+    expect(seen.outcomes).toMatchObject([
+      { statusCode: 0, headers: null, error },
+    ]);
+    expect(seen.outcomes[0]!.duration.total({ unit: "milliseconds" })).toBe(0);
   });
 
   // bhv: hooks018
