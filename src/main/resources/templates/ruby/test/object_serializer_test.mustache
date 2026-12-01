@@ -3754,7 +3754,7 @@ end
 
 describe {{moduleName}}::ObjectSerializer, 'union defaults' do
   # bhv: serialization852
-  it 'a union value inside a list, and a union default, serialise to the branch's own wire value' do
+  it 'a union value in a list and a union default serialise to the branch wire value' do
     json = {{moduleName}}::ObjectSerializer.serialize({{moduleName}}::ObjectSerializer.deserialize('{}', 'Defaults'))
     wire = JSON.parse(json)
     _(wire['readings']).must_equal ['high']
