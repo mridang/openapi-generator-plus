@@ -42,6 +42,15 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  */
 class DefaultApiClient extends AbstractApiClient
 {
+    /**
+     * How long Symfony waits for a chunk before it yields a tick. Short, so the wait between two
+     * looks at the body is the client's sleeper (D232), not the HTTP engine.
+     */
+    private const float STREAM_SELECT_SECONDS = 0.001;
+
+    /** The wait between two looks at a silent body, through the client's sleeper (the watchdog tick). */
+    private const float STREAM_POLL_SECONDS = 0.05;
+
     /** @var HttpClientInterface The underlying Symfony HTTP client. */
     private readonly HttpClientInterface $client;
 
@@ -398,7 +407,8 @@ class DefaultApiClient extends AbstractApiClient
         $chunks = null;
         $started = false;
         $finished = false;
-        $pull = function () use ($client, $response, $idleSeconds, $method, $url, $path, $cancellation, &$chunks, &$started, &$finished): ?string {
+        $clockWatchdog = !($this->clock instanceof SystemClock);
+        $pull = function () use ($client, $response, $idleSeconds, $clockWatchdog, $method, $url, $path, $cancellation, &$chunks, &$started, &$finished): ?string {
             if ($finished) {
                 return null;
             }
@@ -407,7 +417,12 @@ class DefaultApiClient extends AbstractApiClient
                 $response->cancel();
                 throw new CancelledException();
             }
-            $chunks ??= $client->stream($response, $idleSeconds ?? \INF);
+            /* With the system clock the engine's own stream timeout is the idle timer. An injected clock
+             * drives the watchdog: the silence is measured from the start of this read, on the injected
+             * clock and on the real clock, and the real clock is the outer safety net. */
+            $silentOnClock = $this->monotonic();
+            $silentSince = microtime(true);
+            $chunks ??= $client->stream($response, $idleSeconds === null ? \INF : ($clockWatchdog ? self::STREAM_SELECT_SECONDS : $idleSeconds));
             try {
                 /* The chunk handed out by the previous call is left current until now: moving
                  * on earlier would wait for the next chunk before the caller got this one. */
@@ -420,11 +435,29 @@ class DefaultApiClient extends AbstractApiClient
                     /* isTimeout() comes first: on a chunk that carries a transport failure (the abort
                      * of a cancellation among them) it raises that failure, handled below. */
                     if ($chunk->isTimeout()) {
-                        $finished = true;
-                        $response->cancel();
                         if ($cancellation instanceof \PetstoreClient\CancellationToken && $cancellation->isCancelled()) {
+                            $finished = true;
+                            $response->cancel();
                             throw new CancelledException();
                         }
+                        if ($clockWatchdog && $idleSeconds !== null) {
+                            $silent = max($this->monotonic() - $silentOnClock, microtime(true) - $silentSince);
+                            if ($silent < $idleSeconds) {
+                                /* The watchdog tick: the client's sleeper moves the clock on (a fake sleeper does it at once). */
+                                try {
+                                    $this->pause(self::STREAM_POLL_SECONDS);
+                                } catch (CancelledException $e) {
+                                    $finished = true;
+                                    $response->cancel();
+                                    throw $e;
+                                }
+                                /* A new stream after each tick: a timed-out stream may end, so the next look must not depend on it. */
+                                $chunks = $client->stream($response, self::STREAM_SELECT_SECONDS);
+                                continue;
+                            }
+                        }
+                        $finished = true;
+                        $response->cancel();
                         throw new NetworkTimeoutException(
                             'The response body was silent for ' . (int) round(($idleSeconds ?? 0.0) * 1000) . ' ms',
                             null,
