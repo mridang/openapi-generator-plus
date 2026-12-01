@@ -439,7 +439,8 @@ class DefaultApiClient extends AbstractApiClient
                                     $response->cancel();
                                     throw $e;
                                 }
-                                $chunks->next();
+                                /* A new stream after each tick: a timed-out stream may end, so the next look must not depend on it. */
+                                $chunks = $client->stream($response, self::STREAM_SELECT_SECONDS);
                                 continue;
                             }
                         }
