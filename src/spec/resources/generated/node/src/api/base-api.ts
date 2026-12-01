@@ -366,6 +366,7 @@ export abstract class BaseApi {
     auth: Authenticator | null | undefined,
     rawBody: boolean,
     decode: ((json: unknown) => T) | null,
+    recordSeparated: boolean,
     streamOptions?: StreamOptions,
     errorSchemas?: ErrorSchemas,
     operationName = "",
@@ -403,6 +404,7 @@ export abstract class BaseApi {
       streamOptions?.maxEventBytes ?? 1024 * 1024,
       method,
       BaseApi.pathOf(path),
+      recordSeparated,
     );
   }
 

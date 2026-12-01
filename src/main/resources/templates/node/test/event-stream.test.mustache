@@ -97,6 +97,15 @@ function numberOf(text: string): number {
   return value;
 }
 
+async function records(text: string): Promise<string[]> {
+  const stream = new JsonLinesStream<string>(bytes(text), (record) => record, 1024, 'GET', '/items', true);
+  const items: string[] = [];
+  for await (const item of stream) {
+    items.push(item);
+  }
+  return items;
+}
+
 describe('the line splitter and the JSON Lines stream', () => {
   // bhv: streaming002
   test('a JSON Lines stream yields one decoded item per line and skips blank lines', async () => {
@@ -126,6 +135,42 @@ describe('the line splitter and the JSON Lines stream', () => {
     expect(failure).toBeInstanceOf(SerializationError);
     expect((failure as SerializationError).message).toContain('Line 3');
     expect((await stream.next()).done).toBe(true);
+  });
+
+  // bhv: streaming034
+  test('a JSON sequence stream yields one decoded item per record', async () => {
+    expect(await records('\u001e{"a":1}\n\u001e{"b":2}\n')).toEqual(['{"a":1}', '{"b":2}']);
+  });
+
+  // bhv: streaming035
+  test('a JSON sequence record may span several lines', async () => {
+    expect(await records('\u001e{"a":\n1}\n\u001e[2,\n3]\n')).toEqual(['{"a":\n1}', '[2,\n3]']);
+  });
+
+  // bhv: streaming036
+  test('an empty JSON sequence record is skipped', async () => {
+    expect(await records('\u001e\n\u001e{"a":1}\n\u001e  \n')).toEqual(['{"a":1}']);
+  });
+
+  // bhv: streaming037
+  test('a JSON sequence record that does not decode names its record number and ends the stream', async () => {
+    const stream = new JsonLinesStream<number>(bytes('\u001e1\n\u001e2\n\u001enope\n\u001e4\n'), numberOf, 1024, 'GET', '/items', true);
+
+    expect((await stream.next()).value).toBe(1);
+    expect((await stream.next()).value).toBe(2);
+    const failure = await stream.next().catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(SerializationError);
+    expect((failure as SerializationError).message).toContain('Record 3');
+    expect((await stream.next()).done).toBe(true);
+  });
+
+  // bhv: streaming038
+  test('a JSON sequence body with no record separator is a serialization error naming record 1', async () => {
+    const failure = await records('{"a":1}\n').catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(SerializationError);
+    expect((failure as SerializationError).message).toContain('Record 1');
   });
 
   // bhv: streaming005
