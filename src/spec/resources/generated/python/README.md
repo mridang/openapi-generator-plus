@@ -346,7 +346,7 @@ The package version follows semantic versioning; the clients, Options objects, m
 
 - Optional and nullable: an optional property that is absent and one that is `null` both read as `None`, and `None` is left out when a model is encoded, so a decoded `null` is not sent again. A required, nullable property is the exception: the key must be present, `null` is kept, and encoding writes it. A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
 - Unknown values fail loudly: an enum value or a discriminator value the SDK does not know raises `SerializationException` and names the value; it is never coerced to a default.
-- Repeated response headers are joined into one value with `, ` in `headers` and `response_headers` (so repeated `Set-Cookie` or `Link` lines arrive as one string).
+- Repeated response headers are joined into one value with `, `, except `Set-Cookie`. The response headers are a `ResponseHeaders` container: `get(name)` returns the joined value, or only the first line for `Set-Cookie` (a cookie's `Expires` date contains a comma), and `None` when the header is absent; `get_all(name)` returns a tuple of every line in order, `Set-Cookie` included. `ApiException.response_headers` and `CallOutcome.headers` are the same container.
 - `Configuration` (base URL, default headers) and `TransportOptions` (timeout, proxy, TLS, retries) stay separate objects: the client builds the first from the authenticator's host and takes the second as an argument.
 
 ## Dependency audit

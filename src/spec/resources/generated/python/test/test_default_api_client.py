@@ -385,11 +385,27 @@ class TestMultiValueResponseHeaders:
             "GET", chasm_http_url + "/test/response-headers", {}, None
         )
 
-        assert response.headers["x-custom-header"] == "foo"
-        link = response.headers["link"]
+        assert response.headers.get("x-custom-header") == "foo"
+        link = response.headers.get("link")
+        assert link is not None
         assert link.index('rel="next"') < link.index('rel="prev"')
-        cookies = response.headers["set-cookie"]
-        assert cookies.index("a=1") < cookies.index("b=2")
+
+    @pytest.mark.bhv("transport097")
+    def test_set_cookie_lines_stay_unjoined_in_order(self, chasm_http_url: Any) -> None:
+        client = DefaultApiClient()
+
+        response = client.send_request(
+            "GET", chasm_http_url + "/test/response-headers", {}, None
+        )
+
+        assert response.headers.get_all("set-cookie") == (
+            "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+            "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
+        )
+        assert (
+            response.headers.get("set-cookie")
+            == "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/"
+        )
 
 
 class TestResponseCookiesAreNotReplayed:
@@ -404,7 +420,7 @@ class TestResponseCookiesAreNotReplayed:
         )
         echoed = client.send_request("GET", chasm_http_url + "/test/echo", {}, None)
 
-        assert "session-id" in first.headers["set-cookie"]
+        assert "session-id" in (first.headers.get("set-cookie") or "")
         assert "cookie" not in json.loads(echoed.body)["headers"]
 
 

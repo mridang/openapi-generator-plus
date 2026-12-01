@@ -200,7 +200,7 @@ class TestDefaultApiClientUnit:
         )
         assert isinstance(response, ApiHttpResponse)
         assert response.status_code == 200
-        assert response.headers["x-test-header"] == "test-value"
+        assert response.headers.get("x-test-header") == "test-value"
         assert "method" in json.loads(response.body)
 
     @pytest.mark.bhv("misc037")
@@ -210,7 +210,7 @@ class TestDefaultApiClientUnit:
         response = DefaultApiClient().send_request(
             "GET", f"{self.base_url}/empty-gzip", {}, None
         )
-        assert response.headers["content-length"] == "0"
+        assert response.headers.get("content-length") == "0"
 
     @pytest.mark.bhv("misc039")
     def test_a_well_formed_gzip_or_deflate_stream_of_empty_or_zero_content_is_returned_as_that_content(
@@ -307,7 +307,7 @@ class TestDefaultApiClientUnit:
     def test_returns_response_headers(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
-        lower_headers = {k.lower(): v for k, v in response.headers.items()}
+        lower_headers = {name: response.headers.get(name) for name in response.headers}
         assert "x-test-header" in lower_headers
         assert lower_headers["x-test-header"] == "test-value"
 
@@ -361,7 +361,7 @@ class TestDefaultApiClientUnit:
         assert json.loads(response.body) == {"decoded": True}
         assert "content-encoding" not in response.headers
         assert "content-length" not in response.headers
-        assert response.headers["x-test-header"] == "kept"
+        assert response.headers.get("x-test-header") == "kept"
 
     @pytest.mark.bhv("transport801")
     def test_a_registered_decoder_is_advertised_in_accept_encoding_after_the_built_in_codecs_and_decodes_it(
@@ -378,7 +378,7 @@ class TestDefaultApiClientUnit:
         )
         assert response.status_code == 200
         assert response.body == '{"ok":true}'
-        assert response.headers["x-seen-accept-encoding"].endswith(", x-reverse")
+        assert response.headers.get("x-seen-accept-encoding").endswith(", x-reverse")
         assert "content-encoding" not in response.headers
 
     @pytest.mark.bhv("transport052")
@@ -387,7 +387,7 @@ class TestDefaultApiClientUnit:
     ) -> None:
         client = DefaultApiClient()
         response = client.send_request("GET", f"{self.base_url}/empty-gzip", {}, None)
-        assert response.headers["content-encoding"] == "gzip"
+        assert response.headers.get("content-encoding") == "gzip"
 
     @pytest.mark.bhv("transport050")
     def test_returns_non_2xx_status_code(self) -> None:
@@ -543,7 +543,7 @@ class TestDefaultApiClientUnit:
 
         assert response.status_code == 200
         # urllib3 joins multi-value response headers with ", "
-        lower_headers = {k.lower(): v for k, v in response.headers.items()}
+        lower_headers = {name: response.headers.get(name) for name in response.headers}
         assert "x-multi" in lower_headers
         assert "val1" in lower_headers["x-multi"] and "val2" in lower_headers["x-multi"]
 
@@ -760,7 +760,7 @@ class TestDefaultApiClientUnit:
             TransportOptions.builder().build(), pool_manager=_Pool()
         )
         response = client.send_request("GET", "https://example.com/x", {}, None)
-        assert response.headers["x-multi"] == "a, b"
+        assert response.headers.get("x-multi") == "a, b"
 
 
 class TestCharsetDecoding:
@@ -1908,10 +1908,8 @@ class TestRedirectRefusals:
         assert excinfo.value.message == (
             "Refusing to follow redirect to non-HTTP(S) URL: ftp://example.com/x"
         )
-        assert excinfo.value.response_headers == {
-            "location": "ftp://example.com/x",
-            "x-request-id": "r1",
-        }
+        assert excinfo.value.response_headers.get("location") == "ftp://example.com/x"
+        assert excinfo.value.response_headers.get("x-request-id") == "r1"
 
     @pytest.mark.bhv("redirects046")
     def test_a_redirect_chain_past_the_configured_limit_raises_a_too_many_redirects_error_with_the_3xx_status(
@@ -1924,9 +1922,9 @@ class TestRedirectRefusals:
         with pytest.raises(ApiException) as excinfo:
             client.send_request("GET", "https://example.com/start", {}, None)
         assert excinfo.value.message == "Too many redirects (exceeded 2)"
-        assert excinfo.value.response_headers == {
-            "location": "https://example.com/next"
-        }
+        assert (
+            excinfo.value.response_headers.get("location") == "https://example.com/next"
+        )
 
 
 class TestRedirectBudgetAndOptOut:
@@ -3488,7 +3486,7 @@ class TestResponseContentEncoding:
 
         assert response.status_code == 200
         assert response.body == "gzip, deflate, br, zstd"
-        assert response.headers["content-encoding"] == "identity"
+        assert response.headers.get("content-encoding") == "identity"
 
     @pytest.mark.bhv("transport073")
     def test_a_response_claiming_a_compression_encoding_with_a_corrupt_stream_raises_the_api_error(

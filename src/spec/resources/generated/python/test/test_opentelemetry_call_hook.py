@@ -12,7 +12,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 from opentelemetry.trace import SpanKind, StatusCode
 
 from petstore_client.api.base_api import BaseApi
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.call_hook import CallHook
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
@@ -313,7 +313,9 @@ class TestSpan:
         self, recorded: _Recorded
     ) -> None:
         busy = ApiHttpResponse(
-            status_code=503, body="{}", headers={**_JSON, "retry-after": "0"}
+            status_code=503,
+            body="{}",
+            headers=ResponseHeaders({**_JSON, "retry-after": "0"}),
         )
         transport = _Transport(busy, _OK, max_retries=1)
 

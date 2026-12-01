@@ -824,8 +824,8 @@ class BaseApi:
                 error._with_request(method, request_path)
                 raise
 
-            is_terminal_3xx = 300 <= response.status_code < 400 and not any(
-                k.lower() == "location" for k in response.headers
+            is_terminal_3xx = (
+                300 <= response.status_code < 400 and "location" not in response.headers
             )
             if (
                 response.status_code < 200 or response.status_code >= 300
@@ -835,11 +835,11 @@ class BaseApi:
             data: Any = None
             try:
                 if return_type is not None and response.body:
-                    resp_content_type = ""
-                    for k, v in response.headers.items():
-                        if k.lower() == "content-type":
-                            resp_content_type = v.split(";")[0].strip()
-                            break
+                    resp_content_type = (
+                        (response.headers.get("content-type") or "")
+                        .split(";")[0]
+                        .strip()
+                    )
                     if resp_content_type and not self._header_selector.is_json_mime(
                         resp_content_type
                     ):
@@ -1074,14 +1074,7 @@ class BaseApi:
         ):
             # HTTP Digest (D192): a challenge the authenticator accepts is
             # answered and the request replayed once; a second 401 stands.
-            challenge = next(
-                (
-                    v
-                    for k, v in response.headers.items()
-                    if k.lower() == "www-authenticate"
-                ),
-                None,
-            )
+            challenge = response.headers.get("www-authenticate")
             if challenge is not None and auth.accept_challenge(challenge):
                 fresh_headers = await rebuild_headers(True)
                 self._discard(response)
@@ -1154,14 +1147,7 @@ class BaseApi:
                     or not _is_replayable(body)
                 ):
                     return response
-                retry_after = next(
-                    (
-                        v
-                        for k, v in response.headers.items()
-                        if k.lower() == "retry-after"
-                    ),
-                    None,
-                )
+                retry_after = response.headers.get("retry-after")
                 delay = _retry_delay(
                     attempt, retry_after, now=clock.now().timestamp(), jitter=jitter
                 )
@@ -1281,7 +1267,7 @@ class BaseApi:
         except asyncio.CancelledError:
             response.body.close()
             raise
-        content_type = response.headers.get("content-type", "")
+        content_type = response.headers.get("content-type") or ""
         text = (
             _decode_with_charset(raw, content_type)
             if _is_text_content_type(content_type)

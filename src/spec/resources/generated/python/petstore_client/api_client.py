@@ -96,6 +96,6 @@ class StreamingApiClient(Protocol):
             whether a redirect may send it again
         :param idle_timeout: The longest silence in the body in milliseconds, ``0`` to
             disable it, or ``None`` for the transport's setting
-        :return: ApiStreamResponse with the status code, the lower-cased headers and the open body
+        :return: ApiStreamResponse with the status code, the response headers and the open body
         """
         ...

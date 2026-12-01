@@ -1,7 +1,62 @@
 {{>api_info}}
 
 from dataclasses import dataclass
-from typing import Dict
+from types import MappingProxyType
+from typing import Dict, Iterable, Iterator, List, Mapping, Optional, Tuple, Union
+
+_SET_COOKIE = 'set-cookie'
+
+
+class ResponseHeaders:
+    """The response headers: every line of every name, in the order received.
+
+    Names are case-insensitive and kept lower-cased. :meth:`get` returns one
+    value for a name: its repeated lines joined with ``', '``, except
+    ``Set-Cookie``, whose first line is returned, because a cookie's ``Expires``
+    date contains a comma and joining would corrupt it. :meth:`get_all` returns
+    every line of a name, ``Set-Cookie`` included. Instances are immutable.
+    """
+
+    __slots__ = ('_lines',)
+
+    def __init__(self, lines: Union[Mapping[str, str], Iterable[Tuple[str, str]]] = ()) -> None:
+        """Build the container from ``(name, value)`` pairs, one per header line, or from a
+        mapping of single-line headers."""
+        pairs = lines.items() if isinstance(lines, Mapping) else lines
+        grouped: Dict[str, List[str]] = {}
+        for name, value in pairs:
+            grouped.setdefault(name.lower(), []).append(value)
+        self._lines: Mapping[str, Tuple[str, ...]] = MappingProxyType(
+            {name: tuple(values) for name, values in grouped.items()}
+        )
+
+    def get(self, name: str) -> Optional[str]:
+        """The value of ``name``: its lines joined with ``', '``, or only the first line
+        for ``Set-Cookie``; ``None`` when the response has no such header."""
+        key = name.lower()
+        values = self._lines.get(key)
+        if not values:
+            return None
+        if key == _SET_COOKIE:
+            return values[0]
+        return ', '.join(values)
+
+    def get_all(self, name: str) -> Tuple[str, ...]:
+        """Every line of ``name`` in the order received; an empty tuple when absent."""
+        return self._lines.get(name.lower(), ())
+
+    def __contains__(self, name: object) -> bool:
+        return isinstance(name, str) and name.lower() in self._lines
+
+    def __iter__(self) -> Iterator[str]:
+        """The lower-cased names the response carried."""
+        return iter(self._lines)
+
+    def __len__(self) -> int:
+        return len(self._lines)
+
+    def __repr__(self) -> str:
+        return f'ResponseHeaders({dict(self._lines)!r})'
 
 
 @dataclass(frozen=True)
@@ -10,4 +65,4 @@ class ApiHttpResponse:
 
     status_code: int
     body: str
-    headers: Dict[str, str]
+    headers: ResponseHeaders

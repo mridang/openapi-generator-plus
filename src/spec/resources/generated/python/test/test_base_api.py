@@ -74,7 +74,7 @@ from petstore_client.errors.unprocessable_entity_exception import (
 from petstore_client.errors.internal_server_error_exception import (
     InternalServerErrorException,
 )
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.api_result import ApiResult
 from petstore_client.api_stream_response import ApiStreamResponse
 from petstore_client.body_source import BodySource
@@ -106,7 +106,9 @@ class CapturingApiClient:
         self.captured_headers = headers
         self.captured_body = body
         return ApiHttpResponse(
-            status_code=200, body="{}", headers={"content-type": "application/json"}
+            status_code=200,
+            body="{}",
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
 
@@ -470,22 +472,24 @@ class TestErrorHeaders:
 
     @pytest.mark.bhv("langpython009")
     def test_empty_headers_pass_through_as_empty_dict_not_none(self) -> None:
-        resp = ApiHttpResponse(status_code=400, body='{"error":"bad"}', headers={})
+        resp = ApiHttpResponse(
+            status_code=400, body='{"error":"bad"}', headers=ResponseHeaders({})
+        )
         with pytest.raises(BadRequestException) as exc_info:
             BaseApi._throw_api_exception(resp)
-        assert exc_info.value.response_headers == {}
         assert exc_info.value.response_headers is not None
+        assert len(exc_info.value.response_headers) == 0
 
     @pytest.mark.bhv("langpython010")
     def test_present_headers_pass_through(self) -> None:
         resp = ApiHttpResponse(
             status_code=400,
             body='{"error":"bad"}',
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
         with pytest.raises(BadRequestException) as exc_info:
             BaseApi._throw_api_exception(resp)
-        assert exc_info.value.response_headers == {"content-type": "application/json"}
+        assert exc_info.value.response_headers.get("content-type") == "application/json"
 
 
 class _FailingApiClient(ApiClient):
@@ -507,7 +511,9 @@ class _FailingApiClient(ApiClient):
     ) -> ApiHttpResponse:
         if self._error is not None:
             raise self._error
-        return ApiHttpResponse(status_code=self._status, body="{}", headers={})
+        return ApiHttpResponse(
+            status_code=self._status, body="{}", headers=ResponseHeaders({})
+        )
 
     def close(self) -> None:
         return None
@@ -627,7 +633,7 @@ class _BlockingApiClient(ApiClient):
         no_redirect: bool = False,
     ) -> ApiHttpResponse:
         self.release.wait(5)
-        return ApiHttpResponse(status_code=200, body="{}", headers={})
+        return ApiHttpResponse(status_code=200, body="{}", headers=ResponseHeaders({}))
 
     def close(self) -> None:
         return None
@@ -759,7 +765,9 @@ class _DeadlineCapturingClient(DefaultApiClient):
     ) -> ApiHttpResponse:
         self.deadline = deadline
         return ApiHttpResponse(
-            status_code=200, body="{}", headers={"content-type": "application/json"}
+            status_code=200,
+            body="{}",
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
 
@@ -767,7 +775,7 @@ def _json(status: int, body: str, **headers: str) -> ApiHttpResponse:
     return ApiHttpResponse(
         status_code=status,
         body=body,
-        headers={"content-type": "application/json", **headers},
+        headers=ResponseHeaders({"content-type": "application/json", **headers}),
     )
 
 
@@ -990,7 +998,7 @@ class TestPerCallOptions:
                 return ApiHttpResponse(
                     status_code=200,
                     body="{}",
-                    headers={"content-type": "application/json"},
+                    headers=ResponseHeaders({"content-type": "application/json"}),
                 )
 
         client = _BlockingClient(TransportOptions.builder().max_retries(0).build())
@@ -2918,7 +2926,9 @@ class PlainTextApiClient(CapturingApiClient):
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
-            status_code=200, body="hello", headers={"Content-Type": "text/plain"}
+            status_code=200,
+            body="hello",
+            headers=ResponseHeaders({"Content-Type": "text/plain"}),
         )
 
 
@@ -2937,7 +2947,7 @@ class MalformedJsonApiClient(CapturingApiClient):
         return ApiHttpResponse(
             status_code=200,
             body='{"id": 1, ',
-            headers={"Content-Type": "application/json"},
+            headers=ResponseHeaders({"Content-Type": "application/json"}),
         )
 
 
@@ -2956,7 +2966,7 @@ class VendorJsonApiClient(CapturingApiClient):
         return ApiHttpResponse(
             status_code=200,
             body='{"title":"Not Found"}',
-            headers={"Content-Type": "application/problem+json"},
+            headers=ResponseHeaders({"Content-Type": "application/problem+json"}),
         )
 
 
@@ -2978,7 +2988,7 @@ class TestContentTypeDeserialization:
                 return ApiHttpResponse(
                     status_code=200,
                     body="aGVsbG8=",
-                    headers={"Content-Type": "text/plain"},
+                    headers=ResponseHeaders({"Content-Type": "text/plain"}),
                 )
 
         stub = StubApi(
@@ -3064,7 +3074,7 @@ class TestContentTypeDeserialization:
                 "object",
             )
         assert excinfo.value.status_code == 200
-        assert excinfo.value.response_headers == {"Content-Type": "application/json"}
+        assert excinfo.value.response_headers.get("Content-Type") == "application/json"
         assert excinfo.value.response_body == '{"id": 1, '
         assert excinfo.value.request_method == "GET"
         assert excinfo.value.request_path == "/test/echo"
@@ -3126,7 +3136,7 @@ class ByteJsonApiClient(CapturingApiClient):
         return ApiHttpResponse(
             status_code=200,
             body='"dGVzdC1pbWFnZQ=="',
-            headers={"Content-Type": "application/json"},
+            headers=ResponseHeaders({"Content-Type": "application/json"}),
         )
 
 
@@ -3185,7 +3195,7 @@ class TestStringResultUnderBinaryContentType:
             ApiHttpResponse(
                 status_code=200,
                 body="aGVsbG8=",
-                headers={"Content-Type": "application/pdf"},
+                headers=ResponseHeaders({"Content-Type": "application/pdf"}),
             )
         )
         api = StubApi(
@@ -3550,7 +3560,7 @@ class BinaryOctetStreamApiClient(CapturingApiClient):
         return ApiHttpResponse(
             status_code=200,
             body=self._encoded_body,
-            headers={"Content-Type": "application/octet-stream"},
+            headers=ResponseHeaders({"Content-Type": "application/octet-stream"}),
         )
 
 
@@ -3573,7 +3583,7 @@ class ImagePngApiClient(CapturingApiClient):
         return ApiHttpResponse(
             status_code=200,
             body=self._encoded_body,
-            headers={"Content-Type": "image/png"},
+            headers=ResponseHeaders({"Content-Type": "image/png"}),
         )
 
 
@@ -3592,7 +3602,7 @@ class EmptyBinaryApiClient(CapturingApiClient):
         return ApiHttpResponse(
             status_code=200,
             body="",
-            headers={"Content-Type": "application/octet-stream"},
+            headers=ResponseHeaders({"Content-Type": "application/octet-stream"}),
         )
 
 
@@ -3808,7 +3818,7 @@ class TestTypedErrorBody:
     ) -> None:
         err = BadRequestException(
             message="boom",
-            response_headers={},
+            response_headers=ResponseHeaders(),
             response_body='{"id":42,"name":"Dogs"}',
         )
         typed = err.get_typed_error_body(Category)
@@ -3818,7 +3828,9 @@ class TestTypedErrorBody:
 
     @pytest.mark.bhv("errors028")
     def test_get_typed_error_body_returns_null_for_empty_body(self) -> None:
-        err = BadRequestException(message="boom", response_headers={}, response_body="")
+        err = BadRequestException(
+            message="boom", response_headers=ResponseHeaders(), response_body=""
+        )
         assert err.get_typed_error_body(Category) is None
 
     @pytest.mark.bhv("errors015")
@@ -3826,7 +3838,7 @@ class TestTypedErrorBody:
         self,
     ) -> None:
         err = BadRequestException(
-            message="boom", response_headers={}, response_body=None
+            message="boom", response_headers=ResponseHeaders(), response_body=None
         )
         assert err.get_typed_error_body(Category) is None
 
@@ -3835,7 +3847,7 @@ class TestTypedErrorBody:
         self,
     ) -> None:
         err = BadRequestException(
-            message="boom", response_headers={}, response_body="[1,2]"
+            message="boom", response_headers=ResponseHeaders(), response_body="[1,2]"
         )
         with pytest.raises(SerializationException):
             err.get_typed_error_body(Category)
@@ -3860,7 +3872,7 @@ class JsonReplyApiClient(CapturingApiClient):
         return ApiHttpResponse(
             status_code=200,
             body=self._reply,
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
 
@@ -5366,7 +5378,9 @@ class TestCallHook:
 
         outcome = hook.outcomes[0]
         assert outcome.status_code == 200
-        assert outcome.headers is not None and outcome.headers["x-mixed-case"] == "v"
+        assert (
+            outcome.headers is not None and outcome.headers.get("x-mixed-case") == "v"
+        )
         assert outcome.error is None
 
     @pytest.mark.bhv("hooks012")
@@ -5381,7 +5395,7 @@ class TestCallHook:
 
         outcome = hook.outcomes[0]
         assert outcome.status_code == 404
-        assert outcome.headers is not None and outcome.headers["x-why"] == "gone"
+        assert outcome.headers is not None and outcome.headers.get("x-why") == "gone"
         assert outcome.error is exc_info.value
 
     @pytest.mark.bhv("hooks013")
@@ -6130,7 +6144,9 @@ class _ScriptedStreamingClient:
         no_redirect: bool = False,
     ) -> ApiHttpResponse:
         return ApiHttpResponse(
-            status_code=200, body="{}", headers={"content-type": "application/json"}
+            status_code=200,
+            body="{}",
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
     def send_streaming(
@@ -6145,7 +6161,9 @@ class _ScriptedStreamingClient:
         self.stream_headers.append(dict(headers))
         opening = _CloseTrackingBody(self._body)
         self.opened.append(opening)
-        return ApiStreamResponse(status, {"content-type": self._content_type}, opening)
+        return ApiStreamResponse(
+            status, ResponseHeaders({"content-type": self._content_type}), opening
+        )
 
     def close(self) -> None:
         return None
@@ -6167,7 +6185,9 @@ class _BufferedOnlyClient:
     ) -> ApiHttpResponse:
         self.sent_url = url
         return ApiHttpResponse(
-            status_code=200, body="ok", headers={"content-type": "text/plain"}
+            status_code=200,
+            body="ok",
+            headers=ResponseHeaders({"content-type": "text/plain"}),
         )
 
 
@@ -6450,10 +6470,10 @@ class _EventStreamClient:
         text = self._bodies[min(len(self.sent_headers), len(self._bodies) - 1)]
         self.sent_headers.append(dict(headers))
         if not text:
-            return ApiStreamResponse(204, {}, _CloseTrackingBody(b""))
+            return ApiStreamResponse(204, ResponseHeaders({}), _CloseTrackingBody(b""))
         return ApiStreamResponse(
             200,
-            {"content-type": "text/event-stream"},
+            ResponseHeaders({"content-type": "text/event-stream"}),
             _CloseTrackingBody(text.encode("utf-8")),
         )
 
@@ -6944,8 +6964,8 @@ class TestPagedLists:
         assert len(pages) == 2
         assert [pet.name for pet in pages[0].items] == ["p0-0", "p0-1"]
         assert pages[0].result.status_code == 200
-        assert pages[0].result.headers["x-page"] == "0"
-        assert pages[1].result.headers["x-page"] == "1"
+        assert pages[0].result.headers.get("x-page") == "0"
+        assert pages[1].result.headers.get("x-page") == "1"
         assert isinstance(pages[0].result.data, PetCatalogPage)
         assert pages[0].next_cursor == "c1"
         assert pages[1].next_cursor is None
@@ -7397,7 +7417,7 @@ class _CountingApiClient:
     ) -> ApiHttpResponse:
         self.sends += 1
         self.body = body
-        return ApiHttpResponse(status_code=204, body="", headers={})
+        return ApiHttpResponse(status_code=204, body="", headers=ResponseHeaders({}))
 
 
 def _valid_allowance() -> Allowance:

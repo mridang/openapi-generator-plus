@@ -19,7 +19,7 @@ from petstore_client.clock import Clock
 from petstore_client.default_api_client import DefaultApiClient, RequestHandle
 from petstore_client.transport_options import TransportOptions
 from petstore_client.errors import OAuth2ServerException, OAuth2TokenException
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import OpenAPIException
 from typing import Tuple
 from urllib.parse import parse_qs
@@ -93,7 +93,7 @@ class TestOAuth2TokenManager:
                         "error_description": "refresh token expired",
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -134,7 +134,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "a1"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -163,7 +163,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "pad-tok", "expires_in": " 3600.5\n"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -183,7 +183,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "pad-tok", "expires_in": "  3600  "}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -205,12 +205,12 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "first", "expires_in": raw}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "second", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
         manager.set_api_client(api_client)
@@ -237,7 +237,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -264,7 +264,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -291,7 +291,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -319,7 +319,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 0,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
@@ -329,7 +329,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         ]
         manager.set_api_client(api_client)
@@ -370,7 +370,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
@@ -380,7 +380,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
         manager.set_api_client(api_client)
@@ -424,7 +424,7 @@ class TestOAuth2TokenManager:
             return ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "shared-tok", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
 
         manager = OAuth2TokenManager()
@@ -463,7 +463,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "short", "expires_in": 10}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -485,7 +485,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "long", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -602,7 +602,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 0,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
@@ -613,7 +613,7 @@ class TestOAuth2TokenManager:
                         "refresh_token": "",
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
         manager.set_api_client(api_client)
@@ -639,7 +639,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "str-tok", "expires_in": "3600"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -661,7 +661,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "flt-tok", "expires_in": 3600.5}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -683,12 +683,12 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "neg1", "expires_in": -1}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "neg2", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
         manager.set_api_client(api_client)
@@ -708,7 +708,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=401,
                 body=json.dumps({"error": "invalid_client"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -731,7 +731,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"refresh_token": "x"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -756,7 +756,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body="<html>not json</html>",
-                headers={"content-type": "text/html"},
+                headers=ResponseHeaders({"content-type": "text/html"}),
             )
         )
         manager.set_api_client(api_client)
@@ -800,7 +800,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=body,
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -824,7 +824,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=f"access_token={secret}&token_type=bearer",
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -849,7 +849,7 @@ class TestOAuth2TokenManager:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -875,7 +875,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(payload),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         ]
         manager.set_api_client(api_client)
@@ -900,7 +900,7 @@ class TestOAuth2TokenManager:
                         "error_uri": "https://docs.example.com/errors/invalid_grant",
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -929,7 +929,7 @@ class TestOAuth2TokenManager:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "t", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -959,7 +959,9 @@ class TestOAuth2TokenManager:
                 ApiHttpResponse(
                     status_code=status,
                     body="",
-                    headers={"location": "https://attacker.example/steal"},
+                    headers=ResponseHeaders(
+                        {"location": "https://attacker.example/steal"}
+                    ),
                 )
             )
             manager.set_api_client(api_client)
@@ -993,7 +995,7 @@ class TestOAuth2TokenManager:
             return ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": f"tok{n}", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
 
         manager = OAuth2TokenManager()
@@ -1032,7 +1034,7 @@ def _token_reply(**fields: object) -> ApiHttpResponse:
     return ApiHttpResponse(
         status_code=200,
         body=json.dumps(fields),
-        headers={"content-type": "application/json"},
+        headers=ResponseHeaders({"content-type": "application/json"}),
     )
 
 
@@ -1090,7 +1092,7 @@ class TestRefreshGrant:
             ApiHttpResponse(
                 status_code=400,
                 body=json.dumps({"error": "invalid_grant"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             _token_reply(access_token="a2", expires_in=3600),
         )
@@ -1159,7 +1161,7 @@ class TestRefreshGrant:
             ApiHttpResponse(
                 status_code=200,
                 body='{"access_token":"huge","expires_in":' + expires_in + "}",
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(client)
@@ -1226,7 +1228,7 @@ def _invalid_grant() -> ApiHttpResponse:
     return ApiHttpResponse(
         status_code=400,
         body=json.dumps({"error": "invalid_grant"}),
-        headers={"content-type": "application/json"},
+        headers=ResponseHeaders({"content-type": "application/json"}),
     )
 
 
@@ -1245,19 +1247,19 @@ class TestRefreshFailures:
                 body=json.dumps(
                     {"access_token": "first", "refresh_token": "r1", "expires_in": 0}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=400,
                 body=json.dumps({"error": "invalid_grant"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=401,
                 body=json.dumps(
                     {"error": "invalid_client", "error_description": "bad secret"}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
         manager.set_api_client(api_client)
@@ -1285,7 +1287,7 @@ class TestRefreshFailures:
                 body=json.dumps(
                     {"access_token": "first", "refresh_token": "r1", "expires_in": 0}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             asyncio.CancelledError(),
         )
@@ -1349,7 +1351,7 @@ class TestTokenRequestDetails:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "a1"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -1403,7 +1405,7 @@ class TestTokenRequestDetails:
             ApiHttpResponse(
                 status_code=400,
                 body=json.dumps(body),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         manager.set_api_client(api_client)
@@ -1573,7 +1575,7 @@ class TestTokenWithoutExpiresIn:
             ApiHttpResponse(
                 status_code=200,
                 body='{"access_token": "first", "expires_in": ' + lifetime + "}",
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             _token_reply(access_token="second", expires_in=3600),
         )
@@ -1590,7 +1592,9 @@ class TestTokenWithoutExpiresIn:
     ) -> None:
         manager, _ = _manager_replying(
             ApiHttpResponse(
-                status_code=200, body=body, headers={"content-type": "application/json"}
+                status_code=200,
+                body=body,
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
 
@@ -1672,7 +1676,7 @@ def _replies(
             ApiHttpResponse(
                 status_code=status,
                 body=body,
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
             for status, body in answers
         ),

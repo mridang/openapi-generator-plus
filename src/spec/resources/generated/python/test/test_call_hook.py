@@ -1,7 +1,7 @@
-from types import MappingProxyType
 from typing import Optional
 
 import pytest
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.call_hook import (
     CallHook,
     CallInfo,
@@ -55,7 +55,9 @@ class TestChain:
 
         observer = hook.start(_INFO, {})
         assert observer is not None
-        observer.finish(CallOutcome(status_code=200, headers={}, error=None))
+        observer.finish(
+            CallOutcome(status_code=200, headers=ResponseHeaders(), error=None)
+        )
 
         assert log.events == [
             "start a",
@@ -75,7 +77,9 @@ class TestChain:
 
         observer = hook.start(_INFO, {})
         assert observer is not None
-        observer.finish(CallOutcome(status_code=200, headers={}, error=None))
+        observer.finish(
+            CallOutcome(status_code=200, headers=ResponseHeaders(), error=None)
+        )
 
         assert log.events == [
             "start a",
@@ -111,19 +115,25 @@ class TestChain:
 
         observer = chain(_Hook("a", log), _Broken()).start(_INFO, {})
         assert observer is not None
-        observer.finish(CallOutcome(status_code=200, headers={}, error=None))
+        observer.finish(
+            CallOutcome(status_code=200, headers=ResponseHeaders(), error=None)
+        )
 
         assert log.events == ["start a", "finish a"]
 
 
 class TestCallOutcome:
     @pytest.mark.bhv("langpython043")
-    def test_the_response_headers_are_lower_cased_and_read_only(self) -> None:
-        outcome = CallOutcome(status_code=200, headers={"X-Mixed": "v"}, error=None)
+    def test_the_response_headers_are_a_response_headers_container_read_by_lower_cased_name(
+        self,
+    ) -> None:
+        outcome = CallOutcome(
+            status_code=200, headers=ResponseHeaders({"X-Mixed": "v"}), error=None
+        )
 
         assert outcome.headers is not None
-        assert outcome.headers["x-mixed"] == "v"
-        assert isinstance(outcome.headers, MappingProxyType)
+        assert outcome.headers.get("x-mixed") == "v"
+        assert isinstance(outcome.headers, ResponseHeaders)
 
     @pytest.mark.bhv("langpython044")
     def test_no_response_means_no_headers_rather_than_an_empty_map(self) -> None:

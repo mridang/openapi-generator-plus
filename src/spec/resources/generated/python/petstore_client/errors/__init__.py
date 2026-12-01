@@ -9,6 +9,7 @@ import json
 import re
 from typing import Any, Callable, Dict, Mapping, Optional, Type, TypeVar
 
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.transport_options import _is_sensitive_header
 
 T = TypeVar("T")
@@ -19,7 +20,7 @@ T = TypeVar("T")
 # responses to ``ApiException.from_response``, which picks the one for the
 # status that arrived.
 ErrorFactory = Callable[
-    [int, Optional[Mapping[str, str]], Optional[str], Optional[str], Optional[str]],
+    [int, Optional[ResponseHeaders], Optional[str], Optional[str], Optional[str]],
     "ApiException",
 ]
 
@@ -38,14 +39,20 @@ def _escape_control_character(match: "re.Match[str]") -> str:
     return _NAMED_ESCAPES.get(char) or f"\\x{ord(char):02X}"
 
 
-def _rendered_headers(headers: Mapping[str, str]) -> Dict[str, str]:
-    """The response headers with every credential value replaced by ``***``."""
-    return {
-        name: "***"
-        if name.lower() in _MASKED_RESPONSE_HEADERS or _is_sensitive_header(name)
-        else value
-        for name, value in headers.items()
-    }
+def _rendered_headers(headers: ResponseHeaders) -> Dict[str, str]:
+    """The response headers with every credential value replaced by ``***``.
+
+    A masked name is masked line by line (``get_all``), so every ``Set-Cookie`` line
+    is hidden and the count of lines still shows; the other names show their joined
+    value (``get``).
+    """
+    rendered: Dict[str, str] = {}
+    for name in headers:
+        if name in _MASKED_RESPONSE_HEADERS or _is_sensitive_header(name):
+            rendered[name] = ", ".join("***" for _ in headers.get_all(name))
+        else:
+            rendered[name] = headers.get(name) or ""
+    return rendered
 
 
 def _rendered_body(body: str) -> str:
@@ -79,7 +86,7 @@ class ApiException(OpenAPIException):
         self,
         status_code: int = 0,
         message: Optional[str] = None,
-        response_headers: Optional[Any] = None,
+        response_headers: Optional[ResponseHeaders] = None,
         response_body: Optional[str] = None,
         error_body: Optional[Any] = None,
         cause: Optional[BaseException] = None,
@@ -114,7 +121,8 @@ class ApiException(OpenAPIException):
         return self._message
 
     @property
-    def response_headers(self) -> Optional[Any]:
+    def response_headers(self) -> Optional[ResponseHeaders]:
+        """The response headers, with every line of each name; see :class:`ResponseHeaders`."""
         return self._response_headers
 
     @property
@@ -151,7 +159,7 @@ class ApiException(OpenAPIException):
     @staticmethod
     def from_response(
         status_code: int,
-        headers: Optional[Mapping[str, str]],
+        headers: Optional[ResponseHeaders],
         body: Optional[str],
         request_method: Optional[str] = None,
         request_path: Optional[str] = None,
@@ -200,9 +208,7 @@ class ApiException(OpenAPIException):
         # An empty header map is a real (if unusual) error response and is
         # passed through as an empty dict; ``None`` means no response arrived
         # at all and stays ``None``, as in every other SDK.
-        response_headers: Optional[Dict[str, str]] = (
-            dict(headers) if headers is not None else None
-        )
+        response_headers = headers
         error_body: Any = None
         if body:
             # Imported lazily so this module stays the foundational one in the
@@ -298,7 +304,7 @@ class ApiException(OpenAPIException):
     @staticmethod
     def _status_fallback(
         status_code: int,
-        headers: Optional[Mapping[str, str]],
+        headers: Optional[ResponseHeaders],
         body: Optional[str],
         request_method: Optional[str],
         request_path: Optional[str],
@@ -325,12 +331,9 @@ class ApiException(OpenAPIException):
     def request_id(self) -> Optional[str]:
         """The request id the server sent in the ``x-request-id`` response
         header, or ``None`` when the header is absent."""
-        if not self._response_headers:
+        if self._response_headers is None:
             return None
-        for name, value in self._response_headers.items():
-            if name.lower() == "x-request-id":
-                return str(value)
-        return None
+        return self._response_headers.get("x-request-id")
 
     def get_typed_error_body(self, clazz: Type[T]) -> Optional[T]:
         """Deserialize the response body into a typed object.
