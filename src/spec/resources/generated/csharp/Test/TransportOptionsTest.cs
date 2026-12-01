@@ -256,6 +256,16 @@ public class TransportOptionsTest
     [Trait("bhv", "options031")]
     public void AProxyURLIsRejectedWithTheCanonicalMessage()
     {
+        var ex = Assert.Throws<ArgumentException>(() =>
+            TransportOptions.Builder().Proxy("not a valid url").Build()
+        );
+        Assert.StartsWith("Invalid proxy URL", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "a zero timeout is rejected with the canonical message")]
+    [Trait("bhv", "options033")]
+    public void AZeroTimeoutIsRejectedWithTheCanonicalMessage()
+    {
         var ex = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().Timeout(0));
         Assert.StartsWith(
             "Invalid timeout: must be a positive number of milliseconds (got 0)",

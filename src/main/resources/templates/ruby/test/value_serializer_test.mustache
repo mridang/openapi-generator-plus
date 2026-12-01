@@ -50,12 +50,12 @@ describe {{moduleName}}::ValueSerializer do
       _({{moduleName}}::ValueSerializer.serialize(42, :path, 'integer')).must_equal('42')
     end
 
-    # bhv: serializationobject028
+    # bhv: serializationparam021
     it 'boolean true returns true for a path value' do
       _({{moduleName}}::ValueSerializer.serialize(true, :path, 'boolean')).must_equal('true')
     end
 
-    # bhv: serializationobject027
+    # bhv: serializationparam018
     it 'boolean false returns false for a path value' do
       _({{moduleName}}::ValueSerializer.serialize(false, :path, 'boolean')).must_equal('false')
     end
@@ -77,12 +77,12 @@ describe {{moduleName}}::ValueSerializer do
       _({{moduleName}}::ValueSerializer.serialize(42, :query, 'integer')).must_equal('42')
     end
 
-    # bhv: serializationobject028
+    # bhv: serializationparam022
     it 'boolean true returns true for a query value' do
       _({{moduleName}}::ValueSerializer.serialize(true, :query, 'boolean')).must_equal('true')
     end
 
-    # bhv: serializationobject027
+    # bhv: serializationparam019
     it 'boolean false returns false for a query value' do
       _({{moduleName}}::ValueSerializer.serialize(false, :query, 'boolean')).must_equal('false')
     end
@@ -191,7 +191,7 @@ describe {{moduleName}}::ValueSerializer do
       _({{moduleName}}::ValueSerializer.serialize(42, :header, 'integer')).must_equal('42')
     end
 
-    # bhv: serializationobject028
+    # bhv: serializationparam023
     it 'boolean true returns true for a header value' do
       _({{moduleName}}::ValueSerializer.serialize(true, :header, 'boolean')).must_equal('true')
     end
@@ -240,12 +240,12 @@ describe {{moduleName}}::ValueSerializer do
       _({{moduleName}}::ValueSerializer.serialize(42, :form, 'integer')).must_equal('42')
     end
 
-    # bhv: serializationobject028
+    # bhv: serializationparam024
     it 'boolean true returns true for a form value' do
       _({{moduleName}}::ValueSerializer.serialize(true, :form, 'boolean')).must_equal('true')
     end
 
-    # bhv: serializationobject027
+    # bhv: serializationparam020
     it 'boolean false returns false for a form value' do
       _({{moduleName}}::ValueSerializer.serialize(false, :form, 'boolean')).must_equal('false')
     end

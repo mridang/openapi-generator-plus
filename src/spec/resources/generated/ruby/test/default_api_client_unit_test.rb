@@ -1628,6 +1628,25 @@ describe 'DefaultApiClientUnit' do
 
   # bhv: retries016
   it 'a body is replayed across an https to https redirect because no security is downgraded' do
+    seen = nil
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.post('/r') do
+        [307, { 'location' => 'https://localhost/landing' }, '']
+      end
+      stub.post('/landing') do |env|
+        seen = env[:body]
+        [200, { 'content-type' => 'text/plain' }, 'ok']
+      end
+    end
+    transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
+    resp = client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
+    _(resp.status_code).must_equal 200
+    _(seen).must_equal 'k=v'
+  end
+
+  # bhv: redirects004
+  it 'follows a redirect when redirects are enabled' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/r') do
         [302, { 'location' => 'https://localhost/landing' }, '']

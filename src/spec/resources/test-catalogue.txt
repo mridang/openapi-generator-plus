@@ -12,13 +12,13 @@ authapikey010 | Redacts the API key in toString
 authapikey011 | Rejects a key made only of ASCII whitespace such as a vertical tab
 authapikey012 | The redacted repr shows the non-secret fields and masks the key
 authapikey013 | Valid cookie key passes
-authapikey014 | Valid header key passes
+authapikey014 | Valid header key passes | multi
 authapikey015 | Valid query key is exposed in query params
 authapikey016 | Valid query key passes
 authapikey017 | Whitespace only key throws at construction
 authbasic001 | Basic credentials are read from the environment when none are passed
 authbasic002 | Generated scheme wrapper emits a basic header and masks the password
-authbasic003 | Missing or empty credentials fail at construction
+authbasic003 | Missing or empty credentials fail at construction | multi
 authbasic004 | Non ascii credentials are encoded as utf8
 authbasic005 | Password is not leaked in default to string
 authbasic006 | Redacts secret | multi
@@ -38,7 +38,7 @@ authbearer008 | Mixed case bearer prefix is stripped
 authbearer009 | Raw token is prefixed with bearer
 authbearer010 | Reads the token from the environment when none is passed | multi
 authbearer011 | Redacts the token in toString
-authbearer012 | Rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)
+authbearer012 | Rejects CR/LF and non-ASCII (RFC 7230 §3.2.6) | multi
 authbearer013 | The redacted repr shows the host and masks the token
 authbearer014 | Token provider is called for every request
 authbearer015 | Token that merely begins with the word bearer is kept whole
@@ -473,7 +473,7 @@ options029 | Modifying source map does not affect built options
 options030 | Null proxy url is accepted
 options031 | Proxy "$url" is rejected with "$message"
 options032 | Proxy defaults to null
-options033 | Rejects a non-positive timeout with the canonical message
+options033 | Rejects a non-positive timeout with the canonical message | multi
 options034 | Setting proxy is supported on all platforms
 options035 | Setting proxy URL is preserved on read-back
 options036 | Setting timeout to 5000 is accessible
@@ -487,7 +487,7 @@ options043 | VerifySsl defaults to true
 redirects001 | 302 https->http with a body is refused (the body is never replayed in plain text and the call fails)
 redirects002 | A redirect chain inside the budget completes
 redirects003 | Concurrent requests do not share redirect budget (Wave E)
-redirects004 | Follows redirects when enabled
+redirects004 | Follows redirects when enabled | multi
 redirects005 | Redirect 303 switches to GET and drops body
 redirects006 | Respects maxRedirects limit
 redirects007 | Returns redirect response when disabled
@@ -522,7 +522,7 @@ retries006 | A multipart body is replayed after a 401 only when every file part 
 retries007 | Does not replay other statuses
 retries008 | Reports a second 401 as Unauthorized after exactly one replay
 retries009 | Timeout and maxRetries reach the transport
-retries010 | 307 https->http with a body throws (no body replay)
+retries010 | 307 https->http with a body throws (no body replay) | multi
 retries011 | 308 https->http with a body throws (no body replay)
 retries012 | Multipart body replayed on 307 redirect
 retries013 | A network error before a response is retried
@@ -564,8 +564,8 @@ serializationobject023 | An optional nullable field still drops its null
 serializationobject024 | An unknown inline enum value is rejected
 serializationobject025 | Applies defaults only for absent fields, preserving explicit null
 serializationobject026 | Array-of-byte field round-trips through base64
-serializationobject027 | Boolean false returns "false" | multi
-serializationobject028 | Boolean true returns "true" | multi
+serializationobject027 | Boolean false returns "false"
+serializationobject028 | Boolean true returns "true"
 serializationobject029 | Building a model never validates the values it is given
 serializationobject030 | Builds a model with an out-of-range integer and rejects it when decoded
 serializationobject031 | CJK characters serialize without unicode escape
@@ -721,6 +721,13 @@ serializationparam014 | Array of integers stringifies elements
 serializationparam015 | Array returns list for multi
 serializationparam016 | ASCII-safe pass-through
 serializationparam017 | Basic map returns bracketed keys
+serializationparam018 | Boolean false returns false
+serializationparam019 | Boolean false returns false
+serializationparam020 | Boolean false returns false
+serializationparam021 | Boolean true returns true
+serializationparam022 | Boolean true returns true
+serializationparam023 | Boolean true returns true
+serializationparam024 | Boolean true returns true
 serializationparam025 | Colon preserved (sub-delimiter)
 serializationparam026 | Comma preserved (sub-delimiter)
 serializationparam027 | Date at a day/year boundary still emits date-only (no time/offset leak)
@@ -1353,7 +1360,7 @@ serialization064 | A collection of unique values is written as a JSON array of i
 serialization065 | A null inside an array or map of plain or timestamp values is kept as null in its own position on decode.
 serialization066 | A null is kept only where the property is declared nullable, and a present value for a nullable property decodes as given.
 redirects038 | A 307 or 308 redirect that keeps the request method sends the original body unchanged to the new location, with its Content-Type.
-redirects039 | A request with no body is followed across a redirect from HTTPS to plain HTTP that keeps its method, because no body is sent in plaintext.
+redirects039 | A request with no body is followed across a redirect from HTTPS to plain HTTP that keeps its method, because no body is sent in plaintext. | multi
 redirects040 | A 303 redirect from HTTPS to plain HTTP is followed rather than refused, because that status sends the next request without a body; a 301 or 302 carrying a body is refused (misc124).
 redirects041 | A redirect that turns a POST into a GET on 301, 302 or 303 sends the follow-up request with no Content-Length or Content-Type header.
 redirects042 | A 307 redirect of a bodyless POST keeps the request a POST and sends Content-Length zero.

@@ -77,11 +77,11 @@ namespace {
 
     test('boolean true returns true for a path value', function (): void {
         expect(ValueSerializer::serialize(true, 'path', 'boolean'))->toBe('true');
-    })->group('serializationobject028');
+    })->group('serializationparam021');
 
     test('boolean false returns false for a path value', function (): void {
         expect(ValueSerializer::serialize(false, 'path', 'boolean'))->toBe('false');
-    })->group('serializationobject027');
+    })->group('serializationparam018');
 
     test('date in path returns YYYY MM DD', function (): void {
         // Per W3/N3: format: date in path emits YYYY-MM-DD (no time).
@@ -127,11 +127,11 @@ namespace {
 
     test('boolean true returns true for a query value', function (): void {
         expect(ValueSerializer::serialize(true, 'query', 'boolean'))->toBe('true');
-    })->group('serializationobject028');
+    })->group('serializationparam022');
 
     test('boolean false returns false for a query value', function (): void {
         expect(ValueSerializer::serialize(false, 'query', 'boolean'))->toBe('false');
-    })->group('serializationobject027');
+    })->group('serializationparam019');
 
     test('array joins with comma by default', function (): void {
         expect(ValueSerializer::serialize(['a', 'b', 'c'], 'query', 'array'))->toBe('a,b,c');
@@ -202,7 +202,7 @@ namespace {
 
     test('boolean true returns true for a header value', function (): void {
         expect(ValueSerializer::serialize(true, 'header', 'boolean'))->toBe('true');
-    })->group('serializationobject028');
+    })->group('serializationparam023');
 
     test('array joins with comma', function (): void {
         expect(ValueSerializer::serialize(['a', 'b', 'c'], 'header', 'array'))->toBe('a,b,c');
@@ -242,11 +242,11 @@ namespace {
 
     test('boolean true returns true for a form value', function (): void {
         expect(ValueSerializer::serialize(true, 'form', 'boolean'))->toBe('true');
-    })->group('serializationobject028');
+    })->group('serializationparam024');
 
     test('boolean false returns false for a form value', function (): void {
         expect(ValueSerializer::serialize(false, 'form', 'boolean'))->toBe('false');
-    })->group('serializationobject027');
+    })->group('serializationparam020');
 
 // -- serializeStyled: matrix style --
 

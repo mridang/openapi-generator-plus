@@ -339,14 +339,14 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationobject028")
+        @Tag("serializationparam022")
         @DisplayName("boolean true returns true for a query value")
         fun booleanTrueReturnsTrueForAQueryValue() {
             assertEquals("true", ValueSerializer.serialize(true, "query", "boolean", null))
         }
 
         @Test
-        @Tag("serializationobject027")
+        @Tag("serializationparam019")
         @DisplayName("boolean false returns false for a query value")
         fun booleanFalseReturnsFalseForAQueryValue() {
             assertEquals("false", ValueSerializer.serialize(false, "query", "boolean", null))
@@ -502,14 +502,14 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationobject028")
+        @Tag("serializationparam021")
         @DisplayName("boolean true returns true for a path value")
         fun booleanTrueReturnsTrueForAPathValue() {
             assertEquals("true", ValueSerializer.serialize(true, "path", "boolean", null))
         }
 
         @Test
-        @Tag("serializationobject027")
+        @Tag("serializationparam018")
         @DisplayName("boolean false returns false for a path value")
         fun booleanFalseReturnsFalseForAPathValue() {
             assertEquals("false", ValueSerializer.serialize(false, "path", "boolean", null))
@@ -548,7 +548,7 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationobject028")
+        @Tag("serializationparam023")
         @DisplayName("boolean true returns true for a header value")
         fun booleanTrueReturnsTrueForAHeaderValue() {
             assertEquals("true", ValueSerializer.serialize(true, "header", "boolean", null))
@@ -612,14 +612,14 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationobject028")
+        @Tag("serializationparam024")
         @DisplayName("boolean true returns true for a form value")
         fun booleanTrueReturnsTrueForAFormValue() {
             assertEquals("true", ValueSerializer.serialize(true, "form", "boolean", null))
         }
 
         @Test
-        @Tag("serializationobject027")
+        @Tag("serializationparam020")
         @DisplayName("boolean false returns false for a form value")
         fun booleanFalseReturnsFalseForAFormValue() {
             assertEquals("false", ValueSerializer.serialize(false, "form", "boolean", null))

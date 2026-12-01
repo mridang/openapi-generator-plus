@@ -109,7 +109,7 @@ func TestValueSerializer_IntegerReturnsStringForAPathValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject028
+// bhv: serializationparam021
 func TestValueSerializer_BooleanTrueReturnsTrueForAPathValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "path", "boolean", "")
@@ -118,7 +118,7 @@ func TestValueSerializer_BooleanTrueReturnsTrueForAPathValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject027
+// bhv: serializationparam018
 func TestValueSerializer_BooleanFalseReturnsFalseForAPathValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(false, "path", "boolean", "")
@@ -182,7 +182,7 @@ func TestValueSerializer_IntegerReturnsStringForAQueryValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject028
+// bhv: serializationparam022
 func TestValueSerializer_BooleanTrueReturnsTrueForAQueryValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "query", "boolean", "")
@@ -191,7 +191,7 @@ func TestValueSerializer_BooleanTrueReturnsTrueForAQueryValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject027
+// bhv: serializationparam019
 func TestValueSerializer_BooleanFalseReturnsFalseForAQueryValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(false, "query", "boolean", "")
@@ -473,7 +473,7 @@ func TestValueSerializer_IntegerReturnsStringForAHeaderValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject028
+// bhv: serializationparam023
 func TestValueSerializer_BooleanTrueReturnsTrueForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "header", "boolean", "")
@@ -548,7 +548,7 @@ func TestValueSerializer_IntegerReturnsStringForAFormValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject028
+// bhv: serializationparam024
 func TestValueSerializer_BooleanTrueReturnsTrueForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "form", "boolean", "")
@@ -557,7 +557,7 @@ func TestValueSerializer_BooleanTrueReturnsTrueForAFormValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject027
+// bhv: serializationparam020
 func TestValueSerializer_BooleanFalseReturnsFalseForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(false, "form", "boolean", "")

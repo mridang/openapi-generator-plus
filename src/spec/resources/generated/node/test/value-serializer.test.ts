@@ -102,12 +102,12 @@ describe("ValueSerializer", () => {
       }
     });
 
-    // bhv: serializationobject028
+    // bhv: serializationparam021
     test("boolean true returns true for a path value", () => {
       expect(ValueSerializer.serialize(true, "path", "boolean")).toBe("true");
     });
 
-    // bhv: serializationobject027
+    // bhv: serializationparam018
     test("boolean false returns false for a path value", () => {
       expect(ValueSerializer.serialize(false, "path", "boolean")).toBe("false");
     });
@@ -140,12 +140,12 @@ describe("ValueSerializer", () => {
       expect(ValueSerializer.serialize(42, "query", "integer")).toBe("42");
     });
 
-    // bhv: serializationobject028
+    // bhv: serializationparam022
     test("boolean true returns true for a query value", () => {
       expect(ValueSerializer.serialize(true, "query", "boolean")).toBe("true");
     });
 
-    // bhv: serializationobject027
+    // bhv: serializationparam019
     test("boolean false returns false for a query value", () => {
       expect(ValueSerializer.serialize(false, "query", "boolean")).toBe(
         "false",
@@ -279,7 +279,7 @@ describe("ValueSerializer", () => {
       expect(ValueSerializer.serialize(42, "header", "integer")).toBe("42");
     });
 
-    // bhv: serializationobject028
+    // bhv: serializationparam023
     test("boolean true returns true for a header value", () => {
       expect(ValueSerializer.serialize(true, "header", "boolean")).toBe("true");
     });
@@ -1197,12 +1197,12 @@ describe("ValueSerializer", () => {
       expect(ValueSerializer.serialize(42, "form", "integer")).toBe("42");
     });
 
-    // bhv: serializationobject028
+    // bhv: serializationparam024
     test("boolean true returns true for a form value", () => {
       expect(ValueSerializer.serialize(true, "form", "boolean")).toBe("true");
     });
 
-    // bhv: serializationobject027
+    // bhv: serializationparam020
     test("boolean false returns false for a form value", () => {
       expect(ValueSerializer.serialize(false, "form", "boolean")).toBe("false");
     });

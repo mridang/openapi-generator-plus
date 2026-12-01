@@ -57,12 +57,12 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(42, :path, "integer") == "42"
     end
 
-    @tag bhv: "serializationobject028"
+    @tag bhv: "serializationparam021"
     test "boolean true returns true for a path value" do
       assert PetstoreClient.ValueSerializer.serialize(true, :path, "boolean") == "true"
     end
 
-    @tag bhv: "serializationobject027"
+    @tag bhv: "serializationparam018"
     test "boolean false returns false for a path value" do
       assert PetstoreClient.ValueSerializer.serialize(false, :path, "boolean") == "false"
     end
@@ -84,12 +84,12 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(42, :query, "integer") == "42"
     end
 
-    @tag bhv: "serializationobject028"
+    @tag bhv: "serializationparam022"
     test "boolean true returns true for a query value" do
       assert PetstoreClient.ValueSerializer.serialize(true, :query, "boolean") == "true"
     end
 
-    @tag bhv: "serializationobject027"
+    @tag bhv: "serializationparam019"
     test "boolean false returns false for a query value" do
       assert PetstoreClient.ValueSerializer.serialize(false, :query, "boolean") == "false"
     end
@@ -216,7 +216,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(42, :header, "integer") == "42"
     end
 
-    @tag bhv: "serializationobject028"
+    @tag bhv: "serializationparam023"
     test "boolean true returns true for a header value" do
       assert PetstoreClient.ValueSerializer.serialize(true, :header, "boolean") == "true"
     end
@@ -266,12 +266,12 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(42, :form, "integer") == "42"
     end
 
-    @tag bhv: "serializationobject028"
+    @tag bhv: "serializationparam024"
     test "boolean true returns true for a form value" do
       assert PetstoreClient.ValueSerializer.serialize(true, :form, "boolean") == "true"
     end
 
-    @tag bhv: "serializationobject027"
+    @tag bhv: "serializationparam020"
     test "boolean false returns false for a form value" do
       assert PetstoreClient.ValueSerializer.serialize(false, :form, "boolean") == "false"
     end

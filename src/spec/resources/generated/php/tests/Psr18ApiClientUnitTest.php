@@ -249,7 +249,7 @@ test('a relative redirect Location is resolved against the request URL per RFC 3
     'absolute path' => ['/z', 'https://h/z'],
 ]);
 
-test('a body is replayed across an https to https redirect because no security is downgraded', function (): void {
+test('a 307 redirect from https to http with a body throws and is not replayed', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(307, '', ['Location' => 'http://insecure.example.com/sink'])
     );
@@ -261,6 +261,19 @@ test('a body is replayed across an https to https redirect because no security i
             expect($e::class)->toBe(ApiException::class);
             expect($e->getCode())->toBe(307);
         });
+})->group('retries010');
+
+test('a body is replayed across an https to https redirect because no security is downgraded', function (): void {
+    $stub = new StubPsr18Client(
+        psr18Response(307, '', ['Location' => 'https://secure.example.com/landed']),
+        psr18Response(200, 'ok')
+    );
+    $transport = (new TransportOptionsBuilder())->followRedirects(true)->build();
+    $client = newPsr18Client($stub, $transport);
+
+    $client->sendRequest('POST', 'https://api.example.com/secret', [], 'sensitive=payload');
+
+    expect((string) $stub->requests[1]->getBody())->toBe('sensitive=payload');
 })->group('retries016');
 
 test('a redirect rewrites the method only as RFC 9110 section 15 4 allows', function (
