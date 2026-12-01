@@ -69,8 +69,9 @@ pub struct CallOutcome<'a> {
     pub headers: Option<&'a HashMap<String, String>>,
     /// The very error the caller receives, or `None` on success.
     pub error: Option<&'a (dyn Error + 'static)>,
-    /// The time from the start of the call to its end, on the client's clock.
-    /// Zero when a hook refused the call before it started.
+    /// The time from the moment the clock is read right after `start` returns to
+    /// the moment the outcome is known, on the client's clock; the hook's own
+    /// time is excluded. Zero when a hook refused the call before it started.
     pub duration: TimeDelta,
 }
 
@@ -210,8 +211,9 @@ impl CallScope {
         self.hooked
     }
 
-    /// Calls the hook, when one is set, and starts the call's clock on `clock`.
-    /// `info` is only built when a hook is set.
+    /// Calls the hook, when one is set, and then starts the call's clock on
+    /// `clock`: the clock is read right after `start` returns, so the hook's own
+    /// time is not part of the duration. `info` is only built when a hook is set.
     pub(crate) fn begin(
         &mut self,
         hook: Option<&Arc<dyn CallHook>>,
@@ -221,9 +223,9 @@ impl CallScope {
     ) {
         if let Some(hook) = hook {
             self.hooked = true;
-            self.timing = Some((clock.clone(), clock.instant()));
             let info = info();
             self.observer = hook.start(&info, headers);
+            self.timing = Some((clock.clone(), clock.instant()));
         }
     }
 
@@ -400,14 +402,32 @@ mod tests {
         (clock, dyn_clock)
     }
 
+    /* Advances the fake clock by 100 ms inside its own start, then observes like Timed. */
+    struct SlowStart {
+        clock: Arc<FakeClock>,
+        seen: Arc<Mutex<Option<TimeDelta>>>,
+    }
+
+    impl CallHook for SlowStart {
+        fn start(
+            &self,
+            _info: &CallInfo,
+            _headers: &mut HashMap<String, String>,
+        ) -> Option<Box<dyn CallObserver>> {
+            self.clock.advance(Duration::from_millis(100));
+            Some(Box::new(TimedObserver(self.seen.clone())))
+        }
+    }
+
     #[test]
     /* bhv: clock001 */
     fn the_observer_is_told_how_long_the_call_took_on_the_client_clock() {
         let (clock, dyn_clock) = fake_clock();
         let seen = Arc::new(Mutex::new(None));
-        let hook: Arc<dyn CallHook> = Arc::new(Timed(seen.clone()));
+        let hook: Arc<dyn CallHook> = Arc::new(SlowStart { clock: clock.clone(), seen: seen.clone() });
         let mut scope = CallScope::new();
 
+        /* The hook's start takes 100 ms and is excluded; the send takes 250 ms and is the duration. */
         scope.begin(Some(&hook), &mut HashMap::new(), &dyn_clock, info);
         clock.advance(Duration::from_millis(250));
         let result: Result<(), Box<dyn Error + Send + Sync>> = Ok(());
