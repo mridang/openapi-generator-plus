@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -203,6 +204,91 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     }
 
     /**
+     * Rewrites, in place, every {@code $ref} that points at a component schema by its
+     * {@code $id} into a local reference to that component. The reader would otherwise resolve
+     * the reference and inline a copy of the schema, so the named type is lost. An absolute
+     * {@code $id}, or a relative one resolved against the document location, matches a reference
+     * that resolves to the same URI. A reference with a non-empty fragment points inside another
+     * part of a document and is left alone.
+     *
+     * @param root the document as written
+     * @param base the base location of the document, or null
+     * @return true when at least one reference was rewritten
+     */
+    static boolean rewriteSchemaIds(final ObjectNode root, @Nullable final String base) {
+        final JsonNode schemas = root.path("components").path("schemas");
+        if (!schemas.isObject()) {
+            return false;
+        }
+        final Map<String, String> names = new HashMap<>();
+        for (final Map.Entry<String, JsonNode> schema : schemas.properties()) {
+            final JsonNode id = schema.getValue().get("$id");
+            if (id != null && id.isTextual() && !id.asText().isBlank()) {
+                names.putIfAbsent(identity(id.asText().trim(), base), schema.getKey());
+            }
+        }
+        if (names.isEmpty()) {
+            return false;
+        }
+        return rewriteIdReferences(root, names, base);
+    }
+
+    private static boolean rewriteIdReferences(
+            final JsonNode node, final Map<String, String> names, @Nullable final String base) {
+        boolean changed = false;
+        if (node instanceof ArrayNode) {
+            for (final JsonNode child : node) {
+                changed |= rewriteIdReferences(child, names, base);
+            }
+            return changed;
+        }
+        if (!(node instanceof ObjectNode)) {
+            return false;
+        }
+        final ObjectNode object = (ObjectNode) node;
+        final JsonNode ref = object.get("$ref");
+        if (ref != null && ref.isTextual()) {
+            final String target = schemaIdTarget(ref.asText(), names, base);
+            if (target != null) {
+                object.put("$ref", "#/components/schemas/" + escape(target));
+                changed = true;
+            }
+        }
+        for (final Map.Entry<String, JsonNode> field : object.properties()) {
+            if (!VALUE_KEYWORDS.contains(field.getKey())) {
+                changed |= rewriteIdReferences(field.getValue(), names, base);
+            }
+        }
+        return changed;
+    }
+
+    @Nullable private static String schemaIdTarget(
+            final String reference, final Map<String, String> names, @Nullable final String base) {
+        final int hash = reference.indexOf('#');
+        if (hash >= 0 && hash < reference.length() - 1) {
+            return null;
+        }
+        final String document = hash < 0 ? reference : reference.substring(0, hash);
+        if (document.isBlank()) {
+            return null;
+        }
+        return names.get(identity(document.trim(), base));
+    }
+
+    /** The absolute form of a URI reference, resolved against the base when one is known. */
+    private static String identity(final String reference, @Nullable final String base) {
+        try {
+            final URI uri = URI.create(reference);
+            if (uri.isAbsolute() || base == null) {
+                return uri.normalize().toString();
+            }
+            return locationUri(base).resolve(uri).normalize().toString();
+        } catch (IllegalArgumentException e) {
+            return reference;
+        }
+    }
+
+    /**
      * Returns where relative references of the document resolve from: its {@code $self} resolved
      * against the location it was read from, or that location when it declares none.
      *
@@ -248,6 +334,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (base != null) {
             localiseSelfReferences(root, locationUri(base));
         }
+        rewriteSchemaIds(root, base);
         final JsonNode components = root.get("components");
         final JsonNode mediaTypes =
                 components == null ? null : components.get("mediaTypes");

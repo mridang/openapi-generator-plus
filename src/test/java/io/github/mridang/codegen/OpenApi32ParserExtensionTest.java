@@ -480,4 +480,53 @@ class OpenApi32ParserExtensionTest {
 
         assertTrue(root.get("example").has("prefixItems"));
     }
+
+    private static final String ID_DOCUMENT_TEMPLATE =
+            "openapi: %s\n"
+                    + "info: {title: T, version: '1'}\n"
+                    + "paths:\n"
+                    + "  /pets:\n"
+                    + "    get:\n"
+                    + "      operationId: listPets\n"
+                    + "      responses:\n"
+                    + "        '200':\n"
+                    + "          description: ok\n"
+                    + "          content:\n"
+                    + "            application/json:\n"
+                    + "              schema:\n"
+                    + "                $ref: '%s'\n"
+                    + "components:\n"
+                    + "  schemas:\n"
+                    + "    Pet:\n"
+                    + "      $id: https://example.com/schemas/pet.json\n"
+                    + "      type: object\n"
+                    + "      properties:\n"
+                    + "        name: {type: string}\n";
+
+    @Test
+    @DisplayName("a 3.2 $ref by an absolute $id reuses the named component, not an inline copy")
+    void schemaIdReferenceStaysNamed() {
+        final String document =
+                String.format(ID_DOCUMENT_TEMPLATE, "3.2.0", "https://example.com/schemas/pet.json");
+        final OpenAPI api = new OpenAPIParser()
+                .readContents(document, null, new ParseOptions()).getOpenAPI();
+        assertEquals("#/components/schemas/Pet", petSchemaRef(api));
+    }
+
+    @Test
+    @DisplayName("a relative $id matches a $ref resolved against the document location in 3.2")
+    void relativeSchemaIdResolvesAgainstTheLocation(@TempDir final Path dir) throws IOException {
+        final Path file = dir.resolve("openapi.yaml");
+        Files.writeString(file, String.format(ID_DOCUMENT_TEMPLATE, "3.2.0", "./schemas/pet.json")
+                .replace("$id: https://example.com/schemas/pet.json", "$id: schemas/pet.json"));
+        final OpenAPI api = new OpenAPIParser()
+                .readLocation(file.toString(), null, new ParseOptions()).getOpenAPI();
+        assertEquals("#/components/schemas/Pet", petSchemaRef(api));
+    }
+
+    @SuppressWarnings("NullAway")
+    @Nullable private static String petSchemaRef(final OpenAPI api) {
+        return api.getPaths().get("/pets").getGet().getResponses().get("200").getContent()
+                .get("application/json").getSchema().get$ref();
+    }
 }
