@@ -64,6 +64,18 @@ async def _lines(text: str, chunk: int = 65536) -> list[str]:
         return [line async for line in stream]
 
 
+async def _records(text: str, chunk: int = 65536) -> list[str]:
+    async with JsonLinesStream(
+        _bytes(text, chunk),
+        lambda record: record,
+        1024,
+        "GET",
+        "/items",
+        record_separated=True,
+    ) as stream:
+        return [record async for record in stream]
+
+
 class _Script:
     """Opens an event stream whose n-th connection (from 1) is the n-th script entry."""
 
@@ -145,6 +157,57 @@ class TestJsonLines:
         assert failure.value.status_code == 200
         with pytest.raises(StopAsyncIteration):
             await stream.__anext__()
+
+    @pytest.mark.bhv("streaming034")
+    async def test_a_json_sequence_stream_yields_one_decoded_item_per_record(
+        self,
+    ) -> None:
+        assert await _records('\x1e{"a":1}\n\x1e{"b":2}\n') == ['{"a":1}', '{"b":2}']
+
+    @pytest.mark.bhv("streaming035")
+    async def test_a_json_sequence_record_may_span_several_lines(self) -> None:
+        assert await _records('\x1e{"a":\n1}\n\x1e[2,\n3]\n') == [
+            '{"a":\n1}',
+            "[2,\n3]",
+        ]
+
+    @pytest.mark.bhv("streaming036")
+    async def test_an_empty_json_sequence_record_is_skipped(self) -> None:
+        assert await _records('\x1e\n\x1e{"a":1}\n\x1e  \n') == ['{"a":1}']
+
+    @pytest.mark.bhv("streaming037")
+    async def test_a_json_sequence_record_that_does_not_decode_names_its_record_number_and_ends_the_stream(
+        self,
+    ) -> None:
+        def number(record: str) -> int:
+            try:
+                return int(record)
+            except ValueError as failure:
+                raise SerializationException("not a number", failure) from failure
+
+        stream = JsonLinesStream(
+            _bytes("\x1e1\n\x1e2\n\x1enope\n\x1e4\n"),
+            number,
+            1024,
+            "GET",
+            "/items",
+            True,
+        )
+        assert await stream.__anext__() == 1
+        assert await stream.__anext__() == 2
+        with pytest.raises(SerializationException) as failure:
+            await stream.__anext__()
+        assert "Record 3" in failure.value.message
+        with pytest.raises(StopAsyncIteration):
+            await stream.__anext__()
+
+    @pytest.mark.bhv("streaming038")
+    async def test_a_json_sequence_body_with_no_record_separator_is_a_serialization_error_naming_record_one(
+        self,
+    ) -> None:
+        with pytest.raises(SerializationException) as failure:
+            await _records('{"a":1}\n')
+        assert "Record 1" in failure.value.message
 
     @pytest.mark.bhv("streaming005")
     async def test_a_line_or_event_longer_than_the_limit_raises_a_serialization_error_and_ends_the_stream(

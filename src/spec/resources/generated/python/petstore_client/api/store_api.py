@@ -756,6 +756,7 @@ class StoreApi(BaseApi):
             url_template="/store/orders/sequence",
             request_options=options,
             item_type="Order",
+            record_separated=True,
             stream_options=stream_options,
         )
 

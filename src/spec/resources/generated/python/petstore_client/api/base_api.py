@@ -1377,6 +1377,7 @@ class BaseApi:
         url_template: str = "",
         item_type: Optional[str] = None,
         stream_options: Optional[StreamOptions] = None,
+        record_separated: bool = False,
     ) -> JsonLinesStream[Any]:
         """Invoke an operation whose success response is a JSON Lines body and return its items
         as a lazy stream.
@@ -1424,7 +1425,9 @@ class BaseApi:
             if options.max_event_bytes is not None
             else 1024 * 1024
         )
-        return JsonLinesStream(stream, decoder, limit, method, urlsplit(path).path)
+        return JsonLinesStream(
+            stream, decoder, limit, method, urlsplit(path).path, record_separated
+        )
 
     async def _invoke_api_for_sse(
         self,
