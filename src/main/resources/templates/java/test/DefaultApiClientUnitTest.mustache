@@ -1328,9 +1328,27 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("redirects039")
+  @Tag("retries016")
   @DisplayName("a body is replayed across an https to https redirect because no security is downgraded")
   void bodyIsReplayedAcrossAnHttpsToHttpsRedirectBecauseNoSecurityIsDowngraded() {
+    RecordingHttpClient transport = new RecordingHttpClient();
+    transport.responder =
+        request ->
+            request.uri().getPath().equals("/start")
+                ? RecordingHttpClient.redirect(307, "https://secure.example.com/landed", request)
+                : RecordingHttpClient.redirect(200, null, request);
+    DefaultApiClient client =
+        new DefaultApiClient(
+            TransportOptions.builder().httpClient(transport).followRedirects(true).build());
+    client.sendRequest("POST", "https://secure.example.com/start", Map.of(), "payload");
+    assertEquals(2, transport.requests.size());
+    assertEquals(7L, transport.requests.get(1).bodyPublisher().orElseThrow().contentLength());
+  }
+
+  @Test
+  @Tag("redirects039")
+  @DisplayName("a request with no body is followed across a redirect from https to plain http")
+  void aRequestWithNoBodyIsFollowedAcrossARedirectFromHttpsToPlainHttp() {
     java.net.URI original = java.net.URI.create("https://api.example.com/secret");
     java.net.URI target = java.net.URI.create("http://attacker.example/take");
     assertFalse(DefaultApiClient.shouldRefuseHttpsToHttpBodyReplay(original, target, 307, false));

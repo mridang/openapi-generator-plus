@@ -122,7 +122,7 @@ import Testing
     ),
   ])
   // bhv: authbearer012
-  func testTheBearerAuthenticatorNamesItselfWithTheTokenMasked(token: String, message: String) {
+  func testRejectsAnEmptyOrNonPrintableBearerTokenAtConstruction(token: String, message: String) {
     #expect(throws: ConfigurationError.invalidArgument(message)) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: token)
     }
@@ -354,6 +354,14 @@ import Testing
     ) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "tok\r\nInjected: yes")
     }
+  }
+
+  // bhv: authbearer001
+  @Test("the bearer authenticator names itself with the token masked")
+  func testTheBearerAuthenticatorNamesItselfWithTheTokenMasked() throws {
+    let auth = try BearerAuthenticator(host: "https://api.example.com", token: "s3cret-token")
+    #expect(auth.description.hasPrefix("BearerAuthenticator("))
+    #expect(!auth.description.contains("s3cret-token"))
   }
 
   // bhv: authbearer013

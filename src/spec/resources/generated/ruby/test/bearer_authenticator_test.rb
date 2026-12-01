@@ -131,7 +131,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
   end
 
   # bhv: authbearer012
-  it 'the bearer authenticator names itself with the token masked' do
+  it 'rejects a bearer token that is empty or not printable ASCII' do
     cases = {
       '' => 'Bearer token must not be empty',
       "tok\r\nInjected: yes" => 'Bearer token must contain only printable ASCII characters (RFC 7230 §3.2.6)',
@@ -141,6 +141,13 @@ describe Petstore::Client::Auth::BearerAuthenticator do
       err = _(-> { Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', token) }).must_raise ArgumentError
       _(err.message).must_equal message
     end
+  end
+
+  # bhv: authbearer001
+  it 'the bearer authenticator names itself with the token masked' do
+    auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
+    _(auth.inspect.start_with?("#<#{auth.class.name} ")).must_equal true
+    _(auth.inspect).wont_include 'super-secret-token'
   end
 
   # bhv: authbearer013

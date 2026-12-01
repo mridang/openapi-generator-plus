@@ -616,9 +616,24 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 {{/perSchemeAuthEntries}}
     }
 
-    // bhv: authbasic003
+    // bhv: lifecycle004
     @Test("the API key authenticator in header mode rejects CRLF and non ASCII characters")
     func testTheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
+        for apiKey in ["abc\r\nInjected: yes", "kéy"] {
+            #expect(throws: ConfigurationError.self) {
+                _ = try ApiKeyAuthenticator(
+                    host: "{{{basePath}}}",
+                    keyParamName: "X-API-Key",
+                    apiKey: apiKey,
+                    location: .header
+                )
+            }
+        }
+    }
+
+    // bhv: authbasic003
+    @Test("missing credentials fail at construction for every scheme")
+    func testMissingCredentialsFailAtConstructionForEveryScheme() {
 {{#perSchemeAuthEntries}}
         do {
 {{#envVars}}

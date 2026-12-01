@@ -1210,8 +1210,25 @@ public sealed class ClientTest : IDisposable
     [Fact(
         DisplayName = "the API key authenticator in header mode rejects CRLF and non ASCII characters"
     )]
-    [Trait("bhv", "authapikey014")]
+    [Trait("bhv", "lifecycle004")]
     public void TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new ApiKeyAuthenticator(
+                "/api/v3",
+                "X-Api-Key",
+                "abc\r\nInjected: yes",
+                ApiKeyLocation.Header
+            )
+        );
+        Assert.Throws<ArgumentException>(() =>
+            new ApiKeyAuthenticator("/api/v3", "X-Api-Key", "kéy", ApiKeyLocation.Header)
+        );
+    }
+
+    [Fact(DisplayName = "a valid header key is sent exactly on the wire")]
+    [Trait("bhv", "authapikey014")]
+    public void AValidHeaderKeyIsSentExactlyOnTheWire()
     {
         var auth = new ApiKeyHeaderAuthenticator(Host, "k");
 

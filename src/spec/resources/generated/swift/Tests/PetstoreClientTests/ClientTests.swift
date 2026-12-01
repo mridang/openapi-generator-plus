@@ -847,9 +847,24 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  // bhv: authbasic003
+  // bhv: lifecycle004
   @Test("the API key authenticator in header mode rejects CRLF and non ASCII characters")
   func testTheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
+    for apiKey in ["abc\r\nInjected: yes", "kéy"] {
+      #expect(throws: ConfigurationError.self) {
+        _ = try ApiKeyAuthenticator(
+          host: "/api/v3",
+          keyParamName: "X-API-Key",
+          apiKey: apiKey,
+          location: .header
+        )
+      }
+    }
+  }
+
+  // bhv: authbasic003
+  @Test("missing credentials fail at construction for every scheme")
+  func testMissingCredentialsFailAtConstructionForEveryScheme() {
     do {
       let missing = ConfigurationError.invalidArgument(
         "Missing the credential 'username': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME environment variable"
