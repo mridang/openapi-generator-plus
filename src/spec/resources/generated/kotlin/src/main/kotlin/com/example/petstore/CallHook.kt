@@ -66,8 +66,8 @@ fun interface CallObserver {
  * @property url the request URL without its query string and fragment
  * @property serverAddress the lower-case host of the request URL, without port and without the
  *   brackets of an IPv6 literal
- * @property clock the clock the client was built with; a hook that measures a duration takes its
- *   [Clock.markNow] here, so a fake clock times the call the same way it times retries
+ * @property clock the clock the client was built with; a hook that needs the start of a call takes
+ *   its [Clock.markNow] here, so a fake clock times the call the same way it times retries
  */
 data class CallInfo(
     val operationId: String,
@@ -84,11 +84,13 @@ data class CallInfo(
  * @property statusCode the HTTP status code, or 0 when no response arrived
  * @property headers the lower-cased read-only response headers, or `null` when no response arrived
  * @property error the very error the caller receives, or `null` on success
+ * @property duration the time from the start of the call to its end, on the client's clock
  */
 data class CallOutcome(
     val statusCode: Int,
     val headers: Map<String, String>?,
     val error: Throwable?,
+    val duration: java.time.Duration,
 )
 
 private class ChainedCallHook(
@@ -127,8 +129,10 @@ private class ChainedCallHook(
 @PublishedApi
 internal class CallTracker(
     private val hook: CallHook?,
+    clock: Clock,
 ) {
     private var observer: CallObserver? = null
+    private val startedAt = clock.markNow()
 
     /** Starts the hook; an error it throws propagates and leaves nothing to finish. */
     fun start(
@@ -144,7 +148,7 @@ internal class CallTracker(
         statusCode: Int,
         headers: Map<String, String>,
     ) {
-        finish(CallOutcome(statusCode, lowerCased(headers), null))
+        finish(statusCode, lowerCased(headers), null)
     }
 
     /** Finishes with [error], taking the status and headers from it when a response arrived. */
@@ -166,17 +170,22 @@ internal class CallTracker(
             }
         }
         if (status > 0) {
-            finish(CallOutcome(status, headers?.let { lowerCased(it) }, error))
+            finish(status, headers?.let { lowerCased(it) }, error)
         } else {
-            finish(CallOutcome(0, null, error))
+            finish(0, null, error)
         }
     }
 
-    private fun finish(outcome: CallOutcome) {
+    private fun finish(
+        statusCode: Int,
+        headers: Map<String, String>?,
+        error: Throwable?,
+    ) {
         val active = observer ?: return
         observer = null
+        val duration = java.time.Duration.ofNanos(startedAt.elapsedNow().inWholeNanoseconds)
         try {
-            active.finish(outcome)
+            active.finish(CallOutcome(statusCode, headers, error, duration))
         } catch (_: Exception) {
             // An error thrown by finish never replaces the result or the error of the call.
         }

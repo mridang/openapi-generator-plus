@@ -47,6 +47,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 class BaseApiTest {
@@ -3569,17 +3570,24 @@ class BaseApiTest {
             )
     }
 
-    // Fails every send with the given error.
-    class FailingApiClient(
-        private val failure: Throwable,
-    ) : ApiClient {
+    // Moves [clock] by [elapsed] while it answers, then answers 200 or throws [failure] when one is given.
+    internal class TimedApiClient(
+        override val clock: FakeClock,
+        private val elapsed: Duration,
+        private val failure: Throwable? = null,
+    ) : CapturingApiClient() {
         override suspend fun sendRequest(
             method: String,
             url: String,
             headers: Map<String, String>,
             body: Any?,
             noRedirect: Boolean,
-        ): ApiHttpResponse = throw failure
+        ): ApiHttpResponse {
+            clock.advance(elapsed)
+            failure?.let { throw it }
+            super.sendRequest(method, url, headers, body, noRedirect)
+            return ApiHttpResponse(200, "{}", mapOf("Content-Type" to "application/json", "X-Reply" to "yes"))
+        }
     }
 
     class BodyApiClient(
@@ -3664,6 +3672,10 @@ class BaseApiTest {
             val direct = RecordingHook()
             runBlocking { HookedApi(CapturingApiClient(), direct).call() }
             assertEquals(CallInfo("getItem", "GET", "/items/{id}", "http://localhost:8080/items/7", "localhost"), direct.infos.single())
+            val fake = FakeClock()
+            val timed = RecordingHook()
+            runBlocking { HookedApi(TimedApiClient(fake, Duration.ZERO), timed).call() }
+            assertSame(fake, timed.infos.single().clock)
         }
 
         @Test
@@ -3831,11 +3843,12 @@ class BaseApiTest {
         @DisplayName("finish gets the status and lower cased response headers with no error on a 2xx")
         fun finishGetsTheSuccess() {
             val hook = RecordingHook()
-            runBlocking { HookedApi(BodyApiClient(200, "{}"), hook).call() }
+            runBlocking { HookedApi(TimedApiClient(FakeClock(), 250.milliseconds), hook).call() }
             val outcome = hook.outcomes.single()
             assertEquals(200, outcome.statusCode)
             assertEquals(mapOf("content-type" to "application/json", "x-reply" to "yes"), outcome.headers)
             assertNull(outcome.error)
+            assertEquals(java.time.Duration.ofMillis(250), outcome.duration)
         }
 
         @Test
@@ -3861,12 +3874,13 @@ class BaseApiTest {
             val failure = NetworkException("down", java.io.IOException("refused"))
             val thrown =
                 assertThrows(NetworkException::class.java) {
-                    runBlocking { HookedApi(FailingApiClient(failure), hook).call() }
+                    runBlocking { HookedApi(TimedApiClient(FakeClock(), 40.milliseconds, failure), hook).call() }
                 }
             val outcome = hook.outcomes.single()
             assertEquals(0, outcome.statusCode)
             assertNull(outcome.headers)
             assertSame(thrown, outcome.error)
+            assertEquals(java.time.Duration.ofMillis(40), outcome.duration)
         }
 
         @Test

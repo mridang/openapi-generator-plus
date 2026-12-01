@@ -37,7 +37,7 @@ class CallHookTest {
 
         val chained = CallHook.chain(recording("a", log), silent, recording("b", log))
         val observer = chained.start(info, mutableMapOf())
-        observer!!.finish(CallOutcome(200, emptyMap(), null))
+        observer!!.finish(CallOutcome(200, emptyMap(), null, java.time.Duration.ZERO))
 
         assertEquals(listOf("start a", "start silent", "start b", "finish b", "finish a"), log)
         assertNull(CallHook.chain(silent).start(info, mutableMapOf()))
@@ -53,7 +53,7 @@ class CallHookTest {
         CallHook
             .chain(recording("a", log), failing)
             .start(info, mutableMapOf())!!
-            .finish(CallOutcome(0, null, null))
+            .finish(CallOutcome(0, null, null, java.time.Duration.ZERO))
 
         assertEquals(listOf("start a", "finish a"), log)
     }

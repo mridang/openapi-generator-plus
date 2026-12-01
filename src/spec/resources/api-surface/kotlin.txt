@@ -87,11 +87,13 @@ com/example/petstore/CallObserver: public abstract fun finish (Lcom/example/pets
 com/example/petstore/CallOutcome: public final fun component1 ()I
 com/example/petstore/CallOutcome: public final fun component2 ()Ljava/util/Map;
 com/example/petstore/CallOutcome: public final fun component3 ()Ljava/lang/Throwable;
-com/example/petstore/CallOutcome: public final fun copy (ILjava/util/Map;Ljava/lang/Throwable;)Lcom/example/petstore/CallOutcome;
+com/example/petstore/CallOutcome: public final fun component4 ()Ljava/time/Duration;
+com/example/petstore/CallOutcome: public final fun copy (ILjava/util/Map;Ljava/lang/Throwable;Ljava/time/Duration;)Lcom/example/petstore/CallOutcome;
+com/example/petstore/CallOutcome: public final fun getDuration ()Ljava/time/Duration;
 com/example/petstore/CallOutcome: public final fun getError ()Ljava/lang/Throwable;
 com/example/petstore/CallOutcome: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/CallOutcome: public final fun getStatusCode ()I
-com/example/petstore/CallOutcome: public fun <init> (ILjava/util/Map;Ljava/lang/Throwable;)V
+com/example/petstore/CallOutcome: public fun <init> (ILjava/util/Map;Ljava/lang/Throwable;Ljava/time/Duration;)V
 com/example/petstore/CallOutcome: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/CallOutcome: public fun hashCode ()I
 com/example/petstore/CallOutcome: public fun toString ()Ljava/lang/String;
