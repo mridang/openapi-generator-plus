@@ -123,6 +123,13 @@ class Defaults implements \Ds\Hashable, \Stringable
     #[SerializedName('modes')]
     public readonly \Ds\Vector $modes;
 
+    #[SerializedName('measure')]
+    public readonly \PetstoreClient\Models\DefaultsMeasure $measure;
+
+    /** @var \Ds\Vector<\PetstoreClient\Models\ReadingLevel> */
+    #[SerializedName('readings')]
+    public readonly \Ds\Vector $readings;
+
     /**
      * @param \Ds\Vector<string>|null $tags
      * @param \Ds\Map<string, int>|null $limits
@@ -132,6 +139,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      * @param \Ds\Vector<\PetstoreClient\Models\Category>|null $categories
      * @param \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum>|null $modes
      * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
+     * @param \Ds\Vector<\PetstoreClient\Models\ReadingLevel>|null $readings
      */
     public function __construct(
         int $retries = 3,
@@ -153,6 +161,8 @@ class Defaults implements \Ds\Hashable, \Stringable
         ?\Ds\Vector $categories = null,
         ?\Ds\Vector $modes = null,
         ?\Ds\Vector $amounts = null,
+        \PetstoreClient\Models\DefaultsMeasure $measure = new \PetstoreClient\Models\DefaultsMeasure([7]),
+        ?\Ds\Vector $readings = null,
     ) {
         $this->swatch = $swatch;
         $this->amounts = $amounts;
@@ -187,6 +197,10 @@ class Defaults implements \Ds\Hashable, \Stringable
         /** @var \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum> $modesDefault */
         $modesDefault = new \Ds\Vector([\PetstoreClient\Models\DefaultsModesEnum::LOW, \PetstoreClient\Models\DefaultsModesEnum::HIGH]);
         $this->modes = $modes ?? $modesDefault;
+        $this->measure = $measure;
+        /** @var \Ds\Vector<\PetstoreClient\Models\ReadingLevel> $readingsDefault */
+        $readingsDefault = new \Ds\Vector([new ReadingLevel(['high'])]);
+        $this->readings = $readings ?? $readingsDefault;
     }
 
     /**
@@ -214,6 +228,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -244,6 +260,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -272,6 +290,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -300,6 +320,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -328,6 +350,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -356,6 +380,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -384,6 +410,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -412,6 +440,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -440,6 +470,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -468,6 +500,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -496,6 +530,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -526,6 +562,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -556,6 +594,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -584,6 +624,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -614,6 +656,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -644,6 +688,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -674,6 +720,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -704,6 +752,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $categories,
             modes: $this->modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
         );
     }
 
@@ -734,6 +784,70 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with measure replaced. This model is not changed.
+     */
+    public function withMeasure(\PetstoreClient\Models\DefaultsMeasure $measure): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
+            measure: $measure,
+            readings: $this->readings,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with readings replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\PetstoreClient\Models\ReadingLevel> $readings
+     */
+    public function withReadings(\Ds\Vector $readings): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $readings,
         );
     }
 

@@ -27,6 +27,16 @@ public struct ReadingShape: Codable, @unchecked Sendable {
     self._values = values
   }
 
+  /// The non-failable form of `init?(_:)` for a value that is known to hold one variant (D235).
+  private init(unchecked values: [Any]) {
+    self._values = values
+  }
+
+  /// Wraps a `[String]` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromStringList(_ value: [String]) -> ReadingShape {
+    return ReadingShape(unchecked: [value])
+  }
+
   /// Whether any retained variant is a `[String]`.
   public var isStringList: Bool {
     return _values.contains { $0 is [String] }
@@ -35,6 +45,11 @@ public struct ReadingShape: Codable, @unchecked Sendable {
   /// The first retained variant that is a `[String]`, or nil when none is.
   public var asStringList: [String]? {
     return _values.lazy.compactMap { $0 as? [String] }.first
+  }
+
+  /// Wraps a `[String: String]` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromStringStringMap(_ value: [String: String]) -> ReadingShape {
+    return ReadingShape(unchecked: [value])
   }
 
   /// Whether any retained variant is a `[String: String]`.

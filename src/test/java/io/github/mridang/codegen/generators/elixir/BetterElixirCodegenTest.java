@@ -178,4 +178,13 @@ class BetterElixirCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         true, property.vendorExtensions.get("containerDefault"));
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "\"high\"", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "7", codegen.formatUnionDefault("ReadingLevel", 1, "integer", "7"));
+  }
 }

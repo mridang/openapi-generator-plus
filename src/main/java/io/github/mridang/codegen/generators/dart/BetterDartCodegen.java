@@ -781,6 +781,20 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        /* Only a scalar branch has a named constructor the union declares, and the constructors
+         * are const, so the default stays a const expression. */
+        if (!java.util.Set.of("String", "int", "double", "bool").contains(branchType)) {
+            return null;
+        }
+        return unionType + "." + Character.toLowerCase(branchType.charAt(0))
+                + branchType.substring(1) + "(" + literal + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
     }
@@ -869,6 +883,19 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         tagRequiredNullable(property);
         typeInlineEnumArray(model, property);
         tagDecodeDefault(property);
+        constUnionDefault(property);
+    }
+
+    /**
+     * A scalar union default is a constructor call in a parameter default, which must be const
+     * (D235). An element of a container default is already inside a const literal, so it is not
+     * written const again, which the analyzer reports as unnecessary.
+     */
+    private static void constUnionDefault(final CodegenProperty property) {
+        if (Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))
+                && property.defaultValue != null && !property.defaultValue.startsWith("const ")) {
+            property.defaultValue = "const " + property.defaultValue;
+        }
     }
 
     /**

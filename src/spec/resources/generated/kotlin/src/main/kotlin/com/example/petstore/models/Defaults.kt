@@ -134,6 +134,16 @@ data class Defaults(
             java.math.BigDecimal("1.5"),
             java.math.BigDecimal("2.25"),
         ),
+    /**
+     * The `measure` property.
+     */
+    @SerialName("measure")
+    val measure: DefaultsMeasure? = DefaultsMeasure.fromLong(7L),
+    /**
+     * The `readings` property.
+     */
+    @SerialName("readings")
+    val readings: List<ReadingLevel>? = listOf(ReadingLevel.fromString("high")),
 ) {
     @Serializable
     enum class ModeEnum(
@@ -223,6 +233,8 @@ data class Defaults(
         if (categories != other.categories) return false
         if (modes != other.modes) return false
         if (amounts != other.amounts) return false
+        if (measure != other.measure) return false
+        if (readings != other.readings) return false
         return true
     }
 
@@ -247,6 +259,8 @@ data class Defaults(
         result = 31 * result + (categories?.hashCode() ?: 0)
         result = 31 * result + (modes?.hashCode() ?: 0)
         result = 31 * result + (amounts?.hashCode() ?: 0)
+        result = 31 * result + (measure?.hashCode() ?: 0)
+        result = 31 * result + (readings?.hashCode() ?: 0)
         return result
     }
 
@@ -277,6 +291,8 @@ data class Defaults(
             "categories=" + renderForToString(categories),
             "modes=" + renderForToString(modes),
             "amounts=" + renderForToString(amounts),
+            "measure=" + renderForToString(measure),
+            "readings=" + renderForToString(readings),
         ).joinToString(", ", "Defaults(", ")")
 
     private fun renderForToString(value: Any?): String =

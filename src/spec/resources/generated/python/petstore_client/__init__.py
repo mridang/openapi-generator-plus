@@ -82,6 +82,7 @@ __all__ = [
     "Color",
     "Counters",
     "Defaults",
+    "DefaultsMeasure",
     "Department",
     "DryFood",
     "EdgeCases",
@@ -281,6 +282,9 @@ from petstore_client.models.counters import (
 )
 from petstore_client.models.defaults import (
     Defaults as Defaults,
+)
+from petstore_client.models.defaults_measure import (
+    DefaultsMeasure as DefaultsMeasure,
 )
 from petstore_client.models.department import (
     Department as Department,

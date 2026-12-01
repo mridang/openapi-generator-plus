@@ -277,6 +277,30 @@ fn default_amounts() -> Option<Vec<rust_decimal::Decimal>> {
     ])
 }
 
+/// Serde default for the optional `measure` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `measure` deserializes to `Some(DefaultsMeasure { i64: Some(7), ..Default::default() })` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_measure() -> Option<DefaultsMeasure> {
+    Some(DefaultsMeasure {
+        i64: Some(7),
+        ..Default::default()
+    })
+}
+
+/// Serde default for the optional `readings` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `readings` deserializes to `Some(vec![ReadingLevel { string: Some(String::from("high")), ..Default::default() }])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_readings() -> Option<Vec<ReadingLevel>> {
+    Some(vec![ReadingLevel {
+        string: Some(String::from("high")),
+        ..Default::default()
+    }])
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Defaults {
     #[serde(
@@ -391,6 +415,18 @@ pub struct Defaults {
         with = "crate::object_serializer::decimal_number::vec_option"
     )]
     pub amounts: Option<Vec<rust_decimal::Decimal>>,
+    #[serde(
+        rename = "measure",
+        default = "default_measure",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub measure: Option<DefaultsMeasure>,
+    #[serde(
+        rename = "readings",
+        default = "default_readings",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub readings: Option<Vec<ReadingLevel>>,
 }
 
 impl Defaults {
@@ -446,6 +482,14 @@ impl Defaults {
                 rust_decimal::Decimal::from_str_exact("2.25")
                     .expect("the default is an exact decimal"),
             ]),
+            measure: Some(DefaultsMeasure {
+                i64: Some(7),
+                ..Default::default()
+            }),
+            readings: Some(vec![ReadingLevel {
+                string: Some(String::from("high")),
+                ..Default::default()
+            }]),
         }
     }
 
@@ -600,6 +644,22 @@ impl Defaults {
         self.amounts = Some(amounts);
         self
     }
+
+    /// Returns this value with `measure` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_measure(mut self, measure: DefaultsMeasure) -> Self {
+        self.measure = Some(measure);
+        self
+    }
+
+    /// Returns this value with `readings` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_readings(mut self, readings: Vec<ReadingLevel>) -> Self {
+        self.readings = Some(readings);
+        self
+    }
 }
 
 /* Hand-written `Default` impl (the derive is suppressed above) so that
@@ -713,6 +773,20 @@ impl Default for Defaults {
                 rust_decimal::Decimal::from_str_exact("2.25")
                     .expect("the default is an exact decimal"),
             ]),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            measure: Some(DefaultsMeasure {
+                i64: Some(7),
+                ..Default::default()
+            }),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            readings: Some(vec![ReadingLevel {
+                string: Some(String::from("high")),
+                ..Default::default()
+            }]),
         }
     }
 }

@@ -792,9 +792,11 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{^isEnum}}
 {{^vendorExtensions.prop.itemsComplexTypeIsEnum}}
 {{^isFreeFormObject}}
+{{^vendorExtensions.isUnionItem}}
 {{^vendorExtensions.prop.complexTypeIsTuple}}
   @Type(() => {{complexType}})
 {{/vendorExtensions.prop.complexTypeIsTuple}}
+{{/vendorExtensions.isUnionItem}}
 {{/isFreeFormObject}}
 {{/vendorExtensions.prop.itemsComplexTypeIsEnum}}
 {{/isEnum}}
@@ -803,7 +805,21 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/isDate}}
 {{/isDateTime}}
 {{/items}}
+{{#vendorExtensions.unionItems}}
+  /* An array of a oneOf or anyOf decodes each element through the union rules of the serializer,
+   * as a single union value does: class-transformer would leave a scalar element undecoded. */
+  @Transform(
+    ({ obj }) => {
+      const wire = (obj as Record<string, unknown>)['{{baseName}}'];
+      return Array.isArray(wire)
+        ? wire.map((item: unknown) => (item === null || item === undefined ? item : ObjectSerializer.deserialize(item, {{items.complexType}})))
+        : wire;
+    },
+    { toClassOnly: true }
+  )
+{{/vendorExtensions.unionItems}}
 {{#items.isModel}}
+{{^vendorExtensions.unionItems}}
 {{^items.vendorExtensions.prop.complexTypeIsTuple}}
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
@@ -812,6 +828,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     { toClassOnly: true }
   )
 {{/items.vendorExtensions.prop.complexTypeIsTuple}}
+{{/vendorExtensions.unionItems}}
 {{/items.isModel}}
 {{/isArray}}
 {{#isMap}}
@@ -1397,6 +1414,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     }
 {{/items.isDate}}
 {{#items.isModel}}
+{{^vendorExtensions.unionItems}}
 {{^items.vendorExtensions.prop.complexTypeIsTuple}}
     if (this.{{name}} != null) {
       for (const __e of this.{{name}} as Iterable<unknown>) {
@@ -1406,6 +1424,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
       }
     }
 {{/items.vendorExtensions.prop.complexTypeIsTuple}}
+{{/vendorExtensions.unionItems}}
 {{/items.isModel}}
 {{^items.dataFormat}}
 {{#items.isString}}

@@ -47,6 +47,12 @@ final class DsVectorNormalizer implements NormalizerInterface, DenormalizerInter
         \assert($object instanceof \Ds\Vector);
         $out = [];
         foreach ($object as $item) {
+            if (is_object($item) && method_exists($item, 'getMatchedInstances')) {
+                /* A oneOf or anyOf element is written by the union's own serialisation, which
+                 * yields its variant (or merged fields) rather than the wrapper's properties (D235). */
+                $out[] = json_decode(\PetstoreClient\ObjectSerializer::serialize($item), true, 512, JSON_THROW_ON_ERROR);
+                continue;
+            }
             $out[] = is_scalar($item) || $item === null
                 ? $item
                 : $this->normalizer->normalize($item, $format, $context);

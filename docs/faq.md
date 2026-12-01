@@ -56,7 +56,7 @@ Decision D222: a nullable property that has a schema default is written as an ex
 
 ## Does a property missing from a response get its schema default?
 
-Decision D225: yes, in all twelve SDKs and for every type. An optional property that has a schema `default` and is absent from the payload decodes to that default, whether it is a string, a number, a boolean, an array or an object; a `null` present on the wire stays null. An array or object default applies when its elements are strings, numbers, booleans, members of a referenced enum, dates, date-times or referenced models; Dart applies a date default on decode only, because its constructor defaults must be constants.
+Decision D225: yes, in all twelve SDKs and for every type. An optional property that has a schema `default` and is absent from the payload decodes to that default, whether it is a string, a number, a boolean, an array or an object; a `null` present on the wire stays null. An array or object default applies when its elements are strings, numbers, booleans, members of a referenced enum, dates, date-times or referenced models; Dart applies a date default on decode only, because its constructor defaults must be constants. A union default applies when its value matches exactly one branch of the union (D235); a value that matches none or several leaves the property unset.
 
 ## Can I switch generated behaviour on and off with feature flags, as ogen does?
 

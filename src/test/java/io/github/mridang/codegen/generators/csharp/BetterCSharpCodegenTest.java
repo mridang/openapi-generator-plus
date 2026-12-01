@@ -266,4 +266,19 @@ class BetterCSharpCodegenTest {
             "[global::OpenApi.Models.Defaults.ModesEnum.Low,"
                 + " global::OpenApi.Models.Defaults.ModesEnum.High]");
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel((object)\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel((object)7L)", codegen.formatUnionDefault("ReadingLevel", 1, "long", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterCSharpCodegen().formatUnionDefault("ReadingLevel", 0, "string?", "\"x\""));
+  }
 }

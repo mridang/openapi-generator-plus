@@ -208,4 +208,19 @@ class BetterGoCodegenTest {
     org.junit.jupiter.api.Assertions.assertTrue(
         property.defaultValue.contains("DefaultsModesEnumLow"), property.defaultValue);
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "NewStringReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "NewInt64ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int64", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterGoCodegen().formatUnionDefault("ReadingLevel", 0, "[]string", "nil"));
+  }
 }

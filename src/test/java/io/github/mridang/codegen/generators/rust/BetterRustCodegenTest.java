@@ -278,4 +278,19 @@ class BetterRustCodegenTest {
     org.junit.jupiter.api.Assertions.assertTrue(
         property.defaultValue.contains("DefaultsModesEnum::Low"), property.defaultValue);
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel { string: Some(\"high\".to_string()), ..Default::default() }", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\".to_string()"));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel { i64: Some(7), ..Default::default() }", codegen.formatUnionDefault("ReadingLevel", 1, "i64", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterRustCodegen().formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]"));
+  }
 }

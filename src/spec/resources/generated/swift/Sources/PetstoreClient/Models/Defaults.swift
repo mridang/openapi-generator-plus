@@ -54,6 +54,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
   public let categories: [Category]?
   public let modes: [DefaultsModesEnum]?
   public let amounts: [ExactDecimal]?
+  public let measure: DefaultsMeasure?
+  public let readings: [ReadingLevel]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case retries = "retries"
@@ -75,6 +77,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     case categories = "categories"
     case modes = "modes"
     case amounts = "amounts"
+    case measure = "measure"
+    case readings = "readings"
   }
 
   /// Creates a new Defaults instance.
@@ -92,7 +96,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)],
     categories: [Category]? = [Category(id: 1, name: "first")],
     modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high],
-    amounts: [ExactDecimal]? = nil
+    amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = DefaultsMeasure.fromInt64(7),
+    readings: [ReadingLevel]? = [ReadingLevel.fromString("high")]
   ) {
     self.retries = retries
     self.mode = mode
@@ -113,6 +118,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.categories = categories
     self.modes = modes
     self.amounts = amounts
+    self.measure = measure
+    self.readings = readings
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -125,7 +132,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none,
     since: DateComponents?? = .none, swatches: [Swatch]?? = .none,
     dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none,
-    modes: [DefaultsModesEnum]?? = .none, amounts: [ExactDecimal]?? = .none
+    modes: [DefaultsModesEnum]?? = .none, amounts: [ExactDecimal]?? = .none,
+    measure: DefaultsMeasure?? = .none, readings: [ReadingLevel]?? = .none
   ) -> Defaults {
     return Defaults(
       retries: retries ?? self.retries, mode: mode ?? self.mode, label: label ?? self.label,
@@ -135,7 +143,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       limits: limits ?? self.limits, since: since ?? self.since,
       swatches: swatches ?? self.swatches, dates: dates ?? self.dates,
       stamps: stamps ?? self.stamps, categories: categories ?? self.categories,
-      modes: modes ?? self.modes, amounts: amounts ?? self.amounts)
+      modes: modes ?? self.modes, amounts: amounts ?? self.amounts,
+      measure: measure ?? self.measure, readings: readings ?? self.readings)
   }
 
   /// Decodes this instance from the given decoder.
@@ -231,6 +240,14 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       ? try container.decodeIfPresent([DefaultsModesEnum].self, forKey: .modes)
       : [DefaultsModesEnum.low, DefaultsModesEnum.high]
     self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
+    self.measure =
+      container.contains(.measure)
+      ? try container.decodeIfPresent(DefaultsMeasure.self, forKey: .measure)
+      : DefaultsMeasure.fromInt64(7)
+    self.readings =
+      container.contains(.readings)
+      ? try container.decodeIfPresent([ReadingLevel].self, forKey: .readings)
+      : [ReadingLevel.fromString("high")]
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -262,5 +279,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(categories), forKey: .categories)
     try container.encodeIfPresent(ObjectSerializer.ordered(modes), forKey: .modes)
     try container.encodeIfPresent(ObjectSerializer.ordered(amounts), forKey: .amounts)
+    try container.encodeIfPresent(ObjectSerializer.ordered(measure), forKey: .measure)
+    try container.encodeIfPresent(ObjectSerializer.ordered(readings), forKey: .readings)
   }
 }

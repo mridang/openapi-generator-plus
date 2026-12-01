@@ -2410,9 +2410,11 @@ com.example.petstore.models.Defaults$Builder: public com.example.petstore.models
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder greeting(java.lang.String)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder label(java.lang.String)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder limits(java.util.Map<java.lang.String, java.lang.Integer>)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder measure(com.example.petstore.models.DefaultsMeasure)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder mode(com.example.petstore.models.Defaults$ModeEnum)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder modes(java.util.List<com.example.petstore.models.Defaults$ModesEnum>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder ratio(java.math.BigDecimal)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder readings(java.util.List<com.example.petstore.models.ReadingLevel>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder retries(java.lang.Integer)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder scale(java.lang.Float)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder since(java.time.LocalDate)
@@ -2441,6 +2443,7 @@ com.example.petstore.models.Defaults: public boolean equals(java.lang.Object)
 com.example.petstore.models.Defaults: public com.example.petstore.models.Defaults$Builder toBuilder()
 com.example.petstore.models.Defaults: public com.example.petstore.models.Defaults()
 com.example.petstore.models.Defaults: public final com.example.petstore.models.Defaults$ModeEnum mode
+com.example.petstore.models.Defaults: public final com.example.petstore.models.DefaultsMeasure measure
 com.example.petstore.models.Defaults: public final com.example.petstore.models.Swatch swatch
 com.example.petstore.models.Defaults: public final java.lang.Boolean enabled
 com.example.petstore.models.Defaults: public final java.lang.Double weight
@@ -2453,6 +2456,7 @@ com.example.petstore.models.Defaults: public final java.math.BigDecimal ratio
 com.example.petstore.models.Defaults: public final java.time.LocalDate since
 com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Category> categories
 com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Defaults$ModesEnum> modes
+com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.ReadingLevel> readings
 com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Swatch> swatches
 com.example.petstore.models.Defaults: public final java.util.List<java.lang.String> tags
 com.example.petstore.models.Defaults: public final java.util.List<java.math.BigDecimal> amounts
@@ -2462,6 +2466,18 @@ com.example.petstore.models.Defaults: public final java.util.Map<java.lang.Strin
 com.example.petstore.models.Defaults: public int hashCode()
 com.example.petstore.models.Defaults: public java.lang.String toString()
 com.example.petstore.models.Defaults: public static com.example.petstore.models.Defaults$Builder builder()
+com.example.petstore.models.DefaultsMeasure: public boolean equals(java.lang.Object)
+com.example.petstore.models.DefaultsMeasure: public boolean isLong()
+com.example.petstore.models.DefaultsMeasure: public boolean isString()
+com.example.petstore.models.DefaultsMeasure: public com.example.petstore.models.DefaultsMeasure(java.lang.Object)
+com.example.petstore.models.DefaultsMeasure: public com.example.petstore.models.DefaultsMeasure(java.util.List<java.lang.Object>)
+com.example.petstore.models.DefaultsMeasure: public int hashCode()
+com.example.petstore.models.DefaultsMeasure: public java.lang.Object getActualInstance()
+com.example.petstore.models.DefaultsMeasure: public java.util.List<java.lang.Object> getMatchedInstances()
+com.example.petstore.models.DefaultsMeasure: public java.util.Optional<java.lang.Long> asLong()
+com.example.petstore.models.DefaultsMeasure: public java.util.Optional<java.lang.String> asString()
+com.example.petstore.models.DefaultsMeasure: public static com.example.petstore.models.DefaultsMeasure ofLong(java.lang.Long)
+com.example.petstore.models.DefaultsMeasure: public static com.example.petstore.models.DefaultsMeasure ofString(java.lang.String)
 com.example.petstore.models.Department$Builder: public com.example.petstore.models.Department build()
 com.example.petstore.models.Department$Builder: public com.example.petstore.models.Department$Builder lead(com.example.petstore.models.Employee)
 com.example.petstore.models.Department$Builder: public com.example.petstore.models.Department$Builder name(java.lang.String)
@@ -3487,6 +3503,7 @@ public class com.example.petstore.models.Category
 public class com.example.petstore.models.Circle extends com.example.petstore.models.Shape
 public class com.example.petstore.models.Counters
 public class com.example.petstore.models.Defaults
+public class com.example.petstore.models.DefaultsMeasure
 public class com.example.petstore.models.Department
 public class com.example.petstore.models.DryFood extends com.example.petstore.models.PetFood
 public class com.example.petstore.models.EdgeCases

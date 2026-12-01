@@ -97,6 +97,12 @@ class Defaults(ApiModel):
     amounts: Optional[List[JsonNumber]] = Field(
         default_factory=lambda: [Decimal("1.5"), Decimal("2.25")], alias="amounts"
     )
+    measure: Optional[DefaultsMeasure] = Field(
+        default_factory=lambda: DefaultsMeasure(7), alias="measure"
+    )
+    readings: Optional[List[ReadingLevel]] = Field(
+        default_factory=lambda: [ReadingLevel("high")], alias="readings"
+    )
 
     @model_serializer(mode="wrap")
     def _write_required_nullable(
@@ -131,6 +137,8 @@ from petstore_client._types import JsonNumber
 from petstore_client._types import LaxFloat
 from petstore_client._types import OffsetDateTime
 from petstore_client.models.category import Category
+from petstore_client.models.defaults_measure import DefaultsMeasure
+from petstore_client.models.reading_level import ReadingLevel
 from petstore_client.models.swatch import Swatch
 import datetime
 

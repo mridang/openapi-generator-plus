@@ -295,4 +295,13 @@ class BetterPythonCodegenTest {
 
     assertEquals("[Decimal(\"1.5\")]", property.defaultValue);
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "str", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
+  }
 }

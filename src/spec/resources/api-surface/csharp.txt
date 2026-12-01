@@ -1466,10 +1466,12 @@ PetstoreClient.Models.Defaults: protected virtual System.Type EqualityContract {
 PetstoreClient.Models.Defaults: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.Defaults: public .ctor()
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Defaults.ModeEnum? Mode { get; init; }
+PetstoreClient.Models.Defaults: public PetstoreClient.Models.DefaultsMeasure? Measure { get; init; }
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Swatch? Swatch { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Category>? Categories { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Defaults.ModesEnum>? Modes { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.ReadingLevel>? Readings { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Swatch>? Swatches { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateOnly>? Dates { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateTimeOffset>? Stamps { get; init; }
@@ -1490,6 +1492,17 @@ PetstoreClient.Models.Defaults: public static bool op_Inequality(PetstoreClient.
 PetstoreClient.Models.Defaults: public string? Greeting { get; init; }
 PetstoreClient.Models.Defaults: public string? Label { get; init; }
 PetstoreClient.Models.Defaults: public virtual bool Equals(PetstoreClient.Models.Defaults? other)
+PetstoreClient.Models.DefaultsMeasure: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
+PetstoreClient.Models.DefaultsMeasure: public .ctor(object value)
+PetstoreClient.Models.DefaultsMeasure: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.DefaultsMeasure: public bool Equals(PetstoreClient.Models.DefaultsMeasure? other)
+PetstoreClient.Models.DefaultsMeasure: public bool IsLong()
+PetstoreClient.Models.DefaultsMeasure: public bool IsString()
+PetstoreClient.Models.DefaultsMeasure: public long? AsLong()
+PetstoreClient.Models.DefaultsMeasure: public object? ActualInstance { get; }
+PetstoreClient.Models.DefaultsMeasure: public override bool Equals(object? obj)
+PetstoreClient.Models.DefaultsMeasure: public override int GetHashCode()
+PetstoreClient.Models.DefaultsMeasure: public string? AsString()
 PetstoreClient.Models.Department: protected .ctor(PetstoreClient.Models.Department original)
 PetstoreClient.Models.Department: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Department: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -2587,6 +2600,7 @@ public class PetstoreClient.Errors.UnexpectedFailureException : PetstoreClient.E
 public class PetstoreClient.Errors.UnprocessableEntityException : PetstoreClient.Errors.ClientException
 public class PetstoreClient.Errors.UnsupportedMediaTypeException : PetstoreClient.Errors.ClientException
 public class PetstoreClient.Errors.UpstreamFailureException : PetstoreClient.Errors.ServerException
+public class PetstoreClient.Models.DefaultsMeasure : System.IEquatable<PetstoreClient.Models.DefaultsMeasure>
 public class PetstoreClient.Models.PetTreatment : System.IEquatable<PetstoreClient.Models.PetTreatment>
 public class PetstoreClient.Models.ReadingInlineLevel : System.IEquatable<PetstoreClient.Models.ReadingInlineLevel>
 public class PetstoreClient.Models.ReadingLevel : System.IEquatable<PetstoreClient.Models.ReadingLevel>
