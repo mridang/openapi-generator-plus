@@ -332,21 +332,21 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationparam045")
+        @Tag("serializationparam044")
         @DisplayName("integer returns string for a query value")
         fun integerReturnsStringForAQueryValue() {
             assertEquals("42", ValueSerializer.serialize(42, "query", "integer", null))
         }
 
         @Test
-        @Tag("serializationparam022")
+        @Tag("serializationobject028")
         @DisplayName("boolean true returns true for a query value")
         fun booleanTrueReturnsTrueForAQueryValue() {
             assertEquals("true", ValueSerializer.serialize(true, "query", "boolean", null))
         }
 
         @Test
-        @Tag("serializationparam019")
+        @Tag("serializationobject027")
         @DisplayName("boolean false returns false for a query value")
         fun booleanFalseReturnsFalseForAQueryValue() {
             assertEquals("false", ValueSerializer.serialize(false, "query", "boolean", null))
@@ -488,7 +488,7 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationparam062")
+        @Tag("serializationobject110")
         @DisplayName("null returns empty string for a path value")
         fun nullReturnsEmptyStringForAPathValue() {
             assertEquals("", ValueSerializer.serialize(null, "path", "string", null))
@@ -502,14 +502,14 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationparam021")
+        @Tag("serializationobject028")
         @DisplayName("boolean true returns true for a path value")
         fun booleanTrueReturnsTrueForAPathValue() {
             assertEquals("true", ValueSerializer.serialize(true, "path", "boolean", null))
         }
 
         @Test
-        @Tag("serializationparam018")
+        @Tag("serializationobject027")
         @DisplayName("boolean false returns false for a path value")
         fun booleanFalseReturnsFalseForAPathValue() {
             assertEquals("false", ValueSerializer.serialize(false, "path", "boolean", null))
@@ -520,14 +520,14 @@ class ValueSerializerTest {
     @DisplayName("serialize - header location")
     inner class HeaderSerializeTests {
         @Test
-        @Tag("serializationparam097")
+        @Tag("serializationparam096")
         @DisplayName("string returns as is for a header value")
         fun stringReturnsAsIsForAHeaderValue() {
             assertEquals("hello", ValueSerializer.serialize("hello", "header", "string", null))
         }
 
         @Test
-        @Tag("serializationparam063")
+        @Tag("serializationobject110")
         @DisplayName("null returns empty string for a header value")
         fun nullReturnsEmptyStringForAHeaderValue() {
             assertEquals("", ValueSerializer.serialize(null, "header", "string", null))
@@ -541,14 +541,14 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationparam046")
+        @Tag("serializationparam044")
         @DisplayName("integer returns string for a header value")
         fun integerReturnsStringForAHeaderValue() {
             assertEquals("42", ValueSerializer.serialize(42, "header", "integer", null))
         }
 
         @Test
-        @Tag("serializationparam023")
+        @Tag("serializationobject028")
         @DisplayName("boolean true returns true for a header value")
         fun booleanTrueReturnsTrueForAHeaderValue() {
             assertEquals("true", ValueSerializer.serialize(true, "header", "boolean", null))
@@ -573,14 +573,14 @@ class ValueSerializerTest {
     @DisplayName("serialize - cookie location")
     inner class CookieSerializeTests {
         @Test
-        @Tag("serializationparam099")
+        @Tag("serializationparam096")
         @DisplayName("string returns as is for a cookie value")
         fun stringReturnsAsIsForACookieValue() {
             assertEquals("hello", ValueSerializer.serialize("hello", "cookie", "string", null))
         }
 
         @Test
-        @Tag("serializationparam065")
+        @Tag("serializationobject110")
         @DisplayName("null returns empty string for a cookie value")
         fun nullReturnsEmptyStringForACookieValue() {
             assertEquals("", ValueSerializer.serialize(null, "cookie", "string", null))
@@ -591,35 +591,35 @@ class ValueSerializerTest {
     @DisplayName("serialize - form location")
     inner class FormSerializeTests {
         @Test
-        @Tag("serializationparam064")
+        @Tag("serializationobject110")
         @DisplayName("null returns empty string for a form value")
         fun nullReturnsEmptyStringForAFormValue() {
             assertEquals("", ValueSerializer.serialize(null, "form", "string", null))
         }
 
         @Test
-        @Tag("serializationparam098")
+        @Tag("serializationparam096")
         @DisplayName("string returns as is for a form value")
         fun stringReturnsAsIsForAFormValue() {
             assertEquals("hello", ValueSerializer.serialize("hello", "form", "string", null))
         }
 
         @Test
-        @Tag("serializationparam047")
+        @Tag("serializationparam044")
         @DisplayName("integer returns string for a form value")
         fun integerReturnsStringForAFormValue() {
             assertEquals("42", ValueSerializer.serialize(42, "form", "integer", null))
         }
 
         @Test
-        @Tag("serializationparam024")
+        @Tag("serializationobject028")
         @DisplayName("boolean true returns true for a form value")
         fun booleanTrueReturnsTrueForAFormValue() {
             assertEquals("true", ValueSerializer.serialize(true, "form", "boolean", null))
         }
 
         @Test
-        @Tag("serializationparam020")
+        @Tag("serializationobject027")
         @DisplayName("boolean false returns false for a form value")
         fun booleanFalseReturnsFalseForAFormValue() {
             assertEquals("false", ValueSerializer.serialize(false, "form", "boolean", null))

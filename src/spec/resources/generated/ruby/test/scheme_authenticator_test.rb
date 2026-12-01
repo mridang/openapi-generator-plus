@@ -474,7 +474,7 @@ describe 'scheme authenticators' do
     end
   end
 
-  # bhv: authoauthtwopassword012
+  # bhv: authoauthtwoauthcode020
   it 'the password scheme wrapper sends the spec scopes and urls' do
     wrappers_of(Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator).each do |klass|
       client = SchemeRecordingClient.new

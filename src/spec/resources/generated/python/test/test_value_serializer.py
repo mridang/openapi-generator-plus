@@ -59,7 +59,7 @@ class TestValueSerializerPath:
         assert "T13:45:30" in rendered
         assert rendered.endswith(("+00:00", "Z"))
 
-    @pytest.mark.bhv("serializationparam062")
+    @pytest.mark.bhv("serializationobject110")
     def test_null_returns_empty_string_for_a_path_value(self) -> None:
         assert ValueSerializer.serialize(None, "path", "string") == ""
 
@@ -82,11 +82,11 @@ class TestValueSerializerPath:
     def test_integer_returns_string_for_a_path_value(self) -> None:
         assert ValueSerializer.serialize(42, "path", "integer") == "42"
 
-    @pytest.mark.bhv("serializationparam021")
+    @pytest.mark.bhv("serializationobject028")
     def test_boolean_true_returns_true_for_a_path_value(self) -> None:
         assert ValueSerializer.serialize(True, "path", "boolean") == "true"
 
-    @pytest.mark.bhv("serializationparam018")
+    @pytest.mark.bhv("serializationobject027")
     def test_boolean_false_returns_false_for_a_path_value(self) -> None:
         assert ValueSerializer.serialize(False, "path", "boolean") == "false"
 
@@ -151,15 +151,15 @@ class TestValueSerializerQuery:
     def test_string_returns_as_is_for_a_query_value(self) -> None:
         assert ValueSerializer.serialize("hello", "query", "string") == "hello"
 
-    @pytest.mark.bhv("serializationparam045")
+    @pytest.mark.bhv("serializationparam044")
     def test_integer_returns_string_for_a_query_value(self) -> None:
         assert ValueSerializer.serialize(42, "query", "integer") == "42"
 
-    @pytest.mark.bhv("serializationparam022")
+    @pytest.mark.bhv("serializationobject028")
     def test_boolean_true_returns_true_for_a_query_value(self) -> None:
         assert ValueSerializer.serialize(True, "query", "boolean") == "true"
 
-    @pytest.mark.bhv("serializationparam019")
+    @pytest.mark.bhv("serializationobject027")
     def test_boolean_false_returns_false_for_a_query_value(self) -> None:
         assert ValueSerializer.serialize(False, "query", "boolean") == "false"
 
@@ -250,19 +250,19 @@ class TestValueSerializerQuery:
 
 
 class TestValueSerializerHeader:
-    @pytest.mark.bhv("serializationparam063")
+    @pytest.mark.bhv("serializationobject110")
     def test_null_returns_empty_string_for_a_header_value(self) -> None:
         assert ValueSerializer.serialize(None, "header", "string") == ""
 
-    @pytest.mark.bhv("serializationparam097")
+    @pytest.mark.bhv("serializationparam096")
     def test_string_returns_as_is_for_a_header_value(self) -> None:
         assert ValueSerializer.serialize("hello", "header", "string") == "hello"
 
-    @pytest.mark.bhv("serializationparam046")
+    @pytest.mark.bhv("serializationparam044")
     def test_integer_returns_string_for_a_header_value(self) -> None:
         assert ValueSerializer.serialize(42, "header", "integer") == "42"
 
-    @pytest.mark.bhv("serializationparam023")
+    @pytest.mark.bhv("serializationobject028")
     def test_boolean_true_returns_true_for_a_header_value(self) -> None:
         assert ValueSerializer.serialize(True, "header", "boolean") == "true"
 
@@ -284,33 +284,33 @@ class TestValueSerializerHeader:
 
 
 class TestValueSerializerCookie:
-    @pytest.mark.bhv("serializationparam099")
+    @pytest.mark.bhv("serializationparam096")
     def test_string_returns_as_is_for_a_cookie_value(self) -> None:
         assert ValueSerializer.serialize("hello", "cookie", "string") == "hello"
 
-    @pytest.mark.bhv("serializationparam065")
+    @pytest.mark.bhv("serializationobject110")
     def test_null_returns_empty_string_for_a_cookie_value(self) -> None:
         assert ValueSerializer.serialize(None, "cookie", "string") == ""
 
 
 class TestValueSerializerForm:
-    @pytest.mark.bhv("serializationparam064")
+    @pytest.mark.bhv("serializationobject110")
     def test_null_returns_empty_string_for_a_form_value(self) -> None:
         assert ValueSerializer.serialize(None, "form", "string") == ""
 
-    @pytest.mark.bhv("serializationparam098")
+    @pytest.mark.bhv("serializationparam096")
     def test_string_returns_as_is_for_a_form_value(self) -> None:
         assert ValueSerializer.serialize("hello", "form", "string") == "hello"
 
-    @pytest.mark.bhv("serializationparam047")
+    @pytest.mark.bhv("serializationparam044")
     def test_integer_returns_string_for_a_form_value(self) -> None:
         assert ValueSerializer.serialize(42, "form", "integer") == "42"
 
-    @pytest.mark.bhv("serializationparam024")
+    @pytest.mark.bhv("serializationobject028")
     def test_boolean_true_returns_true_for_a_form_value(self) -> None:
         assert ValueSerializer.serialize(True, "form", "boolean") == "true"
 
-    @pytest.mark.bhv("serializationparam020")
+    @pytest.mark.bhv("serializationobject027")
     def test_boolean_false_returns_false_for_a_form_value(self) -> None:
         assert ValueSerializer.serialize(False, "form", "boolean") == "false"
 

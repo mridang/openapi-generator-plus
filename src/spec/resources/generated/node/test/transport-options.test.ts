@@ -118,7 +118,7 @@ describe("TransportOptions", () => {
     expect(opts.injectRequestId).toBe(false);
   });
 
-  // bhv: options017
+  // bhv: config010
   test("builder sets all fields", () => {
     const opts = TransportOptions.builder()
       .verifySsl(false)
@@ -418,7 +418,7 @@ describe("TransportOptions", () => {
     expect(opts.defaultHeaders["X-Added"]).toBeUndefined();
   });
 
-  // bhv: options016
+  // bhv: config006
   test("builder produces independent instances", () => {
     const builder = TransportOptions.builder().verifySsl(false);
     const first = builder.build();

@@ -120,7 +120,7 @@ func TestOpenIdConnectAuthenticator_DiscoveryAcceptsAMatchingIssuerWithATrailing
 }
 
 // An empty state is left out of the authorization URL.
-// bhv: authoidc018
+// bhv: authoauthtwoauthcode018
 func TestOpenIdConnectAuthenticator_OmitsAnEmptyStateFromTheAuthorizationUrl(t *testing.T) {
 	t.Parallel()
 	client := &fakeOIDCClient{responses: []fakeOIDCResponse{
@@ -290,7 +290,7 @@ func TestOpenIdConnectAuthenticator_GetAuthHeadersReturnsBearerAfterExchange(t *
 	}
 }
 
-// bhv: authoidc028
+// bhv: authoauthtwotokenmgr030
 func TestOpenIdConnectAuthenticator_ThrowsWhenNoApiClientInjected(t *testing.T) {
 	t.Parallel()
 	authObj := createOpenIdConnectAuthenticator()
@@ -650,7 +650,7 @@ func TestOpenIdConnectAuthenticator_Discovery404RaisesNotFoundException(t *testi
 	}
 }
 
-// bhv: authoidc014
+// bhv: authoauthtwoauthcode014
 func TestOpenIdConnectAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 	t.Parallel()
 	authObj := createOpenIdConnectAuthenticator()
@@ -660,7 +660,7 @@ func TestOpenIdConnectAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 	}
 }
 
-// bhv: authoidc019
+// bhv: authbasic006
 func TestOpenIdConnectAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createOpenIdConnectAuthenticator()
@@ -967,7 +967,7 @@ func TestOpenIdConnectAuthenticator_GeneratedSchemeWrapperDiscoversFromItsSpecUr
 }
 
 // The printed form shows the non-secret fields and masks only the secret.
-// bhv: authoidc023
+// bhv: authoauthtwoauthcode025
 func TestOpenIdConnectAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
 	t.Parallel()
 	repr := createOpenIdConnectAuthenticator().String()

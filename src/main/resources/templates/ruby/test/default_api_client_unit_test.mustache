@@ -565,7 +565,7 @@ describe 'DefaultApiClientUnit' do
     stubs.verify_stubbed_calls
   end
 
-  # bhv: transport038
+  # bhv: transport007
   it 'sends a different request id with every request' do
     captured_ids = []
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
@@ -635,7 +635,7 @@ describe 'DefaultApiClientUnit' do
     _(sent).must_equal 'core'
   end
 
-  # bhv: transport039
+  # bhv: transport010
   it 'sends the transport default headers to the server' do
     captured_value = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|

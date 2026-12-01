@@ -2965,7 +2965,7 @@ public sealed class SchemeAuthenticatorTest
     [Fact(
         DisplayName = "LegacyAuthPasswordAuthenticator scheme wrapper sends the spec scopes and urls"
     )]
-    [Trait("bhv", "authoauthtwopassword012")]
+    [Trait("bhv", "authoauthtwoauthcode020")]
     public async Task LegacyAuthPasswordAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();

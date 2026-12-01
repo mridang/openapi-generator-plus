@@ -261,7 +261,7 @@ func TestOAuth2ClientCredentialsAuthenticator_CachesTokenAcrossCalls(t *testing.
 	}
 }
 
-// bhv: authoauthtwoclientcred004
+// bhv: authoauthtwoauthcode014
 func TestOAuth2ClientCredentialsAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 	t.Parallel()
 	authObj := createClientCredentialsAuthenticator()
@@ -271,7 +271,7 @@ func TestOAuth2ClientCredentialsAuthenticator_GetHostReturnsConfiguredHost(t *te
 	}
 }
 
-// bhv: authoauthtwoclientcred007
+// bhv: authbasic006
 func TestOAuth2ClientCredentialsAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createClientCredentialsAuthenticator()
@@ -492,7 +492,7 @@ func TestOAuth2ClientCredentialsAuthenticator_ANonSuccessTokenResponseSurfacesAs
 }
 
 // The printed form shows the non-secret fields and masks only the secret.
-// bhv: authoauthtwoclientcred014
+// bhv: authoauthtwoauthcode025
 func TestOAuth2ClientCredentialsAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
 	t.Parallel()
 	repr := createClientCredentialsAuthenticator().String()

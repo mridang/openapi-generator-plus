@@ -149,7 +149,7 @@ describe("Client", () => {
       }
     });
 
-    // bhv: lifecycle014
+    // bhv: authbearer010
     test("reads the token from the environment when none is passed", () => {
       process.env[variable] = "from-env";
 
@@ -1324,7 +1324,7 @@ describe("generated documentation", () => {
     }));
   const quickstart = rootFile("examples/quickstart.ts");
 
-  // bhv: langnode175
+  // bhv: langswift086
   test("a generated SDK ships a quickstart example that builds a client and calls one operation", () => {
     expect(quickstart).toContain("petstore-client");
     expect(quickstart).toContain("Client.withToken(host, token)");
@@ -1332,7 +1332,7 @@ describe("generated documentation", () => {
     expect(quickstart).toContain("await client.close();");
   });
 
-  // bhv: langnode176
+  // bhv: langswift087
   test("the quickstart reads the host and token from the environment and holds no literal credential", () => {
     const readme = rootFile("README.md");
 
@@ -1346,7 +1346,7 @@ describe("generated documentation", () => {
     expect(quickstart).not.toContain("your-token");
   });
 
-  // bhv: langnode177
+  // bhv: langswift088
   test("the README usage fence and the quickstart hold the same statements line for line", () => {
     const readme = rootFile("README.md");
     const usage = readme.slice(readme.indexOf("\n## Usage\n"));
@@ -1365,7 +1365,7 @@ describe("generated documentation", () => {
     }
   });
 
-  // bhv: langnode178
+  // bhv: langswift089
   test("every fence in the README and SKILLS tagged with the SDK language declares its kind", () => {
     for (const name of ["README.md", "SKILLS.md"]) {
       for (const { info } of typescriptFences(rootFile(name))) {
@@ -1377,7 +1377,7 @@ describe("generated documentation", () => {
     }
   });
 
-  // bhv: langnode179
+  // bhv: langswift090
   test("no fence tagged with the SDK language holds a placeholder line", () => {
     const exported = new Set(Object.keys(entryPoint));
     const found: string[] = [];
@@ -1403,7 +1403,7 @@ describe("generated documentation", () => {
     expect(found).toEqual([]);
   });
 
-  // bhv: langnode180
+  // bhv: langswift091
   test("the SDK Makefile has an examples target that builds every file under examples", () => {
     const makefile = rootFile("Makefile");
 

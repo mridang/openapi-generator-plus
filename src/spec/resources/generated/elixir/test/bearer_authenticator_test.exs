@@ -231,7 +231,7 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
       end
     end
 
-    @tag bhv: "lifecycle014"
+    @tag bhv: "authbearer010"
     test "a client built without a token reads it from the environment" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
       System.put_env(name, "env-token")

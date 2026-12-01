@@ -252,7 +252,7 @@ void main() {
       expect(opts.injectRequestId, isFalse);
     });
 
-    test('builder sets all fields', tags: ['options017'], () {
+    test('builder sets all fields', tags: ['config010'], () {
       final opts = TransportOptionsBuilder()
           .verifySsl(false)
           .caCertPath('/path/to/ca.pem')
@@ -592,7 +592,7 @@ void main() {
       },
     );
 
-    test('builder produces independent instances', tags: ['options016'], () {
+    test('builder produces independent instances', tags: ['config006'], () {
       final builder = TransportOptionsBuilder().verifySsl(false);
       final first = builder.build();
       final second = builder.build();

@@ -135,7 +135,7 @@ public class ValueSerializerTest
     }
 
     [Fact(DisplayName = "null returns empty string for a path value")]
-    [Trait("bhv", "serializationparam062")]
+    [Trait("bhv", "serializationobject110")]
     public void NullReturnsEmptyStringForAPathValue()
     {
         Assert.Equal("", ValueSerializer.Serialize(null, "path", "string"));
@@ -180,14 +180,14 @@ public class ValueSerializerTest
     }
 
     [Fact(DisplayName = "boolean true returns true for a path value")]
-    [Trait("bhv", "serializationparam021")]
+    [Trait("bhv", "serializationobject028")]
     public void BooleanTrueReturnsTrueForAPathValue()
     {
         Assert.Equal("true", ValueSerializer.Serialize(true, "path", "boolean"));
     }
 
     [Fact(DisplayName = "boolean false returns false for a path value")]
-    [Trait("bhv", "serializationparam018")]
+    [Trait("bhv", "serializationobject027")]
     public void BooleanFalseReturnsFalseForAPathValue()
     {
         Assert.Equal("false", ValueSerializer.Serialize(false, "path", "boolean"));
@@ -210,21 +210,21 @@ public class ValueSerializerTest
     }
 
     [Fact(DisplayName = "integer returns string for a query value")]
-    [Trait("bhv", "serializationparam045")]
+    [Trait("bhv", "serializationparam044")]
     public void IntegerReturnsStringForAQueryValue()
     {
         Assert.Equal("42", ValueSerializer.Serialize(42, "query", "integer"));
     }
 
     [Fact(DisplayName = "boolean true returns true for a query value")]
-    [Trait("bhv", "serializationparam022")]
+    [Trait("bhv", "serializationobject028")]
     public void BooleanTrueReturnsTrueForAQueryValue()
     {
         Assert.Equal("true", ValueSerializer.Serialize(true, "query", "boolean"));
     }
 
     [Fact(DisplayName = "boolean false returns false for a query value")]
-    [Trait("bhv", "serializationparam019")]
+    [Trait("bhv", "serializationobject027")]
     public void BooleanFalseReturnsFalseForAQueryValue()
     {
         Assert.Equal("false", ValueSerializer.Serialize(false, "query", "boolean"));
@@ -534,28 +534,28 @@ public class ValueSerializerTest
     // -- header location --
 
     [Fact(DisplayName = "null returns empty string for a header value")]
-    [Trait("bhv", "serializationparam063")]
+    [Trait("bhv", "serializationobject110")]
     public void NullReturnsEmptyStringForAHeaderValue()
     {
         Assert.Equal("", ValueSerializer.Serialize(null, "header", "string"));
     }
 
     [Fact(DisplayName = "string returns as is for a header value")]
-    [Trait("bhv", "serializationparam097")]
+    [Trait("bhv", "serializationparam096")]
     public void StringReturnsAsIsForAHeaderValue()
     {
         Assert.Equal("hello", ValueSerializer.Serialize("hello", "header", "string"));
     }
 
     [Fact(DisplayName = "integer returns string for a header value")]
-    [Trait("bhv", "serializationparam046")]
+    [Trait("bhv", "serializationparam044")]
     public void IntegerReturnsStringForAHeaderValue()
     {
         Assert.Equal("42", ValueSerializer.Serialize(42, "header", "integer"));
     }
 
     [Fact(DisplayName = "boolean true returns true for a header value")]
-    [Trait("bhv", "serializationparam023")]
+    [Trait("bhv", "serializationobject028")]
     public void BooleanTrueReturnsTrueForAHeaderValue()
     {
         Assert.Equal("true", ValueSerializer.Serialize(true, "header", "boolean"));
@@ -591,35 +591,35 @@ public class ValueSerializerTest
     // -- form location --
 
     [Fact(DisplayName = "null returns empty string for a form value")]
-    [Trait("bhv", "serializationparam064")]
+    [Trait("bhv", "serializationobject110")]
     public void NullReturnsEmptyStringForAFormValue()
     {
         Assert.Equal("", ValueSerializer.Serialize(null, "form", "string"));
     }
 
     [Fact(DisplayName = "string returns as is for a form value")]
-    [Trait("bhv", "serializationparam098")]
+    [Trait("bhv", "serializationparam096")]
     public void StringReturnsAsIsForAFormValue()
     {
         Assert.Equal("hello", ValueSerializer.Serialize("hello", "form", "string"));
     }
 
     [Fact(DisplayName = "integer returns string for a form value")]
-    [Trait("bhv", "serializationparam047")]
+    [Trait("bhv", "serializationparam044")]
     public void IntegerReturnsStringForAFormValue()
     {
         Assert.Equal("42", ValueSerializer.Serialize(42, "form", "integer"));
     }
 
     [Fact(DisplayName = "boolean true returns true for a form value")]
-    [Trait("bhv", "serializationparam024")]
+    [Trait("bhv", "serializationobject028")]
     public void BooleanTrueReturnsTrueForAFormValue()
     {
         Assert.Equal("true", ValueSerializer.Serialize(true, "form", "boolean"));
     }
 
     [Fact(DisplayName = "boolean false returns false for a form value")]
-    [Trait("bhv", "serializationparam020")]
+    [Trait("bhv", "serializationobject027")]
     public void BooleanFalseReturnsFalseForAFormValue()
     {
         Assert.Equal("false", ValueSerializer.Serialize(false, "form", "boolean"));
@@ -899,14 +899,14 @@ public class ValueSerializerTest
     // -- cookie location --
 
     [Fact(DisplayName = "string returns as is for a cookie value")]
-    [Trait("bhv", "serializationparam099")]
+    [Trait("bhv", "serializationparam096")]
     public void StringReturnsAsIsForACookieValue()
     {
         Assert.Equal("hello", ValueSerializer.Serialize("hello", "cookie", "string", null));
     }
 
     [Fact(DisplayName = "null returns empty string for a cookie value")]
-    [Trait("bhv", "serializationparam065")]
+    [Trait("bhv", "serializationobject110")]
     public void NullReturnsEmptyStringForACookieValue()
     {
         Assert.Equal("", ValueSerializer.Serialize(null, "cookie", "string", null));

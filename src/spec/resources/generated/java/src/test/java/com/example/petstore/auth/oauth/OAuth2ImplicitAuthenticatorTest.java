@@ -67,7 +67,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoimplicit005")
+  @Tag("authoauthtwoauthcode007")
   @DisplayName("builds authorization url with state")
   void buildsAuthorizationUrlWithState() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
@@ -78,7 +78,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoimplicit001")
+  @Tag("authoauthtwoauthcode004")
   @DisplayName(
       "the implicit authorization URL percent encodes reserved punctuation and keeps tilde")
   void theImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde() {
@@ -166,7 +166,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoimplicit009")
+  @Tag("authoauthtwoauthcode018")
   @DisplayName("omits an empty state from the authorization url")
   void omitsAnEmptyStateFromTheAuthorizationUrl() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
@@ -178,7 +178,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoimplicit008")
+  @Tag("authoauthtwoauthcode014")
   @DisplayName("get host returns configured host")
   void getHostReturnsConfiguredHost() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
@@ -191,7 +191,7 @@ class OAuth2ImplicitAuthenticatorTest {
    * set, its value must be absent from the string and a {@code ***} redaction marker present.
    */
   @Test
-  @Tag("authoauthtwoimplicit010")
+  @Tag("authbasic006")
   @DisplayName("redacts secret")
   void redactsSecret() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
@@ -202,7 +202,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoimplicit011")
+  @Tag("authoauthtwoauthcode025")
   @DisplayName("the redacted repr shows the non secret fields")
   void theRedactedReprShowsTheNonSecretFields() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();

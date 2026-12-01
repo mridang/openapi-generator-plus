@@ -200,7 +200,7 @@ class TransportOptionsTest {
     @DisplayName("setting all fields")
     inner class SettingAllFields {
         @Test
-        @Tag("options017")
+        @Tag("config010")
         @DisplayName("builder sets all fields")
         fun builderSetsAllFields() {
             val opts =
@@ -529,7 +529,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @Tag("options016")
+        @Tag("config006")
         @DisplayName("builder produces independent instances")
         fun builderProducesIndependentInstances() {
             val builder = TransportOptions.builder().verifySsl(false)

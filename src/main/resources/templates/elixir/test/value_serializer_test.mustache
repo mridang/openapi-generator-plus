@@ -3,7 +3,7 @@ defmodule {{moduleName}}.ValueSerializerTest do
   use ExUnit.Case, async: true
 
   describe "path location" do
-    @tag bhv: "serializationparam062"
+    @tag bhv: "serializationobject110"
     test "null returns empty string for a path value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :path, "string") == ""
     end
@@ -41,12 +41,12 @@ defmodule {{moduleName}}.ValueSerializerTest do
       assert {{moduleName}}.ValueSerializer.serialize(42, :path, "integer") == "42"
     end
 
-    @tag bhv: "serializationparam021"
+    @tag bhv: "serializationobject028"
     test "boolean true returns true for a path value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :path, "boolean") == "true"
     end
 
-    @tag bhv: "serializationparam018"
+    @tag bhv: "serializationobject027"
     test "boolean false returns false for a path value" do
       assert {{moduleName}}.ValueSerializer.serialize(false, :path, "boolean") == "false"
     end
@@ -63,17 +63,17 @@ defmodule {{moduleName}}.ValueSerializerTest do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :query, "string") == "hello"
     end
 
-    @tag bhv: "serializationparam045"
+    @tag bhv: "serializationparam044"
     test "integer returns string for a query value" do
       assert {{moduleName}}.ValueSerializer.serialize(42, :query, "integer") == "42"
     end
 
-    @tag bhv: "serializationparam022"
+    @tag bhv: "serializationobject028"
     test "boolean true returns true for a query value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :query, "boolean") == "true"
     end
 
-    @tag bhv: "serializationparam019"
+    @tag bhv: "serializationobject027"
     test "boolean false returns false for a query value" do
       assert {{moduleName}}.ValueSerializer.serialize(false, :query, "boolean") == "false"
     end
@@ -170,22 +170,22 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
   describe "header location" do
-    @tag bhv: "serializationparam063"
+    @tag bhv: "serializationobject110"
     test "null returns empty string for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :header, "string") == ""
     end
 
-    @tag bhv: "serializationparam097"
+    @tag bhv: "serializationparam096"
     test "string returns as is for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :header, "string") == "hello"
     end
 
-    @tag bhv: "serializationparam046"
+    @tag bhv: "serializationparam044"
     test "integer returns string for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize(42, :header, "integer") == "42"
     end
 
-    @tag bhv: "serializationparam023"
+    @tag bhv: "serializationobject028"
     test "boolean true returns true for a header value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :header, "boolean") == "true"
     end
@@ -207,39 +207,39 @@ defmodule {{moduleName}}.ValueSerializerTest do
   end
 
   describe "cookie location" do
-    @tag bhv: "serializationparam099"
+    @tag bhv: "serializationparam096"
     test "string returns as is for a cookie value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :cookie, "string") == "hello"
     end
 
-    @tag bhv: "serializationparam065"
+    @tag bhv: "serializationobject110"
     test "null returns empty string for a cookie value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :cookie, "string") == ""
     end
   end
 
   describe "form location" do
-    @tag bhv: "serializationparam064"
+    @tag bhv: "serializationobject110"
     test "null returns empty string for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(nil, :form, "string") == ""
     end
 
-    @tag bhv: "serializationparam098"
+    @tag bhv: "serializationparam096"
     test "string returns as is for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize("hello", :form, "string") == "hello"
     end
 
-    @tag bhv: "serializationparam047"
+    @tag bhv: "serializationparam044"
     test "integer returns string for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(42, :form, "integer") == "42"
     end
 
-    @tag bhv: "serializationparam024"
+    @tag bhv: "serializationobject028"
     test "boolean true returns true for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(true, :form, "boolean") == "true"
     end
 
-    @tag bhv: "serializationparam020"
+    @tag bhv: "serializationobject027"
     test "boolean false returns false for a form value" do
       assert {{moduleName}}.ValueSerializer.serialize(false, :form, "boolean") == "false"
     end

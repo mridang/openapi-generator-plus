@@ -173,7 +173,7 @@ func TestClient_ClientSubAccessorsUseShortGroupNames(t *testing.T) {
 
 // ── Credentials: the argument wins, then the environment, read once ──
 
-// bhv: lifecycle014
+// bhv: authbearer010
 func TestClient_AClientBuiltWithoutATokenReadsItFromTheEnvironment(t *testing.T) {
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

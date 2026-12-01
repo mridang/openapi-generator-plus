@@ -165,7 +165,7 @@ class ObjectSerializerTest {
     }
 
     @Test
-    @Tag("serializationobject141")
+    @Tag("serializationobject139")
     @DisplayName("returns the string for a string value for a path value")
     void returnsTheStringForAStringValueForAPathValue() {
       assertEquals("hello", ObjectSerializer.toPathValue("hello"));
@@ -179,7 +179,7 @@ class ObjectSerializerTest {
     }
 
     @Test
-    @Tag("serializationobject043")
+    @Tag("serializationobject041")
     @DisplayName("converts true to the text true for a path value")
     void convertsTrueToTheTextTrueForAPathValue() {
       assertEquals("true", ObjectSerializer.toPathValue(true));
@@ -212,7 +212,7 @@ class ObjectSerializerTest {
     }
 
     @Test
-    @Tag("serializationobject037")
+    @Tag("serializationobject036")
     @DisplayName("converts integer to string for a query value")
     void convertsIntegerToStringForAQueryValue() {
       assertEquals("42", ObjectSerializer.toQueryValue(42, null));
@@ -226,7 +226,7 @@ class ObjectSerializerTest {
     }
 
     @Test
-    @Tag("serializationobject034")
+    @Tag("serializationobject033")
     @DisplayName("converts false to the text false for a query value")
     void convertsFalseToTheTextFalseForAQueryValue() {
       assertEquals("false", ObjectSerializer.toQueryValue(false, null));
@@ -312,21 +312,21 @@ class ObjectSerializerTest {
   class ToHeaderValueTests {
 
     @Test
-    @Tag("serializationobject131")
+    @Tag("serializationobject130")
     @DisplayName("returns empty string for nil for a header value")
     void returnsEmptyStringForNilForAHeaderValue() {
       assertEquals("", ObjectSerializer.toHeaderValue(null));
     }
 
     @Test
-    @Tag("serializationobject142")
+    @Tag("serializationobject139")
     @DisplayName("returns the string for a string value for a header value")
     void returnsTheStringForAStringValueForAHeaderValue() {
       assertEquals("hello", ObjectSerializer.toHeaderValue("hello"));
     }
 
     @Test
-    @Tag("serializationobject038")
+    @Tag("serializationobject036")
     @DisplayName("converts integer to string for a header value")
     void convertsIntegerToStringForAHeaderValue() {
       assertEquals("42", ObjectSerializer.toHeaderValue(42));
@@ -353,35 +353,35 @@ class ObjectSerializerTest {
   class ToFormValueTests {
 
     @Test
-    @Tag("serializationobject132")
+    @Tag("serializationobject130")
     @DisplayName("returns empty string for nil for a form value")
     void returnsEmptyStringForNilForAFormValue() {
       assertEquals("", ObjectSerializer.toFormValue(null));
     }
 
     @Test
-    @Tag("serializationobject140")
+    @Tag("serializationobject139")
     @DisplayName("returns the string for a string value for a form value")
     void returnsTheStringForAStringValueForAFormValue() {
       assertEquals("hello", ObjectSerializer.toFormValue("hello"));
     }
 
     @Test
-    @Tag("serializationobject039")
+    @Tag("serializationobject036")
     @DisplayName("converts integer to string for a form value")
     void convertsIntegerToStringForAFormValue() {
       assertEquals("42", ObjectSerializer.toFormValue(42));
     }
 
     @Test
-    @Tag("serializationobject042")
+    @Tag("serializationobject041")
     @DisplayName("converts true to the text true for a form value")
     void convertsTrueToTheTextTrueForAFormValue() {
       assertEquals("true", ObjectSerializer.toFormValue(true));
     }
 
     @Test
-    @Tag("serializationobject035")
+    @Tag("serializationobject033")
     @DisplayName("converts false to the text false for a form value")
     void convertsFalseToTheTextFalseForAFormValue() {
       assertEquals("false", ObjectSerializer.toFormValue(false));
@@ -400,21 +400,21 @@ class ObjectSerializerTest {
   class ToCookieValueTests {
 
     @Test
-    @Tag("serializationobject133")
+    @Tag("serializationobject130")
     @DisplayName("returns empty string for nil for a cookie value")
     void returnsEmptyStringForNilForACookieValue() {
       assertEquals("", ObjectSerializer.toCookieValue(null));
     }
 
     @Test
-    @Tag("serializationobject143")
+    @Tag("serializationobject139")
     @DisplayName("returns the string for a string value for a cookie value")
     void returnsTheStringForAStringValueForACookieValue() {
       assertEquals("hello", ObjectSerializer.toCookieValue("hello"));
     }
 
     @Test
-    @Tag("serializationobject040")
+    @Tag("serializationobject036")
     @DisplayName("converts integer to string for a cookie value")
     void convertsIntegerToStringForACookieValue() {
       assertEquals("42", ObjectSerializer.toCookieValue(42));
@@ -453,7 +453,7 @@ class ObjectSerializerTest {
     }
 
     @Test
-    @Tag("serializationobject046")
+    @Tag("serializationobject045")
     @DisplayName("date time serialization preserves sub second precision")
     void dateTimeSerializationPreservesSubSecondPrecision() {
       // The decoder (JavaTimeModule) accepts a fractional second, so the

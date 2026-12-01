@@ -311,7 +311,7 @@ func TestSchemeAuthenticator_{{className}}AnExplicitKeyWinsOverTheEnvironment(t 
 {{/firstApiKey}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo117
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstOfItsKindPrefersTheArguments(t *testing.T) {
 {{/-first}}{{^firstBasic}}{{^firstBearer}}{{^firstApiKey}}
 	t.Run("{{className}}", scheme{{className}}PrefersTheArguments)
@@ -327,7 +327,7 @@ func TestSchemeAuthenticator_{{className}}ACredentialPassedExplicitlyWinsOverIts
 {{/firstEnvScheme}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo118
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstEnvironmentSchemePrefersTheArguments(t *testing.T) {
 {{/-first}}{{^firstEnvScheme}}
 	t.Run("{{className}}", scheme{{className}}PrefersTheArguments)
@@ -350,7 +350,7 @@ func TestSchemeAuthenticator_{{className}}AnEmptyOrUnsetEnvironmentVariableCount
 {{/firstEnvScheme}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo119
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorTreatsAnEmptyVariableAsUnset(t *testing.T) {
 {{/-first}}{{^firstBasic}}{{^firstEnvScheme}}
 	t.Run("{{className}}", scheme{{className}}EmptyVariableIsUnset)
@@ -402,7 +402,7 @@ func TestSchemeAuthenticator_{{className}}GeneratedAPIKeySchemeWrappersMaskTheKe
 {{#hasSchemeApiKey}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo120
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorRejectsAnEmptyKey(t *testing.T) {
 {{/-first}}{{#isApiKey}}{{^firstApiKey}}
 	t.Run("{{className}}", scheme{{className}}RejectsAnEmptyKey)
@@ -433,7 +433,7 @@ func TestSchemeAuthenticator_{{className}}_FailsNamingAVariableThatIsEmptyOrUnse
 {{/failsNamingId}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo121
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 {{/-first}}{{^firstBasic}}{{^firstBearer}}{{^failsNamingId}}
 	t.Run("{{className}}", scheme{{className}}FailsNamingVariable)
@@ -449,7 +449,7 @@ func TestSchemeAuthenticator_{{className}}_FailsNamingAVariableThatIsEmptyOrUnse
 {{/failsId}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo122
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingItsIdentifierVariable(t *testing.T) {
 {{/-first}}{{^failsId}}
 	t.Run("{{className}}", scheme{{className}}FailsByIdentifier)
@@ -465,7 +465,7 @@ func TestSchemeAuthenticator_{{className}}AnEmptyBearerSchemeEnvironmentVariable
 {{/firstBearer}}{{/schemeAuthTests}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo123
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingTheVariableOfItsMode(t *testing.T) {
 {{/-first}}{{^firstBearer}}
 	t.Run("{{className}}", scheme{{className}}FailsByMode)
@@ -546,7 +546,7 @@ func TestSchemeAuthenticator_{{className}}TheEnvironmentVariableIsReadOnceAtCons
 {{#hasSchemeBearer}}
 {{#schemeAuthTests}}{{#-first}}
 
-// bhv: langgo124
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsTheEnvironmentOnce(t *testing.T) {
 {{/-first}}{{#isBearer}}
 	t.Run("{{className}}", scheme{{className}}ReadsTheEnvironmentOnce)
@@ -556,7 +556,7 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsTheEnvironmentOnce(t
 {{/hasSchemeBearer}}
 {{#schemeAuthTests}}{{#isBearer}}
 
-{{#firstBearer}}// bhv: auth004{{/firstBearer}}{{^firstBearer}}// bhv: langgo125{{/firstBearer}}
+{{#firstBearer}}// bhv: auth004{{/firstBearer}}{{^firstBearer}}// bhv: langgo116{{/firstBearer}}
 func TestSchemeAuthenticator_{{className}}_WithProviderRejectsANilProvider(t *testing.T) {
 	a, err := {{package}}.New{{className}}WithProvider(schemeHost, nil)
 

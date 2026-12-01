@@ -263,7 +263,7 @@ import Testing
     #expect(headers["Authorization"] == "Bearer oidc-tok")
   }
 
-  // bhv: authoidc028
+  // bhv: authoauthtwotokenmgr030
   @Test("throws when no api client injected")
   func testThrowsWhenNoApiClientInjected() async {
     let auth = createAuthenticator()
@@ -629,7 +629,7 @@ import Testing
     #expect(OpenIdConnectAuthenticator.parseMaxAge(["Cache-Control": cacheControl]) == seconds)
   }
 
-  // bhv: authoidc014
+  // bhv: authoauthtwoauthcode014
   @Test("get host returns configured host")
   func testGetHostReturnsConfiguredHost() {
     let auth = createAuthenticator()
@@ -637,7 +637,7 @@ import Testing
     #expect(auth.host() == "https://api.example.com")
   }
 
-  // bhv: authoidc019
+  // bhv: authbasic006
   @Test("redacts secret")
   func testRedactsSecret() async {
     let auth = createAuthenticator()
@@ -843,7 +843,7 @@ import Testing
     #expect(client.getCount == 1)
   }
 
-  // bhv: authoidc018
+  // bhv: authoauthtwoauthcode018
   @Test("omits an empty state from the authorization url")
   func testOmitsAnEmptyStateFromTheAuthorizationUrl() async throws {
     let client = MockApiClient()
@@ -886,7 +886,7 @@ import Testing
     #expect(PKCE.challenge(for: verifier) == challenge)
   }
 
-  // bhv: authoidc023
+  // bhv: authoauthtwoauthcode025
   @Test("the redacted repr shows the non secret fields")
   func testTheRedactedReprShowsTheNonSecretFields() {
     let auth = createAuthenticator()

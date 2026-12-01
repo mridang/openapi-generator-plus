@@ -655,7 +655,7 @@ void main() {
 
     test(
       'deserializing empty data returns nothing',
-      tags: ['serializationobject130'],
+      tags: ['serializationobject136'],
       () {
         final result = deserializeRaw('');
         expect(result, isNull);
@@ -894,7 +894,7 @@ void main() {
 
     test(
       'returns the string for a string value for a path value',
-      tags: ['serializationobject141'],
+      tags: ['serializationobject139'],
       () {
         expect(toPathValue('hello'), equals('hello'));
       },
@@ -915,7 +915,7 @@ void main() {
 
     test(
       'returns empty string for nil for a path value',
-      tags: ['serializationobject131'],
+      tags: ['serializationobject130'],
       () {
         expect(toPathValue(null), equals(''));
       },
@@ -967,7 +967,7 @@ void main() {
 
     test(
       'converts integer to string for a query value',
-      tags: ['serializationobject037'],
+      tags: ['serializationobject036'],
       () {
         expect(toQueryValue(42, ''), equals('42'));
       },
@@ -995,7 +995,7 @@ void main() {
 
     test(
       'returns the string for a string value for a header value',
-      tags: ['serializationobject142'],
+      tags: ['serializationobject139'],
       () {
         expect(toHeaderValue('hello'), equals('hello'));
       },
@@ -1011,7 +1011,7 @@ void main() {
 
     test(
       'converts integer to string for a header value',
-      tags: ['serializationobject038'],
+      tags: ['serializationobject036'],
       () {
         expect(toHeaderValue(42), equals('42'));
       },
@@ -1019,7 +1019,7 @@ void main() {
 
     test(
       'converts false to the text false for a header value',
-      tags: ['serializationobject034'],
+      tags: ['serializationobject033'],
       () {
         expect(toHeaderValue(false), equals('false'));
       },
@@ -1027,7 +1027,7 @@ void main() {
 
     test(
       'converts true to the text true for a header value',
-      tags: ['serializationobject043'],
+      tags: ['serializationobject041'],
       () {
         expect(toHeaderValue(true), equals('true'));
       },
@@ -1035,7 +1035,7 @@ void main() {
 
     test(
       'returns empty string for nil for a header value',
-      tags: ['serializationobject132'],
+      tags: ['serializationobject130'],
       () {
         expect(toHeaderValue(null), equals(''));
       },
@@ -1043,7 +1043,7 @@ void main() {
 
     test(
       'returns the string for a string value for a form value',
-      tags: ['serializationobject140'],
+      tags: ['serializationobject139'],
       () {
         expect(toFormValue('hello'), equals('hello'));
       },
@@ -1063,7 +1063,7 @@ void main() {
 
     test(
       'converts true to the text true for a form value',
-      tags: ['serializationobject042'],
+      tags: ['serializationobject041'],
       () {
         expect(toFormValue(true), equals('true'));
       },
@@ -1071,7 +1071,7 @@ void main() {
 
     test(
       'converts false to the text false for a form value',
-      tags: ['serializationobject035'],
+      tags: ['serializationobject033'],
       () {
         expect(toFormValue(false), equals('false'));
       },
@@ -1128,7 +1128,7 @@ void main() {
 
     test(
       'returns the string for a string value for a cookie value',
-      tags: ['serializationobject143'],
+      tags: ['serializationobject139'],
       () {
         expect(toCookieValue('hello'), equals('hello'));
       },
@@ -1152,7 +1152,7 @@ void main() {
 
     test(
       'returns empty string for nil for a cookie value',
-      tags: ['serializationobject133'],
+      tags: ['serializationobject130'],
       () {
         expect(toCookieValue(null), equals(''));
       },
@@ -1160,7 +1160,7 @@ void main() {
 
     test(
       'converts integer to string for a cookie value',
-      tags: ['serializationobject040'],
+      tags: ['serializationobject036'],
       () {
         expect(toCookieValue(42), equals('42'));
       },
@@ -1172,7 +1172,7 @@ void main() {
 
     test(
       'converts integer to string when stringified',
-      tags: ['serializationobject039'],
+      tags: ['serializationobject036'],
       () {
         expect(stringify(42), equals('42'));
       },
@@ -1339,7 +1339,7 @@ void main() {
 
     test(
       'date time serialization preserves sub second precision',
-      tags: ['serializationobject046'],
+      tags: ['serializationobject045'],
       () {
         // Canonical cross-SDK regression: the decode path (DateTime.parse)
         // accepts fractional seconds, so the encode path must emit them too.

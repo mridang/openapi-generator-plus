@@ -337,7 +337,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  @Tag("options017")
+  @Tag("config010")
   @DisplayName("builder sets all fields")
   void builderSetsAllFields() {
     TransportOptions opts =
@@ -699,7 +699,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  @Tag("options016")
+  @Tag("config006")
   @DisplayName("builder produces independent instances")
   void builderProducesIndependentInstances() {
     TransportOptions.Builder builder = TransportOptions.builder().verifySsl(false);

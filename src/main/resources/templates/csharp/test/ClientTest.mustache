@@ -661,7 +661,7 @@ public sealed class ClientTest : IDisposable
     }
 
     [Fact(DisplayName = "a client built without a token reads it from the environment")]
-    [Trait("bhv", "lifecycle014")]
+    [Trait("bhv", "authbearer010")]
     public async Task AClientBuiltWithoutATokenReadsItFromTheEnvironment()
     {
         using var handler = new RecordingHandler();

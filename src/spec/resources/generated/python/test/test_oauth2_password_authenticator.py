@@ -130,7 +130,7 @@ class TestOAuth2PasswordAuthenticator:
         assert "username=testuser" in body
         assert "password=testpass" in body
 
-    @pytest.mark.bhv("authoauthtwopassword013")
+    @pytest.mark.bhv("authoauthtwoclientcred011")
     def test_sends_client_id_and_secret(self) -> None:
         auth, api_client = _create_authenticator_with_client()
 
@@ -141,7 +141,7 @@ class TestOAuth2PasswordAuthenticator:
         assert "client_id=my_client_id" in body
         assert "client_secret=my_client_secret" in body
 
-    @pytest.mark.bhv("authoauthtwopassword011")
+    @pytest.mark.bhv("authoauthtwoclientcred008")
     def test_returns_authorization_bearer_header(self) -> None:
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
@@ -200,13 +200,13 @@ class TestOAuth2PasswordAuthenticator:
         assert "grant_type=refresh_token" in body
         assert "refresh_token=ref1" in body
 
-    @pytest.mark.bhv("authoauthtwopassword003")
+    @pytest.mark.bhv("authoauthtwoauthcode014")
     def test_get_host_returns_configured_host(self) -> None:
         auth = _create_authenticator()
 
         assert auth.get_host() == "https://api.example.com"
 
-    @pytest.mark.bhv("authoauthtwopassword002")
+    @pytest.mark.bhv("authoauthtwoclientcred002")
     def test_basic_auth_url_encodes_client_id_and_secret(self) -> None:
         # Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         # client_id and client_secret MUST be application/x-www-form-
@@ -239,7 +239,7 @@ class TestOAuth2PasswordAuthenticator:
         decoded = base64.b64decode(auth_header[len("Basic ") :]).decode("utf-8")
         assert decoded == "id%2Bwith%2Fspecial:secret%26with%3Dstuff"
 
-    @pytest.mark.bhv("authoauthtwopassword007")
+    @pytest.mark.bhv("authbasic006")
     def test_redacts_secret(self) -> None:
         """The repr masks both client_secret and password and leaks neither."""
         auth = _create_authenticator()
@@ -276,7 +276,7 @@ class TestOAuth2PasswordRequiredConfiguration:
 
 
 class TestOAuth2PasswordImmutability:
-    @pytest.mark.bhv("langpython108")
+    @pytest.mark.bhv("langpython104")
     def test_credentials_cannot_be_reassigned(self) -> None:
         auth = _create_authenticator()
 
@@ -515,7 +515,7 @@ class TestPasswordRefreshClientAuthentication:
 
 
 class TestPasswordWireEncoding:
-    @pytest.mark.bhv("authoauthtwopassword005")
+    @pytest.mark.bhv("authoauthtwoclientcred006")
     def test_the_password_token_body_keeps_tilde_literal_and_percent_encodes_reserved_punctuation(
         self,
     ) -> None:
@@ -540,7 +540,7 @@ class TestPasswordWireEncoding:
             "&client_id=id~%2A&client_secret=s%21%27%28%29&scope=read+a%2Ab"
         )
 
-    @pytest.mark.bhv("authoauthtwopassword001")
+    @pytest.mark.bhv("authoauthtwoclientcred001")
     def test_basic_auth_keeps_the_unreserved_tilde_literal_and_percent_encodes_reserved_punctuation(
         self,
     ) -> None:
@@ -567,7 +567,7 @@ class TestPasswordWireEncoding:
 
 
 class TestLegacyAuthWrapper:
-    @pytest.mark.bhv("authoauthtwopassword012")
+    @pytest.mark.bhv("authoauthtwoauthcode020")
     def test_scheme_wrapper_sends_the_spec_scopes_and_urls(
         self,
     ) -> None:
@@ -607,7 +607,7 @@ class TestPasswordRedactedRepr:
         body = api_client.requests[-1].body
         assert "scope=read+write" in body.split("&")
 
-    @pytest.mark.bhv("authoauthtwopassword018")
+    @pytest.mark.bhv("authoauthtwoauthcode025")
     def test_the_redacted_repr_shows_the_non_secret_fields(self) -> None:
         assert repr(_create_authenticator()) == (
             "OAuth2PasswordAuthenticator(host='https://api.example.com', "

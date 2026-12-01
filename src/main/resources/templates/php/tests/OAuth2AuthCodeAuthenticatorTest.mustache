@@ -328,7 +328,7 @@ test('redacts secret', function (): void {
 
     expect($printR)->not->toContain('my-client-secret');
     expect($printR)->toContain('***');
-})->group('authoauthtwoauthcode019');
+})->group('authbasic006');
 
 test('the code exchange goes to token Url and the refresh grant to refresh Url', function (?string $refreshUrl, string $expectedRefreshTarget): void {
     $client = new MockTokenApiClient();

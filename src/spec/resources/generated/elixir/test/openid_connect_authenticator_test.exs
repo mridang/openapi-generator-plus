@@ -162,7 +162,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    @tag bhv: "authoidc018"
+    @tag bhv: "authoauthtwoauthcode018"
     test "omits an empty state from the authorization url" do
       fake_client =
         FakeApiClient.new([
@@ -314,7 +314,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert headers["Authorization"] == "Bearer oidc-tok"
     end
 
-    @tag bhv: "authoidc028"
+    @tag bhv: "authoauthtwotokenmgr030"
     test "throws when no api client injected" do
       auth = create_authenticator()
 
@@ -635,7 +635,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    @tag bhv: "authoidc023"
+    @tag bhv: "authoauthtwoauthcode025"
     test "the redacted repr shows the non secret fields" do
       repr = inspect(create_authenticator())
 
@@ -684,7 +684,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert opts[:no_default_headers] == true
     end
 
-    @tag bhv: "authoidc014"
+    @tag bhv: "authoauthtwoauthcode014"
     test "get host returns configured host" do
       auth = create_authenticator()
 
@@ -748,7 +748,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert FakeApiClient.last_body(fake_client) =~ "grant_type=refresh_token"
     end
 
-    @tag bhv: "authoidc019"
+    @tag bhv: "authbasic006"
     test "redacts secret" do
       auth = create_authenticator()
 

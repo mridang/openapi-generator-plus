@@ -229,7 +229,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
       end
     end
 
-    @tag bhv: "lifecycle014"
+    @tag bhv: "authbearer010"
     test "a client built without a token reads it from the environment" do
       name = "{{envVarPrefix}}_TOKEN"
       System.put_env(name, "env-token")

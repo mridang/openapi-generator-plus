@@ -2246,7 +2246,7 @@ fn network_error_kinds_report_status_zero() {
 // -- ApiError::typed_error_body (typed error-body accessor) --
 
 #[test]
-/* bhv: errors030 */
+/* bhv: errors015 */
 fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
     #[derive(serde::Deserialize, Debug, PartialEq)]
     struct Problem {

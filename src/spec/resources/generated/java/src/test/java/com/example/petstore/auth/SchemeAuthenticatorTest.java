@@ -298,7 +298,7 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
-    @Tag("lifecycle014")
+    @Tag("authbearer010")
     @DisplayName("a client built without a token reads it from the environment")
     void clientBuiltWithoutATokenReadsItFromTheEnvironment() {
       PetStoreBearerAuthenticator auth =

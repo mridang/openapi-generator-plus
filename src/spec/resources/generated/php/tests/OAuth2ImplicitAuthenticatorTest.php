@@ -65,7 +65,7 @@ test('builds authorization url with state', function (): void {
     $url = $authenticator->buildAuthorizationUrl('my-state');
 
     expect($url)->toContain('state=my-state');
-})->group('authoauthtwoimplicit005');
+})->group('authoauthtwoauthcode007');
 
 test('omits an empty state from the authorization url', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
@@ -74,7 +74,7 @@ test('omits an empty state from the authorization url', function (): void {
 
     expect($url)->not->toContain('state');
     expect($url)->toBe($authenticator->buildAuthorizationUrl());
-})->group('authoauthtwoimplicit009');
+})->group('authoauthtwoauthcode018');
 
 test('get auth headers returns bearer after set access token', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
@@ -104,7 +104,7 @@ test('get host returns configured host', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     expect($authenticator->getHost())->toBe('https://api.example.com');
-})->group('authoauthtwoimplicit008');
+})->group('authoauthtwoauthcode014');
 
 /**
  * Asserts that the access token never leaks through print_r()'s use of
@@ -119,7 +119,7 @@ test('redacts secret', function (): void {
 
     expect($printR)->not->toContain('my-access-token');
     expect($printR)->toContain('***');
-})->group('authoauthtwoimplicit010');
+})->group('authbasic006');
 
 test('an implicit access token may contain a tab', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
@@ -162,7 +162,7 @@ test('the implicit authorization URL percent encodes reserved punctuation and ke
         . '&scope=a%2Ab%20c~d'
         . '&state=s-._~%2A%21%27%28%29'
     );
-})->group('authoauthtwoimplicit001');
+})->group('authoauthtwoauthcode004');
 
 test('the redacted repr shows the non secret fields', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
@@ -174,7 +174,7 @@ test('the redacted repr shows the non secret fields', function (): void {
     expect($printR)->toContain('[clientId] => my-client-id');
     expect($printR)->toContain('[authorizationUrl] => https://auth.example.com/authorize');
     expect($printR)->toContain('[accessToken] => ***');
-})->group('authoauthtwoimplicit011');
+})->group('authoauthtwoauthcode025');
 
 test('an empty implicit scheme environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;

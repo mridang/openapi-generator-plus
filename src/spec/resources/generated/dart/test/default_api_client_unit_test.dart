@@ -1081,7 +1081,7 @@ void main() {
 
     test(
       'sends the transport default headers to the server',
-      tags: ['transport039'],
+      tags: ['transport010'],
       () async {
         String? receivedCustom;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1299,7 +1299,7 @@ void main() {
 
     test(
       'sends a different request id with every request',
-      tags: ['transport038'],
+      tags: ['transport007'],
       () async {
         final List<String?> ids = [];
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
