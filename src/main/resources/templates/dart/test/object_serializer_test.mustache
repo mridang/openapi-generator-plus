@@ -2272,7 +2272,7 @@ void main() {
     });
   });
 
-  test('a union value inside a list, and a union default, serialise to the branch's own wire value', tags: ['serialization852'], () {
+  test('a union value in a list and a union default serialise to the branch wire value', tags: ['serialization852'], () {
     final wire = serialize(deserialize<Defaults>('{}', Defaults.fromJson)).replaceAll(RegExp(r'\s'), '');
     expect(wire, contains('"readings":["high"]'));
     expect(wire, contains('"measure":7'));
