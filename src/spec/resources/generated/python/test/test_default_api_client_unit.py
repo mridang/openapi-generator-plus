@@ -449,7 +449,7 @@ class TestDefaultApiClientUnit:
         body = json.loads(response.body)
         assert "x-request-id" not in body["headers"]
 
-    @pytest.mark.bhv("transport039")
+    @pytest.mark.bhv("transport010")
     def test_sends_the_transport_default_headers_to_the_server(self) -> None:
         transport = (
             TransportOptions.builder()
@@ -499,7 +499,7 @@ class TestDefaultApiClientUnit:
         body = json.loads(response.body)
         assert body["headers"].get("x-request-id") == "caller-id"
 
-    @pytest.mark.bhv("transport038")
+    @pytest.mark.bhv("transport007")
     def test_sends_a_different_request_id_with_every_request(self) -> None:
         transport = TransportOptions.builder().inject_request_id(True).build()
         client = DefaultApiClient(transport)

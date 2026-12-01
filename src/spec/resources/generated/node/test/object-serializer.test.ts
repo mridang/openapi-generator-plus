@@ -113,7 +113,7 @@ describe("ObjectSerializer", () => {
       expect(result).toBe("2024-01-01T12:30:45.000+00:00");
     });
 
-    // bhv: serializationobject046
+    // bhv: serializationobject045
     test("date time serialization preserves sub second precision", () => {
       // H4: the encoder must emit the millisecond fraction the decoder
       // already accepts, so a sub-second instant round-trips losslessly
@@ -368,7 +368,7 @@ describe("ObjectSerializer", () => {
       expect(ObjectSerializer.toPathValue(null)).toBe("");
     });
 
-    // bhv: serializationobject141
+    // bhv: serializationobject139
     test("returns the string for a string value for a path value", () => {
       expect(ObjectSerializer.toPathValue("hello")).toBe("hello");
     });
@@ -378,7 +378,7 @@ describe("ObjectSerializer", () => {
       expect(ObjectSerializer.toPathValue(42)).toBe("42");
     });
 
-    // bhv: serializationobject043
+    // bhv: serializationobject041
     test("converts true to the text true for a path value", () => {
       expect(ObjectSerializer.toPathValue(true)).toBe("true");
     });
@@ -406,7 +406,7 @@ describe("ObjectSerializer", () => {
       expect(ObjectSerializer.toQueryValue("hello")).toBe("hello");
     });
 
-    // bhv: serializationobject037
+    // bhv: serializationobject036
     test("converts integer to string for a query value", () => {
       expect(ObjectSerializer.toQueryValue(42)).toBe("42");
     });
@@ -416,7 +416,7 @@ describe("ObjectSerializer", () => {
       expect(ObjectSerializer.toQueryValue(true)).toBe("true");
     });
 
-    // bhv: serializationobject034
+    // bhv: serializationobject033
     test("converts false to the text false for a query value", () => {
       expect(ObjectSerializer.toQueryValue(false)).toBe("false");
     });
@@ -479,17 +479,17 @@ describe("ObjectSerializer", () => {
   });
 
   describe("toHeaderValue", () => {
-    // bhv: serializationobject131
+    // bhv: serializationobject130
     test("returns empty string for nil for a header value", () => {
       expect(ObjectSerializer.toHeaderValue(null)).toBe("");
     });
 
-    // bhv: serializationobject142
+    // bhv: serializationobject139
     test("returns the string for a string value for a header value", () => {
       expect(ObjectSerializer.toHeaderValue("hello")).toBe("hello");
     });
 
-    // bhv: serializationobject038
+    // bhv: serializationobject036
     test("converts integer to string for a header value", () => {
       expect(ObjectSerializer.toHeaderValue(42)).toBe("42");
     });
@@ -508,44 +508,44 @@ describe("ObjectSerializer", () => {
   });
 
   describe("toFormValue", () => {
-    // bhv: serializationobject132
+    // bhv: serializationobject130
     test("returns empty string for nil for a form value", () => {
       expect(ObjectSerializer.toFormValue(null)).toBe("");
     });
 
-    // bhv: serializationobject140
+    // bhv: serializationobject139
     test("returns the string for a string value for a form value", () => {
       expect(ObjectSerializer.toFormValue("hello")).toBe("hello");
     });
 
-    // bhv: serializationobject039
+    // bhv: serializationobject036
     test("converts integer to string for a form value", () => {
       expect(ObjectSerializer.toFormValue(42)).toBe("42");
     });
 
-    // bhv: serializationobject042
+    // bhv: serializationobject041
     test("converts true to the text true for a form value", () => {
       expect(ObjectSerializer.toFormValue(true)).toBe("true");
     });
 
-    // bhv: serializationobject035
+    // bhv: serializationobject033
     test("converts false to the text false for a form value", () => {
       expect(ObjectSerializer.toFormValue(false)).toBe("false");
     });
   });
 
   describe("toCookieValue", () => {
-    // bhv: serializationobject133
+    // bhv: serializationobject130
     test("returns empty string for nil for a cookie value", () => {
       expect(ObjectSerializer.toCookieValue(null)).toBe("");
     });
 
-    // bhv: serializationobject143
+    // bhv: serializationobject139
     test("returns the string for a string value for a cookie value", () => {
       expect(ObjectSerializer.toCookieValue("hello")).toBe("hello");
     });
 
-    // bhv: serializationobject040
+    // bhv: serializationobject036
     test("converts integer to string for a cookie value", () => {
       expect(ObjectSerializer.toCookieValue(42)).toBe("42");
     });

@@ -333,7 +333,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_GetHostReturnsConfiguredHost(t *te
 	}
 }
 
-// bhv: authoauthtwoauthcode019
+// bhv: authbasic006
 func TestOAuth2AuthorizationCodeAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createAuthCodeAuthenticator()

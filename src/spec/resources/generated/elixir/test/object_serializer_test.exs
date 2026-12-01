@@ -171,7 +171,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert result == "2024-01-01T12:30:45.000-08:00"
     end
 
-    @tag bhv: "serializationobject046"
+    @tag bhv: "serializationobject045"
     test "date time serialization preserves sub second precision" do
       # 2020-01-02T03:04:05.123Z carries millisecond precision (the cross-SDK
       # common denominator). The encoder must keep the ".123" so the wire form
@@ -636,7 +636,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert PetstoreClient.ObjectSerializer.to_path_value(nil) == ""
     end
 
-    @tag bhv: "serializationobject141"
+    @tag bhv: "serializationobject139"
     test "returns the string for a string value for a path value" do
       assert PetstoreClient.ObjectSerializer.to_path_value("hello") == "hello"
     end
@@ -646,7 +646,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert PetstoreClient.ObjectSerializer.to_path_value(42) == "42"
     end
 
-    @tag bhv: "serializationobject043"
+    @tag bhv: "serializationobject041"
     test "converts true to the text true for a path value" do
       assert PetstoreClient.ObjectSerializer.to_path_value(true) == "true"
     end
@@ -668,7 +668,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert PetstoreClient.ObjectSerializer.to_query_value("hello") == "hello"
     end
 
-    @tag bhv: "serializationobject037"
+    @tag bhv: "serializationobject036"
     test "converts integer to string for a query value" do
       assert PetstoreClient.ObjectSerializer.to_query_value(42) == "42"
     end
@@ -678,7 +678,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert PetstoreClient.ObjectSerializer.to_query_value(true) == "true"
     end
 
-    @tag bhv: "serializationobject034"
+    @tag bhv: "serializationobject033"
     test "converts false to the text false for a query value" do
       assert PetstoreClient.ObjectSerializer.to_query_value(false) == "false"
     end
@@ -729,17 +729,17 @@ defmodule PetstoreClient.ObjectSerializerTest do
   end
 
   describe "to_header_value/1" do
-    @tag bhv: "serializationobject131"
+    @tag bhv: "serializationobject130"
     test "returns empty string for nil for a header value" do
       assert PetstoreClient.ObjectSerializer.to_header_value(nil) == ""
     end
 
-    @tag bhv: "serializationobject142"
+    @tag bhv: "serializationobject139"
     test "returns the string for a string value for a header value" do
       assert PetstoreClient.ObjectSerializer.to_header_value("hello") == "hello"
     end
 
-    @tag bhv: "serializationobject038"
+    @tag bhv: "serializationobject036"
     test "converts integer to string for a header value" do
       assert PetstoreClient.ObjectSerializer.to_header_value(42) == "42"
     end
@@ -756,27 +756,27 @@ defmodule PetstoreClient.ObjectSerializerTest do
   end
 
   describe "to_form_value/1" do
-    @tag bhv: "serializationobject132"
+    @tag bhv: "serializationobject130"
     test "returns empty string for nil for a form value" do
       assert PetstoreClient.ObjectSerializer.to_form_value(nil) == ""
     end
 
-    @tag bhv: "serializationobject140"
+    @tag bhv: "serializationobject139"
     test "returns the string for a string value for a form value" do
       assert PetstoreClient.ObjectSerializer.to_form_value("hello") == "hello"
     end
 
-    @tag bhv: "serializationobject039"
+    @tag bhv: "serializationobject036"
     test "converts integer to string for a form value" do
       assert PetstoreClient.ObjectSerializer.to_form_value(42) == "42"
     end
 
-    @tag bhv: "serializationobject042"
+    @tag bhv: "serializationobject041"
     test "converts true to the text true for a form value" do
       assert PetstoreClient.ObjectSerializer.to_form_value(true) == "true"
     end
 
-    @tag bhv: "serializationobject035"
+    @tag bhv: "serializationobject033"
     test "converts false to the text false for a form value" do
       assert PetstoreClient.ObjectSerializer.to_form_value(false) == "false"
     end
@@ -789,17 +789,17 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert URI.encode(json, &URI.char_unreserved?/1) == "%7B%22k%22%3A%22a%20b~%2A%C3%A9%22%7D"
     end
 
-    @tag bhv: "serializationobject133"
+    @tag bhv: "serializationobject130"
     test "returns empty string for nil for a cookie value" do
       assert PetstoreClient.ObjectSerializer.to_cookie_value(nil) == ""
     end
 
-    @tag bhv: "serializationobject143"
+    @tag bhv: "serializationobject139"
     test "returns the string for a string value for a cookie value" do
       assert PetstoreClient.ObjectSerializer.to_cookie_value("hello") == "hello"
     end
 
-    @tag bhv: "serializationobject040"
+    @tag bhv: "serializationobject036"
     test "converts integer to string for a cookie value" do
       assert PetstoreClient.ObjectSerializer.to_cookie_value(42) == "42"
     end

@@ -749,7 +749,7 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authoauthtwoauthcode019'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));

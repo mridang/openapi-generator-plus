@@ -58,7 +58,7 @@ void main() {
 
     test(
       'omits an empty state from the authorization url',
-      tags: ['authoauthtwoimplicit009'],
+      tags: ['authoauthtwoauthcode018'],
       () {
         final auth = _createAuthenticator();
 
@@ -70,7 +70,7 @@ void main() {
 
     test(
       'builds authorization url with state',
-      tags: ['authoauthtwoimplicit005'],
+      tags: ['authoauthtwoauthcode007'],
       () {
         final auth = _createAuthenticator();
 
@@ -173,7 +173,7 @@ void main() {
 
     test(
       'get host returns configured host',
-      tags: ['authoauthtwoimplicit008'],
+      tags: ['authoauthtwoauthcode014'],
       () {
         final auth = _createAuthenticator();
 
@@ -181,7 +181,7 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authoauthtwoimplicit010'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
       auth.setAccessToken('implicit-tok');
 
@@ -240,7 +240,7 @@ void main() {
 
     test(
       'the implicit authorization URL percent encodes reserved punctuation and keeps tilde',
-      tags: ['authoauthtwoimplicit001'],
+      tags: ['authoauthtwoauthcode004'],
       () {
         final url = _createAuthenticator().buildAuthorizationUrl(
           "a~b*c!d'e(f)",
@@ -252,7 +252,7 @@ void main() {
 
     test(
       'the redacted repr shows the non secret fields',
-      tags: ['authoauthtwoimplicit011'],
+      tags: ['authoauthtwoauthcode025'],
       () {
         final auth = _createAuthenticator();
         auth.setAccessToken('implicit-tok');

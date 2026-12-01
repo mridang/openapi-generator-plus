@@ -76,7 +76,7 @@ defmodule PetstoreClient.TransportOptionsTest do
     assert opts.inject_request_id == false
   end
 
-  @tag bhv: "options017"
+  @tag bhv: "config010"
   test "builder sets all fields" do
     opts =
       PetstoreClient.TransportOptions.new(
@@ -386,7 +386,7 @@ defmodule PetstoreClient.TransportOptionsTest do
     assert opts.default_headers["X-Original"] == "original"
   end
 
-  @tag bhv: "options016"
+  @tag bhv: "config006"
   test "builder produces independent instances" do
     opts1 = PetstoreClient.TransportOptions.new(verify_ssl: false)
     opts2 = PetstoreClient.TransportOptions.new(verify_ssl: false)

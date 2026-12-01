@@ -288,7 +288,7 @@ void main() {
       expect(queryAuth.queryParams(), equals({'api_key': 'naïve'}));
     });
 
-    test('a client built without a token reads it from the environment', tags: ['lifecycle014'], () {
+    test('a client built without a token reads it from the environment', tags: ['authbearer010'], () {
       final fromEnvironment =
           Platform.environment[BearerAuthenticator.defaultEnvironmentVariable];
       if (fromEnvironment == null) {

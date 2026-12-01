@@ -47,7 +47,7 @@ fn builds_authorization_url_with_scopes() {
 /// The authorization URL writes a space as `%20` and encodes every character
 /// outside `-._~` in the scope and the state.
 #[test]
-/* bhv: authoauthtwoimplicit001 */
+/* bhv: authoauthtwoauthcode004 */
 fn the_implicit_authorization_url_percent_encodes_reserved_punctuation_and_keeps_tilde() {
     let auth = OAuth2ImplicitAuthenticator::new(
         "https://api.example.com",
@@ -66,7 +66,7 @@ fn the_implicit_authorization_url_percent_encodes_reserved_punctuation_and_keeps
 
 /// An empty state is left out of the authorization URL.
 #[test]
-/* bhv: authoauthtwoimplicit009 */
+/* bhv: authoauthtwoauthcode018 */
 fn omits_an_empty_state_from_the_authorization_url() {
     let auth = create_authenticator();
 
@@ -76,7 +76,7 @@ fn omits_an_empty_state_from_the_authorization_url() {
 }
 
 #[test]
-/* bhv: authoauthtwoimplicit005 */
+/* bhv: authoauthtwoauthcode007 */
 fn builds_authorization_url_with_state() {
     let auth = create_authenticator();
 
@@ -160,14 +160,14 @@ async fn an_implicit_access_token_may_contain_a_tab() {
 }
 
 #[test]
-/* bhv: authoauthtwoimplicit008 */
+/* bhv: authoauthtwoauthcode014 */
 fn get_host_returns_configured_host() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
 
 #[test]
-/* bhv: authoauthtwoimplicit010 */
+/* bhv: authbasic006 */
 fn redacts_secret() {
     let auth = create_authenticator();
     auth.set_access_token("implicit-tok").unwrap();
@@ -193,7 +193,7 @@ fn generated_scheme_wrapper_uses_its_spec_url_and_scopes() {
 /// The redacted representation shows every non-secret field and masks the
 /// access token once it is set.
 #[test]
-/* bhv: authoauthtwoimplicit011 */
+/* bhv: authoauthtwoauthcode025 */
 fn the_redacted_repr_shows_the_non_secret_fields() {
     let auth = create_authenticator();
     let before = format!("{:?}", auth);

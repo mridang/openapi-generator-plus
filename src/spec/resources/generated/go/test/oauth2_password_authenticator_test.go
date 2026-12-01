@@ -89,7 +89,7 @@ func TestOAuth2PasswordAuthenticator_SendsPasswordGrantType(t *testing.T) {
 }
 
 // The per-scheme wrapper requests the scopes its security scheme declares.
-// bhv: authoauthtwopassword012
+// bhv: authoauthtwoauthcode020
 func TestOAuth2PasswordAuthenticator_ThePasswordSchemeWrapperSendsTheSpecScopesAndUrls(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
@@ -134,7 +134,7 @@ func TestOAuth2PasswordAuthenticator_SendsUsernameAndPassword(t *testing.T) {
 	}
 }
 
-// bhv: authoauthtwopassword013
+// bhv: authoauthtwoclientcred011
 func TestOAuth2PasswordAuthenticator_SendsClientIdAndSecret(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
@@ -156,7 +156,7 @@ func TestOAuth2PasswordAuthenticator_SendsClientIdAndSecret(t *testing.T) {
 	}
 }
 
-// bhv: authoauthtwopassword011
+// bhv: authoauthtwoclientcred008
 func TestOAuth2PasswordAuthenticator_ReturnsAuthorizationBearerHeader(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
@@ -201,7 +201,7 @@ func TestOAuth2PasswordAuthenticator_UsesRefreshTokenOnSubsequentCalls(t *testin
 	}
 }
 
-// bhv: authoauthtwopassword003
+// bhv: authoauthtwoauthcode014
 func TestOAuth2PasswordAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 	t.Parallel()
 	authObj := createPasswordAuthenticator()
@@ -211,7 +211,7 @@ func TestOAuth2PasswordAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) 
 	}
 }
 
-// bhv: authoauthtwopassword007
+// bhv: authbasic006
 func TestOAuth2PasswordAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createPasswordAuthenticator()
@@ -228,7 +228,7 @@ func TestOAuth2PasswordAuthenticator_RedactsSecret(t *testing.T) {
 	}
 }
 
-// bhv: authoauthtwopassword002
+// bhv: authoauthtwoclientcred002
 func TestOAuth2PasswordAuthenticator_BasicAuthUrlEncodesClientIdAndSecret(t *testing.T) {
 	t.Parallel()
 	// Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
@@ -377,7 +377,7 @@ func TestOAuth2PasswordAuthenticator_ThePasswordWrapperSendsTheFirstGrantToTheTo
 // RFC 6749 §2.3.1 form-urlencoding, in the token body and in the Basic header:
 // exactly `-._~` stays literal, and `*`, `!`, `'`, `(` and `)` are
 // percent-encoded.
-// bhv: authoauthtwopassword001
+// bhv: authoauthtwoclientcred001
 func TestOAuth2PasswordAuthenticator_BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation(t *testing.T) {
 	t.Parallel()
 	const (
@@ -419,7 +419,7 @@ func TestOAuth2PasswordAuthenticator_BasicAuthKeepsTheUnreservedTildeLiteralAndP
 
 // The token body keeps the unreserved marks literal and percent-encodes the
 // sub-delimiters of the client id and secret.
-// bhv: authoauthtwopassword005
+// bhv: authoauthtwoclientcred006
 func TestOAuth2PasswordAuthenticator_ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{responses: []fakePasswordResponse{
@@ -462,7 +462,7 @@ func TestOAuth2PasswordAuthenticator_SendsScopesWithSpacesAsPlusInTheTokenBody(t
 }
 
 // The printed form shows the non-secret fields and masks only the secrets.
-// bhv: authoauthtwopassword018
+// bhv: authoauthtwoauthcode025
 func TestOAuth2PasswordAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
 	t.Parallel()
 	repr := createPasswordAuthenticator().String()

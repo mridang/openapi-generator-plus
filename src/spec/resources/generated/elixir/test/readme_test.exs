@@ -25,7 +25,7 @@ defmodule PetstoreClient.ReadmeTest do
     |> Enum.map(fn [_, info, body] -> {info, body} end)
   end
 
-  @tag bhv: "langelixir094"
+  @tag bhv: "langswift086"
   test "a generated SDK ships a quickstart example that builds a client and calls one operation" do
     quickstart = File.read!("examples/quickstart.ex")
 
@@ -34,7 +34,7 @@ defmodule PetstoreClient.ReadmeTest do
     assert quickstart =~ "PetstoreClient.Client.close(client)"
   end
 
-  @tag bhv: "langelixir095"
+  @tag bhv: "langswift087"
   test "the quickstart reads the host and token from the environment and holds no literal credential" do
     quickstart = File.read!("examples/quickstart.ex")
     readme = File.read!("README.md")
@@ -47,7 +47,7 @@ defmodule PetstoreClient.ReadmeTest do
     refute quickstart =~ "your-token"
   end
 
-  @tag bhv: "langelixir096"
+  @tag bhv: "langswift088"
   test "the README usage fence and the quickstart hold the same statements line for line" do
     quickstart = File.read!("examples/quickstart.ex")
     [_, rest] = String.split(File.read!("README.md"), "\n## Usage\n", parts: 2)
@@ -64,14 +64,14 @@ defmodule PetstoreClient.ReadmeTest do
     end)
   end
 
-  @tag bhv: "langelixir097"
+  @tag bhv: "langswift089"
   test "every fence in the README and SKILLS tagged with the SDK language declares its kind" do
     for name <- ["README.md", "SKILLS.md"], {info, _} <- elixir_fences(File.read!(name)) do
       assert info in ["elixir file", "elixir statements"], "#{name}: #{info}"
     end
   end
 
-  @tag bhv: "langelixir098"
+  @tag bhv: "langswift090"
   test "no fence tagged with the SDK language holds a placeholder line" do
     for name <- ["README.md", "SKILLS.md"],
         {_, body} <- elixir_fences(File.read!(name)),
@@ -87,7 +87,7 @@ defmodule PetstoreClient.ReadmeTest do
     end
   end
 
-  @tag bhv: "langelixir099"
+  @tag bhv: "langswift091"
   test "the SDK Makefile has an examples target that builds every file under examples" do
     makefile = File.read!("Makefile")
 

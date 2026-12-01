@@ -45220,9 +45220,9 @@
    "sut": "oauth2clientcredentialsauthenticator",
    "subject": "assert auth.scopes |> Enum.map(&(&1 |> String.split(\":\") |> List.last())) |> Enum.sort() ==",
    "recommendation": "possible-duplicate-verify-then-delete",
-   "reason": "near-duplicate of catalogue test authoauthtwopassword012 (bhv authoauthtwopassword 012 scheme authenticator keeps the ) in the same language, score 0.75; confirm by diffing assertions",
+   "reason": "near-duplicate of catalogue test authoauthtwoauthcode020 (bhv authoauthtwopassword 012 scheme authenticator keeps the ) in the same language, score 0.75; confirm by diffing assertions",
    "nearest_catalogue_score": 0.75,
-   "nearest_catalogue_id": "authoauthtwopassword012"
+   "nearest_catalogue_id": "authoauthtwoauthcode020"
   },
   {
    "lang": "elixir",
@@ -47620,9 +47620,9 @@
    "sut": "objectserializer",
    "subject": "assertEquals(\"true\", serializer.stringify(true))",
    "recommendation": "possible-duplicate-verify-then-delete",
-   "reason": "near-duplicate of catalogue test serializationparam021 (bhvSerializationparam021 boolean true returns true) in the same language, score 0.73; confirm by diffing assertions",
+   "reason": "near-duplicate of catalogue test serializationobject028 (bhvSerializationparam021 boolean true returns true) in the same language, score 0.73; confirm by diffing assertions",
    "nearest_catalogue_score": 0.73,
-   "nearest_catalogue_id": "serializationparam021"
+   "nearest_catalogue_id": "serializationobject028"
   },
   {
    "lang": "kotlin",
@@ -47632,9 +47632,9 @@
    "sut": "objectserializer",
    "subject": "assertEquals(\"false\", serializer.stringify(false))",
    "recommendation": "possible-duplicate-verify-then-delete",
-   "reason": "near-duplicate of catalogue test serializationparam019 (bhvSerializationparam019 boolean false returns false) in the same language, score 0.74; confirm by diffing assertions",
+   "reason": "near-duplicate of catalogue test serializationobject027 (bhvSerializationparam019 boolean false returns false) in the same language, score 0.74; confirm by diffing assertions",
    "nearest_catalogue_score": 0.74,
-   "nearest_catalogue_id": "serializationparam019"
+   "nearest_catalogue_id": "serializationobject027"
   },
   {
    "lang": "kotlin",

@@ -206,7 +206,7 @@ describe Petstore::Client::ObjectSerializer do
     # already accepts it), so the round-trip is lossless to the millisecond.
     # Milliseconds (3 digits) are the cross-SDK common denominator. This
     # guards against a whole-second-truncating encoder format.
-    # bhv: serializationobject046
+    # bhv: serializationobject045
     it 'date time serialization preserves sub second precision' do
       original = Time.parse('2020-01-02T03:04:05.123Z')
       model = Petstore::Client::Models::PhotoMetadata.new(taken_at: original)
@@ -591,7 +591,7 @@ describe Petstore::Client::ObjectSerializer do
       _(Petstore::Client::ObjectSerializer.to_path_value(nil)).must_equal('')
     end
 
-    # bhv: serializationobject141
+    # bhv: serializationobject139
     it 'returns the string for a string value for a path value' do
       _(Petstore::Client::ObjectSerializer.to_path_value('hello')).must_equal('hello')
     end
@@ -607,7 +607,7 @@ describe Petstore::Client::ObjectSerializer do
       _(Petstore::Client::ObjectSerializer.to_path_value(42)).must_equal('42')
     end
 
-    # bhv: serializationobject043
+    # bhv: serializationobject041
     it 'converts true to the text true for a path value' do
       _(Petstore::Client::ObjectSerializer.to_path_value(true)).must_equal('true')
     end
@@ -629,7 +629,7 @@ describe Petstore::Client::ObjectSerializer do
       _(Petstore::Client::ObjectSerializer.to_query_value('hello')).must_equal('hello')
     end
 
-    # bhv: serializationobject037
+    # bhv: serializationobject036
     it 'converts integer to string for a query value' do
       _(Petstore::Client::ObjectSerializer.to_query_value(42)).must_equal('42')
     end
@@ -639,7 +639,7 @@ describe Petstore::Client::ObjectSerializer do
       _(Petstore::Client::ObjectSerializer.to_query_value(true)).must_equal('true')
     end
 
-    # bhv: serializationobject034
+    # bhv: serializationobject033
     it 'converts false to the text false for a query value' do
       _(Petstore::Client::ObjectSerializer.to_query_value(false)).must_equal('false')
     end
@@ -696,17 +696,17 @@ describe Petstore::Client::ObjectSerializer do
   end
 
   describe '.to_header_value' do
-    # bhv: serializationobject131
+    # bhv: serializationobject130
     it 'returns empty string for nil for a header value' do
       _(Petstore::Client::ObjectSerializer.to_header_value(nil)).must_equal('')
     end
 
-    # bhv: serializationobject142
+    # bhv: serializationobject139
     it 'returns the string for a string value for a header value' do
       _(Petstore::Client::ObjectSerializer.to_header_value('hello')).must_equal('hello')
     end
 
-    # bhv: serializationobject038
+    # bhv: serializationobject036
     it 'converts integer to string for a header value' do
       _(Petstore::Client::ObjectSerializer.to_header_value(42)).must_equal('42')
     end
@@ -723,44 +723,44 @@ describe Petstore::Client::ObjectSerializer do
   end
 
   describe '.to_form_value' do
-    # bhv: serializationobject132
+    # bhv: serializationobject130
     it 'returns empty string for nil for a form value' do
       _(Petstore::Client::ObjectSerializer.to_form_value(nil)).must_equal('')
     end
 
-    # bhv: serializationobject140
+    # bhv: serializationobject139
     it 'returns the string for a string value for a form value' do
       _(Petstore::Client::ObjectSerializer.to_form_value('hello')).must_equal('hello')
     end
 
-    # bhv: serializationobject039
+    # bhv: serializationobject036
     it 'converts integer to string for a form value' do
       _(Petstore::Client::ObjectSerializer.to_form_value(42)).must_equal('42')
     end
 
-    # bhv: serializationobject042
+    # bhv: serializationobject041
     it 'converts true to the text true for a form value' do
       _(Petstore::Client::ObjectSerializer.to_form_value(true)).must_equal('true')
     end
 
-    # bhv: serializationobject035
+    # bhv: serializationobject033
     it 'converts false to the text false for a form value' do
       _(Petstore::Client::ObjectSerializer.to_form_value(false)).must_equal('false')
     end
   end
 
   describe '.to_cookie_value' do
-    # bhv: serializationobject133
+    # bhv: serializationobject130
     it 'returns empty string for nil for a cookie value' do
       _(Petstore::Client::ObjectSerializer.to_cookie_value(nil)).must_equal('')
     end
 
-    # bhv: serializationobject143
+    # bhv: serializationobject139
     it 'returns the string for a string value for a cookie value' do
       _(Petstore::Client::ObjectSerializer.to_cookie_value('hello')).must_equal('hello')
     end
 
-    # bhv: serializationobject040
+    # bhv: serializationobject036
     it 'converts integer to string for a cookie value' do
       _(Petstore::Client::ObjectSerializer.to_cookie_value(42)).must_equal('42')
     end

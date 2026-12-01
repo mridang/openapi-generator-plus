@@ -97,7 +97,7 @@ import Testing
     #expect(url.hasPrefix("https://auth.example.com/authorize?"))
   }
 
-  // bhv: authoauthtwoimplicit005
+  // bhv: authoauthtwoauthcode007
   @Test("builds authorization url with state")
   func testBuildsAuthorizationUrlWithState() throws {
     let auth = createAuthenticator()
@@ -109,7 +109,7 @@ import Testing
 
   /* RFC 3986 unreserved set: the tilde stays literal, while * ! ' ( ) are
    * percent-encoded in the client id and the state alike. */
-  // bhv: authoauthtwoimplicit001
+  // bhv: authoauthtwoauthcode004
   @Test("the implicit authorization URL percent encodes reserved punctuation and keeps tilde")
   func testTheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde() throws {
     let auth = OAuth2ImplicitAuthenticator(
@@ -125,7 +125,7 @@ import Testing
   }
 
   /* An empty state is left out of the authorize URL altogether. */
-  // bhv: authoauthtwoimplicit009
+  // bhv: authoauthtwoauthcode018
   @Test("omits an empty state from the authorization url")
   func testOmitsAnEmptyStateFromTheAuthorizationUrl() throws {
     let auth = createAuthenticator()
@@ -208,7 +208,7 @@ import Testing
       message == "Access token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
   }
 
-  // bhv: authoauthtwoimplicit008
+  // bhv: authoauthtwoauthcode014
   @Test("get host returns configured host")
   func testGetHostReturnsConfiguredHost() {
     let auth = createAuthenticator()
@@ -216,7 +216,7 @@ import Testing
     #expect(auth.host() == "https://api.example.com")
   }
 
-  // bhv: authoauthtwoimplicit010
+  // bhv: authbasic006
   @Test("redacts secret")
   func testRedactsSecret() async throws {
     let auth = createAuthenticator()
@@ -266,7 +266,7 @@ import Testing
     #expect(items.first { $0.name == "client_id" }?.value == "cid")
   }
 
-  // bhv: authoauthtwoimplicit011
+  // bhv: authoauthtwoauthcode025
   @Test("the redacted repr shows the non secret fields")
   func testTheRedactedReprShowsTheNonSecretFields() {
     let auth = OAuth2ImplicitAuthenticator(

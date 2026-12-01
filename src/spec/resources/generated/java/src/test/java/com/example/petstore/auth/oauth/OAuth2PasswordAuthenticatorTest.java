@@ -83,7 +83,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword013")
+  @Tag("authoauthtwoclientcred011")
   @DisplayName("sends client id and secret")
   void sendsClientIdAndSecret() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
@@ -106,7 +106,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword011")
+  @Tag("authoauthtwoclientcred008")
   @DisplayName("returns authorization bearer header")
   void returnsAuthorizationBearerHeader() {
     ApiClient client =
@@ -316,7 +316,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword003")
+  @Tag("authoauthtwoauthcode014")
   @DisplayName("get host returns configured host")
   void getHostReturnsConfiguredHost() {
     OAuth2PasswordAuthenticator auth = createAuthenticator();
@@ -325,7 +325,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword002")
+  @Tag("authoauthtwoclientcred002")
   @DisplayName("basic auth url encodes client id and secret")
   void basicAuthUrlEncodesClientIdAndSecret() {
     // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
@@ -467,7 +467,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword012")
+  @Tag("authoauthtwoauthcode020")
   @DisplayName("the password scheme wrapper sends the spec scopes and urls")
   void thePasswordSchemeWrapperSendsTheSpecScopesAndUrls() {
     List<String> urls = new java.util.ArrayList<>();
@@ -501,7 +501,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword001")
+  @Tag("authoauthtwoclientcred001")
   @DisplayName(
       "basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation")
   void basicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation() {
@@ -562,7 +562,7 @@ class OAuth2PasswordAuthenticatorTest {
    * resource-owner password may appear, and a {@code ***} redaction marker must be present.
    */
   @Test
-  @Tag("authoauthtwopassword007")
+  @Tag("authbasic006")
   @DisplayName("redacts secret")
   void redactsSecret() {
     OAuth2PasswordAuthenticator auth = createAuthenticator();
@@ -581,7 +581,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword005")
+  @Tag("authoauthtwoclientcred006")
   @DisplayName(
       "the password token body keeps tilde literal and percent encodes reserved punctuation")
   void thePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
@@ -633,7 +633,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwopassword018")
+  @Tag("authoauthtwoauthcode025")
   @DisplayName("the redacted repr shows the non secret fields")
   void theRedactedReprShowsTheNonSecretFields() {
     String repr = createAuthenticator().toString();

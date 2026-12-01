@@ -247,7 +247,7 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
-        @Tag("transport038")
+        @Tag("transport007")
         @DisplayName("sends a different request id with every request")
         fun sendsADifferentRequestIdWithEveryRequest() {
             val ids = mutableListOf<String?>()
@@ -934,7 +934,7 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
-        @Tag("transport039")
+        @Tag("transport010")
         @DisplayName("sends the transport default headers to the server")
         fun sendsTheTransportDefaultHeadersToTheServer() {
             var capturedCustomHeader: String? = null

@@ -92,7 +92,7 @@ import Testing
     #expect(bodyString.contains("password=testpass"))
   }
 
-  // bhv: authoauthtwopassword013
+  // bhv: authoauthtwoclientcred011
   @Test("sends client id and secret")
   func testSendsClientIdAndSecret() async throws {
     let client = MockApiClient()
@@ -108,7 +108,7 @@ import Testing
     #expect(bodyString.contains("client_secret=my-client-secret"))
   }
 
-  // bhv: authoauthtwopassword011
+  // bhv: authoauthtwoclientcred008
   @Test("returns authorization bearer header")
   func testReturnsAuthorizationBearerHeader() async throws {
     let client = MockApiClient()
@@ -287,7 +287,7 @@ import Testing
    * in the Basic credentials, and * ! ' ( ) are percent-encoded. */
   /* The token request body keeps ~ literal and percent-encodes the sub-delimiters
    * of the client credentials. */
-  // bhv: authoauthtwopassword005
+  // bhv: authoauthtwoclientcred006
   @Test("the password token body keeps tilde literal and percent encodes reserved punctuation")
   func testThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() async throws
   {
@@ -311,7 +311,7 @@ import Testing
     #expect(body.contains("client_secret=secret~%2A%21%27%28%29"))
   }
 
-  // bhv: authoauthtwopassword001
+  // bhv: authoauthtwoclientcred001
   @Test("basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation")
   func testBasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     async throws
@@ -338,7 +338,7 @@ import Testing
     #expect(decoded == "id~%2A%21%27%28%29:sec+ret~%2A%21%27%28%29")
   }
 
-  // bhv: authoauthtwopassword003
+  // bhv: authoauthtwoauthcode014
   @Test("get host returns configured host")
   func testGetHostReturnsConfiguredHost() {
     let auth = createAuthenticator()
@@ -346,7 +346,7 @@ import Testing
     #expect(auth.host() == "https://api.example.com")
   }
 
-  // bhv: authoauthtwopassword002
+  // bhv: authoauthtwoclientcred002
   @Test("basic auth url encodes client id and secret")
   func testBasicAuthUrlEncodesClientIdAndSecret() async throws {
     // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
@@ -378,7 +378,7 @@ import Testing
     #expect(decoded == "id%2Bwith%2Fspecial:secret%26with%3Dstuff")
   }
 
-  // bhv: authoauthtwopassword007
+  // bhv: authbasic006
   @Test("redacts secret")
   func testRedactsSecret() async {
     let auth = createAuthenticator()
@@ -402,7 +402,7 @@ import Testing
   }
 
   /* The redacted description names the non-secret fields. */
-  // bhv: authoauthtwopassword018
+  // bhv: authoauthtwoauthcode025
   @Test("the redacted repr shows the non secret fields")
   func testTheRedactedReprShowsTheNonSecretFields() {
     let description = String(describing: createAuthenticator())
@@ -556,7 +556,7 @@ import Testing
 
   /* The password securityScheme's wrapper carries the spec's token and
    * refresh URLs and scopes and masks both secrets. */
-  // bhv: authoauthtwopassword012
+  // bhv: authoauthtwoauthcode020
   @Test("the password scheme wrapper sends the spec scopes and urls")
   func testThePasswordSchemeWrapperSendsTheSpecScopesAndUrls() throws {
     let auth = try LegacyAuthPasswordAuthenticator(

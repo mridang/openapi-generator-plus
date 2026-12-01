@@ -190,7 +190,7 @@ func goFences(text string) (infos []string, bodies [][]string) {
 	return infos, bodies
 }
 
-// bhv: langgo127
+// bhv: langswift086
 func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation(t *testing.T) {
 	t.Parallel()
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
@@ -204,7 +204,7 @@ func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCall
 	}
 }
 
-// bhv: langgo128
+// bhv: langswift087
 func TestQuickstart_TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential(t *testing.T) {
 	t.Parallel()
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
@@ -222,7 +222,7 @@ func TestQuickstart_TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsN
 	}
 }
 
-// bhv: langgo129
+// bhv: langswift088
 func TestReadme_TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
@@ -256,7 +256,7 @@ func TestReadme_TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForL
 	}
 }
 
-// bhv: langgo130
+// bhv: langswift089
 func TestFences_EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"../README.md", "../SKILLS.md"} {
@@ -269,7 +269,7 @@ func TestFences_EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresIt
 	}
 }
 
-// bhv: langgo131
+// bhv: langswift090
 func TestFences_NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"../README.md", "../SKILLS.md"} {
@@ -287,7 +287,7 @@ func TestFences_NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine(t *testing.
 	}
 }
 
-// bhv: langgo132
+// bhv: langswift091
 func TestMakefile_TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples(t *testing.T) {
 	t.Parallel()
 	makefile := readSourceFile(t, "../Makefile")

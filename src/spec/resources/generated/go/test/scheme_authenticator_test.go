@@ -1846,7 +1846,7 @@ func TestSchemeAuthenticator_ApiKeyHeaderAuthenticatorAnExplicitKeyWinsOverTheEn
 	schemeApiKeyHeaderAuthenticatorPrefersTheArguments(t)
 }
 
-// bhv: langgo117
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstOfItsKindPrefersTheArguments(t *testing.T) {
 
 	t.Run("AdminBasicAuthenticator", schemeAdminBasicAuthenticatorPrefersTheArguments)
@@ -1882,7 +1882,7 @@ func TestSchemeAuthenticator_AdminBasicAuthenticatorACredentialPassedExplicitlyW
 	schemeAdminBasicAuthenticatorPrefersTheArguments(t)
 }
 
-// bhv: langgo118
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstEnvironmentSchemePrefersTheArguments(t *testing.T) {
 
 	t.Run("PetStoreBasicAuthenticator", schemePetStoreBasicAuthenticatorPrefersTheArguments)
@@ -1927,7 +1927,7 @@ func TestSchemeAuthenticator_AdminBasicAuthenticatorAnEmptyOrUnsetEnvironmentVar
 	schemeAdminBasicAuthenticatorEmptyVariableIsUnset(t)
 }
 
-// bhv: langgo119
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorTreatsAnEmptyVariableAsUnset(t *testing.T) {
 
 	t.Run("ArchiveDigestAuthenticator", schemeArchiveDigestAuthenticatorEmptyVariableIsUnset)
@@ -1998,7 +1998,7 @@ func TestSchemeAuthenticator_ApiKeyHeaderAuthenticatorGeneratedAPIKeySchemeWrapp
 	}
 }
 
-// bhv: langgo120
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorRejectsAnEmptyKey(t *testing.T) {
 
 	t.Run("InternalApiKeyAuthenticator", schemeInternalApiKeyAuthenticatorRejectsAnEmptyKey)
@@ -2046,7 +2046,7 @@ func TestSchemeAuthenticator_SsoAuthAuthenticator_FailsNamingAVariableThatIsEmpt
 	schemeSsoAuthAuthenticatorFailsNamingVariable(t)
 }
 
-// bhv: langgo121
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingAVariableThatIsEmptyOrUnset(t *testing.T) {
 
 	t.Run("ArchiveDigestAuthenticator", schemeArchiveDigestAuthenticatorFailsNamingVariable)
@@ -2099,7 +2099,7 @@ func TestSchemeAuthenticator_BrowserAuthImplicitAuthenticator_FailsNamingAVariab
 	schemeBrowserAuthImplicitAuthenticatorFailsByIdentifier(t)
 }
 
-// bhv: langgo122
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingItsIdentifierVariable(t *testing.T) {
 
 	t.Run("PetStoreBasicAuthenticator", schemePetStoreBasicAuthenticatorFailsByIdentifier)
@@ -2129,7 +2129,7 @@ func TestSchemeAuthenticator_PetStoreBearerAuthenticatorAnEmptyBearerSchemeEnvir
 	schemePetStoreBearerAuthenticatorFailsByMode(t)
 }
 
-// bhv: langgo123
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingTheVariableOfItsMode(t *testing.T) {
 
 	t.Run("PetStoreBasicAuthenticator", schemePetStoreBasicAuthenticatorFailsByMode)
@@ -2238,7 +2238,7 @@ func TestSchemeAuthenticator_ServiceTokenAuthenticatorTheEnvironmentVariableIsRe
 	schemeServiceTokenAuthenticatorReadsTheEnvironmentOnce(t)
 }
 
-// bhv: langgo124
+// bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsTheEnvironmentOnce(t *testing.T) {
 
 	t.Run("PetStoreBearerAuthenticator", schemePetStoreBearerAuthenticatorReadsTheEnvironmentOnce)
@@ -2259,7 +2259,7 @@ func TestSchemeAuthenticator_PetStoreBearerAuthenticator_WithProviderRejectsANil
 	}
 }
 
-// bhv: langgo125
+// bhv: langgo116
 func TestSchemeAuthenticator_ServiceTokenAuthenticator_WithProviderRejectsANilProvider(t *testing.T) {
 	a, err := auth.NewServiceTokenAuthenticatorWithProvider(schemeHost, nil)
 

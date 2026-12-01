@@ -788,7 +788,7 @@ void main() {
 
     test(
       'a generated SDK ships a quickstart example that builds a client and calls one operation',
-      tags: ['langdart087'],
+      tags: ['langswift086'],
       () {
         expect(
           quickstart,
@@ -805,7 +805,7 @@ void main() {
 
     test(
       'the quickstart reads the host and token from the environment and holds no literal credential',
-      tags: ['langdart088'],
+      tags: ['langswift087'],
       () {
         final readme = rootFile('README.md');
 
@@ -822,7 +822,7 @@ void main() {
 
     test(
       'the README usage fence and the quickstart hold the same statements line for line',
-      tags: ['langdart089'],
+      tags: ['langswift088'],
       () {
         final readme = rootFile('README.md');
         final usage = readme.substring(readme.indexOf('\n## Usage\n'));
@@ -844,7 +844,7 @@ void main() {
 
     test(
       'every fence in the README and SKILLS tagged with the SDK language declares its kind',
-      tags: ['langdart090'],
+      tags: ['langswift089'],
       () {
         for (final name in ['README.md', 'SKILLS.md']) {
           final fences = dartFences(rootFile(name));
@@ -864,7 +864,7 @@ void main() {
 
     test(
       'no fence tagged with the SDK language holds a placeholder line',
-      tags: ['langdart091'],
+      tags: ['langswift090'],
       () {
         final models = <String>{
           for (final file in Directory(
@@ -902,7 +902,7 @@ void main() {
 
     test(
       'the SDK Makefile has an examples target that builds every file under examples',
-      tags: ['langdart092'],
+      tags: ['langswift091'],
       () {
         final makefile = rootFile('Makefile');
 

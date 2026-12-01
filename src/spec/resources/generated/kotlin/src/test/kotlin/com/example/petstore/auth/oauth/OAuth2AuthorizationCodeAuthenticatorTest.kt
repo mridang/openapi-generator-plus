@@ -461,7 +461,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @Tag("authoauthtwoauthcode019")
+    @Tag("authbasic006")
     @DisplayName("redacts secret")
     fun redactsSecret() {
         val auth = createAuthenticator()

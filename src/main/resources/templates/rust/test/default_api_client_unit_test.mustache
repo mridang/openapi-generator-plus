@@ -875,7 +875,7 @@ async fn leaves_proxy_auth_header_null_when_no_proxy_configured() {
 }
 
 #[tokio::test]
-/* bhv: transport039 */
+/* bhv: transport010 */
 async fn sends_the_transport_default_headers_to_the_server() {
     let base_url = start_echo_server();
 
@@ -915,7 +915,7 @@ async fn caller_headers_override_defaults() {
 }
 
 #[tokio::test]
-/* bhv: transport038 */
+/* bhv: transport007 */
 async fn sends_a_different_request_id_with_every_request() {
     let (base_url, captured_ids) = start_request_id_capture_server(2);
 

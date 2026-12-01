@@ -411,7 +411,7 @@ import Testing
     #expect(url.filter { $0 == "?" }.count == 1)
   }
 
-  // bhv: authoauthtwoauthcode019
+  // bhv: authbasic006
   @Test("redacts secret")
   func testRedactsSecret() async {
     let auth = createAuthenticator()

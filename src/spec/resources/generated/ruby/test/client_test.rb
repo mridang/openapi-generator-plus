@@ -54,7 +54,7 @@ describe 'Client' do
     _(client).wont_be_nil
   end
 
-  # bhv: lifecycle014
+  # bhv: authbearer010
   it 'a client built without a token reads it from the environment' do
     prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
     variable = "#{prefix}_TOKEN"
@@ -372,7 +372,7 @@ describe 'Client' do
     client.instance_variables.map { |name| client.instance_variable_get(name) }.grep(Petstore::Client::Api::BaseApi)
   end
 
-  # bhv: langruby025
+  # bhv: langrust086
   it 'the call hook reaches every API group of the client' do
     hook = RecordingCallHook.new
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')

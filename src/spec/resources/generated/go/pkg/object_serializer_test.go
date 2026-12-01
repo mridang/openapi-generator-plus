@@ -1029,7 +1029,7 @@ func TestObjectSerializer_RequiredNullablePropertyKeepsAnExplicitNullAndWritesTh
 	}
 }
 
-// bhv: serializationobject130
+// bhv: serializationobject136
 func TestObjectSerializer_DeserializingEmptyDataReturnsNothing(t *testing.T) {
 	t.Parallel()
 	var result map[string]any
@@ -1060,7 +1060,7 @@ func TestObjectSerializer_ObjectSerializerSerializeInvalidType(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject141
+// bhv: serializationobject139
 func TestObjectSerializer_ReturnsTheStringForAStringValueForAPathValue(t *testing.T) {
 	t.Parallel()
 	result := toPathValue("hello")
@@ -1182,7 +1182,7 @@ func TestObjectSerializer_ReturnsListAsIsForMulti(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject037
+// bhv: serializationobject036
 func TestObjectSerializer_ConvertsIntegerToStringForAQueryValue(t *testing.T) {
 	t.Parallel()
 	result := toQueryValue(42, "")
@@ -1218,7 +1218,7 @@ func TestObjectSerializer_ReturnsNilForNil(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject142
+// bhv: serializationobject139
 func TestObjectSerializer_ReturnsTheStringForAStringValueForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := toHeaderValue("hello")
@@ -1236,7 +1236,7 @@ func TestObjectSerializer_AHeaderValueForAListOfStringsIsJoinedWithCommas(t *tes
 	}
 }
 
-// bhv: serializationobject038
+// bhv: serializationobject036
 func TestObjectSerializer_ConvertsIntegerToStringForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := toHeaderValue(42)
@@ -1245,7 +1245,7 @@ func TestObjectSerializer_ConvertsIntegerToStringForAHeaderValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject131
+// bhv: serializationobject130
 func TestObjectSerializer_ReturnsEmptyStringForNilForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := toHeaderValue(nil)
@@ -1254,7 +1254,7 @@ func TestObjectSerializer_ReturnsEmptyStringForNilForAHeaderValue(t *testing.T) 
 	}
 }
 
-// bhv: serializationobject143
+// bhv: serializationobject139
 func TestObjectSerializer_ReturnsTheStringForAStringValueForACookieValue(t *testing.T) {
 	t.Parallel()
 	result := toCookieValue("hello")
@@ -1263,7 +1263,7 @@ func TestObjectSerializer_ReturnsTheStringForAStringValueForACookieValue(t *test
 	}
 }
 
-// bhv: serializationobject133
+// bhv: serializationobject130
 func TestObjectSerializer_ReturnsEmptyStringForNilForACookieValue(t *testing.T) {
 	t.Parallel()
 	result := toCookieValue(nil)
@@ -1272,7 +1272,7 @@ func TestObjectSerializer_ReturnsEmptyStringForNilForACookieValue(t *testing.T) 
 	}
 }
 
-// bhv: serializationobject040
+// bhv: serializationobject036
 func TestObjectSerializer_ConvertsIntegerToStringForACookieValue(t *testing.T) {
 	t.Parallel()
 	result := toCookieValue(42)
@@ -1281,7 +1281,7 @@ func TestObjectSerializer_ConvertsIntegerToStringForACookieValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject140
+// bhv: serializationobject139
 func TestObjectSerializer_ReturnsTheStringForAStringValueForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := toFormValue("hello")
@@ -1299,7 +1299,7 @@ func TestObjectSerializer_ToFormValueNull(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject042
+// bhv: serializationobject041
 func TestObjectSerializer_ConvertsTrueToTheTextTrueForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := toFormValue(true)
@@ -1308,7 +1308,7 @@ func TestObjectSerializer_ConvertsTrueToTheTextTrueForAFormValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject035
+// bhv: serializationobject033
 func TestObjectSerializer_ConvertsFalseToTheTextFalseForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := toFormValue(false)
@@ -1397,7 +1397,7 @@ func TestObjectSerializer_ObjectSerializerStringifyTime(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam062
+// bhv: serializationobject110
 func TestObjectSerializer_ANullValueIsStringifiedAsAnEmptyString(t *testing.T) {
 	t.Parallel()
 	result := stringify(nil)
@@ -3412,7 +3412,7 @@ func TestObjectSerializer_ObjectSerializerLooksLikeJsondocument(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject039
+// bhv: serializationobject036
 func TestObjectSerializer_ConvertsIntegerToStringForEveryLocation(t *testing.T) {
 	t.Parallel()
 	for name, got := range map[string]any{
@@ -3443,7 +3443,7 @@ func TestObjectSerializer_ConvertsTrueToTheTextTrueForEveryLocation(t *testing.T
 	}
 }
 
-// bhv: serializationobject034
+// bhv: serializationobject033
 func TestObjectSerializer_ConvertsFalseToTheTextFalseForEveryLocation(t *testing.T) {
 	t.Parallel()
 	for name, got := range map[string]any{
@@ -3498,7 +3498,7 @@ func TestObjectSerializer_NullReturnsEmptyStringWhenStringified(t *testing.T) {
 	}
 }
 
-// bhv: serializationobject132
+// bhv: serializationobject130
 func TestObjectSerializer_ReturnsEmptyStringForNilForEveryLocation(t *testing.T) {
 	t.Parallel()
 	for name, got := range map[string]string{
@@ -3533,7 +3533,7 @@ func TestObjectSerializer_ObjectSerializerDateTimeReturnsIso8601String(t *testin
 	}
 }
 
-// bhv: serializationobject046
+// bhv: serializationobject045
 func TestObjectSerializer_DateTimeSerializationPreservesSubSecondPrecision(t *testing.T) {
 	t.Parallel()
 	ts := time.Date(2024, 1, 1, 12, 30, 45, 123000000, time.UTC)
@@ -3803,7 +3803,7 @@ func TestObjectSerializer_ConvertsFalseToTheTextFalseWhenStringified(t *testing.
 }
 
 // Converting a bool to a string gives the lower-case word true.
-// bhv: serializationobject043
+// bhv: serializationobject041
 func TestObjectSerializer_ConvertsTrueToTheTextTrueWhenStringified(t *testing.T) {
 	t.Parallel()
 	if got := stringify(true); got != "true" {

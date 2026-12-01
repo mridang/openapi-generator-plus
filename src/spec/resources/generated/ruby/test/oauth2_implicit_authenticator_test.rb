@@ -51,13 +51,13 @@ describe Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator do
     _(url).must_include 'scope=read%20write'
   end
 
-  # bhv: authoauthtwoimplicit005
+  # bhv: authoauthtwoauthcode007
   it 'builds authorization url with state' do
     url = auth.build_authorization_url('csrf_state_456')
     _(url).must_include 'state=csrf_state_456'
   end
 
-  # bhv: authoauthtwoimplicit009
+  # bhv: authoauthtwoauthcode018
   it 'omits an empty state from the authorization url' do
     url = auth.build_authorization_url('')
     _(url).wont_include 'state'
@@ -87,12 +87,12 @@ describe Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator do
     _(err.message).must_include 'Must set the access token before making API requests'
   end
 
-  # bhv: authoauthtwoimplicit008
+  # bhv: authoauthtwoauthcode014
   it 'get host returns configured host' do
     _(auth.host).must_equal 'https://api.example.com'
   end
 
-  # bhv: authoauthtwoimplicit010
+  # bhv: authbasic006
   it 'redacts secret' do
     auth = Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator.new(
       'https://api.example.com',
@@ -119,7 +119,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator do
     _(auth.auth_headers['Authorization']).must_equal "Bearer abc\tdef"
   end
 
-  # bhv: authoauthtwoimplicit001
+  # bhv: authoauthtwoauthcode004
   it 'the implicit authorization URL percent encodes reserved punctuation and keeps tilde' do
     url = auth.build_authorization_url("state~*!'()")
     _(url).must_include 'state=state~%2A%21%27%28%29'
@@ -135,7 +135,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator do
     end
   end
 
-  # bhv: authoauthtwoimplicit011
+  # bhv: authoauthtwoauthcode025
   it 'the redacted repr shows the non secret fields' do
     auth.access_token = 'leaky_token'
     _(auth.inspect).must_equal(

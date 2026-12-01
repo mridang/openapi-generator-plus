@@ -113,7 +113,7 @@ func TestOAuth2ImplicitAuthenticator_GeneratedSchemeWrapperUsesItsSpecUrlAndScop
 	}
 }
 
-// bhv: authoauthtwoimplicit005
+// bhv: authoauthtwoauthcode007
 func TestOAuth2ImplicitAuthenticator_BuildsAuthorizationUrlWithState(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
@@ -206,7 +206,7 @@ func TestOAuth2ImplicitAuthenticator_ThrowsWhenAccessTokenSetToEmpty(t *testing.
 	}
 }
 
-// bhv: authoauthtwoimplicit010
+// bhv: authbasic006
 func TestOAuth2ImplicitAuthenticator_RedactsSecret(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
@@ -223,7 +223,7 @@ func TestOAuth2ImplicitAuthenticator_RedactsSecret(t *testing.T) {
 	}
 }
 
-// bhv: authoauthtwoimplicit008
+// bhv: authoauthtwoauthcode014
 func TestOAuth2ImplicitAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
@@ -250,7 +250,7 @@ func TestOAuth2ImplicitAuthenticator_Oauth2ImplicitAuthenticatorAuthorizeUrlEnco
 
 // Exactly `-._~` stays literal in the authorize URL's client_id, scope and
 // state, and `*`, `!`, `'`, `(` and `)` are percent-encoded.
-// bhv: authoauthtwoimplicit001
+// bhv: authoauthtwoauthcode004
 func TestOAuth2ImplicitAuthenticator_TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde(t *testing.T) {
 	t.Parallel()
 	authObj := oauth.NewOAuth2ImplicitAuthenticator(
@@ -274,7 +274,7 @@ func TestOAuth2ImplicitAuthenticator_TheImplicitAuthorizationURLPercentEncodesRe
 }
 
 // An empty state is left out of the authorization URL.
-// bhv: authoauthtwoimplicit009
+// bhv: authoauthtwoauthcode018
 func TestOAuth2ImplicitAuthenticator_OmitsAnEmptyStateFromTheAuthorizationUrl(t *testing.T) {
 	t.Parallel()
 	auth := createImplicitAuthenticator()
@@ -285,7 +285,7 @@ func TestOAuth2ImplicitAuthenticator_OmitsAnEmptyStateFromTheAuthorizationUrl(t 
 }
 
 // The printed form names the non-secret fields.
-// bhv: authoauthtwoimplicit011
+// bhv: authoauthtwoauthcode025
 func TestOAuth2ImplicitAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *testing.T) {
 	t.Parallel()
 	repr := createImplicitAuthenticator().String()

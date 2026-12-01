@@ -190,7 +190,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langjava068")
+  @Tag("langswift086")
   @DisplayName(
       "a generated SDK ships a quickstart example that builds a client and calls one operation")
   void generatedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
@@ -203,7 +203,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langjava069")
+  @Tag("langswift087")
   @DisplayName(
       "the quickstart reads the host and token from the environment and holds no literal"
           + " credential")
@@ -222,7 +222,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langjava070")
+  @Tag("langswift088")
   @DisplayName("the README usage fence and the quickstart hold the same statements line for line")
   void theREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() throws IOException {
     String readme = readme();
@@ -244,7 +244,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langjava071")
+  @Tag("langswift089")
   @DisplayName(
       "every fence in the README and SKILLS tagged with the SDK language declares its kind")
   void everyFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() throws IOException {
@@ -258,7 +258,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langjava072")
+  @Tag("langswift090")
   @DisplayName("no fence tagged with the SDK language holds a placeholder line")
   void noFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() throws IOException {
     Pattern fromNothing = Pattern.compile("new [A-Z][A-Za-z0-9]*\\(\\)(?! \\{)");
@@ -275,7 +275,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langjava073")
+  @Tag("langswift091")
   @DisplayName("the SDK makefile has an examples target that builds every file under examples")
   void theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() throws IOException {
     String makefile = read("Makefile");

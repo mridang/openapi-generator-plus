@@ -3163,7 +3163,7 @@ public class BaseApiTest {
         }
 
         @Test
-        @Tag("errors030")
+        @Tag("errors015")
         @DisplayName("the typed error body accessor returns null without a response body")
         void theTypedErrorBodyAccessorReturnsNullWithoutAResponseBody() {
             var ex = new BadRequestException("boom", Map.of(), "", null);

@@ -226,7 +226,7 @@ import Testing
     }
   }
 
-  // bhv: options017
+  // bhv: config010
   @Test("builder sets all fields")
   func testBuilderSetsAllFields() throws {
     let opts = try TransportOptionsBuilder()
@@ -546,7 +546,7 @@ import Testing
       "Modifying returned headers should not affect the transport options")
   }
 
-  // bhv: options016
+  // bhv: config006
   @Test("builder produces independent instances")
   func testBuilderProducesIndependentInstances() throws {
     let builder = TransportOptionsBuilder()

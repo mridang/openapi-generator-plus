@@ -466,7 +466,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoauthcode019")
+  @Tag("authbasic006")
   @DisplayName("redacts secret")
   void redactsSecret() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();

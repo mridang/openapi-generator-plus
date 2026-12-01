@@ -114,7 +114,7 @@ import Testing
     #expect(result?.age == 3)
   }
 
-  // bhv: serializationobject130
+  // bhv: serializationobject136
   @Test("deserializing empty data returns nothing")
   func testDeserializingEmptyDataReturnsNothing() throws {
     struct TestModel: Codable { let name: String }
@@ -131,7 +131,7 @@ import Testing
     }
   }
 
-  // bhv: serializationobject141
+  // bhv: serializationobject139
   @Test("returns the string for a string value for a path value")
   func testReturnsTheStringForAStringValueForAPathValue() {
     let result = ObjectSerializer.toPathValue("hello")
@@ -208,7 +208,7 @@ import Testing
     #expect(result as? [String] == ["a", "b", "c"])
   }
 
-  // bhv: serializationobject037
+  // bhv: serializationobject036
   @Test("converts integer to string for a query value")
   func testConvertsIntegerToStringForAQueryValue() {
     let result = ObjectSerializer.toQueryValue(42)
@@ -236,7 +236,7 @@ import Testing
     #expect(result == nil)
   }
 
-  // bhv: serializationobject039
+  // bhv: serializationobject036
   @Test("converts integer to string for every location")
   func testConvertsIntegerToStringForEveryLocation() {
     #expect(ObjectSerializer.toHeaderValue(42) == "42")
@@ -250,7 +250,7 @@ import Testing
     #expect(ObjectSerializer.toCookieValue(true) == "true")
   }
 
-  // bhv: serializationobject142
+  // bhv: serializationobject139
   @Test("returns the string for a string value for a header value")
   func testReturnsTheStringForAStringValueForAHeaderValue() {
     let result = ObjectSerializer.toHeaderValue("hello")
@@ -264,7 +264,7 @@ import Testing
     #expect(result == "a,b,c")
   }
 
-  // bhv: serializationobject140
+  // bhv: serializationobject139
   @Test("returns the string for a string value for a form value")
   func testReturnsTheStringForAStringValueForAFormValue() {
     let result = ObjectSerializer.toFormValue("hello")
@@ -278,13 +278,13 @@ import Testing
     #expect(result == "")
   }
 
-  // bhv: serializationobject042
+  // bhv: serializationobject041
   @Test("converts true to the text true for a form value")
   func testConvertsTrueToTheTextTrueForAFormValue() {
     #expect(ObjectSerializer.toFormValue(true) == "true")
   }
 
-  // bhv: serializationobject035
+  // bhv: serializationobject033
   @Test("converts false to the text false for a form value")
   func testConvertsFalseToTheTextFalseForAFormValue() {
     #expect(ObjectSerializer.toFormValue(false) == "false")
@@ -765,13 +765,13 @@ import Testing
     #expect(defaults?.retries == 7, "provided retries must be preserved")
   }
 
-  // bhv: serializationobject143
+  // bhv: serializationobject139
   @Test("returns the string for a string value for a cookie value")
   func testReturnsTheStringForAStringValueForACookieValue() {
     #expect(ObjectSerializer.toCookieValue("hello") == "hello")
   }
 
-  // bhv: serializationobject040
+  // bhv: serializationobject036
   @Test("converts integer to string for a cookie value")
   func testConvertsIntegerToStringForACookieValue() {
     #expect(ObjectSerializer.toCookieValue(42) == "42")
@@ -869,7 +869,7 @@ import Testing
   }
 
   /* A date-time fraction of half a second survives serialization on the wire. */
-  // bhv: serializationobject046
+  // bhv: serializationobject045
   @Test("date time serialization preserves sub second precision")
   func testDateTimeSerializationPreservesSubSecondPrecision() throws {
     let json = "{\"createdAt\":\"2020-01-02T03:04:05.500Z\"}"
@@ -2282,7 +2282,7 @@ import Testing
     #expect(value == .seconds(-300))
   }
 
-  // bhv: serializationobject110
+  // bhv: serialization045
   @Test("an empty duration text is refused")
   func testAnEmptyDurationTextIsRefused() {
     #expect(throws: SerializationError.self) {
@@ -3283,19 +3283,19 @@ import Testing
     #expect(ObjectSerializer.stringify(false) == "false")
   }
 
-  // bhv: serializationobject034
+  // bhv: serializationobject033
   @Test("converts false to the text false for a query value")
   func testConvertsFalseToTheTextFalseForAQueryValue() {
     #expect(ObjectSerializer.toQueryValue(false) as? String == "false")
   }
 
-  // bhv: serializationobject038
+  // bhv: serializationobject036
   @Test("converts integer to string when stringified")
   func testConvertsIntegerToStringWhenStringified() {
     #expect(ObjectSerializer.stringify(7) == "7")
   }
 
-  // bhv: serializationobject043
+  // bhv: serializationobject041
   @Test("converts true to the text true when stringified")
   func testConvertsTrueToTheTextTrueWhenStringified() {
     #expect(ObjectSerializer.stringify(true) == "true")
@@ -3313,19 +3313,19 @@ import Testing
     #expect(ObjectSerializer.toHeaderValue("plain text") == "plain text")
   }
 
-  // bhv: serializationobject131
+  // bhv: serializationobject130
   @Test("returns empty string for nil when stringified")
   func testReturnsEmptyStringForNilWhenStringified() {
     #expect(ObjectSerializer.stringify(nil) == "")
   }
 
-  // bhv: serializationobject132
+  // bhv: serializationobject130
   @Test("returns empty string for nil for a cookie value")
   func testReturnsEmptyStringForNilForACookieValue() {
     #expect(ObjectSerializer.toCookieValue(nil) == "")
   }
 
-  // bhv: serializationobject133
+  // bhv: serializationobject130
   @Test("returns empty string for nil for a header value")
   func testReturnsEmptyStringForNilForAHeaderValue() {
     #expect(ObjectSerializer.toHeaderValue(nil) == "")

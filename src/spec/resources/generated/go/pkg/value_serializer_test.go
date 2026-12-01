@@ -109,7 +109,7 @@ func TestValueSerializer_IntegerReturnsStringForAPathValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam021
+// bhv: serializationobject028
 func TestValueSerializer_BooleanTrueReturnsTrueForAPathValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "path", "boolean", "")
@@ -118,7 +118,7 @@ func TestValueSerializer_BooleanTrueReturnsTrueForAPathValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam018
+// bhv: serializationobject027
 func TestValueSerializer_BooleanFalseReturnsFalseForAPathValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(false, "path", "boolean", "")
@@ -127,7 +127,7 @@ func TestValueSerializer_BooleanFalseReturnsFalseForAPathValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam097
+// bhv: serializationparam096
 func TestValueSerializer_StringReturnsAsIsForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("hello", "header", "string", "")
@@ -136,7 +136,7 @@ func TestValueSerializer_StringReturnsAsIsForAHeaderValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam099
+// bhv: serializationparam096
 func TestValueSerializer_StringReturnsAsIsForACookieValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("hello", "cookie", "string", "")
@@ -145,7 +145,7 @@ func TestValueSerializer_StringReturnsAsIsForACookieValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam065
+// bhv: serializationobject110
 func TestValueSerializer_NullReturnsEmptyStringForACookieValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(nil, "cookie", "string", "")
@@ -173,7 +173,7 @@ func TestValueSerializer_NullReturnsNil(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam045
+// bhv: serializationparam044
 func TestValueSerializer_IntegerReturnsStringForAQueryValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(42, "query", "integer", "")
@@ -182,7 +182,7 @@ func TestValueSerializer_IntegerReturnsStringForAQueryValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam022
+// bhv: serializationobject028
 func TestValueSerializer_BooleanTrueReturnsTrueForAQueryValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "query", "boolean", "")
@@ -191,7 +191,7 @@ func TestValueSerializer_BooleanTrueReturnsTrueForAQueryValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam019
+// bhv: serializationobject027
 func TestValueSerializer_BooleanFalseReturnsFalseForAQueryValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(false, "query", "boolean", "")
@@ -455,7 +455,7 @@ func TestValueSerializer_ArrayReturnsListForMulti(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam063
+// bhv: serializationobject110
 func TestValueSerializer_NullReturnsEmptyStringForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(nil, "header", "string", "")
@@ -464,7 +464,7 @@ func TestValueSerializer_NullReturnsEmptyStringForAHeaderValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam046
+// bhv: serializationparam044
 func TestValueSerializer_IntegerReturnsStringForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(42, "header", "integer", "")
@@ -473,7 +473,7 @@ func TestValueSerializer_IntegerReturnsStringForAHeaderValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam023
+// bhv: serializationobject028
 func TestValueSerializer_BooleanTrueReturnsTrueForAHeaderValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "header", "boolean", "")
@@ -521,7 +521,7 @@ func TestValueSerializer_ArrayOfIntegersStringifiesAndJoins(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam064
+// bhv: serializationobject110
 func TestValueSerializer_NullReturnsEmptyStringForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(nil, "form", "string", "")
@@ -530,7 +530,7 @@ func TestValueSerializer_NullReturnsEmptyStringForAFormValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam098
+// bhv: serializationparam096
 func TestValueSerializer_StringReturnsAsIsForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("hello", "form", "string", "")
@@ -539,7 +539,7 @@ func TestValueSerializer_StringReturnsAsIsForAFormValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam047
+// bhv: serializationparam044
 func TestValueSerializer_IntegerReturnsStringForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(42, "form", "integer", "")
@@ -548,7 +548,7 @@ func TestValueSerializer_IntegerReturnsStringForAFormValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam024
+// bhv: serializationobject028
 func TestValueSerializer_BooleanTrueReturnsTrueForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(true, "form", "boolean", "")
@@ -557,7 +557,7 @@ func TestValueSerializer_BooleanTrueReturnsTrueForAFormValue(t *testing.T) {
 	}
 }
 
-// bhv: serializationparam020
+// bhv: serializationobject027
 func TestValueSerializer_BooleanFalseReturnsFalseForAFormValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(false, "form", "boolean", "")

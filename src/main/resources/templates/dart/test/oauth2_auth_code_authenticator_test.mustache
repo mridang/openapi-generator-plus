@@ -519,7 +519,7 @@ void main() {
       expect(client.lastBody, contains('refresh_token=ref1'));
     });
 
-    test('redacts secret', tags: ['authoauthtwoauthcode019'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));

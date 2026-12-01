@@ -89,7 +89,7 @@ void main() {
 
     test(
       'null returns empty string for a path value',
-      tags: ['serializationparam062'],
+      tags: ['serializationobject110'],
       () {
         final result = serializeValue(null, 'path', 'string', '');
         expect(result, equals(''));
@@ -180,7 +180,7 @@ void main() {
 
     test(
       'boolean true returns true for a path value',
-      tags: ['serializationparam021'],
+      tags: ['serializationobject028'],
       () {
         final result = serializeValue(true, 'path', 'boolean', '');
         expect(result, equals('true'));
@@ -189,7 +189,7 @@ void main() {
 
     test(
       'boolean false returns false for a path value',
-      tags: ['serializationparam018'],
+      tags: ['serializationobject027'],
       () {
         final result = serializeValue(false, 'path', 'boolean', '');
         expect(result, equals('false'));
@@ -212,7 +212,7 @@ void main() {
 
     test(
       'integer returns string for a query value',
-      tags: ['serializationparam045'],
+      tags: ['serializationparam044'],
       () {
         final result = serializeValue(42, 'query', 'integer', '');
         expect(result, equals('42'));
@@ -221,7 +221,7 @@ void main() {
 
     test(
       'boolean true returns true for a query value',
-      tags: ['serializationparam022'],
+      tags: ['serializationobject028'],
       () {
         final result = serializeValue(true, 'query', 'boolean', '');
         expect(result, equals('true'));
@@ -230,7 +230,7 @@ void main() {
 
     test(
       'boolean false returns false for a query value',
-      tags: ['serializationparam019'],
+      tags: ['serializationobject027'],
       () {
         final result = serializeValue(false, 'query', 'boolean', '');
         expect(result, equals('false'));
@@ -322,7 +322,7 @@ void main() {
 
     test(
       'null returns empty string for a header value',
-      tags: ['serializationparam063'],
+      tags: ['serializationobject110'],
       () {
         final result = serializeValue(null, 'header', 'string', '');
         expect(result, equals(''));
@@ -331,7 +331,7 @@ void main() {
 
     test(
       'string returns as is for a header value',
-      tags: ['serializationparam097'],
+      tags: ['serializationparam096'],
       () {
         final result = serializeValue('hello', 'header', 'string', '');
         expect(result, equals('hello'));
@@ -340,7 +340,7 @@ void main() {
 
     test(
       'integer returns string for a header value',
-      tags: ['serializationparam046'],
+      tags: ['serializationparam044'],
       () {
         final result = serializeValue(42, 'header', 'integer', '');
         expect(result, equals('42'));
@@ -349,7 +349,7 @@ void main() {
 
     test(
       'boolean true returns true for a header value',
-      tags: ['serializationparam023'],
+      tags: ['serializationobject028'],
       () {
         final result = serializeValue(true, 'header', 'boolean', '');
         expect(result, equals('true'));
@@ -381,7 +381,7 @@ void main() {
 
     test(
       'null returns empty string for a cookie value',
-      tags: ['serializationparam065'],
+      tags: ['serializationobject110'],
       () {
         final result = serializeValue(null, 'cookie', 'string', '');
         expect(result, equals(''));
@@ -390,7 +390,7 @@ void main() {
 
     test(
       'string returns as is for a cookie value',
-      tags: ['serializationparam099'],
+      tags: ['serializationparam096'],
       () {
         final result = serializeValue('hello', 'cookie', 'string', '');
         expect(result, equals('hello'));
@@ -399,7 +399,7 @@ void main() {
 
     test(
       'null returns empty string for a form value',
-      tags: ['serializationparam064'],
+      tags: ['serializationobject110'],
       () {
         final result = serializeValue(null, 'form', 'string', '');
         expect(result, equals(''));
@@ -408,7 +408,7 @@ void main() {
 
     test(
       'string returns as is for a form value',
-      tags: ['serializationparam098'],
+      tags: ['serializationparam096'],
       () {
         final result = serializeValue('hello', 'form', 'string', '');
         expect(result, equals('hello'));
@@ -417,7 +417,7 @@ void main() {
 
     test(
       'integer returns string for a form value',
-      tags: ['serializationparam047'],
+      tags: ['serializationparam044'],
       () {
         final result = serializeValue(42, 'form', 'integer', '');
         expect(result, equals('42'));
@@ -426,7 +426,7 @@ void main() {
 
     test(
       'boolean true returns true for a form value',
-      tags: ['serializationparam024'],
+      tags: ['serializationobject028'],
       () {
         final result = serializeValue(true, 'form', 'boolean', '');
         expect(result, equals('true'));
@@ -435,7 +435,7 @@ void main() {
 
     test(
       'boolean false returns false for a form value',
-      tags: ['serializationparam020'],
+      tags: ['serializationobject027'],
       () {
         final result = serializeValue(false, 'form', 'boolean', '');
         expect(result, equals('false'));

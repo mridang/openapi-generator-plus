@@ -1078,7 +1078,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
       assert refresh =~ "refresh_token=ref1"
     end
 
-    @tag bhv: "authoauthtwoauthcode019"
+    @tag bhv: "authbasic006"
     test "redacts secret" do
       auth = create_authenticator()
 
