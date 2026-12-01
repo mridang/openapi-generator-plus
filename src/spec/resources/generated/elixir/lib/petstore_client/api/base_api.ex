@@ -534,7 +534,7 @@ defmodule PetstoreClient.Api.BaseApi do
        status_code: response.status_code,
        data: data,
        raw_body: "",
-       headers: response.headers
+       headers: PetstoreClient.ResponseHeaders.new(response.headers)
      }}
   end
 
@@ -551,7 +551,7 @@ defmodule PetstoreClient.Api.BaseApi do
         %{
           error
           | status_code: response.status_code,
-            response_headers: response.headers,
+            response_headers: PetstoreClient.ResponseHeaders.new(response.headers),
             response_body: response.body
         }
         |> PetstoreClient.Errors.ApiError.with_request(method, url),
@@ -799,7 +799,7 @@ defmodule PetstoreClient.Api.BaseApi do
   defp result_outcome({:ok, %{status_code: status_code, headers: headers}}),
     do: %PetstoreClient.CallOutcome{
       status_code: status_code,
-      headers: lowercase_headers(headers),
+      headers: PetstoreClient.ResponseHeaders.new(headers),
       error: nil
     }
 
@@ -812,15 +812,12 @@ defmodule PetstoreClient.Api.BaseApi do
        when is_integer(status_code) and status_code > 0,
        do: %PetstoreClient.CallOutcome{
          status_code: status_code,
-         headers: lowercase_headers(headers || %{}),
+         headers: PetstoreClient.ResponseHeaders.new(headers),
          error: error
        }
 
   defp error_outcome(error),
     do: %PetstoreClient.CallOutcome{status_code: 0, headers: nil, error: error}
-
-  defp lowercase_headers(headers),
-    do: Map.new(headers, fn {name, value} -> {String.downcase(to_string(name)), value} end)
 
   # ---------------------------------------------------------------------------
   # Sending: the 401 replay and the automatic retries
@@ -1181,12 +1178,8 @@ defmodule PetstoreClient.Api.BaseApi do
     end
   end
 
-  defp accept_challenge(%{__struct__: mod} = auth, {:ok, %{headers: headers}})
-       when is_map(headers) do
-    challenges =
-      Enum.flat_map(headers, fn {name, value} ->
-        if String.downcase(to_string(name)) == "www-authenticate", do: List.wrap(value), else: []
-      end)
+  defp accept_challenge(%{__struct__: mod} = auth, {:ok, %{headers: headers}}) do
+    challenges = PetstoreClient.ResponseHeaders.get_all(headers, "www-authenticate")
 
     if challenges != [] and challenge_authenticator?(mod) and
          mod.accept_challenge(auth, challenges),
@@ -1295,16 +1288,11 @@ defmodule PetstoreClient.Api.BaseApi do
   # seconds or an HTTP date, never more than 60 s), or nil when the header is
   # absent or not understood.
   @spec retry_after_ms(term(), DateTime.t()) :: non_neg_integer() | nil
-  def retry_after_ms(headers, now) when is_map(headers) do
-    value =
-      Enum.find_value(headers, fn {name, value} ->
-        if String.downcase(to_string(name)) == "retry-after", do: value
-      end)
+  def retry_after_ms(headers, now) do
+    value = PetstoreClient.ResponseHeaders.get(headers, "retry-after")
 
     if is_binary(value), do: parse_retry_after(String.trim(value), now)
   end
-
-  def retry_after_ms(_headers, _now), do: nil
 
   defp parse_retry_after(value, now) do
     if value =~ ~r/\A\d+\z/ do
@@ -1353,15 +1341,10 @@ defmodule PetstoreClient.Api.BaseApi do
 
     data =
       if return_type && response.body && response.body != "" do
-        ct_header =
-          Enum.find(response.headers, fn {k, _v} ->
-            String.downcase(k) == "content-type"
-          end)
-
         resp_content_type =
-          case ct_header do
-            {_k, v} -> v |> String.split(";") |> List.first() |> String.trim()
+          case PetstoreClient.ResponseHeaders.get(response.headers, "content-type") do
             nil -> nil
+            v -> v |> String.split(";") |> List.first() |> String.trim()
           end
 
         # When Content-Type is absent (nil) treat it as JSON.
@@ -1433,7 +1416,7 @@ defmodule PetstoreClient.Api.BaseApi do
        status_code: response.status_code,
        data: data,
        raw_body: response.body,
-       headers: response.headers
+       headers: PetstoreClient.ResponseHeaders.new(response.headers)
      }}
   end
 

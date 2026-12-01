@@ -25,7 +25,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
   @type t :: %__MODULE__{
           message: String.t(),
           status_code: integer() | nil,
-          response_headers: map() | nil,
+          response_headers: {{moduleName}}.ResponseHeaders.t() | nil,
           response_body: String.t() | nil,
           error_body: {{moduleName}}.Models.{{schemaName}}.t() | nil,
           cause: Exception.t() | nil,
@@ -84,7 +84,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
     * `headers` - The HTTP response headers, if available.
     * `body` - The raw HTTP response body, if available.
   """
-  @spec from_error_response(integer(), %{optional(String.t()) => String.t()} | nil, String.t() | nil) ::
+  @spec from_error_response(integer(), {{moduleName}}.ResponseHeaders.t() | nil, String.t() | nil) ::
           Exception.t()
   def from_error_response(status_code, headers, body) do
     status = ApiError.from_response(status_code, headers, body)
@@ -101,7 +101,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
             exception(%{
               message: status.message,
               status_code: status_code,
-              response_headers: headers,
+              response_headers: status.response_headers,
               response_body: body,
               error_body: decoded
             })

@@ -10,13 +10,15 @@ defmodule PetstoreClient.ApiResultTest do
         status_code: 200,
         data: %{"id" => 1},
         raw_body: ~s({"id":1}),
-        headers: %{"content-type" => "application/json"}
+        headers: PetstoreClient.ResponseHeaders.new(%{"content-type" => "application/json"})
       }
 
       assert result.status_code == 200
       assert result.data == %{"id" => 1}
       assert result.raw_body == ~s({"id":1})
-      assert result.headers == %{"content-type" => "application/json"}
+
+      assert PetstoreClient.ResponseHeaders.get(result.headers, "content-type") ==
+               "application/json"
     end
 
     @tag bhv: "results007"
@@ -25,11 +27,11 @@ defmodule PetstoreClient.ApiResultTest do
         status_code: 200,
         data: %{"id" => 1},
         raw_body: ~s({"id":1}),
-        headers: %{"x-id" => "1"}
+        headers: PetstoreClient.ResponseHeaders.new(%{"x-id" => "1"})
       }
 
       assert {result.data, result.raw_body, result.headers} ==
-               {%{"id" => 1}, ~s({"id":1}), %{"x-id" => "1"}}
+               {%{"id" => 1}, ~s({"id":1}), PetstoreClient.ResponseHeaders.new(%{"x-id" => "1"})}
     end
 
     @tag bhv: "results004"
@@ -48,10 +50,13 @@ defmodule PetstoreClient.ApiResultTest do
 
     @tag bhv: "results002"
     test "exposes headers" do
-      result = %ApiResult{status_code: 200, headers: %{"content-type" => "application/json"}}
+      result = %ApiResult{
+        status_code: 200,
+        headers: PetstoreClient.ResponseHeaders.new(%{"content-type" => "application/json"})
+      }
 
-      assert result.headers == %{"content-type" => "application/json"}
-      assert Map.get(result.headers, "content-type") == "application/json"
+      assert PetstoreClient.ResponseHeaders.get(result.headers, "content-type") ==
+               "application/json"
     end
 
     @tag bhv: "results001"
@@ -67,7 +72,7 @@ defmodule PetstoreClient.ApiResultTest do
     test "the headers of a result default to an empty map" do
       result = %ApiResult{status_code: 200}
 
-      assert result.headers == %{}
+      assert result.headers == PetstoreClient.ResponseHeaders.new(%{})
     end
   end
 
@@ -75,11 +80,11 @@ defmodule PetstoreClient.ApiResultTest do
     @tag bhv: "results006"
     test "the headers of an API result are a read only copy taken when the result is built" do
       source = %{"x-request-id" => "1"}
-      result = %ApiResult{status_code: 200, headers: source}
+      result = %ApiResult{status_code: 200, headers: PetstoreClient.ResponseHeaders.new(source)}
 
       _changed = Map.put(source, "x-request-id", "2")
 
-      assert result.headers == %{"x-request-id" => "1"}
+      assert PetstoreClient.ResponseHeaders.get(result.headers, "x-request-id") == "1"
     end
   end
 end

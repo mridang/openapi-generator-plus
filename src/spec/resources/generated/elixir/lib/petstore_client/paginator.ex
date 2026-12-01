@@ -238,13 +238,12 @@ defmodule PetstoreClient.Paginator do
   # The Link header of RFC 8288
   # ---------------------------------------------------------------------------
 
-  defp next_link(headers) when is_map(headers) do
-    Enum.find_value(headers, fn {name, value} ->
-      if String.downcase(to_string(name)) == "link", do: next_target(to_string(value))
-    end)
+  defp next_link(headers) do
+    case PetstoreClient.ResponseHeaders.get(headers, "link") do
+      nil -> nil
+      value -> next_target(value)
+    end
   end
-
-  defp next_link(_headers), do: nil
 
   @doc false
   # The URI reference of the first link whose relation type is `next`, exactly as written, or nil.

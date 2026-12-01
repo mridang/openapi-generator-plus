@@ -27,7 +27,7 @@ defmodule PetstoreClient.Errors.LockedError do
   @type t :: %__MODULE__{
           message: String.t(),
           status_code: integer(),
-          response_headers: map() | nil,
+          response_headers: PetstoreClient.ResponseHeaders.t() | nil,
           response_body: String.t() | nil,
           error_body: term() | nil,
           cause: Exception.t() | nil,

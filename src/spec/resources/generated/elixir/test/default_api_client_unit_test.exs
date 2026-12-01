@@ -944,7 +944,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     response =
       PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/multi", %{}, nil)
 
-    assert response.headers["x-custom-value"] == "val1, val2"
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "x-custom-value") == "val1, val2"
   end
 
   @tag bhv: "transport027"
@@ -958,8 +958,8 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/gzip", %{}, nil)
 
     assert response.body == "decoded"
-    refute Map.has_key?(response.headers, "content-encoding")
-    refute Map.has_key?(response.headers, "content-length")
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == nil
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-length") == nil
   end
 
   @tag bhv: "transport034"
@@ -3138,8 +3138,8 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/plain", %{}, nil)
 
     assert response.body == "plain"
-    assert response.headers["content-encoding"] == "identity"
-    assert response.headers["content-length"] == "5"
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == "identity"
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-length") == "5"
   end
 
   # ── Gap AL — Content-Encoding lie (gzip header, non-gzip body) ─────────────
@@ -3172,7 +3172,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     # never a NetworkError.
     assert err.status_code == 200
     # A response arrived, so the headers are kept: nil would mean that none did.
-    assert err.response_headers["content-encoding"] == "gzip"
+    assert PetstoreClient.ResponseHeaders.get(err.response_headers, "content-encoding") == "gzip"
     refute PetstoreClient.Errors.NetworkError.network_error?(err)
   end
 
@@ -3918,7 +3918,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert %PetstoreClient.ApiHttpResponse{} = response
     assert response.status_code == 200
     assert response.body == ~s({"method":"GET"})
-    assert response.headers["x-test-header"] == "test-value"
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "x-test-header") == "test-value"
   end
 
   @tag bhv: "misc037"
@@ -3935,7 +3935,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         nil
       )
 
-    assert response.headers["content-length"] == "0"
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-length") == "0"
   end
 
   @tag bhv: "misc039"
@@ -3969,8 +3969,12 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     response =
       PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/echo", %{}, nil)
 
-    assert response.headers != %{}
-    assert Enum.all?(Map.keys(response.headers), &(&1 == String.downcase(&1)))
+    refute PetstoreClient.ResponseHeaders.empty?(response.headers)
+
+    assert Enum.all?(
+             Map.keys(PetstoreClient.ResponseHeaders.to_map(response.headers)),
+             &(&1 == String.downcase(&1))
+           )
   end
 
   @tag bhv: "misc041"
@@ -4265,8 +4269,13 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     assert response.status_code == 200
     assert response.body == "{\"ok\":true}"
-    assert String.ends_with?(response.headers["x-seen-accept-encoding"], ", x-reverse")
-    refute Map.has_key?(response.headers, "content-encoding")
+
+    assert String.ends_with?(
+             PetstoreClient.ResponseHeaders.get(response.headers, "x-seen-accept-encoding"),
+             ", x-reverse"
+           )
+
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == nil
   end
 
   @tag bhv: "transport075"
@@ -4847,7 +4856,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     response = stream_from(server, "/items/export")
 
-    refute Map.has_key?(response.headers, "content-encoding"),
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == nil,
            "the headers describe the decoded body"
 
     lines = response |> byte_stream() |> PetstoreClient.JsonLinesStream.from_source(& &1, 1024)

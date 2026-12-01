@@ -16,17 +16,17 @@ defmodule PetstoreClient.ApiResult do
   * `status_code` - The HTTP status code.
   * `data` - The deserialized response body (`nil` for void responses).
   * `raw_body` - The raw response body string (never `nil`; empty for no body).
-  * `headers` - The response headers.
+  * `headers` - The response headers, read with `#{inspect(PetstoreClient.ResponseHeaders)}.get/2` or `get_all/2`.
   """
   @type t :: %__MODULE__{
           status_code: integer(),
           data: term() | nil,
           raw_body: String.t(),
-          headers: %{optional(String.t()) => String.t()}
+          headers: PetstoreClient.ResponseHeaders.t()
         }
 
   defstruct status_code: nil,
             data: nil,
             raw_body: "",
-            headers: %{}
+            headers: %PetstoreClient.ResponseHeaders{}
 end

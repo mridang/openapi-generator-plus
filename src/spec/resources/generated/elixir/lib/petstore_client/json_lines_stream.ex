@@ -31,7 +31,7 @@ defmodule PetstoreClient.JsonLinesStream do
 
   @type t :: %__MODULE__{
           status_code: integer(),
-          headers: %{optional(String.t()) => String.t()},
+          headers: PetstoreClient.ResponseHeaders.t(),
           source: ByteStream.t(),
           decoder: (String.t() -> term()) | nil,
           max_bytes: pos_integer(),

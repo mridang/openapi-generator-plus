@@ -19,6 +19,8 @@ defmodule {{moduleName}}.DefaultApiClient do
 
   import Bitwise
 
+  alias {{moduleName}}.ResponseHeaders
+
   @behaviour {{moduleName}}.ApiClient
 
   @closed_message "ApiClient has been closed and can no longer send requests"
@@ -244,9 +246,9 @@ defmodule {{moduleName}}.DefaultApiClient do
         )
       end)
 
-    headers = normalize_headers(response.headers)
-    content_type = Map.get(headers, "content-type") || ""
-    content_encoding = Map.get(headers, "content-encoding") || ""
+    headers = ResponseHeaders.new(response.headers)
+    content_type = ResponseHeaders.get(headers, "content-type") || ""
+    content_encoding = ResponseHeaders.get(headers, "content-encoding") || ""
     body_binary =
       try do
         decompress_body(
@@ -277,7 +279,7 @@ defmodule {{moduleName}}.DefaultApiClient do
       (response.body || "") != "" and
         String.downcase(String.trim(content_encoding)) not in ["", "identity"]
 
-    headers = if decoded?, do: Map.drop(headers, ["content-encoding", "content-length"]), else: headers
+    headers = if decoded?, do: ResponseHeaders.drop(headers, ["content-encoding", "content-length"]), else: headers
 
     %{{moduleName}}.ApiHttpResponse{
       status_code: response.status,
@@ -347,7 +349,7 @@ defmodule {{moduleName}}.DefaultApiClient do
 
     %{{moduleName}}.ApiStreamResponse{
       status_code: response.status,
-      headers: response.headers,
+      headers: ResponseHeaders.new(response.headers),
       body: response.stream,
       close: fn -> {{moduleName}}.StreamBody.close(response.stream) end
     }
@@ -368,9 +370,9 @@ defmodule {{moduleName}}.DefaultApiClient do
   @doc false
   # A response body as the text an error is built from: decoded for a text
   # content type, Base64 text otherwise, as a buffered response carries it.
-  @spec response_text(binary(), %{optional(String.t()) => String.t()}) :: String.t()
+  @spec response_text(binary(), ResponseHeaders.t() | nil) :: String.t()
   def response_text(bytes, headers) do
-    content_type = Map.get(headers, "content-type") || ""
+    content_type = ResponseHeaders.get(headers, "content-type") || ""
 
     if text_content_type?(content_type), do: decode_text_body(bytes, content_type), else: Base.encode64(bytes)
   end
@@ -771,7 +773,7 @@ defmodule {{moduleName}}.DefaultApiClient do
       raise {{moduleName}}.Errors.ResponseTooLargeError,
         status_code: response.status,
         limit: limit,
-        response_headers: normalize_headers(response.headers)
+        response_headers: ResponseHeaders.new(response.headers)
     end
 
     response
@@ -1561,6 +1563,8 @@ defmodule {{moduleName}}.DefaultApiClient do
   defp redirect_status?(code) when code in [301, 302, 303, 307, 308], do: true
   defp redirect_status?(_), do: false
 
+  defp redirect_location(%ResponseHeaders{} = headers), do: ResponseHeaders.get(headers, "location")
+
   defp redirect_location(headers) when is_map(headers) do
     Enum.find_value(headers, fn {k, v} ->
       if String.downcase(to_string(k)) == "location" do
@@ -1939,30 +1943,6 @@ defmodule {{moduleName}}.DefaultApiClient do
   end
 
 
-  # Response header keys are normalised to lowercase so callers can
-  # look them up consistently regardless of the casing the server used (HTTP
-  # header names are case-insensitive per RFC 7230 section 3.2, and HTTP/2
-  # mandates lowercase on the wire). Repeated header lines are joined with
-  # ", " to preserve order per RFC 7230 section 3.2.2. The joined form is
-  # not directly parseable for Set-Cookie; callers that need structured
-  # cookie access should split on ", " with care or use a dedicated cookie
-  # library such as `:cookies` or parse the original `Req.Response.headers/0`
-  # map themselves.
-  @doc false
-  @spec normalize_headers(term()) :: %{optional(String.t()) => String.t()}
-  def normalize_headers(headers) do
-    Enum.reduce(headers, %{}, fn {key, values}, acc ->
-      value =
-        case values do
-          list when is_list(list) -> Enum.join(list, ", ")
-          v when is_binary(v) -> v
-          _ -> to_string(values)
-        end
-
-      Map.put(acc, String.downcase(to_string(key)), value)
-    end)
-  end
-
   defp text_content_type?(content_type) do
     media_type =
       content_type
@@ -2020,4 +2000,86 @@ defmodule {{moduleName}}.DefaultApiClient do
     )
     |> to_string()
   end
+end
+
+defmodule {{moduleName}}.ResponseHeaders do
+  @moduledoc """
+  The headers of a response, with lower-cased names. Every line the server sent for a name is kept,
+  in the order received, so a `Set-Cookie` line is never joined to another: a cookie's `Expires`
+  date holds a comma.
+
+  `get/2` returns one value for a name: its lines joined with `", "`, or only the first line for
+  `set-cookie`. `get_all/2` returns every line of a name. Both return `nil` or `[]` when the header
+  is absent. A `nil` argument counts as no headers, and a plain map of names to values, as a
+  transport returns it, is read as its headers would be built by `new/1`.
+  """
+
+  @typedoc "The headers of one response: the lines of each lower-cased name, in the order received."
+  @type t :: %__MODULE__{lines: %{optional(String.t()) => [String.t()]}}
+
+  defstruct lines: %{}
+
+  @doc """
+  Builds the headers from the map of names to values that a transport returns, where a value is a
+  line or a list of lines. Names are lower-cased, and the lines of names that differ only in case
+  are kept together. The headers already built are returned as they are, and `nil` gives none.
+  """
+  @spec new(t() | map() | nil) :: t()
+  def new(%__MODULE__{} = headers), do: headers
+  def new(nil), do: %__MODULE__{}
+
+  def new(headers) do
+    lines =
+      Enum.reduce(headers, %{}, fn {name, values}, acc ->
+        Map.update(acc, normalize_name(name), value_lines(values), &(&1 ++ value_lines(values)))
+      end)
+
+    %__MODULE__{lines: lines}
+  end
+
+  @doc "The value of a header: its lines joined with `\", \"`, or the first line for `set-cookie`."
+  @spec get(t() | map() | nil, String.t()) :: String.t() | nil
+  def get(headers, name) do
+    key = normalize_name(name)
+
+    case lines_of(headers, key) do
+      [] -> nil
+      [first | _rest] when key == "set-cookie" -> first
+      lines -> Enum.join(lines, ", ")
+    end
+  end
+
+  @doc "Every line of a header, in the order received, or `[]` when the header is absent."
+  @spec get_all(t() | map() | nil, String.t()) :: [String.t()]
+  def get_all(headers, name), do: lines_of(headers, normalize_name(name))
+
+  @doc "Whether the headers carry no line at all."
+  @spec empty?(t() | map() | nil) :: boolean()
+  def empty?(headers), do: names(headers) == []
+
+  @doc "Removes the named headers, matched in any letter case."
+  @spec drop(t() | map() | nil, [String.t()]) :: t()
+  def drop(headers, names) do
+    headers = new(headers)
+    %{headers | lines: Map.drop(headers.lines, Enum.map(names, &normalize_name/1))}
+  end
+
+  @doc false
+  # Every header as one value for display: `set-cookie` keeps its lines as a list, every other name is
+  # its `get/2` value.
+  @spec to_map(t() | map() | nil) :: %{optional(String.t()) => String.t() | [String.t()]}
+  def to_map(headers) do
+    Map.new(names(headers), fn name ->
+      {name, if(name == "set-cookie", do: get_all(headers, name), else: get(headers, name))}
+    end)
+  end
+
+  defp names(headers), do: Map.keys(new(headers).lines)
+
+  defp lines_of(headers, key), do: Map.get(new(headers).lines, key, [])
+
+  defp normalize_name(name), do: String.downcase(to_string(name))
+
+  defp value_lines(values) when is_list(values), do: Enum.map(values, &to_string/1)
+  defp value_lines(value), do: [to_string(value)]
 end

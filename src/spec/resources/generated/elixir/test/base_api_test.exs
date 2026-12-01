@@ -1028,7 +1028,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert result.headers["x-multi"] == "a, b"
+    assert PetstoreClient.ResponseHeaders.get(result.headers, "x-multi") == "a, b"
   end
 
   @tag bhv: "misc228"
@@ -5425,7 +5425,13 @@ defmodule PetstoreClient.Api.BaseApiTest do
       end
 
     assert error.status_code == 200
-    assert error.response_headers == %{"content-type" => "text/plain", "x-trace" => "t1"}
+
+    assert error.response_headers ==
+             PetstoreClient.ResponseHeaders.new(%{
+               "content-type" => "text/plain",
+               "x-trace" => "t1"
+             })
+
     assert error.response_body == "not json"
     assert error.request_method == "GET"
     assert error.request_path == "/things"
@@ -5798,7 +5804,10 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert [outcome] = finishes()
     assert outcome.status_code == 200
-    assert outcome.headers == %{"x-a" => "1", "content-type" => "text/plain"}
+
+    assert outcome.headers ==
+             PetstoreClient.ResponseHeaders.new(%{"x-a" => "1", "content-type" => "text/plain"})
+
     assert outcome.error == nil
   end
 
@@ -5814,7 +5823,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert [outcome] = finishes()
     assert outcome.status_code == 404
-    assert outcome.headers == %{"x-request-id" => "r1"}
+    assert outcome.headers == PetstoreClient.ResponseHeaders.new(%{"x-request-id" => "r1"})
     assert outcome.error == error
   end
 
@@ -5882,7 +5891,10 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert [outcome] = finishes()
     assert outcome.status_code == 200
-    assert outcome.headers == %{"content-type" => "text/plain"}
+
+    assert outcome.headers ==
+             PetstoreClient.ResponseHeaders.new(%{"content-type" => "text/plain"})
+
     assert outcome.error == error
   end
 
@@ -7311,7 +7323,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert %PetstoreClient.Errors.PaginationError{} = error
     refute error.message =~ "page=1", "the message holds no query"
     assert [first] = seen(origin)
-    assert first.headers["authorization"] == "Bearer secret"
+    assert PetstoreClient.ResponseHeaders.get(first.headers, "authorization") == "Bearer secret"
     assert RawServer.hits(elsewhere) == 0, "nothing was sent to the other origin"
   end
 
@@ -7350,8 +7362,8 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert Enum.map(first.items, & &1.name) == ["p0-0", "p0-1"]
     assert first.result.status_code == 200
-    assert first.result.headers["x-page"] == "0"
-    assert second.result.headers["x-page"] == "1"
+    assert PetstoreClient.ResponseHeaders.get(first.result.headers, "x-page") == "0"
+    assert PetstoreClient.ResponseHeaders.get(second.result.headers, "x-page") == "1"
     assert %PetstoreClient.Models.PetCatalogPage{} = first.result.data
     assert first.next_cursor == "c1"
     assert second.next_cursor == nil

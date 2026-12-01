@@ -137,8 +137,13 @@ defmodule PetstoreClient.Api.PetApiTest do
              PetstoreClient.Api.PetApi.get_pet_avatar(api, 1)
 
     assert stream.status_code == 200
-    assert Map.has_key?(stream.headers, "content-type")
-    assert Enum.all?(Map.keys(stream.headers), &(&1 == String.downcase(&1)))
+    assert PetstoreClient.ResponseHeaders.get(stream.headers, "content-type")
+
+    assert Enum.all?(
+             Map.keys(PetstoreClient.ResponseHeaders.to_map(stream.headers)),
+             &(&1 == String.downcase(&1))
+           )
+
     assert PetstoreClient.ByteStream.close(stream) == :ok
 
     assert {:ok, result} = PetstoreClient.Api.PetApi.get_pet_avatar_with_http_info(api, 1)

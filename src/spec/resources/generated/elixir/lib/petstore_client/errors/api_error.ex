@@ -63,7 +63,7 @@ defmodule PetstoreClient.Errors.ApiError do
   @type t :: %__MODULE__{
           message: String.t(),
           status_code: integer() | nil,
-          response_headers: %{optional(String.t()) => String.t()} | nil,
+          response_headers: PetstoreClient.ResponseHeaders.t() | nil,
           response_body: String.t() | nil,
           error_body: term() | nil,
           cause: Exception.t() | nil,
@@ -137,7 +137,7 @@ defmodule PetstoreClient.Errors.ApiError do
         else: msg <> "\nRequest: #{error.request_method} #{error.request_path}"
 
     msg =
-      if error.response_headers in [nil, %{}],
+      if PetstoreClient.ResponseHeaders.empty?(error.response_headers),
         do: msg,
         else: msg <> "\nResponse headers: #{headers_json(error.response_headers)}"
 
@@ -177,17 +177,22 @@ defmodule PetstoreClient.Errors.ApiError do
 
   # Compact JSON with the keys sorted, one rendering in every SDK. Credential
   # values (the S15 list plus the cookie and challenge headers a response
-  # carries) are replaced by `***`.
+  # carries) are replaced by `***`. Each Set-Cookie line is masked on its own
+  # and rendered as a list, in the order received.
   defp headers_json(headers) do
     headers
+    |> PetstoreClient.ResponseHeaders.to_map()
     |> PetstoreClient.TransportOptions.redact_headers()
     |> Enum.map(fn {name, value} ->
-      if response_secret_header?(name), do: {name, "***"}, else: {name, value}
+      if response_secret_header?(name), do: {name, mask(value)}, else: {name, value}
     end)
     |> Enum.sort()
     |> Jason.OrderedObject.new()
     |> Jason.encode!()
   end
+
+  defp mask(lines) when is_list(lines), do: Enum.map(lines, fn _line -> "***" end)
+  defp mask(_value), do: "***"
 
   defp response_secret_header?(name),
     do:
@@ -217,14 +222,15 @@ defmodule PetstoreClient.Errors.ApiError do
 
     The error for the status; the caller raises it.
   """
-  @spec from_response(integer(), %{optional(String.t()) => String.t()} | nil, String.t() | nil) ::
+  @spec from_response(integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) ::
           Exception.t()
   def from_response(status_code, headers, body) do
     exception_module(status_code).exception(%{
       message: "API returned status code #{status_code}",
       status_code: status_code,
       response_body: body,
-      response_headers: headers,
+      response_headers:
+        if(is_nil(headers), do: nil, else: PetstoreClient.ResponseHeaders.new(headers)),
       error_body: parse_error_body(body)
     })
   end
@@ -245,7 +251,7 @@ defmodule PetstoreClient.Errors.ApiError do
   """
   @spec from_response(
           integer(),
-          %{optional(String.t()) => String.t()} | nil,
+          PetstoreClient.ResponseHeaders.t() | nil,
           String.t() | nil,
           %{optional(String.t()) => module()}
         ) :: Exception.t()
@@ -284,11 +290,8 @@ defmodule PetstoreClient.Errors.ApiError do
   absent. The header name is matched in any casing.
   """
   @spec request_id(term()) :: String.t() | nil
-  def request_id(%{response_headers: headers}) when is_map(headers) do
-    Enum.find_value(headers, fn {name, value} ->
-      if String.downcase(to_string(name)) == "x-request-id", do: value
-    end)
-  end
+  def request_id(%{response_headers: %PetstoreClient.ResponseHeaders{} = headers}),
+    do: PetstoreClient.ResponseHeaders.get(headers, "x-request-id")
 
   def request_id(_error), do: nil
 

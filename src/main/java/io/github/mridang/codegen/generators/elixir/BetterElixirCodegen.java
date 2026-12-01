@@ -140,19 +140,22 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             header.put("name", NamingConvention.SNAKE_CASE.apply(String.valueOf(row.get("varName"))));
             header.put("lowerName", String.valueOf(row.get("wireName")).toLowerCase(Locale.ROOT));
             final String parserKind = "long".equals(kind) ? "integer" : kind.replace('-', '_');
+            // A Set-Cookie row is a list of its lines, read with get_all, and is never parsed or joined.
+            final boolean setCookie = "set-cookie".equals(header.get("lowerName"));
+            header.put("setCookie", setCookie);
             header.put("parser", "parse_" + parserKind);
-            header.put("typespec", (array ? "[" : "") + headerTypespec(kind) + (array ? "]" : ""));
-            header.put("plainText", text && !array);
-            header.put("textList", text && array);
-            header.put("parsedScalar", !text && !array);
-            header.put("parsedList", !text && array);
-            if (!(text && !array)) {
+            header.put("typespec", setCookie ? "[String.t()]" : (array ? "[" : "") + headerTypespec(kind) + (array ? "]" : ""));
+            header.put("plainText", !setCookie && text && !array);
+            header.put("textList", !setCookie && text && array);
+            header.put("parsedScalar", !setCookie && !text && !array);
+            header.put("parsedList", !setCookie && !text && array);
+            if (!setCookie && !(text && !array)) {
                 context.put("usesWithValue", true);
             }
-            if (array) {
+            if (array && !setCookie) {
                 context.put("usesSplit", true);
             }
-            if (!text) {
+            if (!text && !setCookie) {
                 context.put("usesParser", true);
                 context.put("uses" + NamingConvention.PASCAL_CASE.apply(parserKind), true);
             }

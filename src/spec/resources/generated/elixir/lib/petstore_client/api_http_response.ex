@@ -14,10 +14,10 @@ defmodule PetstoreClient.ApiHttpResponse do
   @type t :: %__MODULE__{
           status_code: integer(),
           body: String.t(),
-          headers: %{optional(String.t()) => String.t()}
+          headers: PetstoreClient.ResponseHeaders.t()
         }
 
   defstruct status_code: nil,
             body: "",
-            headers: %{}
+            headers: %PetstoreClient.ResponseHeaders{}
 end

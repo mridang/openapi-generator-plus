@@ -33,7 +33,7 @@ defmodule PetstoreClient.Errors.ResponseTooLargeError do
   @type t :: %__MODULE__{
           message: String.t(),
           status_code: integer() | nil,
-          response_headers: map() | nil,
+          response_headers: PetstoreClient.ResponseHeaders.t() | nil,
           response_body: String.t() | nil,
           error_body: term() | nil,
           cause: Exception.t() | nil,

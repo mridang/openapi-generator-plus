@@ -4,7 +4,9 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   @moduledoc """
   The headers the success response of the `{{operationId}}` operation declares, in their
   declared types. `from_headers/1` reads them from the `headers` of the `ApiResult` that
-  the `_with_http_info` function returns; a header the response does not carry is `nil`.
+  the `_with_http_info` function returns; a header the response does not carry is `nil`, and
+  a declared `Set-Cookie` is the list of its lines (`[]` when absent), read with `get_all/2`,
+  because a cookie's `Expires` date holds a comma and the lines are never joined.
   """
 
   @typedoc """
@@ -32,33 +34,34 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   ]
 
   @doc """
-  Reads the declared headers from a response header map, matching each name in any letter
-  case. Raises `{{moduleName}}.Errors.SerializationError` when a header value does not parse
+  Reads the declared headers from the `ResponseHeaders` of a response, matching each name in any
+  letter case. Raises `{{moduleName}}.Errors.SerializationError` when a header value does not parse
   as its declared type.
   """
-  @spec from_headers(%{optional(String.t()) => String.t()} | nil) :: t()
+  @spec from_headers({{moduleName}}.ResponseHeaders.t() | nil) :: t()
   def from_headers(headers) do
-    lowered = Map.new(headers || %{}, fn {name, value} -> {String.downcase(to_string(name), :ascii), value} end)
-
     %__MODULE__{
 {{#headers}}
+{{#setCookie}}
+      {{name}}: {{moduleName}}.ResponseHeaders.get_all(headers, "{{lowerName}}"),
+{{/setCookie}}
 {{#plainText}}
-      {{name}}: header(lowered, "{{lowerName}}"),
+      {{name}}: header(headers, "{{lowerName}}"),
 {{/plainText}}
 {{#textList}}
-      {{name}}: with_value(header(lowered, "{{lowerName}}"), &split/1),
+      {{name}}: with_value(header(headers, "{{lowerName}}"), &split/1),
 {{/textList}}
 {{#parsedScalar}}
-      {{name}}: with_value(header(lowered, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
+      {{name}}: with_value(header(headers, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
 {{/parsedScalar}}
 {{#parsedList}}
-      {{name}}: with_value(header(lowered, "{{lowerName}}"), fn value -> Enum.map(split(value), &{{parser}}(&1, "{{wireName}}", "{{kind}}")) end),
+      {{name}}: with_value(header(headers, "{{lowerName}}"), fn value -> Enum.map(split(value), &{{parser}}(&1, "{{wireName}}", "{{kind}}")) end),
 {{/parsedList}}
 {{/headers}}
     }
   end
 
-  defp header(lowered, name), do: Map.get(lowered, name)
+  defp header(headers, name), do: {{moduleName}}.ResponseHeaders.get(headers, name)
 {{#usesWithValue}}
 
   defp with_value(nil, _parse), do: nil

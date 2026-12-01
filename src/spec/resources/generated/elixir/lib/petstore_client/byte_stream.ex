@@ -34,11 +34,11 @@ defmodule PetstoreClient.ByteStream do
 
   @typedoc """
   * `status_code` - The HTTP status code of the response.
-  * `headers` - The response headers, with lower-cased names and repeated values joined by `", "`.
+  * `headers` - The response headers, read with `#{inspect(PetstoreClient.ResponseHeaders)}.get/2` or `get_all/2`.
   """
   @type t :: %__MODULE__{
           status_code: integer(),
-          headers: %{optional(String.t()) => String.t()},
+          headers: PetstoreClient.ResponseHeaders.t(),
           source: Enumerable.t(),
           closer: (-> :ok),
           counters: :atomics.atomics_ref()
@@ -55,11 +55,11 @@ defmodule PetstoreClient.ByteStream do
   `source` is an `Enumerable` of binaries and `closer` a zero-arity function
   that aborts the connection; this stream calls it once, when it is closed.
   """
-  @spec new(integer(), %{optional(String.t()) => String.t()}, Enumerable.t(), (-> :ok)) :: t()
+  @spec new(integer(), PetstoreClient.ResponseHeaders.t(), Enumerable.t(), (-> :ok)) :: t()
   def new(status_code, headers, source, closer \\ &PetstoreClient.ApiStreamResponse.no_close/0) do
     %__MODULE__{
       status_code: status_code,
-      headers: headers,
+      headers: PetstoreClient.ResponseHeaders.new(headers),
       source: source,
       closer: closer,
       counters: :atomics.new(2, signed: false)

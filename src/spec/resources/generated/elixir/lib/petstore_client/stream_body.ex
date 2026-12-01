@@ -272,8 +272,8 @@ defmodule PetstoreClient.StreamBody do
   end
 
   defp start_state(%Req.Response{} = response, spec, monitor, clock) do
-    headers = PetstoreClient.DefaultApiClient.normalize_headers(response.headers)
-    decoder = decoder_for(Map.get(headers, "content-encoding"))
+    headers = PetstoreClient.ResponseHeaders.new(response.headers)
+    decoder = decoder_for(PetstoreClient.ResponseHeaders.get(headers, "content-encoding"))
 
     {mode, pending} =
       case response.body do
@@ -306,18 +306,18 @@ defmodule PetstoreClient.StreamBody do
   defp shown_headers(headers, nil), do: headers
 
   defp shown_headers(headers, _decoder),
-    do: Map.drop(headers, ["content-encoding", "content-length"])
+    do: PetstoreClient.ResponseHeaders.drop(headers, ["content-encoding", "content-length"])
 
   defp declared_length(method, status, headers) do
     chunked? =
-      headers
-      |> Map.get("transfer-encoding", "")
+      (PetstoreClient.ResponseHeaders.get(headers, "transfer-encoding") || "")
       |> String.downcase()
       |> String.contains?("chunked")
 
     with false <- chunked?,
          false <- method == :head or status in [204, 304] or status < 200,
-         value when is_binary(value) <- Map.get(headers, "content-length"),
+         value when is_binary(value) <-
+           PetstoreClient.ResponseHeaders.get(headers, "content-length"),
          {length, ""} <- Integer.parse(String.trim(value)) do
       length
     else

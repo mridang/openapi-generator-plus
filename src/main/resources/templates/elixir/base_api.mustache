@@ -407,7 +407,7 @@ defmodule {{moduleName}}.Api.BaseApi do
        status_code: response.status_code,
        data: data,
        raw_body: "",
-       headers: response.headers
+       headers: {{moduleName}}.ResponseHeaders.new(response.headers)
      }}
   end
 
@@ -424,7 +424,7 @@ defmodule {{moduleName}}.Api.BaseApi do
         %{
           error
           | status_code: response.status_code,
-            response_headers: response.headers,
+            response_headers: {{moduleName}}.ResponseHeaders.new(response.headers),
             response_body: response.body
         }
         |> {{moduleName}}.Errors.ApiError.with_request(method, url),
@@ -632,7 +632,7 @@ defmodule {{moduleName}}.Api.BaseApi do
   end
 
   defp result_outcome({:ok, %{status_code: status_code, headers: headers}}),
-    do: %{{moduleName}}.CallOutcome{status_code: status_code, headers: lowercase_headers(headers), error: nil}
+    do: %{{moduleName}}.CallOutcome{status_code: status_code, headers: {{moduleName}}.ResponseHeaders.new(headers), error: nil}
 
   defp result_outcome({:error, error}), do: error_outcome(error)
 
@@ -640,11 +640,10 @@ defmodule {{moduleName}}.Api.BaseApi do
   # the status and the headers that arrived; any other ends with status 0 and no
   # headers. An exit or a throw is reported as `{:exit, reason}` or `{:throw, value}`.
   defp error_outcome(%{response_headers: headers, status_code: status_code} = error) when is_integer(status_code) and status_code > 0,
-    do: %{{moduleName}}.CallOutcome{status_code: status_code, headers: lowercase_headers(headers || %{}), error: error}
+    do: %{{moduleName}}.CallOutcome{status_code: status_code, headers: {{moduleName}}.ResponseHeaders.new(headers), error: error}
 
   defp error_outcome(error), do: %{{moduleName}}.CallOutcome{status_code: 0, headers: nil, error: error}
 
-  defp lowercase_headers(headers), do: Map.new(headers, fn {name, value} -> {String.downcase(to_string(name)), value} end)
 
   # ---------------------------------------------------------------------------
   # Sending: the 401 replay and the automatic retries
@@ -916,11 +915,8 @@ defmodule {{moduleName}}.Api.BaseApi do
     end
   end
 
-  defp accept_challenge(%{__struct__: mod} = auth, {:ok, %{headers: headers}}) when is_map(headers) do
-    challenges =
-      Enum.flat_map(headers, fn {name, value} ->
-        if String.downcase(to_string(name)) == "www-authenticate", do: List.wrap(value), else: []
-      end)
+  defp accept_challenge(%{__struct__: mod} = auth, {:ok, %{headers: headers}}) do
+    challenges = {{moduleName}}.ResponseHeaders.get_all(headers, "www-authenticate")
 
     if challenges != [] and challenge_authenticator?(mod) and mod.accept_challenge(auth, challenges),
       do: :ok,
@@ -1011,16 +1007,11 @@ defmodule {{moduleName}}.Api.BaseApi do
   # seconds or an HTTP date, never more than 60 s), or nil when the header is
   # absent or not understood.
   @spec retry_after_ms(term(), DateTime.t()) :: non_neg_integer() | nil
-  def retry_after_ms(headers, now) when is_map(headers) do
-    value =
-      Enum.find_value(headers, fn {name, value} ->
-        if String.downcase(to_string(name)) == "retry-after", do: value
-      end)
+  def retry_after_ms(headers, now) do
+    value = {{moduleName}}.ResponseHeaders.get(headers, "retry-after")
 
     if is_binary(value), do: parse_retry_after(String.trim(value), now)
   end
-
-  def retry_after_ms(_headers, _now), do: nil
 
   defp parse_retry_after(value, now) do
     if value =~ ~r/\A\d+\z/ do
@@ -1066,15 +1057,10 @@ defmodule {{moduleName}}.Api.BaseApi do
 
     data =
       if return_type && response.body && response.body != "" do
-          ct_header =
-            Enum.find(response.headers, fn {k, _v} ->
-              String.downcase(k) == "content-type"
-            end)
-
           resp_content_type =
-            case ct_header do
-              {_k, v} -> v |> String.split(";") |> List.first() |> String.trim()
+            case {{moduleName}}.ResponseHeaders.get(response.headers, "content-type") do
               nil -> nil
+              v -> v |> String.split(";") |> List.first() |> String.trim()
             end
 
           # When Content-Type is absent (nil) treat it as JSON.
@@ -1146,7 +1132,7 @@ defmodule {{moduleName}}.Api.BaseApi do
          status_code: response.status_code,
          data: data,
          raw_body: response.body,
-         headers: response.headers
+         headers: {{moduleName}}.ResponseHeaders.new(response.headers)
        }}
   end
 

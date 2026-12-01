@@ -8,10 +8,10 @@ defmodule {{moduleName}}.ApiHttpResponse do
   @type t :: %__MODULE__{
           status_code: integer(),
           body: String.t(),
-          headers: %{optional(String.t()) => String.t()}
+          headers: {{moduleName}}.ResponseHeaders.t()
         }
 
   defstruct status_code: nil,
             body: "",
-            headers: %{}
+            headers: %{{moduleName}}.ResponseHeaders{}
 end

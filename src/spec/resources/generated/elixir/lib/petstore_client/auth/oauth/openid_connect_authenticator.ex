@@ -407,11 +407,9 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
         self.api_client
       )
 
-    response_headers = Map.get(response, :headers, %{}) || %{}
-
     expiry =
       PetstoreClient.Clock.for_client(self.api_client).monotonic_ms() +
-        min(parse_max_age(response_headers), @max_discovery_max_age_seconds) * 1000
+        min(parse_max_age(Map.get(response, :headers)), @max_discovery_max_age_seconds) * 1000
 
     issuer = if is_binary(discovery["issuer"]), do: discovery["issuer"], else: nil
     Agent.update(self.discovery_cache, &Map.put(&1, :issuer, issuer))
@@ -531,11 +529,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   # Parse `Cache-Control: max-age=<seconds>` from response headers.
   # Returns 86400 (RFC 8414 default) if the header is absent or does not
   # contain a `max-age` directive.
-  defp parse_max_age(headers) when is_map(headers) do
-    cache_control =
-      Enum.find_value(headers, nil, fn {k, v} ->
-        if is_binary(k) and String.downcase(k) == "cache-control", do: v, else: nil
-      end)
+  defp parse_max_age(headers) do
+    cache_control = PetstoreClient.ResponseHeaders.get(headers, "cache-control")
 
     case cache_control do
       nil ->
@@ -551,6 +546,4 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
         @default_discovery_max_age_seconds
     end
   end
-
-  defp parse_max_age(_), do: @default_discovery_max_age_seconds
 end
