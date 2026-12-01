@@ -4052,6 +4052,10 @@ test('every model round-trips random schema-valid values through JSON', function
     }
 })->group('serialization850');
 
+test('a default that is an array of a union serialises each element as its wire value', function (): void {
+    expect(ObjectSerializer::serialize(new Defaults()))->toContain('"readings":["high"]');
+});
+
 /**
  * Draws a JSON value for a round-trip schema from the faker.
  *
