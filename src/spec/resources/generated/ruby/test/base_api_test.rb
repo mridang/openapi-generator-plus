@@ -2699,8 +2699,10 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: hooks011
   it 'finish gets the status and lower cased response headers with no error on a 2xx' do
-    hook = RecordingCallHook.new
-    client = FixedResponseApiClient.new(json_response(200, { 'X-Trace' => 'abc' }), step: 0.25)
+    clock = FakeClock.new(1000.0)
+    # The hook's start takes 100 ms on the clock; the send takes 250 ms. The duration is the send.
+    hook = RecordingCallHook.new { clock.advance(0.1) }
+    client = FixedResponseApiClient.new(json_response(200, { 'X-Trace' => 'abc' }), clock: clock, step: 0.25)
 
     hooked_call(hooked_api(hook, client))
 

@@ -198,13 +198,16 @@ module {{moduleName}}
         # and applied to each of them again.
         call_hook = @config.call_hook
         observer = nil
-        hook_delta = nil
+        before = nil
         if call_hook
           info = call_info_of(method, url, spec_operation_id || operation_id || self.class.name.to_s, url_template)
           before = request_headers.dup
           observer = call_hook.start(info, request_headers)
-          hook_delta = header_delta(before, request_headers)
         end
+        # The call duration starts once the hook's start has returned, so the time
+        # the hook itself takes is not in it. It runs to the outcome, see call_duration.
+        call_started_at = ::{{moduleName}}.clock_of(@api_client).monotonic
+        hook_delta = header_delta(before, request_headers) if before
         outcome = nil
         begin
           serialized_body = serialize_body(body, content_type, raw_body: raw_body)
@@ -281,13 +284,14 @@ module {{moduleName}}
           )
           outcome = ::{{moduleName}}::CallOutcome.new(
             status_code: result.status_code, headers: lower_cased_headers(result.headers), error: nil,
-            duration: call_duration(started_at)
+            duration: call_duration(call_started_at)
           )
           result
         ensure
           # The one place the call ends, whatever way it does: a result, an
-          # error, or an interruption raised into the thread.
-          finish_call(observer, outcome || error_outcome($ERROR_INFO, started_at)) if observer
+          # error, or an interruption raised into the thread. The outcome, and
+          # so the end of the duration, is built before finish runs.
+          finish_call(observer, outcome || error_outcome($ERROR_INFO, call_started_at)) if observer
         end
       end
 
@@ -555,19 +559,20 @@ module {{moduleName}}
 
       # How a call that raised ended: the status and headers of the response
       # the error carries (none for a failure before one arrived), the error
-      # itself and the duration since +started_at+.
-      def error_outcome(error, started_at)
+      # itself and the duration since +call_started_at+.
+      def error_outcome(error, call_started_at)
         status = error.respond_to?(:status_code) ? error.status_code.to_i : 0
         headers = status.positive? && error.respond_to?(:response_headers) ? lower_cased_headers(error.response_headers) : nil
         ::{{moduleName}}::CallOutcome.new(status_code: status, headers: headers, error: error,
-                                         duration: call_duration(started_at))
+                                         duration: call_duration(call_started_at))
       end
 
-      # The time from +started_at+, a reading of the client's clock taken when
-      # the call started, to now, as the +duration+ of a {CallOutcome}. A clock
-      # that has gone backwards gives zero, never a negative duration.
-      def call_duration(started_at)
-        elapsed = ::{{moduleName}}.clock_of(@api_client).monotonic - started_at
+      # The time from +call_started_at+, a reading of the client's clock taken
+      # right after the call hook's start returned, to now, as the +duration+ of
+      # a {CallOutcome}. Now is read before the hook's finish runs. A clock that
+      # has gone backwards gives zero, never a negative duration.
+      def call_duration(call_started_at)
+        elapsed = ::{{moduleName}}.clock_of(@api_client).monotonic - call_started_at
         ISO8601::Duration.new(format('PT%.9fS', [elapsed, 0.0].max))
       end
 

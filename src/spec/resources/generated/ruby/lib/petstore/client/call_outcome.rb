@@ -14,8 +14,11 @@ module Petstore::Client
   # +status_code+ is 0 when no response arrived. +headers+ is the read-only
   # map of lower-cased response header names and is +nil+ when no response
   # arrived, never an empty map. +error+ is the very error object the caller
-  # receives, or +nil+ on success. +duration+ is the time from the start of the
-  # call to its end, on the client's clock, as an +ISO8601::Duration+.
+  # receives, or +nil+ on success. +duration+ is the time on the client's clock
+  # from the moment the hook's +start+ returns to the moment the outcome is known,
+  # which is before +finish+ runs, as an +ISO8601::Duration+. The hook's own
+  # time is not in it; the request building, authentication, retries, backoff
+  # and reading of the body are.
   #
   # @!attribute [r] status_code
   #   @return [Integer]
