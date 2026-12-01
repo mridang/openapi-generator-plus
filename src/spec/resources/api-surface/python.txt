@@ -1,4 +1,5 @@
 alias petstore_client.GeoPoint = tuple[float, float, str]
+alias petstore_client.LetterRoute = tuple[str, int]
 alias petstore_client.errors.ErrorFactory = Callable[[int, collections.abc.Mapping[str, str] | None, str | None, str | None, str | None], ApiException]
 class petstore_client.api.options.add_pet_options.AddPetOptions
 class petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions
@@ -286,6 +287,7 @@ export petstore_client.InternalServerErrorException = petstore_client.errors.int
 export petstore_client.JsonLinesStream = petstore_client.json_lines_stream.JsonLinesStream
 export petstore_client.Ledger = petstore_client.models.ledger.Ledger
 export petstore_client.Letter = petstore_client.models.letter.Letter
+export petstore_client.LetterRoute = petstore_client.LetterRoute
 export petstore_client.LockedException = petstore_client.errors.locked_exception.LockedException
 export petstore_client.Medication = petstore_client.models.medication.Medication
 export petstore_client.MemberNotFound = petstore_client.models.member_not_found.MemberNotFound
@@ -2245,6 +2247,7 @@ petstore_client.models.letter.Letter.copy_with(self: ~_ModelT, /, **changes: Any
 petstore_client.models.letter.Letter.kind: str
 petstore_client.models.letter.Letter.model_config: dict
 petstore_client.models.letter.Letter.pages: int | None
+petstore_client.models.letter.Letter.route: tuple[str, int] | None
 petstore_client.models.medication.Medication.__init__(self, /, **data: Any) -> None
 petstore_client.models.medication.Medication.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.medication.Medication.dosage: str | None

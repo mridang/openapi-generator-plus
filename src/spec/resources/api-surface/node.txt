@@ -553,6 +553,7 @@ Letter.equals(other: unknown): boolean
 Letter.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Letter.readonly kind: string
 Letter.readonly pages?: number | undefined
+Letter.readonly route?: LetterRoute | undefined
 Letter.static readonly __decimalFields: ReadonlySet<string>
 Letter.static readonly __propertyNames: ReadonlySet<string>
 Letter.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -2216,6 +2217,7 @@ type GetMultiServerPetInfoServerMirrorRegion = (typeof GetMultiServerPetInfoServ
 type GetMultiServerPetInfoServerRegionalRegion = (typeof GetMultiServerPetInfoServerRegionalRegion)[keyof typeof GetMultiServerPetInfoServerRegionalRegion]
 type GetStagingPetInfoServerEnvironment = (typeof GetStagingPetInfoServerEnvironment)[keyof typeof GetStagingPetInfoServerEnvironment]
 type GetStagingPetInfoServerVersion = (typeof GetStagingPetInfoServerVersion)[keyof typeof GetStagingPetInfoServerVersion]
+type LetterRoute = [string, number]
 type OrderStatusEnum = (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum]
 type ParcelType = Letter | Packet
 type PetFoodType = DryFood | WetFood

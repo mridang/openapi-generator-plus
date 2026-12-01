@@ -289,6 +289,7 @@ field petstore/pkg/models.Ledger.EntryId int64 `json:"entryId"`
 field petstore/pkg/models.Ledger.EntryIds *[]int64 `json:"entryIds,omitempty"`
 field petstore/pkg/models.Letter.Kind string `json:"kind"`
 field petstore/pkg/models.Letter.Pages *int32 `json:"pages,omitempty"`
+field petstore/pkg/models.Letter.Route *petstore/pkg/models.LetterRoute `json:"route,omitempty"`
 field petstore/pkg/models.Medication.Dosage *string `json:"dosage,omitempty"`
 field petstore/pkg/models.Medication.DrugName string `json:"drugName"`
 field petstore/pkg/models.Medication.Notes *string `json:"notes,omitempty"`
@@ -1622,7 +1623,9 @@ method (petstore/pkg/models.Letter).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Letter).String() string
 method (petstore/pkg/models.Letter).WithKind(string) petstore/pkg/models.Letter
 method (petstore/pkg/models.Letter).WithPages(int32) petstore/pkg/models.Letter
+method (petstore/pkg/models.Letter).WithRoute(petstore/pkg/models.LetterRoute) petstore/pkg/models.Letter
 method (petstore/pkg/models.Letter).WithoutPages() petstore/pkg/models.Letter
+method (petstore/pkg/models.Letter).WithoutRoute() petstore/pkg/models.Letter
 method (petstore/pkg/models.Medication).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Medication).String() string
 method (petstore/pkg/models.Medication).WithDosage(string) petstore/pkg/models.Medication
@@ -2492,6 +2495,7 @@ type petstore/pkg/models.Freeform struct
 type petstore/pkg/models.GeoPoint = petstore/pkg/tuple.Tuple3[float64, float64, string]
 type petstore/pkg/models.Ledger struct
 type petstore/pkg/models.Letter struct
+type petstore/pkg/models.LetterRoute = petstore/pkg/tuple.Tuple2[string, int32]
 type petstore/pkg/models.Medication struct
 type petstore/pkg/models.MemberNotFound struct
 type petstore/pkg/models.Memo struct

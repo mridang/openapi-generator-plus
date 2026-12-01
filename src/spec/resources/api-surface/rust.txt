@@ -684,6 +684,7 @@ field petstore::models::Ledger::entry_id: i64
 field petstore::models::Ledger::entry_ids: Option<Vec<i64>>
 field petstore::models::Letter::kind: String
 field petstore::models::Letter::pages: Option<i32>
+field petstore::models::Letter::route: Option<petstore::models::LetterRoute>
 field petstore::models::Medication::dosage: Option<String>
 field petstore::models::Medication::drug_name: String
 field petstore::models::Medication::notes: Option<String>
@@ -1918,6 +1919,7 @@ fn petstore::models::Ledger::with_entry_id(self, i64) -> Self
 fn petstore::models::Ledger::with_entry_ids(self, Vec<i64>) -> Self
 fn petstore::models::Letter::new() -> Self
 fn petstore::models::Letter::with_pages(self, i32) -> Self
+fn petstore::models::Letter::with_route(self, petstore::models::LetterRoute) -> Self
 fn petstore::models::Medication::new(String) -> Self
 fn petstore::models::Medication::with_dosage(self, String) -> Self
 fn petstore::models::Medication::with_drug_name(self, String) -> Self
@@ -4037,6 +4039,7 @@ type petstore::auth::TokenProvider = Arc<dyn Fn() -> Result<String, Box<dyn Erro
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>
 type petstore::errors::ErrorFactory = fn(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 type petstore::models::GeoPoint = (f64, f64, String)
+type petstore::models::LetterRoute = (String, i32)
 type petstore::paginator::PageFuture<B> = Pin<Box<dyn Future<Output = Result<petstore::ApiResult<B>, petstore::errors::Error>> + Send>>
 use petstore::CancellationToken = tokio_util::sync::CancellationToken
 variant petstore::api::GetMultiServerPetInfoServerChannel::AB

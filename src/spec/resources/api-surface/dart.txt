@@ -1,3 +1,4 @@
+(String, int) letterRouteFromJson(Object? json)
 (double, double, String) geoPointFromJson(Object? json)
 AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true, Clock clock = const SystemClock()]) [uses http:Client]
 AbstractApiClient::CancellationToken? get cancellationToken
@@ -855,12 +856,13 @@ Ledger::final List<int>? entryIds
 Ledger::final int entryId
 Ledger::int get hashCode
 LegacyAuthPasswordAuthenticator::LegacyAuthPasswordAuthenticator({required String host, String? clientId, String? clientSecret, String? username, String? password, Map<String, String>? environment})
-Letter::Letter copyWith({String? kind, Object? pages = copyUnset})
-Letter::Letter({String kind = 'letter', int? pages})
+Letter::Letter copyWith({String? kind, Object? pages = copyUnset, Object? route = copyUnset})
+Letter::Letter({String kind = 'letter', int? pages, (String, int)? route})
 Letter::Letter.fromJson(Map<String, dynamic> json)
 Letter::Map<String, dynamic> toJson()
 Letter::String toString()
 Letter::bool ==(Object other)
+Letter::final (String, int)? route
 Letter::final String kind
 Letter::final int? pages
 Letter::int get hashCode
@@ -1103,6 +1105,7 @@ OAuth2TokenManager::void setAccessToken(String token)
 OAuth2TokenManager::void setApiClient(ApiClient client)
 OAuth2TokenManager::void stop()
 Object? geoPointToJson((double, double, String)? value)
+Object? letterRouteToJson((String, int)? value)
 OpenAPIException::OpenAPIException()
 OpenAPIException::String get message
 OpenAPIException::String toString()
@@ -2653,5 +2656,6 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>>
 typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, Map<String, String>? responseHeaders, required int statusCode})
 typedef GeoPoint = (double, double, String)
+typedef LetterRoute = (String, int)
 void validateMultipartFieldName(String? name)
 void validateMultipartFilename(String? filename)
