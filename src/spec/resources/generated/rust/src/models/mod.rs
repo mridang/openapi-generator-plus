@@ -48,6 +48,8 @@ mod ledger;
 pub use ledger::*;
 mod letter;
 pub use letter::*;
+mod letter_route;
+pub use letter_route::*;
 mod medication;
 pub use medication::*;
 mod member_not_found;

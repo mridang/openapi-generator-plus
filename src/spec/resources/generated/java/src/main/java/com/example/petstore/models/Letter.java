@@ -28,6 +28,11 @@ public class Letter extends Parcel {
   @Nullable
   public final Integer pages;
 
+  /** The {@code route} property. */
+  @JsonProperty("route")
+  @Nullable
+  public final LetterRoute route;
+
   /** Creates an instance with every property at its default. */
   public Letter() {
     this(new Builder());
@@ -40,6 +45,7 @@ public class Letter extends Parcel {
     builder.requireNullableProperties();
     this.kind = java.util.Objects.requireNonNull(builder.kind, "kind is required");
     this.pages = builder.pages;
+    this.route = builder.route;
   }
 
   /**
@@ -61,6 +67,7 @@ public class Letter extends Parcel {
     Builder builder = new Builder();
     builder.kind = this.kind;
     builder.pages = this.pages;
+    builder.route = this.route;
     return builder;
   }
 
@@ -75,6 +82,7 @@ public class Letter extends Parcel {
   public static final class Builder {
     @Nullable private String kind = "letter";
     @Nullable private Integer pages;
+    @Nullable private LetterRoute route;
 
     private Builder() {}
 
@@ -99,6 +107,18 @@ public class Letter extends Parcel {
     @JsonProperty("pages")
     public Builder pages(@Nullable Integer pages) {
       this.pages = pages;
+      return this;
+    }
+
+    /**
+     * Sets the "route" property.
+     *
+     * @param route the new value
+     * @return this builder
+     */
+    @JsonProperty("route")
+    public Builder route(@Nullable LetterRoute route) {
+      this.route = route;
       return this;
     }
 
@@ -131,12 +151,13 @@ public class Letter extends Parcel {
       return false;
     }
     return java.util.Objects.equals(this.kind, other.kind)
-        && java.util.Objects.equals(this.pages, other.pages);
+        && java.util.Objects.equals(this.pages, other.pages)
+        && java.util.Objects.equals(this.route, other.route);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(kind, pages);
+    return java.util.Objects.hash(kind, pages, route);
   }
 
   @Override
@@ -145,6 +166,7 @@ public class Letter extends Parcel {
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("kind=").append(kind);
     sb.append(", pages=").append(pages);
+    sb.append(", route=").append(route);
     sb.append("}");
     return sb.toString();
   }

@@ -555,6 +555,23 @@ defmodule PetstoreClient.ObjectSerializerTest do
         PetstoreClient.ObjectSerializer.deserialize(~s([1.5,2.5,"north","extra"]), "GeoPoint")
       end
     end
+
+    @tag bhv: "serializationobject012"
+    test "a tuple declared inline in a property keeps its order and round trips" do
+      letter =
+        PetstoreClient.ObjectSerializer.deserialize(
+          ~s({"kind":"letter","route":["depot",3]}),
+          "Letter"
+        )
+
+      route = letter.route
+
+      assert elem(route, 0) == "depot"
+      assert elem(route, 1) == 3
+
+      assert PetstoreClient.Models.Letter.serialize(letter) |> Jason.encode!() =~
+               ~s("route":["depot",3])
+    end
   end
 
   # enum-unknown-value-silent-vs-throw: an out-of-spec enum wire value must

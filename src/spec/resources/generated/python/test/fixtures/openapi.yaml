@@ -3440,6 +3440,18 @@ components:
         pages:
           type: integer
           format: int32
+        # Gap AZ / D188 (#85): a tuple declared inline in a property, with no $ref. The
+        # generator hoists it into a named component, LetterRoute, that the property refers
+        # to. minItems and maxItems pin the length to the two declared elements.
+        route:
+          type: array
+          minItems: 2
+          maxItems: 2
+          example: ['depot', 3]
+          prefixItems:
+            - type: string
+            - type: integer
+              format: int32
 
     Packet:
       type: object

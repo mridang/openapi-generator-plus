@@ -22,7 +22,8 @@ module Petstore::Client
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         kind: 'kind',
-        pages: 'pages'
+        pages: 'pages',
+        route: 'route'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -33,7 +34,8 @@ module Petstore::Client
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         kind: 'String',
-        pages: 'Integer'
+        pages: 'Integer',
+        route: 'LetterRoute'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -111,6 +113,7 @@ module Petstore::Client
 
       attribute :kind, Types::Required.default('letter')
       attribute :pages, Types::Any.optional.meta(omittable: true)
+      attribute :route, Types::Instance(::Petstore::Client::Models::LetterRoute).optional.meta(omittable: true)
     end
   end
 end

@@ -16,8 +16,9 @@ import (
 
 // Letter is a model class generated from the OpenAPI schema.
 type Letter struct {
-	Kind  string `json:"kind"`
-	Pages *int32 `json:"pages,omitempty"`
+	Kind  string       `json:"kind"`
+	Pages *int32       `json:"pages,omitempty"`
+	Route *LetterRoute `json:"route,omitempty"`
 }
 
 // Equal reports whether this Letter is value-equal to other.
@@ -66,6 +67,18 @@ func (o Letter) WithoutPages() Letter {
 	return o
 }
 
+// WithRoute returns a copy of the model with Route replaced; the receiver is unchanged.
+func (o Letter) WithRoute(value LetterRoute) Letter {
+	o.Route = &value
+	return o
+}
+
+// WithoutRoute returns a copy of the model with Route left unset; the receiver is unchanged.
+func (o Letter) WithoutRoute() Letter {
+	o.Route = nil
+	return o
+}
+
 // NewLetter creates a new Letter instance.
 func NewLetter() *Letter {
 	var defaultKind string = "letter"
@@ -103,6 +116,11 @@ func (o *Letter) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["pages"]; ok {
 		if err := unmarshalValue(value, &out.Pages); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["route"]; ok {
+		if err := unmarshalValue(value, &out.Route); err != nil {
 			return err
 		}
 	}
