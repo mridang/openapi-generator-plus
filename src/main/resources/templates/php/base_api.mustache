@@ -896,9 +896,9 @@ class BaseApi
 
         $isMultipart = $contentType === 'multipart/form-data';
         /* The clock the client was built with: the call hook gets it in CallInfo, and the duration of
-         * the call is the time from here to the end of the call on that clock (CallOutcome). */
+         * the call is the time from the end of the hook's start to the end of the call on that clock
+         * (CallOutcome). */
         $clock = SystemClock::of($this->apiClient);
-        $startedAt = self::microseconds($clock);
 
         /* Builds the headers of one attempt. A retry calls it again, so every
          * attempt is a fresh request carrying the authenticator's current
@@ -986,6 +986,10 @@ class BaseApi
          * header set it sees is final. What it changes is kept as a delta and applied to
          * the headers of every later attempt, which are rebuilt from scratch. */
         $observer = null;
+        /* The start of the call on the clock, read right after the hook's start returns, so the time
+         * the hook spends in start is not part of the duration. Without a hook nothing observes the
+         * call and the start is not read. */
+        $startedAt = 0;
         $callHook = $this->config->getCallHook();
         if ($callHook !== null) {
             $initialHeaders = $headersForAttempt();
@@ -1001,6 +1005,7 @@ class BaseApi
                 ),
                 $initialHeaders
             );
+            $startedAt = self::microseconds($clock);
             $rebuildHeaders = $headersForAttempt;
             $attempts = 0;
             $headersForAttempt = function () use ($rebuildHeaders, $headersBeforeHook, $initialHeaders, &$attempts): array {

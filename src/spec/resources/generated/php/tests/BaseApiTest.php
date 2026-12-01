@@ -2656,10 +2656,10 @@ test('a call retried by the transport records one span and one count', function 
     expect($count->value)->toEqual(1);
 })->group('telemetry007');
 
-test('the duration a call hook reports is measured on the clock of the client that makes the call', function (): void {
+test('the duration a call hook reports is measured on the clock of the client, from the end of start', function (): void {
     [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
     $clock = new FakeClock(1000.0);
-    $step = 2.0;
+    $step = 0.25;
     $status = 200;
     $http = new \Symfony\Component\HttpClient\MockHttpClient(
         static function () use ($clock, &$step, &$status): \Symfony\Component\HttpClient\Response\MockResponse {
@@ -2672,10 +2672,24 @@ test('the duration a call hook reports is measured on the clock of the client th
         }
     );
     $recorder = new RecordingCallHook();
+    /* A hook whose start takes 100 ms on the clock: that time is before the start of the call and
+     * must not count towards its duration. */
+    $slowStart = new readonly class ($clock) implements \PetstoreClient\CallHook {
+        public function __construct(private FakeClock $clock)
+        {
+        }
+
+        public function start(\PetstoreClient\CallInfo $info, array &$headers): ?\PetstoreClient\CallObserver
+        {
+            $this->clock->advance(0.1);
+
+            return null;
+        }
+    };
     $config = new Configuration(
         'http://localhost',
         [],
-        CallHookChain::chain(OpenTelemetryCallHook::create($tracer, $meter), $recorder)
+        CallHookChain::chain($slowStart, OpenTelemetryCallHook::create($tracer, $meter), $recorder)
     );
     $api = new TestableApi(
         new StubbedDefaultApiClient($http, TransportOptions::builder()->clock($clock)->build()),
@@ -2693,11 +2707,13 @@ test('the duration a call hook reports is measured on the clock of the client th
 
     expect($recorder->infos[0]->clock)->toBe($clock);
     expect($recorder->outcomes)->toHaveCount(2);
-    expect($recorder->outcomes[0]->duration->s)->toBe(2);
+    expect($recorder->outcomes[0]->duration->s)->toBe(0);
+    expect($recorder->outcomes[0]->duration->f)->toBe(0.25);
     expect($recorder->outcomes[1]->statusCode)->toBe(404);
     expect($recorder->outcomes[1]->duration->s)->toBe(5);
+    expect($recorder->outcomes[1]->duration->f)->toBe(0.0);
     $duration = HookTelemetry::histogram(HookTelemetry::metrics($reader, $metrics)['http.client.request.duration']);
-    expect($duration->sum)->toBe(7.0);
+    expect($duration->sum)->toBe(5.25);
 })->group('clock001');
 
 test('an operation that inherits document level security sends the clients authenticator', function (): void {
