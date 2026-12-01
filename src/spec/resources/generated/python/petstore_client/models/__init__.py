@@ -23,6 +23,7 @@ from petstore_client.models.circle import Circle as Circle
 from petstore_client.models.color import Color as Color
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.defaults import Defaults as Defaults
+from petstore_client.models.defaults_measure import DefaultsMeasure as DefaultsMeasure
 from petstore_client.models.department import Department as Department
 from petstore_client.models.dry_food import DryFood as DryFood
 from petstore_client.models.edge_cases import EdgeCases as EdgeCases

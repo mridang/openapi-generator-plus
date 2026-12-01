@@ -1475,6 +1475,13 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        return unionType + "(" + literal + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
     }
