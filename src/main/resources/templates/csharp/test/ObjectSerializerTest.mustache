@@ -4658,6 +4658,15 @@ public static class ObjectSerializerTest
 
         private readonly ObjectSerializer _serializer = new();
 
+        [Fact(DisplayName = "a union value in a list and a union default serialise to the branch wire value")]
+        [Trait("bhv", "serialization852")]
+        public void AUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue()
+        {
+            var json = _serializer.Serialize(_serializer.Deserialize<Defaults>("{}")).Replace(" ", "");
+            Assert.Contains("\"readings\":[\"high\"]", json);
+            Assert.Contains("\"measure\":7", json);
+        }
+
         [Fact(DisplayName = "a nullable property with a default that is null is written as null")]
         [Trait("bhv", "serialization851")]
         public void ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull()
@@ -4917,13 +4926,5 @@ public static class ObjectSerializerTest
             return result;
         }
 
-        [Fact(DisplayName = "a union value in a list and a union default serialise to the branch wire value")]
-        [Trait("bhv", "serialization852")]
-        public void AUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue()
-        {
-            var json = _serializer.Serialize(_serializer.Deserialize<Defaults>("{}")).Replace(" ", "");
-            Assert.Contains("\"readings\":[\"high\"]", json);
-            Assert.Contains("\"measure\":7", json);
-        }
     }
 }
