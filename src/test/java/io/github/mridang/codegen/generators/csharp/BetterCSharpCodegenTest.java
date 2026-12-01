@@ -16,7 +16,10 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenMediaType;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.ModelsMap;
 
 class BetterCSharpCodegenTest {
 
@@ -135,6 +138,23 @@ class BetterCSharpCodegenTest {
   @Test
   void mintsAnOptionsObjectForEveryOperation() {
     assertThat(new BetterCSharpCodegen().mintsOptionsForEveryOperation()).isTrue();
+  }
+
+  @Test
+  void writesNoModelFileForATupleComponent() {
+    final CodegenModel tuple = new CodegenModel();
+    tuple.classname = "(double, double, string)";
+    tuple.vendorExtensions.put("isTuple", true);
+    final ModelsMap modelsMap = new ModelsMap();
+    final ModelMap modelMap = new ModelMap();
+    modelMap.put("model", tuple);
+    modelsMap.setModels(new ArrayList<>(List.of(modelMap)));
+    final Map<String, ModelsMap> objs = new LinkedHashMap<>();
+    objs.put("(double, double, string)", modelsMap);
+
+    final Map<String, ModelsMap> result = new BetterCSharpCodegen().postProcessAllModels(objs);
+
+    assertThat(result).doesNotContainKey("(double, double, string)");
   }
 
   /** Exposes the shared scheme-spec builder, which is protected in the abstract generator. */

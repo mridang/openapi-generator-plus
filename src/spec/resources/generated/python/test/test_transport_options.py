@@ -93,7 +93,7 @@ class TestTransportOptions:
             TransportOptions(max_retries=value)
         assert str(direct.value) == message
 
-    @pytest.mark.bhv("options017")
+    @pytest.mark.bhv("config010")
     def test_builder_sets_all_fields(self) -> None:
         opts = (
             TransportOptions.builder()
@@ -319,7 +319,7 @@ class TestTransportOptions:
         assert "X-Added" not in opts.default_headers
         assert isinstance(opts.default_headers, MappingProxyType)
 
-    @pytest.mark.bhv("options016")
+    @pytest.mark.bhv("config006")
     def test_builder_produces_independent_instances(self) -> None:
         builder = TransportOptions.builder().verify_ssl(False)
         first = builder.build()

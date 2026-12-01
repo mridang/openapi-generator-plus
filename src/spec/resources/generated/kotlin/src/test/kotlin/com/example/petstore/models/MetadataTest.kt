@@ -660,7 +660,7 @@ class MetadataTest {
             .toList()
 
     @Test
-    @Tag("langkotlin055")
+    @Tag("langswift086")
     @DisplayName("a generated SDK ships a quickstart example that builds a client and calls one operation")
     fun aGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() {
         val quickstart = quickstart()
@@ -693,7 +693,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langkotlin056")
+    @Tag("langswift087")
     @DisplayName("the quickstart reads the host and token from the environment and holds no literal credential")
     fun theQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() {
         val quickstart = quickstart()
@@ -706,7 +706,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langkotlin057")
+    @Tag("langswift088")
     @DisplayName("the README usage fence and the quickstart hold the same statements line for line")
     fun theREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() {
         val usage =
@@ -731,7 +731,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langkotlin058")
+    @Tag("langswift089")
     @DisplayName("every fence in the README and SKILLS tagged with the SDK language declares its kind")
     fun everyFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() {
         for (name in listOf("README.md", "SKILLS.md")) {
@@ -742,7 +742,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langkotlin059")
+    @Tag("langswift090")
     @DisplayName("no fence tagged with the SDK language holds a placeholder line")
     fun noFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() {
         for (name in listOf("README.md", "SKILLS.md")) {
@@ -759,7 +759,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langkotlin060")
+    @Tag("langswift091")
     @DisplayName("the SDK Makefile has an examples target that builds every file under examples")
     fun theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() {
         val makefile = java.io.File("Makefile").readText()

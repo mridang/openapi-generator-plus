@@ -80,7 +80,7 @@ describe("OpenIdConnectAuthenticator", () => {
     );
   });
 
-  // bhv: authoidc019
+  // bhv: authbasic006
   it("redacts secret", () => {
     expect(util.inspect(authenticator)).not.toContain("my-client-secret");
     expect(JSON.stringify(authenticator)).not.toContain("my-client-secret");
@@ -250,7 +250,7 @@ describe("OpenIdConnectAuthenticator", () => {
     expect((error as Error).constructor).toBe(InternalServerError);
   });
 
-  // bhv: authoidc018
+  // bhv: authoauthtwoauthcode018
   test("omits an empty state from the authorization url", async () => {
     mockClient.responses = [
       {
@@ -554,7 +554,7 @@ describe("OpenIdConnectAuthenticator", () => {
     expect((error as Error).constructor).toBe(SerializationError);
   });
 
-  // bhv: authoidc028
+  // bhv: authoauthtwotokenmgr030
   test("throws when no api client injected", async () => {
     const auth = new OpenIdConnectAuthenticator(
       "https://api.example.com",
@@ -569,7 +569,7 @@ describe("OpenIdConnectAuthenticator", () => {
     expect((error as Error).constructor).toBe(Error);
   });
 
-  // bhv: authoidc014
+  // bhv: authoauthtwoauthcode014
   test("get host returns configured host", () => {
     expect(authenticator.getHost()).toBe("https://api.example.com");
   });
@@ -988,7 +988,7 @@ describe("OpenIdConnectAuthenticator", () => {
     expect(mockClient.callCount).toBe(0);
   });
 
-  // bhv: authoidc023
+  // bhv: authoauthtwoauthcode025
   test("the redacted repr shows the non secret fields", () => {
     expect(util.inspect(authenticator)).toBe(
       "OpenIdConnectAuthenticator(host=https://api.example.com, clientId=my-client-id, clientSecret=***)",

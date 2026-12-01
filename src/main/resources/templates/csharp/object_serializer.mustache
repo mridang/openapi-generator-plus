@@ -514,6 +514,9 @@ internal partial class ObjectSerializer
         options.Converters.Add(new LiteralStringConverter());
         options.Converters.Add(new FiniteDoubleConverter());
         options.Converters.Add(new HashSetJsonConverterFactory());
+        {{#tupleTypes}}
+        options.Converters.Add(new {{converterName}}());
+        {{/tupleTypes}}
         return options;
     }
 
@@ -1573,6 +1576,50 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
         }
     }
 }
+
+{{#tupleTypes}}
+/// <summary>
+/// Reads and writes the {{classname}} tuple as a JSON array of exactly {{arity}}
+/// elements, in index order. A value that is not an array, or an array
+/// of any other length, is a <see cref="JsonException"/>.
+/// </summary>
+internal sealed class {{converterName}} : JsonConverter<{{{tupleType}}}>
+{
+    public override {{{tupleType}}} Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        using JsonDocument document = JsonDocument.ParseValue(ref reader);
+        JsonElement root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException($"Expected a JSON array for {{classname}} but got {root.ValueKind}.");
+        }
+        if (root.GetArrayLength() != {{arity}})
+        {
+            throw new JsonException($"Expected {{arity}} elements for {{classname}} but got {root.GetArrayLength()}.");
+        }
+        {{#elements}}
+        {{{dataType}}} item{{number}} = ReadElement<{{{dataType}}}>(root[{{index}}], options);
+        {{/elements}}
+        return {{{construct}}};
+    }
+
+    public override void Write(Utf8JsonWriter writer, {{{tupleType}}} value, JsonSerializerOptions options)
+    {
+        {{{bindings}}}
+        writer.WriteStartArray();
+        {{#elements}}
+        JsonSerializer.Serialize(writer, item{{number}}, options);
+        {{/elements}}
+        writer.WriteEndArray();
+    }
+
+    /* A null element of a non-nullable type is refused by the element's own converter. */
+    private static T ReadElement<T>(JsonElement element, JsonSerializerOptions options)
+    {
+        return element.Deserialize<T>(options)!;
+    }
+}
+{{/tupleTypes}}
 
 /// <summary>
 /// Writes every string value with the minimal JSON escaping: the quote, the

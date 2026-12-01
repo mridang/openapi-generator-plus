@@ -14,6 +14,69 @@ use super::*;
 
 {{#models}}
 {{#model}}
+{{! A prefixItems tuple (D188, #85) is a native Rust tuple, not a struct: the
+    public type is an alias to `(A, B, ...)`, one element per index in order, and
+    serde reads and writes it as a JSON array of exactly that length. A tuple has
+    no struct, so the struct branch below is skipped for it. An inline enum item
+    keeps its typed enum, which the alias names. }}
+{{#vendorExtensions.isTuple}}
+/// {{classname}} is a tuple of {{vendorExtensions.tupleArity}} positional values, sent as a JSON array of exactly that length.
+pub type {{classname}} = ({{#vars}}{{#isNullable}}Option<{{/isNullable}}{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}>{{/isNullable}}{{^-last}}, {{/-last}}{{/vars}});
+
+{{#vars}}
+{{#isEnum}}
+/// Typed enum for {{classname}}.{{name}}.
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+pub enum {{classname}}{{enumName}} {
+{{#allowableValues}}
+{{#enumVars}}
+{{#enumDescription}}
+    /// {{#lambda.singleLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.singleLine}}
+{{/enumDescription}}
+{{^enumDescription}}
+    /// Represents the value {{{value}}}.
+{{/enumDescription}}
+    {{#-first}}#[default]
+    {{/-first}}#[serde(rename = {{{value}}})]
+    {{name}},
+{{/enumVars}}
+{{/allowableValues}}
+}
+
+{{#isString}}
+impl std::fmt::Display for {{classname}}{{enumName}} {
+    /// Writes the wire value, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+{{#allowableValues}}
+{{#enumVars}}
+            {{classname}}{{enumName}}::{{name}} => {{{value}}},
+{{/enumVars}}
+{{/allowableValues}}
+        })
+    }
+}
+{{/isString}}
+
+impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+{{#allowableValues}}
+{{#enumVars}}
+            {{{value}}} => Ok({{classname}}{{enumName}}::{{name}}),
+{{/enumVars}}
+{{/allowableValues}}
+            _ => Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{classname}}{{enumName}}"))),
+        }
+    }
+}
+{{/isEnum}}
+{{/vars}}
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 {{#isEnum}}
 {{#isInteger}}{{>integer_enum}}{{/isInteger}}{{#isLong}}{{>integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
 {{#description}}
@@ -723,5 +786,6 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{/-first}}
 {{/anyOf}}
 {{/isEnum}}
+{{/vendorExtensions.isTuple}}
 {{/model}}
 {{/models}}

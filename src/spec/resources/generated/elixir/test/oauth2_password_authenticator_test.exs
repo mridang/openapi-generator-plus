@@ -70,7 +70,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
                    end
     end
 
-    @tag bhv: "authoauthtwopassword012"
+    @tag bhv: "authoauthtwoauthcode020"
     test "the password scheme wrapper sends the spec scopes and urls" do
       auth =
         PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator.new(
@@ -146,7 +146,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
       assert String.contains?(last_body, "password=testpass")
     end
 
-    @tag bhv: "authoauthtwopassword013"
+    @tag bhv: "authoauthtwoclientcred011"
     test "sends client id and secret" do
       fake_client =
         FakeApiClient.new([
@@ -168,7 +168,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
       assert String.contains?(last_body, "client_secret=my-client-secret")
     end
 
-    @tag bhv: "authoauthtwopassword011"
+    @tag bhv: "authoauthtwoclientcred008"
     test "returns authorization bearer header" do
       fake_client =
         FakeApiClient.new([
@@ -542,7 +542,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
       assert String.contains?(last_body, "client_id=id~%2A%21%27%28%29")
     end
 
-    @tag bhv: "authoauthtwopassword005"
+    @tag bhv: "authoauthtwoclientcred006"
     test "the password token body keeps tilde literal and percent encodes reserved punctuation" do
       fake_client =
         FakeApiClient.new([
@@ -574,7 +574,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
       assert String.contains?(last_body, "password=pass~%2A%21%27%28%29")
     end
 
-    @tag bhv: "authoauthtwopassword001"
+    @tag bhv: "authoauthtwoclientcred001"
     test "basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation" do
       fake_client =
         FakeApiClient.new([
@@ -605,7 +605,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
       assert Base.decode64!(encoded) == "id~%2A%21%27%28%29:secret~%2A%21%27%28%29"
     end
 
-    @tag bhv: "authoauthtwopassword003"
+    @tag bhv: "authoauthtwoauthcode014"
     test "get host returns configured host" do
       auth = create_authenticator()
 
@@ -613,7 +613,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
                "https://api.example.com"
     end
 
-    @tag bhv: "authoauthtwopassword002"
+    @tag bhv: "authoauthtwoclientcred002"
     test "basic auth url encodes client id and secret" do
       # Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
       # client_id and client_secret MUST be application/x-www-form-
@@ -698,7 +698,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
       assert second =~ "refresh_token=ref1"
     end
 
-    @tag bhv: "authoauthtwopassword007"
+    @tag bhv: "authbasic006"
     test "redacts secret" do
       auth = create_authenticator()
 
@@ -708,7 +708,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
       assert inspect(auth) =~ ~s(password: "***")
     end
 
-    @tag bhv: "authoauthtwopassword018"
+    @tag bhv: "authoauthtwoauthcode025"
     test "the redacted repr shows the non secret fields" do
       shown = create_authenticator() |> inspect()
 

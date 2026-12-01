@@ -63,7 +63,7 @@ void main() {
   group('OAuth2PasswordAuthenticator', () {
     test(
       'the synchronous header accessor raises instead of returning no credentials',
-      tags: ['langdart062'],
+      tags: ['langdart059'],
       () {
         expect(
           () => _createAuthenticator().authHeaders(),
@@ -135,7 +135,7 @@ void main() {
 
     test(
       'sends client id and secret',
-      tags: ['authoauthtwopassword013'],
+      tags: ['authoauthtwoclientcred011'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -152,7 +152,7 @@ void main() {
 
     test(
       'returns authorization bearer header',
-      tags: ['authoauthtwopassword011'],
+      tags: ['authoauthtwoclientcred008'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok-pwd","expires_in":3600}');
@@ -189,7 +189,7 @@ void main() {
 
     test(
       'get host returns configured host',
-      tags: ['authoauthtwopassword003'],
+      tags: ['authoauthtwoauthcode014'],
       () {
         final auth = _createAuthenticator();
 
@@ -199,7 +199,7 @@ void main() {
 
     test(
       'basic auth url encodes client id and secret',
-      tags: ['authoauthtwopassword002'],
+      tags: ['authoauthtwoclientcred002'],
       () async {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         // client_id and client_secret MUST be application/x-www-form-
@@ -253,7 +253,7 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authoauthtwopassword007'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = OAuth2PasswordAuthenticator(
         host: 'https://api.example.com',
         clientId: 'my-client-id',
@@ -518,7 +518,7 @@ void main() {
 
     test(
       'the password token body keeps tilde literal and percent encodes reserved punctuation',
-      tags: ['authoauthtwopassword005'],
+      tags: ['authoauthtwoclientcred006'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -545,7 +545,7 @@ void main() {
 
     test(
       'basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation',
-      tags: ['authoauthtwopassword001'],
+      tags: ['authoauthtwoclientcred001'],
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -572,7 +572,7 @@ void main() {
 
     test(
       'the redacted repr shows the non secret fields',
-      tags: ['authoauthtwopassword018'],
+      tags: ['authoauthtwoauthcode025'],
       () {
         expect(
           build().toString(),
@@ -618,7 +618,7 @@ void main() {
 
     test(
       'the password scheme wrapper sends the spec scopes and urls',
-      tags: ['authoauthtwopassword012'],
+      tags: ['authoauthtwoauthcode020'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(

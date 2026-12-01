@@ -1202,14 +1202,14 @@ fn a_content_encoded_property_is_written_as_base64_on_the_wire() {
     );
 }
 
-/* -- a prefixItems tuple degrades to an open list that round-trips (F1175) -- */
+/* -- a prefixItems tuple is a typed tuple that round-trips as a JSON array (#85) -- */
 
 #[test]
 /* bhv: serializationobject012 */
 fn a_tuple_of_prefix_items_keeps_its_mixed_items_in_order() {
     let body = r#"{"name":"n","photoUrls":[],"location":[1.5,2.5,"label"]}"#;
     let decoded: Pet = serde_json::from_str(body).expect("failed to decode Pet");
-    assert_eq!(3, decoded.location.as_ref().expect("location must decode").len());
+    assert!(decoded.location.is_some(), "location must decode");
     assert_eq!(
         serde_json::json!([1.5, 2.5, "label"]),
         serde_json::to_value(&decoded).expect("failed to encode Pet")["location"]

@@ -13,6 +13,7 @@ package com.example.petstore.models
 import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 /**
  * Base of the `vehicleType`-discriminated family

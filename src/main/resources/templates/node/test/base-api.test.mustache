@@ -1955,7 +1955,7 @@ describe('TypedErrorBodyTests', () => {
     expect(typed!.name).toBe('Dogs');
   });
 
-  // bhv: errors030
+  // bhv: errors015
   test('the typed error body accessor returns null without a response body', () => {
     const err = new BadRequestError('boom', {}, null);
     expect(err.getTypedErrorBody(Category)).toBeNull();

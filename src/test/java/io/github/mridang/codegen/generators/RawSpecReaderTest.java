@@ -248,4 +248,19 @@ class RawSpecReaderTest {
     void missingLocationYieldsNoSecuritySchemes() {
         assertTrue(RawSpecReader.securitySchemes(null).isEmpty());
     }
+
+    @Test
+    @DisplayName("a component written as a prefixItems tuple is read back as a positional object")
+    void readsTupleComponents(@TempDir final Path dir) throws IOException {
+        final Path spec = write(dir, "components:\n  schemas:\n    GeoPoint:\n      type: array\n"
+                + "      prefixItems:\n        - type: number\n        - type: string\n");
+
+        final io.swagger.v3.oas.models.media.Schema<?> point =
+                java.util.Objects.requireNonNull(
+                        RawSpecReader.tupleComponents(spec.toString()).get("GeoPoint"));
+
+        assertEquals("object", point.getType());
+        assertEquals(java.util.List.of("item0", "item1"), java.util.List.copyOf(point.getProperties().keySet()));
+        assertEquals(true, point.getExtensions().get("x-generator-tuple"));
+    }
 }

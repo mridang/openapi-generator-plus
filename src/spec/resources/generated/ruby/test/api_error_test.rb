@@ -692,7 +692,7 @@ describe Petstore::Client::Errors::ApiError do
     _(err.message).wont_include 'secret'
   end
 
-  # bhv: errors030
+  # bhv: errors015
   it 'the typed error body accessor returns null without a response body' do
     err = Petstore::Client::Errors::ApiError.from_response(500, {}, nil)
 

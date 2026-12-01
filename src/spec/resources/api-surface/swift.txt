@@ -1840,15 +1840,16 @@ PetstoreClient.Pet: conforms to Swift.Equatable
 PetstoreClient.Pet: conforms to Swift.Hashable
 PetstoreClient.Pet: conforms to Swift.Sendable
 PetstoreClient.Pet: conforms to Swift.SendableMetatype
-PetstoreClient.Pet: func copy(name: String? = nil, photoUrls: Set<String>? = nil, id: Int64?? = .none, category: Category?? = .none, tags: [Tag]?? = .none, status: PetStatusEnum?? = .none, location: [AnyCodable]?? = .none, homepageUrl: String?? = .none, thumbnailRef: String?? = .none, linkTemplate: String?? = .none, ownerEmail: String?? = .none, weightKg: Double?? = .none, nickname: String?? = .none) -> Pet
+PetstoreClient.Pet: func copy(name: String? = nil, photoUrls: Set<String>? = nil, id: Int64?? = .none, category: Category?? = .none, tags: [Tag]?? = .none, status: PetStatusEnum?? = .none, location: GeoPoint?? = .none, homepageUrl: String?? = .none, thumbnailRef: String?? = .none, linkTemplate: String?? = .none, ownerEmail: String?? = .none, weightKg: Double?? = .none, nickname: String?? = .none) -> Pet
 PetstoreClient.Pet: func encode(to: any Encoder) throws
+PetstoreClient.Pet: func hash(into: inout Hasher)
 PetstoreClient.Pet: init(from: any Decoder) throws
-PetstoreClient.Pet: init(name: String, photoUrls: Set<String>, id: Int64? = nil, category: Category? = nil, tags: [Tag]? = nil, status: PetStatusEnum? = nil, location: [AnyCodable]? = nil, homepageUrl: String? = nil, thumbnailRef: String? = nil, linkTemplate: String? = nil, ownerEmail: String? = nil, weightKg: Double? = nil, nickname: String? = nil)
+PetstoreClient.Pet: init(name: String, photoUrls: Set<String>, id: Int64? = nil, category: Category? = nil, tags: [Tag]? = nil, status: PetStatusEnum? = nil, location: GeoPoint? = nil, homepageUrl: String? = nil, thumbnailRef: String? = nil, linkTemplate: String? = nil, ownerEmail: String? = nil, weightKg: Double? = nil, nickname: String? = nil)
 PetstoreClient.Pet: let category: Category?
 PetstoreClient.Pet: let homepageUrl: String?
 PetstoreClient.Pet: let id: Int64?
 PetstoreClient.Pet: let linkTemplate: String?
-PetstoreClient.Pet: let location: [AnyCodable]?
+PetstoreClient.Pet: let location: GeoPoint?
 PetstoreClient.Pet: let name: String
 PetstoreClient.Pet: let nickname: String?
 PetstoreClient.Pet: let ownerEmail: String?
@@ -1857,6 +1858,7 @@ PetstoreClient.Pet: let status: PetStatusEnum?
 PetstoreClient.Pet: let tags: [Tag]?
 PetstoreClient.Pet: let thumbnailRef: String?
 PetstoreClient.Pet: let weightKg: Double?
+PetstoreClient.Pet: static func == (: Pet,: Pet) -> Bool
 PetstoreClient.PetAfterPage: conforms to Swift.Decodable
 PetstoreClient.PetAfterPage: conforms to Swift.Encodable
 PetstoreClient.PetAfterPage: conforms to Swift.Equatable
@@ -2309,15 +2311,16 @@ PetstoreClient.PetWithOwner: conforms to Swift.Equatable
 PetstoreClient.PetWithOwner: conforms to Swift.Hashable
 PetstoreClient.PetWithOwner: conforms to Swift.Sendable
 PetstoreClient.PetWithOwner: conforms to Swift.SendableMetatype
-PetstoreClient.PetWithOwner: func copy(name: String? = nil, photoUrls: Set<String>? = nil, ownerName: String? = nil, id: Int64?? = .none, category: Category?? = .none, tags: [Tag]?? = .none, status: PetWithOwnerStatusEnum?? = .none, location: [AnyCodable]?? = .none, homepageUrl: String?? = .none, thumbnailRef: String?? = .none, linkTemplate: String?? = .none, ownerEmail: String?? = .none, weightKg: Double?? = .none, nickname: String?? = .none) -> PetWithOwner
+PetstoreClient.PetWithOwner: func copy(name: String? = nil, photoUrls: Set<String>? = nil, ownerName: String? = nil, id: Int64?? = .none, category: Category?? = .none, tags: [Tag]?? = .none, status: PetWithOwnerStatusEnum?? = .none, location: GeoPoint?? = .none, homepageUrl: String?? = .none, thumbnailRef: String?? = .none, linkTemplate: String?? = .none, ownerEmail: String?? = .none, weightKg: Double?? = .none, nickname: String?? = .none) -> PetWithOwner
 PetstoreClient.PetWithOwner: func encode(to: any Encoder) throws
+PetstoreClient.PetWithOwner: func hash(into: inout Hasher)
 PetstoreClient.PetWithOwner: init(from: any Decoder) throws
-PetstoreClient.PetWithOwner: init(name: String, photoUrls: Set<String>, ownerName: String, id: Int64? = nil, category: Category? = nil, tags: [Tag]? = nil, status: PetWithOwnerStatusEnum? = nil, location: [AnyCodable]? = nil, homepageUrl: String? = nil, thumbnailRef: String? = nil, linkTemplate: String? = nil, ownerEmail: String? = nil, weightKg: Double? = nil, nickname: String? = nil)
+PetstoreClient.PetWithOwner: init(name: String, photoUrls: Set<String>, ownerName: String, id: Int64? = nil, category: Category? = nil, tags: [Tag]? = nil, status: PetWithOwnerStatusEnum? = nil, location: GeoPoint? = nil, homepageUrl: String? = nil, thumbnailRef: String? = nil, linkTemplate: String? = nil, ownerEmail: String? = nil, weightKg: Double? = nil, nickname: String? = nil)
 PetstoreClient.PetWithOwner: let category: Category?
 PetstoreClient.PetWithOwner: let homepageUrl: String?
 PetstoreClient.PetWithOwner: let id: Int64?
 PetstoreClient.PetWithOwner: let linkTemplate: String?
-PetstoreClient.PetWithOwner: let location: [AnyCodable]?
+PetstoreClient.PetWithOwner: let location: GeoPoint?
 PetstoreClient.PetWithOwner: let name: String
 PetstoreClient.PetWithOwner: let nickname: String?
 PetstoreClient.PetWithOwner: let ownerEmail: String?
@@ -2327,6 +2330,7 @@ PetstoreClient.PetWithOwner: let status: PetWithOwnerStatusEnum?
 PetstoreClient.PetWithOwner: let tags: [Tag]?
 PetstoreClient.PetWithOwner: let thumbnailRef: String?
 PetstoreClient.PetWithOwner: let weightKg: Double?
+PetstoreClient.PetWithOwner: static func == (: PetWithOwner,: PetWithOwner) -> Bool
 PetstoreClient.PetWithOwnerStatusEnum: case available
 PetstoreClient.PetWithOwnerStatusEnum: case pending
 PetstoreClient.PetWithOwnerStatusEnum: case sold
@@ -3867,3 +3871,4 @@ PetstoreClient: struct WatchNoticesOptions
 PetstoreClient: struct WatchOrdersOptions
 PetstoreClient: struct WetFood
 PetstoreClient: typealias ErrorFactory = (Int, [String: String]?, String, String?, String?) -> ApiError
+PetstoreClient: typealias GeoPoint = (Double, Double, String)

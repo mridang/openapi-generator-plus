@@ -84,7 +84,7 @@ class NativeValues {
         amounts: json['amounts'] != null
             ? deserializeArray(
                 json['amounts'] as List,
-                (e) => readDecimalValue(e),
+                (Object? e) => readDecimalValue(e),
               )
             : null,
         ledger: parseDecimalStringOrNull(json['ledger']),

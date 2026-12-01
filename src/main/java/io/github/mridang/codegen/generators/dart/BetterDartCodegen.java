@@ -1024,6 +1024,106 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * Realises a tuple schema (D188, #85) for the Dart template. A tuple is a Dart 3 record, which
+     * cannot carry a {@code fromJson} factory, so each tuple model gets the base name of its two
+     * top-level codec functions, and every property or array item that names a tuple gets the same
+     * base name, so the model template calls the codec. Each item gets the expression that writes
+     * it, reading the record field by its position ({@code $1} for the first item).
+     */
+    private static void markTuples(final Map<String, ModelsMap> objs) {
+        final Map<String, String> codecs = new HashMap<>();
+        for (final ModelsMap modelsMap : objs.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
+                    codecs.put(model.classname, lowerFirst(model.classname));
+                }
+            }
+        }
+        if (codecs.isEmpty()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : objs.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final CodegenProperty prop : model.vars) {
+                    markTupleReference(prop, codecs);
+                    if (prop.items != null) {
+                        markTupleReference(prop.items, codecs);
+                    }
+                }
+            }
+        }
+        for (final ModelsMap modelsMap : objs.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (!codecs.containsKey(model.classname)) {
+                    continue;
+                }
+                model.vendorExtensions.put("dartTupleCodec", codecs.get(model.classname));
+                model.vendorExtensions.put("dartTupleOne", model.vars.size() == 1);
+                for (int i = 0; i < model.vars.size(); i++) {
+                    final CodegenProperty item = model.vars.get(i);
+                    item.vendorExtensions.put("dartTupleEncode", encodeTupleItem(item, "$" + (i + 1)));
+                }
+            }
+        }
+    }
+
+    /** Gives a property or array item that holds a tuple the codec base name of that tuple. */
+    private static void markTupleReference(final CodegenProperty prop, final Map<String, String> codecs) {
+        if (prop.isArray || prop.isMap) {
+            return;
+        }
+        final String codec = codecs.get(prop.complexType);
+        if (codec != null) {
+            prop.vendorExtensions.put("dartTupleCodec", codec);
+        }
+    }
+
+    /**
+     * The Dart expression that writes one tuple item as its JSON value. A nested tuple, an enum, a
+     * temporal, uuid, duration, decimal or byte value and a model each go through the function that
+     * encodes it; a container and a primitive are written as they are.
+     */
+    private static String encodeTupleItem(final CodegenProperty item, final String field) {
+        final String value = "value." + field;
+        final Object codec = item.vendorExtensions.get("dartTupleCodec");
+        if (codec != null) {
+            return codec + "ToJson(" + value + ")";
+        }
+        if (item.isArray || item.isMap) {
+            return value;
+        }
+        if (item.isEnum || item.isEnumRef) {
+            return value + ".toJson()";
+        }
+        if (item.isDateTime) {
+            return "formatDateTimeOffset(" + value + ")";
+        }
+        if (item.isDate) {
+            return value + ".toIso8601String().substring(0, 10)";
+        }
+        if (item.isUuid) {
+            return value + ".toString()";
+        }
+        if (Boolean.TRUE.equals(item.vendorExtensions.get("isDuration"))) {
+            return "formatProtobufDuration(" + value + ")";
+        }
+        if (Boolean.TRUE.equals(item.vendorExtensions.get("isDecimalString"))) {
+            return "decimalText(" + value + ")";
+        }
+        if (item.isByteArray) {
+            return "base64Encode(" + value + ")";
+        }
+        return item.isPrimitiveType ? value : value + ".toJson()";
+    }
+
+    private static String lowerFirst(final String name) {
+        return name.isEmpty() ? name : Character.toLowerCase(name.charAt(0)) + name.substring(1);
+    }
+
+    /**
      * Realises a classic allOf base and its children (S4) for the Dart template. The shared pass
      * marks them with {@code x-} keys; this pass copies what the template reads under names
      * without the prefix, lists the subtypes a base decodes to (only children that compose it, so
@@ -1034,6 +1134,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        markTuples(result);
         final Map<String, CodegenModel> byName = new HashMap<>();
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {

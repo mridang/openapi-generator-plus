@@ -57,7 +57,7 @@ namespace {
 
     test('null returns empty string for a path value', function (): void {
         expect(ValueSerializer::serialize(null, 'path', 'string'))->toBe('');
-    })->group('serializationparam062');
+    })->group('serializationobject110');
 
     test('string returns URL encoded value', function (): void {
         expect(ValueSerializer::serialize('hello', 'path', 'string'))->toBe('hello');
@@ -77,11 +77,11 @@ namespace {
 
     test('boolean true returns true for a path value', function (): void {
         expect(ValueSerializer::serialize(true, 'path', 'boolean'))->toBe('true');
-    })->group('serializationparam021');
+    })->group('serializationobject028');
 
     test('boolean false returns false for a path value', function (): void {
         expect(ValueSerializer::serialize(false, 'path', 'boolean'))->toBe('false');
-    })->group('serializationparam018');
+    })->group('serializationobject027');
 
     test('date in path returns YYYY MM DD', function (): void {
         // Per W3/N3: format: date in path emits YYYY-MM-DD (no time).
@@ -123,15 +123,15 @@ namespace {
 
     test('integer returns string for a query value', function (): void {
         expect(ValueSerializer::serialize(42, 'query', 'integer'))->toBe('42');
-    })->group('serializationparam045');
+    })->group('serializationparam044');
 
     test('boolean true returns true for a query value', function (): void {
         expect(ValueSerializer::serialize(true, 'query', 'boolean'))->toBe('true');
-    })->group('serializationparam022');
+    })->group('serializationobject028');
 
     test('boolean false returns false for a query value', function (): void {
         expect(ValueSerializer::serialize(false, 'query', 'boolean'))->toBe('false');
-    })->group('serializationparam019');
+    })->group('serializationobject027');
 
     test('array joins with comma by default', function (): void {
         expect(ValueSerializer::serialize(['a', 'b', 'c'], 'query', 'array'))->toBe('a,b,c');
@@ -190,19 +190,19 @@ namespace {
 
     test('null returns empty string for a header value', function (): void {
         expect(ValueSerializer::serialize(null, 'header', 'string'))->toBe('');
-    })->group('serializationparam063');
+    })->group('serializationobject110');
 
     test('string returns as is for a header value', function (): void {
         expect(ValueSerializer::serialize('hello', 'header', 'string'))->toBe('hello');
-    })->group('serializationparam097');
+    })->group('serializationparam096');
 
     test('integer returns string for a header value', function (): void {
         expect(ValueSerializer::serialize(42, 'header', 'integer'))->toBe('42');
-    })->group('serializationparam046');
+    })->group('serializationparam044');
 
     test('boolean true returns true for a header value', function (): void {
         expect(ValueSerializer::serialize(true, 'header', 'boolean'))->toBe('true');
-    })->group('serializationparam023');
+    })->group('serializationobject028');
 
     test('array joins with comma', function (): void {
         expect(ValueSerializer::serialize(['a', 'b', 'c'], 'header', 'array'))->toBe('a,b,c');
@@ -220,33 +220,33 @@ namespace {
 
     test('string returns as is for a cookie value', function (): void {
         expect(ValueSerializer::serialize('hello', 'cookie', 'string'))->toBe('hello');
-    })->group('serializationparam099');
+    })->group('serializationparam096');
 
     test('null returns empty string for a cookie value', function (): void {
         expect(ValueSerializer::serialize(null, 'cookie', 'string'))->toBe('');
-    })->group('serializationparam065');
+    })->group('serializationobject110');
 
 // -- form location --
 
     test('null returns empty string for a form value', function (): void {
         expect(ValueSerializer::serialize(null, 'form', 'string'))->toBe('');
-    })->group('serializationparam064');
+    })->group('serializationobject110');
 
     test('string returns as is for a form value', function (): void {
         expect(ValueSerializer::serialize('hello', 'form', 'string'))->toBe('hello');
-    })->group('serializationparam098');
+    })->group('serializationparam096');
 
     test('integer returns string for a form value', function (): void {
         expect(ValueSerializer::serialize(42, 'form', 'integer'))->toBe('42');
-    })->group('serializationparam047');
+    })->group('serializationparam044');
 
     test('boolean true returns true for a form value', function (): void {
         expect(ValueSerializer::serialize(true, 'form', 'boolean'))->toBe('true');
-    })->group('serializationparam024');
+    })->group('serializationobject028');
 
     test('boolean false returns false for a form value', function (): void {
         expect(ValueSerializer::serialize(false, 'form', 'boolean'))->toBe('false');
-    })->group('serializationparam020');
+    })->group('serializationobject027');
 
 // -- serializeStyled: matrix style --
 

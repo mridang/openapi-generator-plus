@@ -86,7 +86,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     );
   });
 
-  // bhv: authoauthtwoauthcode019
+  // bhv: authbasic006
   it("redacts secret", () => {
     expect(util.inspect(authenticator)).not.toContain("my-client-secret");
     expect(JSON.stringify(authenticator)).not.toContain("my-client-secret");

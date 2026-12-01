@@ -765,7 +765,7 @@ mod tests {
     /* -- serialize_value by location -- */
 
     #[test]
-    /* bhv: serializationparam062 */
+    /* bhv: serializationobject110 */
     fn null_returns_empty_string_for_a_path_value() {
         let result = super::serialize_value(None::<&str>, "path", "string", "");
         assert_eq!(result.unwrap(), "");
@@ -807,14 +807,14 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationparam021 */
+    /* bhv: serializationobject028 */
     fn boolean_true_returns_true_for_a_path_value() {
         let result = super::serialize_value(Some("true"), "path", "boolean", "");
         assert_eq!(result.unwrap(), "true");
     }
 
     #[test]
-    /* bhv: serializationparam018 */
+    /* bhv: serializationobject027 */
     fn boolean_false_returns_false_for_a_path_value() {
         let result = super::serialize_value(Some("false"), "path", "boolean", "");
         assert_eq!(result.unwrap(), "false");
@@ -859,21 +859,21 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationparam045 */
+    /* bhv: serializationparam044 */
     fn integer_returns_string_for_a_query_value() {
         let result = super::serialize_value(Some("42"), "query", "integer", "");
         assert_eq!(result.unwrap(), "42");
     }
 
     #[test]
-    /* bhv: serializationparam022 */
+    /* bhv: serializationobject028 */
     fn boolean_true_returns_true_for_a_query_value() {
         let result = super::serialize_value(Some("true"), "query", "boolean", "");
         assert_eq!(result.unwrap(), "true");
     }
 
     #[test]
-    /* bhv: serializationparam019 */
+    /* bhv: serializationobject027 */
     fn boolean_false_returns_false_for_a_query_value() {
         let result = super::serialize_value(Some("false"), "query", "boolean", "");
         assert_eq!(result.unwrap(), "false");
@@ -968,28 +968,28 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationparam063 */
+    /* bhv: serializationobject110 */
     fn null_returns_empty_string_for_a_header_value() {
         let result = super::serialize_value(None::<&str>, "header", "string", "");
         assert_eq!(result.unwrap(), "");
     }
 
     #[test]
-    /* bhv: serializationparam097 */
+    /* bhv: serializationparam096 */
     fn string_returns_as_is_for_a_header_value() {
         let result = super::serialize_value(Some("hello"), "header", "string", "");
         assert_eq!(result.unwrap(), "hello");
     }
 
     #[test]
-    /* bhv: serializationparam046 */
+    /* bhv: serializationparam044 */
     fn integer_returns_string_for_a_header_value() {
         let result = super::serialize_value(Some("42"), "header", "integer", "");
         assert_eq!(result.unwrap(), "42");
     }
 
     #[test]
-    /* bhv: serializationparam023 */
+    /* bhv: serializationobject028 */
     fn boolean_true_returns_true_for_a_header_value() {
         let result = super::serialize_value(Some("true"), "header", "boolean", "");
         assert_eq!(result.unwrap(), "true");
@@ -1020,49 +1020,49 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationparam065 */
+    /* bhv: serializationobject110 */
     fn null_returns_empty_string_for_a_cookie_value() {
         let result = super::serialize_value(None::<&str>, "cookie", "string", "");
         assert_eq!(result.unwrap(), "");
     }
 
     #[test]
-    /* bhv: serializationparam099 */
+    /* bhv: serializationparam096 */
     fn string_returns_as_is_for_a_cookie_value() {
         let result = super::serialize_value(Some("hello"), "cookie", "string", "");
         assert_eq!(result.unwrap(), "hello");
     }
 
     #[test]
-    /* bhv: serializationparam064 */
+    /* bhv: serializationobject110 */
     fn null_returns_empty_string_for_a_form_value() {
         let result = super::serialize_value(None::<&str>, "form", "string", "");
         assert_eq!(result.unwrap(), "");
     }
 
     #[test]
-    /* bhv: serializationparam098 */
+    /* bhv: serializationparam096 */
     fn string_returns_as_is_for_a_form_value() {
         let result = super::serialize_value(Some("hello"), "form", "string", "");
         assert_eq!(result.unwrap(), "hello");
     }
 
     #[test]
-    /* bhv: serializationparam047 */
+    /* bhv: serializationparam044 */
     fn integer_returns_string_for_a_form_value() {
         let result = super::serialize_value(Some("42"), "form", "integer", "");
         assert_eq!(result.unwrap(), "42");
     }
 
     #[test]
-    /* bhv: serializationparam024 */
+    /* bhv: serializationobject028 */
     fn boolean_true_returns_true_for_a_form_value() {
         let result = super::serialize_value(Some("true"), "form", "boolean", "");
         assert_eq!(result.unwrap(), "true");
     }
 
     #[test]
-    /* bhv: serializationparam020 */
+    /* bhv: serializationobject027 */
     fn boolean_false_returns_false_for_a_form_value() {
         let result = super::serialize_value(Some("false"), "form", "boolean", "");
         assert_eq!(result.unwrap(), "false");

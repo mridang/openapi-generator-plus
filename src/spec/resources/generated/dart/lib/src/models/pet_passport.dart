@@ -51,7 +51,7 @@ class PetPassport {
         scans: json['scans'] != null
             ? deserializeArray(
                 json['scans'] as List,
-                (e) => decodeBase64(e as String),
+                (Object? e) => decodeBase64(e as String),
               )
             : null,
         issuedAt: json['issuedAt'] != null

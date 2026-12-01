@@ -397,7 +397,7 @@ test('sends a different request id with every request', function (): void {
 
     expect($capturedIds)->toHaveCount(2);
     expect($capturedIds[1])->not->toBe($capturedIds[0]);
-})->group('transport038');
+})->group('transport007');
 
 test('sends the transport default headers to the server', function (): void {
     $capturedHeaders = [];
@@ -419,7 +419,7 @@ test('sends the transport default headers to the server', function (): void {
     $client->sendRequest('GET', 'http://example.com/test', [], null);
 
     expect($capturedHeaders['X-Custom'] ?? null)->toBe('custom-value');
-})->group('transport039');
+})->group('transport010');
 
 test('caller headers override defaults', function (): void {
     $capturedHeaders = [];

@@ -2652,7 +2652,7 @@ public class BaseApiTest
     }
 
     [Fact(DisplayName = "the typed error body accessor returns null without a response body")]
-    [Trait("bhv", "errors030")]
+    [Trait("bhv", "errors015")]
     public void TheTypedErrorBodyAccessorReturnsNullWithoutAResponseBody()
     {
         var ex = new BadRequestException("boom", new Dictionary<string, string>(), "", null);

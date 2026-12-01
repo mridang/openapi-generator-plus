@@ -35,6 +35,8 @@ Types are the typespecs that appear in the generated modules.
 | `enum` | atoms | Each enum module has `all_values/0`. Atoms come from a fixed set, so server input cannot grow the atom table. |
 | `oneOf`, `anyOf` | the matched variant | `build/1` returns it. An `anyOf` can return an `AnyOfComposite` struct. The module of the union has `from_<variant>/1`, `<variant>?/1` and `as_<variant>/1` for each model variant. |
 
+A tuple schema (`prefixItems`) is an Elixir tuple of the same arity, so a `GeoPoint` of `number, number, string` is `{float(), float(), String.t()}`, and the schema's `Models.GeoPoint` module carries that as its `t()` type. Encoding writes the elements in index order as a JSON array, and decoding reads a JSON array of exactly that many elements and raises `SerializationError` for any other length, so an array longer or shorter than the schema is refused rather than truncated. Each element is decoded with the same rules as a property of that type. Items after the prefix are not modelled.
+
 ## Dependencies
 
 Runtime dependencies, from the generated `mix.exs`:

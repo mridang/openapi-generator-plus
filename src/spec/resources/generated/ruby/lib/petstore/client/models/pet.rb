@@ -75,7 +75,7 @@ module Petstore::Client
         photo_urls: 'Set<String>',
         tags: 'Array<Tag>',
         status: 'Pet::StatusEnum',
-        location: 'Array<Object>',
+        location: 'GeoPoint',
         homepage_url: 'String',
         thumbnail_ref: 'String',
         link_template: 'String',
@@ -167,7 +167,7 @@ module Petstore::Client
       # pet status in the store
       # @deprecated This property is deprecated.
       attribute :status, Types::Any.optional.meta(omittable: true)
-      attribute :location, Types::Any.optional.meta(omittable: true)
+      attribute :location, Types::Instance(::Petstore::Client::Models::GeoPoint).optional.meta(omittable: true)
       # Absolute URL to the pet's public profile page
       # @example https://example.com/pets/fido
       attribute :homepage_url, Types::Any.optional.meta(omittable: true)

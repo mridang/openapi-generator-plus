@@ -226,6 +226,17 @@ fn join(path: &str, name: &str) -> String {
     }
 }
 {{#constraintModels}}
+{{#vendorExtensions.isTuple}}
+
+impl Validated for crate::models::{{classname}} {
+    /// A tuple has no named properties, so the element positions are not
+    /// checked by the opt-in validator (see the rust AGENTS.md).
+    fn validate(&self, _path: &str) -> Result<(), ConfigurationError> {
+        Ok(())
+    }
+}
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 
 impl Validated for crate::models::{{classname}} {
     fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
@@ -255,6 +266,7 @@ impl Validated for crate::models::{{classname}} {
         Ok(())
     }
 }
+{{/vendorExtensions.isTuple}}
 {{/constraintModels}}
 
 /// Checks a request body against the validation keywords of its schema and of

@@ -1002,7 +1002,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
     _(error.uri).must_be_nil
   end
 
-  # bhv: langruby047
+  # bhv: langphp065
   it 'a non string error value is not taken as an error code' do
     client = FakeTokenClient.new([{ status: 400, body: { 'error' => 7 } }])
     manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new

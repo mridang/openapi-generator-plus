@@ -439,7 +439,7 @@ describe('DefaultApiClient unit', () => {
     expect(body['x-request-id']).toBe('caller-provided-id');
   });
 
-  // bhv: transport038
+  // bhv: transport007
   it('sends a different request id with every request', async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
     const client = new DefaultApiClient(transport);
@@ -462,7 +462,7 @@ describe('DefaultApiClient unit', () => {
     expect(new Set(ids).size).toBe(3);
   });
 
-  // bhv: transport039
+  // bhv: transport010
   it('sends the transport default headers to the server', async () => {
     const transport = TransportOptions.builder().defaultHeader('X-Custom', 'custom-value').build();
     const client = new DefaultApiClient(transport);

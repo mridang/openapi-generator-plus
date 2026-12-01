@@ -527,7 +527,7 @@ test('a generated SDK ships a quickstart example that builds a client and calls 
     expect($quickstart)->toContain('$client = Client::withToken($host, $token);');
     expect($quickstart)->toContain('$client->store->getDefaults();');
     expect($quickstart)->toContain('$client->close();');
-})->group('langphp071');
+})->group('langswift086');
 
 test('the quickstart reads the host and token from the environment and holds no literal credential', function (): void {
     $quickstart = examplesRootFile('examples/quickstart.php');
@@ -538,7 +538,7 @@ test('the quickstart reads the host and token from the environment and holds no 
         expect($readme)->toContain($name);
     }
     expect($quickstart)->not->toContain('your-token');
-})->group('langphp072');
+})->group('langswift087');
 
 test('the README usage fence and the quickstart hold the same statements line for line', function (): void {
     $readme = examplesRootFile('README.md');
@@ -562,7 +562,7 @@ test('the README usage fence and the quickstart hold the same statements line fo
         assert(is_int($found));
         $position = $found + strlen($statement);
     }
-})->group('langphp073');
+})->group('langswift088');
 
 test('every fence in the README and SKILLS tagged with the SDK language declares its kind', function (): void {
     foreach (['README.md', 'SKILLS.md'] as $name) {
@@ -572,7 +572,7 @@ test('every fence in the README and SKILLS tagged with the SDK language declares
             expect(in_array($info, ['php file', 'php statements'], true))->toBeTrue($name . ': ' . $info);
         }
     }
-})->group('langphp074');
+})->group('langswift089');
 
 test('no fence tagged with the SDK language holds a placeholder line', function (): void {
     foreach (['README.md', 'SKILLS.md'] as $name) {
@@ -587,7 +587,7 @@ test('no fence tagged with the SDK language holds a placeholder line', function 
             }
         }
     }
-})->group('langphp075');
+})->group('langswift090');
 
 test('the SDK Makefile has an examples target that builds every file under examples', function (): void {
     $makefile = examplesRootFile('Makefile');
@@ -596,4 +596,4 @@ test('the SDK Makefile has an examples target that builds every file under examp
     expect($makefile)->toContain("\nexamples-run: examples\n");
     expect($makefile)->toContain("find examples -name '*.php'");
     expect($makefile)->toContain('vendor/bin/phpstan analyse --no-progress --memory-limit=-1 examples');
-})->group('langphp076');
+})->group('langswift091');

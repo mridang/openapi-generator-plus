@@ -117,7 +117,7 @@ public class OAuth2PasswordAuthenticatorTest
     }
 
     [Fact(DisplayName = "sends client id and secret")]
-    [Trait("bhv", "authoauthtwopassword013")]
+    [Trait("bhv", "authoauthtwoclientcred011")]
     public async Task SendsClientIdAndSecret()
     {
         var client = new FakeApiClient();
@@ -137,7 +137,7 @@ public class OAuth2PasswordAuthenticatorTest
     }
 
     [Fact(DisplayName = "returns authorization bearer header")]
-    [Trait("bhv", "authoauthtwopassword011")]
+    [Trait("bhv", "authoauthtwoclientcred008")]
     public async Task ReturnsAuthorizationBearerHeader()
     {
         var client = new FakeApiClient();
@@ -202,7 +202,7 @@ public class OAuth2PasswordAuthenticatorTest
     }
 
     [Fact(DisplayName = "get host returns configured host")]
-    [Trait("bhv", "authoauthtwopassword003")]
+    [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
         var auth = CreateAuthenticator();
@@ -211,7 +211,7 @@ public class OAuth2PasswordAuthenticatorTest
     }
 
     [Fact(DisplayName = "basic auth url encodes client id and secret")]
-    [Trait("bhv", "authoauthtwopassword002")]
+    [Trait("bhv", "authoauthtwoclientcred002")]
     public async Task BasicAuthUrlEncodesClientIdAndSecret()
     {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
@@ -253,7 +253,7 @@ public class OAuth2PasswordAuthenticatorTest
     /// must be present.
     /// </summary>
     [Fact(DisplayName = "redacts secret")]
-    [Trait("bhv", "authoauthtwopassword007")]
+    [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {
         var auth = CreateAuthenticator();
@@ -264,7 +264,7 @@ public class OAuth2PasswordAuthenticatorTest
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields")]
-    [Trait("bhv", "authoauthtwopassword018")]
+    [Trait("bhv", "authoauthtwoauthcode025")]
     public void TheRedactedReprShowsTheNonSecretFields()
     {
         string repr = CreateAuthenticator().ToString();
@@ -296,7 +296,7 @@ public class OAuth2PasswordAuthenticatorTest
     [Fact(
         DisplayName = "the password token body keeps tilde literal and percent encodes reserved punctuation"
     )]
-    [Trait("bhv", "authoauthtwopassword005")]
+    [Trait("bhv", "authoauthtwoclientcred006")]
     public async Task ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
@@ -325,7 +325,7 @@ public class OAuth2PasswordAuthenticatorTest
     [Fact(
         DisplayName = "basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation"
     )]
-    [Trait("bhv", "authoauthtwopassword001")]
+    [Trait("bhv", "authoauthtwoclientcred001")]
     public async Task BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();

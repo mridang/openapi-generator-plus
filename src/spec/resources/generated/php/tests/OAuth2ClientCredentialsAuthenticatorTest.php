@@ -97,7 +97,7 @@ test('get host returns configured host', function (): void {
     );
 
     expect($authenticator->getHost())->toBe('https://api.example.com');
-})->group('authoauthtwoclientcred004');
+})->group('authoauthtwoauthcode014');
 
 test('returns authorization bearer header', function (): void {
     $client = new MockTokenApiClient();
@@ -237,7 +237,7 @@ test('redacts secret', function (): void {
 
     expect($printR)->not->toContain('my-client-secret');
     expect($printR)->toContain('***');
-})->group('authoauthtwoclientcred007');
+})->group('authbasic006');
 
 test('basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation', function (): void {
     /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
@@ -330,7 +330,7 @@ test('the redacted repr shows the non secret fields', function (): void {
     expect($printR)->toContain('[clientSecret] => ***');
     expect($printR)->toContain('[tokenUrl] => https://auth.example.com/token');
     expect($printR)->toContain('[clientAuthMethod] => Basic');
-})->group('authoauthtwoclientcred014');
+})->group('authoauthtwoauthcode025');
 
 test('invalidate Access Token drops the cached token so the next call fetches a new one', function (): void {
     $client = new MockTokenApiClient();

@@ -848,7 +848,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert normal["x-api-key"] == "for-the-api"
   end
 
-  @tag bhv: "transport038"
+  @tag bhv: "transport007"
   test "sends a different request id with every request" do
     # Need two separate header capture servers for two requests
     {base_url1, _} = start_header_capture_server()
@@ -862,7 +862,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert headers1["x-request-id"] != headers2["x-request-id"]
   end
 
-  @tag bhv: "transport039"
+  @tag bhv: "transport010"
   test "sends the transport default headers to the server" do
     {base_url, _port} = start_header_capture_server()
 

@@ -342,7 +342,7 @@ void main() {
       expect(result['name'], equals('Fido'));
     });
 
-    test('deserializing empty data returns nothing', tags: ['serializationobject130'], () {
+    test('deserializing empty data returns nothing', tags: ['serializationobject136'], () {
       final result = deserializeRaw('');
       expect(result, isNull);
     });
@@ -507,7 +507,7 @@ void main() {
       expect(top.child!.child, isNull);
     });
 
-    test('returns the string for a string value for a path value', tags: ['serializationobject141'], () {
+    test('returns the string for a string value for a path value', tags: ['serializationobject139'], () {
       expect(toPathValue('hello'), equals('hello'));
     });
 
@@ -520,7 +520,7 @@ void main() {
       expect(toPathValue(false), equals('false'));
     });
 
-    test('returns empty string for nil for a path value', tags: ['serializationobject131'], () {
+    test('returns empty string for nil for a path value', tags: ['serializationobject130'], () {
       expect(toPathValue(null), equals(''));
     });
 
@@ -552,7 +552,7 @@ void main() {
       expect(toQueryValue(['a', 'b', 'c'], ''), equals('a,b,c'));
     });
 
-    test('converts integer to string for a query value', tags: ['serializationobject037'], () {
+    test('converts integer to string for a query value', tags: ['serializationobject036'], () {
       expect(toQueryValue(42, ''), equals('42'));
     });
 
@@ -568,7 +568,7 @@ void main() {
       expect(toQueryValue(null, ''), isNull);
     });
 
-    test('returns the string for a string value for a header value', tags: ['serializationobject142'], () {
+    test('returns the string for a string value for a header value', tags: ['serializationobject139'], () {
       expect(toHeaderValue('hello'), equals('hello'));
     });
 
@@ -576,23 +576,23 @@ void main() {
       expect(toHeaderValue(['a', 'b', 'c']), equals('a,b,c'));
     });
 
-    test('converts integer to string for a header value', tags: ['serializationobject038'], () {
+    test('converts integer to string for a header value', tags: ['serializationobject036'], () {
       expect(toHeaderValue(42), equals('42'));
     });
 
-    test('converts false to the text false for a header value', tags: ['serializationobject034'], () {
+    test('converts false to the text false for a header value', tags: ['serializationobject033'], () {
       expect(toHeaderValue(false), equals('false'));
     });
 
-    test('converts true to the text true for a header value', tags: ['serializationobject043'], () {
+    test('converts true to the text true for a header value', tags: ['serializationobject041'], () {
       expect(toHeaderValue(true), equals('true'));
     });
 
-    test('returns empty string for nil for a header value', tags: ['serializationobject132'], () {
+    test('returns empty string for nil for a header value', tags: ['serializationobject130'], () {
       expect(toHeaderValue(null), equals(''));
     });
 
-    test('returns the string for a string value for a form value', tags: ['serializationobject140'], () {
+    test('returns the string for a string value for a form value', tags: ['serializationobject139'], () {
       expect(toFormValue('hello'), equals('hello'));
     });
 
@@ -604,11 +604,11 @@ void main() {
       expect(toFormValue(null), equals(''));
     });
 
-    test('converts true to the text true for a form value', tags: ['serializationobject042'], () {
+    test('converts true to the text true for a form value', tags: ['serializationobject041'], () {
       expect(toFormValue(true), equals('true'));
     });
 
-    test('converts false to the text false for a form value', tags: ['serializationobject035'], () {
+    test('converts false to the text false for a form value', tags: ['serializationobject033'], () {
       expect(toFormValue(false), equals('false'));
     });
 
@@ -639,7 +639,7 @@ void main() {
       expect(encodeContentCookie(wire), equals('%7B%22k%22%3A%22a%20b~%2A%C3%A9%22%7D'));
     });
 
-    test('returns the string for a string value for a cookie value', tags: ['serializationobject143'], () {
+    test('returns the string for a string value for a cookie value', tags: ['serializationobject139'], () {
       expect(toCookieValue('hello'), equals('hello'));
     });
 
@@ -651,11 +651,11 @@ void main() {
       expect(toCookieValue(true), equals('true'));
     });
 
-    test('returns empty string for nil for a cookie value', tags: ['serializationobject133'], () {
+    test('returns empty string for nil for a cookie value', tags: ['serializationobject130'], () {
       expect(toCookieValue(null), equals(''));
     });
 
-    test('converts integer to string for a cookie value', tags: ['serializationobject040'], () {
+    test('converts integer to string for a cookie value', tags: ['serializationobject036'], () {
       expect(toCookieValue(42), equals('42'));
     });
 
@@ -663,7 +663,7 @@ void main() {
       expect(stringify('hello'), equals('hello'));
     });
 
-    test('converts integer to string when stringified', tags: ['serializationobject039'], () {
+    test('converts integer to string when stringified', tags: ['serializationobject036'], () {
       expect(stringify(42), equals('42'));
     });
 
@@ -753,7 +753,7 @@ void main() {
       expect(serialize(dt), contains('05.123'));
     });
 
-    test('date time serialization preserves sub second precision', tags: ['serializationobject046'], () {
+    test('date time serialization preserves sub second precision', tags: ['serializationobject045'], () {
       // Canonical cross-SDK regression: the decode path (DateTime.parse)
       // accepts fractional seconds, so the encode path must emit them too.
       // Use the shared instant 2020-01-02T03:04:05.123Z (UTC) with
@@ -974,7 +974,7 @@ void main() {
       final pet = deserialize<Pet>(
           '{"name":"n","photoUrls":[],"location":[1.5,2.5,"label"]}',
           Pet.fromJson)!;
-      expect(pet.location, equals([1.5, 2.5, 'label']));
+      expect(pet.location, equals((1.5, 2.5, 'label')));
       final written = jsonDecode(serialize(pet)) as Map<String, dynamic>;
       expect(written['location'], equals([1.5, 2.5, 'label']));
     });
@@ -3228,6 +3228,23 @@ void main() {
    * to the first decode. The schemas come from the generator as one base64
    * JSON document. */
   group('round trip of every model', () {
+{{#roundTripModels}}
+{{#model.vendorExtensions.isTuple}}
+    test('{{classname}} reads its JSON array and writes the same array back', () {
+      final sample = <Object?>[{{#model.vars}}{{#isDouble}}1.5{{/isDouble}}{{#isFloat}}1.5{{/isFloat}}{{#isNumber}}1.5{{/isNumber}}{{#isInteger}}2{{/isInteger}}{{#isLong}}2{{/isLong}}{{#isString}}'sample'{{/isString}}{{#isBoolean}}true{{/isBoolean}}{{^-last}}, {{/-last}}{{/model.vars}}];
+      final decoded = {{model.vendorExtensions.dartTupleCodec}}FromJson(sample);
+      final wire = jsonDecode(jsonEncode({{model.vendorExtensions.dartTupleCodec}}ToJson(decoded)));
+      expect({{model.vendorExtensions.dartTupleCodec}}FromJson(wire), equals(decoded));
+      expect(wire, equals(sample));
+    });
+
+    test('{{classname}} rejects a JSON array of the wrong length', () {
+      final sample = <Object?>[{{#model.vars}}{{#isDouble}}1.5{{/isDouble}}{{#isFloat}}1.5{{/isFloat}}{{#isNumber}}1.5{{/isNumber}}{{#isInteger}}2{{/isInteger}}{{#isLong}}2{{/isLong}}{{#isString}}'sample'{{/isString}}{{#isBoolean}}true{{/isBoolean}}{{^-last}}, {{/-last}}{{/model.vars}}];
+      expect(() => {{model.vendorExtensions.dartTupleCodec}}FromJson(<Object?>[...sample, sample.first]), throwsA(isA<SerializationException>()));
+    });
+{{/model.vendorExtensions.isTuple}}
+{{/roundTripModels}}
+
     test('a nullable property with a default that is null is written as null and reads back as null', tags: ['serialization851'], () {
       final decoded = Defaults.fromJson(jsonDecode('{"label":null}') as Map<String, dynamic>);
       final json = serialize(decoded);
@@ -3241,7 +3258,9 @@ void main() {
       final schemas = jsonDecode(utf8.decode(base64Decode(_roundTripSchemas.join()))) as Map<String, Object?>;
       final models = <String, Object? Function(Object?)>{
 {{#roundTripModels}}
+{{^model.vendorExtensions.isTuple}}
         '{{classname}}': (Object? value) => Function.apply({{classname}}.fromJson, <Object?>[value]),
+{{/model.vendorExtensions.isTuple}}
 {{/roundTripModels}}
       };
       for (final entry in models.entries) {

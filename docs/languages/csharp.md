@@ -44,6 +44,8 @@ The floor is written once, in the project file above. The support policy is that
 
 Models are `record`s with `init`-only properties and `required` members.
 
+A tuple (`prefixItems`) has no class of its own: its public type is the language's positional `ValueTuple`, such as `(decimal, decimal, string)`, with one element per declared item in order (`ValueTuple<T>` for a single item). Every property, parameter and response that names the tuple takes that type. It is written and read as a JSON array of exactly that many elements, and a shorter or longer array fails with `SerializationException`.
+
 ## Dependencies
 
 The packed library has no runtime package references. Everything it uses ships in the .NET base class library: `HttpClient`, `System.Text.Json`, `System.Net`.

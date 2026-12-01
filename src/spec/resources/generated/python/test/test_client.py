@@ -161,7 +161,7 @@ class TestClientCredentials:
         assert _host(client) == "https://env.example.com"
         assert _authorization(client) == "Bearer env-token"
 
-    @pytest.mark.bhv("lifecycle014")
+    @pytest.mark.bhv("authbearer010")
     def test_reads_the_token_from_the_environment_when_none_is_passed(
         self, environment: Any
     ) -> None:

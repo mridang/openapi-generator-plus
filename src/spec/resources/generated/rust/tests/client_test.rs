@@ -216,7 +216,7 @@ fn an_explicit_host_and_token_win_over_the_environment() {
 }
 
 #[test]
-/* bhv: lifecycle014 */
+/* bhv: authbearer010 */
 fn a_client_built_without_a_token_reads_it_from_the_environment() {
     with_environment(Some("/api/v3"), Some("env-token"), || {
         assert!(Client::with_token(None, None, None).is_ok());

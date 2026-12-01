@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use {{invokerPackage}}\ObjectSerializer;
+use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\Models\Account;
 use {{invokerPackage}}\Models\Availability;
 use {{invokerPackage}}\Models\BinaryVault;
@@ -10,6 +11,7 @@ use {{invokerPackage}}\Models\Category;
 use {{invokerPackage}}\Models\Defaults;
 use {{invokerPackage}}\Models\DefaultsModeEnum;
 use {{invokerPackage}}\Models\EdgeCases;
+use {{invokerPackage}}\Models\GeoPoint;
 use {{invokerPackage}}\Models\Metadata;
 use {{invokerPackage}}\Models\NativeValues;
 use {{invokerPackage}}\Models\Order;
@@ -25,6 +27,25 @@ use {{invokerPackage}}\Models\StockItem;
 use {{invokerPackage}}\Models\Swatch;
 use {{invokerPackage}}\Models\Tag;
 use {{invokerPackage}}\Models\TreeNode;
+
+test('a geo point tuple round-trips through a JSON array with its elements in order', function (): void {
+    $point = new GeoPoint(1.5, -2.25, 'north');
+
+    $json = ObjectSerializer::serialize($point);
+
+    expect(json_decode($json, true, 512, JSON_THROW_ON_ERROR))->toBe([1.5, -2.25, 'north']);
+    expect(ObjectSerializer::deserialize($json, GeoPoint::class))->toEqual($point);
+})->group('serializationobject012');
+
+test('a geo point tuple refuses a JSON array with fewer elements than its arity', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25]', GeoPoint::class))
+        ->toThrow(SerializationException::class);
+})->group('serializationobject012');
+
+test('a geo point tuple refuses a JSON array with more elements than its arity', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25,"north",7]', GeoPoint::class))
+        ->toThrow(SerializationException::class);
+})->group('serializationobject012');
 
 // -- content cookie bytes --
 
@@ -43,7 +64,7 @@ test('returns empty string for nil for a path value', function (): void {
 
 test('returns the string for a string value for a path value', function (): void {
     expect(ObjectSerializer::toPathValue('hello'))->toBe('hello');
-})->group('serializationobject141');
+})->group('serializationobject139');
 
 test('converts integer to string for a path value', function (): void {
     expect(ObjectSerializer::toPathValue(42))->toBe('42');
@@ -51,11 +72,11 @@ test('converts integer to string for a path value', function (): void {
 
 test('converts true to the text true for a path value', function (): void {
     expect(ObjectSerializer::toPathValue(true))->toBe('true');
-})->group('serializationobject043');
+})->group('serializationobject041');
 
 test('converts false to the text false for a path value', function (): void {
     expect(ObjectSerializer::toPathValue(false))->toBe('false');
-})->group('serializationobject035');
+})->group('serializationobject033');
 
 // -- toQueryValue --
 
@@ -69,7 +90,7 @@ test('returns the string for a string value for a query value', function (): voi
 
 test('converts integer to string for a query value', function (): void {
     expect(ObjectSerializer::toQueryValue(42))->toBe('42');
-})->group('serializationobject037');
+})->group('serializationobject036');
 
 test('converts true to the text true for a query value', function (): void {
     expect(ObjectSerializer::toQueryValue(true))->toBe('true');
@@ -251,15 +272,15 @@ test('a header value for a list of strings is joined with commas', function (): 
 
 test('returns empty string for nil for a header value', function (): void {
     expect(ObjectSerializer::toHeaderValue(null))->toBe('');
-})->group('serializationobject131');
+})->group('serializationobject130');
 
 test('returns the string for a string value for a header value', function (): void {
     expect(ObjectSerializer::toHeaderValue('hello'))->toBe('hello');
-})->group('serializationobject142');
+})->group('serializationobject139');
 
 test('converts integer to string for a header value', function (): void {
     expect(ObjectSerializer::toHeaderValue(42))->toBe('42');
-})->group('serializationobject038');
+})->group('serializationobject036');
 
 test('joins array with comma', function (): void {
     expect(ObjectSerializer::toHeaderValue(['a', 'b', 'c']))->toBe('a,b,c');
@@ -269,37 +290,37 @@ test('joins array with comma', function (): void {
 
 test('returns empty string for nil for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(null))->toBe('');
-})->group('serializationobject132');
+})->group('serializationobject130');
 
 test('returns the string for a string value for a form value', function (): void {
     expect(ObjectSerializer::toFormValue('hello'))->toBe('hello');
-})->group('serializationobject140');
+})->group('serializationobject139');
 
 test('converts integer to string for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(42))->toBe('42');
-})->group('serializationobject039');
+})->group('serializationobject036');
 
 test('converts true to the text true for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(true))->toBe('true');
-})->group('serializationobject042');
+})->group('serializationobject041');
 
 test('converts false to the text false for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(false))->toBe('false');
-})->group('serializationobject034');
+})->group('serializationobject033');
 
 // -- toCookieValue --
 
 test('returns empty string for nil for a cookie value', function (): void {
     expect(ObjectSerializer::toCookieValue(null))->toBe('');
-})->group('serializationobject133');
+})->group('serializationobject130');
 
 test('returns the string for a string value for a cookie value', function (): void {
     expect(ObjectSerializer::toCookieValue('hello'))->toBe('hello');
-})->group('serializationobject143');
+})->group('serializationobject139');
 
 test('converts integer to string for a cookie value', function (): void {
     expect(ObjectSerializer::toCookieValue(42))->toBe('42');
-})->group('serializationobject040');
+})->group('serializationobject036');
 
 // -- stringify --
 
@@ -397,7 +418,7 @@ test('date time serialization preserves sub second precision', function (): void
 
     $parsed = new \DateTimeImmutable($serialized);
     expect($parsed->format('U.v'))->toBe($original->format('U.v'));
-})->group('serializationobject046');
+})->group('serializationobject045');
 
 test('subseconds are preserved in a serialized datetime', function (): void {
     $result = ObjectSerializer::stringify(new \DateTimeImmutable('2024-01-01T12:30:45.123+00:00'));
@@ -1717,7 +1738,7 @@ test('a tuple of prefix items keeps its mixed items in order', function (): void
         Pet::class
     );
 
-    expect($pet->location)->toBeInstanceOf(\Ds\Vector::class);
+    expect($pet->location)->toBeInstanceOf(GeoPoint::class);
     expect($pet->location?->toArray())->toBe([1.5, 2.5, 'here']);
     expect(ObjectSerializer::serialize($pet))->toContain('"location":[1.5,2.5,"here"]');
 })->group('serializationobject012');
@@ -3597,7 +3618,9 @@ test('every model round-trips random schema-valid values through JSON', function
     $schemas = roundTripSchema(json_decode($document, true, 512, JSON_THROW_ON_ERROR));
     $models = [
 {{#roundTripModels}}
+{{^model.vendorExtensions.isTuple}}
         '{{classname}}' => \{{invokerPackage}}\Models\{{classname}}::class,
+{{/model.vendorExtensions.isTuple}}
 {{/roundTripModels}}
     ];
     foreach ($models as $name => $class) {

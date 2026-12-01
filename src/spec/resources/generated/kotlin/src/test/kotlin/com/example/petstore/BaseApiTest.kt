@@ -3358,7 +3358,7 @@ class BaseApiTest {
         }
 
         @Test
-        @Tag("errors030")
+        @Tag("errors015")
         @DisplayName("get Typed Error Body returns null when there is no response body")
         fun returnsNullWhenThereIsNoResponseBody() {
             val ex = BadRequestException("boom", emptyMap(), "", null)

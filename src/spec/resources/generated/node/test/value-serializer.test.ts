@@ -37,12 +37,12 @@ describe("ValueSerializer", () => {
       expect(ValueSerializer.serialize("a~b", "path", "string")).toBe("a~b");
     });
 
-    // bhv: serializationparam065
+    // bhv: serializationobject110
     test("null returns empty string for a path value", () => {
       expect(ValueSerializer.serialize(null, "path", "string")).toBe("");
     });
 
-    // bhv: serializationparam062
+    // bhv: serializationobject110
     test("undefined returns empty string", () => {
       expect(ValueSerializer.serialize(undefined, "path", "string")).toBe("");
     });
@@ -102,12 +102,12 @@ describe("ValueSerializer", () => {
       }
     });
 
-    // bhv: serializationparam021
+    // bhv: serializationobject028
     test("boolean true returns true for a path value", () => {
       expect(ValueSerializer.serialize(true, "path", "boolean")).toBe("true");
     });
 
-    // bhv: serializationparam018
+    // bhv: serializationobject027
     test("boolean false returns false for a path value", () => {
       expect(ValueSerializer.serialize(false, "path", "boolean")).toBe("false");
     });
@@ -135,17 +135,17 @@ describe("ValueSerializer", () => {
       );
     });
 
-    // bhv: serializationparam045
+    // bhv: serializationparam044
     test("integer returns string for a query value", () => {
       expect(ValueSerializer.serialize(42, "query", "integer")).toBe("42");
     });
 
-    // bhv: serializationparam022
+    // bhv: serializationobject028
     test("boolean true returns true for a query value", () => {
       expect(ValueSerializer.serialize(true, "query", "boolean")).toBe("true");
     });
 
-    // bhv: serializationparam019
+    // bhv: serializationobject027
     test("boolean false returns false for a query value", () => {
       expect(ValueSerializer.serialize(false, "query", "boolean")).toBe(
         "false",
@@ -262,24 +262,24 @@ describe("ValueSerializer", () => {
   });
 
   describe("header location", () => {
-    // bhv: serializationparam063
+    // bhv: serializationobject110
     test("null returns empty string for a header value", () => {
       expect(ValueSerializer.serialize(null, "header", "string")).toBe("");
     });
 
-    // bhv: serializationparam097
+    // bhv: serializationparam096
     test("string returns as is for a header value", () => {
       expect(ValueSerializer.serialize("hello", "header", "string")).toBe(
         "hello",
       );
     });
 
-    // bhv: serializationparam046
+    // bhv: serializationparam044
     test("integer returns string for a header value", () => {
       expect(ValueSerializer.serialize(42, "header", "integer")).toBe("42");
     });
 
-    // bhv: serializationparam023
+    // bhv: serializationobject028
     test("boolean true returns true for a header value", () => {
       expect(ValueSerializer.serialize(true, "header", "boolean")).toBe("true");
     });
@@ -909,7 +909,7 @@ describe("ValueSerializer", () => {
   });
 
   describe("cookie location", () => {
-    // bhv: serializationparam099
+    // bhv: serializationparam096
     test("string returns as is for a cookie value", () => {
       expect(
         ValueSerializer.serialize("hello", "cookie", "string", undefined),
@@ -1180,29 +1180,29 @@ describe("ValueSerializer", () => {
   });
 
   describe("form location", () => {
-    // bhv: serializationparam064
+    // bhv: serializationobject110
     test("null returns empty string for a form value", () => {
       expect(ValueSerializer.serialize(null, "form", "string")).toBe("");
     });
 
-    // bhv: serializationparam098
+    // bhv: serializationparam096
     test("string returns as is for a form value", () => {
       expect(ValueSerializer.serialize("hello", "form", "string")).toBe(
         "hello",
       );
     });
 
-    // bhv: serializationparam047
+    // bhv: serializationparam044
     test("integer returns string for a form value", () => {
       expect(ValueSerializer.serialize(42, "form", "integer")).toBe("42");
     });
 
-    // bhv: serializationparam024
+    // bhv: serializationobject028
     test("boolean true returns true for a form value", () => {
       expect(ValueSerializer.serialize(true, "form", "boolean")).toBe("true");
     });
 
-    // bhv: serializationparam020
+    // bhv: serializationobject027
     test("boolean false returns false for a form value", () => {
       expect(ValueSerializer.serialize(false, "form", "boolean")).toBe("false");
     });

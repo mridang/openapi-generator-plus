@@ -21,7 +21,7 @@ authbasic002 | Generated scheme wrapper emits a basic header and masks the passw
 authbasic003 | Missing or empty credentials fail at construction
 authbasic004 | Non ascii credentials are encoded as utf8
 authbasic005 | Password is not leaked in default to string
-authbasic006 | Redacts secret
+authbasic006 | Redacts secret | multi
 authbasic007 | Rejects password with nul at construction
 authbasic008 | Rejects username with colon at construction
 authbasic009 | Rejects username with crlf at construction
@@ -36,7 +36,7 @@ authbearer006 | Generated scheme wrapper emits a bearer header and masks the tok
 authbearer007 | Lowercase bearer prefix is stripped
 authbearer008 | Mixed case bearer prefix is stripped
 authbearer009 | Raw token is prefixed with bearer
-authbearer010 | Reads the token from the environment when none is passed
+authbearer010 | Reads the token from the environment when none is passed | multi
 authbearer011 | Redacts the token in toString
 authbearer012 | Rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)
 authbearer013 | The redacted repr shows the host and masks the token
@@ -64,76 +64,57 @@ authintegration017 | Sets Cookie header from auth cookies
 authoauthtwoauthcode001 | A code exchange without a built authorization url sends no code verifier
 authoauthtwoauthcode002 | A rejected refresh surfaces OAuth2ServerException after one POST
 authoauthtwoauthcode003 | Auth headers before exchange returns recoverable error
-authoauthtwoauthcode004 | Authorization URL percent-encodes * ! ' ( ) and keeps ~ literal
+authoauthtwoauthcode004 | Authorization URL percent-encodes * ! ' ( ) and keeps ~ literal | multi
 authoauthtwoauthcode005 | Authorize url with existing query string uses amp separator
 authoauthtwoauthcode006 | Builds authorization url with required params
-authoauthtwoauthcode007 | Builds authorization url with state
+authoauthtwoauthcode007 | Builds authorization url with state | multi
 authoauthtwoauthcode008 | Code exchange proves the challenge of the authorization url
 authoauthtwoauthcode009 | Every authorization URL starts a new verifier
 authoauthtwoauthcode010 | Exchange code rejects empty code
 authoauthtwoauthcode011 | Exchange code rejects whitespace only code
 authoauthtwoauthcode012 | Exchanges code with correct grant type
 authoauthtwoauthcode013 | Failed exchange keeps the previous session
-authoauthtwoauthcode014 | Get host returns configured host
+authoauthtwoauthcode014 | Get host returns configured host | multi
 authoauthtwoauthcode015 | Includes refresh token on refresh
 authoauthtwoauthcode016 | InvalidateAccessToken drops the access token and keeps the refresh token
 authoauthtwoauthcode017 | Keeps ~ literal and percent-encodes * ! \' ( ) in the code exchange body
-authoauthtwoauthcode018 | Omits an empty state from the authorization url
-authoauthtwoauthcode019 | Redacts secret
-authoauthtwoauthcode020 | Scheme wrapper sends the spec scopes and urls
+authoauthtwoauthcode018 | Omits an empty state from the authorization url | multi
+authoauthtwoauthcode020 | Scheme wrapper sends the spec scopes and urls | multi
 authoauthtwoauthcode021 | Second exchange code sends the new code
 authoauthtwoauthcode022 | Second exchange without refresh token drops the old refresh token
 authoauthtwoauthcode023 | The authorization url carries a PKCE S256 challenge that the code exchange proves
 authoauthtwoauthcode024 | The code exchange goes to tokenUrl and the refresh grant to refreshUrl
-authoauthtwoauthcode025 | The redacted repr shows the non-secret fields
+authoauthtwoauthcode025 | The redacted repr shows the non-secret fields | multi
 authoauthtwoauthcode026 | The refresh grant carries the client credentials
 authoauthtwoauthcode027 | Throws before exchange code called
-authoauthtwoclientcred001 | Basic auth keeps the unreserved tilde literal and percent-encodes * ! ' ( )
-authoauthtwoclientcred002 | Basic auth url encodes client id and secret
+authoauthtwoclientcred001 | Basic auth keeps the unreserved tilde literal and percent-encodes * ! ' ( ) | multi
+authoauthtwoclientcred002 | Basic auth url encodes client id and secret | multi
 authoauthtwoclientcred003 | Caches token across calls
-authoauthtwoclientcred004 | Get host returns configured host
 authoauthtwoclientcred005 | InvalidateAccessToken drops the cached token so the next call fetches a new one
-authoauthtwoclientcred006 | Keeps ~ literal and percent-encodes * ! \' ( ) in the token request body
-authoauthtwoclientcred007 | Redacts secret
-authoauthtwoclientcred008 | Returns authorization bearer header
+authoauthtwoclientcred006 | Keeps ~ literal and percent-encodes * ! \' ( ) in the token request body | multi
+authoauthtwoclientcred008 | Returns authorization bearer header | multi
 authoauthtwoclientcred009 | Scheme wrapper sends the spec scopes to the spec token url
 authoauthtwoclientcred010 | Sends client credentials grant type
-authoauthtwoclientcred011 | Sends client id and secret
+authoauthtwoclientcred011 | Sends client id and secret | multi
 authoauthtwoclientcred012 | Sends request to token url
 authoauthtwoclientcred013 | Sends scopes
-authoauthtwoclientcred014 | The redacted repr shows the non-secret fields
 authoauthtwoclientcred015 | Token fetch error is surfaced not swallowed
-authoauthtwoimplicit001 | Authorization URL percent-encodes * ! ' ( ) and keeps ~ literal
 authoauthtwoimplicit002 | Builds authorization url with client id
 authoauthtwoimplicit003 | Builds authorization url with response type token
 authoauthtwoimplicit004 | Builds authorization url with scopes
-authoauthtwoimplicit005 | Builds authorization url with state
 authoauthtwoimplicit006 | Generated scheme wrapper uses its spec url and scopes
 authoauthtwoimplicit007 | Get auth headers returns bearer after set access token
-authoauthtwoimplicit008 | Get host returns configured host
-authoauthtwoimplicit009 | Omits an empty state from the authorization url
-authoauthtwoimplicit010 | Redacts secret
-authoauthtwoimplicit011 | The redacted repr shows the non-secret fields
 authoauthtwoimplicit012 | Throws when access token not set
 authoauthtwoimplicit013 | Throws when access token set to empty
-authoauthtwopassword001 | Basic auth keeps the unreserved tilde literal and percent-encodes * ! ' ( )
-authoauthtwopassword002 | Basic auth url encodes client id and secret
-authoauthtwopassword003 | Get host returns configured host
 authoauthtwopassword004 | InvalidateAccessToken keeps the refresh token and refreshes with it
-authoauthtwopassword005 | Keeps ~ literal and percent-encodes * ! \' ( ) in the token request body
 authoauthtwopassword006 | Password sends the refresh grant to the refresh url and falls back to the token url
-authoauthtwopassword007 | Redacts secret
 authoauthtwopassword008 | Refresh in basic mode carries the basic header and no client id
 authoauthtwopassword009 | Refresh in body mode carries the client credentials
 authoauthtwopassword010 | Rejected refresh re runs the password grant
-authoauthtwopassword011 | Returns authorization bearer header
-authoauthtwopassword012 | Scheme wrapper sends the spec scopes and urls
-authoauthtwopassword013 | Sends client id and secret
 authoauthtwopassword014 | Sends password grant type
 authoauthtwopassword015 | Sends scopes with spaces as plus in the token body
 authoauthtwopassword016 | Sends username and password
 authoauthtwopassword017 | The first grant goes to tokenUrl and the refresh grant to refreshUrl
-authoauthtwopassword018 | The redacted repr shows the non-secret fields
 authoauthtwopassword019 | Uses refresh token on subsequent calls
 authoauthtwotokenmgr001 | A 2xx token response that is not JSON raises OAuth2TokenError
 authoauthtwotokenmgr002 | A bearer or absent token_type is accepted
@@ -164,7 +145,7 @@ authoauthtwotokenmgr026 | Set access token bypasses endpoint
 authoauthtwotokenmgr027 | Single flight refresh coalesces concurrent callers
 authoauthtwotokenmgr028 | Stores refresh token
 authoauthtwotokenmgr029 | The refresh grant goes to the refreshUrl
-authoauthtwotokenmgr030 | Throws when no api client injected
+authoauthtwotokenmgr030 | Throws when no api client injected | multi
 authoauthtwotokenmgr031 | Throws when token request fails
 authoauthtwotokenmgr032 | Token endpoint error response parsed to typed error
 authoauthtwotokenmgr033 | Token endpoint redirect is rejected
@@ -188,21 +169,16 @@ authoidc010 | Fetches discovery document
 authoidc011 | Fetches discovery document only once
 authoidc012 | Generated scheme wrapper discovers from its spec url and sends the open id scope
 authoidc013 | Get auth headers returns bearer after exchange
-authoidc014 | Get host returns configured host
 authoidc015 | Invalidate access token keeps the session and the refresh token
 authoidc016 | Malformed discovery document raises serialization exception
 authoidc017 | Obtains token after code exchange
-authoidc018 | Omits an empty state from the authorization url
-authoidc019 | Redacts secret
 authoidc020 | Rediscovery after max-age expiry keeps the exchanged session
 authoidc021 | Rediscovery keeps the pkce verifier of the authorization url
 authoidc022 | The authorization url always requests the openid scope once
-authoidc023 | The redacted repr shows the non-secret fields
 authoidc024 | Throws when discovery issuer does not match the discovery url
 authoidc025 | Throws when discovery missing authorization endpoint
 authoidc026 | Throws when discovery missing token endpoint
 authoidc027 | Throws when discovery returns a non-2xx status
-authoidc028 | Throws when no api client injected
 authscheme001 | ${name} reads its own credential variables from the environment
 authscheme002 | Explicit arguments need no environment
 config001 | BaseUrl overrides server
@@ -210,11 +186,11 @@ config002 | Builder accumulates headers
 config003 | Builder is fluent
 config004 | Builder merges single and bulk headers
 config005 | Builder produces correct defaults
-config006 | Builder produces independent instances
+config006 | Builder produces independent instances | multi
 config007 | Builder returns configuration builder instance
 config008 | Builder server resolves url
 config009 | Builder server with variable overrides
-config010 | Builder sets all fields
+config010 | Builder sets all fields | multi
 config011 | Builder sets base url
 config012 | Builder sets multiple default headers
 config013 | Builder sets single default header
@@ -237,7 +213,7 @@ errors011 | FromResponse names the request in the message and the fields
 errors012 | FromResponse without a request keeps the plain message
 errors013 | Get typed error body deserializes the body into the given class
 errors014 | Get typed error body ignores extraneous fields not on the model
-errors015 | Get typed error body returns null when there is no response body
+errors015 | Get typed error body returns null when there is no response body | multi
 errors016 | GetTypedErrorBody returns null for an empty response body
 errors017 | GetTypedErrorBody throws SerializationException for malformed JSON
 errors018 | Is a OpenAPIException (branded root)
@@ -252,7 +228,6 @@ errors026 | The request method and path are rendered on their own line and never
 errors027 | Absolute URL in path bypasses client base_url (per-op server override)
 errors028 | Get typed error body returns null for empty body
 errors029 | GetTypedErrorBody deserializes the raw body into the requested type
-errors030 | GetTypedErrorBody returns null when there is no response body
 errors031 | InternalServerErrorException is a ServerException
 errors032 | Invalid enum value throws error
 errors033 | NotFoundError is ClientError is ApiError
@@ -309,7 +284,6 @@ lifecycle010 | Construct with authenticator and nil transport options
 lifecycle011 | Construct with authenticator and transport options
 lifecycle012 | Construct with authenticator only
 lifecycle013 | Fails when the client is built with no token and no variable
-lifecycle014 | Reads the token from the environment when none is passed
 lifecycle015 | Takes one optional keyword credential per security scheme, named after it
 lifecycle016 | With_token fails when no token, provider or environment variable gives one
 lifecycle017 | WithToken takes a token provider instead of a token
@@ -484,8 +458,6 @@ options012 | Accumulates headers from defaultHeader calls
 options013 | An invalid proxy URL is rejected at build, not in the setter
 options014 | An upper-case proxy scheme is accepted
 options015 | Builder methods return same instance
-options016 | Builder produces independent instances
-options017 | Builder sets all fields
 options018 | CaCertPath defaults to null
 options019 | DefaultHeaders defaults to empty map
 options020 | FollowRedirects defaults to true
@@ -577,7 +549,7 @@ serializationobject008 | A format: uri model field rejects a relative reference
 serializationobject009 | A list of byte arrays is not equal to a map of them
 serializationobject010 | A nickname longer than its declared maximum still decodes and round-trips
 serializationobject011 | A non RFC 3339 date-time "$text" is rejected
-serializationobject012 | A prefixItems tuple (Pet.location) keeps its mixed items in order
+serializationobject012 | A prefixItems tuple (Pet.location) keeps its mixed items in order | multi
 serializationobject013 | A protobuf-JSON duration decodes, encodes back and keeps its sign
 serializationobject014 | A readOnly property is decoded
 serializationobject015 | A uniqueItems array of strings is written in sorted order, as misc111 settles for sets
@@ -592,26 +564,17 @@ serializationobject023 | An optional nullable field still drops its null
 serializationobject024 | An unknown inline enum value is rejected
 serializationobject025 | Applies defaults only for absent fields, preserving explicit null
 serializationobject026 | Array-of-byte field round-trips through base64
-serializationobject027 | Boolean false returns "false"
-serializationobject028 | Boolean true returns "true"
+serializationobject027 | Boolean false returns "false" | multi
+serializationobject028 | Boolean true returns "true" | multi
 serializationobject029 | Building a model never validates the values it is given
 serializationobject030 | Builds a model with an out-of-range integer and rejects it when decoded
 serializationobject031 | CJK characters serialize without unicode escape
 serializationobject032 | Constraint keywords are not enforced: slug, nickname and quantity decode as given
-serializationobject033 | Converts false to "false"
-serializationobject034 | Converts false to "false"
-serializationobject035 | Converts false to "false"
-serializationobject036 | Converts integer to string
-serializationobject037 | Converts integer to string
-serializationobject038 | Converts integer to string
-serializationobject039 | Converts integer to string
-serializationobject040 | Converts integer to string
-serializationobject041 | Converts true to "true"
-serializationobject042 | Converts true to "true"
-serializationobject043 | Converts true to "true"
+serializationobject033 | Converts false to "false" | multi
+serializationobject036 | Converts integer to string | multi
+serializationobject041 | Converts true to "true" | multi
 serializationobject044 | Date-only serializes as ISO 8601 date without time component
-serializationobject045 | Date-time serialization preserves sub-second precision
-serializationobject046 | Date-time serialization preserves sub-second precision
+serializationobject045 | Date-time serialization preserves sub-second precision | multi
 serializationobject047 | Declared keys decode
 serializationobject048 | Decode rejects a malformed uuid
 serializationobject049 | Decodes an explicit null to nil
@@ -675,7 +638,7 @@ serializationobject106 | Negative fractional duration
 serializationobject107 | Negative offset preserved in serialized string
 serializationobject108 | Nested array-of-array deep-round-trips to typed int leaves
 serializationobject109 | Non-lowercase string enum (Availability) round-trips with wire casing preserved
-serializationobject110 | Null returns empty string
+serializationobject110 | Null returns empty string | multi
 serializationobject111 | Numeric schema defaults are exact typed values
 serializationobject112 | ParseProtobufDuration parses whole seconds
 serializationobject113 | Parses negative durations
@@ -695,20 +658,13 @@ serializationobject126 | Required nullable property rejects a missing key
 serializationobject127 | ResolveAnyOf throws when no variant matches
 serializationobject128 | ResolveOneOf returns first matching variant
 serializationobject129 | ResolveOneOf throws when no variant matches
-serializationobject130 | Returns empty string for nil
-serializationobject131 | Returns empty string for nil
-serializationobject132 | Returns empty string for nil
-serializationobject133 | Returns empty string for nil
+serializationobject130 | Returns empty string for nil | multi
 serializationobject134 | Returns ISO 8601 date string for Date
 serializationobject135 | Returns list as-is for multi
-serializationobject136 | Returns nil for empty input
+serializationobject136 | Returns nil for empty input | multi
 serializationobject137 | Returns nil for nil
 serializationobject138 | Returns nil for nil input
-serializationobject139 | Returns the string for a string value
-serializationobject140 | Returns the string for a string value
-serializationobject141 | Returns the string for a string value
-serializationobject142 | Returns the string for a string value
-serializationobject143 | Returns the string for a string value
+serializationobject139 | Returns the string for a string value | multi
 serializationobject144 | Round trip datetime yields equivalent instant
 serializationobject145 | Round-trip duration yields equivalent value
 serializationobject146 | Serialize emits the protobuf-JSON duration string inside a hash
@@ -765,13 +721,6 @@ serializationparam014 | Array of integers stringifies elements
 serializationparam015 | Array returns list for multi
 serializationparam016 | ASCII-safe pass-through
 serializationparam017 | Basic map returns bracketed keys
-serializationparam018 | Boolean false returns false
-serializationparam019 | Boolean false returns false
-serializationparam020 | Boolean false returns false
-serializationparam021 | Boolean true returns true
-serializationparam022 | Boolean true returns true
-serializationparam023 | Boolean true returns true
-serializationparam024 | Boolean true returns true
 serializationparam025 | Colon preserved (sub-delimiter)
 serializationparam026 | Comma preserved (sub-delimiter)
 serializationparam027 | Date at a day/year boundary still emits date-only (no time/offset leak)
@@ -791,10 +740,7 @@ serializationparam040 | Form null returns nil for query location
 serializationparam041 | Form scalar with explode true returns string not list
 serializationparam042 | Form single-element array with explode true returns list
 serializationparam043 | Hash encoded
-serializationparam044 | Integer returns string
-serializationparam045 | Integer returns string
-serializationparam046 | Integer returns string
-serializationparam047 | Integer returns string
+serializationparam044 | Integer returns string | multi
 serializationparam048 | Keeps the time of a date-time parameter that is not a format: date
 serializationparam049 | Label array with explode false joins with comma
 serializationparam050 | Label array with explode true joins with dot separator
@@ -809,10 +755,6 @@ serializationparam058 | Matrix scalar returns semicolon prefixed name value
 serializationparam059 | Matrix style encodes value
 serializationparam060 | MaybeAllowReserved wraps only when allowReserved is true
 serializationparam061 | Null returns empty map
-serializationparam062 | Null returns empty string
-serializationparam063 | Null returns empty string
-serializationparam064 | Null returns empty string
-serializationparam065 | Null returns empty string
 serializationparam066 | Null returns empty string in path location
 serializationparam067 | Null returns nil
 serializationparam068 | Only the RFC 3986 query-legal reserved set stays literal
@@ -843,10 +785,7 @@ serializationparam092 | Space encoded as %20
 serializationparam093 | SpaceDelimited array joins with space
 serializationparam094 | SpaceDelimited array with explode true returns list
 serializationparam095 | SpaceDelimited scalar returns stringified value
-serializationparam096 | String returns as-is
-serializationparam097 | String returns as-is
-serializationparam098 | String returns as-is
-serializationparam099 | String returns as-is
+serializationparam096 | String returns as-is | multi
 serializationparam100 | String returns URL-encoded value
 serializationparam101 | String with slash is URL-encoded
 serializationparam102 | String with spaces is URL-encoded
@@ -942,10 +881,10 @@ transport003 | A caller header in any letter case suppresses the injected User-A
 transport004 | Decodes a br response, with the SDK's own codec where the platform has one and otherwise with a br decoder registered in the transport options
 transport005 | Decompresses gzip response
 transport006 | Decodes a zstd response, with the SDK's own codec where the platform has one and otherwise with a zstd decoder registered in the transport options | multi
-transport007 | Generates unique request ids
+transport007 | Generates unique request ids | multi
 transport008 | Generates unique X-Request-ID per request
 transport009 | Ignores ambient proxy environment variables when no proxy is configured
-transport010 | Includes transport default headers
+transport010 | Includes transport default headers | multi
 transport011 | Includes transport-level default headers
 transport012 | Injects custom User-Agent header
 transport013 | Injects request id header
@@ -973,8 +912,6 @@ transport034 | Decompresses a valid gzip-encoded response body
 transport035 | Decompresses a zlib-wrapped deflate response
 transport036 | Does not inject request id when disabled
 transport037 | Empty gzip body passes through as empty
-transport038 | Generates unique request ids
-transport039 | Includes transport default headers
 transport040 | Injected http client receives the request with sdk defaults applied
 transport041 | Injects custom user agent
 transport042 | Injects default user agent when not explicitly set
@@ -1393,7 +1330,7 @@ serialization041 | A time string in hours, minutes and seconds form parses into 
 serialization042 | A date-only or time string is passed through exactly as it was given, without reformatting.
 serialization043 | A time of day is written as hours, minutes and seconds, or as its ISO time string, and never as a full date-time.
 serialization044 | A date-time given for a date-format parameter is written as its calendar date only, with no time or offset.
-serialization045 | A malformed time or duration string is refused with a serialization error rather than decoded to a wrong value.
+serialization045 | A malformed time or duration string is refused with a serialization error rather than decoded to a wrong value. | multi
 serialization046 | A duration's fractional seconds are written in the shortest group of three, six or nine digits that holds the value.
 serialization047 | A duration too large for a 64-bit nanosecond count is formatted or round-tripped without overflow, and an out-of-range duration string is refused.
 serialization048 | A duration written outside a model, as a header or on its own, is written as its protobuf-JSON seconds string.
@@ -1611,7 +1548,7 @@ misc035 | A call whose signal is already aborted before it starts is rejected wi
 misc036 | A caller's body part remains readable after the request it was sent with fails.
 misc037 | A response body that is not decoded keeps its Content-Length header.
 misc038 | With no CA certificate configured, server certificates are verified against the platform's default trust store.
-misc039 | A well-formed gzip or deflate stream whose decoded content is an empty string or zero is returned as that content, not treated as corrupt.
+misc039 | A well-formed gzip or deflate stream whose decoded content is an empty string or zero is returned as that content, not treated as corrupt. | multi
 misc040 | Response header names are returned in lower case.
 misc041 | A request with an HTTP method outside the standard set is sent with its body intact.
 misc042 | Supplying a custom HTTP connection together with disabled TLS verification is refused when the transport options are built, and the error names the verification setting.
@@ -1762,7 +1699,7 @@ misc188 | A client reports itself as closed only after close has been called on 
 misc189 | The API-key query wrapper sends its key as the api_key query parameter on the wire.
 misc190 | Printed output of the authenticator hides the secret.
 misc191 | An auth cookie containing a character that RFC 6265 forbids raises an ArgumentError that is not an OpenAPI error.
-misc192 | An auth cookie made only of legal cookie octets is sent exactly as given.
+misc192 | An auth cookie made only of legal cookie octets is sent exactly as given. | multi
 misc193 | The Basic and Bearer scheme authenticators send the same header as their base authenticators and reject invalid input the same way.
 misc194 | A token returned by a token provider is sent under the same Bearer prefix rule as a static token.
 misc195 | A whitespace-only token returned by a token provider is rejected when the request is made.
@@ -2132,12 +2069,6 @@ langkotlin051 | A query value carries the raw JSON text
 langkotlin052 | The client routes each operation to the first declared scheme it holds a credential for
 langkotlin053 | A partial time value is sent in its shortened form
 langkotlin054 | A password grant wrapper whose refresh is rejected falls back to the original grant
-langkotlin055 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langkotlin056 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langkotlin057 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langkotlin058 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langkotlin059 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langkotlin060 | The SDK Makefile has an examples target that builds every file under examples
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -2196,10 +2127,9 @@ langdart055 | a model deserializes from its JSON form
 langdart056 | instances that differ only in additional properties are not equal
 langdart057 | the synchronous header accessor raises after the exchange instead of returning no credentials
 langdart058 | the authorize URL is exact and separates scopes with %20
-langdart059 | the synchronous header accessor raises instead of returning no credentials
+langdart059 | the synchronous header accessor raises instead of returning no credentials | multi
 langdart060 | a server error without a JSON body keeps the raw body in the error
 langdart061 | a rejected access token never appears in the construction error
-langdart062 | the synchronous header accessor raises instead of returning no credentials
 langdart063 | a re-grant without expires_in clears the earlier expiry
 langdart064 | a finite double decodes
 langdart065 | a raw JSON string decodes into a map
@@ -2213,7 +2143,6 @@ langdart072 | a partial-time string in HH:MM:SS form is accepted
 langdart073 | unknown fields read from JSON are not written back on serialization
 langdart074 | an RFC 3339 date-time with any fraction and offset is accepted
 langdart075 | a URI that is not absolute is refused
-langdart076 | the synchronous header accessor raises instead of returning no credentials
 langdart077 | a cleartext authorization endpoint is refused
 langdart078 | a constant configuration rejects changes made through its variables
 langdart079 | the default client exposes the retry policy of its options
@@ -2224,12 +2153,6 @@ langdart083 | a byte-valued union decoded from identical wire JSON compares equa
 langdart084 | an array-valued union decoded from identical wire JSON compares equal to its twin
 langdart085 | two unions with differing byte values compare unequal
 langdart086 | a deflate content coding over a body that is not deflate data surfaces as an API error, not a crash
-langdart087 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langdart088 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langdart089 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langdart090 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langdart091 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langdart092 | The SDK Makefile has an examples target that builds every file under examples
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -2408,12 +2331,6 @@ langrust084 | Headers edited by one hook are handed on to the next hook.
 langrust085 | A panic in one observer's finish does not stop the other observers from finishing.
 langrust086 | The call hook reaches every API group of the client.
 langrust087 | Configuration carries its call hook and its debug output omits it.
-langrust088 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langrust089 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langrust090 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langrust091 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langrust092 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langrust093 | The SDK Makefile has an examples target that builds every file under examples
 langrust094 | The operation error sorts a boxed error into the variant that names its type, and any other error into Other with its text kept
 langcsharp048 | A discovery endpoint served in clear text is rejected unless it is a loopback address
 langcsharp049 | The field holding the exchanged token can be read safely across threads
@@ -2676,25 +2593,12 @@ langnode171 | A simple-style path value of the wrong kind is rejected
 langnode172 | An uppercase UUID is written in lowercase in the path
 langnode173 | Each style with each explode setting serializes as defined
 langnode174 | A value that is not a YYYY-MM-DD date is refused
-langnode175 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langnode176 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langnode177 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langnode178 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langnode179 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langnode180 | The SDK Makefile has an examples target that builds every file under examples
 langphp066 | A server variable exposes its default value.
 langcsharp063 | A scheme authenticator with a missing credential fails at construction and names the variable
 langcsharp064 | A scheme authenticator given a token provider uses it over the environment variable
 langphp067 | Non-ASCII text in a serialized string is written literally and never as unicode escapes.
 langphp068 | A hook that returns no observer is skipped while the other hooks still finish.
 langphp069 | The chain returns no observer when no hook returns one.
-langphp070 | Headers edited by one hook are handed on to the next hook.
-langphp071 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langphp072 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langphp073 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langphp074 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langphp075 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langphp076 | The SDK Makefile has an examples target that builds every file under examples
 langphp077 | A format byte model field holding malformed base64 fails decoding with a serialization error.
 langphp078 | A format byte list element of a model holding malformed base64 fails decoding with a serialization error.
 langphp079 | A format byte model field holding url-safe base64 fails decoding with a serialization error.
@@ -2711,12 +2615,6 @@ langjava010 | A connection closed after the headers raises a network exception t
 langjava011 | A zstd body whose decoder library is missing raises an error naming the unavailable library, never the encoded bytes.
 langjava012 | A corrupt zstd body raises a decoding error that does not blame a missing library.
 langjava013 | A request sent without default headers carries only the headers the caller passed for that request.
-langjava068 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langjava069 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langjava070 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langjava071 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langjava072 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langjava073 | The SDK Makefile has an examples target that builds every file under examples
 langcsharp065 | Cancelling the client-level token aborts a slow endpoint and reports the cancellation
 langcsharp066 | The builder sets the call hook and the default is none
 langcsharp067 | The string form of a configuration does not print the call hook
@@ -2823,11 +2721,10 @@ langpython100 | Zero retries is allowed.
 langpython101 | The options object carries the per call settings.
 langpython102 | Instances differing only in additional properties are not equal.
 langpython103 | Omitting the token url raises.
-langpython104 | Credentials cannot be reassigned.
+langpython104 | Credentials cannot be reassigned. | multi
 langpython105 | A client-credentials OAuth2 authenticator compares by identity, so equal settings never compare equal.
 langpython106 | Omitting the token url username and password raises.
 langpython107 | Omitting only the password raises.
-langpython108 | Credentials cannot be reassigned.
 langpython109 | A password OAuth2 authenticator compares by identity, so equal settings never compare equal.
 langpython110 | Container datetime accepts a long fraction.
 langpython111 | Awaredatetime alias rejects naive.
@@ -2931,12 +2828,6 @@ langpython206 | A date value is written as year, month and day with no time part
 langpython207 | Each model property is written under its own name as the key.
 langpython208 | A nested object used as a leaf value is a serialization error.
 langpython209 | A cookie value is fully percent-encoded on the wire.
-langpython210 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langpython211 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langpython212 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langpython213 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langpython214 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langpython215 | The SDK Makefile has an examples target that builds every file under examples
 langpython216 | Python accepts a value outside the declared constraints at decode (D210).
 langpython217 | A canonical uuid given as a string to a uuid parameter is written in lower case.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
@@ -2963,7 +2854,6 @@ langruby021 | The token is redacted from inspect and to_s output
 langruby022 | Every observer in a call hook chain runs even when one of them fails
 langruby023 | The values describing a call are exposed as frozen values
 langruby024 | Each library file path names exactly the constant it declares
-langruby025 | The call hook reaches every API group of the client
 langruby026 | A composed-schema variant can be built through its typed factory and another type is rejected
 langruby027 | An array of byte variants serializes as an array of base64 strings
 langruby028 | A client has no call hook by default
@@ -2985,7 +2875,6 @@ langruby043 | The runtime's default gems are declared in the gemspec
 langruby044 | The generated model sources are found on disk for documentation checks
 langruby045 | Genuine examples declared in the spec are still documented
 langruby046 | An access token that is missing, empty or of the wrong type is reported as missing
-langruby047 | A non-string error value is not taken as an error code
 langruby048 | A bare epoch number is rejected as a date-time
 langruby049 | An array body where an object model is expected raises a serialization error
 langruby050 | An array where a nested model is expected raises a serialization error
@@ -3011,7 +2900,6 @@ langruby069 | The README makes no claim about how other SDKs handle a discrimina
 langruby070 | The README lists unsupported features and states that uniqueItems order is unspecified
 langruby071 | The README documents the retry option and does not say requests are never retried
 langruby072 | The README documents per-call options, error request context and design notes
-langruby073 | The README names the environment variable of every credential
 langruby074 | The README documents the credential per security scheme, closing the client and cookie
 langruby075 | The generated authenticators can be found in the gem
 langruby076 | Scheme authenticators take positional arguments like their base authenticators
@@ -3029,12 +2917,6 @@ langruby087 | A supplied connection is kept as the transport connection
 langruby088 | Transport options default to no connection
 langruby089 | A value that is not a connection object is rejected as a connection
 langruby090 | A password refused at construction for containing a NUL byte names the password in its error
-langruby091 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langruby092 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langruby093 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langruby094 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langruby095 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langruby096 | The SDK Makefile has an examples target that builds every file under examples
 langruby097 | The SHA-256 implementation is loaded with the authorization code authenticator, because loading it on first use races between threads
 langruby098 | Several calls to one host share one kept-alive socket.
 langruby099 | Closing the client closes the kept-alive socket it holds.
@@ -3153,23 +3035,8 @@ langgo112 | Value serializer to string slice pointer to slice.
 langgo113 | Value serializer to string slice nil pointer is not array.
 langgo114 | Value serializer to string slice typed enum slice.
 langgo115 | Value serializer serialize styled object with no set properties is omitted from the query.
-langgo116 | Each per-scheme authenticator behaves the same way for its scheme
-langgo117 | Each per-scheme authenticator behaves the same way for its scheme
-langgo118 | Each per-scheme authenticator behaves the same way for its scheme
-langgo119 | Each per-scheme authenticator behaves the same way for its scheme
-langgo120 | Each per-scheme authenticator behaves the same way for its scheme
-langgo121 | Each per-scheme authenticator behaves the same way for its scheme
-langgo122 | Each per-scheme authenticator behaves the same way for its scheme
-langgo123 | Each per-scheme authenticator behaves the same way for its scheme
-langgo124 | Each per-scheme authenticator behaves the same way for its scheme
-langgo125 | Each per-scheme authenticator behaves the same way for its scheme
+langgo116 | Each per-scheme authenticator behaves the same way for its scheme | multi
 langgo126 | A typed error matches every level of its hierarchy above it
-langgo127 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langgo128 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langgo129 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langgo130 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langgo131 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langgo132 | The SDK Makefile has an examples target that builds every file under examples
 langgo133 | A model decoded straight through encoding/json reports a missing required key with the same error as the SDK deserializer
 langgo134 | A model decoded straight through encoding/json matches keys exactly, so a mis-cased key does not fill the declared field
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
@@ -3200,7 +3067,6 @@ langelixir025 | Default headers default to an empty map when none are given.
 langelixir026 | No call hook is set by default, and one set later is kept without being printed.
 langelixir027 | A wall clock timeout is enforced while the call is waiting for its task to yield.
 langelixir028 | An auth cookie containing a character RFC 6265 forbids raises an argument error.
-langelixir029 | An auth cookie made only of legal cookie octets is sent exactly as given.
 langelixir030 | An auth cookie with a space, quote, comma, semicolon, backslash, control or non-ASCII character is refused.
 langelixir031 | Query parameters are appended to the request URL.
 langelixir032 | A multipart filename containing a carriage return or line feed raises an argument error.
@@ -3265,23 +3131,11 @@ langelixir090 | A credential held by a scheme is used in preference to the clien
 langelixir091 | A mis-cased enum value raises rather than matching case-insensitively.
 langelixir092 | A byte value survives a round trip through base64 encoding and decoding.
 langelixir093 | A UUID whose segments have the wrong lengths is rejected on decode.
-langelixir094 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langelixir095 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langelixir096 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langelixir097 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langelixir098 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langelixir099 | The SDK Makefile has an examples target that builds every file under examples
 langcsharp070 | Null server variable overrides are refused when the url is built
 langcsharp071 | A oneOf without a discriminator throws when no member matches
 langcsharp072 | A token provider also serves the synchronous header getter
 langcsharp073 | A typed value carries its data unchanged
 langcsharp074 | Every HTTP status maps to the exception class for that status
-langcsharp075 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langcsharp076 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langcsharp077 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langcsharp078 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langcsharp079 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langcsharp080 | The SDK Makefile has an examples target that builds every file under examples
 serialization131 | An integer with no format is 64-bit: a value above 2^31 decodes exactly into its field.
 serialization850 | Every model, filled with random schema-valid values from a seeded faker (enum members, formats, bounds, oneOf and anyOf variants, nullable values and additional properties), encodes to JSON and decodes back to a value equal to the first decode
 serialization851 | A nullable property with a schema default that is null is written as an explicit null, so it reads back as null and not as its default

@@ -3821,7 +3821,7 @@ class TestTypedErrorBody:
         err = BadRequestException(message="boom", response_headers={}, response_body="")
         assert err.get_typed_error_body(Category) is None
 
-    @pytest.mark.bhv("errors030")
+    @pytest.mark.bhv("errors015")
     def test_get_typed_error_body_returns_null_when_there_is_no_response_body(
         self,
     ) -> None:

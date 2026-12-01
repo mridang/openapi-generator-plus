@@ -191,7 +191,10 @@ class Defaults {
 
         tags: json.containsKey('tags')
             ? (json['tags'] != null
-                  ? deserializeArray(json['tags'] as List, (e) => e as String)
+                  ? deserializeArray(
+                      json['tags'] as List,
+                      (Object? e) => e as String,
+                    )
                   : null)
             : const <String>['alpha', 'beta'],
         limits: json.containsKey('limits')
@@ -207,7 +210,7 @@ class Defaults {
             ? (json['swatches'] != null
                   ? deserializeArray(
                       json['swatches'] as List,
-                      (e) => Swatch.fromJson(e as String),
+                      (Object? e) => Swatch.fromJson(e as String),
                     )
                   : null)
             : const <Swatch>[Swatch.red, Swatch.blue],
@@ -215,7 +218,7 @@ class Defaults {
             ? (json['dates'] != null
                   ? deserializeArray(
                       json['dates'] as List,
-                      (e) => DateTime.parse(e as String),
+                      (Object? e) => DateTime.parse(e as String),
                     )
                   : null)
             : <DateTime>[
@@ -226,7 +229,7 @@ class Defaults {
             ? (json['stamps'] != null
                   ? deserializeArray(
                       json['stamps'] as List,
-                      (e) => parseDateTime(e as String),
+                      (Object? e) => parseDateTime(e as String),
                     )
                   : null)
             : <DateTime>[DateTime.parse('2024-01-02T03:04:05Z')],
@@ -234,7 +237,8 @@ class Defaults {
             ? (json['categories'] != null
                   ? deserializeArray(
                       json['categories'] as List,
-                      (e) => Category.fromJson(e as Map<String, dynamic>),
+                      (Object? e) =>
+                          Category.fromJson(e as Map<String, dynamic>),
                     )
                   : null)
             : const <Category>[Category(id: 1, name: 'first')],

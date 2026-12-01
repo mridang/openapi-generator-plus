@@ -190,7 +190,7 @@ func TestDefaultApiClientUnit_DoesNotOverrideCallerRequestId(t *testing.T) {
 	}
 }
 
-// bhv: transport039
+// bhv: transport010
 func TestDefaultApiClientUnit_SendsTheTransportDefaultHeadersToTheServer(t *testing.T) {
 	t.Parallel()
 	var receivedCustom string
@@ -291,7 +291,7 @@ func TestDefaultApiClientUnit_IsCaseInsensitiveOnTheExtension(t *testing.T) {
 	}
 }
 
-// bhv: transport038
+// bhv: transport007
 func TestDefaultApiClientUnit_SendsADifferentRequestIdWithEveryRequest(t *testing.T) {
 	t.Parallel()
 	var ids []string

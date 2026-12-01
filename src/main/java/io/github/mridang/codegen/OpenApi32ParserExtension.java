@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.TextNode;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Yaml;
+import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.extensions.SwaggerParserExtension;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
@@ -240,6 +241,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final ArrayNode warnings = root.arrayNode();
         relocateOperations(root, warnings);
         rewriteQueryStrings(root, warnings);
+        rewritePrefixItems(root);
         if (!warnings.isEmpty()) {
             root.set(LOADER_WARNINGS, warnings);
         }
@@ -433,6 +435,72 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
 
     private static String escape(final String segment) {
         return segment.replace("~", "~0").replace("/", "~1");
+    }
+
+    /**
+     * D188 (#85): rewrites every {@code prefixItems} tuple of the document, in place, into the
+     * object model {@link io.github.mridang.codegen.rules.NormalizePrefixItemsRule} produces, before
+     * the 3.0 reader turns the array into an array schema that has lost its tuple. The slots are
+     * named by the same rule, and the schema carries the same generator-owned marker.
+     *
+     * @param node the node to rewrite, recursively
+     */
+    public static void rewritePrefixItems(final JsonNode node) {
+        if (node instanceof ArrayNode) {
+            for (final JsonNode child : node) {
+                rewritePrefixItems(child);
+            }
+            return;
+        }
+        if (!(node instanceof ObjectNode)) {
+            return;
+        }
+        final ObjectNode object = (ObjectNode) node;
+        final JsonNode prefix = object.get("prefixItems");
+        if (prefix instanceof ArrayNode && !prefix.isEmpty()) {
+            tupleToObject(object, (ArrayNode) prefix);
+        }
+        for (final Map.Entry<String, JsonNode> field : object.properties()) {
+            if (!VALUE_KEYWORDS.contains(field.getKey())) {
+                rewritePrefixItems(field.getValue());
+            }
+        }
+    }
+
+    /** Keys whose value is data, not a schema, so a {@code prefixItems} inside is left alone. */
+    private static final Set<String> VALUE_KEYWORDS =
+            Set.of("example", "examples", "default", "const", "enum");
+
+    private static void tupleToObject(final ObjectNode schema, final ArrayNode prefix) {
+        final List<String> titles = new ArrayList<>();
+        for (final JsonNode item : prefix) {
+            final JsonNode title = item.get("title");
+            titles.add(title != null && title.isTextual() ? title.asText() : null);
+        }
+        final List<String> names = NormalizePrefixItemsRule.slotNames(titles);
+        final ObjectNode properties = schema.objectNode();
+        final ArrayNode required = schema.arrayNode();
+        for (int i = 0; i < prefix.size(); i++) {
+            properties.set(names.get(i), prefix.get(i));
+            required.add(names.get(i));
+        }
+        schema.remove("prefixItems");
+        schema.remove("items");
+        final JsonNode type = schema.get("type");
+        if (type == null || (type instanceof TextNode && "array".equals(type.asText()))) {
+            schema.put("type", "object");
+        } else if (type instanceof ArrayNode) {
+            final ArrayNode types = (ArrayNode) type;
+            for (int i = 0; i < types.size(); i++) {
+                if ("array".equals(types.get(i).asText())) {
+                    types.set(i, TextNode.valueOf("object"));
+                }
+            }
+        }
+        schema.set("properties", properties);
+        schema.set("required", required);
+        schema.put("additionalProperties", false);
+        schema.put(NormalizePrefixItemsRule.X_TUPLE, true);
     }
 
     /**

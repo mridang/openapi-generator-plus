@@ -39,7 +39,7 @@ class Sparse {
      * rejected unless the value schema is nullable. */
     final additionalProperties = deserializeMap(
       additionalPropertyEntries,
-      (Object? e) => deserializeNullable(e, (e) => e as String),
+      (Object? e) => deserializeNullable(e, (Object? e) => e as String),
     );
     try {
       return Sparse(

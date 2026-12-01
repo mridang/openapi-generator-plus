@@ -74,7 +74,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoidc018")
+  @Tag("authoauthtwoauthcode018")
   @DisplayName("omits an empty state from the authorization url")
   void omitsAnEmptyStateFromTheAuthorizationUrl() {
     ApiClient client =
@@ -225,7 +225,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoidc028")
+  @Tag("authoauthtwotokenmgr030")
   @DisplayName("throws when no api client injected")
   void throwsWhenNoApiClientInjected() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -234,7 +234,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoidc014")
+  @Tag("authoauthtwoauthcode014")
   @DisplayName("get host returns configured host")
   void getHostReturnsConfiguredHost() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -744,7 +744,7 @@ class OpenIdConnectAuthenticatorTest {
    * absent and a {@code ***} redaction marker present.
    */
   @Test
-  @Tag("authoidc019")
+  @Tag("authbasic006")
   @DisplayName("redacts secret")
   void redactsSecret() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -815,7 +815,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoidc023")
+  @Tag("authoauthtwoauthcode025")
   @DisplayName("the redacted repr shows the non secret fields")
   void theRedactedReprShowsTheNonSecretFields() {
     String repr = createAuthenticator().toString();

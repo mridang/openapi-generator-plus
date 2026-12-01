@@ -456,6 +456,33 @@ module {{moduleName}}
 {{/anyOf}}
 {{^anyOf}}
 {{#hasVars}}
+{{#vendorExtensions.isTuple}}
+    # Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.tupleArity}} elements, read and written in index order.
+    # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
+    # Errors::SerializationError.
+    {{classname}} = Data.define({{#vars}}:{{{name}}}{{^-last}}, {{/-last}}{{/vars}})
+
+    # Element types and formats of {{classname}}, in index order (read by ObjectSerializer#deserialize_tuple).
+    class {{classname}}
+      # The wire type of each element, in index order.
+      TUPLE_TYPES = [{{#vars}}'{{#isEnum}}{{classname}}::{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}'{{^-last}}, {{/-last}}{{/vars}}].freeze
+
+      # Per-element OpenAPI format, keyed by element name, as on a model.
+      # @type var openapi_formats: Hash[Symbol, String]
+      openapi_formats = {
+        {{#vars}}
+        {{#isByteArray}}
+        {{{name}}}: 'byte',
+        {{/isByteArray}}
+        {{#isUuid}}
+        {{{name}}}: 'uuid',
+        {{/isUuid}}
+        {{/vars}}
+      }
+      OPENAPI_FORMATS = openapi_formats.freeze
+    end
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
     {{#description}}
     # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
     {{/description}}
@@ -768,13 +795,14 @@ module {{moduleName}}
       # @return [Object] Write-only property.
       {{/isWriteOnly}}
       {{#required}}
-      attribute :{{name}}, {{#isNullable}}Types::Any{{/isNullable}}{{^isNullable}}Types::Required{{/isNullable}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
+      attribute :{{name}}, {{#vendorExtensions.rubyTupleClass}}Types::Instance(::{{moduleName}}::Models::{{vendorExtensions.rubyTupleClass}}){{#isNullable}}.optional{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{^vendorExtensions.rubyTupleClass}}{{#isNullable}}Types::Any{{/isNullable}}{{^isNullable}}Types::Required{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
       {{/required}}
       {{^required}}
-      attribute :{{name}}, Types::Any.optional.meta(omittable: true){{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
+      attribute :{{name}}, {{#vendorExtensions.rubyTupleClass}}Types::Instance(::{{moduleName}}::Models::{{vendorExtensions.rubyTupleClass}}).optional.meta(omittable: true){{/vendorExtensions.rubyTupleClass}}{{^vendorExtensions.rubyTupleClass}}Types::Any.optional.meta(omittable: true){{/vendorExtensions.rubyTupleClass}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
       {{/required}}
       {{/vars}}
     end
+{{/vendorExtensions.isTuple}}
 {{/hasVars}}
 {{^hasVars}}
     {{#description}}

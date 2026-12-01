@@ -68,6 +68,16 @@ module {{moduleName}}::Models
 {{/-first}}
 {{/anyOf}}
 {{^anyOf}}
+{{#vendorExtensions.isTuple}}
+  class {{classname}} < Data
+    TUPLE_TYPES: Array[String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+{{#vars}}
+    attr_reader {{name}}: {{#lambda.rbsType}}{{{dataType}}}{{/lambda.rbsType}}{{#isNullable}}?{{/isNullable}}
+{{/vars}}
+  end
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
   class {{classname}} < {{#parent}}{{#lambda.rbsType}}{{{.}}}{{/lambda.rbsType}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
 {{#vars}}
 {{#isEnum}}
@@ -122,6 +132,7 @@ module {{moduleName}}::Models
     attr_reader {{name}}: {{#lambda.rbsType}}{{{dataType}}}{{/lambda.rbsType}}{{^required}}?{{/required}}
 {{/vars}}
   end
+{{/vendorExtensions.isTuple}}
 {{/anyOf}}
 {{/oneOf}}
 {{/isEnum}}

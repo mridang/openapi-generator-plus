@@ -113,7 +113,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact(DisplayName = "builds authorization url with state")]
-    [Trait("bhv", "authoauthtwoimplicit005")]
+    [Trait("bhv", "authoauthtwoauthcode007")]
     public void BuildsAuthorizationUrlWithState()
     {
         var auth = CreateAuthenticator();
@@ -124,7 +124,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact(DisplayName = "omits an empty state from the authorization url")]
-    [Trait("bhv", "authoauthtwoimplicit009")]
+    [Trait("bhv", "authoauthtwoauthcode018")]
     public void OmitsAnEmptyStateFromTheAuthorizationUrl()
     {
         var auth = CreateAuthenticator();
@@ -185,7 +185,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact(DisplayName = "get host returns configured host")]
-    [Trait("bhv", "authoauthtwoimplicit008")]
+    [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
         var auth = CreateAuthenticator();
@@ -198,7 +198,7 @@ public class OAuth2ImplicitAuthenticatorTest
     /// and the masked placeholder present.
     /// </summary>
     [Fact(DisplayName = "redacts secret")]
-    [Trait("bhv", "authoauthtwoimplicit010")]
+    [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {
         var auth = CreateAuthenticator();
@@ -209,7 +209,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields")]
-    [Trait("bhv", "authoauthtwoimplicit011")]
+    [Trait("bhv", "authoauthtwoauthcode025")]
     public void TheRedactedReprShowsTheNonSecretFields()
     {
         var auth = CreateAuthenticator();
@@ -226,7 +226,7 @@ public class OAuth2ImplicitAuthenticatorTest
     [Fact(
         DisplayName = "the implicit authorization URL percent encodes reserved punctuation and keeps tilde"
     )]
-    [Trait("bhv", "authoauthtwoimplicit001")]
+    [Trait("bhv", "authoauthtwoauthcode004")]
     public void TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde()
     {
         var auth = new OAuth2ImplicitAuthenticator(

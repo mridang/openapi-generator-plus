@@ -259,7 +259,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
 
         assert auth.get_host() == "https://api.example.com"
 
-    @pytest.mark.bhv("authoauthtwoauthcode019")
+    @pytest.mark.bhv("authbasic006")
     def test_redacts_secret(self) -> None:
         """The repr masks the client_secret as ``***`` and never leaks it."""
         auth = _create_authenticator()

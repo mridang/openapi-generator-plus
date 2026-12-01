@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.parser.OpenAPIParser;
@@ -448,5 +449,35 @@ class OpenApi32ParserExtensionTest {
         } catch (IOException e) {
             return "";
         }
+    }
+
+    @Test
+    @DisplayName("a prefixItems tuple is read as an object with one required property per index")
+    void aPrefixItemsTupleBecomesAnObject() throws IOException {
+        final JsonNode root = Json.mapper().readTree(
+                "{\"type\":\"array\",\"items\":false,\"prefixItems\":["
+                        + "{\"type\":\"number\"},{\"title\":\"label\",\"type\":\"string\"}]}");
+
+        OpenApi32ParserExtension.rewritePrefixItems(root);
+
+        assertEquals("object", root.get("type").asText());
+        assertNull(root.get("prefixItems"));
+        assertNull(root.get("items"));
+        final List<String> names = new java.util.ArrayList<>();
+        root.get("properties").fieldNames().forEachRemaining(names::add);
+        assertEquals(List.of("item0", "label"), names);
+        assertEquals("number", root.get("properties").get("item0").get("type").asText());
+        assertTrue(root.get("x-generator-tuple").asBoolean());
+    }
+
+    @Test
+    @DisplayName("a prefixItems inside an example value is left as data")
+    void aPrefixItemsInsideAnExampleIsUntouched() throws IOException {
+        final JsonNode root = Json.mapper().readTree(
+                "{\"example\":{\"prefixItems\":[1]}}");
+
+        OpenApi32ParserExtension.rewritePrefixItems(root);
+
+        assertTrue(root.get("example").has("prefixItems"));
     }
 }

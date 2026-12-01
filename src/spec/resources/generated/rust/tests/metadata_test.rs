@@ -298,29 +298,24 @@ fn to_string_dumps_the_fields_and_the_additional_properties_map() {
 
 #[test]
 /* bhv: misc249 */
-fn a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_round_trip() {
-    /* FIX 3: Pet.location is Option<Vec<JsonValue>> (free-form JSON array). The
-     * inner free-form JSON must round-trip losslessly through the public
-     * JsonValue wrapper, with no serde_json::Value in the field signature. */
+fn a_tuple_field_keeps_its_elements_in_order_through_a_json_round_trip() {
+    /* FIX 3: Pet.location is Option<(f64, f64, String)>, a typed tuple of the
+     * prefixItems [number, number, string]. It must deserialize by position and
+     * re-serialize as the same JSON array. */
     let json_data = r#"{
         "name": "doggie",
         "photoUrls": ["http://example.com/1.png"],
-        "location": [{"lat": 12.5, "lng": -7.25}, "freeform-string", 99]
+        "location": [12.5, -7.25, "hq"]
     }"#;
 
     let pet: Pet = serde_json::from_str(json_data).expect("failed to deserialize Pet");
-    let location = pet
+    let (lat, lng, label) = pet
         .location
         .as_ref()
         .expect("expected location to be present");
-    assert_eq!(
-        location.len(),
-        3,
-        "expected three free-form location entries"
-    );
-    assert!(location[0].is_object(), "first entry must be a JSON object");
-    assert_eq!(location[1].as_str(), Some("freeform-string"));
-    assert_eq!(location[2].as_i64(), Some(99));
+    assert_eq!(*lat, 12.5);
+    assert_eq!(*lng, -7.25);
+    assert_eq!(label, "hq");
 
     // Re-serialize and confirm the location array is preserved verbatim.
     let reserialized: serde_json::Value =
@@ -331,7 +326,7 @@ fn a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_
     assert_eq!(
         reserialized.get("location"),
         original.get("location"),
-        "free-form location JSON must round-trip unchanged"
+        "tuple location JSON must round-trip unchanged"
     );
 }
 
@@ -863,7 +858,7 @@ fn rust_fences(text: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-/* bhv: langrust088 */
+/* bhv: langswift086 */
 fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one_operation() {
     let quickstart = read_root_file("examples/quickstart.rs");
 
@@ -875,7 +870,7 @@ fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one
 }
 
 #[test]
-/* bhv: langrust089 */
+/* bhv: langswift087 */
 fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_literal_credential() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
@@ -891,7 +886,7 @@ fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_lit
 }
 
 #[test]
-/* bhv: langrust090 */
+/* bhv: langswift088 */
 fn the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_line() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
@@ -915,7 +910,7 @@ fn the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_l
 }
 
 #[test]
-/* bhv: langrust091 */
+/* bhv: langswift089 */
 fn every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_its_kind() {
     for name in ["README.md", "SKILLS.md"] {
         let fences = rust_fences(&read_root_file(name));
@@ -930,7 +925,7 @@ fn every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_it
 }
 
 #[test]
-/* bhv: langrust092 */
+/* bhv: langswift090 */
 fn no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
     let declaration = regex::Regex::new(r"(?m)^pub (?:struct|enum) (\w+)").expect("valid pattern");
     /* A bare `<Name>`; a generic argument follows an identifier and a turbofish `::`. */
@@ -974,7 +969,7 @@ fn no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
 }
 
 #[test]
-/* bhv: langrust093 */
+/* bhv: langswift091 */
 fn the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples() {
     let makefile = read_root_file("Makefile");
 

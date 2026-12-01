@@ -468,7 +468,7 @@ void main() {
       expect(err.toString(), isNot(contains('token=secret')));
     });
 
-    test('the typed error body accessor returns null without a response body', tags: ['errors030'], () {
+    test('the typed error body accessor returns null without a response body', tags: ['errors015'], () {
       final err = ApiException.fromResponse(500, const {}, null);
 
       expect(err.getTypedErrorBody(Category.fromJson), isNull);

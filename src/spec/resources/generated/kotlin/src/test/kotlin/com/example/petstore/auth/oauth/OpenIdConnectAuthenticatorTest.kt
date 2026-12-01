@@ -92,7 +92,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @Tag("authoidc018")
+    @Tag("authoauthtwoauthcode018")
     @DisplayName("omits an empty state from the authorization url")
     fun omitsAnEmptyStateFromTheAuthorizationUrl() {
         val client = FakeApiClient()
@@ -405,7 +405,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @Tag("authoidc028")
+    @Tag("authoauthtwotokenmgr030")
     @DisplayName("throws when no api client injected")
     fun throwsWhenNoApiClientInjected() {
         val auth = createAuthenticator()
@@ -440,7 +440,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @Tag("authoidc014")
+    @Tag("authoauthtwoauthcode014")
     @DisplayName("get host returns configured host")
     fun getHostReturnsConfiguredHost() {
         val auth = createAuthenticator()
@@ -588,7 +588,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @Tag("authoidc019")
+    @Tag("authbasic006")
     @DisplayName("redacts secret")
     fun redactsSecret() {
         val auth = createAuthenticator()
@@ -717,7 +717,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @Tag("authoidc023")
+    @Tag("authoauthtwoauthcode025")
     @DisplayName("the redacted repr shows the non secret fields")
     fun theRedactedReprShowsTheNonSecretFields() {
         assertEquals(

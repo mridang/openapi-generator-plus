@@ -738,7 +738,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(DisplayName = "sends a different request id with every request")]
-    [Trait("bhv", "transport038")]
+    [Trait("bhv", "transport007")]
     public async Task SendsADifferentRequestIdWithEveryRequest()
     {
         var capturedIds = new List<string>();
@@ -770,7 +770,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(DisplayName = "sends the transport default headers to the server")]
-    [Trait("bhv", "transport039")]
+    [Trait("bhv", "transport010")]
     public async Task SendsTheTransportDefaultHeadersToTheServer()
     {
         string? capturedValue = null;

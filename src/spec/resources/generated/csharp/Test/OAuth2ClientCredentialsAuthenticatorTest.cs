@@ -283,7 +283,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact(DisplayName = "get host returns configured host")]
-    [Trait("bhv", "authoauthtwoclientcred004")]
+    [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
         var auth = CreateAuthenticator();
@@ -330,7 +330,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     /// and the masked placeholder present.
     /// </summary>
     [Fact(DisplayName = "redacts secret")]
-    [Trait("bhv", "authoauthtwoclientcred007")]
+    [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {
         var auth = CreateAuthenticator();
@@ -340,7 +340,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields")]
-    [Trait("bhv", "authoauthtwoclientcred014")]
+    [Trait("bhv", "authoauthtwoauthcode025")]
     public void TheRedactedReprShowsTheNonSecretFields()
     {
         string repr = CreateAuthenticator().ToString();

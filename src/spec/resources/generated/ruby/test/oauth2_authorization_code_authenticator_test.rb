@@ -418,7 +418,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
     _(url.count('?')).must_equal 1
   end
 
-  # bhv: authoauthtwoauthcode019
+  # bhv: authbasic006
   it 'redacts secret' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret. The overridden

@@ -717,7 +717,7 @@ field petstore::models::Pet::category: Option<petstore::models::Category>
 field petstore::models::Pet::homepage_url: Option<String>
 field petstore::models::Pet::id: Option<i64>
 field petstore::models::Pet::link_template: Option<String>
-field petstore::models::Pet::location: Option<Vec<petstore::JsonValue>>
+field petstore::models::Pet::location: Option<petstore::models::GeoPoint>
 field petstore::models::Pet::name: String
 field petstore::models::Pet::nickname: Option<String>
 field petstore::models::Pet::owner_email: Option<String>
@@ -759,7 +759,7 @@ field petstore::models::PetWithOwner::category: Option<petstore::models::Categor
 field petstore::models::PetWithOwner::homepage_url: Option<String>
 field petstore::models::PetWithOwner::id: Option<i64>
 field petstore::models::PetWithOwner::link_template: Option<String>
-field petstore::models::PetWithOwner::location: Option<Vec<petstore::JsonValue>>
+field petstore::models::PetWithOwner::location: Option<petstore::models::GeoPoint>
 field petstore::models::PetWithOwner::name: String
 field petstore::models::PetWithOwner::nickname: Option<String>
 field petstore::models::PetWithOwner::owner_email: Option<String>
@@ -1958,7 +1958,7 @@ fn petstore::models::Pet::with_category(self, petstore::models::Category) -> Sel
 fn petstore::models::Pet::with_homepage_url(self, String) -> Self
 fn petstore::models::Pet::with_id(self, i64) -> Self
 fn petstore::models::Pet::with_link_template(self, String) -> Self
-fn petstore::models::Pet::with_location(self, Vec<petstore::JsonValue>) -> Self
+fn petstore::models::Pet::with_location(self, petstore::models::GeoPoint) -> Self
 fn petstore::models::Pet::with_name(self, String) -> Self
 fn petstore::models::Pet::with_nickname(self, String) -> Self
 fn petstore::models::Pet::with_owner_email(self, String) -> Self
@@ -2011,7 +2011,7 @@ fn petstore::models::PetWithOwner::with_category(self, petstore::models::Categor
 fn petstore::models::PetWithOwner::with_homepage_url(self, String) -> Self
 fn petstore::models::PetWithOwner::with_id(self, i64) -> Self
 fn petstore::models::PetWithOwner::with_link_template(self, String) -> Self
-fn petstore::models::PetWithOwner::with_location(self, Vec<petstore::JsonValue>) -> Self
+fn petstore::models::PetWithOwner::with_location(self, petstore::models::GeoPoint) -> Self
 fn petstore::models::PetWithOwner::with_name(self, String) -> Self
 fn petstore::models::PetWithOwner::with_nickname(self, String) -> Self
 fn petstore::models::PetWithOwner::with_owner_email(self, String) -> Self
@@ -4023,6 +4023,7 @@ type petstore::ContentDecoder = Arc<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sy
 type petstore::auth::TokenProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>
 type petstore::errors::ErrorFactory = fn(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+type petstore::models::GeoPoint = (f64, f64, String)
 type petstore::paginator::PageFuture<B> = Pin<Box<dyn Future<Output = Result<petstore::ApiResult<B>, petstore::errors::Error>> + Send>>
 use petstore::CancellationToken = tokio_util::sync::CancellationToken
 variant petstore::api::GetMultiServerPetInfoServerChannel::AB

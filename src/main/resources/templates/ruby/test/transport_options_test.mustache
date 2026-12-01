@@ -116,7 +116,7 @@ describe {{moduleName}}::TransportOptions do
     _({{moduleName}}::TransportOptions.builder.max_retries(4).build.inspect).must_include 'max_retries=4'
   end
 
-  # bhv: options017
+  # bhv: config010
   it 'builder sets all fields' do
     opts = {{moduleName}}::TransportOptions.builder
       .verify_ssl(false)
@@ -325,7 +325,7 @@ describe {{moduleName}}::TransportOptions do
     _(opts.default_headers).must_be :frozen?
   end
 
-  # bhv: options016
+  # bhv: config006
   it 'builder produces independent instances' do
     builder = {{moduleName}}::TransportOptions.builder.verify_ssl(false)
     first = builder.build

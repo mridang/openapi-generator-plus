@@ -153,7 +153,7 @@ fn inject_request_id_defaults_to_false() {
 }
 
 #[test]
-/* bhv: options017 */
+/* bhv: config010 */
 fn builder_sets_all_fields() {
     let ca_cert = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/certs/ca.pem").to_string();
     let opts = TransportOptionsBuilder::new()
@@ -616,7 +616,7 @@ fn modifying_source_map_does_not_affect_built_options() {
 }
 
 #[test]
-/* bhv: options016 */
+/* bhv: config006 */
 fn builder_produces_independent_instances() {
     let first = TransportOptionsBuilder::new()
         .verify_ssl(false)

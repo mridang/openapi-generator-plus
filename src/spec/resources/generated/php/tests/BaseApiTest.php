@@ -144,7 +144,7 @@ test('get typed error body returns null for empty body', function (): void {
 test('the typed error body accessor returns null without a response body', function (): void {
     $ex = new ApiException(400, 'boom', [], "   \n\t");
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
-})->group('errors030');
+})->group('errors015');
 
 test('parses JSON error body', function (): void {
     try {

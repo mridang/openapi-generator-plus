@@ -80,7 +80,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'password=secret_password'
   end
 
-  # bhv: authoauthtwopassword013
+  # bhv: authoauthtwoclientcred011
   it 'sends client id and secret' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
@@ -101,7 +101,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'client_secret=my_client_secret'
   end
 
-  # bhv: authoauthtwopassword011
+  # bhv: authoauthtwoclientcred008
   it 'returns authorization bearer header' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
@@ -179,7 +179,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'refresh_token=ref_tok'
   end
 
-  # bhv: authoauthtwopassword003
+  # bhv: authoauthtwoauthcode014
   it 'get host returns configured host' do
     auth = Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(
       'https://api.example.com',
@@ -193,7 +193,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(auth.host).must_equal 'https://api.example.com'
   end
 
-  # bhv: authoauthtwopassword002
+  # bhv: authoauthtwoclientcred002
   it 'basic auth url encodes client id and secret' do
     # Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
     # client_id and client_secret MUST be application/x-www-form-
@@ -222,7 +222,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(decoded).must_equal 'id%2Bwith%2Fspecial:secret%26with%3Dstuff'
   end
 
-  # bhv: authoauthtwopassword007
+  # bhv: authbasic006
   it 'redacts secret' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret and @password into
@@ -399,7 +399,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_equal 'grant_type=password&username=user%40example.com&password=secret_password&client_id=my_client_id&client_secret=my_client_secret&scope=read'
   end
 
-  # bhv: authoauthtwopassword001
+  # bhv: authoauthtwoclientcred001
   it 'basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
@@ -421,7 +421,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(decoded).must_equal 'id~%2A%21%27%28%29:secret~%2A%21%27%28%29'
   end
 
-  # bhv: authoauthtwopassword005
+  # bhv: authoauthtwoclientcred006
   it 'the password token body keeps tilde literal and percent encodes reserved punctuation' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
@@ -442,7 +442,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'password=pass~%2A%21%27%28%29'
   end
 
-  # bhv: authoauthtwopassword018
+  # bhv: authoauthtwoauthcode025
   it 'the redacted repr shows the non secret fields' do
     auth = Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(
       'https://api.example.com', 'my_client_id', 'leaky_client_secret', 'https://auth.example.com/token',

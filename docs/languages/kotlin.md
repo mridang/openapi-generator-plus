@@ -45,6 +45,8 @@ The build does not pin a JVM toolchain: it uses whichever JDK is on the `PATH`, 
 
 A schema named `Error` is generated as `ModelError`.
 
+A `prefixItems` tuple, such as `[number, number, string]`, is generated as a data class with one property per item, named `item0`, `item1` and so on, or by the item's title when that is a plain identifier unique in the tuple. It is read and written as a JSON array of exactly that many elements, in index order. A shorter or longer array is refused with a `SerializationException`, so the length is part of the contract. A data class is used rather than `Pair` or `Triple`, which stop at small arities and have no names.
+
 ## Dependencies
 
 | Dependency | Why |

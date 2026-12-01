@@ -42,7 +42,7 @@ class Blobs {
      * rejected unless the value schema is nullable. */
     final additionalProperties = deserializeMap(
       additionalPropertyEntries,
-      (e) => decodeBase64(e as String),
+      (Object? e) => decodeBase64(e as String),
     );
     try {
       return Blobs(

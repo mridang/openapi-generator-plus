@@ -102,6 +102,8 @@ single-use file part, is never retried, and dropping the future cancels the wait
 apply to the generated operations; a request sent straight through
 `DefaultApiClient` is not retried.
 
+`TransportOptions::builder().clock(Arc::new(clock))` injects the clock the SDK reads time from and waits on: an `Arc<dyn Clock>` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions::builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access

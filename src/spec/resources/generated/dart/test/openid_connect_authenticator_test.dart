@@ -125,7 +125,7 @@ void main() {
   group('OpenIdConnectAuthenticator', () {
     test(
       'omits an empty state from the authorization url',
-      tags: ['authoidc018'],
+      tags: ['authoauthtwoauthcode018'],
       () async {
         final client = _FakeApiClient();
         client.enqueue(
@@ -239,7 +239,7 @@ void main() {
 
     test(
       'the synchronous header accessor raises instead of returning no credentials',
-      tags: ['langdart076'],
+      tags: ['langdart059'],
       () {
         expect(
           () => _createAuthenticator().authHeaders(),
@@ -541,17 +541,25 @@ void main() {
       },
     );
 
-    test('throws when no api client injected', tags: ['authoidc028'], () {
-      final auth = _createAuthenticator();
+    test(
+      'throws when no api client injected',
+      tags: ['authoauthtwotokenmgr030'],
+      () {
+        final auth = _createAuthenticator();
 
-      expect(() => auth.buildAuthorizationUrl(), throwsA(isA<StateError>()));
-    });
+        expect(() => auth.buildAuthorizationUrl(), throwsA(isA<StateError>()));
+      },
+    );
 
-    test('get host returns configured host', tags: ['authoidc014'], () {
-      final auth = _createAuthenticator();
+    test(
+      'get host returns configured host',
+      tags: ['authoauthtwoauthcode014'],
+      () {
+        final auth = _createAuthenticator();
 
-      expect(auth.host(), equals('https://api.example.com'));
-    });
+        expect(auth.host(), equals('https://api.example.com'));
+      },
+    );
 
     // oauth-oidc-discovery-no-status-check: a non-2xx discovery response (e.g.
     // a 500 HTML error page) must surface as the same status-specific
@@ -672,7 +680,7 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authoidc019'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));
@@ -967,7 +975,7 @@ void main() {
 
     test(
       'the redacted repr shows the non secret fields',
-      tags: ['authoidc023'],
+      tags: ['authoauthtwoauthcode025'],
       () {
         expect(
           _createAuthenticator().toString(),

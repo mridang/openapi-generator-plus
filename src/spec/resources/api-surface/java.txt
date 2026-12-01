@@ -2553,6 +2553,13 @@ com.example.petstore.models.Freeform: public int hashCode()
 com.example.petstore.models.Freeform: public java.lang.String toString()
 com.example.petstore.models.Freeform: public java.util.Map<java.lang.String, java.lang.Object> getAdditionalProperties()
 com.example.petstore.models.Freeform: public static com.example.petstore.models.Freeform$Builder builder()
+com.example.petstore.models.GeoPoint: public com.example.petstore.models.GeoPoint(java.lang.Double, java.lang.Double, java.lang.String)
+com.example.petstore.models.GeoPoint: public final boolean equals(java.lang.Object)
+com.example.petstore.models.GeoPoint: public final int hashCode()
+com.example.petstore.models.GeoPoint: public final java.lang.String toString()
+com.example.petstore.models.GeoPoint: public java.lang.Double item0()
+com.example.petstore.models.GeoPoint: public java.lang.Double item1()
+com.example.petstore.models.GeoPoint: public java.lang.String item2()
 com.example.petstore.models.Ledger$Builder: public com.example.petstore.models.Ledger build()
 com.example.petstore.models.Ledger$Builder: public com.example.petstore.models.Ledger$Builder entryId(java.lang.Long)
 com.example.petstore.models.Ledger$Builder: public com.example.petstore.models.Ledger$Builder entryIds(java.util.List<java.lang.Long>)
@@ -2724,7 +2731,7 @@ com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder homepageUrl(java.net.URI)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder id(java.lang.Long)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder linkTemplate(java.lang.String)
-com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder location(java.util.List<java.lang.Object>)
+com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder location(com.example.petstore.models.GeoPoint)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder name(java.lang.String)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder nickname(java.lang.String)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder ownerEmail(java.lang.String)
@@ -2745,6 +2752,7 @@ com.example.petstore.models.Pet: public boolean equals(java.lang.Object)
 com.example.petstore.models.Pet: public com.example.petstore.models.Pet$Builder toBuilder()
 com.example.petstore.models.Pet: public com.example.petstore.models.Pet(java.lang.String, java.util.Set<java.lang.String>)
 com.example.petstore.models.Pet: public final com.example.petstore.models.Category category
+com.example.petstore.models.Pet: public final com.example.petstore.models.GeoPoint location
 com.example.petstore.models.Pet: public final com.example.petstore.models.Pet$StatusEnum status
 com.example.petstore.models.Pet: public final java.lang.Long id
 com.example.petstore.models.Pet: public final java.lang.String linkTemplate
@@ -2755,7 +2763,6 @@ com.example.petstore.models.Pet: public final java.lang.String thumbnailRef
 com.example.petstore.models.Pet: public final java.math.BigDecimal weightKg
 com.example.petstore.models.Pet: public final java.net.URI homepageUrl
 com.example.petstore.models.Pet: public final java.util.List<com.example.petstore.models.Tag> tags
-com.example.petstore.models.Pet: public final java.util.List<java.lang.Object> location
 com.example.petstore.models.Pet: public final java.util.Set<java.lang.String> photoUrls
 com.example.petstore.models.Pet: public int hashCode()
 com.example.petstore.models.Pet: public java.lang.String toString()
@@ -2909,7 +2916,7 @@ com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.mo
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder homepageUrl(java.net.URI)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder id(java.lang.Long)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder linkTemplate(java.lang.String)
-com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder location(java.util.List<java.lang.Object>)
+com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder location(com.example.petstore.models.GeoPoint)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder name(java.lang.String)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder nickname(java.lang.String)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder ownerEmail(java.lang.String)
@@ -2931,6 +2938,7 @@ com.example.petstore.models.PetWithOwner: public boolean equals(java.lang.Object
 com.example.petstore.models.PetWithOwner: public com.example.petstore.models.PetWithOwner$Builder toBuilder()
 com.example.petstore.models.PetWithOwner: public com.example.petstore.models.PetWithOwner(java.lang.String, java.util.Set<java.lang.String>, java.lang.String)
 com.example.petstore.models.PetWithOwner: public final com.example.petstore.models.Category category
+com.example.petstore.models.PetWithOwner: public final com.example.petstore.models.GeoPoint location
 com.example.petstore.models.PetWithOwner: public final com.example.petstore.models.PetWithOwner$StatusEnum status
 com.example.petstore.models.PetWithOwner: public final java.lang.Long id
 com.example.petstore.models.PetWithOwner: public final java.lang.String linkTemplate
@@ -2942,7 +2950,6 @@ com.example.petstore.models.PetWithOwner: public final java.lang.String thumbnai
 com.example.petstore.models.PetWithOwner: public final java.math.BigDecimal weightKg
 com.example.petstore.models.PetWithOwner: public final java.net.URI homepageUrl
 com.example.petstore.models.PetWithOwner: public final java.util.List<com.example.petstore.models.Tag> tags
-com.example.petstore.models.PetWithOwner: public final java.util.List<java.lang.Object> location
 com.example.petstore.models.PetWithOwner: public final java.util.Set<java.lang.String> photoUrls
 com.example.petstore.models.PetWithOwner: public int hashCode()
 com.example.petstore.models.PetWithOwner: public java.lang.String toString()
@@ -3691,6 +3698,7 @@ public final class com.example.petstore.models.EdgeCases$Builder
 public final class com.example.petstore.models.EdgeCases$PhaseEnum extends java.lang.Enum<com.example.petstore.models.EdgeCases$PhaseEnum>
 public final class com.example.petstore.models.Employee$Builder
 public final class com.example.petstore.models.Freeform$Builder
+public final class com.example.petstore.models.GeoPoint extends java.lang.Record
 public final class com.example.petstore.models.Ledger$Builder
 public final class com.example.petstore.models.Letter$Builder
 public final class com.example.petstore.models.Medication$Builder

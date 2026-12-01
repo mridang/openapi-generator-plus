@@ -95,6 +95,18 @@ def _dict_adapter(inner: Any) -> TypeAdapter[Any]:
     return cached
 
 
+# A prefixItems tuple alias such as ``tuple[float, float, str]``, one adapter per alias.
+_TUPLE_ADAPTER_CACHE: dict[Any, TypeAdapter[Any]] = {}
+
+
+def _tuple_adapter(alias: Any) -> TypeAdapter[Any]:
+    cached = _TUPLE_ADAPTER_CACHE.get(alias)
+    if cached is None:
+        cached = TypeAdapter(alias)
+        _TUPLE_ADAPTER_CACHE[alias] = cached
+    return cached
+
+
 # Validation context for decoding a WIRE payload. Models also accept the
 # snake_case attribute name in constructors, but a wire payload addresses the
 # declared property name only, so a model that keeps unknown keys in
@@ -625,6 +637,15 @@ class ObjectSerializer:
                 klass = self._NATIVE_TYPES_MAPPING[klass]
             else:
                 klass = getattr(petstore_client.models, klass)
+
+        # A prefixItems tuple is a JSON array of exactly its declared length, each
+        # element typed by its own item. The adapter enforces both; a wrong length
+        # raises a ValidationError that the caller reports as a SerializationException.
+        # It is checked before the class test because a tuple alias is not a class.
+        if get_origin(klass) is tuple:
+            return _tuple_adapter(klass).validate_python(
+                data, context=_WIRE_DECODE_CONTEXT
+            )
 
         if isinstance(klass, type) and issubclass(klass, BaseModel):
             if hasattr(klass, "any_of_schemas") or hasattr(klass, "one_of_schemas"):

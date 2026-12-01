@@ -212,7 +212,7 @@ class TestOpenIdConnectAuthenticator:
 
         assert headers["Authorization"] == "Bearer oidc-tok"
 
-    @pytest.mark.bhv("authoidc028")
+    @pytest.mark.bhv("authoauthtwotokenmgr030")
     def test_throws_when_no_api_client_injected(self) -> None:
         auth = _create_authenticator()
 
@@ -220,13 +220,13 @@ class TestOpenIdConnectAuthenticator:
             auth.build_authorization_url()
         assert type(exc_info.value) is RuntimeError
 
-    @pytest.mark.bhv("authoidc014")
+    @pytest.mark.bhv("authoauthtwoauthcode014")
     def test_get_host_returns_configured_host(self) -> None:
         auth = _create_authenticator()
 
         assert auth.get_host() == "https://api.example.com"
 
-    @pytest.mark.bhv("authoidc019")
+    @pytest.mark.bhv("authbasic006")
     def test_redacts_secret(self) -> None:
         """The repr masks the client_secret as ``***`` and never leaks it."""
         auth = _create_authenticator()
@@ -382,7 +382,7 @@ class TestOpenIdConnectAuthenticator:
 
         assert len(discoveries) == 1
 
-    @pytest.mark.bhv("authoidc018")
+    @pytest.mark.bhv("authoauthtwoauthcode018")
     def test_omits_an_empty_state_from_the_authorization_url(self) -> None:
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
@@ -856,7 +856,7 @@ class TestSsoAuthWrapper:
 
 
 class TestOpenIdConnectRedactedRepr:
-    @pytest.mark.bhv("authoidc023")
+    @pytest.mark.bhv("authoauthtwoauthcode025")
     def test_the_redacted_repr_shows_the_non_secret_fields(self) -> None:
         assert repr(_create_authenticator()) == (
             "OpenIdConnectAuthenticator(host='https://api.example.com', "

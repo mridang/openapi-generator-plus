@@ -47,13 +47,13 @@ describe("OAuth2ImplicitAuthenticator", () => {
     expect(url).toContain("scope=read%20write");
   });
 
-  // bhv: authoauthtwoimplicit005
+  // bhv: authoauthtwoauthcode007
   test("builds authorization url with state", () => {
     const url = authenticator.buildAuthorizationUrl("my-state");
     expect(url).toContain("state=my-state");
   });
 
-  // bhv: authoauthtwoimplicit009
+  // bhv: authoauthtwoauthcode018
   test("omits an empty state from the authorization url", () => {
     expect(authenticator.buildAuthorizationUrl("")).not.toContain("state=");
   });
@@ -85,7 +85,7 @@ describe("OAuth2ImplicitAuthenticator", () => {
     expect(headers["Authorization"]).toBe("Bearer implicit-tok");
   });
 
-  // bhv: authoauthtwoimplicit001
+  // bhv: authoauthtwoauthcode004
   test("the implicit authorization URL percent encodes reserved punctuation and keeps tilde", () => {
     const auth = new OAuth2ImplicitAuthenticator(
       "https://api.example.com",
@@ -139,12 +139,12 @@ describe("OAuth2ImplicitAuthenticator", () => {
     );
   });
 
-  // bhv: authoauthtwoimplicit008
+  // bhv: authoauthtwoauthcode014
   test("get host returns configured host", () => {
     expect(authenticator.getHost()).toBe("https://api.example.com");
   });
 
-  // bhv: authoauthtwoimplicit010
+  // bhv: authbasic006
   it("redacts secret", () => {
     authenticator.setAccessToken("implicit-tok");
     expect(util.inspect(authenticator)).not.toContain("implicit-tok");
@@ -153,7 +153,7 @@ describe("OAuth2ImplicitAuthenticator", () => {
     expect(JSON.stringify(authenticator)).toContain("***");
   });
 
-  // bhv: authoauthtwoimplicit011
+  // bhv: authoauthtwoauthcode025
   test("the redacted repr shows the non secret fields", () => {
     expect(util.inspect(authenticator)).toBe(
       "OAuth2ImplicitAuthenticator(host=https://api.example.com, clientId=my-client-id, authorizationUrl=https://auth.example.com/authorize, scopes=[read, write], accessToken=null)",

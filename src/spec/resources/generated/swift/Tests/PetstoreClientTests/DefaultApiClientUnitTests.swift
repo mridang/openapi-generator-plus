@@ -449,7 +449,7 @@ import Testing
     #expect(capturedId == "caller-id")
   }
 
-  // bhv: transport038
+  // bhv: transport007
   @Test("sends a different request id with every request")
   func testSendsADifferentRequestIdWithEveryRequest() async throws {
     var capturedIds: [String] = []
@@ -466,7 +466,7 @@ import Testing
 
   // MARK: - Default headers
 
-  // bhv: transport039
+  // bhv: transport010
   @Test("sends the transport default headers to the server")
   func testSendsTheTransportDefaultHeadersToTheServer() async throws {
     var capturedValue: String?

@@ -196,7 +196,7 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationobject046 */
+    /* bhv: serializationobject045 */
     fn date_time_serialization_preserves_sub_second_precision() {
         assert_eq!(
             instant("2024-01-01T12:30:45+00:00").to_string(),
