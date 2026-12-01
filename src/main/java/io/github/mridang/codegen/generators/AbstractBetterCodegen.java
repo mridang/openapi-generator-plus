@@ -882,6 +882,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 : "https://spdx.org/licenses/" + identifier + ".html");
             }
         }
+        // $id references: the reader inlined a copy of each referenced component, so the named
+        // component is restored at each location the document as written references it.
+        RawSpecReader.restoreSchemaIdReferences(openAPI, getInputSpec());
         io.github.mridang.codegen.SpecPreChecks.run(openAPI, LOGGER);
         io.github.mridang.codegen.SpecPreChecks.clear(openAPI);
         new InlinePathItemReferencesRule()

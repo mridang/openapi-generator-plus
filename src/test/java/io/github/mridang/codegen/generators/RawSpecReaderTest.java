@@ -1,9 +1,14 @@
 package io.github.mridang.codegen.generators;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.swagger.v3.parser.core.models.ParseOptions;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -262,5 +267,52 @@ class RawSpecReaderTest {
         assertEquals("object", point.getType());
         assertEquals(java.util.List.of("item0", "item1"), java.util.List.copyOf(point.getProperties().keySet()));
         assertEquals(true, point.getExtensions().get("x-generator-tuple"));
+    }
+
+    @Test
+    @SuppressWarnings("NullAway")
+    @DisplayName("a 3.1 $ref to a component by its $id is restored to a reference to that component")
+    void restoresSchemaIdReferenceInThreeOne(@TempDir final Path dir) throws IOException {
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.1.0\n"
+                + "info: {title: T, version: '1'}\n"
+                + "paths:\n"
+                + "  /pets:\n"
+                + "    get:\n"
+                + "      operationId: listPets\n"
+                + "      responses:\n"
+                + "        '200':\n"
+                + "          description: ok\n"
+                + "          content:\n"
+                + "            application/json:\n"
+                + "              schema:\n"
+                + "                $ref: 'https://example.com/schemas/pet.json'\n"
+                + "components:\n"
+                + "  schemas:\n"
+                + "    Pet:\n"
+                + "      $id: https://example.com/schemas/pet.json\n"
+                + "      type: object\n"
+                + "      properties:\n"
+                + "        name: {type: string}\n"
+                + "    Owner:\n"
+                + "      type: object\n"
+                + "      properties:\n"
+                + "        pets:\n"
+                + "          type: array\n"
+                + "          items:\n"
+                + "            $ref: 'https://example.com/schemas/pet.json'\n");
+        final ParseOptions options = new ParseOptions();
+        options.setResolve(true);
+        final OpenAPI api = new io.swagger.parser.OpenAPIParser()
+                .readLocation(spec.toString(), null, options).getOpenAPI();
+        assertEquals(2, RawSpecReader.restoreSchemaIdReferences(api, spec.toString()));
+        assertAll(
+                () -> assertEquals("#/components/schemas/Pet", api.getPaths().get("/pets")
+                        .getGet().getResponses().get("200").getContent()
+                        .get("application/json").getSchema().get$ref()),
+                () -> assertEquals("#/components/schemas/Pet", ((Schema<?>) api.getComponents()
+                        .getSchemas().get("Owner").getProperties().get("pets")).getItems()
+                        .get$ref()),
+                () -> assertNotNull(api.getComponents().getSchemas().get("Pet")));
     }
 }
