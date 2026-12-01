@@ -3503,3 +3503,11 @@ fn a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected() {
     assert!(serde_json::from_str::<GeoPoint>("[51.5,-0.12]").is_err());
     assert!(serde_json::from_str::<GeoPoint>(r#"[51.5,-0.12,"London",1]"#).is_err());
 }
+
+/* bhv: serialization852 */
+#[test]
+fn a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire_value() {
+    let wire = serde_json::to_value(Defaults::new()).expect("serializes");
+    assert_eq!(wire["readings"], serde_json::json!(["high"]));
+    assert_eq!(wire["measure"], serde_json::json!(7));
+}
