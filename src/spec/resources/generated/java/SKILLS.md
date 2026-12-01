@@ -558,7 +558,7 @@ Each operation has a `...WithHttpInfo` variant returning `ApiResult<T>` (`status
 
 ### Hooks and telemetry
 
-One optional hook runs around every call: `Client.builder(host).callHook(hook).build()` (or `Configuration.builder().callHook(hook)`). `CallHook.start(info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `null`) whose `finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`null` when none arrived) and the error. An error from `start` reaches the caller; an error from `finish` is swallowed. `CallHook.chain(a, b)` starts in order and finishes in reverse. `OpenTelemetryCallHook.create()` records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs `opentelemetry-api` on the classpath.
+One optional hook runs around every call: `Client.builder(host).callHook(hook).build()` (or `Configuration.builder().callHook(hook)`). `CallHook.start(info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `null`) whose `finish(outcome)` runs exactly once with the status (`0` when no response arrived), the lower-cased headers (`null` when none arrived), the error and the `duration`, the time from the start of the call to its end, on the client's clock. `CallInfo.clock()` is the clock the client was built with. An error from `start` reaches the caller; an error from `finish` is swallowed. `CallHook.chain(a, b)` starts in order and finishes in reverse. `OpenTelemetryCallHook.create()` records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs `opentelemetry-api` on the classpath.
 
 ## API Methods
 

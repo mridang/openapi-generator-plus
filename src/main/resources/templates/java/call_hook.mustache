@@ -37,13 +37,20 @@ public interface CallHook {
     static CallHook chain(CallHook... hooks) {
         final CallHook[] copy = hooks.clone();
         return (info, headers) -> {
+            final long begun = info.clock().nanoTime();
             final java.util.ArrayList<CallObserver> started = new java.util.ArrayList<>();
             for (CallHook hook : copy) {
                 final CallObserver observer;
                 try {
                     observer = hook.start(info, headers);
                 } catch (RuntimeException | Error failure) {
-                    finishAll(started, new CallOutcome(0, null, failure));
+                    finishAll(
+                            started,
+                            new CallOutcome(
+                                    0,
+                                    null,
+                                    failure,
+                                    java.time.Duration.ofNanos(info.clock().nanoTime() - begun)));
                     throw failure;
                 }
                 if (observer != null) {
