@@ -147,8 +147,8 @@ class Defaults {
       DefaultsModesEnum.high,
     ],
     this.amounts,
-    this.measure = DefaultsMeasure.int(7),
-    this.readings = const <ReadingLevel>[ReadingLevel.string('high')],
+    this.measure = const DefaultsMeasure.int(7),
+    this.readings = const <ReadingLevel>[const ReadingLevel.string('high')],
   });
 
   /// Creates a [Defaults] from a JSON map.
@@ -314,7 +314,7 @@ class Defaults {
             ? (json['measure'] != null
                   ? DefaultsMeasure.fromJson(json['measure'])
                   : null)
-            : DefaultsMeasure.int(7),
+            : const DefaultsMeasure.int(7),
         readings: json.containsKey('readings')
             ? (json['readings'] != null
                   ? deserializeArray(
@@ -323,7 +323,7 @@ class Defaults {
                           ReadingLevel.fromJson(e as Map<String, dynamic>),
                     )
                   : null)
-            : const <ReadingLevel>[ReadingLevel.string('high')],
+            : const <ReadingLevel>[const ReadingLevel.string('high')],
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Defaults: $e', e);

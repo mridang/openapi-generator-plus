@@ -789,7 +789,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (!java.util.Set.of("String", "int", "double", "bool").contains(branchType)) {
             return null;
         }
-        return unionType + "." + Character.toLowerCase(branchType.charAt(0))
+        return "const " + unionType + "." + Character.toLowerCase(branchType.charAt(0))
                 + branchType.substring(1) + "(" + literal + ")";
     }
 
