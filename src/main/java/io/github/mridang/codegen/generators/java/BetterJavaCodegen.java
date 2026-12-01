@@ -260,10 +260,15 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         final Set<String> parsers = new LinkedHashSet<>();
         boolean hasArray = false;
         boolean hasBigDecimal = false;
+        boolean hasScalar = false;
+        boolean hasSplitList = false;
+        boolean hasSetCookie = false;
         for (final Map<String, Object> source : (List<Map<String, Object>>) declaredRows) {
             final Map<String, Object> row = new HashMap<>(source);
+            /* Set-Cookie is read line by line, never split on a comma: a cookie's Expires holds one. */
+            final boolean setCookie = "set-cookie".equalsIgnoreCase(String.valueOf(source.get("wireName")));
             final String item;
-            switch (String.valueOf(source.get("kind"))) {
+            switch (setCookie ? "set-cookie" : String.valueOf(source.get("kind"))) {
                 case "integer":
                     item = "Integer";
                     break;
@@ -284,9 +289,14 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     item = "String";
                     break;
             }
-            final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
+            final boolean isArray = setCookie || Boolean.TRUE.equals(source.get("isArray"));
             hasArray |= isArray;
+            hasSetCookie |= setCookie;
+            hasScalar |= !isArray;
+            hasSplitList |= isArray && !setCookie;
             hasBigDecimal |= "BigDecimal".equals(item);
+            row.put("isArray", isArray);
+            row.put("setCookie", setCookie);
             row.put("javaType", isArray ? "List<" + item + ">" : item);
             row.put("parser", "parse" + item);
             if (source.get("description") instanceof String && !((String) source.get("description")).isBlank()) {
@@ -301,6 +311,10 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("operationId", op.operationId);
         context.put("headers", rows);
         context.put("hasArray", hasArray);
+        context.put("hasScalar", hasScalar);
+        context.put("hasSplitList", hasSplitList);
+        context.put("hasSetCookie", hasSetCookie);
+        context.put("hasParser", hasScalar || hasSplitList);
         context.put("hasBigDecimal", hasBigDecimal);
         for (final String item
                 : new String[] {"Integer", "Long", "Boolean", "Float", "Double", "BigDecimal", "OffsetDateTime"}) {

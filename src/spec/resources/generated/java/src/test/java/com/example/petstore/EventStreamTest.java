@@ -36,7 +36,8 @@ class EventStreamTest {
   private static ByteStream bytes(String text) {
     return new ByteStream(
         200,
-        Map.of("content-type", "text/event-stream"),
+        ApiHttpResponse.ResponseHeaders.of(
+            Map.of("content-type", java.util.List.of("text/event-stream"))),
         new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
   }
 
@@ -84,7 +85,8 @@ class EventStreamTest {
   }
 
   private static ByteStream noContent() {
-    return new ByteStream(204, Map.of(), new ByteArrayInputStream(new byte[0]));
+    return new ByteStream(
+        204, ApiHttpResponse.ResponseHeaders.empty(), new ByteArrayInputStream(new byte[0]));
   }
 
   private static StreamOptions fast() {
@@ -282,11 +284,19 @@ class EventStreamTest {
   @Tag("sse011")
   @DisplayName("an SSE stream does not reconnect after a 204 a 4 xx or a non event stream response")
   void anSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() {
-    Script none = new Script(new ByteStream(204, Map.of(), new ByteArrayInputStream(new byte[0])));
+    Script none =
+        new Script(
+            new ByteStream(
+                204,
+                ApiHttpResponse.ResponseHeaders.empty(),
+                new ByteArrayInputStream(new byte[0])));
     assertEquals(List.of(), dataOf(sse(none, fast())));
     assertEquals(1, none.lastIds.size());
 
-    Script refused = new Script("data: a\n\n", new ApiException(404, "missing", Map.of(), "{}"));
+    Script refused =
+        new Script(
+            "data: a\n\n",
+            new ApiException(404, "missing", ApiHttpResponse.ResponseHeaders.empty(), "{}"));
     ApiException failure = assertThrows(ApiException.class, () -> dataOf(sse(refused, fast())));
     assertEquals(404, failure.getStatusCode());
 
@@ -294,7 +304,10 @@ class EventStreamTest {
         new Script(
             "data: a\n\n",
             new ByteStream(
-                200, Map.of("content-type", "text/html"), new ByteArrayInputStream(new byte[0])));
+                200,
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("content-type", java.util.List.of("text/html"))),
+                new ByteArrayInputStream(new byte[0])));
     assertThrows(SerializationException.class, () -> dataOf(sse(wrongType, fast())));
     assertEquals(2, wrongType.lastIds.size(), "asked once more, then refused the answer");
   }
@@ -330,7 +343,10 @@ class EventStreamTest {
         new Script(
             "data: a\n\n",
             "data: b\n\n",
-            new ByteStream(204, Map.of(), new ByteArrayInputStream(new byte[0])));
+            new ByteStream(
+                204,
+                ApiHttpResponse.ResponseHeaders.empty(),
+                new ByteArrayInputStream(new byte[0])));
     SseStream<String> reconnect =
         SseStream.open(
             on,

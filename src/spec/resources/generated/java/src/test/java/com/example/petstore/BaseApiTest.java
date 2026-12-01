@@ -281,7 +281,11 @@ public class BaseApiTest {
       this.capturedUrl = url;
       this.capturedHeaders = headers;
       this.capturedBody = body;
-      return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+      return new ApiHttpResponse(
+          200,
+          "{}",
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("Content-Type", java.util.List.of("application/json"))));
     }
 
     @Override
@@ -298,7 +302,8 @@ public class BaseApiTest {
       this.capturedBody = body;
       return new ApiStreamResponse(
           200,
-          Map.of("content-type", "application/octet-stream"),
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("content-type", java.util.List.of("application/octet-stream"))),
           new java.io.ByteArrayInputStream(new byte[0]));
     }
   }
@@ -311,7 +316,11 @@ public class BaseApiTest {
     public ApiHttpResponse sendRequest(
         String method, String url, Map<String, String> headers, @Nullable Object body) {
       this.sentUrl = url;
-      return new ApiHttpResponse(200, "{}", Map.of("content-type", "application/json"));
+      return new ApiHttpResponse(
+          200,
+          "{}",
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("content-type", java.util.List.of("application/json"))));
     }
   }
 
@@ -388,7 +397,11 @@ public class BaseApiTest {
         String method, String url, Map<String, String> headers, @Nullable Object body) {
       int index = Math.min(sentHeaders.size(), statuses.length - 1);
       sentHeaders.add(new HashMap<>(headers));
-      return new ApiHttpResponse(statuses[index], "{}", Map.of("Content-Type", "application/json"));
+      return new ApiHttpResponse(
+          statuses[index],
+          "{}",
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("Content-Type", java.util.List.of("application/json"))));
     }
   }
 
@@ -639,14 +652,15 @@ public class BaseApiTest {
         String method, String url, Map<String, String> headers, @Nullable Object body) {
       int index = Math.min(sentHeaders.size(), statuses.length - 1);
       sentHeaders.add(new HashMap<>(headers));
-      Map<String, String> responseHeaders = new HashMap<>();
-      responseHeaders.put("Content-Type", "application/json");
+      Map<String, List<String>> responseHeaders = new HashMap<>();
+      responseHeaders.put("Content-Type", List.of("application/json"));
       if (statuses[index] == 401) {
         responseHeaders.put(
             "WWW-Authenticate",
-            "Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\"");
+            List.of("Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\""));
       }
-      return new ApiHttpResponse(statuses[index], "{}", responseHeaders);
+      return new ApiHttpResponse(
+          statuses[index], "{}", ApiHttpResponse.ResponseHeaders.of(responseHeaders));
     }
   }
 
@@ -1053,7 +1067,10 @@ public class BaseApiTest {
             @Override
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
-              return new ApiHttpResponse(201, "{\"ok\":true}", Map.of("x-test", "yes"));
+              return new ApiHttpResponse(
+                  201,
+                  "{\"ok\":true}",
+                  ApiHttpResponse.ResponseHeaders.of(Map.of("x-test", java.util.List.of("yes"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -1106,7 +1123,14 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               return new ApiHttpResponse(
-                  200, "{\"ok\":", Map.of("content-type", "application/json", "x-test", "yes"));
+                  200,
+                  "{\"ok\":",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of(
+                          "content-type",
+                          java.util.List.of("application/json"),
+                          "x-test",
+                          java.util.List.of("yes"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2002,7 +2026,11 @@ public class BaseApiTest {
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               captured.putAll(headers);
               this.capturedUrl = url;
-              return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+              return new ApiHttpResponse(
+                  200,
+                  "{}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var clientAuth =
@@ -2048,7 +2076,11 @@ public class BaseApiTest {
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               captured.putAll(headers);
               this.capturedUrl = url;
-              return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+              return new ApiHttpResponse(
+                  200,
+                  "{}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var clientAuth =
@@ -2099,7 +2131,11 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               captured.putAll(headers);
-              return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+              return new ApiHttpResponse(
+                  200,
+                  "{}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var clientAuth =
@@ -2128,7 +2164,11 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               captured.putAll(headers);
-              return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+              return new ApiHttpResponse(
+                  200,
+                  "{}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var clientAuth =
@@ -2541,7 +2581,11 @@ public class BaseApiTest {
               this.capturedUrl = url;
               this.capturedHeaders = headers;
               this.capturedBody = body;
-              return new ApiHttpResponse(200, "hello", Map.of("Content-Type", "text/plain"));
+              return new ApiHttpResponse(
+                  200,
+                  "hello",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("text/plain"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2588,7 +2632,11 @@ public class BaseApiTest {
             @Override
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
-              return new ApiHttpResponse(200, "hello", Map.of("Content-Type", "text/plain"));
+              return new ApiHttpResponse(
+                  200,
+                  "hello",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("text/plain"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2620,7 +2668,11 @@ public class BaseApiTest {
             @Override
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
-              return new ApiHttpResponse(200, "<p>hi</p>", Map.of("Content-Type", "text/html"));
+              return new ApiHttpResponse(
+                  200,
+                  "<p>hi</p>",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("text/html"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2657,7 +2709,8 @@ public class BaseApiTest {
               return new ApiHttpResponse(
                   200,
                   "{\"title\":\"Not Found\"}",
-                  Map.of("Content-Type", "application/problem+json"));
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/problem+json"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2869,7 +2922,10 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               return new ApiHttpResponse(
-                  200, encoded, Map.of("Content-Type", "application/octet-stream"));
+                  200,
+                  encoded,
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/octet-stream"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2897,7 +2953,10 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               return new ApiHttpResponse(
-                  200, "{\"a\":1}", Map.of("Content-Type", "application/json"));
+                  200,
+                  "{\"a\":1}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2928,7 +2987,11 @@ public class BaseApiTest {
             @Override
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
-              return new ApiHttpResponse(200, encoded, Map.of("Content-Type", "application/pdf"));
+              return new ApiHttpResponse(
+                  200,
+                  encoded,
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/pdf"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2955,7 +3018,7 @@ public class BaseApiTest {
             @Override
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
-              return new ApiHttpResponse(200, "hello", Map.of());
+              return new ApiHttpResponse(200, "hello", ApiHttpResponse.ResponseHeaders.empty());
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -2983,7 +3046,10 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               return new ApiHttpResponse(
-                  200, "{\"ok\":true}", Map.of("content-type", "application/json"));
+                  200,
+                  "{\"ok\":true}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("content-type", java.util.List.of("application/json"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -3012,7 +3078,10 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               return new ApiHttpResponse(
-                  200, "AP9C", Map.of("Content-Type", "application/octet-stream"));
+                  200,
+                  "AP9C",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/octet-stream"))));
             }
           };
       var rawResponse = client.sendRequest("GET", "/api/binary", Map.of(), null);
@@ -3033,7 +3102,11 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               // A tiny valid base64-encoded PNG placeholder
-              return new ApiHttpResponse(200, "iVBORw0KGgo=", Map.of("Content-Type", "image/png"));
+              return new ApiHttpResponse(
+                  200,
+                  "iVBORw0KGgo=",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("image/png"))));
             }
           };
       var rawResponse = client.sendRequest("GET", "/api/image", Map.of(), null);
@@ -3053,7 +3126,10 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               return new ApiHttpResponse(
-                  200, "{\"key\":\"value\"}", Map.of("Content-Type", "application/json"));
+                  200,
+                  "{\"key\":\"value\"}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -3081,7 +3157,11 @@ public class BaseApiTest {
             @Override
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
-              return new ApiHttpResponse(200, "hello", Map.of("Content-Type", "text/plain"));
+              return new ApiHttpResponse(
+                  200,
+                  "hello",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("text/plain"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -3110,7 +3190,10 @@ public class BaseApiTest {
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               return new ApiHttpResponse(
-                  200, "", Map.of("Content-Type", "application/octet-stream"));
+                  200,
+                  "",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/octet-stream"))));
             }
           };
       var rawResponse = client.sendRequest("GET", "/api/binary/empty", Map.of(), null);
@@ -3344,7 +3427,11 @@ public class BaseApiTest {
           public ApiHttpResponse sendRequest(
               String method, String url, Map<String, String> headers, @Nullable Object body) {
             this.capturedUrl = url;
-            return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+            return new ApiHttpResponse(
+                200,
+                "{}",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/json"))));
           }
         };
     var testApi = new TestableApi(client, "http://localhost:8080");
@@ -3397,7 +3484,11 @@ public class BaseApiTest {
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               this.capturedHeaders = headers;
               this.capturedBody = body;
-              return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+              return new ApiHttpResponse(
+                  200,
+                  "{}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -3427,7 +3518,11 @@ public class BaseApiTest {
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
               this.capturedHeaders = headers;
               this.capturedBody = body;
-              return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+              return new ApiHttpResponse(
+                  200,
+                  "{}",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/json"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -3537,7 +3632,12 @@ public class BaseApiTest {
     @Tag("errors029")
     @DisplayName("get Typed Error Body deserializes the raw body into the requested type")
     void getTypedErrorBodyDeserializesTheRawBodyIntoTheRequestedType() {
-      var ex = new BadRequestException("boom", Map.of(), "{\"id\":42,\"name\":\"Dogs\"}", null);
+      var ex =
+          new BadRequestException(
+              "boom",
+              ApiHttpResponse.ResponseHeaders.empty(),
+              "{\"id\":42,\"name\":\"Dogs\"}",
+              null);
       com.example.petstore.models.Category typed =
           ex.getTypedErrorBody(com.example.petstore.models.Category.class);
       assertNotNull(typed);
@@ -3549,7 +3649,7 @@ public class BaseApiTest {
     @Tag("errors015")
     @DisplayName("the typed error body accessor returns null without a response body")
     void theTypedErrorBodyAccessorReturnsNullWithoutAResponseBody() {
-      var ex = new BadRequestException("boom", Map.of(), "", null);
+      var ex = new BadRequestException("boom", ApiHttpResponse.ResponseHeaders.empty(), "", null);
       assertNull(ex.getTypedErrorBody(com.example.petstore.models.Category.class));
     }
   }
@@ -3667,7 +3767,11 @@ public class BaseApiTest {
     @Override
     public ApiHttpResponse sendRequest(
         String method, String url, Map<String, String> headers, @Nullable Object body) {
-      return new ApiHttpResponse(200, "{}", Map.of("content-type", "application/json"));
+      return new ApiHttpResponse(
+          200,
+          "{}",
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("content-type", java.util.List.of("application/json"))));
     }
 
     @Override
@@ -3683,7 +3787,11 @@ public class BaseApiTest {
       streamHeaders.add(new HashMap<>(headers));
       CloseTrackingBody opening = new CloseTrackingBody(this.body);
       opened.add(opening);
-      return new ApiStreamResponse(statuses[index], Map.of("content-type", contentType), opening);
+      return new ApiStreamResponse(
+          statuses[index],
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("content-type", java.util.List.of(contentType))),
+          opening);
     }
   }
 
@@ -3872,11 +3980,15 @@ public class BaseApiTest {
       sentHeaders.add(new HashMap<>(headers));
       String text = bodies[index];
       if (text.isEmpty()) {
-        return new ApiStreamResponse(204, Map.of(), new java.io.ByteArrayInputStream(new byte[0]));
+        return new ApiStreamResponse(
+            204,
+            ApiHttpResponse.ResponseHeaders.empty(),
+            new java.io.ByteArrayInputStream(new byte[0]));
       }
       return new ApiStreamResponse(
           200,
-          Map.of("content-type", "text/event-stream"),
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("content-type", java.util.List.of("text/event-stream"))),
           new java.io.ByteArrayInputStream(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
   }
@@ -4050,7 +4162,9 @@ public class BaseApiTest {
       if (failure != null) {
         throw failure;
       }
-      return new ApiHttpResponse(status, this.body, this.headers);
+      Map<String, List<String>> lines = new HashMap<>();
+      this.headers.forEach((name, value) -> lines.put(name, List.of(value)));
+      return new ApiHttpResponse(status, this.body, ApiHttpResponse.ResponseHeaders.of(lines));
     }
   }
 
@@ -4267,7 +4381,13 @@ public class BaseApiTest {
       var hook = new RecordingHook();
       hookedCall(new FixedApiClient(200, "{}", JSON), hook);
 
-      assertEquals(new CallOutcome(200, JSON, null), hook.outcomes.get(0));
+      assertEquals(
+          new CallOutcome(
+              200,
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("content-type", List.of("application/json"))),
+              null),
+          hook.outcomes.get(0));
     }
 
     @Test
@@ -4280,7 +4400,7 @@ public class BaseApiTest {
               NotFoundException.class, () -> hookedCall(new FixedApiClient(404, "{}", JSON), hook));
 
       assertEquals(404, hook.outcomes.get(0).statusCode());
-      assertEquals(JSON, hook.outcomes.get(0).headers());
+      assertEquals("application/json", hook.outcomes.get(0).headers().get("content-type"));
       assertSame(caught, hook.outcomes.get(0).error());
     }
 
@@ -4347,7 +4467,7 @@ public class BaseApiTest {
               () -> hookedCall(new FixedApiClient(200, "{not json", JSON), hook));
 
       assertEquals(200, hook.outcomes.get(0).statusCode());
-      assertEquals(JSON, hook.outcomes.get(0).headers());
+      assertEquals("application/json", hook.outcomes.get(0).headers().get("content-type"));
       assertSame(caught, hook.outcomes.get(0).error());
     }
 
@@ -4527,7 +4647,10 @@ public class BaseApiTest {
           public ApiHttpResponse sendRequest(
               String method, String url, Map<String, String> headers, @Nullable Object body) {
             return new ApiHttpResponse(
-                200, "aGVsbG8=", Map.of("Content-Type", "application/octet-stream"));
+                200,
+                "aGVsbG8=",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/octet-stream"))));
           }
         };
     var testApi = new TestableApi(client, "http://localhost");
@@ -4627,7 +4750,8 @@ public class BaseApiTest {
             return new ApiHttpResponse(
                 201,
                 "{\"label\":\"alpha\",\"count\":2}",
-                Map.of("Content-Type", "application/json"));
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/json"))));
           }
         };
     var testApi = new TestableApi(client, "http://localhost");
@@ -4683,7 +4807,11 @@ public class BaseApiTest {
           @Override
           public ApiHttpResponse sendRequest(
               String method, String url, Map<String, String> headers, @Nullable Object body) {
-            return new ApiHttpResponse(201, "", Map.of("Content-Type", "application/json"));
+            return new ApiHttpResponse(
+                201,
+                "",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/json"))));
           }
         };
     var testApi = new TestableApi(client, "http://localhost");
@@ -4751,7 +4879,11 @@ public class BaseApiTest {
           @Override
           public ApiHttpResponse sendRequest(
               String method, String url, Map<String, String> headers, @Nullable Object body) {
-            return new ApiHttpResponse(200, "Deleted", Map.of("Content-Type", "text/plain"));
+            return new ApiHttpResponse(
+                200,
+                "Deleted",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("text/plain"))));
           }
         };
     assertNull(
@@ -4771,7 +4903,11 @@ public class BaseApiTest {
           @Override
           public ApiHttpResponse sendRequest(
               String method, String url, Map<String, String> headers, @Nullable Object body) {
-            return new ApiHttpResponse(200, "42", Map.of("Content-Type", "application/json"));
+            return new ApiHttpResponse(
+                200,
+                "42",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/json"))));
           }
         };
     assertNull(
@@ -5464,8 +5600,8 @@ public class BaseApiTest {
         assertEquals(2, pages.size());
         assertEquals(List.of("p0-0", "p0-1"), names(pages.get(0).items()));
         assertEquals(200, pages.get(0).result().statusCode());
-        assertEquals("0", headerOf(pages.get(0).result().headers(), "X-Page"));
-        assertEquals("1", headerOf(pages.get(1).result().headers(), "x-page"));
+        assertEquals("0", pages.get(0).result().headers().get("X-Page"));
+        assertEquals("1", pages.get(1).result().headers().get("x-page"));
         assertInstanceOf(
             com.example.petstore.models.PetCatalogPage.class, pages.get(0).result().data());
         assertEquals("c1", pages.get(0).nextCursor());

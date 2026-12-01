@@ -8,7 +8,7 @@
 
 package com.example.petstore.errors;
 
-import java.util.Map;
+import com.example.petstore.ApiHttpResponse;
 import javax.annotation.Nullable;
 
 /** Exception for HTTP 500 Internal Server Error. */
@@ -39,7 +39,7 @@ public class InternalServerErrorException extends ServerException {
    */
   public InternalServerErrorException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody) {
     super(500, message, responseHeaders, responseBody, errorBody);
@@ -56,7 +56,7 @@ public class InternalServerErrorException extends ServerException {
    */
   public InternalServerErrorException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause) {
@@ -76,7 +76,7 @@ public class InternalServerErrorException extends ServerException {
    */
   public InternalServerErrorException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause,

@@ -856,13 +856,7 @@ class DefaultApiClientUnitTest {
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo", Map.of(), null);
     assertNotNull(response.headers());
     // Header names may be lowercased by the HTTP client
-    String value =
-        response.headers().entrySet().stream()
-            .filter(e -> e.getKey().equalsIgnoreCase("X-Test-Header"))
-            .findFirst()
-            .map(Map.Entry::getValue)
-            .orElse(null);
-    assertEquals("test-value", value);
+    assertEquals("test-value", response.headers().get("X-Test-Header"));
   }
 
   @Test
@@ -912,8 +906,8 @@ class DefaultApiClientUnitTest {
     server.createContext(
         "/multi-header",
         exchange -> {
-          exchange.getResponseHeaders().add("Set-Cookie", "a=1");
-          exchange.getResponseHeaders().add("Set-Cookie", "b=2");
+          exchange.getResponseHeaders().add("X-Multi", "a=1");
+          exchange.getResponseHeaders().add("X-Multi", "b=2");
           byte[] response = "ok".getBytes(StandardCharsets.UTF_8);
           exchange.sendResponseHeaders(200, response.length);
           try (OutputStream os = exchange.getResponseBody()) {
@@ -923,13 +917,7 @@ class DefaultApiClientUnitTest {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/multi-header", Map.of(), null);
     assertEquals(200, response.statusCode());
-    String cookieValue =
-        response.headers().entrySet().stream()
-            .filter(e -> e.getKey().equalsIgnoreCase("Set-Cookie"))
-            .findFirst()
-            .map(Map.Entry::getValue)
-            .orElse(null);
-    assertEquals("a=1, b=2", cookieValue);
+    assertEquals("a=1, b=2", response.headers().get("X-Multi"));
   }
 
   @Test
@@ -940,13 +928,7 @@ class DefaultApiClientUnitTest {
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/repeated-header", Map.of(), null);
     assertEquals(200, response.statusCode());
-    String joined =
-        response.headers().entrySet().stream()
-            .filter(e -> e.getKey().equalsIgnoreCase("X-Repeated"))
-            .findFirst()
-            .map(Map.Entry::getValue)
-            .orElse(null);
-    assertEquals("first, second, third", joined);
+    assertEquals("first, second, third", response.headers().get("X-Repeated"));
   }
 
   @Test
@@ -1480,7 +1462,7 @@ class DefaultApiClientUnitTest {
     assertEquals(200, response.statusCode());
     assertTrue(response.body().contains("\"method\":\"GET\""), response.body());
     assertTrue(
-        response.headers().keySet().stream().anyMatch(k -> k.equalsIgnoreCase("X-Test-Header")),
+        response.headers().names().stream().anyMatch(k -> k.equalsIgnoreCase("X-Test-Header")),
         "headers: " + response.headers());
   }
 
@@ -1546,12 +1528,7 @@ class DefaultApiClientUnitTest {
   void responseBodyThatIsNotDecodedKeepsItsContentLengthHeader() throws Exception {
     ApiHttpResponse response =
         new DefaultApiClient().sendRequest("GET", baseUrl + "/echo", Map.of(), null);
-    String length =
-        response.headers().entrySet().stream()
-            .filter(e -> e.getKey().equalsIgnoreCase("Content-Length"))
-            .findFirst()
-            .map(Map.Entry::getValue)
-            .orElse(null);
+    String length = response.headers().get("Content-Length");
     assertEquals(String.valueOf(response.body().getBytes(StandardCharsets.UTF_8).length), length);
   }
 
@@ -1575,8 +1552,8 @@ class DefaultApiClientUnitTest {
   void responseHeaderNamesAreReturnedInLowerCase() throws Exception {
     ApiHttpResponse response =
         new DefaultApiClient().sendRequest("GET", baseUrl + "/echo", Map.of(), null);
-    assertFalse(response.headers().isEmpty());
-    for (String name : response.headers().keySet()) {
+    assertFalse(response.headers().names().isEmpty());
+    for (String name : response.headers().names()) {
       assertEquals(name.toLowerCase(java.util.Locale.ROOT), name);
     }
   }
@@ -3365,7 +3342,7 @@ class DefaultApiClientUnitTest {
     assertEquals(200, response.statusCode());
     assertEquals("{\"ok\":true}", response.body());
     assertTrue(response.headers().get("x-seen-accept-encoding").endsWith(", x-reverse"));
-    assertFalse(response.headers().containsKey("content-encoding"));
+    assertFalse(response.headers().get("content-encoding") != null);
   }
 
   @Test
@@ -3377,8 +3354,8 @@ class DefaultApiClientUnitTest {
         client.sendRequest("GET", baseUrl + "/content-encoding-deflate", Map.of(), null);
     assertEquals(200, response.statusCode());
     assertEquals("{\"ok\":true}", response.body());
-    assertFalse(response.headers().containsKey("content-encoding"));
-    assertFalse(response.headers().containsKey("content-length"));
+    assertFalse(response.headers().get("content-encoding") != null);
+    assertFalse(response.headers().get("content-length") != null);
   }
 
   @Test
@@ -3400,8 +3377,8 @@ class DefaultApiClientUnitTest {
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/content-encoding-gzip", Map.of(), null);
     assertEquals(200, response.statusCode());
-    assertFalse(response.headers().containsKey("content-encoding"));
-    assertFalse(response.headers().containsKey("content-length"));
+    assertFalse(response.headers().get("content-encoding") != null);
+    assertFalse(response.headers().get("content-length") != null);
   }
 
   @Test
@@ -3555,7 +3532,7 @@ class DefaultApiClientUnitTest {
     assertEquals(200, response.statusCode());
     assertEquals("{\"ok\":true}", response.body());
     assertEquals("identity", response.headers().get("content-encoding"));
-    assertTrue(response.headers().containsKey("content-length"));
+    assertTrue(response.headers().get("content-length") != null);
   }
 
   @Test

@@ -8,7 +8,7 @@
 
 package com.example.petstore.errors;
 
-import java.util.Map;
+import com.example.petstore.ApiHttpResponse;
 import javax.annotation.Nullable;
 
 /** Exception for HTTP 401 Unauthorized. */
@@ -39,7 +39,7 @@ public class UnauthorizedException extends ClientException {
    */
   public UnauthorizedException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody) {
     super(401, message, responseHeaders, responseBody, errorBody);
@@ -56,7 +56,7 @@ public class UnauthorizedException extends ClientException {
    */
   public UnauthorizedException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause) {
@@ -76,7 +76,7 @@ public class UnauthorizedException extends ClientException {
    */
   public UnauthorizedException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause,

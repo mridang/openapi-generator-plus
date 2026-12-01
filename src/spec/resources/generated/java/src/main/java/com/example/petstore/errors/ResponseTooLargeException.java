@@ -8,7 +8,7 @@
 
 package com.example.petstore.errors;
 
-import java.util.Map;
+import com.example.petstore.ApiHttpResponse;
 import javax.annotation.Nullable;
 
 /**
@@ -31,7 +31,7 @@ public class ResponseTooLargeException extends ApiException {
    * @param limit the limit in bytes that the body passed
    */
   public ResponseTooLargeException(
-      int statusCode, @Nullable Map<String, String> responseHeaders, long limit) {
+      int statusCode, @Nullable ApiHttpResponse.ResponseHeaders responseHeaders, long limit) {
     this(statusCode, responseHeaders, limit, null, null);
   }
 
@@ -46,7 +46,7 @@ public class ResponseTooLargeException extends ApiException {
    */
   public ResponseTooLargeException(
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       long limit,
       @Nullable String requestMethod,
       @Nullable String requestPath) {

@@ -43,7 +43,8 @@ class ApiExceptionTest {
         new ApiException(
             404,
             "not found",
-            Map.of("content-type", "application/json"),
+            ApiHttpResponse.ResponseHeaders.of(
+                Map.of("content-type", java.util.List.of("application/json"))),
             "{\"id\":7,\"name\":\"missing\"}",
             null);
 
@@ -99,7 +100,10 @@ class ApiExceptionTest {
   @Tag("errors075")
   @DisplayName("a rendered error body cut at its size limit never splits a multi byte character")
   void renderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharacter() {
-    String rendered = new ApiException(500, "boom", Map.of(), "x".repeat(1023) + "😀").toString();
+    String rendered =
+        new ApiException(
+                500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "x".repeat(1023) + "😀")
+            .toString();
     assertEquals(
         rendered,
         new String(
@@ -148,7 +152,12 @@ class ApiExceptionTest {
     // every API/HTTP failure. getMessage() stays the detail message the
     // exception was constructed with; the response context is rendered by
     // the string conversion, one labelled field per line.
-    ApiException ex = new ApiException(500, "boom", Map.of("x-request-id", "abc"), "the body");
+    ApiException ex =
+        new ApiException(
+            500,
+            "boom",
+            ApiHttpResponse.ResponseHeaders.of(Map.of("x-request-id", java.util.List.of("abc"))),
+            "the body");
 
     assertInstanceOf(OpenAPIException.class, ex);
     assertInstanceOf(RuntimeException.class, ex);
@@ -175,7 +184,11 @@ class ApiExceptionTest {
   void responseHeadersRenderInTheErrorTextAsCompactSortedJSON() {
     ApiException ex =
         new ApiException(
-            502, "bad", new java.util.LinkedHashMap<>(Map.of("b", "x/y", "a", "1")), null);
+            502,
+            "bad",
+            ApiHttpResponse.ResponseHeaders.of(
+                Map.of("b", java.util.List.of("x/y"), "a", java.util.List.of("1"))),
+            null);
 
     assertEquals(
         "bad\nHTTP status code: 502\nResponse headers: {\"a\":\"1\",\"b\":\"x/y\"}", ex.toString());
@@ -189,8 +202,11 @@ class ApiExceptionTest {
         new ApiException(
             401,
             "no",
-            new java.util.LinkedHashMap<>(
-                Map.of("set-cookie", "sid=abc", "x-api-key", "k", "retry-after", "5")),
+            ApiHttpResponse.ResponseHeaders.of(
+                Map.of(
+                    "set-cookie", java.util.List.of("sid=abc"),
+                    "x-api-key", java.util.List.of("k"),
+                    "retry-after", java.util.List.of("5"))),
             null);
 
     assertEquals(
@@ -239,7 +255,8 @@ class ApiExceptionTest {
   @Tag("errors001")
   @DisplayName("escapes control characters in the rendered body")
   void escapesControlCharactersInTheRenderedBody() {
-    ApiException ex = new ApiException(500, "boom", Map.of(), "a\tb\1c\177d");
+    ApiException ex =
+        new ApiException(500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "a\tb\1c\177d");
 
     assertEquals(
         "boom\nHTTP status code: 500\nResponse body: a\\tb\\u0001c\\u007fd", ex.toString());
@@ -250,7 +267,8 @@ class ApiExceptionTest {
   @DisplayName("a message truncates a body only above 1 ki b and the full body stays on the error")
   void messageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError() {
     String longBody = "x".repeat(1030);
-    ApiException capped = new ApiException(500, "boom", Map.of(), longBody);
+    ApiException capped =
+        new ApiException(500, "boom", ApiHttpResponse.ResponseHeaders.empty(), longBody);
     assertEquals(
         "boom\nHTTP status code: 500\nResponse body: " + "x".repeat(1024) + "... (6 more bytes)",
         capped.toString());
@@ -261,7 +279,9 @@ class ApiExceptionTest {
   @Tag("errors085")
   @DisplayName("a control character in an error body appears escaped in the rendered message")
   void controlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessage() {
-    ApiException forged = new ApiException(500, "boom", Map.of(), "a\r\nHTTP status code: 200");
+    ApiException forged =
+        new ApiException(
+            500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "a\r\nHTTP status code: 200");
     assertEquals(
         "boom\nHTTP status code: 500\nResponse body: a\\r\\nHTTP status code: 200",
         forged.toString());
@@ -274,7 +294,9 @@ class ApiExceptionTest {
     // Built through fromResponse, the way a real response reaches a caller:
     // the typed body must come out of the raw body, not out of whatever the
     // generic parse happened to leave behind.
-    ApiException ex = ApiException.fromResponse(400, Map.of(), "{\"id\":42,\"name\":\"Dogs\"}");
+    ApiException ex =
+        ApiException.fromResponse(
+            400, ApiHttpResponse.ResponseHeaders.empty(), "{\"id\":42,\"name\":\"Dogs\"}");
 
     com.example.petstore.models.Category typed =
         ex.getTypedErrorBody(com.example.petstore.models.Category.class);
@@ -287,7 +309,7 @@ class ApiExceptionTest {
   @Tag("errors015")
   @DisplayName("get typed error body returns null when there is no response body")
   void getTypedErrorBodyReturnsNullWhenThereIsNoResponseBody() {
-    ApiException ex = ApiException.fromResponse(500, Map.of(), null);
+    ApiException ex = ApiException.fromResponse(500, ApiHttpResponse.ResponseHeaders.empty(), null);
 
     assertNull(ex.getTypedErrorBody(com.example.petstore.models.Category.class));
   }
@@ -298,7 +320,9 @@ class ApiExceptionTest {
   void getTypedErrorBodyIgnoresExtraneousFieldsNotOnTheModel() {
     ApiException ex =
         ApiException.fromResponse(
-            422, Map.of(), "{\"id\":1,\"name\":\"Cat\",\"extra\":\"drop-me\"}");
+            422,
+            ApiHttpResponse.ResponseHeaders.empty(),
+            "{\"id\":1,\"name\":\"Cat\",\"extra\":\"drop-me\"}");
 
     com.example.petstore.models.Category typed =
         ex.getTypedErrorBody(com.example.petstore.models.Category.class);
@@ -317,7 +341,8 @@ class ApiExceptionTest {
     // BadRequestException → ClientException → ApiException →
     // OpenAPIException → RuntimeException.
     com.example.petstore.errors.BadRequestException badRequest =
-        new com.example.petstore.errors.BadRequestException("bad request", Map.of(), null, null);
+        new com.example.petstore.errors.BadRequestException(
+            "bad request", ApiHttpResponse.ResponseHeaders.empty(), null, null);
 
     assertInstanceOf(com.example.petstore.errors.ClientException.class, badRequest);
     assertInstanceOf(ApiException.class, badRequest);
@@ -370,7 +395,8 @@ class ApiExceptionTest {
   @DisplayName("a bad request error is a client error an API error and an open API error")
   void badRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError() {
     com.example.petstore.errors.BadRequestException badRequest =
-        new com.example.petstore.errors.BadRequestException("bad request", Map.of(), null, null);
+        new com.example.petstore.errors.BadRequestException(
+            "bad request", ApiHttpResponse.ResponseHeaders.empty(), null, null);
 
     assertInstanceOf(com.example.petstore.errors.ClientException.class, badRequest);
     assertInstanceOf(ApiException.class, badRequest);
@@ -632,7 +658,9 @@ class ApiExceptionTest {
     for (Map.Entry<Integer, Class<? extends ApiException>> entry : expected.entrySet()) {
       ApiException ex =
           ApiException.fromResponse(
-              entry.getKey(), Map.of("x-request-id", "abc"), "{\"code\":\"denied\"}");
+              entry.getKey(),
+              ApiHttpResponse.ResponseHeaders.of(Map.of("x-request-id", java.util.List.of("abc"))),
+              "{\"code\":\"denied\"}");
 
       assertEquals(entry.getValue(), ex.getClass());
       assertEquals(entry.getKey(), ex.getStatusCode());
@@ -652,7 +680,8 @@ class ApiExceptionTest {
     int depth = ObjectSerializer.MAX_JSON_DEPTH + 1;
     String nested = "[".repeat(depth) + "]".repeat(depth);
 
-    ApiException ex = ApiException.fromResponse(500, Map.of(), nested);
+    ApiException ex =
+        ApiException.fromResponse(500, ApiHttpResponse.ResponseHeaders.empty(), nested);
 
     assertEquals(com.example.petstore.errors.InternalServerErrorException.class, ex.getClass());
     assertEquals(nested, ex.getResponseBody());
@@ -663,15 +692,23 @@ class ApiExceptionTest {
   @Tag("errors010")
   @DisplayName("from response keeps a scalar json body as the error body")
   void fromResponseKeepsAScalarJsonBodyAsTheErrorBody() {
-    assertEquals("denied", ApiException.fromResponse(403, Map.of(), "\"denied\"").getErrorBody());
-    assertEquals(42, ApiException.fromResponse(403, Map.of(), "42").getErrorBody());
+    assertEquals(
+        "denied",
+        ApiException.fromResponse(403, ApiHttpResponse.ResponseHeaders.empty(), "\"denied\"")
+            .getErrorBody());
+    assertEquals(
+        42,
+        ApiException.fromResponse(403, ApiHttpResponse.ResponseHeaders.empty(), "42")
+            .getErrorBody());
   }
 
   @Test
   @Tag("errors017")
   @DisplayName("get typed error body throws serialization exception for malformed JSON")
   void getTypedErrorBodyThrowsSerializationExceptionForMalformedJSON() {
-    ApiException ex = ApiException.fromResponse(400, Map.of(), "<html>bad request</html>");
+    ApiException ex =
+        ApiException.fromResponse(
+            400, ApiHttpResponse.ResponseHeaders.empty(), "<html>bad request</html>");
 
     assertThrows(SerializationException.class, () -> ex.getTypedErrorBody(Map.class));
   }
@@ -681,7 +718,8 @@ class ApiExceptionTest {
   @DisplayName("from response records the request method and path without the query string")
   void fromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString() {
     ApiException ex =
-        ApiException.fromResponse("GET", "/items/7?token=secret#top", 404, Map.of(), "");
+        ApiException.fromResponse(
+            "GET", "/items/7?token=secret#top", 404, ApiHttpResponse.ResponseHeaders.empty(), "");
 
     assertEquals("GET", ex.getRequestMethod());
     assertEquals("/items/7", ex.getRequestPath());
@@ -694,7 +732,9 @@ class ApiExceptionTest {
   @DisplayName("every status exception carries the request context")
   void everyStatusExceptionCarriesTheRequestContext() {
     for (int status : new int[] {400, 401, 403, 404, 409, 422, 429, 418, 500, 503, 302}) {
-      ApiException ex = ApiException.fromResponse("DELETE", "/things", status, Map.of(), "");
+      ApiException ex =
+          ApiException.fromResponse(
+              "DELETE", "/things", status, ApiHttpResponse.ResponseHeaders.empty(), "");
 
       assertEquals("DELETE", ex.getRequestMethod(), "status " + status);
       assertEquals("/things", ex.getRequestPath(), "status " + status);
@@ -709,11 +749,16 @@ class ApiExceptionTest {
     assertEquals(
         "/v2/items",
         ApiException.fromResponse(
-                "POST", "https://host.example:8443/v2/items?x=1", 500, Map.of(), "")
+                "POST",
+                "https://host.example:8443/v2/items?x=1",
+                500,
+                ApiHttpResponse.ResponseHeaders.empty(),
+                "")
             .getRequestPath());
     assertEquals(
         "/",
-        ApiException.fromResponse("GET", "https://host.example", 500, Map.of(), "")
+        ApiException.fromResponse(
+                "GET", "https://host.example", 500, ApiHttpResponse.ResponseHeaders.empty(), "")
             .getRequestPath());
   }
 
@@ -769,7 +814,7 @@ class ApiExceptionTest {
   @Tag("errors012")
   @DisplayName("from response without a request keeps the plain message")
   void fromResponseWithoutARequestKeepsThePlainMessage() {
-    ApiException ex = ApiException.fromResponse(500, Map.of(), "");
+    ApiException ex = ApiException.fromResponse(500, ApiHttpResponse.ResponseHeaders.empty(), "");
 
     assertNull(ex.getRequestMethod());
     assertNull(ex.getRequestPath());
@@ -780,7 +825,7 @@ class ApiExceptionTest {
   @Tag("errors022")
   @DisplayName("omits empty headers and an empty body")
   void omitsEmptyHeadersAndAnEmptyBody() {
-    ApiException ex = new ApiException(500, "boom", Map.of(), "");
+    ApiException ex = new ApiException(500, "boom", ApiHttpResponse.ResponseHeaders.empty(), "");
 
     assertEquals("boom\nHTTP status code: 500", ex.toString());
   }
@@ -820,7 +865,9 @@ class ApiExceptionTest {
   @Tag("errors005")
   @DisplayName("from response leaves the error body null when the body is not json")
   void fromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson() {
-    ApiException ex = ApiException.fromResponse(599, Map.of(), "<html>bad gateway</html>");
+    ApiException ex =
+        ApiException.fromResponse(
+            599, ApiHttpResponse.ResponseHeaders.empty(), "<html>bad gateway</html>");
 
     assertEquals(com.example.petstore.errors.ServerException.class, ex.getClass());
     assertEquals("<html>bad gateway</html>", ex.getResponseBody());
@@ -875,11 +922,15 @@ class ApiExceptionTest {
   void anErrorIsRetryableExactlyForTheStatusesTheClientRetries() {
     for (int status : new int[] {408, 409, 429, 500, 502, 503, 504, 599}) {
       assertTrue(
-          ApiException.fromResponse(status, Map.of(), null).isRetryable(), "status " + status);
+          ApiException.fromResponse(status, ApiHttpResponse.ResponseHeaders.empty(), null)
+              .isRetryable(),
+          "status " + status);
     }
     for (int status : new int[] {400, 401, 403, 404, 422, 501, 302}) {
       assertFalse(
-          ApiException.fromResponse(status, Map.of(), null).isRetryable(), "status " + status);
+          ApiException.fromResponse(status, ApiHttpResponse.ResponseHeaders.empty(), null)
+              .isRetryable(),
+          "status " + status);
     }
   }
 
@@ -888,10 +939,27 @@ class ApiExceptionTest {
   @DisplayName("an error exposes the x request id response header as its request id")
   void anErrorExposesTheXRequestIdResponseHeaderAsItsRequestId() {
     assertEquals(
-        "abc", ApiException.fromResponse(500, Map.of("X-Request-ID", "abc"), null).getRequestId());
+        "abc",
+        ApiException.fromResponse(
+                500,
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("X-Request-ID", java.util.List.of("abc"))),
+                null)
+            .getRequestId());
     assertEquals(
-        "abc", ApiException.fromResponse(500, Map.of("x-request-id", "abc"), null).getRequestId());
-    assertNull(ApiException.fromResponse(500, Map.of("other", "abc"), null).getRequestId());
+        "abc",
+        ApiException.fromResponse(
+                500,
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("x-request-id", java.util.List.of("abc"))),
+                null)
+            .getRequestId());
+    assertNull(
+        ApiException.fromResponse(
+                500,
+                ApiHttpResponse.ResponseHeaders.of(Map.of("other", java.util.List.of("abc"))),
+                null)
+            .getRequestId());
     assertNull(new ApiException(0, "no response", null, null).getRequestId());
   }
 
@@ -908,19 +976,29 @@ class ApiExceptionTest {
 
     assertEquals(
         "exact",
-        ApiException.fromResponse("GET", "/x", 404, Map.of(), "{}", factories).getMessage());
+        ApiException.fromResponse(
+                "GET", "/x", 404, ApiHttpResponse.ResponseHeaders.empty(), "{}", factories)
+            .getMessage());
     assertEquals(
         "range",
-        ApiException.fromResponse("GET", "/x", 418, Map.of(), "{}", factories).getMessage());
+        ApiException.fromResponse(
+                "GET", "/x", 418, ApiHttpResponse.ResponseHeaders.empty(), "{}", factories)
+            .getMessage());
     assertEquals(
         "default",
-        ApiException.fromResponse("GET", "/x", 502, Map.of(), "{}", factories).getMessage());
+        ApiException.fromResponse(
+                "GET", "/x", 502, ApiHttpResponse.ResponseHeaders.empty(), "{}", factories)
+            .getMessage());
     assertEquals(
         com.example.petstore.errors.BadGatewayException.class,
-        ApiException.fromResponse("GET", "/x", 502, Map.of(), "{}", Map.of()).getClass());
+        ApiException.fromResponse(
+                "GET", "/x", 502, ApiHttpResponse.ResponseHeaders.empty(), "{}", Map.of())
+            .getClass());
     assertEquals(
         com.example.petstore.errors.NotFoundException.class,
-        ApiException.fromResponse("GET", "/x", 404, Map.of(), "{}", null).getClass());
+        ApiException.fromResponse(
+                "GET", "/x", 404, ApiHttpResponse.ResponseHeaders.empty(), "{}", null)
+            .getClass());
   }
 
   @Test
@@ -933,7 +1011,10 @@ class ApiExceptionTest {
             "GET", "/x", 400, Map.of(), "[1, 2");
 
     assertEquals(
-        ApiException.fromResponse("GET", "/x", 400, Map.of(), "[1, 2").getClass(), ex.getClass());
+        ApiException.fromResponse(
+                "GET", "/x", 400, ApiHttpResponse.ResponseHeaders.empty(), "[1, 2")
+            .getClass(),
+        ex.getClass());
     assertEquals("[1, 2", ex.getResponseBody());
     assertEquals(400, ex.getStatusCode());
     assertNotNull(ex.getCause());
@@ -1000,7 +1081,8 @@ class ApiExceptionTest {
   @DisplayName("the error text cuts a long response body at 1 ki b and counts the bytes left out")
   void theErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut() {
     String longBody = "a".repeat(3000);
-    ApiException ex = new ApiException(502, "bad gateway", Map.of(), longBody);
+    ApiException ex =
+        new ApiException(502, "bad gateway", ApiHttpResponse.ResponseHeaders.empty(), longBody);
 
     assertEquals(
         "bad gateway\nHTTP status code: 502\nResponse body: "
@@ -1049,7 +1131,8 @@ class ApiExceptionTest {
             "bad",
             null,
             200,
-            Map.of("content-type", "text/plain"),
+            ApiHttpResponse.ResponseHeaders.of(
+                Map.of("content-type", java.util.List.of("text/plain"))),
             "x",
             "GET",
             "http://h/a/b?token=1");
@@ -1082,7 +1165,11 @@ class ApiExceptionTest {
   @Tag("errors024")
   @DisplayName("renders the message status headers and body")
   void rendersTheMessageStatusHeadersAndBody() {
-    ApiException ex = ApiException.fromResponse(500, Map.of("X-Trace", "t1"), "oops");
+    ApiException ex =
+        ApiException.fromResponse(
+            500,
+            ApiHttpResponse.ResponseHeaders.of(Map.of("X-Trace", java.util.List.of("t1"))),
+            "oops");
     String rendered = ex.toString();
     assertTrue(rendered.indexOf("HTTP status code") < rendered.indexOf("Response headers"));
     assertTrue(rendered.indexOf("Response headers") < rendered.indexOf("Response body"));
@@ -1133,7 +1220,7 @@ class ApiExceptionTest {
   @Tag("errors056")
   @DisplayName("a status at or above 600 yields the base error and not a server error")
   void statusAtOrAbove600YieldsTheBaseErrorAndNotAServerError() {
-    ApiException ex = ApiException.fromResponse(600, Map.of(), null);
+    ApiException ex = ApiException.fromResponse(600, ApiHttpResponse.ResponseHeaders.empty(), null);
     assertEquals(ApiException.class, ex.getClass());
   }
 
@@ -1149,16 +1236,28 @@ class ApiExceptionTest {
         Response headers: {"retry-after":"5"}
         Response body: upstream down\
         """,
-        new ApiException(502, "bad gateway", Map.of("retry-after", "5"), "upstream down")
+        new ApiException(
+                502,
+                "bad gateway",
+                ApiHttpResponse.ResponseHeaders.of(Map.of("retry-after", java.util.List.of("5"))),
+                "upstream down")
             .toString());
     assertEquals(
         "m\nHTTP status code: 200\nResponse headers: {\"a\":\"1\",\"b\":\"<2>\"}",
-        new ApiException(200, "m", Map.of("b", "<2>", "a", "1"), "").toString());
+        new ApiException(
+                200,
+                "m",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("b", java.util.List.of("<2>"), "a", java.util.List.of("1"))),
+                "")
+            .toString());
     assertEquals(
         "missing\nHTTP status code: 404",
-        new ApiException(404, "missing", Map.of(), "").toString());
+        new ApiException(404, "missing", ApiHttpResponse.ResponseHeaders.empty(), "").toString());
     assertEquals(
-        "connection reset", new ApiException(0, "connection reset", Map.of(), "").toString());
+        "connection reset",
+        new ApiException(0, "connection reset", ApiHttpResponse.ResponseHeaders.empty(), "")
+            .toString());
   }
 
   @Test
@@ -1179,7 +1278,8 @@ class ApiExceptionTest {
       "an error built from a response exposes the decoded error body alongside the raw body")
   void anErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTheRawBody() {
     String body = "\uFEFF{\"a\":1}";
-    ApiException err = ApiException.fromResponse(400, Map.of(), body);
+    ApiException err =
+        ApiException.fromResponse(400, ApiHttpResponse.ResponseHeaders.empty(), body);
     assertNotNull(err.getErrorBody());
     assertEquals(body, err.getResponseBody());
   }
@@ -1188,11 +1288,13 @@ class ApiExceptionTest {
   @Tag("errors095")
   @DisplayName("a typed error for a 4 xx or 5 xx status is found by its status class family check")
   void typedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck() {
-    ApiException notFound = ApiException.fromResponse(404, Map.of(), "{}");
+    ApiException notFound =
+        ApiException.fromResponse(404, ApiHttpResponse.ResponseHeaders.empty(), "{}");
     assertInstanceOf(NotFoundException.class, notFound);
     assertInstanceOf(ClientException.class, notFound);
     assertFalse(notFound instanceof ServerException);
-    ApiException internal = ApiException.fromResponse(500, Map.of(), "{}");
+    ApiException internal =
+        ApiException.fromResponse(500, ApiHttpResponse.ResponseHeaders.empty(), "{}");
     assertInstanceOf(InternalServerErrorException.class, internal);
     assertInstanceOf(ServerException.class, internal);
     assertInstanceOf(ApiException.class, internal);
@@ -1202,15 +1304,21 @@ class ApiExceptionTest {
   @Tag("errors096")
   @DisplayName("a status outside a class range is not classified into that class")
   void statusOutsideAClassRangeIsNotClassifiedIntoThatClass() {
-    assertEquals(ApiException.class, ApiException.fromResponse(399, Map.of(), "{}").getClass());
-    assertEquals(ApiException.class, ApiException.fromResponse(600, Map.of(), "{}").getClass());
+    assertEquals(
+        ApiException.class,
+        ApiException.fromResponse(399, ApiHttpResponse.ResponseHeaders.empty(), "{}").getClass());
+    assertEquals(
+        ApiException.class,
+        ApiException.fromResponse(600, ApiHttpResponse.ResponseHeaders.empty(), "{}").getClass());
   }
 
   @Test
   @Tag("errors097")
   @DisplayName("an unrecognised 4 xx status raises the generic client error")
   void anUnrecognised4xxStatusRaisesTheGenericClientError() {
-    assertEquals(ClientException.class, ApiException.fromResponse(499, Map.of(), "{}").getClass());
+    assertEquals(
+        ClientException.class,
+        ApiException.fromResponse(499, ApiHttpResponse.ResponseHeaders.empty(), "{}").getClass());
   }
 
   @Test
@@ -1219,7 +1327,8 @@ class ApiExceptionTest {
       "a typed error body that is valid JSON but not an object is refused with a serialization"
           + " error")
   void typedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError() {
-    ApiException err = ApiException.fromResponse(400, Map.of(), "[1,2]");
+    ApiException err =
+        ApiException.fromResponse(400, ApiHttpResponse.ResponseHeaders.empty(), "[1,2]");
     assertThrows(
         SerializationException.class,
         () -> err.getTypedErrorBody(com.example.petstore.models.Category.class));
@@ -1230,7 +1339,9 @@ class ApiExceptionTest {
   @DisplayName(
       "a rendered error body shows a fixed number of characters and states how many were omitted")
   void renderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowManyWereOmitted() {
-    ApiException err = new ApiException(502, "bad gateway", Map.of(), "a".repeat(3000), null);
+    ApiException err =
+        new ApiException(
+            502, "bad gateway", ApiHttpResponse.ResponseHeaders.empty(), "a".repeat(3000), null);
     assertTrue(err.toString().contains("more bytes"));
     assertTrue(err.toString().length() < 1500);
   }
@@ -1253,7 +1364,11 @@ class ApiExceptionTest {
   void requestTargetShownInAnErrorIsReducedToItsPathWithoutQueryOrFragment() {
     ApiException err =
         ApiException.fromResponse(
-            "GET", "https://host.example:8443/v2/items?x=1#frag", 404, Map.of(), "");
+            "GET",
+            "https://host.example:8443/v2/items?x=1#frag",
+            404,
+            ApiHttpResponse.ResponseHeaders.empty(),
+            "");
     assertEquals("/v2/items", err.getRequestPath());
     assertFalse(err.toString().contains("host.example"));
     assertFalse(err.toString().contains("x=1"));
@@ -1264,7 +1379,9 @@ class ApiExceptionTest {
   @DisplayName(
       "the rendered error text shows the request line only when the method and path are known")
   void theRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown() {
-    ApiException err = ApiException.fromResponse(null, "/items", 500, Map.of(), "x");
+    ApiException err =
+        ApiException.fromResponse(
+            null, "/items", 500, ApiHttpResponse.ResponseHeaders.empty(), "x");
     assertFalse(err.toString().contains("Request:"));
   }
 
@@ -1272,7 +1389,8 @@ class ApiExceptionTest {
   @Tag("misc022")
   @DisplayName("a server error is an SDK root error whose cause is the API error it wraps")
   void serverErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps() {
-    ApiException err = ApiException.fromResponse(503, Map.of(), "{}");
+    ApiException err =
+        ApiException.fromResponse(503, ApiHttpResponse.ResponseHeaders.empty(), "{}");
     assertInstanceOf(ServerException.class, err);
     assertInstanceOf(OpenAPIException.class, err);
   }
@@ -1283,9 +1401,15 @@ class ApiExceptionTest {
       "a 5 xx status with no specific class is a generic server error other statuses a generic"
           + " error")
   void a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {
-    assertEquals(ServerException.class, ApiException.fromResponse(520, Map.of(), null).getClass());
-    assertEquals(ApiException.class, ApiException.fromResponse(399, Map.of(), null).getClass());
-    assertEquals(ApiException.class, ApiException.fromResponse(600, Map.of(), null).getClass());
+    assertEquals(
+        ServerException.class,
+        ApiException.fromResponse(520, ApiHttpResponse.ResponseHeaders.empty(), null).getClass());
+    assertEquals(
+        ApiException.class,
+        ApiException.fromResponse(399, ApiHttpResponse.ResponseHeaders.empty(), null).getClass());
+    assertEquals(
+        ApiException.class,
+        ApiException.fromResponse(600, ApiHttpResponse.ResponseHeaders.empty(), null).getClass());
   }
 
   @Test
@@ -1293,7 +1417,9 @@ class ApiExceptionTest {
   @DisplayName(
       "when a rendered message truncates a response body it states how many bytes were left out")
   void whenARenderedMessageTruncatesAResponseBodyItStatesHowManyBytesWereLeftOut() {
-    ApiException ex = new ApiException(502, "bad gateway", Map.of(), "a".repeat(3000));
+    ApiException ex =
+        new ApiException(
+            502, "bad gateway", ApiHttpResponse.ResponseHeaders.empty(), "a".repeat(3000));
 
     assertTrue(ex.toString().contains("1976 more bytes"), ex.toString());
   }
@@ -1303,7 +1429,11 @@ class ApiExceptionTest {
   @DisplayName(
       "headers from a received response are copied onto the error raised for that response")
   void headersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse() {
-    ApiException ex = ApiException.fromResponse(503, Map.of("retry-after", "5"), "{}");
+    ApiException ex =
+        ApiException.fromResponse(
+            503,
+            ApiHttpResponse.ResponseHeaders.of(Map.of("retry-after", java.util.List.of("5"))),
+            "{}");
 
     assertEquals("5", ex.getResponseHeaders().get("retry-after"));
   }
@@ -1313,11 +1443,16 @@ class ApiExceptionTest {
   @DisplayName("a typed error status such as 400 404 409 422 or 500 raises that typed error")
   void typedErrorStatusSuchAs400404409422Or500RaisesThatTypedError() {
     assertTrue(
-        ApiException.fromResponse(400, java.util.Map.of(), "") instanceof BadRequestException);
-    assertTrue(ApiException.fromResponse(409, java.util.Map.of(), "") instanceof ConflictException);
-    assertTrue(ApiException.fromResponse(404, java.util.Map.of(), "") instanceof NotFoundException);
+        ApiException.fromResponse(400, ApiHttpResponse.ResponseHeaders.empty(), "")
+            instanceof BadRequestException);
     assertTrue(
-        ApiException.fromResponse(500, java.util.Map.of(), "")
+        ApiException.fromResponse(409, ApiHttpResponse.ResponseHeaders.empty(), "")
+            instanceof ConflictException);
+    assertTrue(
+        ApiException.fromResponse(404, ApiHttpResponse.ResponseHeaders.empty(), "")
+            instanceof NotFoundException);
+    assertTrue(
+        ApiException.fromResponse(500, ApiHttpResponse.ResponseHeaders.empty(), "")
             instanceof InternalServerErrorException);
   }
 

@@ -1188,13 +1188,8 @@ public abstract class BaseApi {
         data = successDecoder.apply(response.statusCode(), response.body());
       } else if (returnType != null && response.body() != null && !response.body().isEmpty()) {
         String responseContentType = "";
-        if (response.headers() != null) {
-          for (Map.Entry<String, String> entry : response.headers().entrySet()) {
-            if (entry.getKey().equalsIgnoreCase("content-type")) {
-              responseContentType = entry.getValue();
-              break;
-            }
-          }
+        if (response.headers() != null && response.headers().get("content-type") != null) {
+          responseContentType = response.headers().get("content-type");
         }
         boolean binaryReturnType = returnType == InputStream.class || returnType == byte[].class;
         if (binaryReturnType) {
@@ -1286,7 +1281,7 @@ public abstract class BaseApi {
         response.statusCode(),
         data,
         response.body(),
-        response.headers() != null ? response.headers() : Map.of());
+        response.headers() != null ? response.headers() : ApiHttpResponse.ResponseHeaders.empty());
   }
 
   /** The most of an error body a stream call reads before it raises the error. */
@@ -1516,16 +1511,11 @@ public abstract class BaseApi {
   @Nullable
   private static String answerChallenge(
       ChallengeAuthenticator challenged,
-      Map<String, String> responseHeaders,
+      ApiHttpResponse.ResponseHeaders responseHeaders,
       String method,
       String url,
       @Nullable Object requestBody) {
-    String challenge = null;
-    for (Map.Entry<String, String> header : responseHeaders.entrySet()) {
-      if (header.getKey().equalsIgnoreCase("WWW-Authenticate")) {
-        challenge = header.getValue();
-      }
-    }
+    String challenge = responseHeaders.get("WWW-Authenticate");
     if (challenge == null || !challenged.acceptChallenge(challenge)) {
       return null;
     }

@@ -106,7 +106,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -129,10 +131,12 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth =
         new OAuth2AuthorizationCodeAuthenticator(
@@ -192,10 +196,12 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     UserAuthAuthorizationCodeAuthenticator auth =
         new UserAuthAuthorizationCodeAuthenticator(
@@ -229,10 +235,12 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -254,7 +262,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           return new ApiHttpResponse(
               200,
               "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -287,10 +295,12 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -320,9 +330,13 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           calls.count++;
           capturedBody.set(body != null ? body.toString() : "");
           if (calls.count == 1) {
-            return new ApiHttpResponse(200, "{\"access_token\":\"at\",\"expires_in\":0}", Map.of());
+            return new ApiHttpResponse(
+                200,
+                "{\"access_token\":\"at\",\"expires_in\":0}",
+                ApiHttpResponse.ResponseHeaders.empty());
           }
-          return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+          return new ApiHttpResponse(
+              400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -362,7 +376,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(
         (method, url, headers, body) ->
-            new ApiHttpResponse(200, "{\"access_token\":\"at\"}", Map.of()));
+            new ApiHttpResponse(
+                200, "{\"access_token\":\"at\"}", ApiHttpResponse.ResponseHeaders.empty()));
 
     // No exchangeCode(null) case: the code parameter is @NonNull, so
     // NullAway rejects a literal null at compile time. Empty + whitespace
@@ -383,7 +398,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(
         (method, url, headers, body) ->
-            new ApiHttpResponse(200, "{\"access_token\":\"at\"}", Map.of()));
+            new ApiHttpResponse(
+                200, "{\"access_token\":\"at\"}", ApiHttpResponse.ResponseHeaders.empty()));
 
     assertThrowsExactly(IllegalArgumentException.class, () -> auth.exchangeCode("   "));
   }
@@ -493,7 +509,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -519,9 +537,10 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":1}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
-          return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+          return new ApiHttpResponse(
+              400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -550,7 +569,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           return new ApiHttpResponse(
               200,
               "{\"access_token\":\"" + token + "\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -575,13 +594,16 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"token1\",\"refresh_token\":\"old\",\"expires_in\":3600}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           if (bodies.size() == 2) {
             return new ApiHttpResponse(
-                200, "{\"access_token\":\"token2\",\"expires_in\":1}", Map.of());
+                200,
+                "{\"access_token\":\"token2\",\"expires_in\":1}",
+                ApiHttpResponse.ResponseHeaders.empty());
           }
-          return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+          return new ApiHttpResponse(
+              400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -624,7 +646,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   void whenTheFirstCodeExchangeFailsNoSessionIsRecorded() {
     ApiClient client =
         (method, url, headers, body) ->
-            new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+            new ApiHttpResponse(
+                400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -643,10 +666,13 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           String sent = body != null ? body.toString() : "";
           if (sent.contains("code=bad")) {
-            return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+            return new ApiHttpResponse(
+                400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"token1\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"token1\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -720,7 +746,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -746,7 +774,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -765,7 +795,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           bodies.add(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -787,7 +819,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           bodies.add(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -815,7 +849,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
               "{\"access_token\":\"at"
                   + bodies.size()
                   + "\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -864,7 +898,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         (method, url, headers, body) -> {
           calledUrl.set(url);
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator auth =
         new com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator(
@@ -915,13 +951,16 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at-1\",\"expires_in\":3600,\"refresh_token\":\"r1\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           if (bodies.size() == 2) {
             return new ApiHttpResponse(
-                200, "{\"access_token\":\"at-2\",\"expires_in\":3600}", Map.of());
+                200,
+                "{\"access_token\":\"at-2\",\"expires_in\":3600}",
+                ApiHttpResponse.ResponseHeaders.empty());
           }
-          return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+          return new ApiHttpResponse(
+              400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
     com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator auth =
         new com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator(

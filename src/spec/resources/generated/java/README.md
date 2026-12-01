@@ -67,8 +67,9 @@ HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See
 ### Raw responses
 
 Every operation has a `...WithHttpInfo` variant returning an `ApiResult<T>`
-with `statusCode()`, `data()`, `rawBody()` and the lower-cased `headers()`.
-It is the way to read a response header.
+with `statusCode()`, `data()`, `rawBody()` and `headers()`. It is the way to read a response
+header: `headers().get(name)` returns one value (for `Set-Cookie`, the first line) and
+`headers().all(name)` returns every line of a repeated header.
 An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type;
 `<Operation>ResponseHeaders.from(result.headers())` reads them in their declared types.
 
@@ -541,11 +542,12 @@ An enum value the spec does not list, and a discriminator value that maps to no
 variant, are errors (`SerializationException`), never a silent fallback. Regenerate
 the client when the API adds a value.
 
-### Response headers are one string each
+### Response headers keep every line
 
-`ApiResult.headers()` and `ApiException.getResponseHeaders()` hold one string per
-header name, lower-cased. A header sent on several lines is joined with `, ` in
-the order received; `Set-Cookie` cannot be read back apart from that join.
+`ApiResult.headers()` and `ApiException.getResponseHeaders()` keep every repeated line
+of a header, in the order received, under its lower-cased name. `get(name)` joins the
+lines of a header with `, `, but `Set-Cookie` is never joined: `get` returns its first
+line, and `all(name)` returns every line. `Set-Cookie` lines are masked in error text.
 
 ### Response compression
 

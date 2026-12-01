@@ -58,7 +58,8 @@ class OpenIdConnectAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) -> {
           capturedUrl.set(url);
-          return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+          return new ApiHttpResponse(
+              200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -78,7 +79,8 @@ class OpenIdConnectAuthenticatorTest {
   @DisplayName("omits an empty state from the authorization url")
   void omitsAnEmptyStateFromTheAuthorizationUrl() {
     ApiClient client =
-        (method, url, headers, body) -> new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -101,7 +103,8 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedMethod.set(method);
           capturedUrl.set(url);
-          return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+          return new ApiHttpResponse(
+              200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -127,7 +130,8 @@ class OpenIdConnectAuthenticatorTest {
               Map<String, String> headers,
               @javax.annotation.Nullable Object body) {
             noDefaultHeaders.set(Boolean.FALSE);
-            return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+            return new ApiHttpResponse(
+                200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
           }
 
           @Override
@@ -139,7 +143,8 @@ class OpenIdConnectAuthenticatorTest {
               boolean noRedirect,
               boolean withoutDefaults) {
             noDefaultHeaders.set(withoutDefaults);
-            return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+            return new ApiHttpResponse(
+                200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
           }
         };
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -154,7 +159,9 @@ class OpenIdConnectAuthenticatorTest {
   @Tag("authoidc033")
   @DisplayName("a failed discovery request reports its method and path in the error")
   void failedDiscoveryRequestReportsItsMethodAndPathInTheError() {
-    ApiClient client = (method, url, headers, body) -> new ApiHttpResponse(500, "oops", Map.of());
+    ApiClient client =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(500, "oops", ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -180,10 +187,13 @@ class OpenIdConnectAuthenticatorTest {
           calls.count++;
           capturedBody.set(body != null ? body.toString() : "");
           if (calls.count == 1) {
-            return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+            return new ApiHttpResponse(
+                200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -209,10 +219,13 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) -> {
           calls.count++;
           if (calls.count == 1) {
-            return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+            return new ApiHttpResponse(
+                200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -248,7 +261,8 @@ class OpenIdConnectAuthenticatorTest {
   void throwsWhenDiscoveryReturnsANon2xxStatus() {
     ApiClient client =
         (method, url, headers, body) ->
-            new ApiHttpResponse(500, "<html>internal server error</html>", Map.of());
+            new ApiHttpResponse(
+                500, "<html>internal server error</html>", ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -268,7 +282,8 @@ class OpenIdConnectAuthenticatorTest {
   @DisplayName("discovery 404 raises not found exception")
   void discovery404RaisesNotFoundException() {
     ApiClient client =
-        (method, url, headers, body) -> new ApiHttpResponse(404, "not found", Map.of());
+        (method, url, headers, body) ->
+            new ApiHttpResponse(404, "not found", ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -310,7 +325,7 @@ class OpenIdConnectAuthenticatorTest {
                 "{\"issuer\":\"https://evil.example.com\","
                     + "\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -331,7 +346,7 @@ class OpenIdConnectAuthenticatorTest {
                 "{\"issuer\":\"https://auth.example.com/\","
                     + "\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -348,7 +363,7 @@ class OpenIdConnectAuthenticatorTest {
                 200,
                 "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"http://auth.example.com/token\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -368,7 +383,7 @@ class OpenIdConnectAuthenticatorTest {
                 200,
                 "{\"authorization_endpoint\":\"http://localhost:8080/authorize\","
                     + "\"token_endpoint\":\"http://127.0.0.1:8080/token\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -380,7 +395,8 @@ class OpenIdConnectAuthenticatorTest {
   @DisplayName("malformed discovery document raises serialization exception")
   void malformedDiscoveryDocumentRaisesSerializationException() {
     ApiClient client =
-        (method, url, headers, body) -> new ApiHttpResponse(200, "{not json", Map.of());
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "{not json", ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -397,7 +413,9 @@ class OpenIdConnectAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
-                200, "{\"token_endpoint\":\"https://auth.example.com/token\"}", Map.of());
+                200,
+                "{\"token_endpoint\":\"https://auth.example.com/token\"}",
+                ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -420,7 +438,7 @@ class OpenIdConnectAuthenticatorTest {
             new ApiHttpResponse(
                 200,
                 "{\"authorization_endpoint\":\"https://auth.example.com/authorize\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -438,7 +456,8 @@ class OpenIdConnectAuthenticatorTest {
           if ("GET".equals(method)) {
             getCalls.incrementAndGet();
           }
-          return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+          return new ApiHttpResponse(
+              200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -463,7 +482,10 @@ class OpenIdConnectAuthenticatorTest {
           (method, url, headers, body) -> {
             getCalls.incrementAndGet();
             return new ApiHttpResponse(
-                200, DISCOVERY_RESPONSE, Map.of("Cache-Control", cacheControl));
+                200,
+                DISCOVERY_RESPONSE,
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Cache-Control", java.util.List.of(cacheControl))));
           };
       OpenIdConnectAuthenticator auth = createAuthenticator();
       auth.setApiClient(client);
@@ -483,7 +505,11 @@ class OpenIdConnectAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) -> {
           getCalls.incrementAndGet();
-          return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of("Cache-Control", "max-age=0"));
+          return new ApiHttpResponse(
+              200,
+              DISCOVERY_RESPONSE,
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Cache-Control", java.util.List.of("max-age=0"))));
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -505,7 +531,10 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) -> {
           getCalls.incrementAndGet();
           return new ApiHttpResponse(
-              200, DISCOVERY_RESPONSE, Map.of("Cache-Control", "max-age=3600"));
+              200,
+              DISCOVERY_RESPONSE,
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Cache-Control", java.util.List.of("max-age=3600"))));
         };
 
     OAuth2TokenManagerTest.FakeClock clock = new OAuth2TokenManagerTest.FakeClock();
@@ -550,7 +579,8 @@ class OpenIdConnectAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) -> {
           capturedUrl.set(url);
-          return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+          return new ApiHttpResponse(
+              200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
         };
     SsoAuthAuthenticator auth =
         new SsoAuthAuthenticator(
@@ -588,7 +618,10 @@ class OpenIdConnectAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) -> {
           getCalls.incrementAndGet();
-          return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of(header, value));
+          return new ApiHttpResponse(
+              200,
+              DISCOVERY_RESPONSE,
+              ApiHttpResponse.ResponseHeaders.of(Map.of(header, java.util.List.of(value))));
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -617,7 +650,8 @@ class OpenIdConnectAuthenticatorTest {
                   + "\"token_endpoint\":\"https://"
                   + host
                   + ".example.com/token\"}",
-              Map.of("Cache-Control", "max-age=0"));
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Cache-Control", java.util.List.of("max-age=0"))));
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -645,11 +679,14 @@ class OpenIdConnectAuthenticatorTest {
                     + "\"token_endpoint\":\"https://"
                     + host
                     + ".example.com/token\"}",
-                Map.of("Cache-Control", "max-age=0"));
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Cache-Control", java.util.List.of("max-age=0"))));
           }
           posts.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -674,14 +711,19 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) -> {
           if ("GET".equals(method)) {
             if (gets.incrementAndGet() == 2) {
-              return new ApiHttpResponse(500, "{}", Map.of());
+              return new ApiHttpResponse(500, "{}", ApiHttpResponse.ResponseHeaders.empty());
             }
             return new ApiHttpResponse(
-                200, DISCOVERY_RESPONSE, Map.of("Cache-Control", "max-age=0"));
+                200,
+                DISCOVERY_RESPONSE,
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Cache-Control", java.util.List.of("max-age=0"))));
           }
           posts.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -709,7 +751,8 @@ class OpenIdConnectAuthenticatorTest {
           } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
           }
-          return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+          return new ApiHttpResponse(
+              200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -769,7 +812,10 @@ class OpenIdConnectAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
-                200, DISCOVERY_RESPONSE, Map.of("Cache-Control", "max-age=99999999999"));
+                200,
+                DISCOVERY_RESPONSE,
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Cache-Control", java.util.List.of("max-age=99999999999"))));
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -793,7 +839,8 @@ class OpenIdConnectAuthenticatorTest {
   @DisplayName("the authorization url always requests the openid scope once")
   void theAuthorizationUrlAlwaysRequestsTheOpenidScopeOnce() {
     ApiClient client =
-        (method, url, headers, body) -> new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator withOpenid = createAuthenticator();
     withOpenid.setApiClient(client);
@@ -853,11 +900,14 @@ class OpenIdConnectAuthenticatorTest {
                     + "\"token_endpoint\":\"https://"
                     + host
                     + ".example.com/token\"}",
-                Map.of("Cache-Control", "max-age=0"));
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Cache-Control", java.util.List.of("max-age=0"))));
           }
           exchangeBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -886,7 +936,8 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) -> {
           if ("GET".equals(method)) {
             gets.incrementAndGet();
-            return new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
+            return new ApiHttpResponse(
+                200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
           }
           posts.add(body != null ? body.toString() : "");
           return new ApiHttpResponse(
@@ -894,7 +945,7 @@ class OpenIdConnectAuthenticatorTest {
               "{\"access_token\":\"at"
                   + posts.size()
                   + "\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -928,7 +979,8 @@ class OpenIdConnectAuthenticatorTest {
               "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\""
                   + authorize
                   + "\",\"token_endpoint\":\"https://auth.example.com/token\"}",
-              Map.of("Cache-Control", "max-age=0"));
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Cache-Control", java.util.List.of("max-age=0"))));
         };
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -949,7 +1001,7 @@ class OpenIdConnectAuthenticatorTest {
                 "{\"issuer\":\"https://evil.example.net\","
                     + "\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
     assertThrowsExactly(SerializationException.class, () -> auth.buildAuthorizationUrl(null));
@@ -959,7 +1011,9 @@ class OpenIdConnectAuthenticatorTest {
   @Tag("misc201")
   @DisplayName("a failed OIDC discovery request reports its request path without the query string")
   void failedOIDCDiscoveryRequestReportsItsRequestPathWithoutTheQueryString() {
-    ApiClient client = (method, url, headers, body) -> new ApiHttpResponse(500, "down", Map.of());
+    ApiClient client =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(500, "down", ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth =
         new OpenIdConnectAuthenticator(
             "https://api.example.com",
@@ -981,7 +1035,8 @@ class OpenIdConnectAuthenticatorTest {
       "a discovery document that is not AJSON object raises a serialization error without the body")
   void discoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
     ApiClient client =
-        (method, url, headers, body) -> new ApiHttpResponse(200, "[\"leaked-body\"]", Map.of());
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "[\"leaked-body\"]", ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -1003,7 +1058,7 @@ class OpenIdConnectAuthenticatorTest {
                 200,
                 "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -1035,7 +1090,7 @@ class OpenIdConnectAuthenticatorTest {
                 200,
                 "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           entered.countDown();
           try {
@@ -1044,7 +1099,9 @@ class OpenIdConnectAuthenticatorTest {
             Thread.currentThread().interrupt();
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -1112,14 +1169,15 @@ class OpenIdConnectAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) -> {
           if ("GET".equals(method)) {
-            return new ApiHttpResponse(200, ISSUER_DISCOVERY_RESPONSE, Map.of());
+            return new ApiHttpResponse(
+                200, ISSUER_DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
               200,
               "{\"access_token\":\"oidc-tok\",\"expires_in\":3600,\"id_token\":\""
                   + idTokenForNonce.apply(nonce.get())
                   + "\"}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -1135,7 +1193,8 @@ class OpenIdConnectAuthenticatorTest {
   void eachAuthorizationUrlCarriesAFreshNonce() {
     ApiClient client =
         (method, url, headers, body) ->
-            new ApiHttpResponse(200, ISSUER_DISCOVERY_RESPONSE, Map.of());
+            new ApiHttpResponse(
+                200, ISSUER_DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 

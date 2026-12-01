@@ -8,23 +8,145 @@
 
 package com.example.petstore;
 
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * Represents an HTTP API response.
  *
  * @param statusCode the HTTP status code
  * @param body the response body
- * @param headers the response headers (unmodifiable)
+ * @param headers the response headers, every repeated line kept (see {@link ResponseHeaders})
  */
-public record ApiHttpResponse(int statusCode, String body, Map<String, String> headers) {
+public record ApiHttpResponse(int statusCode, String body, ResponseHeaders headers) {
 
-  /** Creates an ApiHttpResponse with defensively copied headers. */
-  public ApiHttpResponse(int statusCode, String body, Map<String, String> headers) {
+  /** Creates an ApiHttpResponse. */
+  public ApiHttpResponse(int statusCode, String body, ResponseHeaders headers) {
     this.statusCode = statusCode;
     this.body = body;
-    this.headers = Collections.unmodifiableMap(new HashMap<>(headers));
+    this.headers = headers;
+  }
+
+  /**
+   * The headers of one response. Every repeated line is kept, in the order received, under its
+   * lower-cased name. {@link #get(String)} joins the lines of a name with {@code ", "}, except
+   * {@code Set-Cookie}, whose value is its first line alone, because a cookie's {@code Expires}
+   * attribute holds a comma. {@link #all(String)} returns every line, so no cookie is lost.
+   *
+   * <p>The container is immutable.
+   */
+  public static final class ResponseHeaders implements Serializable {
+    @java.io.Serial private static final long serialVersionUID = 1L;
+
+    private static final String SET_COOKIE = "set-cookie";
+
+    private final Map<String, List<String>> lines;
+
+    private ResponseHeaders(Map<String, List<String>> lines) {
+      this.lines = lines;
+    }
+
+    /**
+     * Builds the headers from a transport's map of each name to every line of that name. Names are
+     * lower-cased, and a name with no lines is dropped.
+     *
+     * @param headers the headers as the transport received them
+     * @return the immutable response headers
+     */
+    public static ResponseHeaders of(Map<String, List<String>> headers) {
+      Map<String, List<String>> collected = new HashMap<>();
+      headers.forEach(
+          (name, values) -> {
+            if (!values.isEmpty()) {
+              collected
+                  .computeIfAbsent(name.toLowerCase(Locale.ROOT), key -> new ArrayList<>())
+                  .addAll(values);
+            }
+          });
+      Map<String, List<String>> frozen = new HashMap<>();
+      collected.forEach((name, values) -> frozen.put(name, List.copyOf(values)));
+      return new ResponseHeaders(Collections.unmodifiableMap(frozen));
+    }
+
+    /**
+     * The headers of a response that carries none.
+     *
+     * @return the empty headers
+     */
+    public static ResponseHeaders empty() {
+      return new ResponseHeaders(Map.of());
+    }
+
+    /**
+     * The value of a header: its lines joined with {@code ", "}, or for {@code Set-Cookie} its
+     * first line alone.
+     *
+     * @param name the header name, in any case
+     * @return the value, or {@code null} when the response does not carry the header
+     */
+    @Nullable
+    public String get(String name) {
+      List<String> values = all(name);
+      if (values.isEmpty()) {
+        return null;
+      }
+      if (SET_COOKIE.equals(name.toLowerCase(Locale.ROOT))) {
+        return values.get(0);
+      }
+      return String.join(", ", values);
+    }
+
+    /**
+     * Every line of a header, in the order received.
+     *
+     * @param name the header name, in any case
+     * @return the lines (unmodifiable), empty when the response does not carry the header
+     */
+    public List<String> all(String name) {
+      return lines.getOrDefault(name.toLowerCase(Locale.ROOT), List.of());
+    }
+
+    /**
+     * The lower-cased names of the headers the response carries.
+     *
+     * @return the names (unmodifiable)
+     */
+    public Set<String> names() {
+      return lines.keySet();
+    }
+
+    /**
+     * A copy without one header.
+     *
+     * @param name the header name, in any case
+     * @return the headers without it
+     */
+    ResponseHeaders without(String name) {
+      Map<String, List<String>> kept = new HashMap<>(lines);
+      kept.remove(name.toLowerCase(Locale.ROOT));
+      return new ResponseHeaders(Collections.unmodifiableMap(kept));
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      return other instanceof ResponseHeaders that && lines.equals(that.lines);
+    }
+
+    @Override
+    public int hashCode() {
+      return lines.hashCode();
+    }
+
+    @Override
+    public String toString() {
+      return lines.toString();
+    }
   }
 }

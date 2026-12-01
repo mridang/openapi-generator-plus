@@ -11,29 +11,29 @@ package com.example.petstore;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Base64;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * An HTTP response whose body has not been read yet: the status code, the lower-cased headers and
- * the open body. It is what {@link ApiClient#sendStreaming} returns. The caller owns the body and
- * must close it; closing aborts the connection instead of draining it.
+ * An HTTP response whose body has not been read yet: the status code, the headers and the open
+ * body. It is what {@link ApiClient#sendStreaming} returns. The caller owns the body and must close
+ * it; closing aborts the connection instead of draining it.
  *
  * <p>A non-2xx response is returned like any other, with its body open; a caller that does not want
  * it reads a bounded part with {@link #readBounded(int)} or closes it.
  *
  * @param statusCode the HTTP status code
- * @param headers the response headers, lower-cased (unmodifiable)
+ * @param headers the response headers, every repeated line kept (see {@link
+ *     ApiHttpResponse.ResponseHeaders})
  * @param body the open response body, decoded when the server compressed it
  */
-public record ApiStreamResponse(int statusCode, Map<String, String> headers, InputStream body)
+public record ApiStreamResponse(
+    int statusCode, ApiHttpResponse.ResponseHeaders headers, InputStream body)
     implements AutoCloseable {
 
-  /** Creates a response with defensively copied headers. */
-  public ApiStreamResponse(int statusCode, Map<String, String> headers, InputStream body) {
+  /** Creates a response. */
+  public ApiStreamResponse(
+      int statusCode, ApiHttpResponse.ResponseHeaders headers, InputStream body) {
     this.statusCode = statusCode;
-    this.headers = Collections.unmodifiableMap(new HashMap<>(headers));
+    this.headers = headers;
     this.body = body;
   }
 
@@ -48,7 +48,8 @@ public record ApiStreamResponse(int statusCode, Map<String, String> headers, Inp
   public ApiHttpResponse readBounded(int maxBytes) {
     try (InputStream in = body) {
       byte[] bytes = in.readNBytes(maxBytes);
-      String contentType = headers.getOrDefault("content-type", "");
+      String declaredType = headers.get("content-type");
+      String contentType = declaredType == null ? "" : declaredType;
       String text =
           DefaultApiClient.isTextContentType(contentType)
               ? new String(bytes, DefaultApiClient.parseCharset(contentType))

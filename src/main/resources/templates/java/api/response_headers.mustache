@@ -1,5 +1,6 @@
 package {{package}};
 
+import {{invokerPackage}}.ApiHttpResponse;
 {{#usesParsed}}
 import {{invokerPackage}}.errors.SerializationException;
 {{/usesParsed}}
@@ -10,12 +11,15 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 {{/usesOffsetDateTime}}
-{{#hasArray}}
+{{#hasSplitList}}
 import java.util.ArrayList;
+{{/hasSplitList}}
+{{#hasArray}}
 import java.util.List;
 {{/hasArray}}
-import java.util.Map;
+{{#hasParser}}
 import java.util.function.BiFunction;
+{{/hasParser}}
 {{#usesPattern}}
 import java.util.regex.Pattern;
 {{/usesPattern}}
@@ -24,8 +28,8 @@ import javax.annotation.Nullable;
 /**
  * The response headers the {{operationId}} operation declares, read in their declared types.
  *
- * <p>Build it from the headers of a raw response with {@link #from(Map)}. A header the response
- * does not carry is {@code null}.
+ * <p>Build it from the headers of a raw response with {@link #from(ApiHttpResponse.ResponseHeaders)}.
+ * A header the response does not carry is {@code null}.
  */
 public final class {{className}} {
 {{#usesDecimal}}
@@ -44,20 +48,25 @@ public final class {{className}} {
     @Nullable private final {{{javaType}}} {{varName}};
 {{/headers}}
 
-    private {{className}}(Map<String, String> headers) {
+    private {{className}}(ApiHttpResponse.ResponseHeaders headers) {
 {{#headers}}
+{{#setCookie}}
+        this.{{varName}} = readLines(headers, "{{wireName}}");
+{{/setCookie}}
+{{^setCookie}}
 {{#isArray}}
         this.{{varName}} = readList(headers, "{{wireName}}", {{#isString}}(name, value) -> value{{/isString}}{{^isString}}{{className}}::{{parser}}{{/isString}});
 {{/isArray}}
 {{^isArray}}
         this.{{varName}} = read(headers, "{{wireName}}", {{#isString}}(name, value) -> value{{/isString}}{{^isString}}{{className}}::{{parser}}{{/isString}});
 {{/isArray}}
+{{/setCookie}}
 {{/headers}}
     }
 
     /**
      * Reads the declared headers from the headers of a raw response, matching the names without
-     * regard to case.
+     * regard to case. A {@code Set-Cookie} row takes every line; every other row takes the value.
      *
      * @param headers the response headers, as {@code ApiResult.headers()} returns them
      * @return the typed headers; a header the response does not carry is {@code null}
@@ -65,7 +74,7 @@ public final class {{className}} {
      * @throws SerializationException if a header value does not parse as its declared type
 {{/usesParsed}}
      */
-    public static {{className}} from(Map<String, String> headers) {
+    public static {{className}} from(ApiHttpResponse.ResponseHeaders headers) {
         return new {{className}}(headers);
     }
 {{#headers}}
@@ -94,28 +103,21 @@ public final class {{className}} {
     }
 {{/headers}}
 
-    @Nullable
-    private static String find(Map<String, String> headers, String name) {
-        for (Map.Entry<String, String> header : headers.entrySet()) {
-            if (header.getKey().equalsIgnoreCase(name)) {
-                return header.getValue();
-            }
-        }
-        return null;
-    }
+{{#hasScalar}}
 
     @Nullable
     private static <T> T read(
-            Map<String, String> headers, String name, BiFunction<String, String, T> parser) {
-        String value = find(headers, name);
+            ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
+        String value = headers.get(name);
         return value == null ? null : parser.apply(name, value);
     }
-{{#hasArray}}
+{{/hasScalar}}
+{{#hasSplitList}}
 
     @Nullable
     private static <T> List<T> readList(
-            Map<String, String> headers, String name, BiFunction<String, String, T> parser) {
-        String value = find(headers, name);
+            ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
+        String value = headers.get(name);
         if (value == null) {
             return null;
         }
@@ -125,7 +127,16 @@ public final class {{className}} {
         }
         return List.copyOf(items);
     }
-{{/hasArray}}
+{{/hasSplitList}}
+{{#hasSetCookie}}
+
+    /** The lines of a repeated header, one item each; {@code null} when the response does not carry it. */
+    @Nullable
+    private static List<String> readLines(ApiHttpResponse.ResponseHeaders headers, String name) {
+        List<String> lines = headers.all(name);
+        return lines.isEmpty() ? null : lines;
+    }
+{{/hasSetCookie}}
 {{#usesParsed}}
 
     private static SerializationException invalid(String name, String kind, String value) {

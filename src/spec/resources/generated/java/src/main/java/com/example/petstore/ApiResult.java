@@ -8,9 +8,6 @@
 
 package com.example.petstore;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
@@ -21,16 +18,18 @@ import javax.annotation.Nullable;
  * @param statusCode the HTTP status code
  * @param data the deserialized response body (null for void responses)
  * @param rawBody the raw response body string (never null; empty for no body)
- * @param headers the response headers (unmodifiable)
+ * @param headers the response headers, every repeated line kept (see {@link
+ *     ApiHttpResponse.ResponseHeaders})
  */
 public record ApiResult<T>(
-    int statusCode, @Nullable T data, String rawBody, Map<String, String> headers) {
+    int statusCode, @Nullable T data, String rawBody, ApiHttpResponse.ResponseHeaders headers) {
 
-  /** Creates an ApiResult with defensively copied headers. */
-  public ApiResult(int statusCode, @Nullable T data, String rawBody, Map<String, String> headers) {
+  /** Creates an ApiResult. */
+  public ApiResult(
+      int statusCode, @Nullable T data, String rawBody, ApiHttpResponse.ResponseHeaders headers) {
     this.statusCode = statusCode;
     this.data = data;
     this.rawBody = rawBody;
-    this.headers = Collections.unmodifiableMap(new HashMap<>(headers));
+    this.headers = headers;
   }
 }

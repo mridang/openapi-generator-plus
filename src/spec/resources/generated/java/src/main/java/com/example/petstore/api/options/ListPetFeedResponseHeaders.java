@@ -1,32 +1,32 @@
 package com.example.petstore.api.options;
 
-import java.util.Map;
+import com.example.petstore.ApiHttpResponse;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 
 /**
  * The response headers the listPetFeed operation declares, read in their declared types.
  *
- * <p>Build it from the headers of a raw response with {@link #from(Map)}. A header the response
- * does not carry is {@code null}.
+ * <p>Build it from the headers of a raw response with {@link
+ * #from(ApiHttpResponse.ResponseHeaders)}. A header the response does not carry is {@code null}.
  */
 public final class ListPetFeedResponseHeaders {
 
   /** The {@code Link} header. */
   @Nullable private final String link;
 
-  private ListPetFeedResponseHeaders(Map<String, String> headers) {
+  private ListPetFeedResponseHeaders(ApiHttpResponse.ResponseHeaders headers) {
     this.link = read(headers, "Link", (name, value) -> value);
   }
 
   /**
    * Reads the declared headers from the headers of a raw response, matching the names without
-   * regard to case.
+   * regard to case. A {@code Set-Cookie} row takes every line; every other row takes the value.
    *
    * @param headers the response headers, as {@code ApiResult.headers()} returns them
    * @return the typed headers; a header the response does not carry is {@code null}
    */
-  public static ListPetFeedResponseHeaders from(Map<String, String> headers) {
+  public static ListPetFeedResponseHeaders from(ApiHttpResponse.ResponseHeaders headers) {
     return new ListPetFeedResponseHeaders(headers);
   }
 
@@ -43,19 +43,9 @@ public final class ListPetFeedResponseHeaders {
   }
 
   @Nullable
-  private static String find(Map<String, String> headers, String name) {
-    for (Map.Entry<String, String> header : headers.entrySet()) {
-      if (header.getKey().equalsIgnoreCase(name)) {
-        return header.getValue();
-      }
-    }
-    return null;
-  }
-
-  @Nullable
   private static <T> T read(
-      Map<String, String> headers, String name, BiFunction<String, String, T> parser) {
-    String value = find(headers, name);
+      ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
+    String value = headers.get(name);
     return value == null ? null : parser.apply(name, value);
   }
 }

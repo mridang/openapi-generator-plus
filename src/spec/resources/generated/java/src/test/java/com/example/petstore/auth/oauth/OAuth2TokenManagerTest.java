@@ -47,7 +47,8 @@ class OAuth2TokenManagerTest {
   }
 
   private ApiClient fakeClient(int statusCode, String responseBody) {
-    return (method, url, headers, body) -> new ApiHttpResponse(statusCode, responseBody, Map.of());
+    return (method, url, headers, body) ->
+        new ApiHttpResponse(statusCode, responseBody, ApiHttpResponse.ResponseHeaders.empty());
   }
 
   @Test
@@ -62,7 +63,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           sent.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         });
     manager.stop();
     manager.stop();
@@ -88,7 +91,9 @@ class OAuth2TokenManagerTest {
             (method, url, headers, body) -> {
               requests.incrementAndGet();
               return new ApiHttpResponse(
-                  200, "{\"access_token\":\"fresh\",\"expires_in\":60}", Map.of());
+                  200,
+                  "{\"access_token\":\"fresh\",\"expires_in\":60}",
+                  ApiHttpResponse.ResponseHeaders.empty());
             },
             clock));
     Map<String, String> params = Map.of("grant_type", "client_credentials");
@@ -160,7 +165,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok1\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok1\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -190,10 +197,14 @@ class OAuth2TokenManagerTest {
           responses.call++;
           if (responses.call == 1) {
             return new ApiHttpResponse(
-                200, "{\"access_token\":\"expired-token\",\"expires_in\":0}", Map.of());
+                200,
+                "{\"access_token\":\"expired-token\",\"expires_in\":0}",
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"fresh-token\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"fresh-token\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -232,7 +243,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           int n = callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok" + n + "\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok" + n + "\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -282,7 +295,9 @@ class OAuth2TokenManagerTest {
             Thread.currentThread().interrupt();
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"shared-tok\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"shared-tok\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -323,7 +338,10 @@ class OAuth2TokenManagerTest {
     ApiClient client =
         (method, url, headers, body) -> {
           captured.putAll(headers);
-          return new ApiHttpResponse(200, "{\"access_token\":\"t\",\"expires_in\":3600}", Map.of());
+          return new ApiHttpResponse(
+              200,
+              "{\"access_token\":\"t\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -377,7 +395,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"short\",\"expires_in\":60}", Map.of());
+              200,
+              "{\"access_token\":\"short\",\"expires_in\":60}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -401,7 +421,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"stale\",\"expires_in\":0}", Map.of());
+              200,
+              "{\"access_token\":\"stale\",\"expires_in\":0}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -426,7 +448,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"short\",\"expires_in\":10}", Map.of());
+              200,
+              "{\"access_token\":\"short\",\"expires_in\":10}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -452,7 +476,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"long\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"long\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -483,7 +509,7 @@ class OAuth2TokenManagerTest {
           return new ApiHttpResponse(
               200,
               "{\"access_token\":\"edge" + n + "\",\"expires_in\":" + expiresIn + "}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -535,8 +561,12 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           int n = calls.incrementAndGet();
           return n == 1
-              ? new ApiHttpResponse(200, "{\"access_token\":\"a1\",\"expires_in\":60}", Map.of())
-              : new ApiHttpResponse(200, "{\"access_token\":\"a2\"}", Map.of());
+              ? new ApiHttpResponse(
+                  200,
+                  "{\"access_token\":\"a1\",\"expires_in\":60}",
+                  ApiHttpResponse.ResponseHeaders.empty())
+              : new ApiHttpResponse(
+                  200, "{\"access_token\":\"a2\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -563,10 +593,12 @@ class OAuth2TokenManagerTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"a1\",\"refresh_token\":\"R\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"a2\",\"refresh_token\":\"R\"}", Map.of());
+              200,
+              "{\"access_token\":\"a2\",\"refresh_token\":\"R\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -599,13 +631,13 @@ class OAuth2TokenManagerTest {
                 200,
                 "{\"access_token\":\"old_access\","
                     + "\"refresh_token\":\"old_refresh\",\"expires_in\":1}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           // Refresh response: empty refresh_token MUST NOT clobber the cached one.
           return new ApiHttpResponse(
               200,
               "{\"access_token\":\"new_access\",\"expires_in\":3600,\"refresh_token\":\"\"}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -639,7 +671,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"str-tok\",\"expires_in\":\"3600\"}", Map.of());
+              200,
+              "{\"access_token\":\"str-tok\",\"expires_in\":\"3600\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -666,7 +700,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           int n = callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"exp" + n + "\",\"expires_in\":\"1e3\"}", Map.of());
+              200,
+              "{\"access_token\":\"exp" + n + "\",\"expires_in\":\"1e3\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -695,7 +731,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           int n = callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"sfx" + n + "\",\"expires_in\":\"3600d\"}", Map.of());
+              200,
+              "{\"access_token\":\"sfx" + n + "\",\"expires_in\":\"3600d\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -719,7 +757,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"nl-tok\",\"expires_in\":\"3600\\n\"}", Map.of());
+              200,
+              "{\"access_token\":\"nl-tok\",\"expires_in\":\"3600\\n\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -798,7 +838,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"flt-tok\",\"expires_in\":3600.5}", Map.of());
+              200,
+              "{\"access_token\":\"flt-tok\",\"expires_in\":3600.5}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -837,7 +879,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"huge\",\"expires_in\":" + expiresIn + "}", Map.of());
+              200,
+              "{\"access_token\":\"huge\",\"expires_in\":" + expiresIn + "}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -861,7 +905,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           int n = callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"inf" + n + "\",\"expires_in\":\"Infinity\"}", Map.of());
+              200,
+              "{\"access_token\":\"inf" + n + "\",\"expires_in\":\"Infinity\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -888,7 +934,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           int n = callCount.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"neg" + n + "\",\"expires_in\":-1}", Map.of());
+              200,
+              "{\"access_token\":\"neg" + n + "\",\"expires_in\":-1}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -1061,7 +1109,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           bodies.add(String.valueOf(body));
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1107,10 +1157,12 @@ class OAuth2TokenManagerTest {
                 200,
                 "{\"access_token\":\"old-access\","
                     + "\"refresh_token\":\"old-refresh\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"new-access\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"new-access\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1152,10 +1204,12 @@ class OAuth2TokenManagerTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"a1\",\"refresh_token\":\"R\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"a2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"a2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1192,9 +1246,10 @@ class OAuth2TokenManagerTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"a1\",\"refresh_token\":\"R\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
-          return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+          return new ApiHttpResponse(
+              400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1226,7 +1281,7 @@ class OAuth2TokenManagerTest {
                   + bodies.size()
                   + "\",\"refresh_token\":\"R\","
                   + "\"expires_in\":3600}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1255,9 +1310,10 @@ class OAuth2TokenManagerTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"a1\",\"refresh_token\":\"R\",\"expires_in\":3600}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
-          return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+          return new ApiHttpResponse(
+              400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1292,11 +1348,15 @@ class OAuth2TokenManagerTest {
                     200,
                     "{\"access_token\":\"old-access\","
                         + "\"refresh_token\":\"old-refresh\",\"expires_in\":0}",
-                    Map.of());
-            case 2 -> new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+                    ApiHttpResponse.ResponseHeaders.empty());
+            case 2 ->
+                new ApiHttpResponse(
+                    400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
             default ->
                 new ApiHttpResponse(
-                    200, "{\"access_token\":\"fresh-access\",\"expires_in\":3600}", Map.of());
+                    200,
+                    "{\"access_token\":\"fresh-access\",\"expires_in\":3600}",
+                    ApiHttpResponse.ResponseHeaders.empty());
           };
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -1330,7 +1390,7 @@ class OAuth2TokenManagerTest {
                 200,
                 "{\"access_token\":\"old-access\","
                     + "\"refresh_token\":\"old-refresh\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           throw new java.util.concurrent.CancellationException("cancelled");
         };
@@ -1355,7 +1415,8 @@ class OAuth2TokenManagerTest {
     ApiClient client =
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
-          return new ApiHttpResponse(200, "{\"access_token\":\"no-expiry\"}", Map.of());
+          return new ApiHttpResponse(
+              200, "{\"access_token\":\"no-expiry\"}", ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1386,7 +1447,9 @@ class OAuth2TokenManagerTest {
             // Must NOT be called: the manager must use the 5-arg overload.
             seenFlag.set(false);
             return new ApiHttpResponse(
-                200, "{\"access_token\":\"t\",\"expires_in\":3600}", Map.of());
+                200,
+                "{\"access_token\":\"t\",\"expires_in\":3600}",
+                ApiHttpResponse.ResponseHeaders.empty());
           }
 
           @Override
@@ -1398,7 +1461,9 @@ class OAuth2TokenManagerTest {
               boolean noRedirect) {
             seenFlag.set(noRedirect);
             return new ApiHttpResponse(
-                200, "{\"access_token\":\"t\",\"expires_in\":3600}", Map.of());
+                200,
+                "{\"access_token\":\"t\",\"expires_in\":3600}",
+                ApiHttpResponse.ResponseHeaders.empty());
           }
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -1439,7 +1504,10 @@ class OAuth2TokenManagerTest {
               @Nullable Object body,
               boolean noRedirect) {
             return new ApiHttpResponse(
-                status, "", Map.of("location", "https://attacker.example/take"));
+                status,
+                "",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("location", java.util.List.of("https://attacker.example/take"))));
           }
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -1475,7 +1543,9 @@ class OAuth2TokenManagerTest {
             Thread.currentThread().interrupt();
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok" + n + "\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok" + n + "\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1521,7 +1591,7 @@ class OAuth2TokenManagerTest {
     manager.setApiClient(
         (method, url, headers, body) -> {
           calls.incrementAndGet();
-          return new ApiHttpResponse(200, "{}", Map.of());
+          return new ApiHttpResponse(200, "{}", ApiHttpResponse.ResponseHeaders.empty());
         });
 
     manager.invalidateAccessToken();
@@ -1564,7 +1634,9 @@ class OAuth2TokenManagerTest {
         (method, url, headers, body) -> {
           sent.set(String.valueOf(body));
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         });
 
     manager.getAccessToken(TOKEN_URL, Map.of("q", "a b~-._*!/"));
@@ -1591,15 +1663,16 @@ class OAuth2TokenManagerTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           if (responses.call == 2) {
-            return new ApiHttpResponse(401, "{\"error\":\"invalid_grant\"}", Map.of());
+            return new ApiHttpResponse(
+                401, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
               400,
               "{\"error\":\"invalid_client\",\"error_description\":\"fallback rejected\"}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1717,13 +1790,16 @@ class OAuth2TokenManagerTest {
               return new ApiHttpResponse(
                   200,
                   "{\"access_token\":\"first\",\"expires_in\":0,\"refresh_token\":\"r1\"}",
-                  Map.of());
+                  ApiHttpResponse.ResponseHeaders.empty());
             }
             if (n == 2) {
-              return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+              return new ApiHttpResponse(
+                  400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
             }
             return new ApiHttpResponse(
-                200, "{\"access_token\":\"fallback\",\"expires_in\":3600}", Map.of());
+                200,
+                "{\"access_token\":\"fallback\",\"expires_in\":3600}",
+                ApiHttpResponse.ResponseHeaders.empty());
           };
       OAuth2TokenManager manager = new OAuth2TokenManager();
       manager.setApiClient(client);
@@ -1747,13 +1823,16 @@ class OAuth2TokenManagerTest {
               return new ApiHttpResponse(
                   200,
                   "{\"access_token\":\"first\",\"expires_in\":0,\"refresh_token\":\"r1\"}",
-                  Map.of());
+                  ApiHttpResponse.ResponseHeaders.empty());
             }
             if (n == 2) {
-              return new ApiHttpResponse(200, "not json at all", Map.of());
+              return new ApiHttpResponse(
+                  200, "not json at all", ApiHttpResponse.ResponseHeaders.empty());
             }
             return new ApiHttpResponse(
-                200, "{\"access_token\":\"fallback\",\"expires_in\":3600}", Map.of());
+                200,
+                "{\"access_token\":\"fallback\",\"expires_in\":3600}",
+                ApiHttpResponse.ResponseHeaders.empty());
           };
       OAuth2TokenManager manager = new OAuth2TokenManager();
       manager.setApiClient(client);
@@ -1782,10 +1861,12 @@ class OAuth2TokenManagerTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"first\",\"expires_in\":0,\"refresh_token\":\"r1\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"refreshed\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"refreshed\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1827,7 +1908,10 @@ class OAuth2TokenManagerTest {
     ApiClient client =
         (method, url, headers, body) -> {
           callCount.incrementAndGet();
-          return new ApiHttpResponse(503, "{\"error\":\"temporarily_unavailable\"}", Map.of());
+          return new ApiHttpResponse(
+              503,
+              "{\"error\":\"temporarily_unavailable\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(client);
@@ -1853,7 +1937,7 @@ class OAuth2TokenManagerTest {
   }
 
   private static ApiHttpResponse answer(int status, String body) {
-    return new ApiHttpResponse(status, body, Map.of());
+    return new ApiHttpResponse(status, body, ApiHttpResponse.ResponseHeaders.empty());
   }
 
   /**

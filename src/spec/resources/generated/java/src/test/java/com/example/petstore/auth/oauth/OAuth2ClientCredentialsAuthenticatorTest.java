@@ -46,7 +46,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -68,7 +70,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -91,7 +95,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -113,7 +119,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -136,7 +144,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedUrl.set(url);
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     MachineAuthClientCredentialsAuthenticator auth =
         new MachineAuthClientCredentialsAuthenticator(
@@ -159,7 +169,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
           capturedUrl.set(url);
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     MachineAuthClientCredentialsAuthenticator auth =
@@ -187,7 +199,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
           capturedBody.set(body != null ? body.toString() : "");
           capturedHeaders.set(headers);
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator bodyAuth =
@@ -235,7 +249,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2ClientCredentialsAuthenticator auth =
         new OAuth2ClientCredentialsAuthenticator(
@@ -258,7 +274,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
-                200, "{\"access_token\":\"tok-abc\",\"expires_in\":3600}", Map.of());
+                200,
+                "{\"access_token\":\"tok-abc\",\"expires_in\":3600}",
+                ApiHttpResponse.ResponseHeaders.empty());
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -277,7 +295,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedUrl.set(url);
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -307,7 +327,8 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     // unauthenticated and produce a confusing downstream 401.
     ApiClient client =
         (method, url, headers, body) ->
-            new ApiHttpResponse(401, "{\"error\":\"invalid_client\"}", Map.of());
+            new ApiHttpResponse(
+                401, "{\"error\":\"invalid_client\"}", ApiHttpResponse.ResponseHeaders.empty());
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -328,7 +349,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           calls.incrementAndGet();
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"cached-cc-token\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"cached-cc-token\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -356,7 +379,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedHeaders.set(headers);
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator auth =
@@ -427,7 +452,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
             new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"at" + posts.incrementAndGet() + "\",\"expires_in\":3600}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
@@ -450,7 +475,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         (method, url, headers, body) -> {
           captured.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         });
     auth.getAuthHeaders();
     return java.util.Objects.requireNonNull(captured.get());
@@ -526,7 +553,9 @@ class OAuth2ClientCredentialsAuthenticatorTest {
           capturedUrl.set(url);
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -548,7 +577,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
             new ApiHttpResponse(
                 401,
                 "{\"error\":\"invalid_client\",\"error_description\":\"bad secret\"}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 

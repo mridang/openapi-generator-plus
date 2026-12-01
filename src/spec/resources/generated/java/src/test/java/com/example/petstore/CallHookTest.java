@@ -45,7 +45,7 @@ class CallHookTest {
 
       CallObserver observer = chained.start(INFO, new HashMap<>());
       assertNotNull(observer);
-      observer.finish(new CallOutcome(200, Map.of(), null));
+      observer.finish(new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
 
       assertEquals(List.of("start a", "start b", "finish b", "finish a"), events);
     }
@@ -56,7 +56,7 @@ class CallHookTest {
       CallObserver observer =
           CallHook.chain(silent, recording("a", events), silent).start(INFO, new HashMap<>());
       assertNotNull(observer);
-      observer.finish(new CallOutcome(200, Map.of(), null));
+      observer.finish(new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
       assertEquals(List.of("start a", "finish a"), events);
       assertNull(CallHook.chain(silent).start(INFO, new HashMap<>()));
     }
