@@ -268,4 +268,5 @@ class PetstoreClient\Models\WetFood implements Ds\Hashable, Stringable | models 
 final class PetstoreClient\ByteStream implements Psr\Http\Message\StreamInterface, Stringable | ByteStream is a PSR-7 stream so it plugs into any PSR-7 consumer; the PSR-18 transport seam takes the caller's own PSR-18 client and PSR-17 factories by design
 final class PetstoreClient\SystemClock implements Psr\Clock\ClockInterface | the injectable clock (D232) is the PSR-20 ClockInterface, the standard PHP clock contract
 final readonly class PetstoreClient\Models\GeoPoint implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+final readonly class PetstoreClient\Models\LetterRoute implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 ||||||| 946e13f24

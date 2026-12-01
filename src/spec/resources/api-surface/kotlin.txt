@@ -1930,15 +1930,28 @@ com/example/petstore/models/Ledger: public static final field Companion Lcom/exa
 com/example/petstore/models/Letter$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Letter: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Letter: public final fun component2 ()Ljava/lang/Integer;
-com/example/petstore/models/Letter: public final fun copy (Ljava/lang/String;Ljava/lang/Integer;)Lcom/example/petstore/models/Letter;
+com/example/petstore/models/Letter: public final fun component3 ()Lcom/example/petstore/models/LetterRoute;
+com/example/petstore/models/Letter: public final fun copy (Ljava/lang/String;Ljava/lang/Integer;Lcom/example/petstore/models/LetterRoute;)Lcom/example/petstore/models/Letter;
 com/example/petstore/models/Letter: public final fun getKind ()Ljava/lang/String;
 com/example/petstore/models/Letter: public final fun getPages ()Ljava/lang/Integer;
+com/example/petstore/models/Letter: public final fun getRoute ()Lcom/example/petstore/models/LetterRoute;
 com/example/petstore/models/Letter: public fun <init> ()V
-com/example/petstore/models/Letter: public fun <init> (Ljava/lang/String;Ljava/lang/Integer;)V
+com/example/petstore/models/Letter: public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lcom/example/petstore/models/LetterRoute;)V
 com/example/petstore/models/Letter: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Letter: public fun hashCode ()I
 com/example/petstore/models/Letter: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Letter: public static final field Companion Lcom/example/petstore/models/Letter$Companion;
+com/example/petstore/models/LetterRoute$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/LetterRoute: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/LetterRoute: public final fun component2 ()I
+com/example/petstore/models/LetterRoute: public final fun copy (Ljava/lang/String;I)Lcom/example/petstore/models/LetterRoute;
+com/example/petstore/models/LetterRoute: public final fun getItem0 ()Ljava/lang/String;
+com/example/petstore/models/LetterRoute: public final fun getItem1 ()I
+com/example/petstore/models/LetterRoute: public fun <init> (Ljava/lang/String;I)V
+com/example/petstore/models/LetterRoute: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/LetterRoute: public fun hashCode ()I
+com/example/petstore/models/LetterRoute: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/LetterRoute: public static final field Companion Lcom/example/petstore/models/LetterRoute$Companion;
 com/example/petstore/models/Medication$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Medication: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Medication: public final fun component2 ()Ljava/lang/String;
@@ -3156,6 +3169,8 @@ public final class com/example/petstore/models/Ledger
 public final class com/example/petstore/models/Ledger$Companion
 public final class com/example/petstore/models/Letter
 public final class com/example/petstore/models/Letter$Companion
+public final class com/example/petstore/models/LetterRoute
+public final class com/example/petstore/models/LetterRoute$Companion
 public final class com/example/petstore/models/Medication
 public final class com/example/petstore/models/Medication$Companion
 public final class com/example/petstore/models/MemberNotFound

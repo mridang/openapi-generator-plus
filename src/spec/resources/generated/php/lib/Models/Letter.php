@@ -30,6 +30,9 @@ class Letter implements \Ds\Hashable, \Stringable
     #[SerializedName('pages')]
     public readonly ?int $pages;
 
+    #[SerializedName('route')]
+    public readonly ?\PetstoreClient\Models\LetterRoute $route;
+
     #[SerializedName('kind')]
     public readonly string $kind;
 
@@ -37,9 +40,11 @@ class Letter implements \Ds\Hashable, \Stringable
      */
     public function __construct(
         ?int $pages = null,
+        ?\PetstoreClient\Models\LetterRoute $route = null,
         string $kind = 'letter',
     ) {
         $this->pages = $pages;
+        $this->route = $route;
         $this->kind = $kind;
     }
 
@@ -50,6 +55,19 @@ class Letter implements \Ds\Hashable, \Stringable
     {
         return new self(
             pages: $pages,
+            route: $this->route,
+            kind: $this->kind,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with route replaced. This model is not changed.
+     */
+    public function withRoute(?\PetstoreClient\Models\LetterRoute $route): self
+    {
+        return new self(
+            pages: $this->pages,
+            route: $route,
             kind: $this->kind,
         );
     }
@@ -61,6 +79,7 @@ class Letter implements \Ds\Hashable, \Stringable
     {
         return new self(
             pages: $this->pages,
+            route: $this->route,
             kind: $kind,
         );
     }

@@ -5945,6 +5945,32 @@ func TestObjectSerializer_AGeoPointTupleRefusesAnArrayThatIsNotExactlyThreeEleme
 	}
 }
 
+// A tuple declared inline in a property keeps its element order and round trips.
+// bhv: serializationobject012
+func TestObjectSerializer_AnInlineTupleInAPropertyKeepsItsOrderAndRoundTrips(t *testing.T) {
+	t.Parallel()
+	var letter models.Letter
+	if err := json.Unmarshal([]byte(`{"kind":"letter","route":["depot",3]}`), &letter); err != nil {
+		t.Fatalf("unexpected decode error: %v", err)
+	}
+	if letter.Route == nil {
+		t.Fatalf("expected the route tuple to be read")
+	}
+	if letter.Route.V0 != "depot" {
+		t.Errorf("expected route item 0 to be \"depot\", got %q", letter.Route.V0)
+	}
+	if letter.Route.V1 != 3 {
+		t.Errorf("expected route item 1 to be 3, got %d", letter.Route.V1)
+	}
+	data, err := json.Marshal(letter)
+	if err != nil {
+		t.Fatalf("unexpected encode error: %v", err)
+	}
+	if !strings.Contains(string(data), `"route":["depot",3]`) {
+		t.Fatalf("expected the route written as [\"depot\",3], got %s", data)
+	}
+}
+
 // D220: every model, filled with random schema-valid values from a seeded faker
 // (gofakeit), encodes to JSON and decodes back to a value equal to the first
 // decode. The schemas come from the generator as one base64 JSON document.

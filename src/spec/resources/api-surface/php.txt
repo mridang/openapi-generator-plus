@@ -1598,14 +1598,24 @@ PetstoreClient\Models\Ledger::public function withEntryIds(?Ds\Vector $entryIds)
 PetstoreClient\Models\Ledger::public readonly ?Ds\Vector $entryIds [doc Ds\Vector<int>|null]
 PetstoreClient\Models\Ledger::public readonly int $entryId
 PetstoreClient\Models\Letter::protected const INT32_PROPERTIES = [ 0 => 'pages']
-PetstoreClient\Models\Letter::public function __construct(?int $pages = NULL, string $kind = 'letter')
+PetstoreClient\Models\Letter::public function __construct(?int $pages = NULL, ?PetstoreClient\Models\LetterRoute $route = NULL, string $kind = 'letter')
 PetstoreClient\Models\Letter::public function __toString(): string
 PetstoreClient\Models\Letter::public function equals(mixed $other): bool
 PetstoreClient\Models\Letter::public function hash(): mixed
 PetstoreClient\Models\Letter::public function withKind(string $kind): PetstoreClient\Models\Letter
 PetstoreClient\Models\Letter::public function withPages(?int $pages): PetstoreClient\Models\Letter
+PetstoreClient\Models\Letter::public function withRoute(?PetstoreClient\Models\LetterRoute $route): PetstoreClient\Models\Letter
+PetstoreClient\Models\Letter::public readonly ?PetstoreClient\Models\LetterRoute $route
 PetstoreClient\Models\Letter::public readonly ?int $pages
 PetstoreClient\Models\Letter::public readonly string $kind
+PetstoreClient\Models\LetterRoute::public const ELEMENT_TYPES = [ 0 => 'string', 1 => 'int']
+PetstoreClient\Models\LetterRoute::public function __construct(promoted string $item0, promoted int $item1)
+PetstoreClient\Models\LetterRoute::public function equals(mixed $other): bool
+PetstoreClient\Models\LetterRoute::public function hash(): mixed
+PetstoreClient\Models\LetterRoute::public function toArray(): array [doc return list]
+PetstoreClient\Models\LetterRoute::public readonly int $item1
+PetstoreClient\Models\LetterRoute::public readonly string $item0
+PetstoreClient\Models\LetterRoute::public static function fromArray(array $data): PetstoreClient\Models\LetterRoute [doc $data: array; throws InvalidArgumentException]
 PetstoreClient\Models\Medication::public function __construct(string $drugName, ?string $dosage = NULL, ?string $notes = NULL)
 PetstoreClient\Models\Medication::public function __toString(): string
 PetstoreClient\Models\Medication::public function equals(mixed $other): bool
@@ -2709,6 +2719,7 @@ final readonly class PetstoreClient\Auth\OAuth\DeviceAuthorization
 final readonly class PetstoreClient\CallInfo
 final readonly class PetstoreClient\CallOutcome
 final readonly class PetstoreClient\Models\GeoPoint implements Ds\Hashable
+final readonly class PetstoreClient\Models\LetterRoute implements Ds\Hashable
 final readonly class PetstoreClient\WireFormat
 interface PetstoreClient\ApiClient
 interface PetstoreClient\Api\PetApiInterface

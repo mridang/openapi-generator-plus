@@ -125,10 +125,19 @@ require '{{modulePath}}/auth/oauth/openid_connect_authenticator'
 {{/hasOpenIdConnect}}
 require '{{modulePath}}/{{clientClassFile}}'
 
-# Models
+# Models: tuples first, because a model's class body names the tuples it holds.
 {{#models}}
 {{#model}}
+{{#vendorExtensions.isTuple}}
 require '{{modulePath}}/models/{{{classFilename}}}'
+{{/vendorExtensions.isTuple}}
+{{/model}}
+{{/models}}
+{{#models}}
+{{#model}}
+{{^vendorExtensions.isTuple}}
+require '{{modulePath}}/models/{{{classFilename}}}'
+{{/vendorExtensions.isTuple}}
 {{/model}}
 {{/models}}
 

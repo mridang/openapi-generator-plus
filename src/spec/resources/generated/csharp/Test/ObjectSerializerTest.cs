@@ -53,6 +53,39 @@ public static class ObjectSerializerTest
         }
     }
 
+    public class LetterRouteTupleTests
+    {
+        [Fact(
+            DisplayName = "a LetterRoute tuple round-trips through a JSON array of its elements in index order"
+        )]
+        [Trait("bhv", "serializationobject012")]
+        public void LetterRouteTupleRoundTripsThroughAJsonArrayOfItsElementsInIndexOrder()
+        {
+            var serializer = new ObjectSerializer();
+            (string, int) original = ("sample", 7);
+
+            var decoded = serializer.Deserialize<(string, int)>(serializer.Serialize(original));
+
+            Assert.Equal(original, decoded);
+        }
+
+        [Fact(
+            DisplayName = "a LetterRoute tuple rejects a JSON array whose length is not its element count"
+        )]
+        [Trait("bhv", "serializationobject012")]
+        public void LetterRouteTupleRejectsAJsonArrayWhoseLengthIsNotItsElementCount()
+        {
+            var serializer = new ObjectSerializer();
+
+            Assert.Throws<SerializationException>(() =>
+                serializer.Deserialize<(string, int)>("[]")
+            );
+            Assert.Throws<SerializationException>(() =>
+                serializer.Deserialize<(string, int)>("[null,null,null]")
+            );
+        }
+    }
+
     public class StringifyTests
     {
         [Fact(
@@ -4042,6 +4075,25 @@ public static class ObjectSerializerTest
             Assert.Contains(
                 "\"location\":[1.5,2,\"hq\"]",
                 _serializer.Serialize(pet),
+                StringComparison.Ordinal
+            );
+        }
+
+        [Fact(
+            DisplayName = "a tuple declared inline in a property keeps its order and round trips"
+        )]
+        [Trait("bhv", "serializationobject012")]
+        public void ATupleDeclaredInlineInAPropertyKeepsItsOrderAndRoundTrips()
+        {
+            Letter? letter = _serializer.Deserialize<Letter>(
+                "{\"kind\":\"letter\",\"route\":[\"depot\",3]}"
+            );
+
+            Assert.Equal("depot", letter!.Route!.Value.Item1);
+            Assert.Equal(3, letter.Route.Value.Item2);
+            Assert.Contains(
+                "\"route\":[\"depot\",3]",
+                _serializer.Serialize(letter),
                 StringComparison.Ordinal
             );
         }

@@ -123,6 +123,7 @@ export 'src/models/freeform.dart';
 export 'src/models/geo_point.dart';
 export 'src/models/ledger.dart';
 export 'src/models/letter.dart';
+export 'src/models/letter_route.dart';
 export 'src/models/medication.dart';
 export 'src/models/member_not_found.dart';
 export 'src/models/memo.dart';

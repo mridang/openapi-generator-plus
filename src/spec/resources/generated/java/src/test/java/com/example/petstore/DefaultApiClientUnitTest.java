@@ -5982,7 +5982,7 @@ class DefaultApiClientUnitTest {
         "/slow",
         exchange -> {
           try {
-            Thread.sleep(300);
+            Thread.sleep(500);
           } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
           }
@@ -5994,7 +5994,7 @@ class DefaultApiClientUnitTest {
     slow.start();
     try {
       DefaultApiClient client =
-          new DefaultApiClient(TransportOptions.builder().timeout(100).maxRetries(0).build());
+          new DefaultApiClient(TransportOptions.builder().timeout(200).maxRetries(0).build());
       ApiHttpResponse response =
           client.sendRequest(
               "GET",

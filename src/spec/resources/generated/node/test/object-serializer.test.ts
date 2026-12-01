@@ -4322,6 +4322,20 @@ describe("toBinary", () => {
       ]);
     });
 
+    // bhv: serializationobject012
+    test("a tuple declared inline in a property keeps its order and round trips", () => {
+      const letter = ObjectSerializer.deserialize(
+        { kind: "letter", route: ["depot", 3] },
+        Letter,
+      )!;
+
+      expect(letter.route![0]).toBe("depot");
+      expect(letter.route![1]).toBe(3);
+      expect(ObjectSerializer.serialize(letter)).toContain(
+        '"route":["depot",3]',
+      );
+    });
+
     // bhv: models700
     test("an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged", () => {
       const text = ObjectSerializer.deserialize(

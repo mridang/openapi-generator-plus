@@ -22,6 +22,7 @@ class Letter(ApiModel):
     pages: Optional[StrictInt] = Field(
         default=None, alias="pages", ge=-2147483648, le=2147483647
     )
+    route: Optional[LetterRoute] = Field(default=None, alias="route")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -36,5 +37,7 @@ class Letter(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+from petstore_client.models.letter_route import LetterRoute
 
 Letter.model_rebuild(raise_errors=False)

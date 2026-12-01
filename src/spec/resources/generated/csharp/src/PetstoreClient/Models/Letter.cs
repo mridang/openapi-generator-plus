@@ -18,6 +18,9 @@ public record Letter : Parcel
     [JsonPropertyName("pages")]
     public int? Pages { get; init; }
 
+    [JsonPropertyName("route")]
+    public (string, int)? Route { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Letter? other)
     {
@@ -26,6 +29,7 @@ public record Letter : Parcel
                 ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Kind, other.Kind)
                     && EqualityComparer<int?>.Default.Equals(this.Pages, other.Pages)
+                    && EqualityComparer<(string, int)?>.Default.Equals(this.Route, other.Route)
             );
     }
 
@@ -34,6 +38,7 @@ public record Letter : Parcel
         HashCode hash = default;
         hash.Add(this.Kind);
         hash.Add(this.Pages);
+        hash.Add(this.Route);
         return hash.ToHashCode();
     }
 
@@ -44,6 +49,7 @@ public record Letter : Parcel
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
         sb.Append(", Pages=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Pages));
+        sb.Append(", Route=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Route));
         sb.Append('}');
         return sb.ToString();
     }

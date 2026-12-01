@@ -1497,6 +1497,19 @@ import Testing
     #expect(try ObjectSerializer.serialize(value).contains("\"location\":[1.5,2,\"x\"]"))
   }
 
+  /* A tuple declared inline in a property is hoisted to a named tuple model and keeps its order. */
+  // bhv: serializationobject012
+  @Test("a tuple declared inline in a property keeps its order and round trips")
+  func testATupleDeclaredInlineInAPropertyKeepsItsOrderAndRoundTrips() throws {
+    let json = "{\"kind\":\"letter\",\"route\":[\"depot\",3]}"
+    let decoded = try ObjectSerializer.deserialize(json, as: Letter.self)
+    let route = try #require(decoded?.route)
+    #expect(route.0 == "depot")
+    #expect(route.1 == 3)
+    let value = try #require(decoded)
+    #expect(try ObjectSerializer.serialize(value).contains("\"route\":[\"depot\",3]"))
+  }
+
   /* An OAS 3.1 type array of scalars is a union of its types (#98). */
   // bhv: models700
   @Test(

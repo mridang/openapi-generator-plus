@@ -2154,6 +2154,20 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("serializationobject012")
+        @DisplayName("a tuple declared inline in a property keeps its order and round trips")
+        fun inlineTupleInPropertyKeepsItsOrderAndRoundTrips() {
+            val decoded =
+                serializer.deserialize<{{modelPackage}}.Letter>(
+                    "{\"kind\":\"letter\",\"route\":[\"depot\",3]}",
+                )
+            assertNotNull(decoded)
+            assertEquals("depot", decoded!!.route!!.item0)
+            assertEquals(3, decoded.route!!.item1)
+            assertTrue(serializer.serialize(decoded).contains("\"route\":[\"depot\",3]"))
+        }
+
+        @Test
         @Tag("models700")
         @DisplayName("an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged")
         fun scalarTypeArrayDecodesEachType() {

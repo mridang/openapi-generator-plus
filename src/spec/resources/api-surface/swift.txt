@@ -1272,12 +1272,15 @@ PetstoreClient.Letter: conforms to Swift.Equatable
 PetstoreClient.Letter: conforms to Swift.Hashable
 PetstoreClient.Letter: conforms to Swift.Sendable
 PetstoreClient.Letter: conforms to Swift.SendableMetatype
-PetstoreClient.Letter: func copy(kind: String? = nil, pages: Int?? = .none) -> Letter
+PetstoreClient.Letter: func copy(kind: String? = nil, pages: Int?? = .none, route: LetterRoute?? = .none) -> Letter
 PetstoreClient.Letter: func encode(to: any Encoder) throws
+PetstoreClient.Letter: func hash(into: inout Hasher)
 PetstoreClient.Letter: init(from: any Decoder) throws
-PetstoreClient.Letter: init(kind: String = "letter", pages: Int? = nil)
+PetstoreClient.Letter: init(kind: String = "letter", pages: Int? = nil, route: LetterRoute? = nil)
 PetstoreClient.Letter: let kind: String
 PetstoreClient.Letter: let pages: Int?
+PetstoreClient.Letter: let route: LetterRoute?
+PetstoreClient.Letter: static func == (: Letter,: Letter) -> Bool
 PetstoreClient.ListNativeAmountsOptions: conforms to Swift.Sendable
 PetstoreClient.ListNativeAmountsOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListNativeAmountsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -3890,3 +3893,4 @@ PetstoreClient: struct WatchOrdersOptions
 PetstoreClient: struct WetFood
 PetstoreClient: typealias ErrorFactory = (Int, [String: String]?, String, String?, String?) -> ApiError
 PetstoreClient: typealias GeoPoint = (Double, Double, String)
+PetstoreClient: typealias LetterRoute = (String, Int)

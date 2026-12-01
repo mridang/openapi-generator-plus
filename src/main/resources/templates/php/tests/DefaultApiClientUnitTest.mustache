@@ -3856,6 +3856,27 @@ test('the header deadline of a streamed call ends it once the injected clock pas
     expect($sent)->toBe(1);
 })->group('clock006');
 
+test('a stalled streamed body fails once the injected clock passes its idle timeout', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        reply($socket, 200, 'Transfer-Encoding: chunked');
+        chunk($socket, 'ab');
+        awaitRelease();
+        PHP);
+    $clock = new FakeClock(1000.0);
+    $options = TransportOptions::builder()
+        ->clock($clock)
+        ->sleeper(new FakeSleeper($clock, new \ArrayObject()))
+        ->idleTimeout(2000)
+        ->build();
+    $client = new DefaultApiClient($options);
+    $stream = $client->sendStreaming('GET', $server->url('/items/blob'), [], null);
+    expect($stream->read(2))->toBe('ab');
+
+    expect(fn (): string => $stream->read(1))->toThrow(NetworkTimeoutException::class);
+    expect($clock->now()->getTimestamp())->toBeGreaterThanOrEqual(1002);
+    expect($server->hits())->toBe(1);
+})->group('clock004');
+
 test('a request with a body fails with status 307 when a redirect downgrades https to http', function (): void {
     /* Gap 3.3 / T-D2: a 307 from an HTTPS origin pointing at an HTTP URL
      * must NOT replay the body in plaintext. The downgrade is refused by
