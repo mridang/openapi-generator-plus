@@ -60,7 +60,7 @@ func (h *GetMemoResponseHeaders) XExpiresAt() *models.DateTime {
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func NewGetMemoResponseHeadersFrom(headers ResponseHeaders) (*GetMemoResponseHeaders, error) {
+func NewGetMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*GetMemoResponseHeaders, error) {
 	result := &GetMemoResponseHeaders{}
 	if lines := headers.Values("x-revision"); lines != nil {
 		raw := headers.Get("x-revision")

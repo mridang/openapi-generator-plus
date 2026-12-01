@@ -2,6 +2,10 @@
 
 package options
 
+import (
+	pkgerrors "petstore/pkg/errors"
+)
+
 // ListPetFeedResponseHeaders holds the headers a successful ListPetFeed response
 // declares, each read in its declared type. Build it with
 // NewListPetFeedResponseHeadersFrom from the headers of the raw response
@@ -25,7 +29,7 @@ func (h *ListPetFeedResponseHeaders) Link() *string {
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func NewListPetFeedResponseHeadersFrom(headers ResponseHeaders) (*ListPetFeedResponseHeaders, error) {
+func NewListPetFeedResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*ListPetFeedResponseHeaders, error) {
 	result := &ListPetFeedResponseHeaders{}
 	if lines := headers.Values("link"); lines != nil {
 		raw := headers.Get("link")

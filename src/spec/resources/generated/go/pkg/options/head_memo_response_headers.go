@@ -32,7 +32,7 @@ func (h *HeadMemoResponseHeaders) XRevision() *int32 {
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func NewHeadMemoResponseHeadersFrom(headers ResponseHeaders) (*HeadMemoResponseHeaders, error) {
+func NewHeadMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*HeadMemoResponseHeaders, error) {
 	result := &HeadMemoResponseHeaders{}
 	if lines := headers.Values("x-revision"); lines != nil {
 		raw := headers.Get("x-revision")

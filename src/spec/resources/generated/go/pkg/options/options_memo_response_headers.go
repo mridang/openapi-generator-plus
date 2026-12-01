@@ -2,6 +2,10 @@
 
 package options
 
+import (
+	pkgerrors "petstore/pkg/errors"
+)
+
 // OptionsMemoResponseHeaders holds the headers a successful OptionsMemo response
 // declares, each read in its declared type. Build it with
 // NewOptionsMemoResponseHeadersFrom from the headers of the raw response
@@ -23,7 +27,7 @@ func (h *OptionsMemoResponseHeaders) Allow() *string {
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func NewOptionsMemoResponseHeadersFrom(headers ResponseHeaders) (*OptionsMemoResponseHeaders, error) {
+func NewOptionsMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*OptionsMemoResponseHeaders, error) {
 	result := &OptionsMemoResponseHeaders{}
 	if lines := headers.Values("allow"); lines != nil {
 		raw := headers.Get("allow")

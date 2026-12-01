@@ -10,10 +10,8 @@ import (
 	"strconv"
 {{/hasNumericHeaders}}
 	"strings"
-{{#hasParsedHeaders}}
 
 	pkgerrors "{{moduleName}}/pkg/errors"
-{{/hasParsedHeaders}}
 {{#hasDateTimeHeaders}}
 	"{{moduleName}}/pkg/models"
 {{/hasDateTimeHeaders}}
@@ -52,7 +50,7 @@ func (h *{{className}}) {{goGetterName}}() {{goFieldType}} {
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func New{{className}}From(headers ResponseHeaders) (*{{className}}, error) {
+func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, error) {
 	result := &{{className}}{}
 {{#rows}}
 	if lines := headers.Values("{{goLookupName}}"); lines != nil {
