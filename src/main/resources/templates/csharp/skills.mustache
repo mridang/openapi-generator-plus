@@ -18,6 +18,15 @@ using {{packageName}};
 
 All authentication is handled via `IAuthenticator` implementations passed to the client constructor.
 
+{{#hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/securitySchemeDescriptions}}
+
+{{/hasSecuritySchemeDescriptions}}
+
 ### Bearer Token
 
 ```csharp statements

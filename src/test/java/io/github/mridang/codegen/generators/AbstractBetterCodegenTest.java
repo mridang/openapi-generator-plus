@@ -1006,6 +1006,27 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("only schemes that declare a description are listed, with the text decoded")
+    void schemeDescriptionsListOnlyDescribedSchemes() {
+        final Components components = new Components();
+        components.addSecuritySchemes("zKey", new io.swagger.v3.oas.models.security.SecurityScheme()
+                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.APIKEY)
+                .in(io.swagger.v3.oas.models.security.SecurityScheme.In.HEADER)
+                .name("X-Key")
+                .description("  Sent as &amp; header.  "));
+        components.addSecuritySchemes("aBearer", new io.swagger.v3.oas.models.security.SecurityScheme()
+                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.HTTP)
+                .scheme("bearer"));
+        final OpenAPI spec = new OpenAPI().components(components);
+        final List<Map<String, Object>> described = codegen("kotlin").schemeDescriptions(spec);
+        assertAll(
+                () -> assertEquals(List.of("zKey"), schemeIds(described)),
+                () -> assertEquals("Sent as & header.", described.get(0).get("description")),
+                () -> assertEquals(
+                        List.of(), codegen("kotlin").schemeDescriptions(new OpenAPI())));
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     @DisplayName("fromOperation exposes the order and the has-flag on the op decorator")
     void fromOperationExposesSecuritySchemeOrder() {

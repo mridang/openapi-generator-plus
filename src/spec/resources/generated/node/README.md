@@ -168,6 +168,10 @@ async function getDefaultsWithinTwoSeconds(client: Client): Promise<void> {
 }
 ```
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Credentials
 
 An authenticator takes its credential from the argument you pass. When you pass none, it
