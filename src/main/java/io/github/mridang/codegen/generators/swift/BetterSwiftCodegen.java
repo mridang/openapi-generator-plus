@@ -1226,6 +1226,18 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        if (!java.util.Set.of("String", "Int64", "Double", "Bool").contains(branchType)) {
+            return null;
+        }
+        /* The union is built from its variants as values of Any, so each is typed first. */
+        return unionType + "([" + branchType + "(" + literal + ")])!";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
     }
