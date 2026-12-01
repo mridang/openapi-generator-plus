@@ -1353,6 +1353,18 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return "\\" + modelPackage + "\\" + enumType + "::" + member;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        return currentModelClassname() + items.datatypeWithEnum;
+    }
+
     /**
      * Writes a date as a {@code new \DateTime} at midnight UTC, the value the decoder reads a
      * full-date as; {@code new} is allowed in a parameter default since PHP 8.1 (D225).
@@ -2171,6 +2183,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         keepStringForUriSubformats(property, "string");
+        /* An array of an inline enum is a Vector of the model's enum cases, typed as an array of a
+         * referenced enum is (the items name the class in full, as swatches does). */
+        final String enumType = markInlineEnumArray(model, property);
+        if (enumType != null) {
+            final String qualified = "\\" + modelPackage + "\\" + enumType;
+            property.items.isEnumRef = true;
+            property.items.isPrimitiveType = false;
+            property.items.dataType = qualified;
+            property.items.baseType = qualified;
+        }
     }
 
     /**
@@ -2773,7 +2795,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             modelMap.put("requiredNullableNames", requiredNullableNames);
             modelMap.put("hasRequiredNullableVars", !requiredNullableNames.isEmpty());
             for (final CodegenProperty var : model.vars) {
-                if (!var.isEnum || var.allowableValues == null) {
+                /* An enum property, or an array of an inline enum (typed as its enum's list) */
+                if (!Boolean.TRUE.equals(var.vendorExtensions.get("enumClass"))
+                        || var.allowableValues == null) {
                     continue;
                 }
                 final String enumClassName = model.classname + var.enumName;

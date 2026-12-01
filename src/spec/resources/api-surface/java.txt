@@ -2399,6 +2399,7 @@ com.example.petstore.models.Counters: public java.lang.String toString()
 com.example.petstore.models.Counters: public java.util.Map<java.lang.String, java.lang.Integer> getAdditionalProperties()
 com.example.petstore.models.Counters: public static com.example.petstore.models.Counters$Builder builder()
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults build()
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder amounts(java.util.List<java.math.BigDecimal>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder categories(java.util.List<com.example.petstore.models.Category>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder ceiling(java.lang.Long)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder dates(java.util.List<java.time.LocalDate>)
@@ -2407,6 +2408,7 @@ com.example.petstore.models.Defaults$Builder: public com.example.petstore.models
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder label(java.lang.String)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder limits(java.util.Map<java.lang.String, java.lang.Integer>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder mode(com.example.petstore.models.Defaults$ModeEnum)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder modes(java.util.List<com.example.petstore.models.Defaults$ModesEnum>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder ratio(java.math.BigDecimal)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder retries(java.lang.Integer)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder scale(java.lang.Float)
@@ -2424,6 +2426,14 @@ com.example.petstore.models.Defaults$ModeEnum: public static com.example.petstor
 com.example.petstore.models.Defaults$ModeEnum: public static final com.example.petstore.models.Defaults$ModeEnum HIGH
 com.example.petstore.models.Defaults$ModeEnum: public static final com.example.petstore.models.Defaults$ModeEnum LOW
 com.example.petstore.models.Defaults$ModeEnum: public static final com.example.petstore.models.Defaults$ModeEnum MEDIUM
+com.example.petstore.models.Defaults$ModesEnum: public java.lang.String getValue()
+com.example.petstore.models.Defaults$ModesEnum: public java.lang.String toString()
+com.example.petstore.models.Defaults$ModesEnum: public static com.example.petstore.models.Defaults$ModesEnum fromValue(java.lang.String)
+com.example.petstore.models.Defaults$ModesEnum: public static com.example.petstore.models.Defaults$ModesEnum valueOf(java.lang.String)
+com.example.petstore.models.Defaults$ModesEnum: public static com.example.petstore.models.Defaults$ModesEnum[] values()
+com.example.petstore.models.Defaults$ModesEnum: public static final com.example.petstore.models.Defaults$ModesEnum HIGH
+com.example.petstore.models.Defaults$ModesEnum: public static final com.example.petstore.models.Defaults$ModesEnum LOW
+com.example.petstore.models.Defaults$ModesEnum: public static final com.example.petstore.models.Defaults$ModesEnum MEDIUM
 com.example.petstore.models.Defaults: public boolean equals(java.lang.Object)
 com.example.petstore.models.Defaults: public com.example.petstore.models.Defaults$Builder toBuilder()
 com.example.petstore.models.Defaults: public com.example.petstore.models.Defaults()
@@ -2439,8 +2449,10 @@ com.example.petstore.models.Defaults: public final java.lang.String label
 com.example.petstore.models.Defaults: public final java.math.BigDecimal ratio
 com.example.petstore.models.Defaults: public final java.time.LocalDate since
 com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Category> categories
+com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Defaults$ModesEnum> modes
 com.example.petstore.models.Defaults: public final java.util.List<com.example.petstore.models.Swatch> swatches
 com.example.petstore.models.Defaults: public final java.util.List<java.lang.String> tags
+com.example.petstore.models.Defaults: public final java.util.List<java.math.BigDecimal> amounts
 com.example.petstore.models.Defaults: public final java.util.List<java.time.LocalDate> dates
 com.example.petstore.models.Defaults: public final java.util.List<java.time.OffsetDateTime> stamps
 com.example.petstore.models.Defaults: public final java.util.Map<java.lang.String, java.lang.Integer> limits
@@ -3690,6 +3702,7 @@ public final class com.example.petstore.models.Color extends java.lang.Enum<com.
 public final class com.example.petstore.models.Counters$Builder
 public final class com.example.petstore.models.Defaults$Builder
 public final class com.example.petstore.models.Defaults$ModeEnum extends java.lang.Enum<com.example.petstore.models.Defaults$ModeEnum>
+public final class com.example.petstore.models.Defaults$ModesEnum extends java.lang.Enum<com.example.petstore.models.Defaults$ModesEnum>
 public final class com.example.petstore.models.Department$Builder
 public final class com.example.petstore.models.DryFood$Builder
 public final class com.example.petstore.models.EdgeCases$Builder

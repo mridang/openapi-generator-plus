@@ -2188,8 +2188,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * and maps recurse. A member of a referenced string enum, a {@code date} or
      * {@code date-time} and a referenced model render through {@link #formatEnumDefault},
      * {@link #formatDateDefault}, {@link #formatDateTimeDefault} and
-     * {@link #formatModelDefault}. Anything else (an inline enum, a decimal, a union) yields
-     * {@code null}, and the property keeps no default.
+     * {@link #formatModelDefault}. Anything else yields {@code null}, and the property keeps no
+     * default: a union, and an inline enum where the language does not type the array as a list
+     * of that enum (see {@link #rendersInlineEnumDefaults}).
      *
      * @param schema the property schema
      * @return the literal, or {@code null} when the schema is no container with a default
@@ -2204,23 +2205,79 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (resolved == null || resolved.getDefault() == null) {
             return null;
         }
-        return containerLiteral(resolved, plainDefault(resolved.getDefault()));
+        return containerLiteral(resolved, plainDefault(resolved.getDefault()), null);
+    }
+
+    /**
+     * The literal of an array or map default for a property whose codegen property is known,
+     * so an element that is an inline string enum can name its generated member (D225).
+     *
+     * @param property the codegen property the schema produced
+     * @return the literal, or {@code null} when the property carries no container default
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    protected final String toContainerDefaultValue(
+            @Nullable final Schema schema, @Nullable final CodegenProperty property) {
+        if (schema == null || property == null) {
+            return null;
+        }
+        final Schema resolved = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (resolved == null || resolved.getDefault() == null) {
+            return null;
+        }
+        return containerLiteral(resolved, plainDefault(resolved.getDefault()), property);
     }
 
     /** Converts a parsed JSON default (a Jackson node or plain Java value) to plain Java values. */
     @Nullable
     private static Object plainDefault(@Nullable final Object value) {
         if (value instanceof com.fasterxml.jackson.databind.JsonNode) {
-            return new com.fasterxml.jackson.databind.ObjectMapper()
-                    .convertValue(value, Object.class);
+            return plainJson((com.fasterxml.jackson.databind.JsonNode) value);
         }
         return value;
+    }
+
+    /**
+     * Reads a JSON tree as plain values. A floating-point number is read as a
+     * {@link java.math.BigDecimal}, so a decimal element keeps the digits the document holds
+     * (a double would round them); an integral number is an {@code Integer}, a {@code Long} or
+     * a {@code BigInteger}.
+     */
+    @Nullable
+    private static Object plainJson(final com.fasterxml.jackson.databind.JsonNode node) {
+        if (node.isObject()) {
+            final Map<String, Object> object = new java.util.LinkedHashMap<>();
+            node.properties().forEach(e -> object.put(e.getKey(), plainJson(e.getValue())));
+            return object;
+        }
+        if (node.isArray()) {
+            final List<Object> array = new ArrayList<>();
+            node.forEach(element -> array.add(plainJson(element)));
+            return array;
+        }
+        if (node.isBoolean()) {
+            return node.booleanValue();
+        }
+        if (node.isTextual()) {
+            return node.textValue();
+        }
+        if (node.isFloatingPointNumber()) {
+            return node.decimalValue();
+        }
+        if (node.isIntegralNumber()) {
+            return node.bigIntegerValue().bitLength() < 32 ? (Object) node.intValue()
+                    : node.bigIntegerValue().bitLength() < 64 ? (Object) node.longValue()
+                    : node.bigIntegerValue();
+        }
+        return null;
     }
 
     /** Renders {@code value} as a literal of {@code schema}, or {@code null} if unsupported. */
     @Nullable
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private String containerLiteral(final Schema schema, @Nullable final Object value) {
+    private String containerLiteral(
+            final Schema schema, @Nullable final Object value, @Nullable final CodegenProperty prop) {
         if (value == null) {
             return null;
         }
@@ -2230,15 +2287,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 return null;
             }
             final Schema items = ModelUtils.getSchemaItems(resolved);
+            final CodegenProperty itemsProp = prop == null ? null : prop.items;
             final List<String> elements = new ArrayList<>();
             for (final Object element : (List<Object>) value) {
-                final String literal = containerLiteral(items, element);
+                final String literal = containerLiteral(items, element, itemsProp);
                 if (literal == null) {
                     return null;
                 }
                 elements.add(literal);
             }
-            return formatArrayDefault(resolved, getTypeDeclaration(items), elements);
+            final String itemType = itemsProp != null && itemsProp.isEnum
+                    && itemsProp.allowableValues != null
+                    ? inlineEnumType(itemsProp) : getTypeDeclaration(items);
+            return formatArrayDefault(resolved, itemType, elements);
         }
         if (ModelUtils.isMapSchema(resolved)) {
             final Object additional = resolved.getAdditionalProperties();
@@ -2247,11 +2308,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             final Schema values = (Schema) additional;
             final List<Map.Entry<String, String>> entries = new ArrayList<>();
+            final CodegenProperty valuesProp = prop == null ? null : prop.additionalProperties;
             for (final Map.Entry<Object, Object> entry : ((Map<Object, Object>) value).entrySet()) {
                 final String key = toDefaultValue(
                         new io.swagger.v3.oas.models.media.StringSchema()
                                 ._default(String.valueOf(entry.getKey())));
-                final String literal = containerLiteral(values, entry.getValue());
+                final String literal = containerLiteral(values, entry.getValue(), valuesProp);
                 if (key == null || literal == null) {
                     return null;
                 }
@@ -2266,6 +2328,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (ModelUtils.isDateSchema(resolved) || ModelUtils.isDateTimeSchema(resolved)) {
             return dateDefault(resolved, value);
         }
+        if (ModelUtils.isStringSchema(resolved) && resolved.getEnum() != null
+                && !resolved.getEnum().isEmpty()) {
+            return inlineEnumLiteral(resolved, value, prop);
+        }
+        if ("decimal".equals(resolved.getFormat()) && value instanceof Number) {
+            /* The parser may hand a number over as a double; its text is the spec's digits. */
+            return formatDecimalDefault(new java.math.BigDecimal(String.valueOf(value)));
+        }
         final boolean plainString = ModelUtils.isStringSchema(resolved)
                 && (resolved.getEnum() == null || resolved.getEnum().isEmpty())
                 && getTypeDeclaration(resolved).equals(
@@ -2273,8 +2343,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final boolean scalar = (ModelUtils.isIntegerSchema(resolved)
                         || ModelUtils.isNumberSchema(resolved)
                         || ModelUtils.isBooleanSchema(resolved))
-                && (resolved.getEnum() == null || resolved.getEnum().isEmpty())
-                && !"decimal".equals(resolved.getFormat());
+                && (resolved.getEnum() == null || resolved.getEnum().isEmpty());
         if (!plainString && !scalar) {
             return null;
         }
@@ -2286,6 +2355,130 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         leaf.setFormat(resolved.getFormat());
         leaf.setDefault(value);
         return toDefaultValue(leaf);
+    }
+
+    /**
+     * Marks an enum property for emission as its own enum class ({@code enumClass}) and, when the
+     * property is an array whose elements are an inline enum, takes the array off the enum path:
+     * the property stops being an enum (its field and codec are the container ones) and the
+     * model's enum class is named by the returned type. The language then sets the container
+     * type and the item flags it needs.
+     *
+     * @return the enum class the array's elements name, or {@code null} when no array was typed
+     */
+    @Nullable
+    protected final String markInlineEnumArray(
+            final CodegenModel model, final CodegenProperty property) {
+        if (!property.isEnum) {
+            return null;
+        }
+        property.vendorExtensions.put("enumClass", true);
+        model.hasEnums = true;
+        final CodegenProperty items = property.items;
+        if (!property.isContainer || items == null || items.allowableValues == null
+                || property.enumName == null) {
+            return null;
+        }
+        if (property.allowableValues == null) {
+            property.allowableValues = items.allowableValues;
+        }
+        property.isEnum = false;
+        return model.classname + property.enumName;
+    }
+
+    /**
+     * Applies {@code action} to the property and to its copies in the model's var lists. The
+     * model keeps the same property in {@code vars}, {@code allVars}, {@code requiredVars} and
+     * {@code optionalVars}, and a template may read any of them, so a change must reach each.
+     *
+     * @param model the model the property belongs to
+     * @param property the property a post-processing step has just visited
+     * @param action the change to apply to each copy with the property's name
+     */
+    @SuppressWarnings("ReferenceEquality")
+    protected final void forEachPropertyCopy(
+            final CodegenModel model,
+            final CodegenProperty property,
+            final java.util.function.Consumer<CodegenProperty> action) {
+        final List<List<CodegenProperty>> lists =
+                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars);
+        for (final List<CodegenProperty> list : lists) {
+            if (list == null) {
+                continue;
+            }
+            for (final CodegenProperty copy : list) {
+                /* The same object, or the copy of it the model keeps in another list. */
+                if (copy == property
+                        || (copy.baseName != null && copy.baseName.equals(property.baseName))) {
+                    action.accept(copy);
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether the language types an array of an inline enum as a list of that enum, so an element
+     * default can name its member. A language whose array is typed as one enum keeps the default
+     * dropped until that typing is fixed (D225).
+     *
+     * @return {@code false} unless the language overrides it
+     */
+    protected boolean rendersInlineEnumDefaults() {
+        return false;
+    }
+
+    /**
+     * The type a language names an inline enum with, as an element default writes it.
+     *
+     * @param items the codegen property of the enum elements
+     * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
+     */
+    protected String inlineEnumType(final CodegenProperty items) {
+        return items.datatypeWithEnum;
+    }
+
+    /**
+     * Lets a language adjust a container default before it is stored on the property, for
+     * example to make it a constant. The default is the rendered literal otherwise.
+     *
+     * @param literal the rendered literal
+     * @return the literal the property holds
+     */
+    protected String containerDefaultLiteral(final String literal) {
+        return literal;
+    }
+
+    /**
+     * The member of an inline string enum that an element default names: the generated enum's
+     * type and the member the wire value maps to (D225). Null when the value is not one of the
+     * enum's values or the codegen property carries no enum for it.
+     */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private String inlineEnumLiteral(
+            final Schema resolved, @Nullable final Object value, @Nullable final CodegenProperty prop) {
+        if (!rendersInlineEnumDefaults() || prop == null || !(value instanceof String)
+                || !resolved.getEnum().contains(value) || prop.allowableValues == null
+                || !(prop.allowableValues.get("enumVars") instanceof List)) {
+            return null;
+        }
+        final String wire = (String) value;
+        for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
+            if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
+                Object name = ((Map<String, Object>) entry).get("name");
+                if (name == null || String.valueOf(name).isEmpty()) {
+                    /* Dart names its variants in lower case. */
+                    name = ((Map<String, Object>) entry).get("nameLowercase");
+                }
+                if (name == null || String.valueOf(name).isEmpty() || prop.datatypeWithEnum == null) {
+                    /* The language names no member for this enum (dart types an array of inline
+                     * enum as one enum), so the element has no literal and the default is dropped. */
+                    return null;
+                }
+                return formatEnumDefault(inlineEnumType(prop), String.valueOf(name));
+            }
+        }
+        return null;
     }
 
     /**
@@ -2331,7 +2524,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     || ModelUtils.isMapSchema(target)) {
                 return null;
             }
-            return containerLiteral(target, value);
+            return containerLiteral(target, value, null);
         }
         if (!(value instanceof Map)) {
             return null;
@@ -2353,13 +2546,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 continue;
             }
-            final String literal = containerLiteral(property.getValue(), object.get(key));
+            final String literal = containerLiteral(property.getValue(), object.get(key), null);
             if (literal == null) {
                 return null;
             }
             fields.add(new ModelDefaultField(toVarName(key), isRequired, literal));
         }
         return formatModelDefault(toModelName(name), fields);
+    }
+
+    /**
+     * Renders a {@code decimal} element of a container default as the language's exact decimal
+     * value. The default writes the scalar literal of the element, which is the language's
+     * {@link #toDefaultValue} of a decimal leaf.
+     *
+     * @param value the exact value the spec wrote
+     * @return the literal, or {@code null} when the language writes no decimal default
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    protected String formatDecimalDefault(final java.math.BigDecimal value) {
+        final Schema leaf = new Schema<>();
+        leaf.setType("number");
+        leaf.setFormat("decimal");
+        leaf.setDefault(value);
+        return toDefaultValue(leaf);
     }
 
     /** Renders a {@code date} or {@code date-time} default through the language's hook. */
@@ -2671,6 +2882,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     @SuppressWarnings("rawtypes")
     public CodegenModel fromModel(String name, Schema schema) {
+        final String enclosing = currentModel;
+        currentModel = toModelName(name);
+        try {
+            return buildModel(name, schema);
+        } finally {
+            currentModel = enclosing;
+        }
+    }
+
+    /**
+     * The name of the model whose properties are being built, so an inline enum element names the
+     * enum the model declares (D225). Empty outside a model.
+     */
+    private String currentModel = "";
+
+    /** The class name of the model whose properties are being built. */
+    protected final String currentModelClassname() {
+        return currentModel;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private CodegenModel buildModel(String name, Schema schema) {
         if (schema != null && schema.getUnevaluatedProperties() != null) {
             final Schema unevaluated = schema.getUnevaluatedProperties();
             if (Boolean.FALSE.equals(unevaluated.getBooleanSchemaValue())) {
@@ -7392,10 +7625,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         capturePropertyPluralExamples(property, p);
         applyConstAsSingleValueEnum(property, p);
         captureRefSiblingDefault(property, p);
-        if (property.isContainer && toContainerDefaultValue(p) != null) {
+        if (property.isContainer) {
             /* D225: an array or map default is a real default, unlike the empty collection
-             * some languages hand back for every container. */
-            property.vendorExtensions.put("containerDefault", true);
+             * some languages hand back for every container. An element that is an inline enum
+             * needs the codegen property to name its member, so it is rendered here. */
+            final String literal = toContainerDefaultValue(p, property);
+            if (literal != null) {
+                property.defaultValue = containerDefaultLiteral(literal);
+                property.vendorExtensions.put("containerDefault", true);
+            }
         }
         return property;
     }

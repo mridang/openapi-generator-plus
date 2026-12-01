@@ -74,6 +74,68 @@ public record Defaults
         }
     }
 
+    [JsonConverter(typeof(ModesEnumConverter))]
+    public enum ModesEnum
+    {
+        Low,
+
+        Medium,
+
+        High,
+    }
+
+    /// <summary>
+    /// Serializes <see cref="ModesEnum"/> to and from its OpenAPI wire string
+    /// values -- an explicit replacement for the
+    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// </summary>
+    private sealed class ModesEnumConverter : JsonConverter<ModesEnum>
+    {
+        public override ModesEnum Read(
+            ref System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
+            {
+                throw new System.Text.Json.JsonException(
+                    $"Expected a JSON string for enum ModesEnum but got {reader.TokenType}."
+                );
+            }
+
+            string? value = reader.GetString();
+            return value switch
+            {
+                "low" => ModesEnum.Low,
+                "medium" => ModesEnum.Medium,
+                "high" => ModesEnum.High,
+                _ => throw new System.Text.Json.JsonException(
+                    $"Unknown value '{value}' for enum ModesEnum."
+                ),
+            };
+        }
+
+        public override void Write(
+            System.Text.Json.Utf8JsonWriter writer,
+            ModesEnum value,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            writer.WriteStringValue(
+                value switch
+                {
+                    ModesEnum.Low => "low",
+                    ModesEnum.Medium => "medium",
+                    ModesEnum.High => "high",
+                    _ => throw new System.Text.Json.JsonException(
+                        $"Unknown value '{value}' for enum ModesEnum."
+                    ),
+                }
+            );
+        }
+    }
+
     [JsonPropertyName("retries")]
     public int? Retries { get; init; } = 3;
 
@@ -148,6 +210,16 @@ public record Defaults
     public List<Category>? Categories { get; init; } =
     [new global::PetstoreClient.Models.Category { Id = 1, Name = "first" }];
 
+    [JsonPropertyName("modes")]
+    public List<ModesEnum>? Modes { get; init; } =
+    [
+        global::PetstoreClient.Models.Defaults.ModesEnum.Low,
+        global::PetstoreClient.Models.Defaults.ModesEnum.High,
+    ];
+
+    [JsonPropertyName("amounts")]
+    public List<decimal>? Amounts { get; init; } = [1.5m, 2.25m];
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Defaults? other)
     {
@@ -189,6 +261,14 @@ public record Defaults
                         this.Categories,
                         other.Categories
                     )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Modes,
+                        other.Modes
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Amounts,
+                        other.Amounts
+                    )
             );
     }
 
@@ -212,6 +292,8 @@ public record Defaults
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Dates));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Stamps));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Categories));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Modes));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Amounts));
         return hash.ToHashCode();
     }
 
@@ -247,6 +329,9 @@ public record Defaults
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Stamps));
         sb.Append(", Categories=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Categories));
+        sb.Append(", Modes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Modes));
+        sb.Append(", Amounts=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
         sb.Append('}');
         return sb.ToString();
     }

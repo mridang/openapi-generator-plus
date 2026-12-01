@@ -75,6 +75,59 @@ public class Defaults {
     }
   }
 
+  /** Allowed values for the {@code modes} property. */
+  public enum ModesEnum {
+    /** The {@code "low"} value. */
+    LOW("low"),
+    /** The {@code "medium"} value. */
+    MEDIUM("medium"),
+    /** The {@code "high"} value. */
+    HIGH("high");
+
+    private final String value;
+
+    ModesEnum(String value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static ModesEnum fromValue(String value) {
+      for (ModesEnum b : values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum ModesEnum");
+    }
+  }
+
   /** The {@code retries} property. */
   @JsonProperty("retries")
   @Nullable
@@ -162,6 +215,16 @@ public class Defaults {
   @Nullable
   public final List<Category> categories;
 
+  /** The {@code modes} property. */
+  @JsonProperty("modes")
+  @Nullable
+  public final List<ModesEnum> modes;
+
+  /** The {@code amounts} property. */
+  @JsonProperty("amounts")
+  @Nullable
+  public final List<BigDecimal> amounts;
+
   /** Creates an instance with every property at its default. */
   public Defaults() {
     this(new Builder());
@@ -207,6 +270,14 @@ public class Defaults {
         builder.categories == null
             ? null
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.categories));
+    this.modes =
+        builder.modes == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.modes));
+    this.amounts =
+        builder.amounts == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.amounts));
   }
 
   /**
@@ -243,6 +314,8 @@ public class Defaults {
     builder.dates = this.dates;
     builder.stamps = this.stamps;
     builder.categories = this.categories;
+    builder.modes = this.modes;
+    builder.amounts = this.amounts;
     return builder;
   }
 
@@ -295,6 +368,15 @@ public class Defaults {
     private List<Category> categories =
         new java.util.ArrayList<>(
             java.util.List.of(Category.builder().id(1L).name("first").build()));
+
+    @Nullable
+    private List<ModesEnum> modes =
+        new java.util.ArrayList<>(java.util.List.of(ModesEnum.LOW, ModesEnum.HIGH));
+
+    @Nullable
+    private List<BigDecimal> amounts =
+        new java.util.ArrayList<>(
+            java.util.List.of(new java.math.BigDecimal("1.5"), new java.math.BigDecimal("2.25")));
 
     private Builder() {}
 
@@ -520,6 +602,36 @@ public class Defaults {
       return this;
     }
 
+    /**
+     * Sets the "modes" property.
+     *
+     * @param modes the new value
+     * @return this builder
+     */
+    @JsonProperty("modes")
+    public Builder modes(@Nullable List<ModesEnum> modes) {
+      this.modes =
+          modes == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(modes));
+      return this;
+    }
+
+    /**
+     * Sets the "amounts" property.
+     *
+     * @param amounts the new value
+     * @return this builder
+     */
+    @JsonProperty("amounts")
+    public Builder amounts(@Nullable List<BigDecimal> amounts) {
+      this.amounts =
+          amounts == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(amounts));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -564,8 +676,9 @@ public class Defaults {
         && com.example.petstore.ObjectSerializer.structuralEquals(this.swatches, other.swatches)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.dates, other.dates)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.stamps, other.stamps)
-        && com.example.petstore.ObjectSerializer.structuralEquals(
-            this.categories, other.categories);
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.categories, other.categories)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.modes, other.modes)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.amounts, other.amounts);
   }
 
   @Override
@@ -587,7 +700,9 @@ public class Defaults {
         com.example.petstore.ObjectSerializer.structuralHashCode(swatches),
         com.example.petstore.ObjectSerializer.structuralHashCode(dates),
         com.example.petstore.ObjectSerializer.structuralHashCode(stamps),
-        com.example.petstore.ObjectSerializer.structuralHashCode(categories));
+        com.example.petstore.ObjectSerializer.structuralHashCode(categories),
+        com.example.petstore.ObjectSerializer.structuralHashCode(modes),
+        com.example.petstore.ObjectSerializer.structuralHashCode(amounts));
   }
 
   @Override
@@ -613,6 +728,9 @@ public class Defaults {
     sb.append(", stamps=").append(com.example.petstore.ObjectSerializer.structuralToString(stamps));
     sb.append(", categories=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(categories));
+    sb.append(", modes=").append(com.example.petstore.ObjectSerializer.structuralToString(modes));
+    sb.append(", amounts=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(amounts));
     sb.append("}");
     return sb.toString();
   }

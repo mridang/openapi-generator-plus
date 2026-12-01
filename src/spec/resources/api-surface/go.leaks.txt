@@ -43,3 +43,5 @@ field petstore/pkg/models.Defaults.Dates *[]cloud.google.com/go/civil.Date `json
 field petstore/pkg/models.Defaults.Since *cloud.google.com/go/civil.Date `json:"since,omitempty"` | format: date maps to civil.Date; the standard library has no date-only type
 method (petstore/pkg/models.Defaults).WithDates([]cloud.google.com/go/civil.Date) petstore/pkg/models.Defaults | format: date maps to civil.Date; the standard library has no date-only type
 method (petstore/pkg/models.Defaults).WithSince(cloud.google.com/go/civil.Date) petstore/pkg/models.Defaults | format: date maps to civil.Date; the standard library has no date-only type
+field petstore/pkg/models.Defaults.Amounts *[]github.com/shopspring/decimal.Decimal `json:"amounts,omitempty"` | format: decimal maps to shopspring/decimal; the standard library has no decimal type
+method (petstore/pkg/models.Defaults).WithAmounts([]github.com/shopspring/decimal.Decimal) petstore/pkg/models.Defaults | format: decimal maps to shopspring/decimal; the standard library has no decimal type

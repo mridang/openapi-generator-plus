@@ -1090,6 +1090,7 @@ Petstore::Client::Models::Counters::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Counters::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Counters::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Counters::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Defaults#attribute amounts?: Array<BigDecimal>
 Petstore::Client::Models::Defaults#attribute categories?: Array<Category>
 Petstore::Client::Models::Defaults#attribute ceiling?: Integer
 Petstore::Client::Models::Defaults#attribute dates?: Array<Date>
@@ -1098,6 +1099,7 @@ Petstore::Client::Models::Defaults#attribute greeting?: String
 Petstore::Client::Models::Defaults#attribute label?: String
 Petstore::Client::Models::Defaults#attribute limits?: Hash<String, Integer>
 Petstore::Client::Models::Defaults#attribute mode?: Defaults::ModeEnum
+Petstore::Client::Models::Defaults#attribute modes?: Array<Defaults::ModesEnum>
 Petstore::Client::Models::Defaults#attribute ratio?: BigDecimal
 Petstore::Client::Models::Defaults#attribute retries?: Integer
 Petstore::Client::Models::Defaults#attribute scale?: Float
@@ -1118,6 +1120,12 @@ Petstore::Client::Models::Defaults::ModeEnum::HIGH = "high"
 Petstore::Client::Models::Defaults::ModeEnum::LOW = "low"
 Petstore::Client::Models::Defaults::ModeEnum::MEDIUM = "medium"
 Petstore::Client::Models::Defaults::ModeEnum::VALUES = ["low", "medium", "high"]
+Petstore::Client::Models::Defaults::ModesEnum.all_vars()
+Petstore::Client::Models::Defaults::ModesEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Defaults::ModesEnum::HIGH = "high"
+Petstore::Client::Models::Defaults::ModesEnum::LOW = "low"
+Petstore::Client::Models::Defaults::ModesEnum::MEDIUM = "medium"
+Petstore::Client::Models::Defaults::ModesEnum::VALUES = ["low", "medium", "high"]
 Petstore::Client::Models::Defaults::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Defaults::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Defaults::REQUIRED_NULLABLE = Hash
@@ -2253,6 +2261,7 @@ class Petstore::Client::Models::Color
 class Petstore::Client::Models::Counters < Dry::Struct
 class Petstore::Client::Models::Defaults < Dry::Struct
 class Petstore::Client::Models::Defaults::ModeEnum
+class Petstore::Client::Models::Defaults::ModesEnum
 class Petstore::Client::Models::Department < Dry::Struct
 class Petstore::Client::Models::DryFood < Dry::Struct
 class Petstore::Client::Models::EdgeCases < Dry::Struct

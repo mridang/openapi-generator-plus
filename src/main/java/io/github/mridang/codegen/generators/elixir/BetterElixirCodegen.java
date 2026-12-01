@@ -994,6 +994,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatDateDefault(final java.time.LocalDate date) {
         return "~D[" + date + "]";
     }

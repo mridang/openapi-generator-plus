@@ -46,6 +46,31 @@ module Petstore::Client
         end
       end
 
+      # Allowed values of the modes property.
+      class ModesEnum
+        LOW = 'low'
+        MEDIUM = 'medium'
+        HIGH = 'high'
+
+        # Frozen set of all allowed values, used for validation.
+        VALUES = [LOW, MEDIUM, HIGH].freeze
+
+        def self.all_vars
+          VALUES
+        end
+
+        # Validate that +value+ is a recognized enum value.
+        #
+        # @param value [Object] the value to validate
+        # @return [Object] the value, if valid
+        # @raise [ArgumentError] if +value+ is not in {VALUES}
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value for Defaults::ModesEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+        end
+      end
+
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         retries: 'retries',
@@ -64,7 +89,9 @@ module Petstore::Client
         swatches: 'swatches',
         dates: 'dates',
         stamps: 'stamps',
-        categories: 'categories'
+        categories: 'categories',
+        modes: 'modes',
+        amounts: 'amounts'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -90,7 +117,9 @@ module Petstore::Client
         swatches: 'Array<Swatch>',
         dates: 'Array<Date>',
         stamps: 'Array<Time>',
-        categories: 'Array<Category>'
+        categories: 'Array<Category>',
+        modes: 'Array<Defaults::ModesEnum>',
+        amounts: 'Array<BigDecimal>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -184,6 +213,8 @@ module Petstore::Client
       attribute :dates, Types::Any.optional.meta(omittable: true).default([Date.iso8601('2024-01-02').freeze, Date.iso8601('2024-03-04').freeze].freeze)
       attribute :stamps, Types::Any.optional.meta(omittable: true).default([Time.iso8601('2024-01-02T03:04:05.000+00:00').freeze].freeze)
       attribute :categories, Types::Any.optional.meta(omittable: true).default([Category.new(id: 1, name: 'first')].freeze)
+      attribute :modes, Types::Any.optional.meta(omittable: true).default([Defaults::ModesEnum::LOW, Defaults::ModesEnum::HIGH].freeze)
+      attribute :amounts, Types::Any.optional.meta(omittable: true).default([1.5, 2.25].freeze)
     end
   end
 end

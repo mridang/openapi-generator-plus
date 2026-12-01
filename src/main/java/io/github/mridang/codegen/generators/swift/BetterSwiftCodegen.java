@@ -789,6 +789,14 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             org.openapitools.codegen.CodegenModel model,
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+        /* An array of an inline enum is an array of the enum the model declares, as an array of a
+         * referenced enum is. */
+        forEachPropertyCopy(model, property, copy -> {
+            final String enumType = markInlineEnumArray(model, copy);
+            if (enumType != null) {
+                copy.dataType = "[" + enumType + "]";
+            }
+        });
         property.vendorExtensions.put("isDuration", "duration".equals(property.dataFormat));
         /* D215: a duration, a calendar date and a time of day are native types
          * (Duration, DateComponents) whose Codable forms are not the wire text,
@@ -1206,10 +1214,32 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return "[" + String.join(", ", elements) + "]";
     }
 
+    /**
+     * Not rendered: Swift's ExactDecimal, which takes only integer literals's decimal type has no literal of a bare number, so an element default
+     * would not compile (D225).
+     */
+    @Override
+    @Nullable
+    protected String formatDecimalDefault(final java.math.BigDecimal value) {
+        return null;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        return currentModelClassname() + items.datatypeWithEnum;
     }
 
     /** A {@code date} is the year, month and day, as the SDK decodes one. */

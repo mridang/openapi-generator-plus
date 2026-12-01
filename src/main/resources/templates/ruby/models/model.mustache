@@ -497,7 +497,7 @@ module {{moduleName}}
     {{/externalDocumentation}}
     class {{classname}} < {{#parent}}{{#lambda.stripGenerics}}{{{.}}}{{/lambda.stripGenerics}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
 {{#vars}}
-{{#isEnum}}
+{{#vendorExtensions.enumClass}}
 {{#allowableValues}}
       # Allowed values of the {{name}} property.
       class {{enumName}}{{#enumVars}}
@@ -526,7 +526,7 @@ module {{moduleName}}
       end
 
 {{/allowableValues}}
-{{/isEnum}}
+{{/vendorExtensions.enumClass}}
 {{/vars}}
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {

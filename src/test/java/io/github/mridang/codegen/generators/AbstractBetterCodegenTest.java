@@ -37,7 +37,9 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
@@ -1716,4 +1718,63 @@ class AbstractBetterCodegenTest {
                 () -> assertFalse(AbstractBetterCodegen.writesNull(noneDefault)),
                 () -> assertFalse(AbstractBetterCodegen.writesNull(notNullable)));
     }
+
+  @Test
+  @DisplayName("an array of an inline enum takes a default that names each member (D225)")
+  void anInlineEnumArrayDefaultNamesEachMember() {
+    final StringSchema mode = new StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final ArraySchema modes = new ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(List.of("low", "high"));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(new OpenAPI());
+
+    final CodegenProperty property = codegen.fromProperty("modes", modes, false, false);
+
+    assertEquals(
+        "new java.util.ArrayList<>(java.util.List.of(ModesEnum.LOW, ModesEnum.HIGH))",
+        property.defaultValue);
+    assertEquals(true, property.vendorExtensions.get("containerDefault"));
+  }
+
+  @Test
+  @DisplayName("an array of decimals keeps the exact digits of each default element (D225)")
+  void aDecimalArrayDefaultKeepsItsDigits() {
+    final NumberSchema amount = new NumberSchema();
+    amount.setFormat("decimal");
+    final ArraySchema amounts = new ArraySchema();
+    amounts.setItems(amount);
+    amounts.setDefault(List.of(new java.math.BigDecimal("1.10")));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(new OpenAPI());
+
+    final CodegenProperty property = codegen.fromProperty("amounts", amounts, false, false);
+
+    assertEquals(
+        "new java.util.ArrayList<>(java.util.List.of(new java.math.BigDecimal(\"1.10\")))",
+        property.defaultValue);
+  }
+
+  @Test
+  @DisplayName("a language that does not type an inline enum array as a list drops its element default")
+  void anInlineEnumArrayDefaultIsDroppedWhereTheLanguageDoesNotRenderIt() {
+    final StringSchema mode = new StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final ArraySchema modes = new ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(List.of("low", "high"));
+    final AbstractBetterCodegen codegen =
+        new BetterJavaCodegen() {
+          @Override
+          protected boolean rendersInlineEnumDefaults() {
+            return false;
+          }
+        };
+    codegen.setOpenAPI(new OpenAPI());
+
+    final CodegenProperty property = codegen.fromProperty("modes", modes, false, false);
+
+    assertNull(property.vendorExtensions.get("containerDefault"));
+  }
 }

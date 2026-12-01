@@ -177,6 +177,7 @@ enum petstore::errors::OAuth2AuthorizationCodeError
 enum petstore::models::Availability
 enum petstore::models::Color
 enum petstore::models::DefaultsModeEnum
+enum petstore::models::DefaultsModesEnum
 enum petstore::models::EdgeCasesPhaseEnum
 enum petstore::models::OrderStatusEnum
 enum petstore::models::Parcel
@@ -628,6 +629,7 @@ field petstore::models::Circle::radius: f64
 field petstore::models::Circle::shape_type: String
 field petstore::models::Counters::additional_properties: HashMap<String, i32>
 field petstore::models::Counters::label: Option<String>
+field petstore::models::Defaults::amounts: Option<Vec<rust_decimal::Decimal>>
 field petstore::models::Defaults::categories: Option<Vec<petstore::models::Category>>
 field petstore::models::Defaults::ceiling: Option<i64>
 field petstore::models::Defaults::dates: Option<Vec<chrono::NaiveDate>>
@@ -636,6 +638,7 @@ field petstore::models::Defaults::greeting: Option<String>
 field petstore::models::Defaults::label: Option<String>
 field petstore::models::Defaults::limits: Option<HashMap<String, i32>>
 field petstore::models::Defaults::mode: Option<petstore::models::DefaultsModeEnum>
+field petstore::models::Defaults::modes: Option<Vec<petstore::models::DefaultsModesEnum>>
 field petstore::models::Defaults::ratio: Option<f64>
 field petstore::models::Defaults::retries: Option<i32>
 field petstore::models::Defaults::scale: Option<f32>
@@ -1854,6 +1857,7 @@ fn petstore::models::Counters::new() -> Self
 fn petstore::models::Counters::with_additional_properties(self, HashMap<String, i32>) -> Self
 fn petstore::models::Counters::with_label(self, String) -> Self
 fn petstore::models::Defaults::new() -> Self
+fn petstore::models::Defaults::with_amounts(self, Vec<rust_decimal::Decimal>) -> Self
 fn petstore::models::Defaults::with_categories(self, Vec<petstore::models::Category>) -> Self
 fn petstore::models::Defaults::with_ceiling(self, i64) -> Self
 fn petstore::models::Defaults::with_dates(self, Vec<chrono::NaiveDate>) -> Self
@@ -1862,6 +1866,7 @@ fn petstore::models::Defaults::with_greeting(self, String) -> Self
 fn petstore::models::Defaults::with_label(self, String) -> Self
 fn petstore::models::Defaults::with_limits(self, HashMap<String, i32>) -> Self
 fn petstore::models::Defaults::with_mode(self, petstore::models::DefaultsModeEnum) -> Self
+fn petstore::models::Defaults::with_modes(self, Vec<petstore::models::DefaultsModesEnum>) -> Self
 fn petstore::models::Defaults::with_ratio(self, f64) -> Self
 fn petstore::models::Defaults::with_retries(self, i32) -> Self
 fn petstore::models::Defaults::with_scale(self, f32) -> Self
@@ -2313,6 +2318,7 @@ impl Clone for petstore::models::Color
 impl Clone for petstore::models::Counters
 impl Clone for petstore::models::Defaults
 impl Clone for petstore::models::DefaultsModeEnum
+impl Clone for petstore::models::DefaultsModesEnum
 impl Clone for petstore::models::Department
 impl Clone for petstore::models::DryFood
 impl Clone for petstore::models::EdgeCases
@@ -2594,6 +2600,7 @@ impl Debug for petstore::models::Color
 impl Debug for petstore::models::Counters
 impl Debug for petstore::models::Defaults
 impl Debug for petstore::models::DefaultsModeEnum
+impl Debug for petstore::models::DefaultsModesEnum
 impl Debug for petstore::models::Department
 impl Debug for petstore::models::DryFood
 impl Debug for petstore::models::EdgeCases
@@ -2776,6 +2783,7 @@ impl Default for petstore::models::Color
 impl Default for petstore::models::Counters
 impl Default for petstore::models::Defaults
 impl Default for petstore::models::DefaultsModeEnum
+impl Default for petstore::models::DefaultsModesEnum
 impl Default for petstore::models::Department
 impl Default for petstore::models::DryFood
 impl Default for petstore::models::EdgeCases
@@ -2936,6 +2944,7 @@ impl Eq for petstore::errors::PaginationError
 impl Eq for petstore::models::Availability
 impl Eq for petstore::models::Color
 impl Eq for petstore::models::DefaultsModeEnum
+impl Eq for petstore::models::DefaultsModesEnum
 impl Eq for petstore::models::EdgeCasesPhaseEnum
 impl Eq for petstore::models::OrderStatusEnum
 impl Eq for petstore::models::PetStatusEnum
@@ -3077,6 +3086,7 @@ impl PartialEq for petstore::models::Color
 impl PartialEq for petstore::models::Counters
 impl PartialEq for petstore::models::Defaults
 impl PartialEq for petstore::models::DefaultsModeEnum
+impl PartialEq for petstore::models::DefaultsModesEnum
 impl PartialEq for petstore::models::Department
 impl PartialEq for petstore::models::DryFood
 impl PartialEq for petstore::models::EdgeCases
@@ -3190,6 +3200,7 @@ impl StructuralPartialEq for petstore::models::Color
 impl StructuralPartialEq for petstore::models::Counters
 impl StructuralPartialEq for petstore::models::Defaults
 impl StructuralPartialEq for petstore::models::DefaultsModeEnum
+impl StructuralPartialEq for petstore::models::DefaultsModesEnum
 impl StructuralPartialEq for petstore::models::Department
 impl StructuralPartialEq for petstore::models::DryFood
 impl StructuralPartialEq for petstore::models::EdgeCases
@@ -3447,6 +3458,7 @@ impl serde::Serialize for petstore::models::Color
 impl serde::Serialize for petstore::models::Counters
 impl serde::Serialize for petstore::models::Defaults
 impl serde::Serialize for petstore::models::DefaultsModeEnum
+impl serde::Serialize for petstore::models::DefaultsModesEnum
 impl serde::Serialize for petstore::models::Department
 impl serde::Serialize for petstore::models::DryFood
 impl serde::Serialize for petstore::models::EdgeCases
@@ -3547,6 +3559,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Color
 impl<'de> serde::Deserialize<'de> for petstore::models::Counters
 impl<'de> serde::Deserialize<'de> for petstore::models::Defaults
 impl<'de> serde::Deserialize<'de> for petstore::models::DefaultsModeEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::DefaultsModesEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Department
 impl<'de> serde::Deserialize<'de> for petstore::models::DryFood
 impl<'de> serde::Deserialize<'de> for petstore::models::EdgeCases
@@ -4139,6 +4152,9 @@ variant petstore::models::Color::Red
 variant petstore::models::DefaultsModeEnum::High
 variant petstore::models::DefaultsModeEnum::Low
 variant petstore::models::DefaultsModeEnum::Medium
+variant petstore::models::DefaultsModesEnum::High
+variant petstore::models::DefaultsModesEnum::Low
+variant petstore::models::DefaultsModesEnum::Medium
 variant petstore::models::EdgeCasesPhaseEnum::InStock
 variant petstore::models::EdgeCasesPhaseEnum::OUTOFSTOCK
 variant petstore::models::EdgeCasesPhaseEnum::OnHold

@@ -80,18 +80,18 @@ module {{moduleName}}::Models
 {{^vendorExtensions.isTuple}}
   class {{classname}} < {{#parent}}{{#lambda.rbsType}}{{{.}}}{{/lambda.rbsType}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
 {{#vars}}
-{{#isEnum}}
+{{#vendorExtensions.enumClass}}
 {{#allowableValues}}
     class {{enumName}}
 {{#enumVars}}
-      {{{name}}}: {{{dataType}}}
+      {{{name}}}: {{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}
 {{/enumVars}}
-      VALUES: Array[{{{dataType}}}]
-      def self.all_vars: () -> Array[{{{dataType}}}]
-      def self.validate!: ({{{dataType}}}?) -> {{{dataType}}}?
+      VALUES: Array[{{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}]
+      def self.all_vars: () -> Array[{{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}]
+      def self.validate!: ({{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}?) -> {{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}?
     end
 {{/allowableValues}}
-{{/isEnum}}
+{{/vendorExtensions.enumClass}}
 {{/vars}}
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]

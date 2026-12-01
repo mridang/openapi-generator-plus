@@ -880,6 +880,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        /* The enum is nested in its model, so a default names it through the model. */
+        return currentModelClassname() + "." + items.datatypeWithEnum;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    @Override
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {

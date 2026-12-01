@@ -142,6 +142,13 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.Defaults$ModesEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.Department",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,

@@ -225,6 +225,58 @@ fn default_categories() -> Option<Vec<Category>> {
         .with_name(String::from("first"))])
 }
 
+/// Typed enum for Defaults.modes.
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+pub enum DefaultsModesEnum {
+    /// Represents the value "low".
+    #[default]
+    #[serde(rename = "low")]
+    Low,
+    /// Represents the value "medium".
+    #[serde(rename = "medium")]
+    Medium,
+    /// Represents the value "high".
+    #[serde(rename = "high")]
+    High,
+}
+
+impl<'de> serde::Deserialize<'de> for DefaultsModesEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "low" => Ok(DefaultsModesEnum::Low),
+            "medium" => Ok(DefaultsModesEnum::Medium),
+            "high" => Ok(DefaultsModesEnum::High),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum DefaultsModesEnum"
+            ))),
+        }
+    }
+}
+
+/// Serde default for the optional `modes` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `modes` deserializes to `Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_modes() -> Option<Vec<DefaultsModesEnum>> {
+    Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High])
+}
+
+/// Serde default for the optional `amounts` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `amounts` deserializes to `Some(vec![rust_decimal::Decimal::from_str_exact("1.5").expect("the default is an exact decimal"), rust_decimal::Decimal::from_str_exact("2.25").expect("the default is an exact decimal")])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_amounts() -> Option<Vec<rust_decimal::Decimal>> {
+    Some(vec![
+        rust_decimal::Decimal::from_str_exact("1.5").expect("the default is an exact decimal"),
+        rust_decimal::Decimal::from_str_exact("2.25").expect("the default is an exact decimal"),
+    ])
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Defaults {
     #[serde(
@@ -326,6 +378,19 @@ pub struct Defaults {
         skip_serializing_if = "Option::is_none"
     )]
     pub categories: Option<Vec<Category>>,
+    #[serde(
+        rename = "modes",
+        default = "default_modes",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub modes: Option<Vec<DefaultsModesEnum>>,
+    #[serde(
+        rename = "amounts",
+        default = "default_amounts",
+        skip_serializing_if = "Option::is_none",
+        with = "crate::object_serializer::decimal_number::vec_option"
+    )]
+    pub amounts: Option<Vec<rust_decimal::Decimal>>,
 }
 
 impl Defaults {
@@ -374,6 +439,13 @@ impl Defaults {
             categories: Some(vec![Category::new()
                 .with_id(1)
                 .with_name(String::from("first"))]),
+            modes: Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High]),
+            amounts: Some(vec![
+                rust_decimal::Decimal::from_str_exact("1.5")
+                    .expect("the default is an exact decimal"),
+                rust_decimal::Decimal::from_str_exact("2.25")
+                    .expect("the default is an exact decimal"),
+            ]),
         }
     }
 
@@ -512,6 +584,22 @@ impl Defaults {
         self.categories = Some(categories);
         self
     }
+
+    /// Returns this value with `modes` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_modes(mut self, modes: Vec<DefaultsModesEnum>) -> Self {
+        self.modes = Some(modes);
+        self
+    }
+
+    /// Returns this value with `amounts` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_amounts(mut self, amounts: Vec<rust_decimal::Decimal>) -> Self {
+        self.amounts = Some(amounts);
+        self
+    }
 }
 
 /* Hand-written `Default` impl (the derive is suppressed above) so that
@@ -612,6 +700,19 @@ impl Default for Defaults {
             categories: Some(vec![Category::new()
                 .with_id(1)
                 .with_name(String::from("first"))]),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            modes: Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High]),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            amounts: Some(vec![
+                rust_decimal::Decimal::from_str_exact("1.5")
+                    .expect("the default is an exact decimal"),
+                rust_decimal::Decimal::from_str_exact("2.25")
+                    .expect("the default is an exact decimal"),
+            ]),
         }
     }
 }

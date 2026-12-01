@@ -1662,7 +1662,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#hasEnums}}
 
 {{#vars}}
-{{#isEnum}}
+{{#vendorExtensions.enumClass}}
 export const {{classname}}{{enumName}} = {
 {{#allowableValues}}
   {{#enumVars}}
@@ -1674,7 +1674,7 @@ export const {{classname}}{{enumName}} = {
 {{/allowableValues}}
 } as const;
 export type {{classname}}{{enumName}} = (typeof {{classname}}{{enumName}})[keyof typeof {{classname}}{{enumName}}];
-{{/isEnum}}
+{{/vendorExtensions.enumClass}}
 {{/vars}}
 {{/hasEnums}}
 {{/vendorExtensions.isTuple}}
