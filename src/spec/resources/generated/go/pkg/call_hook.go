@@ -49,8 +49,10 @@ type CallOutcome struct {
 	Headers map[string]string
 	// Error is the very error the caller receives, or nil on success.
 	Error error
-	// Duration is the time the call took on the clock of the client, from the
-	// hook's Start to the end of the call, retries and waits included.
+	// Duration is the time the call took on the clock of the client, from just
+	// after the hook's Start returns to the moment the outcome is known, before
+	// Finish runs. It covers building the request, authentication, retries, waits
+	// and reading the body; the time the hook's own Start takes is excluded.
 	Duration time.Duration
 }
 
@@ -94,8 +96,9 @@ func (f CallHookFunc) Start(ctx context.Context, info CallInfo, headers map[stri
 // ChainCallHooks combines hooks into one. The hooks start in the order given and
 // their observers finish in the reverse order. A nil hook, and a hook that
 // returns no observer, is skipped. When a hook fails to start, the observers
-// already started are finished with that error and the time the chain took on
-// the clock of the call, and the error is returned.
+// already started are finished with that error and no duration: the chain never
+// returned, so the call has no start reading to measure from, and the time the
+// refusing hook took is excluded like the time of any hook's start.
 func ChainCallHooks(hooks ...CallHook) CallHook {
 	chained := make([]CallHook, 0, len(hooks))
 	for _, hook := range hooks {
@@ -104,16 +107,11 @@ func ChainCallHooks(hooks ...CallHook) CallHook {
 		}
 	}
 	return CallHookFunc(func(ctx context.Context, info CallInfo, headers map[string]string) (CallObserver, error) {
-		clk := info.Clock
-		if clk == nil {
-			clk = clock.System{}
-		}
-		startedAt := clk.Now()
 		started := make([]CallObserver, 0, len(chained))
 		for _, hook := range chained {
 			observer, err := hook.Start(ctx, info, headers)
 			if err != nil {
-				finishAll(started, CallOutcome{Error: err, Duration: clk.Since(startedAt)})
+				finishAll(started, CallOutcome{Error: err})
 				return nil, err
 			}
 			if observer != nil {
@@ -164,16 +162,17 @@ type callState struct {
 
 // begin runs the hook once, on the final headers of the first attempt, and
 // keeps its edits as a delta for the attempts that follow. The duration of the
-// call is read from clk, the clock of the client.
+// call is read from clk, the clock of the client: the start is read after the
+// hook's Start returns, so the time the hook itself takes is excluded.
 func (s *callState) begin(ctx context.Context, hook CallHook, info CallInfo, headers map[string]string, clk clock.Clock) error {
 	s.started = true
 	s.clk = clk
-	s.startedAt = clk.Now()
 	before := maps.Clone(headers)
 	observer, err := hook.Start(ctx, info, headers)
 	if err != nil {
 		return err
 	}
+	s.startedAt = clk.Now()
 	s.observer = observer
 	for name, value := range headers {
 		if previous, ok := before[name]; !ok || previous != value {

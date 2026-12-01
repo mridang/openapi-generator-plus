@@ -2708,6 +2708,9 @@ type scriptedServer struct {
 	auth []string
 	hook []string // the X-Hook header of each request, in order
 	hits atomic.Int32
+	// beforeReply, when set before the first request, runs on every request
+	// before its reply is written; a test uses it to move a fake clock on.
+	beforeReply func()
 }
 
 func newScriptedServer(t *testing.T, script ...scriptedReply) *scriptedServer {
@@ -2719,6 +2722,9 @@ func newScriptedServer(t *testing.T, script ...scriptedReply) *scriptedServer {
 		srv.auth = append(srv.auth, r.Header.Get("Authorization"))
 		srv.hook = append(srv.hook, r.Header.Get("X-Hook"))
 		srv.mu.Unlock()
+		if srv.beforeReply != nil {
+			srv.beforeReply()
+		}
 		reply := script[min(n, len(script)-1)]
 		w.Header().Set("Content-Type", "application/json")
 		if reply.retryAfter != "" {
@@ -2784,6 +2790,14 @@ func (c *sleepRecordingClock) sleeps() []time.Duration {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return append([]time.Duration(nil), c.slept...)
+}
+
+// advance moves the time on by d without recording a sleep, as work that takes
+// time does (a transport that is slow to answer, a hook that is slow to start).
+func (c *sleepRecordingClock) advance(d time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.now = c.now.Add(d)
 }
 
 // clockedRetryApi is retryApi with the given clock in place of the system one.
@@ -2966,9 +2980,15 @@ type clockDurationHook struct {
 	mu        sync.Mutex
 	durations []time.Duration
 	clocks    []petstore.Clock
+	// slowStart, when set, is the clock the hook moves on by 100 ms inside its
+	// own Start; that time is not part of the call duration.
+	slowStart *sleepRecordingClock
 }
 
 func (h *clockDurationHook) Start(_ context.Context, info petstore.CallInfo, _ map[string]string) (petstore.CallObserver, error) {
+	if h.slowStart != nil {
+		h.slowStart.advance(100 * time.Millisecond)
+	}
 	h.mu.Lock()
 	h.clocks = append(h.clocks, info.Clock)
 	h.mu.Unlock()
@@ -2998,13 +3018,17 @@ func (o clockDurationObserver) Finish(outcome petstore.CallOutcome) {
 }
 
 // The duration a call hook is told is the time the call took on the injected
-// clock, here the 500 ms backoff before the retry that succeeds.
+// clock, from just after the hook's Start returns to the outcome. Here the two
+// sends each take 250 ms on the fake clock, with the 500 ms backoff between
+// them, so the call is 1 s; the 100 ms the hook moves the clock on inside its
+// own Start is excluded.
 // bhv: clock001
 func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})
 	clk := newSleepRecordingClock()
-	hook := &clockDurationHook{}
+	srv.beforeReply = func() { clk.advance(250 * time.Millisecond) }
+	hook := &clockDurationHook{slowStart: clk}
 	transport, err := petstore.NewTransportOptionsBuilder().Jitter(false).Build()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -3018,8 +3042,8 @@ func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T
 	if err := addPetVia(client.PetApi()); err != nil {
 		t.Fatalf("expected the retry to succeed, got %v", err)
 	}
-	if got, want := hook.recorded(), []time.Duration{500 * time.Millisecond}; !reflect.DeepEqual(got, want) {
-		t.Errorf("expected the hook to be told a 500 ms call, got %v", got)
+	if got, want := hook.recorded(), []time.Duration{time.Second}; !reflect.DeepEqual(got, want) {
+		t.Errorf("expected the hook to be told a 1 s call with the 100 ms start excluded, got %v", got)
 	}
 }
 

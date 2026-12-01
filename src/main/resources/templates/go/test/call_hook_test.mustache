@@ -127,8 +127,9 @@ func (o durationRecorder) Finish(outcome CallOutcome) {
 
 // bhv: langgo021
 // An observer that a chain started before a later hook refused the call is
-// finished with the time the chain took on the client clock, not zero.
-func TestCallHook_AChainRefusedByALaterHookFinishesTheStartedObserverWithTheTimeOnTheClock(t *testing.T) {
+// finished with no duration: the chain never returned, so the time the refusing
+// hook took (250 ms here) is excluded like the time of any hook's start.
+func TestCallHook_AChainRefusedByALaterHookFinishesTheStartedObserverWithNoDuration(t *testing.T) {
 	t.Parallel()
 	clk := &chainClock{now: time.Unix(1_700_000_000, 0)}
 	var got CallOutcome
@@ -142,7 +143,7 @@ func TestCallHook_AChainRefusedByALaterHookFinishesTheStartedObserverWithTheTime
 	if _, err := ChainCallHooks(first, refusing).Start(context.Background(), CallInfo{Clock: clk}, nil); err == nil {
 		t.Fatal("expected the refusal to reach the caller")
 	}
-	if got.Duration != 250*time.Millisecond {
-		t.Errorf("expected the started observer to be finished with 250 ms, got %v", got.Duration)
+	if got.Duration != 0 {
+		t.Errorf("expected the started observer to be finished with no duration, got %v", got.Duration)
 	}
 }
