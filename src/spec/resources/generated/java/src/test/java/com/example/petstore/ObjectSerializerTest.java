@@ -6262,4 +6262,20 @@ class ObjectSerializerTest {
       return object;
     }
   }
+
+  @Test
+  @Tag("serialization852")
+  @DisplayName(
+      "a union value inside a list, and a union default, serialise to the branch's own wire value")
+  void aUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() {
+    final com.example.petstore.models.Defaults defaults =
+        new ObjectSerializer()
+            .deserialize(
+                "{}",
+                new com.fasterxml.jackson.core.type.TypeReference<
+                    com.example.petstore.models.Defaults>() {}.getType());
+    final String json = new ObjectSerializer().serialize(defaults).replaceAll("\\s", "");
+    org.junit.jupiter.api.Assertions.assertTrue(json.contains("\"readings\":[\"high\"]"), json);
+    org.junit.jupiter.api.Assertions.assertTrue(json.contains("\"measure\":7"), json);
+  }
 }
