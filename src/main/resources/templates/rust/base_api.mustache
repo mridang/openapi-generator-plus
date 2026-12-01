@@ -682,12 +682,14 @@ impl BaseApi {
         /* The call hook starts once per call, right after the trace context is
          * injected: the headers are final, so it can read and replace any of
          * them. A header it sets stays in this map for every send of the call. */
-        scope.begin(self.config.call_hook(), &mut headers, &self.api_client.clock(), || CallInfo {
+        let clock = self.api_client.clock();
+        scope.begin(self.config.call_hook(), &mut headers, &clock, || CallInfo {
             operation_id: params.operation_id.to_string(),
             method: params.method.to_ascii_uppercase(),
             url_template: params.url_template.to_string(),
             url: strip_query_and_fragment(&request_url[..url_end]).to_string(),
             server_address: server_address_of(&request_url[..url_end]),
+            clock: clock.clone(),
         });
         let hooked = scope.is_hooked();
 
@@ -745,7 +747,6 @@ impl BaseApi {
         } else {
             0
         };
-        let clock = self.api_client.clock();
         let deadline = params
             .call
             .timeout

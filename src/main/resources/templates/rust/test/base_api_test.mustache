@@ -3166,6 +3166,7 @@ struct Finished {
     kind: &'static str,
     text: String,
     address: usize,
+    duration: chrono::TimeDelta,
 }
 
 struct RecordingHook {
@@ -3236,6 +3237,7 @@ impl CallObserver for RecordingObserver {
             kind: outcome.error.map(kind_of).unwrap_or("none"),
             text: outcome.error.map(|e| e.to_string()).unwrap_or_default(),
             address: outcome.error.map(address_of).unwrap_or(0),
+            duration: outcome.duration,
         });
         if self.panic_in_finish {
             panic!("finish failed");
@@ -3328,6 +3330,43 @@ fn hooked_pet_api(
 ) -> PetApi {
     let config = ConfigurationBuilder::new().base_url("http://localhost").call_hook(hook).build();
     PetApi::new(client.clone(), config, authenticator)
+}
+
+#[tokio::test]
+async fn the_outcome_duration_is_the_time_the_client_clock_moved_during_the_call() {
+    let (client, clock) = ScriptedApiClient::recording(
+        vec![Scripted::Status(503, Some("2")), Scripted::Status(200, None)],
+        1,
+    );
+    let (hook, log) = RecordingHook::new();
+    let config = ConfigurationBuilder::new().base_url("http://localhost").call_hook(hook).build();
+
+    PetApi::new(client.clone(), config, None)
+        .delete_pet(1, None)
+        .await
+        .expect("the retry succeeds");
+
+    assert_eq!(vec![std::time::Duration::from_secs(2)], clock.sleeps());
+    let finishes = log.finishes.lock().unwrap();
+    assert_eq!(1, finishes.len());
+    assert_eq!(chrono::TimeDelta::seconds(2), finishes[0].duration);
+}
+
+#[tokio::test]
+async fn the_call_info_carries_the_clock_the_client_was_built_with() {
+    let (client, clock) = ScriptedApiClient::recording(vec![Scripted::Status(200, None)], 0);
+    let (hook, log) = RecordingHook::new();
+    let config = ConfigurationBuilder::new().base_url("http://localhost").call_hook(hook).build();
+
+    PetApi::new(client.clone(), config, None)
+        .delete_pet(1, None)
+        .await
+        .expect("a 200 response succeeds");
+
+    let expected: Arc<dyn Clock> = clock;
+    let starts = log.starts.lock().unwrap();
+    assert_eq!(1, starts.len());
+    assert!(Arc::ptr_eq(&starts[0].clock, &expected), "the hook sees the clock the client was built with");
 }
 
 #[tokio::test]
