@@ -1236,6 +1236,7 @@ Petstore::Client::Models::Ledger::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Ledger::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Letter#attribute kind: String
 Petstore::Client::Models::Letter#attribute pages?: Integer
+Petstore::Client::Models::Letter#attribute route?: LetterRoute
 Petstore::Client::Models::Letter#inspect() [doc return: String]
 Petstore::Client::Models::Letter#to_s()
 Petstore::Client::Models::Letter#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Letter]
@@ -1244,6 +1245,14 @@ Petstore::Client::Models::Letter::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Letter::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Letter::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Letter::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::LetterRoute#item0() [doc return: Object]
+Petstore::Client::Models::LetterRoute#item1() [doc return: Object]
+Petstore::Client::Models::LetterRoute.[](*)
+Petstore::Client::Models::LetterRoute.inspect()
+Petstore::Client::Models::LetterRoute.members()
+Petstore::Client::Models::LetterRoute.new(*)
+Petstore::Client::Models::LetterRoute::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::LetterRoute::TUPLE_TYPES = ["String", "Integer"]
 Petstore::Client::Models::Medication#attribute dosage?: String
 Petstore::Client::Models::Medication#attribute drug_name: String
 Petstore::Client::Models::Medication#attribute notes?: String
@@ -2272,6 +2281,7 @@ class Petstore::Client::Models::Freeform < Dry::Struct
 class Petstore::Client::Models::GeoPoint < Data
 class Petstore::Client::Models::Ledger < Dry::Struct
 class Petstore::Client::Models::Letter < Dry::Struct
+class Petstore::Client::Models::LetterRoute < Data
 class Petstore::Client::Models::Medication < Dry::Struct
 class Petstore::Client::Models::MemberNotFound < Dry::Struct
 class Petstore::Client::Models::Memo < Dry::Struct
