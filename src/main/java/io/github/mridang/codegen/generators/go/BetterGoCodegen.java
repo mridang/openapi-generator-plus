@@ -892,6 +892,18 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return null;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        if (!branchType.matches("[a-z][a-z0-9]*")) {
+            return null;
+        }
+        return "New" + Character.toUpperCase(branchType.charAt(0)) + branchType.substring(1)
+                + unionType + "(" + literal + ")";
+    }
+
     /** The constant of the enum member, as a scalar enum default is written. */
     @Override
     protected String formatEnumDefault(final String enumType, final String member) {

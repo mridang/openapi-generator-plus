@@ -166,6 +166,8 @@ type Defaults struct {
 	Categories *[]Category          `json:"categories,omitempty"`
 	Modes      *[]DefaultsModesEnum `json:"modes,omitempty"`
 	Amounts    *[]decimal.Decimal   `json:"amounts,omitempty"`
+	Measure    *DefaultsMeasure     `json:"measure,omitempty"`
+	Readings   *[]ReadingLevel      `json:"readings,omitempty"`
 }
 
 // Equal reports whether this Defaults is value-equal to other.
@@ -424,6 +426,30 @@ func (o Defaults) WithoutAmounts() Defaults {
 	return o
 }
 
+// WithMeasure returns a copy of the model with Measure replaced; the receiver is unchanged.
+func (o Defaults) WithMeasure(value DefaultsMeasure) Defaults {
+	o.Measure = &value
+	return o
+}
+
+// WithoutMeasure returns a copy of the model with Measure left unset; the receiver is unchanged.
+func (o Defaults) WithoutMeasure() Defaults {
+	o.Measure = nil
+	return o
+}
+
+// WithReadings returns a copy of the model with Readings replaced; the receiver is unchanged.
+func (o Defaults) WithReadings(value []ReadingLevel) Defaults {
+	o.Readings = &value
+	return o
+}
+
+// WithoutReadings returns a copy of the model with Readings left unset; the receiver is unchanged.
+func (o Defaults) WithoutReadings() Defaults {
+	o.Readings = nil
+	return o
+}
+
 // NewDefaults creates a new Defaults instance.
 func NewDefaults() *Defaults {
 	var defaultRetries int32 = 3
@@ -445,6 +471,8 @@ func NewDefaults() *Defaults {
 	var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
 	var defaultModes []DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
 	var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
+	var defaultMeasure DefaultsMeasure = NewInt64DefaultsMeasure(7)
+	var defaultReadings []ReadingLevel = []ReadingLevel{NewStringReadingLevel("high")}
 	return &Defaults{
 		Retries:    &defaultRetries,
 		Mode:       &defaultMode,
@@ -465,6 +493,8 @@ func NewDefaults() *Defaults {
 		Categories: &defaultCategories,
 		Modes:      &defaultModes,
 		Amounts:    &defaultAmounts,
+		Measure:    &defaultMeasure,
+		Readings:   &defaultReadings,
 	}
 }
 
@@ -590,6 +620,16 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
+	if value, ok := members["measure"]; ok {
+		if err := unmarshalValue(value, &out.Measure); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["readings"]; ok {
+		if err := unmarshalValue(value, &out.Readings); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
 	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
@@ -669,6 +709,14 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	if _, ok := members["amounts"]; !ok {
 		var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
 		out.Amounts = &defaultAmounts
+	}
+	if _, ok := members["measure"]; !ok {
+		var defaultMeasure DefaultsMeasure = NewInt64DefaultsMeasure(7)
+		out.Measure = &defaultMeasure
+	}
+	if _, ok := members["readings"]; !ok {
+		var defaultReadings []ReadingLevel = []ReadingLevel{NewStringReadingLevel("high")}
+		out.Readings = &defaultReadings
 	}
 	*o = out
 	return nil
