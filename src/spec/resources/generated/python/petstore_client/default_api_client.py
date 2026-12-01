@@ -617,7 +617,7 @@ class _StreamBody:
             # That socket timeout is the outer safety net of the idle watchdog below.
             sock.settimeout(idle_seconds)
 
-    def _watch(self, arm: object, armed_at: float) -> None:
+    def _watch(self, arm: object, armed_at: float, idle_seconds: float) -> None:
         """Abort the body once the read that armed it has been silent for the idle timeout on the client clock.
 
         The watchdog looks at the clock every tick of real time, so a test that moves a fake
@@ -628,7 +628,7 @@ class _StreamBody:
         while not self._done.wait(_WATCHDOG_TICK_SECONDS):
             if self._armed is not arm:
                 return
-            if self._clock.monotonic() - armed_at >= self._idle_seconds:
+            if self._clock.monotonic() - armed_at >= idle_seconds:
                 self._idle_expired = True
                 self._abort()
                 return
@@ -638,12 +638,14 @@ class _StreamBody:
 
         A read arms the idle watchdog on the client clock and disarms it when it returns.
         """
-        if self._idle_seconds is not None:
+        if self._idle_seconds is not None and not isinstance(self._clock, SystemClock):
+            # With the system clock the socket timeout is the idle timer; an injected clock
+            # is read by a watchdog for the length of this read.
             arm = object()
             self._armed = arm
             threading.Thread(
                 target=self._watch,
-                args=(arm, self._clock.monotonic()),
+                args=(arm, self._clock.monotonic(), self._idle_seconds),
                 name="idle-watchdog",
                 daemon=True,
             ).start()
@@ -674,7 +676,7 @@ class _StreamBody:
                 raise RuntimeError(_CLOSED_MESSAGE) from error
             if self._idle_expired:
                 raise NetworkTimeoutException(
-                    message=f"The response body was silent for {int(round(self._idle_seconds * 1000))} ms"
+                    message=f"The response body was silent for {int(round((self._idle_seconds or 0.0) * 1000))} ms"
                 ) from error
             self._check_call_cancelled()
             if self._aborted:

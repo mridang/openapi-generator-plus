@@ -4286,7 +4286,7 @@ class TestByteStreamTransport:
         assert await _read_exactly(stream, 2) == b"ab"
 
         stalled = asyncio.ensure_future(stream.read(1))
-        while stream._source._armed is None:
+        while getattr(stream._source, "_armed") is None:
             await asyncio.sleep(0.001)
         fake_clock.advance(1.0)
 
