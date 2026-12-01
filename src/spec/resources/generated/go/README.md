@@ -358,7 +358,6 @@ One optional hook runs around every operation call. It can edit the request head
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"petstore/pkg"
 )
