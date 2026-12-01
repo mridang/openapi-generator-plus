@@ -319,8 +319,7 @@ class Defaults {
             ? (json['readings'] != null
                   ? deserializeArray(
                       json['readings'] as List,
-                      (Object? e) =>
-                          ReadingLevel.fromJson(e as Map<String, dynamic>),
+                      (Object? e) => ReadingLevel.fromJson(e),
                     )
                   : null)
             : const <ReadingLevel>[ReadingLevel.string('high')],

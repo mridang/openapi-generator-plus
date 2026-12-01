@@ -486,4 +486,22 @@ class BetterDartCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterDartCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "[]"));
   }
+
+  @Test
+  void anArrayOfAUnionMarksItsItemsSoTheyDecodeWithoutAMapCast() {
+    final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
+    level.setAnyOf(new java.util.ArrayList<>(java.util.List.of(new io.swagger.v3.oas.models.media.StringSchema())));
+    final io.swagger.v3.oas.models.media.ArraySchema levels = new io.swagger.v3.oas.models.media.ArraySchema();
+    levels.setItems(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Level"));
+    final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components());
+    api.getComponents().addSchemas("Level", level);
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(api);
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("readings", levels, false, false);
+
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
+  }
 }
