@@ -53,14 +53,20 @@ final class EventStream
     /**
      * The items of a JSON Lines body: blank lines are skipped, a line that does not decode raises a
      * SerializationException naming its 1-based number and ends the generator, and so does a line
-     * longer than the limit. Leaving the generator closes the source.
+     * longer than the limit. Leaving the generator closes the source. With $recordSeparated the body
+     * is a JSON text sequence (RFC 7464) and the same generator reads its records instead.
      *
      * @param \Closure(string): mixed|null $decoder decodes one line, or null to hand it over as it is
      *
      * @return \Generator<int, mixed> the items, in order
      */
-    public static function jsonLines(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path): \Generator
+    public static function jsonLines(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path, bool $recordSeparated = false): \Generator
     {
+        if ($recordSeparated) {
+            yield from self::records($source, $decoder, $maxLineBytes, $method, $path);
+
+            return;
+        }
         $lines = new self($source, $maxLineBytes);
         $number = 0;
         try {
@@ -91,6 +97,80 @@ final class EventStream
         } finally {
             $source->close();
         }
+    }
+
+    /**
+     * The records of a JSON text sequence (RFC 7464): a record starts with the RS byte 0x1E at the
+     * start of a line and runs to the next record, so it may span lines. A record with no content is
+     * skipped, a record that does not decode names its 1-based number and ends the generator, a final
+     * record without a newline is decoded, and a body with no RS byte is an error naming record 1.
+     *
+     * @return \Generator<int, mixed> the items, in order
+     */
+    private static function records(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path): \Generator
+    {
+        $lines = new self($source, $maxLineBytes);
+        $record = null;
+        $number = 0;
+        $sawSeparator = false;
+        try {
+            while (($line = $lines->readLine()) !== null) {
+                if (str_starts_with($line, "\x1e")) {
+                    $previous = $record;
+                    $previousNumber = $number;
+                    $record = substr($line, 1);
+                    $number++;
+                    $sawSeparator = true;
+                    if ($previous !== null && trim($previous) !== '') {
+                        yield self::decodeRecord($previous, $previousNumber, $decoder, $source, $method, $path);
+                    }
+                    continue;
+                }
+                if ($record === null) {
+                    if (trim($line) === '') {
+                        continue;
+                    }
+                    throw self::missingSeparator($source, $method, $path);
+                }
+                $record .= "\n" . $line;
+            }
+            if (!$sawSeparator) {
+                throw self::missingSeparator($source, $method, $path);
+            }
+            if ($record !== null && trim($record) !== '') {
+                yield self::decodeRecord($record, $number, $decoder, $source, $method, $path);
+            }
+        } catch (\LengthException $tooLong) {
+            throw (new SerializationException(
+                'Record ' . ($number + 1) . ' of the JSON sequence response is too long: ' . $tooLong->getMessage(),
+                0,
+                $tooLong
+            ))->withResponse($source->statusCode, $source->headers, '', $method, $path);
+        } catch (\RuntimeException) {
+            /* the stream was closed by the caller */
+        } finally {
+            $source->close();
+        }
+    }
+
+    private static function decodeRecord(string $text, int $number, ?\Closure $decoder, ByteStream $source, string $method, string $path): mixed
+    {
+        try {
+            return $decoder === null ? $text : $decoder($text);
+        } catch (SerializationException $failure) {
+            throw (new SerializationException(
+                'Record ' . $number . ' of the JSON sequence response does not decode: ' . $failure->getMessage(),
+                0,
+                $failure
+            ))->withResponse($source->statusCode, $source->headers, '', $method, $path);
+        }
+    }
+
+    private static function missingSeparator(ByteStream $source, string $method, string $path): SerializationException
+    {
+        return (new SerializationException(
+            'Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)'
+        ))->withResponse($source->statusCode, $source->headers, '', $method, $path);
     }
 
     /** The id of the last event the parser saw, empty while none was set. */

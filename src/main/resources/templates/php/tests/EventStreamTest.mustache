@@ -55,6 +55,12 @@ function lineItems(string ...$chunks): array
     return iterator_to_array(EventStream::jsonLines(eventBytes(...$chunks), null, 1024, 'GET', '/items'), false);
 }
 
+/** The records of a JSON text sequence, with the same numbered-item decoder as JSON Lines. */
+function recordItems(string ...$chunks): array
+{
+    return iterator_to_array(EventStream::jsonLines(eventBytes(...$chunks), null, 1024, 'GET', '/items', true), false);
+}
+
 /**
  * An opener whose n-th connection (from 1) is the n-th scripted entry: a body, a ready stream or an
  * exception to throw; the last entry answers every later connection.
@@ -165,6 +171,44 @@ test('a JSON Lines line that does not decode raises a serialization error naming
     expect($seen)->toBe([1, 2]);
     expect($stream->valid())->toBeFalse();
 })->group('streaming004');
+
+test('a JSON sequence stream yields one decoded item per record', function (): void {
+    expect(recordItems("\x1e{\"a\":1}\n\x1e{\"b\":2}\n"))->toBe(['{"a":1}', '{"b":2}']);
+})->group('streaming034');
+
+test('a JSON sequence record may span several lines', function (): void {
+    expect(recordItems("\x1e{\"a\":\n1}\n\x1e[2,\n3]\n"))->toBe(["{\"a\":\n1}", "[2,\n3]"]);
+})->group('streaming035');
+
+test('an empty JSON sequence record is skipped', function (): void {
+    expect(recordItems("\x1e\n\x1e{\"a\":1}\n\x1e  \n"))->toBe(['{"a":1}']);
+})->group('streaming036');
+
+test('a JSON sequence record that does not decode names its record number and ends the stream', function (): void {
+    $stream = EventStream::jsonLines(eventBytes("\x1e1\n\x1e2\n\x1enope\n\x1e4\n"), numberDecoder(), 1024, 'GET', '/items', true);
+    $seen = [];
+
+    try {
+        foreach ($stream as $item) {
+            $seen[] = $item;
+        }
+        test()->fail('Expected the bad record to raise');
+    } catch (SerializationException $failure) {
+        expect($failure->getMessage())->toContain('Record 3');
+    }
+
+    expect($seen)->toBe([1, 2]);
+    expect($stream->valid())->toBeFalse();
+})->group('streaming037');
+
+test('a JSON sequence body with no record separator is a serialization error naming record 1', function (): void {
+    try {
+        recordItems("{\"a\":1}\n");
+        test()->fail('Expected a body without RS to raise');
+    } catch (SerializationException $failure) {
+        expect($failure->getMessage())->toContain('Record 1');
+    }
+})->group('streaming038');
 
 test('a line or event longer than the limit raises a serialization error and ends the stream', function (): void {
     $lines = EventStream::jsonLines(eventBytes("ok\n" . str_repeat('x', 50) . "\nlater\n"), null, 10, 'GET', '/items');

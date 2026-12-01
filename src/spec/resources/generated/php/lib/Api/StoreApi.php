@@ -315,6 +315,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            recordSeparated: true,
         );
 
         return $stream;
