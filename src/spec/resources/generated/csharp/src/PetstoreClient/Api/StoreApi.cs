@@ -347,6 +347,7 @@ public class StoreApi : BaseApi, IStoreApi
                 operationId: "exportOrdersSequence",
                 urlTemplate: "/store/orders/sequence",
                 streamOptions: streamOptions,
+                recordSeparated: true,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

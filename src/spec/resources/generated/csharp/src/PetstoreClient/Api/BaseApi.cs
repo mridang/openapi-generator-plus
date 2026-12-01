@@ -344,6 +344,7 @@ public abstract class BaseApi
     /// <param name="text">True when each line is delivered as text and not decoded.</param>
     /// <param name="streamOptions">The stream settings, or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request and, later, the open stream.</param>
+    /// <param name="recordSeparated">True when the body is a JSON text sequence (RFC 7464), not JSON Lines.</param>
     /// <returns>The open stream of items.</returns>
     protected async Task<JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(
         string method,
@@ -365,7 +366,8 @@ public abstract class BaseApi
         string? urlTemplate = null,
         bool text = false,
         StreamOptions? streamOptions = null,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        bool recordSeparated = false
     )
     {
         StreamOptions options = streamOptions ?? new StreamOptions();
@@ -402,7 +404,8 @@ public abstract class BaseApi
             decoder,
             options.MaxEventBytes ?? 1024 * 1024,
             method,
-            RequestPathOf(path)
+            RequestPathOf(path),
+            recordSeparated
         );
     }
 
