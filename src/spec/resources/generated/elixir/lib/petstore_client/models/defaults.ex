@@ -70,7 +70,9 @@ defmodule PetstoreClient.Models.Defaults do
           stamps: [DateTime.t()] | nil,
           categories: [PetstoreClient.Models.Category.t()] | nil,
           modes: [:low | :medium | :high] | nil,
-          amounts: [Decimal.t()] | nil
+          amounts: [Decimal.t()] | nil,
+          measure: PetstoreClient.Models.DefaultsMeasure.t() | nil,
+          readings: [PetstoreClient.Models.ReadingLevel.t()] | nil
         }
 
   defstruct retries: 3,
@@ -91,7 +93,9 @@ defmodule PetstoreClient.Models.Defaults do
             stamps: [~U[2024-01-02 03:04:05.000Z]],
             categories: [%PetstoreClient.Models.Category{id: 1, name: "first"}],
             modes: [:low, :high],
-            amounts: [Decimal.new("1.5"), Decimal.new("2.25")]
+            amounts: [Decimal.new("1.5"), Decimal.new("2.25")],
+            measure: 7,
+            readings: ["high"]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
@@ -115,7 +119,9 @@ defmodule PetstoreClient.Models.Defaults do
       stamps: "stamps",
       categories: "categories",
       modes: "modes",
-      amounts: "amounts"
+      amounts: "amounts",
+      measure: "measure",
+      readings: "readings"
     }
   end
 
@@ -147,7 +153,9 @@ defmodule PetstoreClient.Models.Defaults do
       "stamps",
       "categories",
       "modes",
-      "amounts"
+      "amounts",
+      "measure",
+      "readings"
     ]
   end
 
@@ -216,7 +224,9 @@ defmodule PetstoreClient.Models.Defaults do
       stamps: "[DateTime.t()]",
       categories: "[Category]",
       modes: "[Enum<low=low,medium=medium,high=high>]",
-      amounts: "[Decimal.t()]"
+      amounts: "[Decimal.t()]",
+      measure: "DefaultsMeasure",
+      readings: "[ReadingLevel]"
     }
   end
 end
