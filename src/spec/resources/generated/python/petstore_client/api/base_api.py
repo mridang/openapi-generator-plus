@@ -403,7 +403,6 @@ class BaseApi:
             ApiException: If the API call fails.
         """
         clock = clock_of(self._api_client)
-        started = clock.monotonic()
         if stream and not isinstance(self._api_client, StreamingApiClient):
             transport = type(self._api_client)
             raise NotImplementedError(
@@ -619,6 +618,9 @@ class BaseApi:
         headers = await build_headers()
 
         observer: Optional[CallObserver] = None
+        # The client clock reading that starts the duration. It is taken once the
+        # hook's start has returned, so the time start itself takes is not counted.
+        started = 0.0
         hook = self._config.call_hook
         if hook is not None:
             before = dict(headers)
@@ -633,6 +635,7 @@ class BaseApi:
                 ),
                 headers,
             )
+            started = clock.monotonic()
             hook_set.update(
                 {
                     name: value
@@ -928,8 +931,9 @@ class BaseApi:
     ) -> None:
         """Tell the call hook's observer how the call ended; its own errors are swallowed.
 
-        ``started`` is the client clock reading taken when the call began, so the
-        duration is the time from the start of the call to this end.
+        ``started`` is the client clock reading taken when the hook's start returned,
+        so the duration is the time from that reading to this end, which is read
+        before the observer's finish runs.
         """
         if observer is None:
             return

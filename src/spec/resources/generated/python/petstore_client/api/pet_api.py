@@ -2233,13 +2233,7 @@ class PetApi(BaseApi):
                     "rank",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "rank",
-                            options.rank,
-                            "query",
-                            "StrictInt",
-                            None,
-                            "form",
-                            True,
+                            "rank", options.rank, "query", "object", None, "form", True
                         ),
                         False,
                     ),
