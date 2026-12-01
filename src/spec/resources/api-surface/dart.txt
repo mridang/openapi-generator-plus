@@ -247,8 +247,9 @@ ByteStream::int get bytesDelivered
 CallHook chainCallHooks(List<CallHook> hooks)
 CallHook::CallHook()
 CallHook::CallObserver? start(CallInfo info, Map<String, String> headers)
-CallInfo::CallInfo({required String operationId, required String method, required String urlTemplate, required String url, required String serverAddress})
-CallInfo::CallInfo.of({required String operationId, required String method, required String urlTemplate, required String target})
+CallInfo::CallInfo({required String operationId, required String method, required String urlTemplate, required String url, required String serverAddress, required Clock clock})
+CallInfo::CallInfo.of({required String operationId, required String method, required String urlTemplate, required String target, required Clock clock})
+CallInfo::final Clock clock
 CallInfo::final String method
 CallInfo::final String operationId
 CallInfo::final String serverAddress
@@ -256,8 +257,8 @@ CallInfo::final String url
 CallInfo::final String urlTemplate
 CallObserver::CallObserver()
 CallObserver::void finish(CallOutcome outcome)
-CallOutcome::CallOutcome({required int statusCode, required Map<String, String>? headers, required Object? error, Duration elapsed = Duration.zero})
-CallOutcome::final Duration elapsed
+CallOutcome::CallOutcome({required int statusCode, required Map<String, String>? headers, required Object? error, Duration duration = Duration.zero})
+CallOutcome::final Duration duration
 CallOutcome::final Map<String, String>? headers
 CallOutcome::final Object? error
 CallOutcome::final int statusCode

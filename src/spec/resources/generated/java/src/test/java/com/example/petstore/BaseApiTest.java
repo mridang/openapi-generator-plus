@@ -4021,9 +4021,35 @@ public class BaseApiTest {
     }
   }
 
+  /** A hand-written clock that moves only when the test advances it, so a duration is exact. */
+  static final class ManualClock implements Clock {
+    private long nanos;
+
+    void advance(java.time.Duration duration) {
+      nanos += duration.toNanos();
+    }
+
+    @Override
+    public java.time.Instant instant() {
+      return java.time.Instant.EPOCH.plusNanos(nanos);
+    }
+
+    @Override
+    public long nanoTime() {
+      return nanos;
+    }
+
+    @Override
+    public void sleep(java.time.Duration duration) {
+      advance(duration);
+    }
+  }
+
   /** Answers with a fixed response, or throws what it was given. */
   static final class FixedApiClient implements ApiClient {
     final java.util.List<Map<String, String>> sentHeaders = new java.util.ArrayList<>();
+    private final ManualClock clock = new ManualClock();
+    private java.time.Duration sendTime = java.time.Duration.ZERO;
     private final int status;
     private final String body;
     private final Map<String, String> headers;
@@ -4043,10 +4069,22 @@ public class BaseApiTest {
       this.failure = failure;
     }
 
+    /** Makes each send move the clock by the given time, so the outcome duration is exact. */
+    FixedApiClient takes(java.time.Duration each) {
+      this.sendTime = each;
+      return this;
+    }
+
+    @Override
+    public Clock clock() {
+      return clock;
+    }
+
     @Override
     public ApiHttpResponse sendRequest(
         String method, String url, Map<String, String> headers, @Nullable Object body) {
       sentHeaders.add(new HashMap<>(headers));
+      clock.advance(sendTime);
       if (failure != null) {
         throw failure;
       }
@@ -4101,9 +4139,10 @@ public class BaseApiTest {
         "start is called once per call with the operation id method and URL without its query")
     void startIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutItsQuery() {
       var hook = new RecordingHook();
+      var client = new FixedApiClient(200, "{}", JSON);
       Map<String, Object> query = new HashMap<>();
       query.put("a", "1");
-      hookedCall(new CapturingApiClient(), hook, "http://localhost", "/items/7", query);
+      hookedCall(client, hook, "http://localhost", "/items/7", query);
 
       assertEquals(1, hook.infos.size());
       CallInfo seen = hook.infos.get(0);
@@ -4114,8 +4153,9 @@ public class BaseApiTest {
               "/items/{id}",
               "http://localhost/items/7",
               "localhost",
-              seen.clock()),
+              client.clock()),
           seen);
+      assertSame(client.clock(), seen.clock());
     }
 
     @Test
@@ -4265,9 +4305,27 @@ public class BaseApiTest {
     @DisplayName("finish gets the status and lower cased response headers with no error on a 2xx")
     void finishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx() {
       var hook = new RecordingHook();
-      hookedCall(new FixedApiClient(200, "{}", JSON), hook);
+      hookedCall(new FixedApiClient(200, "{}", JSON).takes(java.time.Duration.ofMillis(250)), hook);
 
-      assertEquals(new CallOutcome(200, JSON, null), hook.outcomes.get(0));
+      assertEquals(
+          new CallOutcome(200, JSON, null, java.time.Duration.ofMillis(250)), hook.outcomes.get(0));
+
+      /* D232: the clock is read after the hook's start returns, so the 100 ms the start
+       * advances is excluded and only the 250 ms of the send is the duration. */
+      java.util.List<CallOutcome> timed = new java.util.ArrayList<>();
+      CallHook slowStart =
+          (info, headers) -> {
+            ((ManualClock) info.clock()).advance(java.time.Duration.ofMillis(100));
+            return timed::add;
+          };
+      hookedCall(
+          new FixedApiClient(200, "{}", JSON).takes(java.time.Duration.ofMillis(250)),
+          slowStart,
+          "http://localhost",
+          "/items/7",
+          new HashMap<>());
+
+      assertEquals(java.time.Duration.ofMillis(250), timed.get(0).duration());
     }
 
     @Test
@@ -4277,8 +4335,13 @@ public class BaseApiTest {
       var hook = new RecordingHook();
       var caught =
           assertThrows(
-              NotFoundException.class, () -> hookedCall(new FixedApiClient(404, "{}", JSON), hook));
+              NotFoundException.class,
+              () ->
+                  hookedCall(
+                      new FixedApiClient(404, "{}", JSON).takes(java.time.Duration.ofMillis(250)),
+                      hook));
 
+      assertEquals(java.time.Duration.ofMillis(250), hook.outcomes.get(0).duration());
       assertEquals(404, hook.outcomes.get(0).statusCode());
       assertEquals(JSON, hook.outcomes.get(0).headers());
       assertSame(caught, hook.outcomes.get(0).error());
@@ -4294,9 +4357,12 @@ public class BaseApiTest {
       var caught =
           assertThrows(
               com.example.petstore.errors.NetworkException.class,
-              () -> hookedCall(new FixedApiClient(failure), hook));
+              () ->
+                  hookedCall(
+                      new FixedApiClient(failure).takes(java.time.Duration.ofMillis(250)), hook));
 
       assertSame(failure, caught);
+      assertEquals(java.time.Duration.ofMillis(250), hook.outcomes.get(0).duration());
       assertEquals(0, hook.outcomes.get(0).statusCode());
       assertNull(hook.outcomes.get(0).headers());
       assertSame(failure, hook.outcomes.get(0).error());

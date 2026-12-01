@@ -34,11 +34,14 @@ use PetstoreClient\EventStream;
 use PetstoreClient\HeaderSelector;
 use PetstoreClient\ClientLifecycle;
 use PetstoreClient\ObjectSerializer;
+use PetstoreClient\PreciseDuration;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamingApiClient;
 use PetstoreClient\StreamOptions;
+use PetstoreClient\SystemClock;
 use PetstoreClient\TraceContextUtil;
 use PetstoreClient\ValueSerializer;
+use Psr\Clock\ClockInterface;
 use PetstoreClient\Auth\Authenticator;
 use PetstoreClient\Auth\CompositeAuthenticator;
 use PetstoreClient\Auth\DigestAuthenticator;
@@ -900,6 +903,11 @@ class BaseApi
         }
 
         $isMultipart = $contentType === 'multipart/form-data';
+        /* The clock the client was built with: the call hook gets it in CallInfo, and the duration of
+         * the call is the time from the end of the hook's start to the end of the call on that clock
+         * (CallOutcome). */
+        $clock = SystemClock::of($this->apiClient);
+
         /* Builds the headers of one attempt. A retry calls it again, so every
          * attempt is a fresh request carrying the authenticator's current
          * headers (a token refreshed meanwhile is picked up). */
@@ -982,6 +990,10 @@ class BaseApi
          * header set it sees is final. What it changes is kept as a delta and applied to
          * the headers of every later attempt, which are rebuilt from scratch. */
         $observer = null;
+        /* The start of the call on the clock, read right after the hook's start returns, so the time
+         * the hook spends in start is not part of the duration. Without a hook nothing observes the
+         * call and the start is not read. */
+        $startedAt = 0;
         $callHook = $this->config->getCallHook();
         if ($callHook instanceof \PetstoreClient\CallHook) {
             $initialHeaders = $headersForAttempt();
@@ -993,10 +1005,11 @@ class BaseApi
                     $urlTemplate ?? '',
                     $this->urlWithoutQuery($url),
                     $this->serverAddress($url),
-                    $this->apiClient instanceof AbstractApiClient ? $this->apiClient->clock() : null
+                    $clock
                 ),
                 $initialHeaders
             );
+            $startedAt = $this->microseconds($clock);
             $rebuildHeaders = $headersForAttempt;
             $attempts = 0;
             $headersForAttempt = function () use ($rebuildHeaders, $headersBeforeHook, $initialHeaders, &$attempts): array {
@@ -1111,10 +1124,10 @@ class BaseApi
                 $result = new ApiResult($response->statusCode, $data, $response->body, $response->headers);
             }
         } catch (\Throwable $error) {
-            $this->finishCall($observer, $statusCode, $responseHeaders, $error);
+            $this->finishCall($observer, $statusCode, $responseHeaders, $error, $clock, $startedAt);
             throw $error;
         }
-        $this->finishCall($observer, $statusCode, $responseHeaders, null);
+        $this->finishCall($observer, $statusCode, $responseHeaders, null, $clock, $startedAt);
 
         return $result;
     }
@@ -1307,22 +1320,47 @@ class BaseApi
      * @param int                        $statusCode the status that arrived, or 0
      * @param array<string, string>|null $headers    the response headers, or null when no response arrived
      * @param \Throwable|null            $error      the error the caller receives, or null on success
+     * @param ClockInterface             $clock      the clock the call started on, which measures its duration
+     * @param int                        $startedAt  the start of the call, in microseconds on $clock
      */
     private function finishCall(
         ?CallObserver $observer,
         int $statusCode,
         ?array $headers,
-        ?\Throwable $error
+        ?\Throwable $error,
+        ClockInterface $clock,
+        int $startedAt
     ): void {
         if (!$observer instanceof \PetstoreClient\CallObserver) {
             return;
         }
         try {
             $observer->finish(
-                new CallOutcome($statusCode, $headers === null ? null : array_change_key_case($headers, CASE_LOWER), $error)
+                new CallOutcome(
+                    $statusCode,
+                    $headers === null ? null : array_change_key_case($headers, CASE_LOWER),
+                    $error,
+                    $this->durationOf($this->microseconds($clock) - $startedAt)
+                )
             );
         } catch (\Throwable) {
         }
+    }
+
+    /** The instant of a clock in whole microseconds since the epoch. */
+    private function microseconds(ClockInterface $clock): int
+    {
+        return (int) $clock->now()->format('Uu');
+    }
+
+    /** A duration of whole microseconds, as the seconds and the fraction of a {@see PreciseDuration}. */
+    private function durationOf(int $microseconds): PreciseDuration
+    {
+        $duration = new PreciseDuration();
+        $duration->s = intdiv($microseconds, 1000000);
+        $duration->f = ($microseconds % 1000000) / 1000000.0;
+
+        return $duration;
     }
 
     /**

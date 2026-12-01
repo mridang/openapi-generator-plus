@@ -682,12 +682,14 @@ impl BaseApi {
         /* The call hook starts once per call, right after the trace context is
          * injected: the headers are final, so it can read and replace any of
          * them. A header it sets stays in this map for every send of the call. */
-        scope.begin(self.config.call_hook(), &mut headers, &self.api_client.clock(), || CallInfo {
+        let clock = self.api_client.clock();
+        scope.begin(self.config.call_hook(), &mut headers, &clock, || CallInfo {
             operation_id: params.operation_id.to_string(),
             method: params.method.to_ascii_uppercase(),
             url_template: params.url_template.to_string(),
             url: strip_query_and_fragment(&request_url[..url_end]).to_string(),
             server_address: server_address_of(&request_url[..url_end]),
+            clock: clock.clone(),
         });
         let hooked = scope.is_hooked();
 
@@ -745,7 +747,6 @@ impl BaseApi {
         } else {
             0
         };
-        let clock = self.api_client.clock();
         let deadline = params
             .call
             .timeout
@@ -3269,12 +3270,34 @@ mod tests {
 
         api.invoke_api(params).await.expect("a 200 response must succeed");
 
-        let seen = seen.lock().unwrap();
-        assert_eq!(Some("from-parameter"), seen.headers[0].get("X-Call").map(String::as_str));
-        assert!(seen.headers[0].contains_key("X-Client-Auth"), "{:?}", seen.headers[0]);
+        {
+            let seen = seen.lock().unwrap();
+            assert_eq!(Some("from-parameter"), seen.headers[0].get("X-Call").map(String::as_str));
+            assert!(seen.headers[0].contains_key("X-Client-Auth"), "{:?}", seen.headers[0]);
+            assert_eq!(
+                Some("from-hook".to_string()),
+                client.last_headers.lock().unwrap().get("X-Call").cloned()
+            );
+        }
+
+        /* The first attempt is authenticated before the hook starts, so the hook sees the bearer Authorization header. */
+        let (bearer_hook, bearer_seen) = LogHook::new();
+        let bearer_config = ConfigurationBuilder::new()
+            .base_url("http://localhost")
+            .call_hook(bearer_hook)
+            .build();
+        let bearer: Arc<dyn crate::auth::Authenticator> =
+            Arc::new(RotatingAuthenticator { issued: std::sync::atomic::AtomicUsize::new(0) });
+        let bearer_api = BaseApi::new(ScriptedClient::new(200), bearer_config, Some(bearer));
+
+        bearer_api
+            .invoke_api(call_params(CallOptions::default()))
+            .await
+            .expect("a 200 response must succeed");
+
         assert_eq!(
-            Some("from-hook".to_string()),
-            client.last_headers.lock().unwrap().get("X-Call").cloned()
+            Some("Bearer t1"),
+            bearer_seen.lock().unwrap().headers[0].get("Authorization").map(String::as_str)
         );
     }
 

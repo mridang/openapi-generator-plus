@@ -9808,6 +9808,7 @@ void main() {
           method: 'get',
           urlTemplate: '/x',
           target: 'https://api.example.com/x',
+          clock: const SystemClock(),
         );
         expect(lower.method, equals('GET'));
 
@@ -10228,18 +10229,27 @@ void main() {
       tags: ['clock001'],
       () async {
         final client = _ClockedClient(
-          replies: [_reply(200)],
+          replies: [_reply(200), _reply(404)],
           takes: const Duration(milliseconds: 250),
         );
         final hook = _RecordingHook();
         final api = _HookedApi(client, hook);
 
         await api.invokeApi(method: 'GET', path: '/items');
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/items'),
+          throwsA(isA<NotFoundException>()),
+        );
 
         expect(
-          hook.outcomes.single.elapsed,
+          hook.outcomes.first.duration,
           equals(const Duration(milliseconds: 250)),
         );
+        expect(
+          hook.outcomes.last.duration,
+          equals(const Duration(milliseconds: 250)),
+        );
+        expect(identical(hook.infos.first.clock, client.clock), isTrue);
       },
     );
 

@@ -358,7 +358,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
       var headers: [String: String] = [:]
       let info = CallInfo(
         operationId: "listItems", method: "GET", urlTemplate: "/items/{id}",
-        target: "https://api.example.com/items/7")
+        target: "https://api.example.com/items/7", clock: ManualClock())
 
       let observer = try #require(try rig.hook().start(info: info, headers: &headers))
       try observer.finish(CallOutcome(statusCode: 0, headers: nil, error: error))

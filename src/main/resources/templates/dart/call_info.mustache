@@ -1,4 +1,6 @@
 {{>api_info}}
+import 'clock.dart';
+
 /// What a [CallHook] is told about a call before it is sent.
 ///
 /// The values are the same in every SDK: [operationId] is the operation id as
@@ -15,6 +17,7 @@ class CallInfo {
     required this.urlTemplate,
     required this.url,
     required this.serverAddress,
+    required this.clock,
   });
 
   /// The operation id exactly as written in the spec.
@@ -32,6 +35,9 @@ class CallInfo {
   /// The host of [url], lower-case, without a port.
   final String serverAddress;
 
+  /// The clock the client was built with.
+  final Clock clock;
+
   /// Builds the description of a call from the target of its request.
   ///
   /// A query string and a fragment are dropped from [target] before it is
@@ -41,6 +47,7 @@ class CallInfo {
     required String method,
     required String urlTemplate,
     required String target,
+    required Clock clock,
   }) {
     var url = target;
     for (final cut in const ['?', '#']) {
@@ -61,6 +68,7 @@ class CallInfo {
       urlTemplate: urlTemplate,
       url: url,
       serverAddress: host,
+      clock: clock,
     );
   }
 }
