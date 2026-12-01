@@ -1348,7 +1348,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("redirects039")
   @DisplayName("a request with no body is followed across a redirect from https to plain http")
-  void aRequestWithNoBodyIsFollowedAcrossARedirectFromHttpsToPlainHttp() {
+  void requestWithNoBodyIsFollowedAcrossARedirectFromHttpsToPlainHttp() {
     java.net.URI original = java.net.URI.create("https://api.example.com/secret");
     java.net.URI target = java.net.URI.create("http://attacker.example/take");
     assertFalse(DefaultApiClient.shouldRefuseHttpsToHttpBodyReplay(original, target, 307, false));
