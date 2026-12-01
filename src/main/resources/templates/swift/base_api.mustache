@@ -194,8 +194,8 @@ public class BaseApi: @unchecked Sendable {
             let info = CallInfo(
                 operationId: params.operationId, method: params.method,
                 urlTemplate: params.urlTemplate, target: target, clock: clock)
-            started = clock.uptime()
             observer = try hook.start(info: info, headers: &headers)
+            started = clock.uptime()
         }
 
         /// Runs `body` and tells the observer how it ended: `describe` gives the
@@ -222,7 +222,8 @@ public class BaseApi: @unchecked Sendable {
             return result
         }
 
-        /// The time since ``begin(params:target:headers:)``, on the client's clock.
+        /// The time since the clock was read just after the hook's start returned, on
+        /// the client's clock. The time the hook itself takes is not counted.
         private func elapsed() -> Duration {
             return clock.uptime() - started
         }
