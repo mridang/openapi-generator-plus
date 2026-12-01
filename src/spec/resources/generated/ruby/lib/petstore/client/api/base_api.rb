@@ -354,12 +354,13 @@ module Petstore::Client
       # @param error_schemas [Hash{String => Class}, nil] the error classes the operation declares
       # @param spec_operation_id [String, nil] the operation id exactly as the spec writes it
       # @param url_template [String, nil] the spec path template of the operation
+      # @param record_separated [Boolean] true when the body is a JSON text sequence (RFC 7464)
       # @return [JsonLinesStream] the open stream of items
       # @raise [Errors::ApiError] if the call fails
       def invoke_api_for_json_lines(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, item_type: nil, stream_options: nil, raw_body: false, operation_id: nil,
-        request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil
+        request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil, record_separated: false
       )
         options = stream_options || ::Petstore::Client::StreamOptions.new
         source = invoke_api_for_result(
@@ -371,7 +372,7 @@ module Petstore::Client
         ).data
         ::Petstore::Client::JsonLinesStream.new(
           source: source, decoder: stream_decoder(item_type), max_line_bytes: options.max_event_bytes || (1024 * 1024),
-          method: method.to_s.upcase, path: request_path_of(path)
+          method: method.to_s.upcase, path: request_path_of(path), record_separated: record_separated
         )
       end
 

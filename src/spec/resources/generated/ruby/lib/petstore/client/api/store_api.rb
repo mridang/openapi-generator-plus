@@ -178,7 +178,8 @@ module Petstore::Client
           url_template: '/store/orders/sequence',
           request_options: options,
           item_type: 'Order',
-          stream_options: stream_options
+          stream_options: stream_options,
+          record_separated: true
         )
       end
 

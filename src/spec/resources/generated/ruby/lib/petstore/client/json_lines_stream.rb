@@ -19,21 +19,36 @@ module Petstore::Client
   # connection instead of draining it. Closing the client cancels the streams
   # still open. {#inspect} and {#to_s} show the status code and the lines read,
   # never the content.
+  #
+  # With +record_separated+ the same class reads a JSON text sequence (RFC 7464):
+  # a record starts with the RS byte 0x1E at the start of a line and runs to the
+  # next record, so it may span lines. A record with no content is skipped, a
+  # record that does not decode names its 1-based record number and ends the
+  # stream, a final record without a newline is decoded, and a body with no RS
+  # byte at all is a serialization error that names record 1.
   class JsonLinesStream
     include Enumerable
 
+    # The record separator of RFC 7464.
+    RECORD_SEPARATOR = "\u001e"
+
     # @param source [ByteStream] the open body; this stream closes it
-    # @param decoder [#call, nil] decodes one line into an item, or nil to hand each line over as a string
+    # @param decoder [#call, nil] decodes one line, or one record, into an item, or nil to hand each line over as a string
     # @param max_line_bytes [Integer] the longest a line may be
     # @param method [String] the HTTP method of the request, for errors
     # @param path [String] the path of the request, for errors
-    def initialize(source:, decoder:, max_line_bytes:, method:, path:)
+    # @param record_separated [Boolean] true for a JSON text sequence (RFC 7464), false for JSON Lines
+    def initialize(source:, decoder:, max_line_bytes:, method:, path:, record_separated: false)
       @source = source
       @lines = EventStream::LineReader.new(source, max_line_bytes)
       @decoder = decoder
       @method = method
       @path = path
+      @record_separated = record_separated
       @line_number = 0
+      @record = nil
+      @record_number = 0
+      @saw_separator = false
       @done = false
     end
 
@@ -75,7 +90,8 @@ module Petstore::Client
     #
     # @return [String]
     def inspect
-      "#<#{self.class.name} status_code=#{status_code} lines_read=#{@line_number}>"
+      read = @record_separated ? @record_number : @line_number
+      "#<#{self.class.name} status_code=#{status_code} lines_read=#{read}>"
     end
     alias to_s inspect
 
@@ -84,6 +100,7 @@ module Petstore::Client
     # The next item in a one-element array (an item may be +nil+), or nil at the end.
     def read_item
       return nil if @done
+      return read_record if @record_separated
 
       loop do
         line = @lines.read_line
@@ -98,13 +115,62 @@ module Petstore::Client
       end
     rescue EventStream::TooLongError => e
       close
-      raise failure("Line #{@line_number + 1} of the JSON Lines response is too long: #{e.message}", e)
+      unit = @record_separated ? "Record #{@record_number + 1} of the JSON sequence" : "Line #{@line_number + 1} of the JSON Lines"
+      raise failure("#{unit} response is too long: #{e.message}", e)
     rescue IOError
       close
       nil
     rescue StandardError
       close
       raise
+    end
+
+    # The next record with content in a one-element array, or nil at the end. A
+    # line that starts with RS opens a record and ends the one before it; any
+    # other line continues the open record with a newline in front of it.
+    def read_record
+      loop do
+        line = @lines.read_line
+        if line.nil?
+          raise missing_separator unless @saw_separator
+
+          last = @record
+          @record = nil
+          item = last && decode_record(last, @record_number)
+          close
+          return item
+        end
+        if line.start_with?(RECORD_SEPARATOR)
+          previous = @record
+          previous_number = @record_number
+          @record = line[1..]
+          @record_number += 1
+          @saw_separator = true
+          item = previous && decode_record(previous, previous_number)
+          return item if item
+
+          next
+        end
+        if @record.nil?
+          next if line.strip.empty?
+
+          raise missing_separator
+        end
+        @record = "#{@record}\n#{line}"
+      end
+    end
+
+    # Decodes one finished record into a one-element array; nil for a record with no content.
+    def decode_record(text, number)
+      return nil if text.strip.empty?
+
+      [@decoder ? @decoder.call(text) : text]
+    rescue Errors::SerializationError => e
+      raise failure("Record #{number} of the JSON sequence response does not decode: #{e.message}", e)
+    end
+
+    def missing_separator
+      failure('Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)', nil)
     end
 
     def decode(line)
