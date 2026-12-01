@@ -1089,6 +1089,20 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
+    /**
+     * Keeps only the imports that name a variant of a oneOf union.
+     *
+     * @param modelMap the model whose import list is filtered in place
+     * @param variants the class names of the union's variants
+     */
+    @SuppressWarnings("unchecked")
+    private static void removeUnionImports(final ModelMap modelMap, final Set<String> variants) {
+        final Object imports = modelMap.get("tsImports");
+        if (imports instanceof List) {
+            ((List<Map<String, String>>) imports).removeIf(imp -> !variants.contains(imp.get("classname")));
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getModelImportContextKey() {
@@ -2459,6 +2473,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 final CodegenModel model = modelMap.getModel();
                 if (model == null || model.vars == null) {
                     continue;
+                }
+                // A oneOf union with no properties of its own uses only its variants, so an import
+                // that one variant needs for its own property (a tuple it holds) is not used here.
+                if (!model.oneOf.isEmpty() && model.vars.isEmpty()) {
+                    removeUnionImports(modelMap, model.oneOf);
                 }
                 final boolean nestsModel = model.vars.stream().anyMatch(BetterNodeCodegen::nestsModel);
                 modelMap.put("hasTypeDecorator", model.vars.stream().anyMatch(this::needsTypeDecorator));
