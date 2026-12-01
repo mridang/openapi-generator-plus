@@ -594,7 +594,7 @@ PetstoreClient.Defaults: conforms to Swift.SendableMetatype
 PetstoreClient.Defaults: func copy(retries: Int?? = .none, mode: DefaultsModeEnum?? = .none, label: String?? = .none, greeting: String?? = .none, swatch: Swatch?? = .none, ratio: Double?? = .none, scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none, enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none, since: DateComponents?? = .none, swatches: [Swatch]?? = .none, dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none, modes: [DefaultsModesEnum]?? = .none, amounts: [ExactDecimal]?? = .none, measure: DefaultsMeasure?? = .none, readings: [ReadingLevel]?? = .none) -> Defaults
 PetstoreClient.Defaults: func encode(to: any Encoder) throws
 PetstoreClient.Defaults: init(from: any Decoder) throws
-PetstoreClient.Defaults: init(retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: "medium"), label: String? = "untitled", greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b", swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9], since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2), swatches: [Swatch]? = [Swatch.red, Swatch.blue], dates: [DateComponents]? = [ DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4), ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)], categories: [Category]? = [Category(id: 1, name: "first")], modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high], amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = DefaultsMeasure([Int64(7)]).unsafelyUnwrapped, readings: [ReadingLevel]? = [ReadingLevel([String("high")]).unsafelyUnwrapped])
+PetstoreClient.Defaults: init(retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: "medium"), label: String? = "untitled", greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b", swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9], since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2), swatches: [Swatch]? = [Swatch.red, Swatch.blue], dates: [DateComponents]? = [ DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4), ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)], categories: [Category]? = [Category(id: 1, name: "first")], modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high], amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = DefaultsMeasure.fromInt64(7), readings: [ReadingLevel]? = [ReadingLevel.fromString("high")])
 PetstoreClient.Defaults: let amounts: [ExactDecimal]?
 PetstoreClient.Defaults: let categories: [Category]?
 PetstoreClient.Defaults: let ceiling: Int64?
@@ -630,6 +630,8 @@ PetstoreClient.DefaultsMeasure: func matchedInstances() -> [Any]
 PetstoreClient.DefaultsMeasure: init(from: any Decoder) throws
 PetstoreClient.DefaultsMeasure: init?(_: [Any])
 PetstoreClient.DefaultsMeasure: static func == (: DefaultsMeasure,: DefaultsMeasure) -> Bool
+PetstoreClient.DefaultsMeasure: static func fromInt64(_: Int64) -> DefaultsMeasure
+PetstoreClient.DefaultsMeasure: static func fromString(_: String) -> DefaultsMeasure
 PetstoreClient.DefaultsMeasure: var asInt64: Int64? { get }
 PetstoreClient.DefaultsMeasure: var asString: String? { get }
 PetstoreClient.DefaultsMeasure: var isInt64: Bool { get }
@@ -2341,6 +2343,8 @@ PetstoreClient.PetTreatment: func matchedInstances() -> [Any]
 PetstoreClient.PetTreatment: init(from: any Decoder) throws
 PetstoreClient.PetTreatment: init?(_: [Any])
 PetstoreClient.PetTreatment: static func == (: PetTreatment,: PetTreatment) -> Bool
+PetstoreClient.PetTreatment: static func fromMedication(_: Medication) -> PetTreatment
+PetstoreClient.PetTreatment: static func fromSurgery(_: Surgery) -> PetTreatment
 PetstoreClient.PetTreatment: var asMedication: Medication? { get }
 PetstoreClient.PetTreatment: var asSurgery: Surgery? { get }
 PetstoreClient.PetTreatment: var isMedication: Bool { get }
@@ -2552,6 +2556,8 @@ PetstoreClient.ReadingInlineLevel: func matchedInstances() -> [Any]
 PetstoreClient.ReadingInlineLevel: init(from: any Decoder) throws
 PetstoreClient.ReadingInlineLevel: init?(_: [Any])
 PetstoreClient.ReadingInlineLevel: static func == (: ReadingInlineLevel,: ReadingInlineLevel) -> Bool
+PetstoreClient.ReadingInlineLevel: static func fromInt64(_: Int64) -> ReadingInlineLevel
+PetstoreClient.ReadingInlineLevel: static func fromString(_: String) -> ReadingInlineLevel
 PetstoreClient.ReadingInlineLevel: var asInt64: Int64? { get }
 PetstoreClient.ReadingInlineLevel: var asString: String? { get }
 PetstoreClient.ReadingInlineLevel: var isInt64: Bool { get }
@@ -2570,6 +2576,8 @@ PetstoreClient.ReadingLevel: func matchedInstances() -> [Any]
 PetstoreClient.ReadingLevel: init(from: any Decoder) throws
 PetstoreClient.ReadingLevel: init?(_: [Any])
 PetstoreClient.ReadingLevel: static func == (: ReadingLevel,: ReadingLevel) -> Bool
+PetstoreClient.ReadingLevel: static func fromInt64(_: Int64) -> ReadingLevel
+PetstoreClient.ReadingLevel: static func fromString(_: String) -> ReadingLevel
 PetstoreClient.ReadingLevel: var asInt64: Int64? { get }
 PetstoreClient.ReadingLevel: var asString: String? { get }
 PetstoreClient.ReadingLevel: var isInt64: Bool { get }
@@ -2588,6 +2596,8 @@ PetstoreClient.ReadingShape: func matchedInstances() -> [Any]
 PetstoreClient.ReadingShape: init(from: any Decoder) throws
 PetstoreClient.ReadingShape: init?(_: [Any])
 PetstoreClient.ReadingShape: static func == (: ReadingShape,: ReadingShape) -> Bool
+PetstoreClient.ReadingShape: static func fromStringList(_: [String]) -> ReadingShape
+PetstoreClient.ReadingShape: static func fromStringStringMap(_: [String: String]) -> ReadingShape
 PetstoreClient.ReadingShape: var asStringList: [String]? { get }
 PetstoreClient.ReadingShape: var asStringStringMap: [String: String]? { get }
 PetstoreClient.ReadingShape: var isStringList: Bool { get }
@@ -3418,6 +3428,8 @@ PetstoreClient.TreatmentRecord: func matchedInstances() -> [Any]
 PetstoreClient.TreatmentRecord: init(from: any Decoder) throws
 PetstoreClient.TreatmentRecord: init?(_: [Any])
 PetstoreClient.TreatmentRecord: static func == (: TreatmentRecord,: TreatmentRecord) -> Bool
+PetstoreClient.TreatmentRecord: static func fromMedication(_: Medication) -> TreatmentRecord
+PetstoreClient.TreatmentRecord: static func fromSurgery(_: Surgery) -> TreatmentRecord
 PetstoreClient.TreatmentRecord: var asMedication: Medication? { get }
 PetstoreClient.TreatmentRecord: var asSurgery: Surgery? { get }
 PetstoreClient.TreatmentRecord: var isMedication: Bool { get }
