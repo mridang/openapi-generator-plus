@@ -6728,5 +6728,18 @@ public static class ObjectSerializerTest
             }
             return result;
         }
+
+        [Fact(
+            DisplayName = "a union value inside a list, and a union default, serialise to the branch's own wire value"
+        )]
+        [Trait("bhv", "serialization852")]
+        public void AUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue()
+        {
+            var json = _serializer
+                .Serialize(_serializer.Deserialize<Defaults>("{}"))
+                .Replace(" ", "");
+            Assert.Contains("\"readings\":[\"high\"]", json);
+            Assert.Contains("\"measure\":7", json);
+        }
     }
 }
