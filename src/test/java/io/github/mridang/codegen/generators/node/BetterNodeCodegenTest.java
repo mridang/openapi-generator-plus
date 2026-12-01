@@ -646,4 +646,13 @@ class BetterNodeCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         true, property.vendorExtensions.get("enumClass"));
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "number", "7"));
+  }
 }

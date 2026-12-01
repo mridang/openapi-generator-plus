@@ -20,6 +20,7 @@ export * from "./circle.js";
 export * from "./color.js";
 export * from "./counters.js";
 export * from "./defaults.js";
+export * from "./defaults-measure.js";
 export * from "./department.js";
 export * from "./dry-food.js";
 export * from "./edge-cases.js";
