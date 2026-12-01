@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 )
 
 // orderHook records the order in which hooks start and observers finish.
@@ -91,8 +92,57 @@ func TestCallHook_CallHookChainFinishesTheObserversAlreadyStartedWhenAlaterHookF
 // bhv: langgo022
 func TestCallHook_ACallHookGetsCallInfoThatCutsTheQueryAndFragmentAndReadsTheHost(t *testing.T) {
 	t.Parallel()
-	info := newCallInfo("op", "get", "/items/{id}", "https://Host.Example:8443/items/1?a=1#x")
+	clk := &chainClock{now: time.Unix(1_700_000_000, 0)}
+	info := newCallInfo("op", "get", "/items/{id}", "https://Host.Example:8443/items/1?a=1#x", clk)
 	if info.URL != "https://Host.Example:8443/items/1" || info.ServerAddress != "host.example" || info.Method != "GET" {
 		t.Errorf("unexpected info %+v", info)
+	}
+	if info.Clock != Clock(clk) {
+		t.Errorf("expected the info to carry the client clock, got %v", info.Clock)
+	}
+}
+
+// chainClock is a clock that moves only when a test moves it.
+type chainClock struct {
+	now time.Time
+}
+
+func (c *chainClock) Now() time.Time { return c.now }
+
+func (c *chainClock) Since(t time.Time) time.Duration { return c.now.Sub(t) }
+
+func (c *chainClock) Sleep(_ context.Context, d time.Duration) error {
+	c.now = c.now.Add(d)
+	return nil
+}
+
+// durationRecorder is an observer that keeps the outcome it is finished with.
+type durationRecorder struct {
+	outcome *CallOutcome
+}
+
+func (o durationRecorder) Finish(outcome CallOutcome) {
+	*o.outcome = outcome
+}
+
+// bhv: langgo021
+// An observer that a chain started before a later hook refused the call is
+// finished with the time the chain took on the client clock, not zero.
+func TestCallHook_AChainRefusedByALaterHookFinishesTheStartedObserverWithTheTimeOnTheClock(t *testing.T) {
+	t.Parallel()
+	clk := &chainClock{now: time.Unix(1_700_000_000, 0)}
+	var got CallOutcome
+	first := CallHookFunc(func(_ context.Context, _ CallInfo, _ map[string]string) (CallObserver, error) {
+		return durationRecorder{outcome: &got}, nil
+	})
+	refusing := CallHookFunc(func(_ context.Context, _ CallInfo, _ map[string]string) (CallObserver, error) {
+		_ = clk.Sleep(context.Background(), 250*time.Millisecond)
+		return nil, errors.New("refused")
+	})
+	if _, err := ChainCallHooks(first, refusing).Start(context.Background(), CallInfo{Clock: clk}, nil); err == nil {
+		t.Fatal("expected the refusal to reach the caller")
+	}
+	if got.Duration != 250*time.Millisecond {
+		t.Errorf("expected the started observer to be finished with 250 ms, got %v", got.Duration)
 	}
 }

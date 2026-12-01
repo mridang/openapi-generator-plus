@@ -2960,13 +2960,18 @@ func TestBaseApi_TheRetryBudgetIsMeasuredOnTheInjectedClock(t *testing.T) {
 	}
 }
 
-// clockDurationHook records the duration that every call reports to its observer.
+// clockDurationHook records the duration that every call reports to its observer,
+// and the clock that every call is started with.
 type clockDurationHook struct {
 	mu        sync.Mutex
 	durations []time.Duration
+	clocks    []petstore.Clock
 }
 
-func (h *clockDurationHook) Start(_ context.Context, _ petstore.CallInfo, _ map[string]string) (petstore.CallObserver, error) {
+func (h *clockDurationHook) Start(_ context.Context, info petstore.CallInfo, _ map[string]string) (petstore.CallObserver, error) {
+	h.mu.Lock()
+	h.clocks = append(h.clocks, info.Clock)
+	h.mu.Unlock()
 	return clockDurationObserver{hook: h}, nil
 }
 
@@ -2974,6 +2979,12 @@ func (h *clockDurationHook) recorded() []time.Duration {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	return append([]time.Duration(nil), h.durations...)
+}
+
+func (h *clockDurationHook) startedOn() []petstore.Clock {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return append([]petstore.Clock(nil), h.clocks...)
 }
 
 type clockDurationObserver struct {
@@ -3009,6 +3020,32 @@ func TestBaseApi_TheCallHookIsToldTheCallDurationOnTheInjectedClock(t *testing.T
 	}
 	if got, want := hook.recorded(), []time.Duration{500 * time.Millisecond}; !reflect.DeepEqual(got, want) {
 		t.Errorf("expected the hook to be told a 500 ms call, got %v", got)
+	}
+}
+
+// bhv: hooks002
+// The call hook is started with the clock the client was built with, so a hook
+// that reads its start from CallInfo.Clock reads the same clock as the SDK.
+func TestBaseApi_TheCallHookIsStartedWithTheClockTheClientWasBuiltWith(t *testing.T) {
+	t.Parallel()
+	srv := newScriptedServer(t, scriptedReply{status: 200})
+	clk := newSleepRecordingClock()
+	hook := &clockDurationHook{}
+	transport, err := petstore.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client, err := petstore.NewClientWithCredentials(srv.URL, petstore.Credentials{}, transport, petstore.WithClock(clk), petstore.WithCallHook(hook))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+
+	if err := addPetVia(client.PetApi()); err != nil {
+		t.Fatalf("expected the call to succeed, got %v", err)
+	}
+	if got := hook.startedOn(); len(got) != 1 || got[0] != petstore.Clock(clk) {
+		t.Errorf("expected one start on the client clock, got %v", got)
 	}
 }
 
@@ -3987,8 +4024,13 @@ func TestBaseApi_StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutIt
 		URL:           server.URL + "/pet/findByStatus",
 		ServerAddress: "127.0.0.1",
 	}
-	if hook.infos[0] != want {
-		t.Errorf("expected %+v, got %+v", want, hook.infos[0])
+	got := hook.infos[0]
+	if got.Clock == nil {
+		t.Errorf("expected the info to carry the client clock, got none")
+	}
+	got.Clock = nil
+	if got != want {
+		t.Errorf("expected %+v, got %+v", want, got)
 	}
 	if hook.infos[1].OperationID != "getPetById" || hook.infos[1].URLTemplate != "/pet/{petId}" || hook.infos[1].URL != server.URL+"/pet/7" {
 		t.Errorf("unexpected info of the second call: %+v", hook.infos[1])

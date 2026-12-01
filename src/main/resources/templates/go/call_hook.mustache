@@ -26,6 +26,10 @@ type CallInfo struct {
 	// ServerAddress is the lower-case host of the request URL, without port and
 	// without the brackets of an IPv6 literal.
 	ServerAddress string
+	// Clock is the clock the client was built with: the one the SDK reads for its
+	// deadlines and retries, the system clock when the caller gave none. A hook
+	// that needs the start of a call reads it here, at Start.
+	Clock Clock
 }
 
 // CallOutcome says how a call ended. It is handed to CallObserver.Finish.
@@ -82,7 +86,8 @@ func (f CallHookFunc) Start(ctx context.Context, info CallInfo, headers map[stri
 // ChainCallHooks combines hooks into one. The hooks start in the order given and
 // their observers finish in the reverse order. A nil hook, and a hook that
 // returns no observer, is skipped. When a hook fails to start, the observers
-// already started are finished with that error and the error is returned.
+// already started are finished with that error and the time the chain took on
+// the clock of the call, and the error is returned.
 func ChainCallHooks(hooks ...CallHook) CallHook {
 	chained := make([]CallHook, 0, len(hooks))
 	for _, hook := range hooks {
@@ -91,11 +96,16 @@ func ChainCallHooks(hooks ...CallHook) CallHook {
 		}
 	}
 	return CallHookFunc(func(ctx context.Context, info CallInfo, headers map[string]string) (CallObserver, error) {
+		clk := info.Clock
+		if clk == nil {
+			clk = clock.System{}
+		}
+		startedAt := clk.Now()
 		started := make([]CallObserver, 0, len(chained))
 		for _, hook := range chained {
 			observer, err := hook.Start(ctx, info, headers)
 			if err != nil {
-				finishAll(started, CallOutcome{Error: err})
+				finishAll(started, CallOutcome{Error: err, Duration: clk.Since(startedAt)})
 				return nil, err
 			}
 			if observer != nil {
@@ -212,8 +222,8 @@ func (s *callState) end(failure *error) {
 	finishObserver(observer, outcome)
 }
 
-// newCallInfo describes a call for the hook.
-func newCallInfo(operationID, method, urlTemplate, requestURL string) CallInfo {
+// newCallInfo describes a call for the hook; clk is the clock of the client.
+func newCallInfo(operationID, method, urlTemplate, requestURL string, clk clock.Clock) CallInfo {
 	if cut := strings.IndexAny(requestURL, "?#"); cut >= 0 {
 		requestURL = requestURL[:cut]
 	}
@@ -227,5 +237,6 @@ func newCallInfo(operationID, method, urlTemplate, requestURL string) CallInfo {
 		URLTemplate:   urlTemplate,
 		URL:           requestURL,
 		ServerAddress: address,
+		Clock:         clk,
 	}
 }

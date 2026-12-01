@@ -85,6 +85,7 @@ field petstore/pkg.ApiResult.StatusCode int
 field petstore/pkg.ApiStreamResponse.Body io.ReadCloser
 field petstore/pkg.ApiStreamResponse.Headers map[string]string
 field petstore/pkg.ApiStreamResponse.StatusCode int
+field petstore/pkg.CallInfo.Clock petstore/pkg.Clock
 field petstore/pkg.CallInfo.Method string
 field petstore/pkg.CallInfo.OperationID string
 field petstore/pkg.CallInfo.ServerAddress string
