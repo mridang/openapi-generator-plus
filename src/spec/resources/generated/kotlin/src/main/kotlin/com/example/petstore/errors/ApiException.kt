@@ -8,6 +8,7 @@
 package com.example.petstore.errors
 
 import com.example.petstore.ObjectSerializer
+import com.example.petstore.ResponseHeaders
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -19,7 +20,7 @@ open class ApiException : OpenAPIException {
     val statusCode: Int
 
     /** The HTTP response headers, if available. */
-    val responseHeaders: Map<String, String>?
+    val responseHeaders: ResponseHeaders?
 
     /** The raw HTTP response body, if available. */
     val responseBody: String?
@@ -112,11 +113,11 @@ open class ApiException : OpenAPIException {
     constructor(
         statusCode: Int,
         message: String,
-        responseHeaders: Map<String, String>?,
+        responseHeaders: ResponseHeaders?,
         cause: Throwable,
     ) : super(message, cause) {
         this.statusCode = statusCode
-        this.responseHeaders = responseHeaders?.toMap()
+        this.responseHeaders = responseHeaders
         this.responseBody = null
         this.decodedErrorBody = null
         this.requestMethod = null
@@ -138,7 +139,7 @@ open class ApiException : OpenAPIException {
     constructor(
         statusCode: Int,
         message: String,
-        responseHeaders: Map<String, String>?,
+        responseHeaders: ResponseHeaders?,
         responseBody: String?,
         errorBody: Any? = null,
         cause: Throwable? = null,
@@ -146,9 +147,7 @@ open class ApiException : OpenAPIException {
         requestPath: String? = null,
     ) : super(message, cause) {
         this.statusCode = statusCode
-        // Defensive immutable copy so the stored headers cannot be mutated by
-        // the caller after construction.
-        this.responseHeaders = responseHeaders?.toMap()
+        this.responseHeaders = responseHeaders
         this.responseBody = responseBody
         this.decodedErrorBody = errorBody
         this.requestMethod = requestMethod
@@ -180,7 +179,7 @@ open class ApiException : OpenAPIException {
         @JvmOverloads
         fun fromResponse(
             statusCode: Int,
-            responseHeaders: Map<String, String>?,
+            responseHeaders: ResponseHeaders?,
             responseBody: String?,
             requestMethod: String? = null,
             requestPath: String? = null,
@@ -214,7 +213,7 @@ open class ApiException : OpenAPIException {
         @JvmStatic
         fun statusFallback(
             statusCode: Int,
-            responseHeaders: Map<String, String>?,
+            responseHeaders: ResponseHeaders?,
             responseBody: String?,
             requestMethod: String?,
             requestPath: String?,
@@ -223,7 +222,7 @@ open class ApiException : OpenAPIException {
 
         private fun build(
             statusCode: Int,
-            responseHeaders: Map<String, String>?,
+            responseHeaders: ResponseHeaders?,
             responseBody: String?,
             requestMethod: String?,
             requestPath: String?,
@@ -309,7 +308,7 @@ open class ApiException : OpenAPIException {
 
     /** The request id the server sent in the `x-request-id` response header, or null when it is absent. */
     val requestId: String?
-        get() = responseHeaders?.entries?.firstOrNull { it.key.equals("x-request-id", ignoreCase = true) }?.value
+        get() = responseHeaders?.get("x-request-id")
 
     /**
      * Deserialize the raw response body into the given type.
@@ -350,7 +349,7 @@ open class ApiException : OpenAPIException {
             rendered.append("\nRequest: ").append("$requestMethod $requestPath")
         }
         val headers = responseHeaders
-        if (!headers.isNullOrEmpty()) {
+        if (headers != null && headers.names().isNotEmpty()) {
             rendered.append("\nResponse headers: ").append(compactJson(maskCredentialHeaders(headers)))
         }
         val body = responseBody
@@ -375,16 +374,18 @@ private val CREDENTIAL_HEADER_NAMES: Set<String> =
         "proxy-authenticate",
     )
 
-/** The headers with every credential-bearing value replaced by `***`. */
-private fun maskCredentialHeaders(headers: Map<String, String>): Map<String, String> =
-    headers.mapValues { (name, value) ->
-        val lower = name.lowercase(java.util.Locale.ROOT)
-        if (lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "token" in lower || "secret" in lower) {
-            "***"
-        } else {
-            value
-        }
+/**
+ * The headers by name, one entry per name, with every credential-bearing value replaced by `***`.
+ * A repeated header shows its joined value, and a `Set-Cookie` header is masked whatever its lines.
+ */
+private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, String> =
+    headers.names().associateWith { name ->
+        if (isCredentialHeader(name)) "***" else headers[name].orEmpty()
     }
+
+/** Whether a lower-cased header name carries a credential or a cookie, by its name. */
+private fun isCredentialHeader(lower: String): Boolean =
+    lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "token" in lower || "secret" in lower
 
 /**
  * The body as shown in the rendered form: at most [MAX_RENDERED_BODY_BYTES] UTF-8 bytes (never

@@ -56,7 +56,7 @@ interface ApiClient : AutoCloseable {
      * @param url Fully qualified URL
      * @param headers HTTP headers
      * @param body Request body (may be null)
-     * @return the status, the lower-cased headers and the open body
+     * @return the status, the response headers and the open body
      * @throws UnsupportedOperationException if this transport cannot stream
      * @throws ApiException if the request fails
      */

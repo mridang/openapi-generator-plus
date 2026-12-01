@@ -7,6 +7,8 @@
 
 package com.example.petstore.errors
 
+import com.example.petstore.ResponseHeaders
+
 /**
  * Thrown for every encode or decode failure: malformed JSON, a wrong primitive
  * type, a missing or null required field, an unknown enum value, a malformed
@@ -27,7 +29,7 @@ class SerializationException : OpenAPIException {
         internal set
 
     /** The HTTP response headers of that response, or null when there is none. */
-    var responseHeaders: Map<String, String>? = null
+    var responseHeaders: ResponseHeaders? = null
         internal set
 
     /** The raw HTTP body of that response, or null when there is none. */

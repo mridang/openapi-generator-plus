@@ -80,6 +80,25 @@ class DefaultApiClientTest {
             assertTrue(link.contains("rel=\"next\""), link)
             assertTrue(link.contains("rel=\"prev\""), link)
         }
+
+        @Test
+        @Tag("transport097")
+        @DisplayName("each Set-Cookie response line stays its own value, in order, and get returns the first")
+        fun setCookieLinesStayUnjoinedInOrder() {
+            val client = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
+            val response = runBlocking {
+                client.sendRequest("GET", "${ChasmContainer.getBaseUrl()}/test/response-headers", emptyMap(), null)
+            }
+            assertEquals(200, response.statusCode)
+            assertEquals(
+                listOf(
+                    "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+                    "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
+                ),
+                response.headers.all("set-cookie"),
+            )
+            assertEquals("a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/", response.headers["set-cookie"])
+        }
     }
 
     @Nested

@@ -42,9 +42,14 @@ private class EventBytesBody(
 private fun bytes(
     text: String,
     chunk: Int = Int.MAX_VALUE,
-): ByteStream = ByteStream(200, mapOf("content-type" to "text/event-stream"), EventBytesBody(text.toByteArray(Charsets.UTF_8), chunk))
+): ByteStream =
+    ByteStream(
+        200,
+        ResponseHeaders.of(mapOf("content-type" to listOf("text/event-stream"))),
+        EventBytesBody(text.toByteArray(Charsets.UTF_8), chunk),
+    )
 
-private fun noContent(): ByteStream = ByteStream(204, emptyMap(), EventBytesBody(ByteArray(0), 1))
+private fun noContent(): ByteStream = ByteStream(204, ResponseHeaders.of(emptyMap()), EventBytesBody(ByteArray(0), 1))
 
 /** Opens an event stream whose n-th connection (from 1) is the n-th script entry. */
 private class EventScript(
@@ -274,12 +279,15 @@ class EventStreamTest {
             assertEquals(emptyList<String?>(), dataOf(sse(none)))
             assertEquals(1, none.lastIds.size)
 
-            val refused = EventScript("data: a\n\n", ApiException(404, "missing", emptyMap(), "{}"))
+            val refused = EventScript("data: a\n\n", ApiException(404, "missing", ResponseHeaders.of(emptyMap()), "{}"))
             val failure = assertThrows(ApiException::class.java) { runBlocking { dataOf(sse(refused)) } }
             assertEquals(404, failure.statusCode)
 
             val wrongType =
-                EventScript("data: a\n\n", ByteStream(200, mapOf("content-type" to "text/html"), EventBytesBody(ByteArray(0), 1)))
+                EventScript(
+                    "data: a\n\n",
+                    ByteStream(200, ResponseHeaders.of(mapOf("content-type" to listOf("text/html"))), EventBytesBody(ByteArray(0), 1)),
+                )
             assertThrows(SerializationException::class.java) { runBlocking { dataOf(sse(wrongType)) } }
             assertEquals(2, wrongType.lastIds.size, "asked once more, then refused the answer")
         }

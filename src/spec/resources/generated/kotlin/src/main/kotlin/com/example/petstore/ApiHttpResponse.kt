@@ -7,15 +7,96 @@
 
 package com.example.petstore
 
+import java.util.Locale
+
 /**
  * Represents an HTTP API response.
  *
  * @property statusCode the HTTP status code
  * @property body the response body
- * @property headers the response headers
+ * @property headers the response headers, every repeated line kept (see [ResponseHeaders])
  */
 data class ApiHttpResponse(
     val statusCode: Int,
     val body: String,
-    val headers: Map<String, String>,
+    val headers: ResponseHeaders,
 )
+
+/**
+ * The headers of one response. Every repeated line is kept, in the order received, under its
+ * lower-cased name. [get] joins the lines of a name with `", "`, except `Set-Cookie`, whose value
+ * is its first line alone, because a cookie's `Expires` attribute holds a comma. [all] returns
+ * every line, so no cookie is lost.
+ *
+ * The container is read-only: it cannot be changed after it is built.
+ */
+class ResponseHeaders private constructor(
+    private val lines: Map<String, List<String>>,
+) {
+    /**
+     * The value of a header: its lines joined with `", "`, or for `Set-Cookie` its first line
+     * alone. The name matches in any letter case.
+     *
+     * @param name the header name
+     * @return the value, or null when the response does not carry the header
+     */
+    operator fun get(name: String): String? {
+        val values = all(name)
+        if (values.isEmpty()) {
+            return null
+        }
+        return if (name.equals(SET_COOKIE, ignoreCase = true)) values[0] else values.joinToString(", ")
+    }
+
+    /**
+     * Every line of a header, in the order received. The name matches in any letter case.
+     *
+     * @param name the header name
+     * @return the lines, empty when the response does not carry the header
+     */
+    fun all(name: String): List<String> = lines[name.lowercase(Locale.ROOT)].orEmpty()
+
+    /**
+     * The lower-cased names of the headers the response carries.
+     *
+     * @return the names
+     */
+    fun names(): Set<String> = lines.keys
+
+    /**
+     * A copy without one header.
+     *
+     * @param name the header name, in any case
+     * @return the headers without it
+     */
+    internal fun without(name: String): ResponseHeaders = ResponseHeaders(lines - name.lowercase(Locale.ROOT))
+
+    override fun equals(other: Any?): Boolean = other is ResponseHeaders && lines == other.lines
+
+    override fun hashCode(): Int = lines.hashCode()
+
+    override fun toString(): String = lines.toString()
+
+    companion object {
+        private const val SET_COOKIE = "set-cookie"
+
+        /**
+         * Builds the headers from a transport's map of each name to every line of that name. Names
+         * are lower-cased, a name with no lines is dropped, and the lines keep their order.
+         *
+         * @param headers each header name with all of its lines
+         * @return the read-only response headers
+         */
+        fun of(headers: Map<String, List<String>>): ResponseHeaders {
+            val collected = LinkedHashMap<String, List<String>>()
+            for ((name, values) in headers) {
+                if (values.isEmpty()) {
+                    continue
+                }
+                val key = name.lowercase(Locale.ROOT)
+                collected[key] = collected[key].orEmpty() + values
+            }
+            return ResponseHeaders(collected)
+        }
+    }
+}

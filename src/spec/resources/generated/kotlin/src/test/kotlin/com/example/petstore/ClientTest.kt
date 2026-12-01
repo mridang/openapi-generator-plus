@@ -332,7 +332,7 @@ class ClientTest {
                     headers: Map<String, String>,
                     body: Any?,
                     noRedirect: Boolean,
-                ): ApiHttpResponse = ApiHttpResponse(200, "{}", emptyMap())
+                ): ApiHttpResponse = ApiHttpResponse(200, "{}", ResponseHeaders.of(emptyMap()))
             }
 
         transport.close()

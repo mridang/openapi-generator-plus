@@ -13,6 +13,7 @@ import com.example.petstore.Clock
 import com.example.petstore.DefaultApiClient
 import com.example.petstore.FakeClock
 import com.example.petstore.FakeEngine
+import com.example.petstore.ResponseHeaders
 import com.example.petstore.SystemClock
 import com.example.petstore.TransportOptions
 import com.example.petstore.errors.OAuth2ServerException
@@ -59,7 +60,7 @@ class OAuth2TokenManagerTest {
             body: String,
             statusCode: Int = 200,
         ) {
-            responses.add(ApiHttpResponse(statusCode, body, emptyMap()))
+            responses.add(ApiHttpResponse(statusCode, body, ResponseHeaders.of(emptyMap())))
         }
 
         override suspend fun sendRequest(
@@ -651,7 +652,7 @@ class OAuth2TokenManagerTest {
                     networkCalls.incrementAndGet()
                     // Tiny suspension to widen the race window for other coroutines.
                     delay(50)
-                    return ApiHttpResponse(200, """{"access_token":"shared-tok","expires_in":3600}""", emptyMap())
+                    return ApiHttpResponse(200, """{"access_token":"shared-tok","expires_in":3600}""", ResponseHeaders.of(emptyMap()))
                 }
             }
         val manager = OAuth2TokenManager()
@@ -1109,7 +1110,7 @@ class OAuth2TokenManagerTest {
                     noRedirect: Boolean,
                 ): ApiHttpResponse {
                     networkCalls.incrementAndGet()
-                    return ApiHttpResponse(200, """{"access_token":"short","expires_in":10}""", emptyMap())
+                    return ApiHttpResponse(200, """{"access_token":"short","expires_in":10}""", ResponseHeaders.of(emptyMap()))
                 }
             }
         val manager = OAuth2TokenManager()
@@ -1145,7 +1146,7 @@ class OAuth2TokenManagerTest {
                     noRedirect: Boolean,
                 ): ApiHttpResponse {
                     networkCalls.incrementAndGet()
-                    return ApiHttpResponse(200, """{"access_token":"long","expires_in":3600}""", emptyMap())
+                    return ApiHttpResponse(200, """{"access_token":"long","expires_in":3600}""", ResponseHeaders.of(emptyMap()))
                 }
             }
         val manager = OAuth2TokenManager()
@@ -1220,7 +1221,7 @@ class OAuth2TokenManagerTest {
                     noRedirect: Boolean,
                 ): ApiHttpResponse {
                     networkCalls.incrementAndGet()
-                    return ApiHttpResponse(200, """{"access_token":"sixty","expires_in":60}""", emptyMap())
+                    return ApiHttpResponse(200, """{"access_token":"sixty","expires_in":60}""", ResponseHeaders.of(emptyMap()))
                 }
             }
         val manager = OAuth2TokenManager()
@@ -1253,7 +1254,7 @@ class OAuth2TokenManagerTest {
                     noRedirect: Boolean,
                 ): ApiHttpResponse {
                     networkCalls.incrementAndGet()
-                    return ApiHttpResponse(200, """{"access_token":"ninety","expires_in":90}""", emptyMap())
+                    return ApiHttpResponse(200, """{"access_token":"ninety","expires_in":90}""", ResponseHeaders.of(emptyMap()))
                 }
             }
         val manager = OAuth2TokenManager()
@@ -1286,7 +1287,7 @@ class OAuth2TokenManagerTest {
                     noRedirect: Boolean,
                 ): ApiHttpResponse {
                     val n = networkCalls.incrementAndGet()
-                    return ApiHttpResponse(200, """{"access_token":"edge$n","expires_in":0}""", emptyMap())
+                    return ApiHttpResponse(200, """{"access_token":"edge$n","expires_in":0}""", ResponseHeaders.of(emptyMap()))
                 }
             }
         val manager = OAuth2TokenManager()
@@ -1322,7 +1323,7 @@ class OAuth2TokenManagerTest {
                 ): ApiHttpResponse {
                     val n = networkCalls.incrementAndGet()
                     delay(50)
-                    return ApiHttpResponse(200, """{"access_token":"tok$n","expires_in":3600}""", emptyMap())
+                    return ApiHttpResponse(200, """{"access_token":"tok$n","expires_in":3600}""", ResponseHeaders.of(emptyMap()))
                 }
             }
         val manager = OAuth2TokenManager()
@@ -1416,7 +1417,7 @@ class OAuth2TokenManagerTest {
                         return ApiHttpResponse(
                             200,
                             """{"access_token":"old","refresh_token":"ref1","expires_in":0}""",
-                            emptyMap(),
+                            ResponseHeaders.of(emptyMap()),
                         )
                     }
                     throw kotlinx.coroutines.CancellationException("stop")

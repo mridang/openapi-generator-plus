@@ -2,6 +2,8 @@
 
 package {{invokerPackage}}.errors
 
+import {{invokerPackage}}.ResponseHeaders
+
 /**
  * Exception for a buffered response body that passed `maxResponseBytes` of the
  * `TransportOptions`: the bytes on the wire or the decompressed bytes crossed the limit. A
@@ -16,7 +18,7 @@ package {{invokerPackage}}.errors
  */
 class ResponseTooLargeException(
     statusCode: Int,
-    responseHeaders: Map<String, String>?,
+    responseHeaders: ResponseHeaders?,
     val limit: Long,
     requestMethod: String? = null,
     requestPath: String? = null,

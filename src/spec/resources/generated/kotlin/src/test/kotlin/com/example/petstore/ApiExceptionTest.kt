@@ -34,7 +34,7 @@ class ApiExceptionTest {
     @Tag("misc015")
     @DisplayName("a typed error body that is valid JSON but not an object is refused with a serialization error")
     fun aTypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError() {
-        val ex = ApiException.fromResponse(400, emptyMap(), "[1,2]")
+        val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "[1,2]")
 
         assertThrows(SerializationException::class.java) { ex.getTypedErrorBody<com.example.petstore.models.Category>() }
     }
@@ -43,7 +43,7 @@ class ApiExceptionTest {
     @Tag("misc016")
     @DisplayName("a rendered error body shows a fixed number of characters and states how many were omitted")
     fun aRenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowManyWereOmitted() {
-        val ex = ApiException(502, "bad gateway", emptyMap(), "a".repeat(3000))
+        val ex = ApiException(502, "bad gateway", ResponseHeaders.of(emptyMap()), "a".repeat(3000))
 
         assertTrue(ex.toString().contains("more bytes"))
         assertTrue(ex.toString().length < 1500)
@@ -66,7 +66,7 @@ class ApiExceptionTest {
     @Tag("misc020")
     @DisplayName("the rendered error text shows the request line only when the method and path are known")
     fun theRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown() {
-        val ex = ApiException.fromResponse(500, emptyMap(), "x", null, "/items")
+        val ex = ApiException.fromResponse(500, ResponseHeaders.of(emptyMap()), "x", null, "/items")
 
         assertFalse(ex.toString().contains("Request:"))
     }
@@ -109,9 +109,11 @@ class ApiExceptionTest {
                 statusCode = 401,
                 message = "denied",
                 responseHeaders =
-                    mapOf(
-                        "WWW-Authenticate" to "Basic realm=hidden-realm",
-                        "Proxy-Authenticate" to "Basic realm=hidden-proxy",
+                    ResponseHeaders.of(
+                        mapOf(
+                            "WWW-Authenticate" to listOf("Basic realm=hidden-realm"),
+                            "Proxy-Authenticate" to listOf("Basic realm=hidden-proxy"),
+                        ),
                     ),
                 responseBody = null,
             )
@@ -199,7 +201,7 @@ class ApiExceptionTest {
             ApiException(
                 statusCode = 404,
                 message = "not found",
-                responseHeaders = mapOf("content-type" to "application/json"),
+                responseHeaders = ResponseHeaders.of(mapOf("content-type" to listOf("application/json"))),
                 responseBody = "{\"id\":7,\"name\":\"missing\"}",
                 errorBody = null,
             )
@@ -240,7 +242,7 @@ class ApiExceptionTest {
             ApiException(
                 statusCode = 500,
                 message = "boom",
-                responseHeaders = mapOf("x-request-id" to "abc"),
+                responseHeaders = ResponseHeaders.of(mapOf("x-request-id" to listOf("abc"))),
                 responseBody = "the body",
             )
 
@@ -264,7 +266,7 @@ class ApiExceptionTest {
             ApiException(
                 statusCode = 500,
                 message = "boom",
-                responseHeaders = mapOf("x-request-id" to "abc"),
+                responseHeaders = ResponseHeaders.of(mapOf("x-request-id" to listOf("abc"))),
                 responseBody = "the body",
                 requestMethod = "PUT",
                 requestPath = "/items/3",
@@ -298,7 +300,7 @@ class ApiExceptionTest {
     @DisplayName("every status exception carries the request context")
     fun everyStatusExceptionCarriesTheRequestContext() {
         for (status in listOf(400, 401, 403, 404, 409, 418, 422, 429, 500, 503, 302)) {
-            val ex = ApiException.fromResponse(status, emptyMap(), null, "DELETE", "/items/3")
+            val ex = ApiException.fromResponse(status, ResponseHeaders.of(emptyMap()), null, "DELETE", "/items/3")
 
             assertEquals("DELETE", ex.requestMethod, "status $status")
             assertEquals("/items/3", ex.requestPath, "status $status")
@@ -362,7 +364,7 @@ class ApiExceptionTest {
     @Tag("errors065")
     @DisplayName("the error text cuts a long response body at 1 Ki B and counts the bytes left out")
     fun theErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut() {
-        val ex = ApiException(502, "bad gateway", emptyMap(), "a".repeat(3000))
+        val ex = ApiException(502, "bad gateway", ResponseHeaders.of(emptyMap()), "a".repeat(3000))
 
         assertEquals(
             "bad gateway\nHTTP status code: 502\nResponse body: " + "a".repeat(1024) + "... (1976 more bytes)",
@@ -471,7 +473,7 @@ class ApiExceptionTest {
         // Built through fromResponse, the way a real response reaches a caller:
         // the typed body must come out of the raw body, not out of whatever the
         // generic parse happened to leave behind.
-        val ex = ApiException.fromResponse(400, emptyMap(), "{\"id\":42,\"name\":\"Dogs\"}")
+        val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "{\"id\":42,\"name\":\"Dogs\"}")
 
         val typed = ex.getTypedErrorBody<com.example.petstore.models.Category>()
         assertNotNull(typed)
@@ -483,7 +485,7 @@ class ApiExceptionTest {
     @Tag("errors015")
     @DisplayName("get typed error body returns null when there is no response body")
     fun getTypedErrorBodyReturnsNullWhenThereIsNoResponseBody() {
-        val ex = ApiException.fromResponse(500, emptyMap(), null)
+        val ex = ApiException.fromResponse(500, ResponseHeaders.of(emptyMap()), null)
 
         assertNull(ex.getTypedErrorBody<com.example.petstore.models.Category>())
     }
@@ -495,7 +497,7 @@ class ApiExceptionTest {
         val ex =
             ApiException.fromResponse(
                 422,
-                emptyMap(),
+                ResponseHeaders.of(emptyMap()),
                 "{\"id\":1,\"name\":\"Cat\",\"extra\":\"drop-me\"}",
             )
 
@@ -539,7 +541,7 @@ class ApiExceptionTest {
                 600 to ApiException::class.java,
             )
         for ((status, type) in expected) {
-            val ex = ApiException.fromResponse(status, mapOf("x-request-id" to "abc"), "{\"code\":\"denied\"}")
+            val ex = ApiException.fromResponse(status, ResponseHeaders.of(mapOf("x-request-id" to listOf("abc"))), "{\"code\":\"denied\"}")
 
             assertEquals(type, ex.javaClass)
             assertEquals(status, ex.statusCode)
@@ -557,7 +559,7 @@ class ApiExceptionTest {
     @Tag("errors005")
     @DisplayName("from response leaves the error body null when the body is not json")
     fun fromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson() {
-        val ex = ApiException.fromResponse(599, emptyMap(), "<html>bad gateway</html>")
+        val ex = ApiException.fromResponse(599, ResponseHeaders.of(emptyMap()), "<html>bad gateway</html>")
 
         assertEquals(com.example.petstore.errors.ServerException::class.java, ex.javaClass)
         assertEquals("<html>bad gateway</html>", ex.responseBody)
@@ -568,7 +570,7 @@ class ApiExceptionTest {
     @Tag("errors008")
     @DisplayName("ABOM prefixed error body is parsed")
     fun abomPrefixedErrorBodyIsParsed() {
-        val ex = ApiException.fromResponse(404, emptyMap(), "\uFEFF{\"code\":1}")
+        val ex = ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "\uFEFF{\"code\":1}")
 
         assertEquals(
             kotlinx.serialization.json.Json
@@ -626,7 +628,7 @@ class ApiExceptionTest {
     fun theRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAbsentOrEmpty() {
         assertEquals(
             "boom\nHTTP status code: 500",
-            ApiException(500, "boom", emptyMap(), "").toString(),
+            ApiException(500, "boom", ResponseHeaders.of(emptyMap()), "").toString(),
         )
         assertEquals(
             "boom",
@@ -646,24 +648,26 @@ class ApiExceptionTest {
             ApiException(
                 401,
                 "no",
-                mapOf(
-                    "Set-Cookie" to "sid=abc",
-                    "WWW-Authenticate" to "Bearer realm=x",
-                    "Proxy-Authenticate" to "Basic",
-                    "Authorization" to "Bearer t",
-                    "X-Api-Key" to "k",
-                    "X-Session-Token" to "s",
-                    "X-Client-Secret" to "c",
-                    "Retry-After" to "5",
+                ResponseHeaders.of(
+                    mapOf(
+                        "Set-Cookie" to listOf("sid=abc"),
+                        "WWW-Authenticate" to listOf("Bearer realm=x"),
+                        "Proxy-Authenticate" to listOf("Basic"),
+                        "Authorization" to listOf("Bearer t"),
+                        "X-Api-Key" to listOf("k"),
+                        "X-Session-Token" to listOf("s"),
+                        "X-Client-Secret" to listOf("c"),
+                        "Retry-After" to listOf("5"),
+                    ),
                 ),
                 null,
             )
 
         assertEquals(
             "no\nHTTP status code: 401\nResponse headers: " +
-                "{\"Authorization\":\"***\",\"Proxy-Authenticate\":\"***\",\"Retry-After\":\"5\"," +
-                "\"Set-Cookie\":\"***\",\"WWW-Authenticate\":\"***\",\"X-Api-Key\":\"***\"," +
-                "\"X-Client-Secret\":\"***\",\"X-Session-Token\":\"***\"}",
+                "{\"authorization\":\"***\",\"proxy-authenticate\":\"***\",\"retry-after\":\"5\"," +
+                "\"set-cookie\":\"***\",\"www-authenticate\":\"***\",\"x-api-key\":\"***\"," +
+                "\"x-client-secret\":\"***\",\"x-session-token\":\"***\"}",
             ex.toString(),
         )
         assertEquals("sid=abc", ex.responseHeaders!!["Set-Cookie"])
@@ -675,7 +679,7 @@ class ApiExceptionTest {
     fun aMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError() {
         val body = "x".repeat(1030)
 
-        val ex = ApiException(500, "boom", emptyMap(), body)
+        val ex = ApiException(500, "boom", ResponseHeaders.of(emptyMap()), body)
 
         assertEquals(
             "boom\nHTTP status code: 500\nResponse body: " + "x".repeat(1024) + "... (6 more bytes)",
@@ -684,7 +688,7 @@ class ApiExceptionTest {
         assertEquals(body, ex.responseBody)
         assertEquals(
             "boom\nHTTP status code: 500\nResponse body: " + "x".repeat(1024),
-            ApiException(500, "boom", emptyMap(), "x".repeat(1024)).toString(),
+            ApiException(500, "boom", ResponseHeaders.of(emptyMap()), "x".repeat(1024)).toString(),
         )
     }
 
@@ -720,7 +724,7 @@ class ApiExceptionTest {
     fun aDeeplyNestedErrorBodyIsRefused() {
         val nested = "[".repeat(5000) + "]".repeat(5000)
 
-        val ex = ApiException.fromResponse(400, emptyMap(), nested)
+        val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), nested)
 
         assertEquals(BadRequestException::class.java, ex.javaClass)
         assertEquals(nested, ex.responseBody)
@@ -731,7 +735,7 @@ class ApiExceptionTest {
     @Tag("errors010")
     @DisplayName("from response keeps a scalar json body as the error body")
     fun fromResponseKeepsAScalarJsonBodyAsTheErrorBody() {
-        val ex = ApiException.fromResponse(400, emptyMap(), "\"quota exceeded\"")
+        val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "\"quota exceeded\"")
 
         assertEquals(kotlinx.serialization.json.JsonPrimitive("quota exceeded"), ex.errorBody)
         assertEquals("\"quota exceeded\"", ex.responseBody)
@@ -819,7 +823,7 @@ class ApiExceptionTest {
     @Tag("errors007")
     @DisplayName("from response records the request method and path without the query string")
     fun fromResponseRecordsTheMethodAndPath() {
-        val ex = ApiException.fromResponse(404, emptyMap(), null, "GET", "/items/3")
+        val ex = ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), null, "GET", "/items/3")
 
         assertEquals("GET", ex.requestMethod)
         assertEquals("/items/3", ex.requestPath)
@@ -830,7 +834,7 @@ class ApiExceptionTest {
     @Tag("errors011")
     @DisplayName("from Response names the request in the message and the fields")
     fun fromResponseNamesTheRequestInTheRenderedForm() {
-        val ex = ApiException.fromResponse(404, emptyMap(), null, "PUT", "/items/3")
+        val ex = ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), null, "PUT", "/items/3")
 
         assertEquals("API returned status code 404", ex.message)
         assertEquals("PUT", ex.requestMethod)
@@ -842,7 +846,7 @@ class ApiExceptionTest {
     @Tag("errors017")
     @DisplayName("get Typed Error Body throws Serialization Exception for malformed JSON")
     fun getTypedErrorBodyThrowsForMalformedJson() {
-        val ex = ApiException.fromResponse(400, emptyMap(), "{\"id\":")
+        val ex = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "{\"id\":")
 
         assertThrows(SerializationException::class.java) {
             ex.getTypedErrorBody<com.example.petstore.models.Category>()
@@ -857,7 +861,7 @@ class ApiExceptionTest {
             ApiException(
                 statusCode = 500,
                 message = "boom",
-                responseHeaders = emptyMap(),
+                responseHeaders = ResponseHeaders.of(emptyMap()),
                 responseBody = "",
             )
 
@@ -868,21 +872,23 @@ class ApiExceptionTest {
     @Tag("errors028")
     @DisplayName("get typed error body returns null for empty body")
     fun getTypedErrorBodyIsNullForAnEmptyBody() {
-        assertNull(ApiException.fromResponse(400, emptyMap(), "").getTypedErrorBody<com.example.petstore.models.Category>())
+        assertNull(
+            ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "").getTypedErrorBody<com.example.petstore.models.Category>(),
+        )
     }
 
     @Test
     @Tag("errors016")
     @DisplayName("get Typed Error Body returns null for an empty response body")
     fun errorBodyIsNullForAnEmptyResponseBody() {
-        assertNull(ApiException.fromResponse(400, emptyMap(), "").errorBody)
+        assertNull(ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "").errorBody)
     }
 
     @Test
     @Tag("errors040")
     @DisplayName("malformed request URL raises Argument Error")
     fun errorBodyIsNullForANonJsonBody() {
-        val ex = ApiException.fromResponse(500, emptyMap(), "<html>oops</html>")
+        val ex = ApiException.fromResponse(500, ResponseHeaders.of(emptyMap()), "<html>oops</html>")
         assertNull(ex.errorBody)
         assertEquals("<html>oops</html>", ex.responseBody)
     }
@@ -891,7 +897,7 @@ class ApiExceptionTest {
     @Tag("errors050")
     @DisplayName("response headers render in the error text as compact sorted JSON")
     fun responseHeadersRenderInTheErrorTextAsCompactSortedJSON() {
-        val ex = ApiException(502, "bad", linkedMapOf("b" to "x/y", "a" to "1"), null)
+        val ex = ApiException(502, "bad", ResponseHeaders.of(linkedMapOf("b" to listOf("x/y"), "a" to listOf("1"))), null)
         assertEquals("bad\nHTTP status code: 502\nResponse headers: {\"a\":\"1\",\"b\":\"x/y\"}", ex.toString())
     }
 
@@ -932,7 +938,7 @@ class ApiExceptionTest {
     @Tag("errors056")
     @DisplayName("a status at or above 600 yields the base error and not a server error")
     fun aStatusAtOrAbove600YieldsTheBaseErrorAndNotAServerError() {
-        val ex = ApiException.fromResponse(600, emptyMap(), null)
+        val ex = ApiException.fromResponse(600, ResponseHeaders.of(emptyMap()), null)
         assertEquals(ApiException::class.java, ex.javaClass)
     }
 
@@ -1023,10 +1029,10 @@ class ApiExceptionTest {
     @DisplayName("an error is retryable exactly for the statuses the client retries")
     fun anErrorIsRetryableExactlyForTheStatusesTheClientRetries() {
         for (status in listOf(408, 409, 429, 500, 502, 503, 504, 599)) {
-            assertTrue(ApiException.fromResponse(status, emptyMap(), null).isRetryable, "status $status")
+            assertTrue(ApiException.fromResponse(status, ResponseHeaders.of(emptyMap()), null).isRetryable, "status $status")
         }
         for (status in listOf(400, 401, 403, 404, 422, 501, 302)) {
-            assertFalse(ApiException.fromResponse(status, emptyMap(), null).isRetryable, "status $status")
+            assertFalse(ApiException.fromResponse(status, ResponseHeaders.of(emptyMap()), null).isRetryable, "status $status")
         }
     }
 
@@ -1034,9 +1040,9 @@ class ApiExceptionTest {
     @Tag("errors202")
     @DisplayName("an error exposes the x request id response header as its request id")
     fun anErrorExposesTheRequestIdHeaderAsItsRequestId() {
-        assertEquals("abc", ApiException.fromResponse(500, mapOf("X-Request-ID" to "abc"), null).requestId)
-        assertEquals("abc", ApiException.fromResponse(500, mapOf("x-request-id" to "abc"), null).requestId)
-        assertNull(ApiException.fromResponse(500, mapOf("other" to "abc"), null).requestId)
+        assertEquals("abc", ApiException.fromResponse(500, ResponseHeaders.of(mapOf("X-Request-ID" to listOf("abc"))), null).requestId)
+        assertEquals("abc", ApiException.fromResponse(500, ResponseHeaders.of(mapOf("x-request-id" to listOf("abc"))), null).requestId)
+        assertNull(ApiException.fromResponse(500, ResponseHeaders.of(mapOf("other" to listOf("abc"))), null).requestId)
         assertNull(ApiException(0, "no response", null, null).requestId)
     }
 
@@ -1047,16 +1053,16 @@ class ApiExceptionTest {
         fun factory(message: String) = ErrorFactory { _, _, status, headers, body -> ApiException(status, message, headers, body) }
         val factories = mapOf("404" to factory("exact"), "4XX" to factory("range"), "default" to factory("default"))
 
-        assertEquals("exact", ApiException.fromResponse(404, emptyMap(), "{}", "GET", "/x", factories).message)
-        assertEquals("range", ApiException.fromResponse(418, emptyMap(), "{}", "GET", "/x", factories).message)
-        assertEquals("default", ApiException.fromResponse(502, emptyMap(), "{}", "GET", "/x", factories).message)
+        assertEquals("exact", ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", factories).message)
+        assertEquals("range", ApiException.fromResponse(418, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", factories).message)
+        assertEquals("default", ApiException.fromResponse(502, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", factories).message)
         assertEquals(
             com.example.petstore.errors.BadGatewayException::class,
-            ApiException.fromResponse(502, emptyMap(), "{}", "GET", "/x", emptyMap())::class,
+            ApiException.fromResponse(502, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", emptyMap())::class,
         )
         assertEquals(
             NotFoundException::class,
-            ApiException.fromResponse(404, emptyMap(), "{}", "GET", "/x", null)::class,
+            ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", null)::class,
         )
     }
 
@@ -1065,10 +1071,15 @@ class ApiExceptionTest {
     @DisplayName("a body that does not match its declared error schema keeps the raw body and a cause")
     fun aBodyThatDoesNotMatchItsDeclaredErrorSchemaLeavesTheStatusErrorWithTheRawBodyAndACause() {
         val ex =
-            com.example.petstore.errors.UnexpectedFailureException
-                .fromErrorResponse("GET", "/x", 400, emptyMap(), "[1, 2")
+            com.example.petstore.errors.UnexpectedFailureException.fromErrorResponse(
+                "GET",
+                "/x",
+                400,
+                ResponseHeaders.of(emptyMap()),
+                "[1, 2",
+            )
 
-        assertEquals(ApiException.fromResponse(400, emptyMap(), "[1, 2")::class, ex::class)
+        assertEquals(ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "[1, 2")::class, ex::class)
         assertEquals("[1, 2", ex.responseBody)
         assertEquals(400, ex.statusCode)
         assertNotNull(ex.cause)
@@ -1088,7 +1099,7 @@ class ApiExceptionTest {
     @DisplayName("headers from a received response are copied onto the error raised for that response")
     fun headersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse() =
         runBlocking<Unit> {
-            val ex = ApiException.fromResponse(500, mapOf("X-Trace" to "abc"), "{}")
+            val ex = ApiException.fromResponse(500, ResponseHeaders.of(mapOf("X-Trace" to listOf("abc"))), "{}")
             assertEquals("abc", ex.responseHeaders!!["X-Trace"])
         }
 

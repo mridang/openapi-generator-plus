@@ -15,11 +15,11 @@ package com.example.petstore
  * @property statusCode the HTTP status code
  * @property data the deserialized response body (null for void responses)
  * @property rawBody the raw response body string (never null; empty for no body)
- * @property headers the response headers; the result of an operation holds a read-only copy
+ * @property headers the response headers, read-only (see [ResponseHeaders])
  */
 data class ApiResult<T>(
     val statusCode: Int,
     val data: T?,
     val rawBody: String,
-    val headers: Map<String, String>,
+    val headers: ResponseHeaders,
 )

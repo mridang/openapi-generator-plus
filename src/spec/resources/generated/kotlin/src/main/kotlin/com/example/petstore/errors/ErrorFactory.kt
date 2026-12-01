@@ -7,6 +7,8 @@
 
 package com.example.petstore.errors
 
+import com.example.petstore.ResponseHeaders
+
 /**
  * Builds the exception for one error schema an operation declares. An operation hands the
  * factories of its own declared error responses to [ApiException.fromResponse], which picks
@@ -27,7 +29,7 @@ fun interface ErrorFactory {
         requestMethod: String?,
         requestPath: String?,
         statusCode: Int,
-        responseHeaders: Map<String, String>?,
+        responseHeaders: ResponseHeaders?,
         responseBody: String?,
     ): ApiException
 }

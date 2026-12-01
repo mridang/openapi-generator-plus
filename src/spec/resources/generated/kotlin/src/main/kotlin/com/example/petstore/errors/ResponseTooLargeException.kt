@@ -7,6 +7,8 @@
 
 package com.example.petstore.errors
 
+import com.example.petstore.ResponseHeaders
+
 /**
  * Exception for a buffered response body that passed `maxResponseBytes` of the
  * `TransportOptions`: the bytes on the wire or the decompressed bytes crossed the limit. A
@@ -21,7 +23,7 @@ package com.example.petstore.errors
  */
 class ResponseTooLargeException(
     statusCode: Int,
-    responseHeaders: Map<String, String>?,
+    responseHeaders: ResponseHeaders?,
     val limit: Long,
     requestMethod: String? = null,
     requestPath: String? = null,

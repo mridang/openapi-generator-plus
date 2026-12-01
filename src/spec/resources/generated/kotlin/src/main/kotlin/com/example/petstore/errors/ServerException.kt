@@ -7,6 +7,8 @@
 
 package com.example.petstore.errors
 
+import com.example.petstore.ResponseHeaders
+
 /**
  * Exception for HTTP 5xx server errors.
  *
@@ -22,7 +24,7 @@ package com.example.petstore.errors
 open class ServerException(
     statusCode: Int,
     message: String,
-    responseHeaders: Map<String, String>? = null,
+    responseHeaders: ResponseHeaders? = null,
     responseBody: String? = null,
     errorBody: Any? = null,
     cause: Throwable? = null,

@@ -2,6 +2,8 @@
 
 package {{invokerPackage}}.errors
 
+import {{invokerPackage}}.ResponseHeaders
+
 /**
  * Exception for HTTP 504 Gateway Timeout.
  *
@@ -15,7 +17,7 @@ package {{invokerPackage}}.errors
  */
 open class GatewayTimeoutException(
     message: String = "",
-    responseHeaders: Map<String, String>? = null,
+    responseHeaders: ResponseHeaders? = null,
     responseBody: String? = null,
     errorBody: Any? = null,
     cause: Throwable? = null,

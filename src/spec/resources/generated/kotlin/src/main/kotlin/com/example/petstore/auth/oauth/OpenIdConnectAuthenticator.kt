@@ -9,6 +9,7 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.Clock
+import com.example.petstore.ResponseHeaders
 import com.example.petstore.SystemClock
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.errors.ApiException
@@ -285,12 +286,8 @@ open class OpenIdConnectAuthenticator(
      *   cannot overflow the expiry instant, or 86400 (RFC 8414 default) if
      *   the header is absent or does not contain a `max-age` directive
      */
-    private fun parseMaxAge(headers: Map<String, String>): Long {
-        val cacheControl =
-            headers.entries
-                .firstOrNull { it.key.equals("Cache-Control", ignoreCase = true) }
-                ?.value
-                ?: return 86400L
+    private fun parseMaxAge(headers: ResponseHeaders): Long {
+        val cacheControl = headers["Cache-Control"] ?: return 86400L
         val match =
             Regex("max-age=(\\d+)", RegexOption.IGNORE_CASE).find(cacheControl)
                 ?: return 86400L

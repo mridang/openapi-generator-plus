@@ -45,8 +45,8 @@ class JsonLinesStream<T>(
     val statusCode: Int
         get() = source.statusCode
 
-    /** The lower-cased response headers. */
-    val headers: Map<String, String>
+    /** The response headers. */
+    val headers: ResponseHeaders
         get() = source.headers
 
     /**

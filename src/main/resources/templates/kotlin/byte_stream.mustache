@@ -25,14 +25,13 @@ import java.util.concurrent.atomic.AtomicLong
  * URL or the content.
  *
  * @property statusCode the HTTP status code of the response
- * @property headers the response headers, lower-cased names, repeated values joined by `", "`
+ * @property headers the response headers (see [ResponseHeaders]); `get` joins repeated values, `all` lists every line
  */
 class ByteStream(
     val statusCode: Int,
-    headers: Map<String, String>,
+    val headers: ResponseHeaders,
     private val source: ApiStreamBody,
 ) : AutoCloseable {
-    val headers: Map<String, String> = java.util.Collections.unmodifiableMap(LinkedHashMap(headers))
 
     private val delivered = AtomicLong()
     private val closed = AtomicBoolean()

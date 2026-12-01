@@ -754,7 +754,7 @@ class StoreApiTest {
 
             assertEquals(200, result.statusCode)
             assertEquals(7L, result.data!!.id)
-            assertTrue(result.headers.keys.any { it.equals("content-type", ignoreCase = true) }, "headers: ${result.headers}")
+            assertTrue(result.headers.names().any { it.equals("content-type", ignoreCase = true) }, "headers: ${result.headers}")
             assertEquals(body, result.rawBody)
         }
 

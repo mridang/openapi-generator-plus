@@ -82,12 +82,12 @@ data class CallInfo(
  * How a call ended.
  *
  * @property statusCode the HTTP status code, or 0 when no response arrived
- * @property headers the lower-cased read-only response headers, or `null` when no response arrived
+ * @property headers the read-only response headers (see [ResponseHeaders]), or `null` when no response arrived
  * @property error the very error the caller receives, or `null` on success
  */
 data class CallOutcome(
     val statusCode: Int,
-    val headers: Map<String, String>?,
+    val headers: ResponseHeaders?,
     val error: Throwable?,
 )
 
@@ -142,15 +142,15 @@ internal class CallTracker(
     /** Finishes with the response that arrived and no error. */
     fun finishOk(
         statusCode: Int,
-        headers: Map<String, String>,
+        headers: ResponseHeaders,
     ) {
-        finish(CallOutcome(statusCode, lowerCased(headers), null))
+        finish(CallOutcome(statusCode, headers, null))
     }
 
     /** Finishes with [error], taking the status and headers from it when a response arrived. */
     fun finishError(error: Throwable) {
         val status: Int
-        val headers: Map<String, String>?
+        val headers: ResponseHeaders?
         when (error) {
             is ApiException -> {
                 status = error.statusCode
@@ -166,7 +166,7 @@ internal class CallTracker(
             }
         }
         if (status > 0) {
-            finish(CallOutcome(status, headers?.let { lowerCased(it) }, error))
+            finish(CallOutcome(status, headers, error))
         } else {
             finish(CallOutcome(0, null, error))
         }
@@ -180,13 +180,5 @@ internal class CallTracker(
         } catch (_: Exception) {
             // An error thrown by finish never replaces the result or the error of the call.
         }
-    }
-
-    private fun lowerCased(headers: Map<String, String>): Map<String, String> {
-        val copy = LinkedHashMap<String, String>()
-        for ((name, value) in headers) {
-            copy[name.lowercase()] = value
-        }
-        return java.util.Collections.unmodifiableMap(copy)
     }
 }
