@@ -6125,8 +6125,15 @@ defmodule PetstoreClient.Api.BaseApiTest do
     defp accept_loop(listen, script, server) do
       case :gen_tcp.accept(listen) do
         {:ok, socket} ->
-          handler = spawn(fn -> handle(socket, script, server) end)
+          handler =
+            spawn(fn ->
+              receive do
+                {:socket, socket} -> handle(socket, script, server)
+              end
+            end)
+
           :ok = :gen_tcp.controlling_process(socket, handler)
+          send(handler, {:socket, socket})
 
           Agent.update(server.state, fn state ->
             %{state | handlers: [handler | state.handlers]}
