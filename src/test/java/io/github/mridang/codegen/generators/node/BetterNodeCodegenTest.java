@@ -668,7 +668,7 @@ class BetterNodeCodegenTest {
     }
 
     @Test
-    void aOneOfUnionKeepsAnImportItsOwnPropertyNames() {
+    void aOneOfUnionIgnoresAVariantsPropertyTypeEvenWhenListedAmongItsProperties() {
         final org.openapitools.codegen.CodegenModel parcel = new org.openapitools.codegen.CodegenModel();
         parcel.oneOf = new java.util.TreeSet<>(List.of("Letter"));
         final CodegenProperty route = new CodegenProperty();
@@ -680,7 +680,7 @@ class BetterNodeCodegenTest {
                 .map(imp -> imp.get("classname"))
                 .collect(Collectors.toList());
 
-        assertEquals(List.of("Letter", "LetterRoute"), kept);
+        assertEquals(List.of("Letter"), kept);
     }
 
     @Test

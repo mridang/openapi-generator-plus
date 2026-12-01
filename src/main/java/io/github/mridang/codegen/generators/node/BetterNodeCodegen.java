@@ -1090,8 +1090,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * A oneOf union uses its variants and the types its own properties name, so an import that only
-     * a variant's property needs (a tuple the variant holds) is not used by the union's file.
+     * A oneOf union's file names only its variants. Its property list can carry the variants' own
+     * properties, so an import that only a variant's property needs (a tuple the variant holds) is
+     * not used by the union's file.
      *
      * @param model the model whose imports these are
      * @param imports the imports the model names, in order
@@ -1109,9 +1110,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             if (name == null) {
                 continue;
             }
-            final boolean named = model.oneOf.contains(name)
-                    || model.vars.stream().anyMatch(v -> v.dataType != null && v.dataType.contains(name));
-            if (named) {
+            if (model.oneOf.contains(name)) {
                 kept.add(imp);
             }
         }
