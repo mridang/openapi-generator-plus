@@ -33,6 +33,7 @@ import { base64Decode, utf8Bytes, utf8Text } from "../bytes.js";
 import { ByteStream } from "../byte-stream.js";
 import { systemClock, type Clock } from "../clock.js";
 import { JsonLinesStream } from "../json-lines-stream.js";
+import { Temporal } from "temporal-polyfill";
 import { SseStream } from "../sse-stream.js";
 import type { StreamOptions } from "../stream-options.js";
 import { Configuration } from "../configuration.js";
@@ -746,6 +747,7 @@ export abstract class BaseApi {
             urlTemplate,
             url,
             headers,
+            this.clockOf(),
           );
     /* What the observer is told: no response yet, no error yet. */
     let statusCode = 0;
@@ -949,7 +951,13 @@ export abstract class BaseApi {
       failure = error;
       throw error;
     } finally {
-      BaseApi.finishCall(observer, statusCode, responseHeaders, failure);
+      BaseApi.finishCall(
+        observer,
+        statusCode,
+        responseHeaders,
+        failure,
+        BaseApi.durationSince(this.clockOf(), callStart),
+      );
     }
   }
 
@@ -1189,6 +1197,7 @@ export abstract class BaseApi {
    * @param urlTemplate the spec path template of the operation
    * @param url the request URL, query string included
    * @param headers the final request headers, which the hook may edit
+   * @param clock the clock the client was built with
    * @returns the observer the hook returned, if any
    */
   private static startCall(
@@ -1198,6 +1207,7 @@ export abstract class BaseApi {
     urlTemplate: string,
     url: string,
     headers: Record<string, string>,
+    clock: Clock,
   ): CallObserver | undefined {
     const bare = url.split(/[?#]/)[0]!;
     let serverAddress = "";
@@ -1216,10 +1226,25 @@ export abstract class BaseApi {
         urlTemplate,
         url: bare,
         serverAddress,
+        clock,
       },
       headers,
     );
     return observer ?? undefined;
+  }
+
+  /**
+   * The time from a monotonic reading to the clock's reading now, as a
+   * duration. The clock reads milliseconds; the duration keeps nanoseconds.
+   *
+   * @param clock the clock the call is measured on
+   * @param start the monotonic reading at the start of the call, in milliseconds
+   * @returns the elapsed time
+   */
+  private static durationSince(clock: Clock, start: number): Temporal.Duration {
+    return Temporal.Duration.from({
+      nanoseconds: Math.round((clock.monotonic() - start) * 1_000_000),
+    });
   }
 
   /**
@@ -1230,12 +1255,14 @@ export abstract class BaseApi {
    * @param statusCode the status of the response, or 0 when none arrived
    * @param responseHeaders the response headers, or null when none arrived
    * @param error the error the caller receives, or null
+   * @param duration the time from the start of the call to its end
    */
   private static finishCall(
     observer: CallObserver | undefined,
     statusCode: number,
     responseHeaders: Record<string, string> | null,
     error: unknown,
+    duration: Temporal.Duration,
   ): void {
     if (observer === undefined) {
       return;
@@ -1252,7 +1279,7 @@ export abstract class BaseApi {
             ),
           );
     try {
-      observer.finish({ statusCode, headers, error });
+      observer.finish({ statusCode, headers, error, duration });
     } catch {
       /* A failing observer never changes the outcome of the call. */
     }
