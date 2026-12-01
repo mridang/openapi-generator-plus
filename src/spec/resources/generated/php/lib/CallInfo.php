@@ -30,8 +30,8 @@ final readonly class CallInfo
      * @param string               $url           the request URL without query string and fragment
      * @param string               $serverAddress the host of the request URL, lower-case, without port and
      *                                            without the brackets of an IPv6 literal
-     * @param ClockInterface|null  $clock         the clock of the client making the call, which a hook reads
-     *                                            its durations from; null when the client has none
+     * @param ClockInterface       $clock         the clock the client was built with, or the system clock
+     *                                            when it was given none
      */
     public function __construct(
         public string $operationId,
@@ -39,7 +39,7 @@ final readonly class CallInfo
         public string $urlTemplate,
         public string $url,
         public string $serverAddress,
-        public ?ClockInterface $clock = null,
+        public ClockInterface $clock,
     ) {
     }
 }
