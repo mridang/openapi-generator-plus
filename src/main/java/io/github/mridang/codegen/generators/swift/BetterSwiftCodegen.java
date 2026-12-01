@@ -1233,7 +1233,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             return null;
         }
         /* The union is built from its variants as values of Any, so each is typed first. */
-        return unionType + "([" + branchType + "(" + literal + ")]).unsafelyUnwrapped";
+        return unionType + ".from" + branchType + "(" + literal + ")";
     }
 
     /** {@inheritDoc} */

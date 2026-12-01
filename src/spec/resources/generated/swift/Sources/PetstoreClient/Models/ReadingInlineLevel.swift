@@ -27,6 +27,16 @@ public struct ReadingInlineLevel: Codable, @unchecked Sendable {
     self._values = values
   }
 
+  /// The non-failable form of `init?(_:)` for a value that is known to hold one variant (D235).
+  private init(unchecked values: [Any]) {
+    self._values = values
+  }
+
+  /// Wraps a `String` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromString(_ value: String) -> ReadingInlineLevel {
+    return ReadingInlineLevel(unchecked: [value])
+  }
+
   /// Whether any retained variant is a `String`.
   public var isString: Bool {
     return _values.contains { $0 is String }
@@ -35,6 +45,11 @@ public struct ReadingInlineLevel: Codable, @unchecked Sendable {
   /// The first retained variant that is a `String`, or nil when none is.
   public var asString: String? {
     return _values.lazy.compactMap { $0 as? String }.first
+  }
+
+  /// Wraps a `Int64` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromInt64(_ value: Int64) -> ReadingInlineLevel {
+    return ReadingInlineLevel(unchecked: [value])
   }
 
   /// Whether any retained variant is a `Int64`.
