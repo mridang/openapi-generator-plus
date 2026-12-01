@@ -6898,3 +6898,23 @@ func TestObjectSerializer_ANullElementOfATupleIsRefused(t *testing.T) {
 		t.Fatalf("expected a null element to be refused, got %+v", pet.Location)
 	}
 }
+
+// bhv: serialization852
+func TestObjectSerializer_AUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue(t *testing.T) {
+	t.Parallel()
+	var defaults models.Defaults
+	if err := deserialize([]byte(`{}`), &defaults); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	raw, err := serialize(defaults)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	wire := strings.ReplaceAll(string(raw), " ", "")
+	if !strings.Contains(wire, `"readings":["high"]`) {
+		t.Errorf("expected readings written as [\"high\"], got %s", wire)
+	}
+	if !strings.Contains(wire, `"measure":7`) {
+		t.Errorf("expected measure written as 7, got %s", wire)
+	}
+}
