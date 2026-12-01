@@ -4374,3 +4374,10 @@ function roundTripObject(
   }
   return result;
 }
+
+// bhv: serialization852
+test('a union value inside a list, and a union default, serialise to the branch's own wire value', () => {
+  const json = ObjectSerializer.serialize(ObjectSerializer.deserialize({}, Defaults)).replace(/\s/g, '');
+  expect(json).toContain('"readings":["high"]');
+  expect(json).toContain('"measure":7');
+});
