@@ -1210,7 +1210,7 @@ public sealed class ClientTest : IDisposable
     [Fact(
         DisplayName = "the API key authenticator in header mode rejects CRLF and non ASCII characters"
     )]
-    [Trait("bhv", "lifecycle004")]
+    [Trait("bhv", "authapikey014")]
     public void TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters()
     {
         var auth = new ApiKeyHeaderAuthenticator(Host, "k");

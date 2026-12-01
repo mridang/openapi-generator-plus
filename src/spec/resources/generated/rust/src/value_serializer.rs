@@ -807,14 +807,14 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationobject028 */
+    /* bhv: serializationparam021 */
     fn boolean_true_returns_true_for_a_path_value() {
         let result = super::serialize_value(Some("true"), "path", "boolean", "");
         assert_eq!(result.unwrap(), "true");
     }
 
     #[test]
-    /* bhv: serializationobject027 */
+    /* bhv: serializationparam018 */
     fn boolean_false_returns_false_for_a_path_value() {
         let result = super::serialize_value(Some("false"), "path", "boolean", "");
         assert_eq!(result.unwrap(), "false");
@@ -866,14 +866,14 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationobject028 */
+    /* bhv: serializationparam022 */
     fn boolean_true_returns_true_for_a_query_value() {
         let result = super::serialize_value(Some("true"), "query", "boolean", "");
         assert_eq!(result.unwrap(), "true");
     }
 
     #[test]
-    /* bhv: serializationobject027 */
+    /* bhv: serializationparam019 */
     fn boolean_false_returns_false_for_a_query_value() {
         let result = super::serialize_value(Some("false"), "query", "boolean", "");
         assert_eq!(result.unwrap(), "false");
@@ -989,7 +989,7 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationobject028 */
+    /* bhv: serializationparam023 */
     fn boolean_true_returns_true_for_a_header_value() {
         let result = super::serialize_value(Some("true"), "header", "boolean", "");
         assert_eq!(result.unwrap(), "true");
@@ -1055,14 +1055,14 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationobject028 */
+    /* bhv: serializationparam024 */
     fn boolean_true_returns_true_for_a_form_value() {
         let result = super::serialize_value(Some("true"), "form", "boolean", "");
         assert_eq!(result.unwrap(), "true");
     }
 
     #[test]
-    /* bhv: serializationobject027 */
+    /* bhv: serializationparam020 */
     fn boolean_false_returns_false_for_a_form_value() {
         let result = super::serialize_value(Some("false"), "form", "boolean", "");
         assert_eq!(result.unwrap(), "false");

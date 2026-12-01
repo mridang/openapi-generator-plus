@@ -226,7 +226,7 @@ public class TransportOptionsTest
     }
 
     [Fact(DisplayName = "a proxy URL is rejected with the canonical message")]
-    [Trait("bhv", "options031")]
+    [Trait("bhv", "options033")]
     public void AProxyURLIsRejectedWithTheCanonicalMessage()
     {
         var ex = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().Timeout(0));

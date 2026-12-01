@@ -261,7 +261,7 @@ test('a body is replayed across an https to https redirect because no security i
             expect($e::class)->toBe(ApiException::class);
             expect($e->getCode())->toBe(307);
         });
-})->group('retries016');
+})->group('retries010');
 
 test('a redirect rewrites the method only as RFC 9110 section 15 4 allows', function (
     int $status,

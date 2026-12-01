@@ -1628,7 +1628,7 @@ describe 'DefaultApiClientUnit' do
     _(conn.proxy.uri.host).must_equal 'proxy.example'
   end
 
-  # bhv: retries016
+  # bhv: redirects004
   it 'a body is replayed across an https to https redirect because no security is downgraded' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/r') do

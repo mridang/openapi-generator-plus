@@ -97,7 +97,7 @@ import Testing
     #expect(result as? String == "42")
   }
 
-  // bhv: serializationobject028
+  // bhv: serializationparam021
   @Test("boolean true returns true for a path value")
   func testBooleanTrueReturnsTrueForAPathValue() {
     let result = ValueSerializer.serializeValue(
@@ -105,7 +105,7 @@ import Testing
     #expect(result as? String == "true")
   }
 
-  // bhv: serializationobject027
+  // bhv: serializationparam018
   @Test("boolean false returns false for a path value")
   func testBooleanFalseReturnsFalseForAPathValue() {
     let result = ValueSerializer.serializeValue(
@@ -137,7 +137,7 @@ import Testing
     #expect(result as? String == "42")
   }
 
-  // bhv: serializationobject028
+  // bhv: serializationparam022
   @Test("boolean true returns true for a query value")
   func testBooleanTrueReturnsTrueForAQueryValue() {
     let result = ValueSerializer.serializeValue(
@@ -145,7 +145,7 @@ import Testing
     #expect(result as? String == "true")
   }
 
-  // bhv: serializationobject027
+  // bhv: serializationparam019
   @Test("boolean false returns false for a query value")
   func testBooleanFalseReturnsFalseForAQueryValue() {
     let result = ValueSerializer.serializeValue(
@@ -325,7 +325,7 @@ import Testing
     #expect(result as? String == "42")
   }
 
-  // bhv: serializationobject028
+  // bhv: serializationparam023
   @Test("boolean true returns true for a header value")
   func testBooleanTrueReturnsTrueForAHeaderValue() {
     let result = ValueSerializer.serializeValue(
@@ -397,7 +397,7 @@ import Testing
     #expect(result as? String == "42")
   }
 
-  // bhv: serializationobject028
+  // bhv: serializationparam024
   @Test("boolean true returns true for a form value")
   func testBooleanTrueReturnsTrueForAFormValue() {
     let result = ValueSerializer.serializeValue(
@@ -405,7 +405,7 @@ import Testing
     #expect(result as? String == "true")
   }
 
-  // bhv: serializationobject027
+  // bhv: serializationparam020
   @Test("boolean false returns false for a form value")
   func testBooleanFalseReturnsFalseForAFormValue() {
     let result = ValueSerializer.serializeValue(

@@ -847,7 +847,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  // bhv: lifecycle004
+  // bhv: authbasic003
   @Test("the API key authenticator in header mode rejects CRLF and non ASCII characters")
   func testTheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
     do {

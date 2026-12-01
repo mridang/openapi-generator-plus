@@ -1380,7 +1380,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("retries016")
+  @Tag("redirects039")
   @DisplayName(
       "a body is replayed across an https to https redirect because no security is downgraded")
   void bodyIsReplayedAcrossAnHttpsToHttpsRedirectBecauseNoSecurityIsDowngraded() {

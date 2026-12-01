@@ -121,7 +121,7 @@ import Testing
       "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)"
     ),
   ])
-  // bhv: authbearer001
+  // bhv: authbearer012
   func testTheBearerAuthenticatorNamesItselfWithTheTokenMasked(token: String, message: String) {
     #expect(throws: ConfigurationError.invalidArgument(message)) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: token)

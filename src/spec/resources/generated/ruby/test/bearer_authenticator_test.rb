@@ -130,7 +130,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
     _(auth.inspect).must_include 'host='
   end
 
-  # bhv: authbearer001
+  # bhv: authbearer012
   it 'the bearer authenticator names itself with the token masked' do
     cases = {
       '' => 'Bearer token must not be empty',

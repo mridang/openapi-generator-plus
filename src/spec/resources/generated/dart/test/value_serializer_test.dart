@@ -180,7 +180,7 @@ void main() {
 
     test(
       'boolean true returns true for a path value',
-      tags: ['serializationobject028'],
+      tags: ['serializationparam021'],
       () {
         final result = serializeValue(true, 'path', 'boolean', '');
         expect(result, equals('true'));
@@ -189,7 +189,7 @@ void main() {
 
     test(
       'boolean false returns false for a path value',
-      tags: ['serializationobject027'],
+      tags: ['serializationparam018'],
       () {
         final result = serializeValue(false, 'path', 'boolean', '');
         expect(result, equals('false'));
@@ -221,7 +221,7 @@ void main() {
 
     test(
       'boolean true returns true for a query value',
-      tags: ['serializationobject028'],
+      tags: ['serializationparam022'],
       () {
         final result = serializeValue(true, 'query', 'boolean', '');
         expect(result, equals('true'));
@@ -230,7 +230,7 @@ void main() {
 
     test(
       'boolean false returns false for a query value',
-      tags: ['serializationobject027'],
+      tags: ['serializationparam019'],
       () {
         final result = serializeValue(false, 'query', 'boolean', '');
         expect(result, equals('false'));
@@ -349,7 +349,7 @@ void main() {
 
     test(
       'boolean true returns true for a header value',
-      tags: ['serializationobject028'],
+      tags: ['serializationparam023'],
       () {
         final result = serializeValue(true, 'header', 'boolean', '');
         expect(result, equals('true'));
@@ -426,7 +426,7 @@ void main() {
 
     test(
       'boolean true returns true for a form value',
-      tags: ['serializationobject028'],
+      tags: ['serializationparam024'],
       () {
         final result = serializeValue(true, 'form', 'boolean', '');
         expect(result, equals('true'));
@@ -435,7 +435,7 @@ void main() {
 
     test(
       'boolean false returns false for a form value',
-      tags: ['serializationobject027'],
+      tags: ['serializationparam020'],
       () {
         final result = serializeValue(false, 'form', 'boolean', '');
         expect(result, equals('false'));
