@@ -3470,6 +3470,7 @@ impl RoundTripFaker<'_> {
 }
 
 #[test]
+/* bhv: serializationobject012 */
 fn a_geo_point_tuple_round_trips_as_a_three_element_json_array() {
     use petstore::models::GeoPoint;
 
@@ -3481,6 +3482,7 @@ fn a_geo_point_tuple_round_trips_as_a_three_element_json_array() {
 }
 
 #[test]
+/* bhv: serializationobject012 */
 fn a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected() {
     use petstore::models::GeoPoint;
 
