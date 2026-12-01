@@ -37,16 +37,18 @@
     attr_reader url_template: String
     attr_reader url: String
     attr_reader server_address: String
-    def self.new: (operation_id: String, http_method: String, url_template: String, url: String, server_address: String) -> CallInfo
-                | (String, String, String, String, String) -> CallInfo
+    attr_reader clock: untyped
+    def self.new: (operation_id: String, http_method: String, url_template: String, url: String, server_address: String, clock: untyped) -> CallInfo
+                | (String, String, String, String, String, untyped) -> CallInfo
   end
 
   class CallOutcome < Data
     attr_reader status_code: Integer
     attr_reader headers: ResponseHeaders?
     attr_reader error: Exception?
-    def self.new: (status_code: Integer, headers: ResponseHeaders?, error: Exception?) -> CallOutcome
-                | (Integer, ResponseHeaders?, Exception?) -> CallOutcome
+    attr_reader duration: ISO8601::Duration
+    def self.new: (status_code: Integer, headers: ResponseHeaders?, error: Exception?, duration: ISO8601::Duration) -> CallOutcome
+                | (Integer, ResponseHeaders?, Exception?, ISO8601::Duration) -> CallOutcome
   end
 
   module CallHook
@@ -1212,7 +1214,8 @@
       def apply_header_delta: (Hash[String, String], Hash[Symbol, untyped], Array[String]) -> void
       def call_info_of: (Symbol, String, String, String?) -> CallInfo
       def server_address_of: (String) -> String
-      def error_outcome: (untyped) -> CallOutcome
+      def error_outcome: (untyped, untyped) -> CallOutcome
+      def call_duration: (untyped) -> ISO8601::Duration
       def finish_call: (_CallObserver, CallOutcome) -> void
       def dispatch_request: (Symbol, String, Hash[String, String], untyped, ^(?bool) -> Hash[String, String], ?Hash[Symbol, untyped]) -> ApiHttpResponse
       def dispatch_stream: (Symbol, String, Hash[String, String], untyped, ^(?bool) -> Hash[String, String], ?Hash[Symbol, untyped]) -> ApiStreamResponse

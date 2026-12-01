@@ -252,7 +252,7 @@ abstract class BaseApi {
 
     /** The tracker of one call: it runs the configured [com.example.petstore.CallHook], if any. */
     @PublishedApi
-    internal fun newCallTracker(): CallTracker = CallTracker(config.callHook)
+    internal fun newCallTracker(): CallTracker = CallTracker(config.callHook, apiClient.clock)
 
     /**
      * The request pipeline of [invokeApi]. The hook is started once the headers are final; every

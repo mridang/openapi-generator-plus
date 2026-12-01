@@ -128,7 +128,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertEquals("echo_operation", onlySpan().getName());
     assertEquals(SpanKind.CLIENT, onlySpan().getKind());
@@ -142,7 +142,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     SpanData span = onlySpan();
     assertEquals("GET", span.getAttributes().get(AttributeKey.stringKey("http.request.method")));
@@ -162,7 +162,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(503, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(503, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     SpanData span = onlySpan();
     assertEquals("503", span.getAttributes().get(AttributeKey.stringKey("error.type")));
@@ -181,24 +181,30 @@ class OpenTelemetryCallHookTest {
         new CallOutcome(
             0,
             null,
-            new com.example.petstore.errors.NetworkTimeoutException(
-                "t", new java.io.IOException())));
+            new com.example.petstore.errors.NetworkTimeoutException("t", new java.io.IOException()),
+            Duration.ZERO));
     run(
         hook,
         INFO,
         new CallOutcome(
             0,
             null,
-            new com.example.petstore.errors.NetworkException("n", new java.io.IOException())));
+            new com.example.petstore.errors.NetworkException("n", new java.io.IOException()),
+            Duration.ZERO));
     run(
         hook,
         INFO,
         new CallOutcome(
             200,
             ApiHttpResponse.ResponseHeaders.empty(),
-            new com.example.petstore.errors.SerializationException("s")));
-    run(hook, INFO, new CallOutcome(0, null, new java.util.concurrent.CancellationException("c")));
-    run(hook, INFO, new CallOutcome(0, null, new IllegalStateException("o")));
+            new com.example.petstore.errors.SerializationException("s"),
+            Duration.ZERO));
+    run(
+        hook,
+        INFO,
+        new CallOutcome(
+            0, null, new java.util.concurrent.CancellationException("c"), Duration.ZERO));
+    run(hook, INFO, new CallOutcome(0, null, new IllegalStateException("o"), Duration.ZERO));
 
     List<String> types =
         spans.getFinishedSpanItems().stream()
@@ -221,7 +227,8 @@ class OpenTelemetryCallHookTest {
         new CallOutcome(
             0,
             null,
-            new com.example.petstore.errors.NetworkException("n", new java.io.IOException())));
+            new com.example.petstore.errors.NetworkException("n", new java.io.IOException()),
+            Duration.ZERO));
 
     assertFalse(
         onlySpan()
@@ -241,7 +248,8 @@ class OpenTelemetryCallHookTest {
     try {
       OpenTelemetryCallHook.create(otel)
           .start(INFO, headers)
-          .finish(new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+          .finish(
+              new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
     } finally {
       scope.close();
     }
@@ -266,7 +274,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertEquals(1, spans.getFinishedSpanItems().size());
     List<LongPointData> points =
@@ -283,7 +291,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(404, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(404, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     MetricData count = metric("http.client.request.count");
     assertEquals("{request}", count.getUnit());
@@ -296,14 +304,11 @@ class OpenTelemetryCallHookTest {
   @DisplayName(
       "the duration histogram records one value in seconds per call with the spans attributes")
   void theDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes() {
-    ManualClock clock = new ManualClock();
-    CallInfo timed =
-        new CallInfo(
-            "echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
     OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
-    CallObserver observer = hook.start(timed, new HashMap<>());
-    clock.advance(Duration.ofMillis(250));
-    observer.finish(new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+    CallObserver observer = hook.start(INFO, new HashMap<>());
+    observer.finish(
+        new CallOutcome(
+            200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ofMillis(250)));
 
     MetricData duration = metric("http.client.request.duration");
     assertEquals("s", duration.getUnit());
@@ -315,17 +320,18 @@ class OpenTelemetryCallHookTest {
 
   @Test
   @Tag("clock001")
-  @DisplayName(
-      "the duration a call hook is told is the time the injected clock moved during the call")
-  void theDurationAFailedCallHookIsToldIsTheTimeTheInjectedClockMovedDuringTheCall() {
+  @DisplayName("the histogram records the outcome duration, not the time the call info clock moved")
+  void theHistogramRecordsTheOutcomeDurationNotTheTimeTheCallInfoClockMoved() {
     ManualClock clock = new ManualClock();
     CallInfo timed =
         new CallInfo(
             "echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
     OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
     CallObserver observer = hook.start(timed, new HashMap<>());
-    clock.advance(Duration.ofMillis(500));
-    observer.finish(new CallOutcome(503, ApiHttpResponse.ResponseHeaders.empty(), null));
+    clock.advance(Duration.ofMillis(900));
+    observer.finish(
+        new CallOutcome(
+            503, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ofMillis(500)));
 
     HistogramPointData point =
         metric("http.client.request.duration").getHistogramData().getPoints().iterator().next();
@@ -341,7 +347,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertEquals("petstore-client", onlySpan().getInstrumentationScopeInfo().getName());
     assertEquals("1.0.0", onlySpan().getInstrumentationScopeInfo().getVersion());
@@ -369,14 +375,14 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
     assertEquals(1, spans.getFinishedSpanItems().size());
     assertEquals(0, other.getFinishedSpanItems().size());
 
     run(
         OpenTelemetryCallHook.create(),
         INFO,
-        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
     assertEquals(1, other.getFinishedSpanItems().size());
   }
 
@@ -386,7 +392,8 @@ class OpenTelemetryCallHookTest {
   void withNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged() {
     Map<String, String> headers = new HashMap<>();
     CallObserver observer = OpenTelemetryCallHook.create().start(INFO, headers);
-    observer.finish(new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null));
+    observer.finish(
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertTrue(headers.isEmpty());
     assertTrue(spans.getFinishedSpanItems().isEmpty());
@@ -430,7 +437,8 @@ class OpenTelemetryCallHookTest {
                 200,
                 ApiHttpResponse.ResponseHeaders.of(
                     Map.of("set-cookie", java.util.List.of("secret-cookie"))),
-                null));
+                null,
+                Duration.ZERO));
 
     SpanData span = onlySpan();
     Set<String> keys = new java.util.TreeSet<>();

@@ -64,12 +64,19 @@ class CapturingApiClient
   end
 end
 
+# Answers with +response+ and carries +clock+; +step+ seconds pass on the clock
+# while the request is sent, so a call takes exactly +step+ on the client's clock.
 class FixedResponseApiClient
-  def initialize(response)
+  attr_reader :clock
+
+  def initialize(response, clock: FakeClock.new(1000.0), step: 0.0)
     @response = response
+    @clock = clock
+    @step = step
   end
 
   def send_request(_method, _url, _headers, _body, **_kwargs)
+    @clock.advance(@step)
     @response
   end
 end
@@ -2575,8 +2582,10 @@ describe Petstore::Client::Api::BaseApi do
   # bhv: hooks002
   it 'start is called once per call with the operation id method and URL without its query' do
     hook = RecordingCallHook.new
+    clock = FakeClock.new(1000.0)
+    client = FixedResponseApiClient.new(json_response(200), clock: clock)
 
-    hooked_call(hooked_api(hook), method: :get, query: { 'a' => '1' })
+    hooked_call(hooked_api(hook, client), method: :get, query: { 'a' => '1' })
 
     _(hook.infos.length).must_equal 1
     info = hook.infos.first
@@ -2584,6 +2593,7 @@ describe Petstore::Client::Api::BaseApi do
     _(info.http_method).must_equal 'GET'
     _(info.url_template).must_equal '/items/{id}'
     _(info.url).must_equal 'https://api.example.com/items/7'
+    _(info.clock).must_be_same_as clock
   end
 
   # bhv: hooks003
@@ -2626,6 +2636,18 @@ describe Petstore::Client::Api::BaseApi do
     _(seen['X-Default']).must_equal 'd'
     _(seen['Accept']).must_equal 'application/json'
     _(client.captured_headers['Authorization']).must_equal 'Bearer replaced'
+
+    # The bearer credential is already in the headers the hook's start sees on the first attempt.
+    bearer_client = CapturingApiClient.new
+    bearer_hook = RecordingCallHook.new
+    bearer_config = Petstore::Client::Configuration.builder.base_url('https://api.example.com')
+                                                 .call_hook(bearer_hook).build
+    bearer = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'first-token')
+
+    hooked_call(TestableApi.new(bearer_client, bearer_config, bearer))
+
+    _(bearer_hook.seen_headers.first['Authorization']).must_equal 'Bearer first-token'
+    _(bearer_client.captured_headers['Authorization']).must_equal 'Bearer first-token'
   end
 
   # bhv: hooks006
@@ -2689,8 +2711,10 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: hooks011
   it 'finish gets the status and lower cased response headers with no error on a 2xx' do
-    hook = RecordingCallHook.new
-    client = FixedResponseApiClient.new(json_response(200, { 'X-Trace' => 'abc' }))
+    clock = FakeClock.new(1000.0)
+    # The hook's start takes 100 ms on the clock; the send takes 250 ms. The duration is the send.
+    hook = RecordingCallHook.new { clock.advance(0.1) }
+    client = FixedResponseApiClient.new(json_response(200, { 'X-Trace' => 'abc' }), clock: clock, step: 0.25)
 
     hooked_call(hooked_api(hook, client))
 
@@ -2699,12 +2723,13 @@ describe Petstore::Client::Api::BaseApi do
     _(outcome.headers.to_h).must_equal({ 'content-type' => 'application/json', 'x-trace' => 'abc' })
     _(outcome.headers).must_be :frozen?
     _(outcome.error).must_be_nil
+    _(outcome.duration.to_seconds.to_f).must_be_close_to 0.25, 1e-9
   end
 
   # bhv: hooks012
   it 'finish gets the status headers and the same typed API error the caller receives' do
     hook = RecordingCallHook.new
-    client = FixedResponseApiClient.new(json_response(404, { 'X-Trace' => 'abc' }))
+    client = FixedResponseApiClient.new(json_response(404, { 'X-Trace' => 'abc' }), step: 0.5)
 
     err = assert_raises(Petstore::Client::Errors::NotFoundError) { hooked_call(hooked_api(hook, client)) }
 
@@ -2712,6 +2737,7 @@ describe Petstore::Client::Api::BaseApi do
     _(outcome.status_code).must_equal 404
     _(outcome.headers.get('x-trace')).must_equal 'abc'
     _(outcome.error).must_be_same_as err
+    _(outcome.duration.to_seconds.to_f).must_be_close_to 0.5, 1e-9
   end
 
   # bhv: hooks013

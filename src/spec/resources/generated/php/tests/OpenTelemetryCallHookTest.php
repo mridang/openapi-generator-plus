@@ -10,7 +10,8 @@ use PetstoreClient\Errors\NetworkTimeoutException;
 use PetstoreClient\Errors\NotFoundException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\OpenTelemetryCallHook;
-use PetstoreClient\Test\FakeClock;
+use PetstoreClient\PreciseDuration;
+use PetstoreClient\SystemClock;
 use PetstoreClient\Test\HookTelemetry;
 use OpenTelemetry\API\Instrumentation\Configurator;
 use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
@@ -47,8 +48,20 @@ function hookTelemetryInfo(): CallInfo
         'GET',
         '/things/{id}',
         'https://api.example.com/things/7',
-        'api.example.com'
+        'api.example.com',
+        new SystemClock()
     );
+}
+
+/**
+ * A duration of whole seconds, in the SDK's own type (the one a finished call carries).
+ */
+function hookTelemetryDuration(int $seconds = 0): PreciseDuration
+{
+    $duration = new PreciseDuration();
+    $duration->s = $seconds;
+
+    return $duration;
 }
 
 test('the span is named with the spec operation id and has kind client', function (): void {
@@ -57,7 +70,7 @@ test('the span is named with the spec operation id and has kind client', functio
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome(200, new ResponseHeaders([]), null),
+        new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration()),
         $headers,
         $spans
     );
@@ -73,7 +86,7 @@ test('a 2xx response sets the method URL template server address and status code
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome(204, new ResponseHeaders([]), null),
+        new CallOutcome(204, new ResponseHeaders([]), null, hookTelemetryDuration()),
         $headers,
         $spans
     );
@@ -93,7 +106,7 @@ test('a 4xx or 5xx response sets the error type to the status code and marks the
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome($status, new ResponseHeaders([]), new NotFoundException('missing')),
+        new CallOutcome($status, new ResponseHeaders([]), new NotFoundException('missing'), hookTelemetryDuration()),
         $headers,
         $spans
     );
@@ -110,7 +123,7 @@ test('the error type is timeout network error serialization error cancelled or O
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome(0, null, $error),
+        new CallOutcome(0, null, $error, hookTelemetryDuration()),
         $headers,
         $spans
     );
@@ -131,7 +144,7 @@ test('a call with no response sets no status code on the span', function (): voi
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome(0, null, new NetworkException('refused')),
+        new CallOutcome(0, null, new NetworkException('refused'), hookTelemetryDuration()),
         $headers,
         $spans
     );
@@ -153,7 +166,7 @@ test('the span is a child of the callers active span and the traceparent names i
         try {
             $exported = hookTelemetryRun(
                 OpenTelemetryCallHook::create(),
-                new CallOutcome(200, new ResponseHeaders([]), null),
+                new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration()),
                 $headers,
                 $spans
             );
@@ -182,7 +195,7 @@ test('the request count is incremented once per call with the same attributes as
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome(200, new ResponseHeaders([]), null),
+        new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration()),
         $headers,
         $spans
     );
@@ -200,7 +213,7 @@ test('the duration histogram records one value in seconds per call with the span
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome(200, new ResponseHeaders([]), null),
+        new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration(3)),
         $headers,
         $spans
     );
@@ -209,29 +222,8 @@ test('the duration histogram records one value in seconds per call with the span
     $point = HookTelemetry::histogram($duration);
     expect($duration->unit)->toBe('s');
     expect($point->count)->toBe(1);
-    expect($point->sum)->toBeGreaterThanOrEqual(0);
-    expect($point->sum)->toBeLessThan(5);
+    expect($point->sum)->toBe(3.0);
     expect($point->attributes->toArray())->toBe($exported[0]->getAttributes()->toArray());
-
-    // The duration the histogram records is the one the call measured on its clock, not the wall clock.
-    [$timedTracer, , $timedMeter, $timedReader, $timedMetrics] = HookTelemetry::providers();
-    $clock = new FakeClock(1000.0);
-    $info = new CallInfo(
-        'findThings',
-        'GET',
-        '/things/{id}',
-        'https://api.example.com/things/7',
-        'api.example.com',
-        $clock
-    );
-    $timedHeaders = [];
-
-    $observer = OpenTelemetryCallHook::create($timedTracer, $timedMeter)->start($info, $timedHeaders);
-    $clock->advance(3);
-    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null));
-
-    $timedDuration = HookTelemetry::histogram(HookTelemetry::metrics($timedReader, $timedMetrics)['http.client.request.duration']);
-    expect($timedDuration->sum)->toBe(3.0);
 })->group('telemetry009');
 
 test('the instrumentation scope is named after the published package and carries the SDK version', function (): void {
@@ -240,7 +232,7 @@ test('the instrumentation scope is named after the published package and carries
 
     $exported = hookTelemetryRun(
         OpenTelemetryCallHook::create($tracer, $meter),
-        new CallOutcome(200, new ResponseHeaders([]), null),
+        new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration()),
         $headers,
         $spans
     );
@@ -266,7 +258,7 @@ test('a provider handed to the adapter is used instead of the global one', funct
         $headers = [];
         hookTelemetryRun(
             OpenTelemetryCallHook::create($ownTracer, $ownMeter),
-            new CallOutcome(200, new ResponseHeaders([]), null),
+            new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration()),
             $headers
         );
     } finally {
@@ -284,7 +276,7 @@ test('with no provider configured the adapter does nothing and the call is uncha
     $hook = OpenTelemetryCallHook::create();
 
     $observer = $hook->start(hookTelemetryInfo(), $headers);
-    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null));
+    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration()));
 
     expect($headers)->toBe(['X-Keep' => 'k']);
 })->group('telemetry012');
@@ -295,8 +287,8 @@ test('the span ends exactly once also when the call throws', function (): void {
     $observer = OpenTelemetryCallHook::create($tracer, $meter)->start(hookTelemetryInfo(), $headers);
     expect($observer)->not->toBeNull();
 
-    $observer?->finish(new CallOutcome(0, null, new NetworkException('refused')));
-    $observer?->finish(new CallOutcome(0, null, new NetworkException('refused')));
+    $observer?->finish(new CallOutcome(0, null, new NetworkException('refused'), hookTelemetryDuration()));
+    $observer?->finish(new CallOutcome(0, null, new NetworkException('refused'), hookTelemetryDuration()));
 
     $exported = array_values($spans->getSpans());
     expect($exported)->toHaveCount(1);
@@ -309,7 +301,7 @@ test('no attribute carries a query string a header value or a credential', funct
     [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
     $headers = ['Authorization' => 'Bearer s3cret-token', 'X-Api-Key' => 's3cret-key'];
     $observer = OpenTelemetryCallHook::create($tracer, $meter)->start(hookTelemetryInfo(), $headers);
-    $observer?->finish(new CallOutcome(200, new ResponseHeaders(['authorization' => 'Bearer s3cret-token']), null));
+    $observer?->finish(new CallOutcome(200, new ResponseHeaders(['authorization' => 'Bearer s3cret-token']), null, hookTelemetryDuration()));
 
     $span = array_values($spans->getSpans())[0];
     $attributeSets = [$span->getAttributes()->toArray()];

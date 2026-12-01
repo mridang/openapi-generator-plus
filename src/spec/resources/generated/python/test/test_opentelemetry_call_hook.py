@@ -31,8 +31,10 @@ _OK = ApiHttpResponse(status_code=200, body="{}", headers=_JSON)
 class _Transport(DefaultApiClient):
     """A transport that plays back replies (or raises them) and records what it sent."""
 
-    def __init__(self, *replies: Any, max_retries: int = 0) -> None:
-        super().__init__(TransportOptions.builder().max_retries(max_retries).build())
+    def __init__(self, *replies: Any, max_retries: int = 0, clock: Any = None) -> None:
+        super().__init__(
+            TransportOptions.builder().max_retries(max_retries).build(), clock=clock
+        )
         self._replies = list(replies)
         self.sent: list[dict[str, str]] = []
         self.started = threading.Event()
@@ -64,7 +66,7 @@ class _Ticking(_Transport):
     """A transport whose every send takes ``seconds`` on the fake clock, then replies or raises."""
 
     def __init__(self, clock: Any, seconds: float, reply: Any = _OK) -> None:
-        super().__init__(reply)
+        super().__init__(reply, clock=clock)
         self._fake_clock = clock
         self._seconds = seconds
 
@@ -108,10 +110,8 @@ class _Recorded:
         self.reader = InMemoryMetricReader()
         self.meter_provider = MeterProvider(metric_readers=[self.reader])
 
-    def hook(self, clock: Any = None) -> OpenTelemetryCallHook:
-        return OpenTelemetryCallHook(
-            self.tracer_provider, self.meter_provider, clock=clock
-        )
+    def hook(self) -> OpenTelemetryCallHook:
+        return OpenTelemetryCallHook(self.tracer_provider, self.meter_provider)
 
     def api(
         self,
@@ -395,12 +395,10 @@ class TestMetrics:
         assert dict(point.attributes or {}) == dict(span.attributes or {})
 
     @pytest.mark.bhv("clock001")
-    async def test_the_duration_is_measured_on_the_clock_the_hook_was_given_and_not_the_system_clock(
+    async def test_the_duration_is_measured_on_the_clock_the_client_was_built_with_and_not_the_system_clock(
         self, recorded: _Recorded, fake_clock: Any
     ) -> None:
-        await recorded.api(
-            _Ticking(fake_clock, seconds=2.5), hook=recorded.hook(fake_clock)
-        ).get()
+        await recorded.api(_Ticking(fake_clock, seconds=2.5)).get()
 
         _, duration = recorded.metric("http.client.request.duration")
         (point,) = duration.data.data_points
@@ -409,9 +407,7 @@ class TestMetrics:
 
         failed = _Recorded()
         transport = _Ticking(fake_clock, seconds=1.5, reply=NetworkException("refused"))
-        await _fail(
-            failed.api(transport, hook=failed.hook(fake_clock)), NetworkException
-        )
+        await _fail(failed.api(transport), NetworkException)
 
         _, failed_duration = failed.metric("http.client.request.duration")
         (failed_point,) = failed_duration.data.data_points

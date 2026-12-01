@@ -22,6 +22,8 @@ use {{invokerPackage}}\Errors\NetworkException;
 use {{invokerPackage}}\Errors\NetworkTimeoutException;
 use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\CallHook;
+use {{invokerPackage}}\CallHookChain;
+use {{invokerPackage}}\SystemClock;
 use {{invokerPackage}}\OpenTelemetryCallHook;
 use {{invokerPackage}}\Errors\ClientException;
 use {{invokerPackage}}\Errors\ServerException;
@@ -2145,6 +2147,7 @@ test('start is called once per call with the operation id method and URL without
     expect($info->urlTemplate)->toBe('/pet/{petId}');
     expect($info->url)->toBe('http://localhost:8080/pet/7');
     expect($info->serverAddress)->toBe('localhost');
+    expect($info->clock)->toBeInstanceOf(SystemClock::class);
 })->group('hooks002');
 
 test('server Address is the host without port and without the brackets of an IPv6 literal', function (string $base, string $host): void {
@@ -2461,29 +2464,64 @@ test('a call retried by the transport records one span and one count', function 
     expect($count->value)->toEqual(1);
 })->group('telemetry007');
 
-test('the duration a call hook reports is measured on the clock of the client that makes the call', function (): void {
+test('the duration a call hook reports is measured on the clock of the client, from the end of start', function (): void {
     [$tracer, $spans, $meter, $reader, $metrics] = HookTelemetry::providers();
     $clock = new FakeClock(1000.0);
+    $step = 0.25;
+    $status = 200;
     $http = new \Symfony\Component\HttpClient\MockHttpClient(
-        static function () use ($clock): \Symfony\Component\HttpClient\Response\MockResponse {
-            $clock->advance(2);
+        static function () use ($clock, &$step, &$status): \Symfony\Component\HttpClient\Response\MockResponse {
+            $clock->advance($step);
 
             return new \Symfony\Component\HttpClient\Response\MockResponse(
                 '{"ok":true}',
-                ['http_code' => 200, 'response_headers' => ['Content-Type' => 'application/json']]
+                ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json']]
             );
         }
     );
-    $config = new Configuration('http://localhost', [], OpenTelemetryCallHook::create($tracer, $meter));
+    $recorder = new RecordingCallHook();
+    /* A hook whose start takes 100 ms on the clock: that time is before the start of the call and
+     * must not count towards its duration. */
+    $slowStart = new class ($clock) implements \{{invokerPackage}}\CallHook {
+        public function __construct(private readonly FakeClock $clock)
+        {
+        }
+
+        public function start(\{{invokerPackage}}\CallInfo $info, array &$headers): ?\{{invokerPackage}}\CallObserver
+        {
+            $this->clock->advance(0.1);
+
+            return null;
+        }
+    };
+    $config = new Configuration(
+        'http://localhost',
+        [],
+        CallHookChain::chain($slowStart, OpenTelemetryCallHook::create($tracer, $meter), $recorder)
+    );
     $api = new TestableApi(
         new StubbedDefaultApiClient($http, TransportOptions::builder()->clock($clock)->build()),
         $config
     );
 
     $api->callOperation('listThings', '/things', 'GET', '/things');
+    $firstDuration = HookTelemetry::histogram(HookTelemetry::metrics($reader, $metrics)['http.client.request.duration']);
+    expect($firstDuration->sum)->toBe(0.25);
+    $step = 5.0;
+    $status = 404;
+    try {
+        $api->callOperation('listThings', '/things', 'GET', '/things');
+    } catch (\Throwable) {
+        // The 404 is the error the caller receives; the outcome below is what the hook saw.
+    }
 
-    $duration = HookTelemetry::histogram(HookTelemetry::metrics($reader, $metrics)['http.client.request.duration']);
-    expect($duration->sum)->toBe(2.0);
+    expect($recorder->infos[0]->clock)->toBe($clock);
+    expect($recorder->outcomes)->toHaveCount(2);
+    expect($recorder->outcomes[0]->duration->s)->toBe(0);
+    expect($recorder->outcomes[0]->duration->f)->toBe(0.25);
+    expect($recorder->outcomes[1]->statusCode)->toBe(404);
+    expect($recorder->outcomes[1]->duration->s)->toBe(5);
+    expect($recorder->outcomes[1]->duration->f)->toBe(0.0);
 })->group('clock001');
 
 test('an operation that inherits document level security sends the clients authenticator', function (): void {

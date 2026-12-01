@@ -379,7 +379,7 @@ func newTransport() (*{{packageName}}.TransportOptions, error) {
 }
 ```
 
-`{{packageName}}.WithClock(clock)`, a client option passed to any `New{{clientClassName}}` constructor, injects the clock the SDK reads time from and waits on: a `Clock` (by default the system clock) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `{{packageName}}.NewTransportOptionsBuilder().Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+`{{packageName}}.WithClock(clock)`, a client option passed to any `New{{clientClassName}}` constructor, injects the clock the SDK reads time from and waits on: a `Clock` (by default the system clock) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. A call hook reads the same clock as `CallInfo.Clock`. `{{packageName}}.NewTransportOptionsBuilder().Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 A 401 on an OAuth2 or OpenID Connect request calls `InvalidateAccessToken` on the authenticator (the refresh token is kept) and replays the request once; a second 401 is an `UnauthorizedError`.
 
@@ -662,7 +662,7 @@ Responses in `gzip`, `deflate`, `br` and `zstd` are decoded for you. The SDK wri
 
 ### Hooks and telemetry
 
-One optional hook runs around every call: `{{packageName}}.New{{clientClassName}}WithToken(host, token, nil, {{packageName}}.WithCallHook(hook))` (or `NewConfigurationBuilder().CallHook(hook)`). `CallHook.Start(ctx, info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `nil`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the response headers (the zero value when none arrived; `Get` and `Values` read them) and the error. An error from `Start` reaches the caller; a panic in `Finish` is recovered. `ChainCallHooks(a, b)` starts in order and finishes in reverse. `otelhook.New()` (package `pkg/otelhook`) records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs `go.opentelemetry.io/otel` in your module.
+One optional hook runs around every call: `{{packageName}}.New{{clientClassName}}WithToken(host, token, nil, {{packageName}}.WithCallHook(hook))` (or `NewConfigurationBuilder().CallHook(hook)`). `CallHook.Start(ctx, info, headers)` runs once per call after the headers are final and may edit them; it returns a `CallObserver` (or `nil`) whose `Finish(outcome)` runs exactly once with the status (`0` when no response arrived), the response headers (the zero value when none arrived; `Get` and `Values` read them), the error and the `Duration` of the call on the client's clock. An error from `Start` reaches the caller; a panic in `Finish` is recovered. `ChainCallHooks(a, b)` starts in order and finishes in reverse. `otelhook.New()` (package `pkg/otelhook`) records one span, `http.client.request.count` and `http.client.request.duration` per call; it needs `go.opentelemetry.io/otel` in your module.
 
 ## API Methods
 

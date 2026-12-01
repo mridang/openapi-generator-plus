@@ -378,7 +378,7 @@ TransportOptions newTransport() {
 
 Network errors before a response for GET, HEAD, OPTIONS, TRACE, PUT, DELETE and QUERY (TLS and certificate failures are never retried, and POST and PATCH are sent once), and statuses 408, 409, 429 and 500-599 (not 501) are retried with a backoff of 0.5 s doubling to 8 s with 25% jitter; `Retry-After` (at most 60 s) is honoured, the request timeout is never extended, and a single-use body, or a multipart body with a single-use file part, is never retried.
 
-The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an implementation of `Clock` with `now()`, `elapsed()` and `sleep(duration)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an implementation of `Clock` with `now()`, `elapsed()` and `sleep(duration)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. A call hook reads the same clock: `CallInfo.clock` is that clock, and `CallOutcome.duration` is measured on it. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 `TransportOptions.builder().contentDecoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
 
@@ -540,7 +540,7 @@ final client = {{clientClassName}}(
 );
 ```
 
-`start` runs once per call, after the trace context is injected, with the final header set, and `finish` runs exactly once with the status code (0 when no response arrived), the response headers (`null` when no response arrived) and the error the caller receives. An error thrown by `start` reaches the caller and nothing is sent; an error thrown by `finish` is swallowed. A header the hook sets is on every send of the call. The README shows a recipe that records a span, a request count and a duration with the OpenTelemetry API.
+`start` runs once per call, after the trace context is injected, with the final header set, and `finish` runs exactly once with the status code (0 when no response arrived), the response headers (a `ResponseHeaders` container, `null` when no response arrived), the error the caller receives and `duration`, the time on the client's clock from the moment `start` returns to the moment the outcome is known, before `finish` runs, so the time `start` itself takes is not counted. An error thrown by `start` reaches the caller and nothing is sent; an error thrown by `finish` is swallowed. A header the hook sets is on every send of the call. The README shows a recipe that records a span, a request count and a duration with the OpenTelemetry API.
 
 ## API Methods
 

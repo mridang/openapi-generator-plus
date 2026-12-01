@@ -413,19 +413,19 @@ defmodule PetstoreClient.Api.BaseApi do
           hook
         )
 
-      finish_call_hook(hook, result_outcome(result))
+      finish_call_hook(hook, result_outcome(result, call_duration(hook)))
       result
     rescue
       error in [PetstoreClient.Errors.CancelledError] ->
-        finish_call_hook(hook, error_outcome(error))
+        finish_call_hook(hook, error_outcome(error, call_duration(hook)))
         {:error, error}
 
       error ->
-        finish_call_hook(hook, error_outcome(error))
+        finish_call_hook(hook, error_outcome(error, call_duration(hook)))
         reraise error, __STACKTRACE__
     catch
       kind, reason ->
-        finish_call_hook(hook, error_outcome({kind, reason}))
+        finish_call_hook(hook, error_outcome({kind, reason}, call_duration(hook)))
         :erlang.raise(kind, reason, __STACKTRACE__)
     end
   end
@@ -682,7 +682,8 @@ defmodule PetstoreClient.Api.BaseApi do
   # ---------------------------------------------------------------------------
 
   # The hook context of one call, or nil when no hook is set. The state of the
-  # hook (its observer and the headers it changed) lives in the calling process
+  # hook (its observer, the headers it changed and the reading of the client's
+  # clock taken once its `start` has returned) lives in the calling process
   # under the key of `ref`, because the request is built inside the retry loop.
   defp call_hook_context(state, method, url, call) do
     case Map.get(state.config, :call_hook) do
@@ -703,6 +704,28 @@ defmodule PetstoreClient.Api.BaseApi do
         }
 
         %{ref: make_ref(), hook: hook, info: info}
+    end
+  end
+
+  # The time from the start of the call to now, on the client's clock. The start
+  # is read once the hook's `start` has returned (see `apply_call_hook/3`), so the
+  # hook's own time is not counted, and the end is read here, before `finish`
+  # runs. A call that the hook never started (refused, or failed before its
+  # start) has no observer and is not finished, so it reports no duration.
+  defp call_duration(nil), do: %Duration{}
+
+  defp call_duration(%{info: %{clock: clock}} = hook) do
+    case Process.get(call_hook_key(hook)) do
+      %{started: started} ->
+        milliseconds = clock.monotonic_ms() - started
+
+        %Duration{
+          second: div(milliseconds, 1000),
+          microsecond: {rem(milliseconds, 1000) * 1000, 6}
+        }
+
+      _not_started ->
+        %Duration{}
     end
   end
 
@@ -728,7 +751,15 @@ defmodule PetstoreClient.Api.BaseApi do
     case Process.get(key) do
       nil ->
         {new_headers, observer} = start_call_hook(hook, headers)
-        Process.put(key, %{observer: observer, delta: header_delta(headers, new_headers)})
+        # The start of the call is the clock reading after `start` has returned.
+        started = hook.info.clock.monotonic_ms()
+
+        Process.put(key, %{
+          observer: observer,
+          delta: header_delta(headers, new_headers),
+          started: started
+        })
+
         new_headers
 
       %{delta: delta} ->
@@ -796,28 +827,35 @@ defmodule PetstoreClient.Api.BaseApi do
     :ok
   end
 
-  defp result_outcome({:ok, %{status_code: status_code, headers: headers}}),
+  defp result_outcome({:ok, %{status_code: status_code, headers: headers}}, duration),
     do: %PetstoreClient.CallOutcome{
       status_code: status_code,
       headers: PetstoreClient.ResponseHeaders.new(headers),
-      error: nil
+      error: nil,
+      duration: duration
     }
 
-  defp result_outcome({:error, error}), do: error_outcome(error)
+  defp result_outcome({:error, error}, duration), do: error_outcome(error, duration)
 
   # An error that carries a response (an ApiError or a decode failure) reports
   # the status and the headers that arrived; any other ends with status 0 and no
   # headers. An exit or a throw is reported as `{:exit, reason}` or `{:throw, value}`.
-  defp error_outcome(%{response_headers: headers, status_code: status_code} = error)
+  defp error_outcome(%{response_headers: headers, status_code: status_code} = error, duration)
        when is_integer(status_code) and status_code > 0,
        do: %PetstoreClient.CallOutcome{
          status_code: status_code,
          headers: PetstoreClient.ResponseHeaders.new(headers),
-         error: error
+         error: error,
+         duration: duration
        }
 
-  defp error_outcome(error),
-    do: %PetstoreClient.CallOutcome{status_code: 0, headers: nil, error: error}
+  defp error_outcome(error, duration),
+    do: %PetstoreClient.CallOutcome{
+      status_code: 0,
+      headers: nil,
+      error: error,
+      duration: duration
+    }
 
   # ---------------------------------------------------------------------------
   # Sending: the 401 replay and the automatic retries

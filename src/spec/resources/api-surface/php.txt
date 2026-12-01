@@ -1139,15 +1139,16 @@ PetstoreClient\CallHook::abstract public function start(PetstoreClient\CallInfo 
 PetstoreClient\CallHookChain::public function __construct(PetstoreClient\CallHook ...$hooks) [doc $hooks: PetstoreClient\CallHook]
 PetstoreClient\CallHookChain::public function start(PetstoreClient\CallInfo $info, array &$headers): ?PetstoreClient\CallObserver
 PetstoreClient\CallHookChain::public static function chain(PetstoreClient\CallHook ...$hooks): PetstoreClient\CallHookChain [doc $hooks: PetstoreClient\CallHook]
-PetstoreClient\CallInfo::public function __construct(promoted string $operationId, promoted string $method, promoted string $urlTemplate, promoted string $url, promoted string $serverAddress, promoted ?Psr\Clock\ClockInterface $clock = NULL) [doc $operationId: string; $method: string; $urlTemplate: string; $url: string; $serverAddress: string; $clock: Psr\Clock\ClockInterface|null]
-PetstoreClient\CallInfo::public readonly ?Psr\Clock\ClockInterface $clock
+PetstoreClient\CallInfo::public function __construct(promoted string $operationId, promoted string $method, promoted string $urlTemplate, promoted string $url, promoted string $serverAddress, promoted Psr\Clock\ClockInterface $clock) [doc $operationId: string; $method: string; $urlTemplate: string; $url: string; $serverAddress: string; $clock: Psr\Clock\ClockInterface]
+PetstoreClient\CallInfo::public readonly Psr\Clock\ClockInterface $clock
 PetstoreClient\CallInfo::public readonly string $method
 PetstoreClient\CallInfo::public readonly string $operationId
 PetstoreClient\CallInfo::public readonly string $serverAddress
 PetstoreClient\CallInfo::public readonly string $url
 PetstoreClient\CallInfo::public readonly string $urlTemplate
 PetstoreClient\CallObserver::abstract public function finish(PetstoreClient\CallOutcome $outcome): void [doc $outcome: PetstoreClient\CallOutcome]
-PetstoreClient\CallOutcome::public function __construct(promoted int $statusCode, promoted ?array $headers, promoted ?Throwable $error) [doc $statusCode: int; $headers: array<string,string>|null; $error: Throwable|null]
+PetstoreClient\CallOutcome::public function __construct(promoted int $statusCode, promoted ?array $headers, promoted ?Throwable $error, promoted DateInterval $duration) [doc $statusCode: int; $headers: array<string,string>|null; $error: Throwable|null; $duration: DateInterval]
+PetstoreClient\CallOutcome::public readonly DateInterval $duration
 PetstoreClient\CallOutcome::public readonly ?Throwable $error
 PetstoreClient\CallOutcome::public readonly ?array $headers
 PetstoreClient\CallOutcome::public readonly int $statusCode

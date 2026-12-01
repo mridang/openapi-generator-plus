@@ -22,7 +22,9 @@ internal sealed class ChainedCallHook(IReadOnlyList<ICallHook> hooks) : ICallHoo
         }
         catch (Exception e)
         {
-            FinishAll(started, new CallOutcome(0, null, e));
+            /* The chain's start never returned, so no start reading exists and the hooks' own time
+               is not counted: the call was refused before it began (D232). */
+            FinishAll(started, new CallOutcome(0, null, e, TimeSpan.Zero));
             throw;
         }
         return started.Count == 0 ? null : new ChainedObserver(started);

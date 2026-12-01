@@ -9,6 +9,7 @@ import asyncio
 import base64
 import functools
 import ssl
+from datetime import timedelta
 from typing import (
     Any,
     Awaitable,
@@ -401,6 +402,7 @@ class BaseApi:
         Raises:
             ApiException: If the API call fails.
         """
+        clock = clock_of(self._api_client)
         if stream and not isinstance(self._api_client, StreamingApiClient):
             transport = type(self._api_client)
             raise NotImplementedError(
@@ -616,6 +618,9 @@ class BaseApi:
         headers = await build_headers()
 
         observer: Optional[CallObserver] = None
+        # The client clock reading that starts the duration. It is taken once the
+        # hook's start has returned, so the time start itself takes is not counted.
+        started = 0.0
         hook = self._config.call_hook
         if hook is not None:
             before = dict(headers)
@@ -626,9 +631,11 @@ class BaseApi:
                     url_template=url_template,
                     url=hook_url,
                     server_address=(split_url.hostname or "").lower(),
+                    clock=clock,
                 ),
                 headers,
             )
+            started = clock.monotonic()
             hook_set.update(
                 {
                     name: value
@@ -806,7 +813,7 @@ class BaseApi:
                     raw_body="",
                     headers=stream_response.headers,
                 )
-                self._finish_call(observer, response, None)
+                self._finish_call(observer, response, None, started)
                 return stream_result
 
             try:
@@ -910,18 +917,24 @@ class BaseApi:
                 headers=response.headers,
             )
         except BaseException as error:
-            self._finish_call(observer, response, error)
+            self._finish_call(observer, response, error, started)
             raise
-        self._finish_call(observer, response, None)
+        self._finish_call(observer, response, None, started)
         return result
 
-    @staticmethod
     def _finish_call(
+        self,
         observer: Optional[CallObserver],
         response: Optional[ApiHttpResponse],
         error: Optional[BaseException],
+        started: float,
     ) -> None:
-        """Tell the call hook's observer how the call ended; its own errors are swallowed."""
+        """Tell the call hook's observer how the call ended; its own errors are swallowed.
+
+        ``started`` is the client clock reading taken when the hook's start returned,
+        so the duration is the time from that reading to this end, which is read
+        before the observer's finish runs.
+        """
         if observer is None:
             return
         try:
@@ -930,6 +943,9 @@ class BaseApi:
                     status_code=response.status_code if response is not None else 0,
                     headers=response.headers if response is not None else None,
                     error=error,
+                    duration=timedelta(
+                        seconds=clock_of(self._api_client).monotonic() - started
+                    ),
                 )
             )
         except Exception:

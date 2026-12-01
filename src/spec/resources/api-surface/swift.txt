@@ -400,7 +400,8 @@ PetstoreClient.CallHooks: static func chain(_: [any CallHook]) -> any CallHook
 PetstoreClient.CallHooks: static func chain(_: any CallHook...) -> any CallHook
 PetstoreClient.CallInfo: conforms to Swift.Sendable
 PetstoreClient.CallInfo: conforms to Swift.SendableMetatype
-PetstoreClient.CallInfo: init(operationId: String, method: String, urlTemplate: String, url: String, serverAddress: String)
+PetstoreClient.CallInfo: init(operationId: String, method: String, urlTemplate: String, url: String, serverAddress: String, clock: any SDKClock)
+PetstoreClient.CallInfo: let clock: any SDKClock
 PetstoreClient.CallInfo: let method: String
 PetstoreClient.CallInfo: let operationId: String
 PetstoreClient.CallInfo: let serverAddress: String

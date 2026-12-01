@@ -5,6 +5,7 @@ async fn petstore::api::PetApi::get_pet_summary(&self, i64, chrono::NaiveDate, O
 async fn petstore::api::PetApi::get_pet_summary_with_http_info(&self, i64, chrono::NaiveDate, Option<&petstore::api::options::GetPetSummaryOptions>) -> Result<petstore::ApiResult<String>, petstore::errors::Error> | format: date, time, date-time and duration map to chrono types
 async fn petstore::api::StoreApi::get_order_by_tracking_id(&self, uuid::Uuid, Option<&petstore::api::options::GetOrderByTrackingIdOptions>) -> Result<petstore::models::Order, petstore::errors::Error> | format: uuid maps to uuid::Uuid
 async fn petstore::api::StoreApi::get_order_by_tracking_id_with_http_info(&self, uuid::Uuid, Option<&petstore::api::options::GetOrderByTrackingIdOptions>) -> Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error> | format: uuid maps to uuid::Uuid
+field petstore::CallOutcome::duration: chrono::TimeDelta | the outcome's duration is the signed chrono::TimeDelta of the duration format (D145), which std::time::Duration cannot hold when negative
 field petstore::api::options::FindPetsByStatusOptions::born_after: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
 field petstore::api::options::FindPetsByStatusOptions::report_date: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
 field petstore::api::options::GetNativeValuesOptions::amount: Option<rust_decimal::Decimal> | format: decimal maps to rust_decimal::Decimal

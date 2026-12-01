@@ -1011,7 +1011,8 @@ PetstoreClient.ByteStream: public override string ToString()
 PetstoreClient.ByteStream: public override void Flush()
 PetstoreClient.ByteStream: public override void SetLength(long value)
 PetstoreClient.ByteStream: public override void Write(byte[] buffer, int offset, int count)
-PetstoreClient.CallInfo: public .ctor(string OperationId, string Method, string UrlTemplate, string Url, string ServerAddress)
+PetstoreClient.CallInfo: public .ctor(string OperationId, string Method, string UrlTemplate, string Url, string ServerAddress, System.TimeProvider Clock)
+PetstoreClient.CallInfo: public System.TimeProvider Clock { get; init; }
 PetstoreClient.CallInfo: public bool Equals(PetstoreClient.CallInfo? other)
 PetstoreClient.CallInfo: public override bool Equals(object? obj)
 PetstoreClient.CallInfo: public override int GetHashCode()
@@ -1023,10 +1024,11 @@ PetstoreClient.CallInfo: public string OperationId { get; init; }
 PetstoreClient.CallInfo: public string ServerAddress { get; init; }
 PetstoreClient.CallInfo: public string Url { get; init; }
 PetstoreClient.CallInfo: public string UrlTemplate { get; init; }
-PetstoreClient.CallInfo: public void Deconstruct(out string OperationId, out string Method, out string UrlTemplate, out string Url, out string ServerAddress)
-PetstoreClient.CallOutcome: public .ctor(int StatusCode, System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers, System.Exception? Error)
+PetstoreClient.CallInfo: public void Deconstruct(out string OperationId, out string Method, out string UrlTemplate, out string Url, out string ServerAddress, out System.TimeProvider Clock)
+PetstoreClient.CallOutcome: public .ctor(int StatusCode, System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers, System.Exception? Error, System.TimeSpan Duration)
 PetstoreClient.CallOutcome: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.CallOutcome: public System.Exception? Error { get; init; }
+PetstoreClient.CallOutcome: public System.TimeSpan Duration { get; init; }
 PetstoreClient.CallOutcome: public bool Equals(PetstoreClient.CallOutcome? other)
 PetstoreClient.CallOutcome: public int StatusCode { get; init; }
 PetstoreClient.CallOutcome: public override bool Equals(object? obj)
@@ -1034,7 +1036,7 @@ PetstoreClient.CallOutcome: public override int GetHashCode()
 PetstoreClient.CallOutcome: public override string ToString()
 PetstoreClient.CallOutcome: public static bool op_Equality(PetstoreClient.CallOutcome? left, PetstoreClient.CallOutcome? right)
 PetstoreClient.CallOutcome: public static bool op_Inequality(PetstoreClient.CallOutcome? left, PetstoreClient.CallOutcome? right)
-PetstoreClient.CallOutcome: public void Deconstruct(out int StatusCode, out System.Collections.Generic.IReadOnlyDictionary<string, string> Headers, out System.Exception Error)
+PetstoreClient.CallOutcome: public void Deconstruct(out int StatusCode, out System.Collections.Generic.IReadOnlyDictionary<string, string> Headers, out System.Exception Error, out System.TimeSpan Duration)
 PetstoreClient.Client: public .ctor(PetstoreClient.Auth.IAuthenticator authenticator)
 PetstoreClient.Client: public .ctor(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions, PetstoreClient.ICallHook? callHook = null)
 PetstoreClient.Client: public .ctor(string host, PetstoreClient.Auth.PetStoreBasicAuthenticator? petStoreBasic = null, PetstoreClient.Auth.AdminBasicAuthenticator? adminBasic = null, PetstoreClient.Auth.ArchiveDigestAuthenticator? archiveDigest = null, PetstoreClient.Auth.PetStoreBearerAuthenticator? petStoreBearer = null, PetstoreClient.Auth.ServiceTokenAuthenticator? serviceToken = null, PetstoreClient.Auth.ApiKeyHeaderAuthenticator? apiKeyHeader = null, PetstoreClient.Auth.InternalApiKeyAuthenticator? internalApiKey = null, PetstoreClient.Auth.ApiKeyQueryAuthenticator? apiKeyQuery = null, PetstoreClient.Auth.SessionCookieAuthenticator? sessionCookie = null, PetstoreClient.Auth.ApiKeySchemeAuthenticator? apiKey = null, PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator? machineAuth = null, PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator? legacyAuth = null, PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator? userAuth = null, PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator? browserAuth = null, PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null, PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
@@ -2421,7 +2423,6 @@ PetstoreClient.Models.WetFood: public string FoodType { get; init; }
 PetstoreClient.Models.WetFood: public virtual bool Equals(PetstoreClient.Models.WetFood? other)
 PetstoreClient.OpenTelemetryCallHook: public .ctor()
 PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IMeterFactory? meterFactory)
-PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IMeterFactory? meterFactory, System.TimeProvider timeProvider)
 PetstoreClient.OpenTelemetryCallHook: public PetstoreClient.ICallObserver? Start(PetstoreClient.CallInfo info, System.Collections.Generic.IDictionary<string, string> headers)
 PetstoreClient.OpenTelemetryCallHook: public void Dispose()
 PetstoreClient.Page<T, TCursor>: public .ctor(System.Collections.Generic.IEnumerable<T?> items, TCursor? nextCursor, PetstoreClient.IApiResult result)

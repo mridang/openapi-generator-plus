@@ -6,11 +6,13 @@ use PetstoreClient\ResponseHeaders;
 use PetstoreClient\CallHookChain;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallOutcome;
+use PetstoreClient\PreciseDuration;
+use PetstoreClient\SystemClock;
 use PetstoreClient\Test\RecordingCallHook;
 
 function chainTestInfo(): CallInfo
 {
-    return new CallInfo('listThings', 'GET', '/things', 'https://api.example.com/things', 'api.example.com');
+    return new CallInfo('listThings', 'GET', '/things', 'https://api.example.com/things', 'api.example.com', new SystemClock());
 }
 
 test('chained hooks start in order finish their observers in reverse and skip a no op hook', function (): void {
@@ -23,7 +25,7 @@ test('chained hooks start in order finish their observers in reverse and skip a 
 
     $observer = CallHookChain::chain($first, $second, $third)->start(chainTestInfo(), $headers);
     expect($observer)->not->toBeNull();
-    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null));
+    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null, new PreciseDuration()));
 
     expect($log->getArrayCopy())->toBe(['start:a', 'start:b', 'start:c', 'finish:c', 'finish:b', 'finish:a']);
 })->group('hooks020');
@@ -37,7 +39,7 @@ test('a hook that returns no observer is skipped while the other hooks still fin
     $headers = [];
 
     $observer = (new CallHookChain($first, $silent, $last))->start(chainTestInfo(), $headers);
-    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null));
+    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null, new PreciseDuration()));
 
     expect($log->getArrayCopy())->toBe(['start:a', 'start:silent', 'start:z', 'finish:z', 'finish:a']);
 })->group('langphp068');

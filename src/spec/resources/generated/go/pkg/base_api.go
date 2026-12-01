@@ -593,13 +593,15 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		/* Inject trace context */
 		InjectTraceContext(ctx, headers)
 
-		/* The call hook starts here, once per call, on the final headers; the
-		 * attempts after the first (a retry, the replay after a 401) rebuild the
-		 * headers, so the edits of the hook are put on them again, except the
+		/* The call hook starts here, once per call, on the final headers of the
+		 * first attempt, which include its authentication (so the hook sees the
+		 * Authorization header). The attempts after the first (a retry, the replay
+		 * after a 401) rebuild the headers, so the edits of the hook are put on them
+		 * again, except the
 		 * headers the fresh authentication of that attempt set. */
 		if hook != nil && params.call != nil {
 			if !params.call.started {
-				info := newCallInfo(params.operationID, params.method, params.urlTemplate, requestURL)
+				info := newCallInfo(params.operationID, params.method, params.urlTemplate, requestURL, clk)
 				if startErr := params.call.begin(ctx, hook, info, headers, clk); startErr != nil {
 					return "", nil, startErr
 				}

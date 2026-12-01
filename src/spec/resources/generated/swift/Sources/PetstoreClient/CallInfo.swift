@@ -14,7 +14,7 @@ import Foundation
 /// ``urlTemplate`` is the spec path template without the server base path,
 /// ``url`` is the request URL without its query string and fragment, and
 /// ``serverAddress`` is the lower-case host of ``url``, without a port and
-/// without the brackets of an IPv6 literal.
+/// without the brackets of an IPv6 literal, and ``clock`` is the clock the client was built with.
 public struct CallInfo: Sendable {
   /// The operation id exactly as written in the spec.
   public let operationId: String
@@ -31,22 +31,29 @@ public struct CallInfo: Sendable {
   /// The host of ``url``, lower-case, without a port.
   public let serverAddress: String
 
+  /// The clock the client was built with.
+  public let clock: any SDKClock
+
   /// Creates the description of one call.
   public init(
-    operationId: String, method: String, urlTemplate: String, url: String, serverAddress: String
+    operationId: String, method: String, urlTemplate: String, url: String, serverAddress: String,
+    clock: any SDKClock
   ) {
     self.operationId = operationId
     self.method = method
     self.urlTemplate = urlTemplate
     self.url = url
     self.serverAddress = serverAddress
+    self.clock = clock
   }
 
   /// Builds the description of a call from the target of its request.
   ///
   /// A query string and a fragment are dropped from `target` before it is
   /// stored, and a `target` that is not a URL has an empty ``serverAddress``.
-  init(operationId: String, method: String, urlTemplate: String, target: String) {
+  init(
+    operationId: String, method: String, urlTemplate: String, target: String, clock: any SDKClock
+  ) {
     var url = Substring(target)
     for cut in ["?", "#"] {
       if let index = url.range(of: cut)?.lowerBound {
@@ -55,7 +62,7 @@ public struct CallInfo: Sendable {
     }
     self.init(
       operationId: operationId, method: method.uppercased(), urlTemplate: urlTemplate,
-      url: String(url), serverAddress: CallInfo.host(of: url))
+      url: String(url), serverAddress: CallInfo.host(of: url), clock: clock)
   }
 
   /// The lower-case host of an absolute URL, without a port, userinfo or the

@@ -243,6 +243,11 @@ final class ManualClock: DeadlineClock, @unchecked Sendable {
         await Task.yield()
     }
 
+    /// Moves the time on at once, without waiting, for work that cannot suspend: a hook's own `start`.
+    func advance(by duration: Duration) {
+        lock.withLock { elapsed += duration }
+    }
+
     /// A transport deadline moves the time on without recording a sleep. It first waits a short
     /// real grace, so a call that is answered at once (and cancels its watchdog) never sees the
     /// clock pass its budget; a call still waiting after the grace has its deadline met at once.

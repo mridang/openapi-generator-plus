@@ -5736,14 +5736,21 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "a call that is retried by the transport calls start once and finish once" do
     state =
       hooked(
-        retry_state([{503, [{"retry-after", "0"}]}, {503, [{"retry-after", "0"}]}, 200]),
+        retry_state([{503, [{"retry-after", "1"}]}, {503, [{"retry-after", "1"}]}, 200],
+          clock: RecordingClock,
+          jitter: false
+        ),
         recording()
       )
 
     assert {:ok, _} = get_thing_with(state, [], %{}, %{})
     assert length(attempts()) == 3
-    assert length(starts()) == 1
-    assert [%PetstoreClient.CallOutcome{status_code: 200}] = finishes()
+    assert [{info, _headers}] = starts()
+    assert info.clock == RecordingClock
+    assert [%PetstoreClient.CallOutcome{status_code: 200} = outcome] = finishes()
+
+    # The two waits of one second each are the only time the fake clock moves.
+    assert {outcome.duration.second, elem(outcome.duration.microsecond, 0)} == {2, 0}
   end
 
   @tag bhv: "hooks009"
@@ -5829,7 +5836,11 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
   @tag bhv: "hooks013"
   test "finish gets status 0 null headers and the network error when no response arrived" do
-    state = hooked(retry_state([{:transport_error, :econnrefused}], max_retries: 0), recording())
+    state =
+      hooked(
+        retry_state([{:transport_error, :econnrefused}], max_retries: 0, clock: RecordingClock),
+        recording()
+      )
 
     assert {:error, %PetstoreClient.Errors.NetworkError{} = error} = get_thing(state)
 
@@ -5837,6 +5848,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert outcome.status_code == 0
     assert outcome.headers == nil
     assert outcome.error == error
+    assert {outcome.duration.second, elem(outcome.duration.microsecond, 0)} == {0, 0}
   end
 
   @tag bhv: "hooks014"

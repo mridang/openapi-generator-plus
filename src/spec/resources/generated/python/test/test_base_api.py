@@ -5161,14 +5161,35 @@ class _RecordingHook:
             raise self._fail_finish
 
 
+class _SendAdvancingClient(DefaultApiClient):
+    """A transport that moves the fake clock on while it sends, as a slow network would."""
+
+    def __init__(
+        self, transport_options: TransportOptions, clock: Any, seconds: float
+    ) -> None:
+        super().__init__(transport_options, clock=clock)
+        self._send_clock = clock
+        self._send_seconds = seconds
+
+    def send_request(self, *args: Any, **kwargs: Any) -> ApiHttpResponse:
+        self._send_clock.advance(self._send_seconds)
+        return super().send_request(*args, **kwargs)
+
+
 def _hook_api(server: ScriptedServer, hook: Any, **options: Any) -> StubApi:
     builder = TransportOptions.builder()
     if "max_retries" in options:
         builder.max_retries(options["max_retries"])
     if "timeout" in options:
         builder.timeout(options["timeout"])
+    if "send_advance" in options:
+        api_client: ApiClient = _SendAdvancingClient(
+            builder.build(), options["clock"], options["send_advance"]
+        )
+    else:
+        api_client = DefaultApiClient(builder.build(), clock=options.get("clock"))
     return StubApi(
-        api_client=DefaultApiClient(builder.build()),
+        api_client=api_client,
         config=Configuration(base_url=server.url, call_hook=hook),
     )
 
@@ -5216,13 +5237,13 @@ class TestCallHook:
 
     @pytest.mark.bhv("hooks002")
     async def test_start_is_called_once_per_call_with_the_operation_id_method_and_url_without_its_query(
-        self, scripted: Any
+        self, scripted: Any, fake_clock: Any
     ) -> None:
         server = scripted((200, {}, "[]"))
         hook = _RecordingHook()
         api = PetApi(
             api_client=DefaultApiClient(
-                TransportOptions.builder().max_retries(0).build()
+                TransportOptions.builder().max_retries(0).build(), clock=fake_clock
             ),
             config=Configuration(base_url=server.url, call_hook=hook),
         )
@@ -5236,8 +5257,10 @@ class TestCallHook:
                 url_template="/pet/findByStatus",
                 url=server.url + "/pet/findByStatus",
                 server_address="127.0.0.1",
+                clock=fake_clock,
             )
         ]
+        assert hook.infos[0].clock is fake_clock
 
     @pytest.mark.parametrize(
         "base_url,expected",
@@ -5369,12 +5392,13 @@ class TestCallHook:
 
     @pytest.mark.bhv("hooks011")
     async def test_finish_gets_the_status_and_lower_cased_response_headers_with_no_error_on_a_2xx(
-        self, scripted: Any
+        self, scripted: Any, fake_clock: Any
     ) -> None:
         server = scripted((200, {"X-Mixed-Case": "v"}, "{}"))
-        hook = _RecordingHook()
+        # The hook's start takes 100 ms; the send takes 250 ms. Only the send is in the duration.
+        hook = _RecordingHook(edit=lambda headers: fake_clock.advance(0.1))
 
-        await _hooked_get(_hook_api(server, hook))
+        await _hooked_get(_hook_api(server, hook, clock=fake_clock, send_advance=0.25))
 
         outcome = hook.outcomes[0]
         assert outcome.status_code == 200
@@ -5382,6 +5406,7 @@ class TestCallHook:
             outcome.headers is not None and outcome.headers.get("x-mixed-case") == "v"
         )
         assert outcome.error is None
+        assert outcome.duration == datetime.timedelta(seconds=0.25)
 
     @pytest.mark.bhv("hooks012")
     async def test_finish_gets_the_status_headers_and_the_same_typed_api_error_the_caller_receives(
@@ -5400,18 +5425,23 @@ class TestCallHook:
 
     @pytest.mark.bhv("hooks013")
     async def test_finish_gets_status_0_null_headers_and_the_network_error_when_no_response_arrived(
-        self, scripted: Any
+        self, scripted: Any, fake_clock: Any
     ) -> None:
         server = scripted(None)
-        hook = _RecordingHook()
+        hook = _RecordingHook(edit=lambda headers: fake_clock.advance(0.1))
 
         with pytest.raises(NetworkException) as exc_info:
-            await _hooked_get(_hook_api(server, hook, max_retries=0))
+            await _hooked_get(
+                _hook_api(
+                    server, hook, max_retries=0, clock=fake_clock, send_advance=0.25
+                )
+            )
 
         outcome = hook.outcomes[0]
         assert outcome.status_code == 0
         assert outcome.headers is None
         assert outcome.error is exc_info.value
+        assert outcome.duration == datetime.timedelta(seconds=0.25)
 
     @pytest.mark.bhv("hooks014")
     async def test_finish_gets_the_timeout_error_when_the_end_to_end_budget_runs_out(

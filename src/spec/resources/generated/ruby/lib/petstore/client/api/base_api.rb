@@ -203,13 +203,16 @@ module Petstore::Client
         # and applied to each of them again.
         call_hook = @config.call_hook
         observer = nil
-        hook_delta = nil
+        before = nil
         if call_hook
           info = call_info_of(method, url, spec_operation_id || operation_id || self.class.name.to_s, url_template)
           before = request_headers.dup
           observer = call_hook.start(info, request_headers)
-          hook_delta = header_delta(before, request_headers)
         end
+        # The call duration starts once the hook's start has returned, so the time
+        # the hook itself takes is not in it. It runs to the outcome, see call_duration.
+        call_started_at = ::Petstore::Client.clock_of(@api_client).monotonic
+        hook_delta = header_delta(before, request_headers) if before
         outcome = nil
         begin
           serialized_body = serialize_body(body, content_type, raw_body: raw_body)
@@ -285,13 +288,15 @@ module Petstore::Client
             headers: response.headers
           )
           outcome = ::Petstore::Client::CallOutcome.new(
-            status_code: result.status_code, headers: result.headers, error: nil
+            status_code: result.status_code, headers: result.headers, error: nil,
+            duration: call_duration(call_started_at)
           )
           result
         ensure
           # The one place the call ends, whatever way it does: a result, an
-          # error, or an interruption raised into the thread.
-          finish_call(observer, outcome || error_outcome($ERROR_INFO)) if observer
+          # error, or an interruption raised into the thread. The outcome, and
+          # so the end of the duration, is built before finish runs.
+          finish_call(observer, outcome || error_outcome($ERROR_INFO, call_started_at)) if observer
         end
       end
 
@@ -525,7 +530,8 @@ module Petstore::Client
       end
 
       # The call hook's view of a call: the spec operation id and path template
-      # and the request URL without its query string and fragment.
+      # and the request URL without its query string and fragment, and the clock
+      # the client was built with.
       def call_info_of(method, url, spec_operation_id, url_template)
         bare = url.split(/[?#]/, 2).first.to_s
         ::Petstore::Client::CallInfo.new(
@@ -533,7 +539,8 @@ module Petstore::Client
           http_method: method.to_s.upcase,
           url_template: url_template || request_path_of(url),
           url: bare,
-          server_address: server_address_of(bare)
+          server_address: server_address_of(bare),
+          clock: ::Petstore::Client.clock_of(@api_client)
         )
       end
 
@@ -546,12 +553,22 @@ module Petstore::Client
       end
 
       # How a call that raised ended: the status and headers of the response
-      # the error carries (none for a failure before one arrived), and the
-      # error itself.
-      def error_outcome(error)
+      # the error carries (none for a failure before one arrived), the error
+      # itself and the duration since +call_started_at+.
+      def error_outcome(error, call_started_at)
         status = error.respond_to?(:status_code) ? error.status_code.to_i : 0
         headers = status.positive? && error.respond_to?(:response_headers) ? error.response_headers : nil
-        ::Petstore::Client::CallOutcome.new(status_code: status, headers: headers, error: error)
+        ::Petstore::Client::CallOutcome.new(status_code: status, headers: headers, error: error,
+                                            duration: call_duration(call_started_at))
+      end
+
+      # The time from +call_started_at+, a reading of the client's clock taken
+      # right after the call hook's start returned, to now, as the +duration+ of
+      # a {CallOutcome}. Now is read before the hook's finish runs. A clock that
+      # has gone backwards gives zero, never a negative duration.
+      def call_duration(call_started_at)
+        elapsed = ::Petstore::Client.clock_of(@api_client).monotonic - call_started_at
+        ISO8601::Duration.new(format('PT%.9fS', [elapsed, 0.0].max))
       end
 
       # Tells the observer the call ended. A hook never changes the result or the

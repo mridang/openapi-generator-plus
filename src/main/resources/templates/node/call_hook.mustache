@@ -1,6 +1,8 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
+import type { Temporal } from 'temporal-polyfill';
+import type { Clock } from './clock{{importFileExtension}}';
 
 /**
  * What a call hook is told about the call it wraps.
@@ -16,6 +18,8 @@ export interface CallInfo {
   readonly url: string;
   /** The lower-case host of the request URL, without port and without the brackets of an IPv6 literal. */
   readonly serverAddress: string;
+  /** The clock the client was built with. */
+  readonly clock: Clock;
 }
 
 /**
@@ -28,6 +32,8 @@ export interface CallOutcome {
   readonly headers: ResponseHeaders | null;
   /** The very error the caller receives, or null on success. */
   readonly error: unknown;
+  /** The time from the start of the call to its end, on the client's clock. */
+  readonly duration: Temporal.Duration;
 }
 
 /**

@@ -36,21 +36,19 @@ module Petstore::Client
   #
   # @example A hook that adds a header and times the call
   #   class TimingObserver
-  #     def initialize(info, started)
+  #     def initialize(info)
   #       @info = info
-  #       @started = started
   #     end
   #
   #     def finish(outcome)
-  #       seconds = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started
-  #       puts "#{@info.operation_id} #{outcome.status_code} #{seconds}"
+  #       puts "#{@info.operation_id} #{outcome.status_code} #{outcome.duration.to_seconds}"
   #     end
   #   end
   #
   #   class TimingHook
   #     def start(info, headers)
   #       headers['X-Client'] = 'billing'
-  #       TimingObserver.new(info, Process.clock_gettime(Process::CLOCK_MONOTONIC))
+  #       TimingObserver.new(info)
   #     end
   #   end
   module CallHook

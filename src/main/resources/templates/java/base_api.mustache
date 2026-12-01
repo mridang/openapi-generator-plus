@@ -32,6 +32,7 @@ import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -848,6 +849,9 @@ public abstract class BaseApi {
         TraceContextUtil.injectTraceContext(headers);
 
         CallObserver observer = null;
+        /* D232: the duration starts once the hook's start has returned, so the time the hook
+         * spends starting is excluded; it runs to the moment the outcome is known. */
+        long observedFromNanos = 0L;
         final CallHook hook = config.getCallHook();
         if (hook != null) {
             observer =
@@ -860,6 +864,7 @@ public abstract class BaseApi {
                                     serverAddressOf(urlWithoutQuery),
                                     apiClient.clock()),
                             headers);
+            observedFromNanos = apiClient.clock().nanoTime();
         }
         if (observer == null) {
             return sendAndDecode(
@@ -875,10 +880,20 @@ public abstract class BaseApi {
                             returnType, effectiveAuth, sentAuthHeaders, timeoutMillis,
                             maxRetries, idleTimeoutMillis, successDecoder, errorSchemas);
         } catch (RuntimeException | Error failure) {
-            finishQuietly(observer, outcomeOf(failure));
+            finishQuietly(
+                    observer,
+                    outcomeOf(
+                            failure,
+                            Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
             throw failure;
         }
-        finishQuietly(observer, new CallOutcome(result.statusCode(), result.headers(), null));
+        finishQuietly(
+                observer,
+                new CallOutcome(
+                        result.statusCode(),
+                        result.headers(),
+                        null,
+                        Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
         return result;
     }
 
@@ -898,14 +913,16 @@ public abstract class BaseApi {
     }
 
     /** The outcome of a call that ended with an error: the response it carries, if any. */
-    private static CallOutcome outcomeOf(Throwable failure) {
+    private static CallOutcome outcomeOf(Throwable failure, Duration duration) {
         if (failure instanceof ApiException api) {
-            return new CallOutcome(api.getStatusCode(), api.getResponseHeaders(), failure);
+            return new CallOutcome(
+                    api.getStatusCode(), api.getResponseHeaders(), failure, duration);
         }
         if (failure instanceof SerializationException decode) {
-            return new CallOutcome(decode.getStatusCode(), decode.getResponseHeaders(), failure);
+            return new CallOutcome(
+                    decode.getStatusCode(), decode.getResponseHeaders(), failure, duration);
         }
-        return new CallOutcome(0, null, failure);
+        return new CallOutcome(0, null, failure, duration);
     }
 
     /** Finish an observer; an error it throws never replaces the result or the error of the call. */

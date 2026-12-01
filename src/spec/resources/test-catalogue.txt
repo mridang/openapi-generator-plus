@@ -1437,7 +1437,7 @@ mocking007 | The top-level client interface exposes every group typed as its gro
 mocking008 | A fake client built from fake groups never opens a connection, and closing it does nothing and does not fail
 mocking009 | The README has a section named "Testing your code" that names the group interface and the top-level interface and shows a fake
 hooks001 | Without a hook set a call sends the same headers and returns the same result as before
-hooks002 | start is called once per operation call with the spec operation id, the upper-case method, the url template and the url without its query string
+hooks002 | start is called once per operation call with the spec operation id, the upper-case method, the url template and the url without its query string | multi
 hooks003 | serverAddress is the host without port, and without the brackets of an IPv6 literal
 hooks004 | A header the hook sets reaches the server
 hooks005 | start sees the final header set, authentication and default headers included, and can replace one
@@ -2949,7 +2949,7 @@ langgo017 | Base retries anetwork error that happened before aresponse.
 langgo018 | Base per call timeout longer than the clients lets aslow response through.
 langgo019 | Base attach request context is kept once and ignores other errors.
 langgo020 | Call hook chain of hooks that observe nothing returns no observer.
-langgo021 | Call hook chain finishes the observers already started when alater hook fails to start.
+langgo021 | Call hook chain finishes the observers already started when alater hook fails to start. | multi
 langgo022 | Call hook anew call info cuts the query and the fragment and reads the host.
 langgo023 | Client sub accessors use short group names.
 langgo024 | Client with token fails when acredential cannot be resolved.
@@ -3256,7 +3256,7 @@ headers502 | A declared response header whose value does not parse as its declar
 headers800 | A declared response header of format date-time is read into the SDK's date-time type, so 2024-05-06T07:08:09.123+02:00 reads as the instant 2024-05-06T05:08:09.123Z
 headers801 | A declared date-time response header whose value is not an RFC 3339 date-time with an offset raises the serialization error naming the header and the kind date-time
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
-clock001 | A call hook is told the duration of the call measured on the injected clock
+clock001 | A call hook is told the duration of the call measured on the injected clock | multi
 clock002 | A call timeout ends a call once the injected clock passes it
 clock003 | A call that finishes before the injected clock passes its timeout is not cancelled | multi
 clock004 | A stalled streamed body fails once the injected clock passes its idle timeout | multi
