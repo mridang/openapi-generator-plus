@@ -2422,7 +2422,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             final Map<String, Object> copy = new HashMap<>(row);
             /* A Set-Cookie header is a list of lines, one cookie per line: a cookie's Expires holds a
              * comma, so the line is never split. */
-            final boolean setCookie = "set-cookie".equals(String.valueOf(row.get("wireName")).toLowerCase(Locale.ROOT));
+            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
             copy.put("rustSetCookie", setCookie);
             copy.put("isArray", setCookie || Boolean.TRUE.equals(row.get("isArray")));
             /* A header read as a string is a String whatever its format (a uuid, a date), so the
@@ -2608,5 +2608,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected boolean demotesDiscriminatorFromRequiredVars() {
         return true;
+    }
+
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 }

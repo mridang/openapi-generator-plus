@@ -266,7 +266,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> source : (List<Map<String, Object>>) declaredRows) {
             final Map<String, Object> row = new HashMap<>(source);
             /* Set-Cookie is read line by line, never split on a comma: a cookie's Expires holds one. */
-            final boolean setCookie = "set-cookie".equalsIgnoreCase(String.valueOf(source.get("wireName")));
+            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
             final String item;
             switch (setCookie ? "set-cookie" : String.valueOf(source.get("kind"))) {
                 case "integer":
@@ -2146,5 +2146,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                         "options",
                         optionsClassName + ".java")
                 .toString();
+    }
+
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 }

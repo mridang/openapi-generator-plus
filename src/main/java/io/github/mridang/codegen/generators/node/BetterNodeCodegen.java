@@ -2387,7 +2387,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             header.put("tsType", isArray ? "Array<" + itemType + ">" : itemType);
             header.put("fieldName", toParamName(String.valueOf(header.get("wireName"))));
             /* A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma. */
-            header.put("setCookie", "set-cookie".equalsIgnoreCase(String.valueOf(header.get("wireName"))));
+            header.put("setCookie", isSetCookie(String.valueOf(header.get("wireName"))));
             header.put("parser", parser);
             header.put("hasParser", parser != null);
             headers.add(header);
@@ -2884,4 +2884,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return "'" + mappingName + "'";
     }
 
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+    }
 }
