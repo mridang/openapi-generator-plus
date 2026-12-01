@@ -4994,4 +4994,18 @@ defmodule PetstoreClient.ObjectSerializerTest do
       end
     )
   end
+
+  describe "union defaults" do
+    @tag bhv: "serialization852"
+    test "a union value inside a list, and a union default, serialise to the branch's own wire value" do
+      json =
+        PetstoreClient.ObjectSerializer.serialize(
+          PetstoreClient.ObjectSerializer.deserialize(~s({}), "Defaults")
+        )
+
+      compact = String.replace(json, ~r/\s/, "")
+      assert compact =~ ~s("readings":["high"])
+      assert compact =~ ~s("measure":7)
+    end
+  end
 end

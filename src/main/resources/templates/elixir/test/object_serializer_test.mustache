@@ -4088,5 +4088,15 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       fn {fixed, chosen, extras} -> extras |> Map.drop(names) |> Map.merge(chosen) |> Map.merge(fixed) end
     )
   end
+
+  describe "union defaults" do
+    @tag bhv: "serialization852"
+    test "a union value inside a list, and a union default, serialise to the branch's own wire value" do
+      json = {{moduleName}}.ObjectSerializer.serialize({{moduleName}}.ObjectSerializer.deserialize(~s({}), "Defaults"))
+      compact = String.replace(json, ~r/\s/, "")
+      assert compact =~ ~s("readings":["high"])
+      assert compact =~ ~s("measure":7)
+    end
+  end
 end
 {{/generateTests}}
