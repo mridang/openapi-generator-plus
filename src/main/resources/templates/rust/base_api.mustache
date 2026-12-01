@@ -3277,6 +3277,27 @@ mod tests {
             Some("from-hook".to_string()),
             client.last_headers.lock().unwrap().get("X-Call").cloned()
         );
+        drop(seen);
+
+        /* The first attempt is authenticated before the hook starts, so the hook sees the bearer Authorization header. */
+        let (bearer_hook, bearer_seen) = LogHook::new();
+        let bearer_config = ConfigurationBuilder::new()
+            .base_url("http://localhost")
+            .call_hook(bearer_hook)
+            .build();
+        let bearer: Arc<dyn crate::auth::Authenticator> =
+            Arc::new(RotatingAuthenticator { issued: std::sync::atomic::AtomicUsize::new(0) });
+        let bearer_api = BaseApi::new(ScriptedClient::new(200), bearer_config, Some(bearer));
+
+        bearer_api
+            .invoke_api(call_params(CallOptions::default()))
+            .await
+            .expect("a 200 response must succeed");
+
+        assert_eq!(
+            Some("Bearer t1"),
+            bearer_seen.lock().unwrap().headers[0].get("Authorization").map(String::as_str)
+        );
     }
 
     #[tokio::test]
