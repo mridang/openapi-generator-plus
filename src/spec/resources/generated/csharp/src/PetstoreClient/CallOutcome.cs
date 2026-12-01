@@ -14,8 +14,10 @@ namespace PetstoreClient;
 /// <param name="StatusCode">The HTTP status code, or 0 when no response arrived.</param>
 /// <param name="Headers">The response headers with lower-cased names, or null when no response arrived.</param>
 /// <param name="Error">The very error the caller receives, or null on success.</param>
+/// <param name="Duration">The time from the start of the call to its end, on the client's clock.</param>
 public sealed record CallOutcome(
     int StatusCode,
     IReadOnlyDictionary<string, string>? Headers,
-    Exception? Error
+    Exception? Error,
+    TimeSpan Duration
 );

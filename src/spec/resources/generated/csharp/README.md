@@ -81,7 +81,7 @@ the request timeout, cancelling stops them, every retry rebuilds the headers
 (so it carries current authentication), and a single-use `BodySource`, or a
 multipart body with a single-use file part, is never retried.
 
-`TransportOptionsBuilder.TimeProvider(timeProvider)` injects the clock the SDK reads time from and waits on: a `System.TimeProvider` (by default `TimeProvider.System`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries. A test passes a time provider whose clock and timers it controls. `TransportOptionsBuilder.Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+`TransportOptionsBuilder.TimeProvider(timeProvider)` injects the clock the SDK reads time from and waits on: a `System.TimeProvider` (by default `TimeProvider.System`) that supplies the time for token expiry, `Retry-After` dates, call deadlines and the call duration a hook reads, and the waits for retries. A test passes a time provider whose clock and timers it controls. `TransportOptionsBuilder.Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Per-call options
 
@@ -99,7 +99,6 @@ no security requirement has an options object too, with only these four settings
 One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `WithHttpInfoAsync` variant alike, and also when you supply your own transport.
 
 ```csharp file
-using System.Diagnostics;
 using PetstoreClient;
 
 public static class TimingExample
@@ -108,11 +107,11 @@ public static class TimingExample
         Client.WithToken("https://api.example.com", "your-token", callHook: new TimingHook());
 }
 
-internal sealed class TimingObserver(CallInfo info, long started) : ICallObserver
+internal sealed class TimingObserver(CallInfo info) : ICallObserver
 {
     public void Finish(CallOutcome outcome) =>
         Console.WriteLine(
-            $"{info.OperationId} {outcome.StatusCode} {Stopwatch.GetElapsedTime(started).TotalMilliseconds} ms");
+            $"{info.OperationId} {outcome.StatusCode} {outcome.Duration.TotalMilliseconds} ms");
 }
 
 internal sealed class TimingHook : ICallHook
@@ -120,12 +119,12 @@ internal sealed class TimingHook : ICallHook
     public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
     {
         headers["X-Caller"] = "billing";
-        return new TimingObserver(info, Stopwatch.GetTimestamp());
+        return new TimingObserver(info);
     }
 }
 ```
 
-`Start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `OperationId` (as written in the spec), `Method`, `UrlTemplate`, `Url` (without query string and fragment) and `ServerAddress`. It returns the observer to call when the call ends, or `null`. `Finish(outcome)` runs exactly once on every way the call can end, with `StatusCode` (`0` when no response arrived), the lower-cased response `Headers` (`null` when no response arrived) and the `Error` the caller receives (`null` on success). An error thrown by `Start` reaches the caller unchanged, nothing is sent and `Finish` is not called; an error thrown by `Finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `ICallHook.Chain(first, second)`: they start in the order given and finish in the reverse order. `Start` and `Finish` run inline and must not block.
+`Start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `OperationId` (as written in the spec), `Method`, `UrlTemplate`, `Url` (without query string and fragment), `ServerAddress` and `Clock` (the clock the client was built with). It returns the observer to call when the call ends, or `null`. `Finish(outcome)` runs exactly once on every way the call can end, with `StatusCode` (`0` when no response arrived), the lower-cased response `Headers` (`null` when no response arrived), the `Error` the caller receives (`null` on success) and `Duration` (the time from the start of the call to its end, on the client's clock). An error thrown by `Start` reaches the caller unchanged, nothing is sent and `Finish` is not called; an error thrown by `Finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `ICallHook.Chain(first, second)`: they start in the order given and finish in the reverse order. `Start` and `Finish` run inline and must not block.
 
 `OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. It is built on the `ActivitySource` and `Meter` types of the base class library, so there is nothing to install: pass `new OpenTelemetryCallHook()`, and add the source and the meter named `PetstoreClient` to your OpenTelemetry setup (`AddSource` and `AddMeter`).
 
@@ -136,7 +135,7 @@ using var client = Client.WithToken(
     "https://api.example.com", "your-token", callHook: new OpenTelemetryCallHook());
 ```
 
-The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
+The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count, and the histogram records the outcome's `Duration` in seconds. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
 
 ### Error details
 

@@ -862,7 +862,8 @@ public abstract class BaseApi
                     method.ToUpperInvariant(),
                     urlTemplate ?? path,
                     callUrl,
-                    ServerAddressOf(callUrl)
+                    ServerAddressOf(callUrl),
+                    ApiClient.TimeProvider
                 ),
                 headers
             );
@@ -1323,7 +1324,13 @@ public abstract class BaseApi
         }
         finally
         {
-            FinishCall(observer, callStatus, callHeaders, callError);
+            FinishCall(
+                observer,
+                callStatus,
+                callHeaders,
+                callError,
+                ApiClient.TimeProvider.GetElapsedTime(callClockStart)
+            );
         }
     }
 
@@ -1335,7 +1342,8 @@ public abstract class BaseApi
         ICallObserver? observer,
         int status,
         IReadOnlyDictionary<string, string>? headers,
-        Exception? error
+        Exception? error,
+        TimeSpan duration
     )
     {
         if (observer is null)
@@ -1344,7 +1352,7 @@ public abstract class BaseApi
         }
         try
         {
-            observer.Finish(new CallOutcome(status, headers, error));
+            observer.Finish(new CallOutcome(status, headers, error, duration));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {

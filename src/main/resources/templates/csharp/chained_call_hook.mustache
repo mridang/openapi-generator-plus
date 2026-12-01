@@ -8,6 +8,7 @@ internal sealed class ChainedCallHook(IReadOnlyList<ICallHook> hooks) : ICallHoo
     /// <inheritdoc/>
     public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
     {
+        long clockStart = info.Clock.GetTimestamp();
         List<ICallObserver> started = [];
         try
         {
@@ -22,7 +23,7 @@ internal sealed class ChainedCallHook(IReadOnlyList<ICallHook> hooks) : ICallHoo
         }
         catch (Exception e)
         {
-            FinishAll(started, new CallOutcome(0, null, e));
+            FinishAll(started, new CallOutcome(0, null, e, info.Clock.GetElapsedTime(clockStart)));
             throw;
         }
         return started.Count == 0 ? null : new ChainedObserver(started);

@@ -16,10 +16,12 @@ namespace PetstoreClient;
 /// <param name="UrlTemplate">The spec path template of the operation, without the server base path.</param>
 /// <param name="Url">The request URL without its query string and fragment.</param>
 /// <param name="ServerAddress">The lower-case host of the request URL, without port and without the brackets of an IPv6 literal.</param>
+/// <param name="Clock">The clock the client was built with.</param>
 public sealed record CallInfo(
     string OperationId,
     string Method,
     string UrlTemplate,
     string Url,
-    string ServerAddress
+    string ServerAddress,
+    System.TimeProvider Clock
 );
