@@ -25,7 +25,9 @@ class CallOutcome {
   /// The very error the caller receives, or null when the call succeeded.
   final Object? error;
 
-  /// The time from the start of the call to its end, on the client's clock
-  /// (the monotonic reading of its [Clock]).
+  /// The time on the client's clock (the monotonic reading of its [Clock])
+  /// from the moment [CallHook.start] returns to the moment the outcome is
+  /// known, before [CallObserver.finish] runs. The time the hook spends in
+  /// its own start is not part of it.
   final Duration duration;
 }

@@ -1722,7 +1722,6 @@ class _CallRun {
       return;
     }
     _started = true;
-    _startedAt = _clock.elapsed();
     final before = Map<String, String>.of(headers);
     try {
       _observer = hook.start(
@@ -1738,6 +1737,9 @@ class _CallRun {
     } catch (e, s) {
       throw _HookStartFailure(e, s);
     }
+    /* The clock is read once the hook's start has returned, so the time the
+     * hook itself takes is not part of the call's duration. */
+    _startedAt = _clock.elapsed();
     headers.forEach((name, value) {
       if (before[name] != value) {
         _edits[name] = value;
@@ -1750,7 +1752,7 @@ class _CallRun {
     }
   }
 
-  /// Time since the hook started the call, on the client's clock: the duration
+  /// Time since the hook's start returned, on the client's clock: the duration
   /// the observer is given in its [CallOutcome]. Zero before the hook started.
   Duration _duration() {
     final started = _startedAt;

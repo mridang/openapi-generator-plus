@@ -337,6 +337,21 @@ void main() {
         await clocked.call();
 
         expect(clocked.durations.single.$1, equals(0.25));
+
+        final timed = _Setup(
+          clock: FakeClock(),
+          answerAfter: const Duration(milliseconds: 250),
+          startAfter: const Duration(milliseconds: 100),
+        );
+
+        await timed.call();
+
+        expect(
+          timed.durations.single.$1,
+          equals(0.25),
+          reason:
+              'the 100 ms the hook spent in start is not part of the duration',
+        );
       },
     );
 
@@ -444,6 +459,7 @@ class _Setup {
     int maxRetries = 2,
     this.clock,
     this.answerAfter = Duration.zero,
+    this.startAfter = Duration.zero,
   }) : _statuses = statuses ?? [status] {
     provider = otel_sdk.TracerProviderBase(
       processors: [otel_sdk.SimpleSpanProcessor(exporter)],
@@ -468,7 +484,7 @@ class _Setup {
           headers: {'content-type': 'application/json'},
         );
       }),
-      hook,
+      _StartTakesTime(hook, clock, startAfter),
       maxRetries: maxRetries,
       clock: clock ?? const SystemClock(),
     );
@@ -479,6 +495,9 @@ class _Setup {
 
   /// How far the transport moves [clock] before it answers.
   final Duration answerAfter;
+
+  /// How far the hook's start moves [clock] before it returns.
+  final Duration startAfter;
 
   final List<int> _statuses;
 
@@ -517,6 +536,21 @@ class _Setup {
       <String, String>{},
     );
     observer!.finish(outcome);
+  }
+}
+
+/// A hook that spends [by] on [clock] inside its start, then starts [_hook].
+class _StartTakesTime implements CallHook {
+  _StartTakesTime(this._hook, this._clock, this._by);
+
+  final CallHook _hook;
+  final FakeClock? _clock;
+  final Duration _by;
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    _clock?.advance(_by);
+    return _hook.start(info, headers);
   }
 }
 
