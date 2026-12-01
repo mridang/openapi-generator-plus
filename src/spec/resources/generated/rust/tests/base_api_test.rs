@@ -4114,6 +4114,7 @@ fn hooked_pet_api(
 }
 
 #[tokio::test]
+/* bhv: clock001 */
 async fn the_outcome_duration_is_the_time_the_client_clock_moved_during_the_call() {
     let (client, clock) = ScriptedApiClient::recording(
         vec![
@@ -4140,6 +4141,7 @@ async fn the_outcome_duration_is_the_time_the_client_clock_moved_during_the_call
 }
 
 #[tokio::test]
+/* bhv: hooks002 */
 async fn the_call_info_carries_the_clock_the_client_was_built_with() {
     let (client, clock) = ScriptedApiClient::recording(vec![Scripted::Status(200, None)], 0);
     let (hook, log) = RecordingHook::new();

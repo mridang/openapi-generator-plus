@@ -3270,14 +3270,15 @@ mod tests {
 
         api.invoke_api(params).await.expect("a 200 response must succeed");
 
-        let seen = seen.lock().unwrap();
-        assert_eq!(Some("from-parameter"), seen.headers[0].get("X-Call").map(String::as_str));
-        assert!(seen.headers[0].contains_key("X-Client-Auth"), "{:?}", seen.headers[0]);
-        assert_eq!(
-            Some("from-hook".to_string()),
-            client.last_headers.lock().unwrap().get("X-Call").cloned()
-        );
-        drop(seen);
+        {
+            let seen = seen.lock().unwrap();
+            assert_eq!(Some("from-parameter"), seen.headers[0].get("X-Call").map(String::as_str));
+            assert!(seen.headers[0].contains_key("X-Client-Auth"), "{:?}", seen.headers[0]);
+            assert_eq!(
+                Some("from-hook".to_string()),
+                client.last_headers.lock().unwrap().get("X-Call").cloned()
+            );
+        }
 
         /* The first attempt is authenticated before the hook starts, so the hook sees the bearer Authorization header. */
         let (bearer_hook, bearer_seen) = LogHook::new();
