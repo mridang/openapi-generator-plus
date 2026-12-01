@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
+import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.OAuthFlows;
@@ -443,5 +445,30 @@ class BetterDartCodegenTest {
     BetterDartCodegen.markMultipartFiles(op);
     assertThat(file.dataType).isEqualTo("BodySource");
     assertThat(files.dataType).isEqualTo("List<BodySource>");
+  }
+
+  @Test
+  void anArrayOfAnInlineEnumIsTypedAsAListOfTheModelsEnum() {
+    final StringSchema mode = new StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final ArraySchema modes = new ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(List.of("low", "high"));
+    final ObjectSchema defaults = new ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    assertThat(property.isEnum).isFalse();
+    assertThat(property.dataType).isEqualTo("List<DefaultsModesEnum>");
+    assertThat(property.items.isEnumRef).isTrue();
+    assertThat(property.items.dataType).isEqualTo("DefaultsModesEnum");
+    assertThat(property.vendorExtensions.get("dartEnumClass")).isEqualTo(true);
+    assertThat(property.defaultValue)
+        .isEqualTo("const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high]");
   }
 }

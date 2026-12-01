@@ -94,3 +94,5 @@ field petstore::models::Defaults::dates: Option<Vec<chrono::NaiveDate>> | format
 field petstore::models::Defaults::since: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
 fn petstore::models::Defaults::with_dates(self, Vec<chrono::NaiveDate>) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::Defaults::with_since(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
+field petstore::models::Defaults::amounts: Option<Vec<rust_decimal::Decimal>> | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::Defaults::with_amounts(self, Vec<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal

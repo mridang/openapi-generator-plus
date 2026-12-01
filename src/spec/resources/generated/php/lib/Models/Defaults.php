@@ -61,6 +61,10 @@ class Defaults implements \Ds\Hashable, \Stringable
     #[SerializedName('swatch')]
     public readonly ?\PetstoreClient\Models\Swatch $swatch;
 
+    /** @var \Ds\Vector<\Brick\Math\BigDecimal>|null */
+    #[SerializedName('amounts')]
+    public readonly ?\Ds\Vector $amounts;
+
     #[SerializedName('retries')]
     public readonly int $retries;
 
@@ -115,6 +119,10 @@ class Defaults implements \Ds\Hashable, \Stringable
     #[SerializedName('categories')]
     public readonly \Ds\Vector $categories;
 
+    /** @var \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum> */
+    #[SerializedName('modes')]
+    public readonly \Ds\Vector $modes;
+
     /**
      * @param \Ds\Vector<string>|null $tags
      * @param \Ds\Map<string, int>|null $limits
@@ -122,6 +130,8 @@ class Defaults implements \Ds\Hashable, \Stringable
      * @param \Ds\Vector<\DateTime>|null $dates
      * @param \Ds\Vector<\DateTime>|null $stamps
      * @param \Ds\Vector<\PetstoreClient\Models\Category>|null $categories
+     * @param \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum>|null $modes
+     * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
      */
     public function __construct(
         int $retries = 3,
@@ -141,8 +151,11 @@ class Defaults implements \Ds\Hashable, \Stringable
         ?\Ds\Vector $dates = null,
         ?\Ds\Vector $stamps = null,
         ?\Ds\Vector $categories = null,
+        ?\Ds\Vector $modes = null,
+        ?\Ds\Vector $amounts = null,
     ) {
         $this->swatch = $swatch;
+        $this->amounts = $amounts;
         $this->retries = $retries;
         $this->mode = $mode;
         $this->label = $label;
@@ -171,6 +184,9 @@ class Defaults implements \Ds\Hashable, \Stringable
         /** @var \Ds\Vector<\PetstoreClient\Models\Category> $categoriesDefault */
         $categoriesDefault = new \Ds\Vector([new \PetstoreClient\Models\Category(id: 1, name: 'first')]);
         $this->categories = $categories ?? $categoriesDefault;
+        /** @var \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum> $modesDefault */
+        $modesDefault = new \Ds\Vector([\PetstoreClient\Models\DefaultsModesEnum::LOW, \PetstoreClient\Models\DefaultsModesEnum::HIGH]);
+        $this->modes = $modes ?? $modesDefault;
     }
 
     /**
@@ -196,6 +212,38 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with amounts replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
+     */
+    public function withAmounts(?\Ds\Vector $amounts): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+            modes: $this->modes,
+            amounts: $amounts,
         );
     }
 
@@ -222,6 +270,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -248,6 +298,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -274,6 +326,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -300,6 +354,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -326,6 +382,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -352,6 +410,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -378,6 +438,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -404,6 +466,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -430,6 +494,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -458,6 +524,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -486,6 +554,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -512,6 +582,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -540,6 +612,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -568,6 +642,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $dates,
             stamps: $this->stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -596,6 +672,8 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $stamps,
             categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
         );
     }
 
@@ -624,6 +702,38 @@ class Defaults implements \Ds\Hashable, \Stringable
             dates: $this->dates,
             stamps: $this->stamps,
             categories: $categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with modes replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum> $modes
+     */
+    public function withModes(\Ds\Vector $modes): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+            modes: $modes,
+            amounts: $this->amounts,
         );
     }
 

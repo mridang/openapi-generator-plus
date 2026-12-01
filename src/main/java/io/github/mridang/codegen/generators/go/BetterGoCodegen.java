@@ -900,6 +900,33 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final CodegenProperty items) {
+        return currentModelClassname() + items.datatypeWithEnum;
+    }
+
+    /**
+     * An array of an inline enum is a slice of the typed enum the model declares, {@code []Model
+     * Enum}, as an array of a referenced enum is.
+     */
+    @Override
+    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
+        super.postProcessModelProperty(model, property);
+        forEachPropertyCopy(model, property, copy -> {
+            final String enumType = markInlineEnumArray(model, copy);
+            if (enumType != null) {
+                copy.dataType = "[]" + enumType;
+            }
+        });
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatDateDefault(final java.time.LocalDate date) {
         return "civil.Date{Year: " + date.getYear() + ", Month: " + date.getMonthValue()
                 + ", Day: " + date.getDayOfMonth() + "}";

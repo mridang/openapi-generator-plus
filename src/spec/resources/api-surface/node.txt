@@ -335,6 +335,7 @@ Defaults.__validate(): void
 Defaults.constructor(data?: Partial<Defaults>)
 Defaults.equals(other: unknown): boolean
 Defaults.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Defaults.readonly amounts?: Decimal[] | undefined [uses decimal.js:Decimal]
 Defaults.readonly categories?: Category[] | undefined
 Defaults.readonly ceiling?: number | undefined
 Defaults.readonly dates?: string[] | undefined
@@ -343,6 +344,7 @@ Defaults.readonly greeting?: string | undefined
 Defaults.readonly label?: string | null | undefined
 Defaults.readonly limits?: { [key: string]: number; } | undefined
 Defaults.readonly mode?: DefaultsModeEnum | undefined
+Defaults.readonly modes?: DefaultsModesEnum[] | undefined
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal]
 Defaults.readonly retries?: number | undefined
 Defaults.readonly scale?: number | undefined
@@ -2111,6 +2113,7 @@ class WetFood
 const Availability: { readonly Available: "Available"; readonly Sold: "Sold"; readonly OnHold: "on-hold"; readonly Oclock: "o'clock"; readonly AB: "a\\b"; readonly Eq: "$eq"; readonly X: "#{x}"; }
 const Color: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
 const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
+const DefaultsModesEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
 const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
 const FindPetsByStatusStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const GetMultiServerPetInfoServerChannel: { readonly A_B: "a&b"; readonly IT_S: "it's"; }
@@ -2201,6 +2204,7 @@ type Color = (typeof Color)[keyof typeof Color]
 type ContentDecoder = (encoded: Uint8Array) => Uint8Array
 type CredentialProvider = () => string | Promise<string>
 type DefaultsModeEnum = (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum]
+type DefaultsModesEnum = (typeof DefaultsModesEnum)[keyof typeof DefaultsModesEnum]
 type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhaseEnum]
 type Email = string & { readonly __brand: "Email" }
 type ErrorSchemaFactory = (statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiError

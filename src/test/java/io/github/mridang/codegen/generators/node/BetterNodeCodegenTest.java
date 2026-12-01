@@ -618,4 +618,32 @@ class BetterNodeCodegenTest {
     op.isMultipart = false;
     assertFalse(BetterNodeCodegen.hasMultipartFileUpload(op));
   }
+
+  @Test
+  void anArrayOfAnInlineEnumIsTypedAsAnArrayOfTheModelsEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    org.junit.jupiter.api.Assertions.assertFalse(property.isEnum);
+    org.junit.jupiter.api.Assertions.assertEquals("Array<DefaultsModesEnum>", property.dataType);
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "[DefaultsModesEnum.Low, DefaultsModesEnum.High]", property.defaultValue);
+    org.junit.jupiter.api.Assertions.assertEquals(
+        true, property.vendorExtensions.get("enumClass"));
+  }
 }

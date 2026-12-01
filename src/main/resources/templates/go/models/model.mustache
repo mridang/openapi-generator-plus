@@ -195,7 +195,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 // See {{url}} {{{description}}}
 {{/externalDocumentation}}
 {{#vars}}
-{{#isEnum}}
+{{#vendorExtensions.enumClass}}
 // {{classname}}{{enumName}} is the typed enum for {{classname}}.{{name}}.
 type {{classname}}{{enumName}} {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}
 
@@ -267,7 +267,7 @@ func (v {{classname}}{{enumName}}) MarshalJSON() ([]byte, error) {
 	return nil, fmt.Errorf("unexpected value %v for enum {{classname}}{{enumName}}", {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}(v))
 }
 
-{{/isEnum}}
+{{/vendorExtensions.enumClass}}
 {{/vars}}
 type {{classname}} struct {
 {{#vars}}

@@ -163,7 +163,7 @@ impl {{classname}} {
 #[deprecated(note = "This schema is deprecated.")]
 {{/isDeprecated}}
 {{#vars}}
-{{#isEnum}}
+{{#vendorExtensions.enumClass}}
 /// Typed enum for {{classname}}.{{name}}.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum {{classname}}{{enumName}} {
@@ -214,6 +214,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
 }
 
 {{^isDiscriminator}}
+{{#isEnum}}
 {{^required}}
 {{#defaultValue}}
 /// Serde default for the optional `{{name}}` field: when the property is
@@ -227,8 +228,9 @@ fn default_{{name}}() -> Option<{{classname}}{{enumName}}> {
 
 {{/defaultValue}}
 {{/required}}
-{{/isDiscriminator}}
 {{/isEnum}}
+{{/isDiscriminator}}
+{{/vendorExtensions.enumClass}}
 {{^isEnum}}
 {{^isDiscriminator}}
 {{^required}}

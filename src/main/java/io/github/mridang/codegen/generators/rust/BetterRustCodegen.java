@@ -852,6 +852,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             org.openapitools.codegen.CodegenModel model,
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+        forEachPropertyCopy(model, property, copy -> {
+            final String enumType = markInlineEnumArray(model, copy);
+            if (enumType != null) {
+                copy.dataType = (copy.dataType != null && copy.dataType.startsWith("HashSet<")
+                        ? "HashSet<" : "Vec<") + enumType + ">";
+            }
+        });
         property.vendorExtensions.put("isDuration", "duration".equals(property.dataFormat));
         /* The name the `with_` copy method of the property carries: the field name without
          * the raw-identifier prefix (`r#type` gives `with_type`). */
@@ -953,6 +960,19 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "::" + member;
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected boolean rendersInlineEnumDefaults() {
+        return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String inlineEnumType(final org.openapitools.codegen.CodegenProperty items) {
+        return currentModelClassname() + items.datatypeWithEnum;
+    }
+
 
     /** {@inheritDoc} */
     @Override

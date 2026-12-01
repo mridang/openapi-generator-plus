@@ -120,6 +120,20 @@ data class Defaults(
      */
     @SerialName("categories")
     val categories: List<Category>? = listOf(Category(id = 1L, name = "first")),
+    /**
+     * The `modes` property.
+     */
+    @SerialName("modes")
+    val modes: List<ModesEnum>? = listOf(ModesEnum.LOW, ModesEnum.HIGH),
+    /**
+     * The `amounts` property.
+     */
+    @SerialName("amounts")
+    val amounts: List<@Contextual BigDecimal>? =
+        listOf(
+            java.math.BigDecimal("1.5"),
+            java.math.BigDecimal("2.25"),
+        ),
 ) {
     @Serializable
     enum class ModeEnum(
@@ -142,6 +156,30 @@ data class Defaults(
             fun fromValue(value: String): ModeEnum =
                 entries.firstOrNull { it.value == value }
                     ?: throw IllegalArgumentException("Unexpected value '$value' for enum ModeEnum")
+        }
+    }
+
+    @Serializable
+    enum class ModesEnum(
+        val value: String,
+    ) {
+        @SerialName("low")
+        LOW("low"),
+
+        @SerialName("medium")
+        MEDIUM("medium"),
+
+        @SerialName("high")
+        HIGH("high"),
+        ;
+
+        /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+        override fun toString(): String = value.toString()
+
+        companion object {
+            fun fromValue(value: String): ModesEnum =
+                entries.firstOrNull { it.value == value }
+                    ?: throw IllegalArgumentException("Unexpected value '$value' for enum ModesEnum")
         }
     }
 
@@ -183,6 +221,8 @@ data class Defaults(
         if (dates != other.dates) return false
         if (stamps != other.stamps) return false
         if (categories != other.categories) return false
+        if (modes != other.modes) return false
+        if (amounts != other.amounts) return false
         return true
     }
 
@@ -205,6 +245,8 @@ data class Defaults(
         result = 31 * result + (dates?.hashCode() ?: 0)
         result = 31 * result + (stamps?.hashCode() ?: 0)
         result = 31 * result + (categories?.hashCode() ?: 0)
+        result = 31 * result + (modes?.hashCode() ?: 0)
+        result = 31 * result + (amounts?.hashCode() ?: 0)
         return result
     }
 
@@ -233,6 +275,8 @@ data class Defaults(
             "dates=" + renderForToString(dates),
             "stamps=" + renderForToString(stamps),
             "categories=" + renderForToString(categories),
+            "modes=" + renderForToString(modes),
+            "amounts=" + renderForToString(amounts),
         ).joinToString(", ", "Defaults(", ")")
 
     private fun renderForToString(value: Any?): String =

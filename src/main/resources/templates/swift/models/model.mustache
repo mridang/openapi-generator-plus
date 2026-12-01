@@ -43,7 +43,7 @@ public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLon
 /// See {{{url}}} {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
 {{/externalDocumentation}}
 {{#vars}}
-{{#isEnum}}
+{{#vendorExtensions.enumClass}}
 /// Typed enum for {{classname}}.{{name}}.
 public enum {{classname}}{{enumName}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLong}}{{^isInteger}}{{^isLong}}String{{/isLong}}{{/isInteger}}, Codable, Sendable, CaseIterable, CustomStringConvertible {
 {{#allowableValues}}
@@ -62,7 +62,7 @@ public enum {{classname}}{{enumName}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}
     }
 }
 
-{{/isEnum}}
+{{/vendorExtensions.enumClass}}
 {{/vars}}
 {{#vendorExtensions.isTuple}}
 public typealias {{classname}} = ({{#vars}}{{{dataType}}}{{^-last}}, {{/-last}}{{/vars}})

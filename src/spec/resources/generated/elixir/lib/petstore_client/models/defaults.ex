@@ -68,7 +68,9 @@ defmodule PetstoreClient.Models.Defaults do
           swatches: [PetstoreClient.Models.Swatch.t()] | nil,
           dates: [Date.t()] | nil,
           stamps: [DateTime.t()] | nil,
-          categories: [PetstoreClient.Models.Category.t()] | nil
+          categories: [PetstoreClient.Models.Category.t()] | nil,
+          modes: [:low | :medium | :high] | nil,
+          amounts: [Decimal.t()] | nil
         }
 
   defstruct retries: 3,
@@ -87,7 +89,9 @@ defmodule PetstoreClient.Models.Defaults do
             swatches: [:red, :blue],
             dates: [~D[2024-01-02], ~D[2024-03-04]],
             stamps: [~U[2024-01-02 03:04:05.000Z]],
-            categories: [%PetstoreClient.Models.Category{id: 1, name: "first"}]
+            categories: [%PetstoreClient.Models.Category{id: 1, name: "first"}],
+            modes: [:low, :high],
+            amounts: [Decimal.new("1.5"), Decimal.new("2.25")]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
@@ -109,7 +113,9 @@ defmodule PetstoreClient.Models.Defaults do
       swatches: "swatches",
       dates: "dates",
       stamps: "stamps",
-      categories: "categories"
+      categories: "categories",
+      modes: "modes",
+      amounts: "amounts"
     }
   end
 
@@ -139,7 +145,9 @@ defmodule PetstoreClient.Models.Defaults do
       "swatches",
       "dates",
       "stamps",
-      "categories"
+      "categories",
+      "modes",
+      "amounts"
     ]
   end
 
@@ -206,7 +214,9 @@ defmodule PetstoreClient.Models.Defaults do
       swatches: "[Swatch]",
       dates: "[Date.t()]",
       stamps: "[DateTime.t()]",
-      categories: "[Category]"
+      categories: "[Category]",
+      modes: "[Enum<low=low,medium=medium,high=high>]",
+      amounts: "[Decimal.t()]"
     }
   end
 end

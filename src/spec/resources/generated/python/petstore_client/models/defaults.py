@@ -27,6 +27,18 @@ class DefaultsModeEnum(str, Enum):
         return str(self.value)
 
 
+class DefaultsModesEnum(str, Enum):
+    """Defaults - modes"""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
+
+
 class Defaults(ApiModel):
     """
     Defaults
@@ -77,6 +89,13 @@ class Defaults(ApiModel):
     )
     categories: Optional[List[Category]] = Field(
         default_factory=lambda: [Category(id=1, name="first")], alias="categories"
+    )
+    modes: Optional[List[DefaultsModesEnum]] = Field(
+        default_factory=lambda: [DefaultsModesEnum.LOW, DefaultsModesEnum.HIGH],
+        alias="modes",
+    )
+    amounts: Optional[List[JsonNumber]] = Field(
+        default_factory=lambda: [Decimal("1.5"), Decimal("2.25")], alias="amounts"
     )
 
     @model_serializer(mode="wrap")

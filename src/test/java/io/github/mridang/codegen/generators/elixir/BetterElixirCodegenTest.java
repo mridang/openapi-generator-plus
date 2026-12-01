@@ -157,4 +157,25 @@ class BetterElixirCodegenTest {
         .containsEntry("elixirConstraintHasPattern", false)
         .containsEntry("elixirConstraintHasMinSize", false);
   }
+
+  @Test
+  void anArrayOfAnInlineEnumDefaultsToItsAtomList() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(java.util.List.of("low", "high"));
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("modes", modes, false, false);
+
+    org.junit.jupiter.api.Assertions.assertEquals("[:low, :high]", property.defaultValue);
+    org.junit.jupiter.api.Assertions.assertEquals(
+        true, property.vendorExtensions.get("containerDefault"));
+  }
 }

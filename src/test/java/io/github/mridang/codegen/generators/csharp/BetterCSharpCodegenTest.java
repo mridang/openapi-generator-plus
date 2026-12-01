@@ -243,4 +243,27 @@ class BetterCSharpCodegenTest {
     assertThat(codegen.isReserved("record")).isFalse();
     assertThat(codegen.isReserved("volatile")).isTrue();
   }
+
+  @Test
+  void anInlineEnumArrayDefaultNamesTheMemberThroughItsNestedEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+
+    final CodegenModel model = codegen.fromModel("Defaults", defaults);
+
+    assertThat(model.vars.get(0).defaultValue)
+        .isEqualTo(
+            "[global::OpenApi.Models.Defaults.ModesEnum.Low,"
+                + " global::OpenApi.Models.Defaults.ModesEnum.High]");
+  }
 }

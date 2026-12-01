@@ -155,7 +155,7 @@ enum {{classname}} {
 {{/isDeprecated}}
 {{#vars}}
 {{^vendorExtensions.dartInherited}}
-{{#isEnum}}
+{{#vendorExtensions.dartEnumClass}}
 {{#isInteger}}
 /// Typed integer enum for {{classname}}.{{name}}.
 enum {{vendorExtensions.dartOwner}}{{enumName}} {
@@ -260,7 +260,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 
 {{/isLong}}
 {{/isInteger}}
-{{/isEnum}}
+{{/vendorExtensions.dartEnumClass}}
 {{/vendorExtensions.dartInherited}}
 {{/vars}}
 {{#vendorExtensions.dartAllOfBase}}abstract {{/vendorExtensions.dartAllOfBase}}class {{classname}}{{#vendorExtensions.dartAllOfChild}} extends {{vendorExtensions.dartAllOfParent}}{{/vendorExtensions.dartAllOfChild}} {

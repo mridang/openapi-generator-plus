@@ -21,6 +21,19 @@ public enum DefaultsModeEnum: String, Codable, Sendable, CaseIterable, CustomStr
   }
 }
 
+/// Typed enum for Defaults.modes.
+public enum DefaultsModesEnum: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
+  case low = "low"
+  case medium = "medium"
+  case high = "high"
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
 public struct Defaults: Codable, Sendable, Equatable, Hashable {
   public let retries: Int?
   public let mode: DefaultsModeEnum?
@@ -39,6 +52,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
   public let dates: [DateComponents]?
   public let stamps: [Date]?
   public let categories: [Category]?
+  public let modes: [DefaultsModesEnum]?
+  public let amounts: [ExactDecimal]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case retries = "retries"
@@ -58,6 +73,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     case dates = "dates"
     case stamps = "stamps"
     case categories = "categories"
+    case modes = "modes"
+    case amounts = "amounts"
   }
 
   /// Creates a new Defaults instance.
@@ -73,7 +90,9 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     dates: [DateComponents]? = [
       DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
     ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)],
-    categories: [Category]? = [Category(id: 1, name: "first")]
+    categories: [Category]? = [Category(id: 1, name: "first")],
+    modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high],
+    amounts: [ExactDecimal]? = nil
   ) {
     self.retries = retries
     self.mode = mode
@@ -92,6 +111,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.dates = dates
     self.stamps = stamps
     self.categories = categories
+    self.modes = modes
+    self.amounts = amounts
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -103,7 +124,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none,
     enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none,
     since: DateComponents?? = .none, swatches: [Swatch]?? = .none,
-    dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none
+    dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none,
+    modes: [DefaultsModesEnum]?? = .none, amounts: [ExactDecimal]?? = .none
   ) -> Defaults {
     return Defaults(
       retries: retries ?? self.retries, mode: mode ?? self.mode, label: label ?? self.label,
@@ -112,7 +134,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       ceiling: ceiling ?? self.ceiling, enabled: enabled ?? self.enabled, tags: tags ?? self.tags,
       limits: limits ?? self.limits, since: since ?? self.since,
       swatches: swatches ?? self.swatches, dates: dates ?? self.dates,
-      stamps: stamps ?? self.stamps, categories: categories ?? self.categories)
+      stamps: stamps ?? self.stamps, categories: categories ?? self.categories,
+      modes: modes ?? self.modes, amounts: amounts ?? self.amounts)
   }
 
   /// Decodes this instance from the given decoder.
@@ -203,6 +226,11 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.categories)
       ? try container.decodeIfPresent([Category].self, forKey: .categories)
       : [Category(id: 1, name: "first")]
+    self.modes =
+      container.contains(.modes)
+      ? try container.decodeIfPresent([DefaultsModesEnum].self, forKey: .modes)
+      : [DefaultsModesEnum.low, DefaultsModesEnum.high]
+    self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -232,5 +260,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       try dates.map { try $0.map { try ObjectSerializer.encodeDate($0) } }, forKey: .dates)
     try container.encodeIfPresent(ObjectSerializer.ordered(stamps), forKey: .stamps)
     try container.encodeIfPresent(ObjectSerializer.ordered(categories), forKey: .categories)
+    try container.encodeIfPresent(ObjectSerializer.ordered(modes), forKey: .modes)
+    try container.encodeIfPresent(ObjectSerializer.ordered(amounts), forKey: .amounts)
   }
 }

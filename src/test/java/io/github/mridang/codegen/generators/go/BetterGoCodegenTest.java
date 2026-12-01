@@ -182,4 +182,30 @@ class BetterGoCodegenTest {
     assertThat(files.dataType).isEqualTo("[]*BodySource");
     assertThat(caption.dataType).isEqualTo("string");
   }
+
+  @Test
+  void anArrayOfAnInlineEnumIsASliceOfTheModelsEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    org.junit.jupiter.api.Assertions.assertFalse(property.isEnum);
+    org.junit.jupiter.api.Assertions.assertEquals("[]DefaultsModesEnum", property.dataType);
+    org.junit.jupiter.api.Assertions.assertTrue(
+        property.defaultValue.contains("DefaultsModesEnumLow"), property.defaultValue);
+  }
 }

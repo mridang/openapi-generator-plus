@@ -1456,6 +1456,9 @@ PetstoreClient.Models.Counters: public virtual bool Equals(PetstoreClient.Models
 PetstoreClient.Models.Defaults.ModeEnum: High = 2
 PetstoreClient.Models.Defaults.ModeEnum: Low = 0
 PetstoreClient.Models.Defaults.ModeEnum: Medium = 1
+PetstoreClient.Models.Defaults.ModesEnum: High = 2
+PetstoreClient.Models.Defaults.ModesEnum: Low = 0
+PetstoreClient.Models.Defaults.ModesEnum: Medium = 1
 PetstoreClient.Models.Defaults: protected .ctor(PetstoreClient.Models.Defaults original)
 PetstoreClient.Models.Defaults: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Defaults: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1464,9 +1467,11 @@ PetstoreClient.Models.Defaults: public PetstoreClient.Models.Defaults.ModeEnum? 
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Swatch? Swatch { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Category>? Categories { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Defaults.ModesEnum>? Modes { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Swatch>? Swatches { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateOnly>? Dates { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateTimeOffset>? Stamps { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<decimal>? Amounts { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<string>? Tags { get; init; }
 PetstoreClient.Models.Defaults: public System.DateOnly? Since { get; init; }
 PetstoreClient.Models.Defaults: public bool? Enabled { get; init; }
@@ -2593,6 +2598,7 @@ public enum PetstoreClient.Auth.OAuth.ClientAuthMethod : int
 public enum PetstoreClient.Models.Availability : int
 public enum PetstoreClient.Models.Color : int
 public enum PetstoreClient.Models.Defaults.ModeEnum : int
+public enum PetstoreClient.Models.Defaults.ModesEnum : int
 public enum PetstoreClient.Models.EdgeCases.PhaseEnum : int
 public enum PetstoreClient.Models.Order.StatusEnum : int
 public enum PetstoreClient.Models.Pet.StatusEnum : int
