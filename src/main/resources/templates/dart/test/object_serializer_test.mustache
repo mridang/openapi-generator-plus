@@ -974,7 +974,7 @@ void main() {
       final pet = deserialize<Pet>(
           '{"name":"n","photoUrls":[],"location":[1.5,2.5,"label"]}',
           Pet.fromJson)!;
-      expect(pet.location, equals([1.5, 2.5, 'label']));
+      expect(pet.location, equals((1.5, 2.5, 'label')));
       final written = jsonDecode(serialize(pet)) as Map<String, dynamic>;
       expect(written['location'], equals([1.5, 2.5, 'label']));
     });
