@@ -27,6 +27,7 @@
         <type fullname="PetstoreClient.Models.Color" preserve="all" />
         <type fullname="PetstoreClient.Models.Counters" preserve="all" />
         <type fullname="PetstoreClient.Models.Defaults" preserve="all" />
+        <type fullname="PetstoreClient.Models.DefaultsMeasure" preserve="all" />
         <type fullname="PetstoreClient.Models.Department" preserve="all" />
         <type fullname="PetstoreClient.Models.DryFood" preserve="all" />
         <type fullname="PetstoreClient.Models.EdgeCases" preserve="all" />
