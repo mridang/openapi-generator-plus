@@ -507,6 +507,20 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("serialization852")
+        @DisplayName("a union value in a list and a union default serialise to the branch wire value")
+        fun aUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() {
+            val json =
+                serializer
+                    .serialize(
+                        com.example.petstore.models
+                            .Defaults(),
+                    ).replace(Regex("\\s"), "")
+            assertTrue(json.contains("\"readings\":[\"high\"]"), "got: $json")
+            assertTrue(json.contains("\"measure\":7"), "got: $json")
+        }
+
+        @Test
         @Tag("serialization020")
         @DisplayName("a field the caller leaves unset is written with its schema default value")
         fun emitsSchemaDefaultsOnTheWire() {
@@ -5761,19 +5775,5 @@ private class RoundTrip {
             }
         }
         return result
-    }
-
-    @Test
-    @Tag("serialization852")
-    @DisplayName("a union value in a list and a union default serialise to the branch wire value")
-    fun aUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() {
-        val json =
-            serializer
-                .serialize(
-                    com.example.petstore.models
-                        .Defaults(),
-                ).replace(Regex("\\s"), "")
-        assertTrue(json.contains("\"readings\":[\"high\"]"), "got: $json")
-        assertTrue(json.contains("\"measure\":7"), "got: $json")
     }
 }
