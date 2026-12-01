@@ -82,7 +82,7 @@ class _SpanObserver implements CallObserver {
     _span.setAttributes(attributes);
     _span.end();
     _hook.onRequest?.call(attributes);
-    _hook.onDuration?.call(outcome.elapsed.inMicroseconds / 1e6, attributes);
+    _hook.onDuration?.call(outcome.duration.inMicroseconds / 1e6, attributes);
   }
 
   static String? _errorType(CallOutcome outcome) {

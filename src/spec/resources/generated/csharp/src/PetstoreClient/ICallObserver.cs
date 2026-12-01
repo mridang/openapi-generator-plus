@@ -17,6 +17,6 @@ namespace PetstoreClient;
 public interface ICallObserver
 {
     /// <summary>Called once when the call has ended.</summary>
-    /// <param name="outcome">The status, the response headers and the error of the call.</param>
+    /// <param name="outcome">The status, the response headers, the error and the duration of the call.</param>
     void Finish(CallOutcome outcome);
 }

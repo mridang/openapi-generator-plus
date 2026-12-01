@@ -1,3 +1,4 @@
+(String, int) letterRouteFromJson(Object? json)
 (double, double, String) geoPointFromJson(Object? json)
 AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true, Clock clock = const SystemClock()]) [uses http:Client]
 AbstractApiClient::CancellationToken? get cancellationToken
@@ -247,8 +248,9 @@ ByteStream::int get bytesDelivered
 CallHook chainCallHooks(List<CallHook> hooks)
 CallHook::CallHook()
 CallHook::CallObserver? start(CallInfo info, Map<String, String> headers)
-CallInfo::CallInfo({required String operationId, required String method, required String urlTemplate, required String url, required String serverAddress})
-CallInfo::CallInfo.of({required String operationId, required String method, required String urlTemplate, required String target})
+CallInfo::CallInfo({required String operationId, required String method, required String urlTemplate, required String url, required String serverAddress, required Clock clock})
+CallInfo::CallInfo.of({required String operationId, required String method, required String urlTemplate, required String target, required Clock clock})
+CallInfo::final Clock clock
 CallInfo::final String method
 CallInfo::final String operationId
 CallInfo::final String serverAddress
@@ -256,8 +258,8 @@ CallInfo::final String url
 CallInfo::final String urlTemplate
 CallObserver::CallObserver()
 CallObserver::void finish(CallOutcome outcome)
-CallOutcome::CallOutcome({required int statusCode, required Map<String, String>? headers, required Object? error, Duration elapsed = Duration.zero})
-CallOutcome::final Duration elapsed
+CallOutcome::CallOutcome({required int statusCode, required Map<String, String>? headers, required Object? error, Duration duration = Duration.zero})
+CallOutcome::final Duration duration
 CallOutcome::final Map<String, String>? headers
 CallOutcome::final Object? error
 CallOutcome::final int statusCode
@@ -870,12 +872,13 @@ Ledger::final List<int>? entryIds
 Ledger::final int entryId
 Ledger::int get hashCode
 LegacyAuthPasswordAuthenticator::LegacyAuthPasswordAuthenticator({required String host, String? clientId, String? clientSecret, String? username, String? password, Map<String, String>? environment})
-Letter::Letter copyWith({String? kind, Object? pages = copyUnset})
-Letter::Letter({String kind = 'letter', int? pages})
+Letter::Letter copyWith({String? kind, Object? pages = copyUnset, Object? route = copyUnset})
+Letter::Letter({String kind = 'letter', int? pages, (String, int)? route})
 Letter::Letter.fromJson(Map<String, dynamic> json)
 Letter::Map<String, dynamic> toJson()
 Letter::String toString()
 Letter::bool ==(Object other)
+Letter::final (String, int)? route
 Letter::final String kind
 Letter::final int? pages
 Letter::int get hashCode
@@ -1118,6 +1121,7 @@ OAuth2TokenManager::void setAccessToken(String token)
 OAuth2TokenManager::void setApiClient(ApiClient client)
 OAuth2TokenManager::void stop()
 Object? geoPointToJson((double, double, String)? value)
+Object? letterRouteToJson((String, int)? value)
 OpenAPIException::OpenAPIException()
 OpenAPIException::String get message
 OpenAPIException::String toString()
@@ -2669,5 +2673,6 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>>
 typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, Map<String, String>? responseHeaders, required int statusCode})
 typedef GeoPoint = (double, double, String)
+typedef LetterRoute = (String, int)
 void validateMultipartFieldName(String? name)
 void validateMultipartFilename(String? filename)

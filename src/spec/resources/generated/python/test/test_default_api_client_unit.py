@@ -4267,6 +4267,33 @@ class TestByteStreamTransport:
         with pytest.raises(ValueError, match="Invalid idle_timeout"):
             TransportOptions(idle_timeout=-5)
 
+    @pytest.mark.bhv("clock004")
+    async def test_a_stalled_streamed_body_fails_once_the_injected_clock_passes_its_idle_timeout(
+        self, raw_server: Any, fake_clock: Any
+    ) -> None:
+        from petstore_client.errors import NetworkTimeoutException
+
+        def script(connection: Any) -> None:
+            connection.head(200, "Transfer-Encoding: chunked")
+            connection.chunk("ab")
+            connection.hold()
+
+        server = raw_server(script)
+        client = DefaultApiClient(
+            TransportOptions.builder().idle_timeout(300).build(), clock=fake_clock
+        )
+        stream = await _open_stream(server, "/items/blob", client)
+        assert await _read_exactly(stream, 2) == b"ab"
+
+        stalled = asyncio.ensure_future(stream.read(1))
+        while getattr(stream._source, "_armed") is None:
+            await asyncio.sleep(0.001)
+        fake_clock.advance(1.0)
+
+        with pytest.raises(NetworkTimeoutException):
+            await asyncio.wait_for(stalled, 5)
+        assert server.hits == 1, "a stalled body is not retried"
+
     @pytest.mark.bhv("streaming013")
     async def test_a_body_shorter_than_its_content_length_raises_a_network_error_never_a_silent_short_success(
         self, raw_server: Any

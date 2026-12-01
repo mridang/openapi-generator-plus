@@ -3115,6 +3115,22 @@ class ObjectSerializerTest {
       }
     }
 
+    @Tag("serializationobject012")
+    @Test
+    @DisplayName("a tuple declared inline in a property keeps its order and round trips")
+    void anInlineTupleInAPropertyKeepsItsOrderAndRoundTrips() {
+      com.example.petstore.models.Letter letter =
+          java.util.Objects.requireNonNull(
+              serializer.deserialize(
+                  "{\"kind\":\"letter\",\"route\":[\"depot\",3]}",
+                  com.example.petstore.models.Letter.class));
+      com.example.petstore.models.LetterRoute route =
+          java.util.Objects.requireNonNull(letter.route);
+      assertEquals("depot", route.item0());
+      assertEquals(Integer.valueOf(3), route.item1());
+      assertTrue(serializer.serialize(letter).contains("\"route\":[\"depot\",3]"));
+    }
+
     @Test
     @Tag("models700")
     @DisplayName(

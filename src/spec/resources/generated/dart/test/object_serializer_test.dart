@@ -1735,6 +1735,19 @@ void main() {
     );
 
     test(
+      'a tuple declared inline in a property keeps its order and round trips',
+      tags: ['serializationobject012'],
+      () {
+        final letter = deserialize<Letter>(
+          '{"kind":"letter","route":["depot",3]}',
+          Letter.fromJson,
+        )!;
+        expect(letter.route, equals(('depot', 3)));
+        expect(serialize(letter), contains('"route":["depot",3]'));
+      },
+    );
+
+    test(
       'an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged',
       tags: ['models700'],
       () {

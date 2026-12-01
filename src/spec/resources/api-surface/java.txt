@@ -63,12 +63,13 @@ com.example.petstore.CallInfo: public java.lang.String serverAddress()
 com.example.petstore.CallInfo: public java.lang.String url()
 com.example.petstore.CallInfo: public java.lang.String urlTemplate()
 com.example.petstore.CallObserver: public abstract void finish(com.example.petstore.CallOutcome)
-com.example.petstore.CallOutcome: public com.example.petstore.CallOutcome(int, java.util.Map<java.lang.String, java.lang.String>, java.lang.Throwable)
+com.example.petstore.CallOutcome: public com.example.petstore.CallOutcome(int, java.util.Map<java.lang.String, java.lang.String>, java.lang.Throwable, java.time.Duration)
 com.example.petstore.CallOutcome: public final boolean equals(java.lang.Object)
 com.example.petstore.CallOutcome: public final int hashCode()
 com.example.petstore.CallOutcome: public final java.lang.String toString()
 com.example.petstore.CallOutcome: public int statusCode()
 com.example.petstore.CallOutcome: public java.lang.Throwable error()
+com.example.petstore.CallOutcome: public java.time.Duration duration()
 com.example.petstore.CallOutcome: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.CancellationToken: public com.example.petstore.CancellationToken()
 com.example.petstore.CancellationToken: public synchronized boolean isCancelled()
@@ -2602,14 +2603,22 @@ com.example.petstore.models.Ledger: public static com.example.petstore.models.Le
 com.example.petstore.models.Letter$Builder: public com.example.petstore.models.Letter build()
 com.example.petstore.models.Letter$Builder: public com.example.petstore.models.Letter$Builder kind(java.lang.String)
 com.example.petstore.models.Letter$Builder: public com.example.petstore.models.Letter$Builder pages(java.lang.Integer)
+com.example.petstore.models.Letter$Builder: public com.example.petstore.models.Letter$Builder route(com.example.petstore.models.LetterRoute)
 com.example.petstore.models.Letter: public boolean equals(java.lang.Object)
 com.example.petstore.models.Letter: public com.example.petstore.models.Letter$Builder toBuilder()
 com.example.petstore.models.Letter: public com.example.petstore.models.Letter()
+com.example.petstore.models.Letter: public final com.example.petstore.models.LetterRoute route
 com.example.petstore.models.Letter: public final java.lang.Integer pages
 com.example.petstore.models.Letter: public final java.lang.String kind
 com.example.petstore.models.Letter: public int hashCode()
 com.example.petstore.models.Letter: public java.lang.String toString()
 com.example.petstore.models.Letter: public static com.example.petstore.models.Letter$Builder builder()
+com.example.petstore.models.LetterRoute: public com.example.petstore.models.LetterRoute(java.lang.String, java.lang.Integer)
+com.example.petstore.models.LetterRoute: public final boolean equals(java.lang.Object)
+com.example.petstore.models.LetterRoute: public final int hashCode()
+com.example.petstore.models.LetterRoute: public final java.lang.String toString()
+com.example.petstore.models.LetterRoute: public java.lang.Integer item1()
+com.example.petstore.models.LetterRoute: public java.lang.String item0()
 com.example.petstore.models.Medication$Builder: public com.example.petstore.models.Medication build()
 com.example.petstore.models.Medication$Builder: public com.example.petstore.models.Medication$Builder dosage(java.lang.String)
 com.example.petstore.models.Medication$Builder: public com.example.petstore.models.Medication$Builder drugName(java.lang.String)
@@ -3731,6 +3740,7 @@ public final class com.example.petstore.models.Freeform$Builder
 public final class com.example.petstore.models.GeoPoint extends java.lang.Record
 public final class com.example.petstore.models.Ledger$Builder
 public final class com.example.petstore.models.Letter$Builder
+public final class com.example.petstore.models.LetterRoute extends java.lang.Record
 public final class com.example.petstore.models.Medication$Builder
 public final class com.example.petstore.models.MemberNotFound$Builder
 public final class com.example.petstore.models.Memo$Builder

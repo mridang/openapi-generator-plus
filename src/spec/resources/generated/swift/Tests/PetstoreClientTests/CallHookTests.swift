@@ -63,7 +63,7 @@ import Testing
   private let info = CallInfo(
     operationId: "listItems", method: "GET", urlTemplate: "/items",
     url: "https://example.com/items",
-    serverAddress: "example.com")
+    serverAddress: "example.com", clock: ManualClock())
   private let outcome = CallOutcome(statusCode: 200, headers: [:], error: nil)
 
   // bhv: hooks020
@@ -136,7 +136,7 @@ import Testing
   func testCallInfoCutsTheQueryStringAndTheFragmentFromTheURLAndReadsTheHost() {
     let built = CallInfo(
       operationId: "listItems", method: "get", urlTemplate: "/items/{id}",
-      target: "https://Example.com:8443/items/7?key=secret#top")
+      target: "https://Example.com:8443/items/7?key=secret#top", clock: ManualClock())
 
     #expect(built.url == "https://Example.com:8443/items/7")
     #expect(built.method == "GET")
@@ -154,7 +154,8 @@ import Testing
   // bhv: langswift082
   func testCallInfoReadsTheLowerCaseHostWithoutPortUserinfoOrBrackets(target: String, host: String)
   {
-    let built = CallInfo(operationId: "o", method: "GET", urlTemplate: "/t", target: target)
+    let built = CallInfo(
+      operationId: "o", method: "GET", urlTemplate: "/t", target: target, clock: ManualClock())
 
     #expect(built.serverAddress == host)
   }

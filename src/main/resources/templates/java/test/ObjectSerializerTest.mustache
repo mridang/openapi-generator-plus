@@ -2840,6 +2840,18 @@ class ObjectSerializerTest {
             }
         }
 
+        @Tag("serializationobject012")
+        @Test
+        @DisplayName("a tuple declared inline in a property keeps its order and round trips")
+        void anInlineTupleInAPropertyKeepsItsOrderAndRoundTrips() {
+            {{modelPackage}}.Letter letter = java.util.Objects.requireNonNull(serializer.deserialize(
+                "{\"kind\":\"letter\",\"route\":[\"depot\",3]}", {{modelPackage}}.Letter.class));
+            {{modelPackage}}.LetterRoute route = java.util.Objects.requireNonNull(letter.route);
+            assertEquals("depot", route.item0());
+            assertEquals(Integer.valueOf(3), route.item1());
+            assertTrue(serializer.serialize(letter).contains("\"route\":[\"depot\",3]"));
+        }
+
         @Test
         @Tag("models700")
         @DisplayName("an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged")

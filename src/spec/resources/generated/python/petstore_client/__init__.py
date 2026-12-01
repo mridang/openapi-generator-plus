@@ -92,6 +92,7 @@ __all__ = [
     "GeoPoint",
     "Ledger",
     "Letter",
+    "LetterRoute",
     "Medication",
     "MemberNotFound",
     "Memo",
@@ -311,6 +312,9 @@ from petstore_client.models.ledger import (
 )
 from petstore_client.models.letter import (
     Letter as Letter,
+)
+from petstore_client.models.letter_route import (
+    LetterRoute as LetterRoute,
 )
 from petstore_client.models.medication import (
     Medication as Medication,

@@ -11,23 +11,41 @@ import Foundation
 public struct Letter: Codable, Sendable, Equatable, Hashable {
   public let kind: String
   public let pages: Int?
+  public let route: LetterRoute?
+
+  /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
+  public static func == (lhs: Letter, rhs: Letter) -> Bool {
+    return lhs.kind == rhs.kind && lhs.pages == rhs.pages
+      && ObjectSerializer.sameTuple2(lhs.route, rhs.route)
+  }
+
+  public func hash(into hasher: inout Hasher) {
+    hasher.combine(kind)
+    hasher.combine(pages)
+    hasher.combine(route?.0)
+    hasher.combine(route?.1)
+  }
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case kind = "kind"
     case pages = "pages"
+    case route = "route"
   }
 
   /// Creates a new Letter instance.
-  public init(kind: String = "letter", pages: Int? = nil) {
+  public init(kind: String = "letter", pages: Int? = nil, route: LetterRoute? = nil) {
     self.kind = kind
     self.pages = pages
+    self.route = route
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(kind: String? = nil, pages: Int?? = .none) -> Letter {
-    return Letter(kind: kind ?? self.kind, pages: pages ?? self.pages)
+  public func copy(kind: String? = nil, pages: Int?? = .none, route: LetterRoute?? = .none)
+    -> Letter
+  {
+    return Letter(kind: kind ?? self.kind, pages: pages ?? self.pages, route: route ?? self.route)
   }
 
   /// Decodes this instance from the given decoder.
@@ -50,6 +68,7 @@ public struct Letter: Codable, Sendable, Equatable, Hashable {
       : "letter"
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.pages = try container.decodeInt32IfPresent(forKey: .pages)
+    self.route = try ObjectSerializer.decodeTupleIfPresent2(container, forKey: .route)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -62,5 +81,6 @@ public struct Letter: Codable, Sendable, Equatable, Hashable {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encode(ObjectSerializer.ordered(kind), forKey: .kind)
     try container.encodeIfPresent(ObjectSerializer.ordered(pages), forKey: .pages)
+    try ObjectSerializer.encodeTupleIfPresent2(route, into: &container, forKey: .route)
   }
 }

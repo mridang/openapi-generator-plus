@@ -3511,3 +3511,17 @@ fn a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire
     assert_eq!(wire["readings"], serde_json::json!(["high"]));
     assert_eq!(wire["measure"], serde_json::json!(7));
 }
+
+#[test]
+/* bhv: serializationobject012 */
+fn a_tuple_declared_inline_in_a_property_keeps_its_order_and_round_trips() {
+    use petstore::models::Letter;
+
+    let letter: Letter = serde_json::from_str(r#"{"kind":"letter","route":["depot",3]}"#)
+        .expect("failed to decode Letter");
+    let route = letter.route.as_ref().expect("route is missing");
+    assert_eq!("depot", route.0);
+    assert_eq!(3, route.1);
+    let text = serde_json::to_string(&letter).expect("failed to encode Letter");
+    assert!(text.contains(r#""route":["depot",3]"#), "body: {}", text);
+}

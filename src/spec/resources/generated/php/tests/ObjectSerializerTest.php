@@ -12,6 +12,7 @@ use PetstoreClient\Models\Defaults;
 use PetstoreClient\Models\DefaultsModeEnum;
 use PetstoreClient\Models\EdgeCases;
 use PetstoreClient\Models\GeoPoint;
+use PetstoreClient\Models\Letter;
 use PetstoreClient\Models\Metadata;
 use PetstoreClient\Models\NativeValues;
 use PetstoreClient\Models\Order;
@@ -45,6 +46,14 @@ test('a geo point tuple refuses a JSON array with fewer elements than its arity'
 test('a geo point tuple refuses a JSON array with more elements than its arity', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25,"north",7]', GeoPoint::class))
         ->toThrow(SerializationException::class);
+})->group('serializationobject012');
+
+test('a tuple declared inline in a property keeps its order and round trips', function (): void {
+    /** @var Letter $letter */
+    $letter = ObjectSerializer::deserialize('{"kind":"letter","route":["depot",3]}', Letter::class);
+
+    expect($letter->route?->toArray())->toBe(['depot', 3]);
+    expect(ObjectSerializer::serialize($letter))->toContain('"route":["depot",3]');
 })->group('serializationobject012');
 
 // -- content cookie bytes --

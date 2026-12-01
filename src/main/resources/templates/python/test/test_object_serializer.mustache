@@ -316,6 +316,14 @@ class TestDeserializationErrorWrapping:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize(wire, 'GeoPoint')
 
+    @pytest.mark.bhv("serializationobject012")
+    def test_a_tuple_declared_inline_in_a_property_keeps_its_order_and_round_trips(self) -> None:
+        serializer = ObjectSerializer()
+        letter = serializer.deserialize('{"kind":"letter","route":["depot",3]}', 'Letter')
+        assert letter.route[0] == 'depot'
+        assert letter.route[1] == 3
+        assert '"route":["depot",3]' in serializer.serialize(letter)
+
 
 class TestStrictFloatAcceptsIntegralWireValue:
     """A `format: double`/`float` field decodes an integral JSON number.

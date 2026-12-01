@@ -29,6 +29,7 @@ export * from "./freeform.js";
 export * from "./geo-point.js";
 export * from "./ledger.js";
 export * from "./letter.js";
+export * from "./letter-route.js";
 export * from "./medication.js";
 export * from "./member-not-found.js";
 export * from "./memo.js";

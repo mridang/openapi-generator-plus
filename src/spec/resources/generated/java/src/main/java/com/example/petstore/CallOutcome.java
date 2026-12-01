@@ -9,6 +9,7 @@
 package com.example.petstore;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.time.Duration;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -18,9 +19,13 @@ import javax.annotation.Nullable;
  * @param statusCode the HTTP status code, or 0 when no response arrived
  * @param headers the lower-cased response headers, or {@code null} when no response arrived
  * @param error the very error the caller receives, or {@code null} on success
+ * @param duration the time from the start of the call to its end, on the client's clock
  */
 public record CallOutcome(
-    int statusCode, @Nullable Map<String, String> headers, @Nullable Throwable error) {
+    int statusCode,
+    @Nullable Map<String, String> headers,
+    @Nullable Throwable error,
+    Duration duration) {
 
   /** Creates an outcome with defensively copied headers. */
   @SuppressFBWarnings(

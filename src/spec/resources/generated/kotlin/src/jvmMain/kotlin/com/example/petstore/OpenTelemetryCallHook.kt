@@ -86,7 +86,6 @@ class OpenTelemetryCallHook private constructor(
                 .setAttribute(SERVER_ADDRESS, info.serverAddress)
                 .startSpan()
         propagator.inject(parent.with(span), headers) { carrier, key, value -> carrier?.put(key, value) }
-        val began = info.clock.markNow()
         return CallObserver { outcome ->
             val attributes = attributesOf(info, outcome)
             span.setAllAttributes(attributes)
@@ -94,7 +93,7 @@ class OpenTelemetryCallHook private constructor(
                 span.setStatus(StatusCode.ERROR)
             }
             requestCount.add(1, attributes)
-            requestDuration.record(began.elapsedNow().inWholeNanoseconds / NANOS_PER_SECOND, attributes)
+            requestDuration.record(outcome.duration.toNanos() / NANOS_PER_SECOND, attributes)
             span.end()
         }
     }

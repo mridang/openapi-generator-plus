@@ -14,18 +14,16 @@ require 'opentelemetry-metrics-api'
 # A call hook that records one span, one request count and one duration per
 # call. It needs the opentelemetry-api and opentelemetry-metrics-api gems, and
 # does nothing until you configure an OpenTelemetry SDK or pass providers. The
-# duration is read on +clock+, the same clock the client is given, so it follows
-# a fake clock in tests.
+# duration is the +duration+ of the call outcome, measured on the client's clock,
+# so it follows a fake clock in tests.
 class TelemetryCallHook
   # Ends the span and records the count and the duration of one call.
   class Observer
-    def initialize(span, attributes, count, duration, clock, started)
+    def initialize(span, attributes, count, duration)
       @span = span
       @attributes = attributes
       @count = count
       @duration = duration
-      @clock = clock
-      @started = started
     end
 
     def finish(outcome)
@@ -37,7 +35,7 @@ class TelemetryCallHook
       @span.status = OpenTelemetry::Trace::Status.error(failure) if failure
       @span.finish
       @count.add(1, attributes: attributes)
-      @duration.record(@clock.monotonic - @started, attributes: attributes)
+      @duration.record(outcome.duration.to_seconds.to_f, attributes: attributes)
     end
 
     private
@@ -56,9 +54,7 @@ class TelemetryCallHook
     end
   end
 
-  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider,
-                 clock: ::Petstore::Client::SystemClock.new)
-    @clock = clock
+  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider)
     @tracer = tracer_provider.tracer('petstore_client', ::Petstore::Client::VERSION)
     meter = meter_provider.meter('petstore_client', version: ::Petstore::Client::VERSION)
     @count = meter.create_counter('http.client.request.count', unit: '{request}')
@@ -73,7 +69,7 @@ class TelemetryCallHook
     }
     span = @tracer.start_span(info.operation_id, kind: :client, attributes: attributes)
     OpenTelemetry.propagation.inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
-    Observer.new(span, attributes, @count, @duration, @clock, @clock.monotonic)
+    Observer.new(span, attributes, @count, @duration)
   end
 end
 
@@ -88,12 +84,15 @@ class RecipeApi < Petstore::Client::Api::BaseApi
   end
 end
 
-# Answers each request from the block and keeps the headers it was sent.
+# Answers each request from the block and keeps the headers it was sent. It
+# carries +clock+, the clock the client was built with, which the call outcome's
+# duration is measured on.
 class RecipeClient
-  attr_reader :sent
+  attr_reader :sent, :clock
 
-  def initialize(&answer)
+  def initialize(clock: Petstore::Client::SystemClock.new, &answer)
     @answer = answer
+    @clock = clock
     @sent = [] # : Array[Hash[String, String]]
   end
 
@@ -148,15 +147,14 @@ end
 class RecipeTelemetry
   attr_reader :hook, :span_exporter, :metric_exporter, :tracer_provider
 
-  def initialize(tracer_provider: nil, clock: Petstore::Client::SystemClock.new)
+  def initialize(tracer_provider: nil)
     @span_exporter = OpenTelemetry::SDK::Trace::Export::InMemorySpanExporter.new
     @tracer_provider = OpenTelemetry::SDK::Trace::TracerProvider.new
     @tracer_provider.add_span_processor(OpenTelemetry::SDK::Trace::Export::SimpleSpanProcessor.new(@span_exporter))
     @metric_exporter = OpenTelemetry::SDK::Metrics::Export::InMemoryMetricPullExporter.new
     @meter_provider = OpenTelemetry::SDK::Metrics::MeterProvider.new
     @meter_provider.add_metric_reader(@metric_exporter)
-    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider,
-                                  clock: clock)
+    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider)
   end
 
   def spans
@@ -323,8 +321,8 @@ describe TelemetryCallHook do
   # bhv: telemetry009
   it 'the duration histogram records one value in seconds per call with the spans attributes' do
     clock = FakeClock.new(1000.0)
-    telemetry = RecipeTelemetry.new(clock: clock)
-    client = RecipeClient.new do
+    telemetry = RecipeTelemetry.new
+    client = RecipeClient.new(clock: clock) do
       clock.advance(0.02)
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '{}', headers: { 'content-type' => 'application/json' })
     end
@@ -343,8 +341,8 @@ describe TelemetryCallHook do
   # bhv: clock001
   it 'a failed call reports the duration measured on the injected clock' do
     clock = FakeClock.new(1000.0)
-    telemetry = RecipeTelemetry.new(clock: clock)
-    client = RecipeClient.new do
+    telemetry = RecipeTelemetry.new
+    client = RecipeClient.new(clock: clock) do
       clock.advance(0.25)
       Petstore::Client::ApiHttpResponse.new(status_code: 500, body: '{}', headers: { 'content-type' => 'application/json' })
     end

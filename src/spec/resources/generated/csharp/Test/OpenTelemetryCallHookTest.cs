@@ -29,7 +29,8 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         "GET",
         "/items/{id}",
         "http://example.com/items/7",
-        "example.com"
+        "example.com",
+        TimeProvider.System
     );
 
     private readonly List<Activity> _stopped = [];
@@ -132,7 +133,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(200, NoHeaders, null));
+        Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.Zero));
 
         Activity span = Assert.Single(_stopped);
         Assert.Equal("spec_operation", span.OperationName);
@@ -147,7 +148,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(200, NoHeaders, null));
+        Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.Zero));
 
         Activity span = Assert.Single(_stopped);
         Dictionary<string, object?> tags = TagsOf(span);
@@ -169,7 +170,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(status, NoHeaders, new ApiException("failed")));
+        Run(hook, new CallOutcome(status, NoHeaders, new ApiException("failed"), TimeSpan.Zero));
 
         Activity span = Assert.Single(_stopped);
         Assert.Equal(
@@ -205,7 +206,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(0, null, ErrorOfKind(kind)));
+        Run(hook, new CallOutcome(0, null, ErrorOfKind(kind), TimeSpan.Zero));
 
         Activity span = Assert.Single(_stopped);
         Assert.Equal(expected, TagsOf(span)["error.type"]);
@@ -218,7 +219,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(0, null, new NetworkException("down")));
+        Run(hook, new CallOutcome(0, null, new NetworkException("down"), TimeSpan.Zero));
 
         Assert.False(TagsOf(Assert.Single(_stopped)).ContainsKey("http.response.status_code"));
     }
@@ -349,7 +350,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(404, NoHeaders, new ApiException("failed")));
+        Run(hook, new CallOutcome(404, NoHeaders, new ApiException("failed"), TimeSpan.Zero));
 
         var count = Assert.Single(_measurements, m => m.Name == "http.client.request.count");
         Assert.Equal(1L, count.Value);
@@ -365,7 +366,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(200, NoHeaders, null));
+        Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.Zero));
 
         var duration = Assert.Single(_measurements, m => m.Name == "http.client.request.duration");
         Assert.Equal("s", duration.Unit);
@@ -373,18 +374,13 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.Equal(TagsOf(Assert.Single(_stopped)), duration.Tags);
     }
 
-    [Fact(
-        DisplayName = "the duration is the time the injected clock advanced between the start and the end of the call"
-    )]
+    [Fact(DisplayName = "the duration histogram records the duration of the outcome in seconds")]
     [Trait("bhv", "clock001")]
-    public void TheDurationIsTheTimeTheInjectedClockAdvancedBetweenTheStartAndTheEndOfTheCall()
+    public void TheDurationHistogramRecordsTheDurationOfTheOutcomeInSeconds()
     {
-        var time = new FakeTimeProvider();
-        using var hook = new OpenTelemetryCallHook(null, time);
+        using var hook = new OpenTelemetryCallHook();
 
-        ICallObserver? observer = hook.Start(Info, new Dictionary<string, string>());
-        time.Advance(TimeSpan.FromMilliseconds(1500));
-        observer!.Finish(new CallOutcome(200, NoHeaders, null));
+        Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.FromMilliseconds(1500)));
 
         var duration = Assert.Single(_measurements, m => m.Name == "http.client.request.duration");
         Assert.Equal(1.5, (double)duration.Value);
@@ -398,7 +394,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         using var hook = new OpenTelemetryCallHook();
 
-        Run(hook, new CallOutcome(200, NoHeaders, null));
+        Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.Zero));
 
         Activity span = Assert.Single(_stopped);
         Assert.Equal("PetstoreClient", span.Source.Name);
@@ -441,7 +437,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         using var factory = new RecordingMeterFactory();
         using var hook = new OpenTelemetryCallHook(factory);
 
-        Run(hook, new CallOutcome(200, NoHeaders, null));
+        Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.Zero));
 
         Meter meter = Assert.Single(factory.Created);
         Assert.Equal("PetstoreClient", meter.Name);

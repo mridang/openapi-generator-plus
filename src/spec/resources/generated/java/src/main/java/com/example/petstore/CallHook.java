@@ -44,14 +44,24 @@ public interface CallHook {
     final CallHook[] copy = hooks.clone();
     return (info, headers) -> {
       final java.util.ArrayList<CallObserver> started = new java.util.ArrayList<>();
+      /* D232: the clock is read right after each hook's start returns, so the time a start
+       * takes is never part of the duration. When the chain's start returns, begun is the
+       * reading taken after the last hook started. */
+      long begun = 0L;
       for (CallHook hook : copy) {
         final CallObserver observer;
         try {
           observer = hook.start(info, headers);
         } catch (RuntimeException | Error failure) {
-          finishAll(started, new CallOutcome(0, null, failure));
+          if (!started.isEmpty()) {
+            finishAll(
+                started,
+                new CallOutcome(
+                    0, null, failure, java.time.Duration.ofNanos(info.clock().nanoTime() - begun)));
+          }
           throw failure;
         }
+        begun = info.clock().nanoTime();
         if (observer != null) {
           started.add(observer);
         }

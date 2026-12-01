@@ -71,10 +71,12 @@ final class FileRoleNormaliser {
       while (schemaNames.hasNext()) {
         String schema = schemaNames.next();
         names.schemas.add(roleName(schema));
-        // an inline oneOf or anyOf property becomes a model named after the schema and property
+        // an inline oneOf, anyOf or prefixItems (tuple) property becomes a model named after the
+        // schema and property (D188 hoists an inline tuple into <Owner><Property>)
         for (Map.Entry<String, JsonNode> property :
             root.path("components").path("schemas").path(schema).path("properties").properties()) {
-          if (property.getValue().has("anyOf") || property.getValue().has("oneOf")) {
+          if (property.getValue().has("anyOf") || property.getValue().has("oneOf")
+              || property.getValue().has("prefixItems")) {
             names.schemas.add(roleName(schema + property.getKey()));
           }
         }

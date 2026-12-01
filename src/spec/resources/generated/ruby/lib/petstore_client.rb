@@ -112,7 +112,9 @@ require 'petstore/client/auth/oauth/oauth2_device_authorization_authenticator'
 require 'petstore/client/auth/oauth/openid_connect_authenticator'
 require 'petstore/client/petstore'
 
-# Models
+# Models: tuples first, because a model's class body names the tuples it holds.
+require 'petstore/client/models/geo_point'
+require 'petstore/client/models/letter_route'
 require 'petstore/client/models/account'
 require 'petstore/client/models/allowance'
 require 'petstore/client/models/allowance_tier'
@@ -135,7 +137,6 @@ require 'petstore/client/models/edge_cases'
 require 'petstore/client/models/employee'
 require 'petstore/client/models/error'
 require 'petstore/client/models/freeform'
-require 'petstore/client/models/geo_point'
 require 'petstore/client/models/ledger'
 require 'petstore/client/models/letter'
 require 'petstore/client/models/medication'

@@ -1096,6 +1096,34 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
+    /**
+     * A oneOf union's file names only its variants. Its property list can carry the variants' own
+     * properties, so an import that only a variant's property needs (a tuple the variant holds) is
+     * not used by the union's file.
+     *
+     * @param model the model whose imports these are
+     * @param imports the imports the model names, in order
+     * @return the imports a oneOf union uses; every import otherwise
+     */
+    @Override
+    protected List<Map<String, String>> filterModelImports(
+            final org.openapitools.codegen.CodegenModel model, final List<Map<String, String>> imports) {
+        if (model.oneOf.isEmpty()) {
+            return imports;
+        }
+        final List<Map<String, String>> kept = new ArrayList<>();
+        for (final Map<String, String> imp : imports) {
+            final String name = imp.get("classname");
+            if (name == null) {
+                continue;
+            }
+            if (model.oneOf.contains(name)) {
+                kept.add(imp);
+            }
+        }
+        return kept;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getModelImportContextKey() {

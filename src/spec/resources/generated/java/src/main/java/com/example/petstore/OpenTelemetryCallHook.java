@@ -86,7 +86,6 @@ public final class OpenTelemetryCallHook implements CallHook {
   @Override
   public CallObserver start(CallInfo info, Map<String, String> headers) {
     final Instruments in = instruments();
-    final long started = info.clock().nanoTime();
     final Span span =
         in.tracer
             .spanBuilder(info.operationId())
@@ -117,7 +116,7 @@ public final class OpenTelemetryCallHook implements CallHook {
       span.setAllAttributes(finished);
       span.end();
       in.count.add(1, finished);
-      in.duration.record((info.clock().nanoTime() - started) / 1_000_000_000.0, finished);
+      in.duration.record(outcome.duration().toNanos() / 1_000_000_000.0, finished);
     };
   }
 

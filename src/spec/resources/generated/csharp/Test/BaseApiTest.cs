@@ -270,11 +270,14 @@ public class BaseApiTest
         public Action<IDictionary<string, string>>? Edit { get; init; }
         public Exception? ThrowOnStart { get; init; }
         public Exception? ThrowOnFinish { get; init; }
+        public FakeTimeProvider? Clock { get; init; }
+        public TimeSpan StartTakes { get; init; }
 
         public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
         {
             Infos.Add(info);
             SeenHeaders.Add(new Dictionary<string, string>(headers));
+            Clock?.Advance(StartTakes);
             if (ThrowOnStart is not null)
             {
                 throw ThrowOnStart;
@@ -303,6 +306,12 @@ public class BaseApiTest
     {
         public List<Dictionary<string, string>> Sent { get; } = [];
 
+        public FakeTimeProvider? Clock { get; init; }
+
+        public TimeSpan Takes { get; init; }
+
+        public System.TimeProvider TimeProvider => Clock ?? System.TimeProvider.System;
+
         public Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
@@ -330,6 +339,7 @@ public class BaseApiTest
             {
                 int index = Sent.Count;
                 Sent.Add(new Dictionary<string, string>(current));
+                Clock?.Advance(Takes);
                 object step = script[Math.Min(index, script.Length - 1)];
                 if (step is Exception failure)
                 {
@@ -720,9 +730,21 @@ public class BaseApiTest
     [Trait("bhv", "hooks011")]
     public async Task FinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx()
     {
-        var hook = new RecordingHook();
+        var clock = new FakeTimeProvider();
 
-        _ = await Hooked(new ScriptedApiClient(200), hook).CallAsync<object>("/items/7");
+        /* The hook's start takes 100 ms of the fake clock and the send takes 250 ms:
+           the duration is the 250 ms inside the call, not the time the hook took. */
+        var hook = new RecordingHook { Clock = clock, StartTakes = TimeSpan.FromMilliseconds(100) };
+
+        _ = await Hooked(
+                new ScriptedApiClient(200)
+                {
+                    Clock = clock,
+                    Takes = TimeSpan.FromMilliseconds(250),
+                },
+                hook
+            )
+            .CallAsync<object>("/items/7");
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(200, outcome.StatusCode);
@@ -730,6 +752,7 @@ public class BaseApiTest
         Assert.Equal("application/json", outcome.Headers["content-type"]);
         Assert.DoesNotContain("X-Reply", outcome.Headers.Keys);
         Assert.Null(outcome.Error);
+        Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
     }
 
     [Fact(
@@ -740,14 +763,25 @@ public class BaseApiTest
     {
         var hook = new RecordingHook();
 
+        var clock = new FakeTimeProvider();
+
         var thrown = await Assert.ThrowsAsync<NotFoundException>(() =>
-            Hooked(new ScriptedApiClient(404), hook).CallAsync<object>("/items/7")
+            Hooked(
+                    new ScriptedApiClient(404)
+                    {
+                        Clock = clock,
+                        Takes = TimeSpan.FromMilliseconds(250),
+                    },
+                    hook
+                )
+                .CallAsync<object>("/items/7")
         );
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(404, outcome.StatusCode);
         Assert.Equal("yes", outcome.Headers!["x-reply"]);
         Assert.Same(thrown, outcome.Error);
+        Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
     }
 
     [Fact(
@@ -759,8 +793,18 @@ public class BaseApiTest
         var hook = new RecordingHook();
         var failure = new NetworkException("down");
 
+        var clock = new FakeTimeProvider();
+
         var thrown = await Assert.ThrowsAsync<NetworkException>(() =>
-            Hooked(new ScriptedApiClient(failure), hook).CallAsync<object>("/items/7")
+            Hooked(
+                    new ScriptedApiClient(failure)
+                    {
+                        Clock = clock,
+                        Takes = TimeSpan.FromMilliseconds(400),
+                    },
+                    hook
+                )
+                .CallAsync<object>("/items/7")
         );
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
@@ -768,6 +812,7 @@ public class BaseApiTest
         Assert.Null(outcome.Headers);
         Assert.Same(failure, outcome.Error);
         Assert.Same(thrown, outcome.Error);
+        Assert.Equal(TimeSpan.FromMilliseconds(400), outcome.Duration);
     }
 
     [Fact(DisplayName = "finish gets the timeout error when the end to end budget runs out")]
@@ -4215,8 +4260,9 @@ public class BaseApiTest
     public async Task StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutItsQuery()
     {
         var hook = new RecordingHook();
+        var clock = new FakeTimeProvider();
 
-        _ = await Hooked(new ScriptedApiClient(200), hook)
+        _ = await Hooked(new ScriptedApiClient(200) { Clock = clock }, hook)
             .CallAsync<object>("/items/7", new Dictionary<string, object?> { ["a"] = "1" });
 
         CallInfo info = Assert.Single(hook.Infos);
@@ -4224,6 +4270,7 @@ public class BaseApiTest
         Assert.Equal("GET", info.Method);
         Assert.Equal("/items/{id}", info.UrlTemplate);
         Assert.Equal("http://localhost/items/7", info.Url);
+        Assert.Same(clock, info.Clock);
     }
 
     [Theory(
@@ -4267,7 +4314,11 @@ public class BaseApiTest
         var hook = new RecordingHook { Edit = headers => headers["X-Custom"] = "replaced" };
         var client = new ScriptedApiClient(200);
         var auth = new TestAuthenticator(
-            headers: new Dictionary<string, string> { ["X-Custom"] = "auth-value" }
+            headers: new Dictionary<string, string>
+            {
+                ["X-Custom"] = "auth-value",
+                ["Authorization"] = "Bearer t1",
+            }
         );
         var api = new HookedApi(
             client,
@@ -4285,6 +4336,7 @@ public class BaseApiTest
         );
 
         Dictionary<string, string> seen = Assert.Single(hook.SeenHeaders);
+        Assert.Equal("Bearer t1", seen["Authorization"]);
         Assert.Equal("auth-value", seen["X-Custom"]);
         Assert.Equal("d", seen["X-Default"]);
         Assert.Equal("o", seen["X-Operation"]);

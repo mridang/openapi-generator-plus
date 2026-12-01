@@ -1,5 +1,6 @@
 # Public Node signatures allowed to name a third-party type: <signature> | <reason>
 ApiError.getTypedErrorBody<U>(clazz: ClassConstructor<U>): U | null [uses class-transformer:ClassConstructor] | ApiError.getTypedErrorBody takes class-transformer's ClassConstructor; should take the SDK's own constructor type
+CallOutcome.readonly duration: Temporal.Duration [uses temporal-spec:Temporal.Duration] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
 DefaultApiClient.static buildDispatcher(transportOptions: TransportOptions): ProxyAgent | Agent | undefined [uses undici:Agent, undici:ProxyAgent] | DefaultApiClient.buildDispatcher is a public static that returns undici's ProxyAgent or Agent; should be private or @internal
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 EdgeCases.readonly cutoff?: Temporal.PlainTime | undefined [uses temporal-spec:Temporal.PlainTime] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
