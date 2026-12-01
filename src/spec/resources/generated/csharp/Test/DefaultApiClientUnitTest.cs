@@ -8088,7 +8088,12 @@ public class DefaultApiClientUnitTest
         Assert.False(open.IsCompleted);
 
         time.Advance(TimeSpan.FromMilliseconds(1));
-        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(async () => await open);
+        try
+        {
+            _ = await open;
+            Assert.Fail("the stalled call should have timed out");
+        }
+        catch (NetworkTimeoutException) { }
     }
 
     [Fact(
