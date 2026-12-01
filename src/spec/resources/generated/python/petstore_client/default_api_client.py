@@ -78,6 +78,9 @@ _ADMITTED: contextvars.ContextVar[Optional["DefaultApiClient"]] = (
 
 _CLOSED_MESSAGE = "ApiClient has been closed and can no longer send requests"
 
+# How often the idle watchdog of a streamed body looks at the clock while a read is armed.
+_WATCHDOG_TICK_SECONDS = 0.05
+
 _DECODE_INPUT_CHUNK = 256
 """Compressed bytes fed to a decoder at a time when it has no output limit of its own."""
 
@@ -593,6 +596,7 @@ class _StreamBody:
         response: Any,
         handle: RequestHandle,
         idle_seconds: Optional[float],
+        clock: Clock,
     ) -> None:
         self._client = client
         self._response = response
@@ -601,14 +605,54 @@ class _StreamBody:
         self._aborted = False
         self._call_cancelled = False
         self._unbind: Callable[[], None] = lambda: None
+        self._clock = clock
+        self._idle_seconds = idle_seconds
+        self._armed: Optional[object] = None
+        self._idle_expired = False
+        self._done = threading.Event()
         sock = handle.socket()
         if sock is not None:
             # The call timeout stopped at the headers; from here a recv that stays
             # silent for ``idle_seconds`` raises the read timeout (None: no limit).
+            # That socket timeout is the outer safety net of the idle watchdog below.
             sock.settimeout(idle_seconds)
 
+    def _watch(self, arm: object, armed_at: float) -> None:
+        """Abort the body once the read that armed it has been silent for the idle timeout on the client clock.
+
+        The watchdog looks at the clock every tick of real time, so a test that moves a fake
+        clock ends the stall without waiting for real time. It exits when its read returns (the
+        read disarms it) or when the body ends. The socket timeout stays as the outer safety net
+        for a clock that never moves.
+        """
+        while not self._done.wait(_WATCHDOG_TICK_SECONDS):
+            if self._armed is not arm:
+                return
+            if self._clock.monotonic() - armed_at >= self._idle_seconds:
+                self._idle_expired = True
+                self._abort()
+                return
+
     def read(self, size: int = -1) -> bytes:
-        """Return at most ``size`` bytes (the rest of the body when negative); ``b''`` at the end."""
+        """Return at most ``size`` bytes (the rest of the body when negative); ``b''`` at the end.
+
+        A read arms the idle watchdog on the client clock and disarms it when it returns.
+        """
+        if self._idle_seconds is not None:
+            arm = object()
+            self._armed = arm
+            threading.Thread(
+                target=self._watch,
+                args=(arm, self._clock.monotonic()),
+                name="idle-watchdog",
+                daemon=True,
+            ).start()
+        try:
+            return self._read(size)
+        finally:
+            self._armed = None
+
+    def _read(self, size: int = -1) -> bytes:
         if self._cancelled:
             raise RuntimeError(_CLOSED_MESSAGE)
         self._check_call_cancelled()
@@ -628,6 +672,10 @@ class _StreamBody:
         except Exception as error:
             if self._cancelled:
                 raise RuntimeError(_CLOSED_MESSAGE) from error
+            if self._idle_expired:
+                raise NetworkTimeoutException(
+                    message=f"The response body was silent for {int(round(self._idle_seconds * 1000))} ms"
+                ) from error
             self._check_call_cancelled()
             if self._aborted:
                 raise ValueError("I/O operation on a closed stream") from error
@@ -669,12 +717,14 @@ class _StreamBody:
 
     def _finish(self) -> None:
         """The body ended: its connection has gone back to the pool, so nothing may touch it."""
+        self._done.set()
         self._unbind()
         self._handle.detach()
         self._client._forget(self)
 
     def _abort(self) -> None:
         """Drop the connection without draining the rest of the body."""
+        self._done.set()
         self._aborted = True
         self._unbind()
         if getattr(self._response, "connection", None) is not None:
@@ -1043,7 +1093,7 @@ class DefaultApiClient:
                     response.headers.get("content-encoding") or ""
                 ).lower()
                 self._require_decoder(response, content_encoding)
-                opened = _StreamBody(self, response, handle, idle_seconds)
+                opened = _StreamBody(self, response, handle, idle_seconds, self._clock)
                 with self._lock:
                     if self._closed:
                         raise RuntimeError(_CLOSED_MESSAGE)
