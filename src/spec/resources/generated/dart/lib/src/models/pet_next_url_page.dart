@@ -27,7 +27,7 @@ class PetNextUrlPage {
         items: json['items'] != null
             ? deserializeArray(
                 json['items'] as List,
-                (e) => Pet.fromJson(e as Map<String, dynamic>),
+                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
               )
             : null,
 

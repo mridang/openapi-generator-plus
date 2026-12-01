@@ -538,6 +538,7 @@ internal partial class ObjectSerializer
         options.Converters.Add(new LiteralStringConverter());
         options.Converters.Add(new FiniteDoubleConverter());
         options.Converters.Add(new HashSetJsonConverterFactory());
+        options.Converters.Add(new GeoPointTupleConverter());
         return options;
     }
 
@@ -1736,6 +1737,60 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
                 return comparison;
             }
         }
+    }
+}
+
+/// <summary>
+/// Reads and writes the GeoPoint tuple as a JSON array of exactly 3
+/// elements, in index order. A value that is not an array, or an array
+/// of any other length, is a <see cref="JsonException"/>.
+/// </summary>
+internal sealed class GeoPointTupleConverter : JsonConverter<(double, double, string)>
+{
+    public override (double, double, string) Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        using JsonDocument document = JsonDocument.ParseValue(ref reader);
+        JsonElement root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException(
+                $"Expected a JSON array for GeoPoint but got {root.ValueKind}."
+            );
+        }
+        if (root.GetArrayLength() != 3)
+        {
+            throw new JsonException(
+                $"Expected 3 elements for GeoPoint but got {root.GetArrayLength()}."
+            );
+        }
+        double item1 = ReadElement<double>(root[0], options);
+        double item2 = ReadElement<double>(root[1], options);
+        string item3 = ReadElement<string>(root[2], options);
+        return (item1, item2, item3);
+    }
+
+    public override void Write(
+        Utf8JsonWriter writer,
+        (double, double, string) value,
+        JsonSerializerOptions options
+    )
+    {
+        var (item1, item2, item3) = value;
+        writer.WriteStartArray();
+        JsonSerializer.Serialize(writer, item1, options);
+        JsonSerializer.Serialize(writer, item2, options);
+        JsonSerializer.Serialize(writer, item3, options);
+        writer.WriteEndArray();
+    }
+
+    /* A null element of a non-nullable type is refused by the element's own converter. */
+    private static T ReadElement<T>(JsonElement element, JsonSerializerOptions options)
+    {
+        return element.Deserialize<T>(options)!;
     }
 }
 

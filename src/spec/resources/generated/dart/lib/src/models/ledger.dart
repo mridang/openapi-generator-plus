@@ -34,7 +34,10 @@ class Ledger {
         entryId: readInt64(json['entryId']),
 
         entryIds: json['entryIds'] != null
-            ? deserializeArray(json['entryIds'] as List, (e) => readInt64(e))
+            ? deserializeArray(
+                json['entryIds'] as List,
+                (Object? e) => readInt64(e),
+              )
             : null,
       );
     } on TypeError catch (e) {

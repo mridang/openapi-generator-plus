@@ -240,6 +240,37 @@ class ObjectSerializer
                  * and rejects it, and would walk the Uuid object on encode. The
                  * canonical form is the lowercase RFC 4122 text. */
                 new UidNormalizer(),
+                /* A tuple model nested in another model is written as its JSON array and read back
+                 * through the same length-checked path as a top-level tuple. */
+                new class () implements NormalizerInterface, DenormalizerInterface {
+                    /** @return array<mixed> */
+                    public function normalize(mixed $data, ?string $format = null, array $context = []): array
+                    {
+                        \assert(is_object($data));
+
+                        return (array) ObjectSerializer::tupleToWire($data);
+                    }
+
+                    public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
+                    {
+                        return ObjectSerializer::isTupleValue($data);
+                    }
+
+                    public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
+                    {
+                        return ObjectSerializer::deserialize($data, ltrim($type, '\\'));
+                    }
+
+                    public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
+                    {
+                        return ObjectSerializer::isTupleClass(ltrim($type, '\\'));
+                    }
+
+                    public function getSupportedTypes(?string $format): array
+                    {
+                        return ['object' => false];
+                    }
+                },
                 new DsMapNormalizer(),
                 new DsSetNormalizer(),
                 new DsVectorNormalizer(),
@@ -281,6 +312,36 @@ class ObjectSerializer
     public static function unionWireValue(object $union): mixed
     {
         return self::sanitizeForSerialization($union);
+    }
+
+    /**
+     * Whether a class is a generated tuple model: a fixed-length value with fromArray(), toArray()
+     * and the ELEMENT_TYPES constant, written as a JSON array of its elements in order.
+     */
+    public static function isTupleClass(string $class): bool
+    {
+        return class_exists($class)
+            && method_exists($class, 'fromArray')
+            && method_exists($class, 'toArray')
+            && defined($class . '::ELEMENT_TYPES');
+    }
+
+    public static function isTupleValue(mixed $value): bool
+    {
+        return is_object($value) && self::isTupleClass($value::class);
+    }
+
+    /**
+     * The JSON array a tuple model is written as, each element sanitized like any other value.
+     *
+     * @internal
+     */
+    public static function tupleToWire(object $tuple): mixed
+    {
+        /** @var callable(): array<mixed> $elements */
+        $elements = [$tuple, 'toArray'];
+
+        return self::sanitizeForSerialization($elements());
     }
 
     private static function sanitizeForSerialization(mixed $data): mixed
@@ -354,6 +415,10 @@ class ObjectSerializer
             });
 
             return self::sanitizeForSerialization($items);
+        }
+
+        if (is_object($data) && self::isTupleValue($data)) {
+            return self::tupleToWire($data);
         }
 
         if (is_object($data)) {
@@ -1403,6 +1468,42 @@ class ObjectSerializer
                     return self::deserializeInternal($data, $subtype, $httpHeaders, $decoded, $path);
                 }
             }
+        }
+
+        /* A tuple model is a fixed-length JSON array (see the generated tuple class). Each element
+         * is decoded as the type the class declares for its position and then the class is built.
+         * An array of another length, a JSON object or any other shape is refused. */
+        if (self::isTupleClass($class)) {
+            $payload = !$decoded && is_string($data)
+                ? json_decode($data, true, self::JSON_DECODE_DEPTH, JSON_THROW_ON_ERROR)
+                : $data;
+            if (!is_array($payload) || !array_is_list($payload)) {
+                throw new \InvalidArgumentException("Expected a JSON array for '$class'");
+            }
+            /** @var list<string> $types */
+            $types = $class::ELEMENT_TYPES;
+            if (count($payload) !== count($types)) {
+                throw new \InvalidArgumentException(
+                    "'$class' is a JSON array of exactly " . count($types) . ' elements, got ' . count($payload)
+                );
+            }
+            $elements = [];
+            foreach ($payload as $index => $value) {
+                $type = $types[$index];
+                $nullable = str_starts_with($type, '?');
+                if ($value === null && !$nullable) {
+                    throw new \InvalidArgumentException("Null is not a valid element $index of '$class'");
+                }
+                $elements[] = self::deserializeInternal(
+                    $value,
+                    self::qualifySchemaName(ltrim($type, '?')),
+                    null,
+                    true,
+                    $path === null ? null : [...$path, $index]
+                );
+            }
+
+            return $class::fromArray($elements);
         }
 
         /* Gap AU-residual: a oneOf/anyOf composed model carries a static

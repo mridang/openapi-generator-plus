@@ -40,6 +40,8 @@ On Linux the package uses `FoundationNetworking`.
 
 Recursive models use an `@Indirect` wrapper. Model names that would shadow Swift types become `ModelError` and `ModelResult`.
 
+A `prefixItems` tuple (issue #85) is a Swift tuple, so `GeoPoint` with number, number and string items is `(Double, Double, String)`, and a property that names it is typed with that tuple. A tuple is not `Codable`, so the containing model reads and writes the property as a JSON array through `ObjectSerializer` helpers, and a JSON array of any other length is refused with a `DecodingError`. Tuples of two to eight elements are supported as property types; a tuple used as a whole response or request body, inside an array, or with more or fewer elements is not yet wired through the operation code.
+
 ## Dependencies
 
 The library target has no package dependencies. It uses Foundation only. The manifest also lists packages that are used for tests and documentation:

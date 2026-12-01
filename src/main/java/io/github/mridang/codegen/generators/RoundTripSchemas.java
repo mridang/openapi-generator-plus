@@ -92,7 +92,8 @@ public final class RoundTripSchemas {
         final List<CodegenModel> present = new ArrayList<>();
         for (final ModelMap entry : models) {
             final CodegenModel model = entry.getModel();
-            if (model != null && components.containsKey(model.name)) {
+            if (model != null && components.containsKey(model.name)
+                    && !isTuple(components.get(model.name))) {
                 classBySchema.put(model.name, model.classname);
                 present.add(model);
             }
@@ -213,7 +214,9 @@ public final class RoundTripSchemas {
             final String name = property.getKey();
             final boolean isRequired = required.contains(name);
             final Schema<?> value = resolveAlias(property.getValue());
-            if (isFile(value)) {
+            if (isFile(value) || isTuple(property.getValue())) {
+                // A tuple is not drawn: it has no JSON object form, so an optional one is left
+                // out and a required one leaves its model out (see hasRequiredFile).
                 continue;
             }
             final Map<String, Object> described;
@@ -340,6 +343,19 @@ public final class RoundTripSchemas {
         return slash < 0 ? ref : ref.substring(slash + 1);
     }
 
+    /**
+     * Whether the schema, or the component it references, is a prefixItems tuple (D188, #85). The
+     * generator's normaliser marks the rewritten schema with {@code x-generator-tuple}.
+     */
+    private boolean isTuple(@Nullable final Schema<?> schema) {
+        if (schema == null) {
+            return false;
+        }
+        final Schema<?> target = schema.get$ref() == null ? schema : component(schema.get$ref());
+        final Map<String, Object> extensions = target == null ? null : target.getExtensions();
+        return extensions != null && Boolean.TRUE.equals(extensions.get("x-generator-tuple"));
+    }
+
     private static boolean isFile(final Schema<?> schema) {
         return schema != null && "binary".equals(schema.getFormat()) && hasType(schema, "string");
     }
@@ -354,7 +370,7 @@ public final class RoundTripSchemas {
         collect(schema, properties, required, 0);
         for (final String name : required) {
             final Schema property = properties.get(name);
-            if (property != null && isFile(resolveAlias(property))) {
+            if (property != null && (isFile(resolveAlias(property)) || isTuple(property))) {
                 return true;
             }
         }

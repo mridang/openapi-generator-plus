@@ -4083,7 +4083,9 @@ const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
   ['{{classname}}', (value: unknown) => ObjectSerializer.deserializeEnum(value, RoundTripModels.{{classname}})],
 {{/isEnum}}
 {{#isObject}}
+{{^model.vendorExtensions.isTuple}}
   ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
+{{/model.vendorExtensions.isTuple}}
 {{/isObject}}
 {{#isUnion}}
 {{#hasDiscriminator}}
@@ -4115,6 +4117,13 @@ const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
 ];
 
 describe('round trip of every model', () => {
+  // bhv: serializationobject012
+  test('a tuple property decodes to its JSON array and reads back unchanged', () => {
+    const first = ObjectSerializer.deserialize({ name: 'Fido', photoUrls: [], location: [1.5, 2.25, 'north'] }, Pet) as Pet;
+    const second = ObjectSerializer.deserialize(JSON.parse(ObjectSerializer.serialize(first)), Pet) as Pet;
+    expect(second.location).toEqual([1.5, 2.25, 'north']);
+  });
+
   // bhv: serialization851
   test('a nullable property with a default that is null is written as null and reads back as null', () => {
     const decoded = ObjectSerializer.deserialize(JSON.parse('{"label":null}'), Defaults) as Defaults;

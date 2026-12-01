@@ -899,6 +899,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Gap AZ — degrade OAS 3.1 `prefixItems` tuple arrays to plain
         // array-of-Object before the rest of the pipeline inspects schemas.
         // See NormalizePrefixItemsRule for the chosen cross-language strategy.
+        // The normaliser drops prefixItems before this point, so the tuple components are taken
+        // back from the document as written (RawSpecReader.tupleComponents), then the rule runs.
+        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
+            openAPI.getComponents().getSchemas().putAll(
+                    RawSpecReader.tupleComponents(getInputSpec()));
+        }
         new NormalizePrefixItemsRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // Normalize OAS 3.1 `contentEncoding`/`contentMediaType` onto the OAS
         // 3.0 `format: byte` / `format: binary` machinery the rest of the
@@ -2633,6 +2639,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * D188 (#85): a schema rewritten by {@link NormalizePrefixItemsRule} is a tuple model.
+     * Sets {@code isTuple} and {@code tupleArity} on the model and {@code tupleIndex} on each
+     * slot, so that templates can emit a positional type and its array codec without reading
+     * the spec extension themselves. The properties keep the order of the prefixItems.
+     */
+    private static void markTuple(CodegenModel model, Schema<?> schema) {
+        final Map<String, Object> extensions = schema.getExtensions();
+        if (extensions == null || !Boolean.TRUE.equals(extensions.get(NormalizePrefixItemsRule.X_TUPLE))) {
+            return;
+        }
+        model.vendorExtensions.put("isTuple", true);
+        model.vendorExtensions.put("tupleArity", model.vars.size());
+        for (int i = 0; i < model.vars.size(); i++) {
+            model.vars.get(i).vendorExtensions.put("tupleIndex", i);
+        }
+    }
+
+    /**
      * Records whether the source schema for this model declares
      * {@code unevaluatedProperties: false} (OAS 3.1 / JSON Schema
      * 2020-12 strict-mode). The flag is consumed by
@@ -2657,6 +2681,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (built != null) {
             populateTypedAdditionalProperties(built, schema);
             markDiscriminatorDefault(name, built);
+            markTuple(built, schema);
         }
         // Record enum models so referenced-enum properties (which carry
         // isEnum == false but a complexType naming the enum) can be told apart

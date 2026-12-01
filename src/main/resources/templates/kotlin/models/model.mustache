@@ -15,6 +15,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import kotlinx.serialization.json.JsonClassDiscriminator
+import kotlinx.serialization.serializer
 
 {{#models}}
 {{#model}}
@@ -886,7 +887,12 @@ sealed interface {{classname}} {
 {{#isUnevaluatedPropertiesFalse}}
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
 {{/isUnevaluatedPropertiesFalse}}
+{{#vendorExtensions.isTuple}}
+@Serializable(with = {{classname}}.Serializer::class)
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 @Serializable
+{{/vendorExtensions.isTuple}}
 data class {{classname}}(
 {{#vars}}
   {{! One KDoc per property. The description, the singular example, the plural
@@ -1377,6 +1383,62 @@ data class {{classname}}(
       else -> value.toString()
     }
 {{/hasContentEqualsField}}
+{{#vendorExtensions.isTuple}}
+
+  /*
+   * A prefixItems tuple is a JSON array of exactly {{vendorExtensions.tupleArity}} elements, read and written in
+   * index order. Each element goes through the serializer of its declared type, looked up in the
+   * Json's own module so contextual types (dates, UUIDs, URIs, decimals) resolve as they do for a
+   * property. A short or long array is a SerializationException, never a silent truncation.
+   */
+  internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: {{classname}}) {
+      val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+        ?: throw kotlinx.serialization.SerializationException(
+          "{{classname}} can only be serialized to JSON")
+      jsonEncoder.encodeJsonElement(
+        kotlinx.serialization.json.JsonArray(
+          listOf(
+{{#vars}}
+            encodeItem<{{{dataType}}}>(jsonEncoder.json, value.{{name}}),
+{{/vars}}
+          )))
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{classname}} {
+      val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+        ?: throw kotlinx.serialization.SerializationException(
+          "{{classname}} can only be deserialized from JSON")
+      val array = jsonDecoder.decodeJsonElement() as? kotlinx.serialization.json.JsonArray
+        ?: throw kotlinx.serialization.SerializationException(
+          "{{classname}} expects a JSON array of {{vendorExtensions.tupleArity}} elements")
+      if (array.size != {{vendorExtensions.tupleArity}}) {
+        throw kotlinx.serialization.SerializationException(
+          "{{classname}} expects exactly {{vendorExtensions.tupleArity}} elements but received ${array.size}")
+      }
+      return {{classname}}(
+{{#vars}}
+        decodeItem<{{{dataType}}}>(jsonDecoder.json, array[{{vendorExtensions.tupleIndex}}]),
+{{/vars}}
+      )
+    }
+
+    private inline fun <reified T> encodeItem(
+      json: kotlinx.serialization.json.Json,
+      value: T,
+    ): kotlinx.serialization.json.JsonElement =
+      json.encodeToJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), value)
+
+    private inline fun <reified T> decodeItem(
+      json: kotlinx.serialization.json.Json,
+      element: kotlinx.serialization.json.JsonElement,
+    ): T =
+      json.decodeFromJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), element) as T
+  }
+{{/vendorExtensions.isTuple}}
 }
 {{/isDiscriminatedBase}}
 {{/anyOf}}

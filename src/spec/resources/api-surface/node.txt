@@ -839,7 +839,7 @@ Pet.readonly category?: Category | undefined
 Pet.readonly homepageUrl?: URI | undefined
 Pet.readonly id?: number | undefined
 Pet.readonly linkTemplate?: string | undefined
-Pet.readonly location?: unknown[] | undefined
+Pet.readonly location?: GeoPoint | undefined
 Pet.readonly name: string
 Pet.readonly nickname?: string | undefined
 Pet.readonly ownerEmail?: Email | undefined
@@ -1199,7 +1199,7 @@ PetWithOwner.readonly category?: Category | undefined
 PetWithOwner.readonly homepageUrl?: URI | undefined
 PetWithOwner.readonly id?: number | undefined
 PetWithOwner.readonly linkTemplate?: string | undefined
-PetWithOwner.readonly location?: unknown[] | undefined
+PetWithOwner.readonly location?: GeoPoint | undefined
 PetWithOwner.readonly name: string
 PetWithOwner.readonly nickname?: string | undefined
 PetWithOwner.readonly ownerEmail?: Email | undefined
@@ -2203,6 +2203,7 @@ type Email = string & { readonly __brand: "Email" }
 type ErrorSchemaFactory = (statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string },) => ApiError
 type ErrorSchemas = Readonly< Partial<Record<string, ErrorSchemaFactory>> >
 type FindPetsByStatusStatusEnum = (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum]
+type GeoPoint = [number, number, string]
 type GetMultiServerPetInfoServerChannel = (typeof GetMultiServerPetInfoServerChannel)[keyof typeof GetMultiServerPetInfoServerChannel]
 type GetMultiServerPetInfoServerMirrorRegion = (typeof GetMultiServerPetInfoServerMirrorRegion)[keyof typeof GetMultiServerPetInfoServerMirrorRegion]
 type GetMultiServerPetInfoServerRegionalRegion = (typeof GetMultiServerPetInfoServerRegionalRegion)[keyof typeof GetMultiServerPetInfoServerRegionalRegion]

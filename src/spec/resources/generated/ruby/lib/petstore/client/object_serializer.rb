@@ -501,7 +501,24 @@ module Petstore::Client
           visited.delete(obj_id)
         end
       else
-        if object.class.const_defined?(:ATTRIBUTE_MAP)
+        if object.class.const_defined?(:TUPLE_TYPES, false)
+          # A tuple is written as a JSON array of its elements in index order;
+          # every element goes through the same format and value rules as a
+          # property, and a nil element is written as null.
+          # @type var formats: Hash[Symbol, String]
+          formats = object.class.const_defined?(:OPENAPI_FORMATS) ? object.class::OPENAPI_FORMATS : {}
+          object.class.members.map do |member|
+            value = object.public_send(member)
+            fmt = formats[member]
+            if value.nil?
+              nil
+            elsif fmt
+              apply_format_on_serialize(value, fmt)
+            else
+              sanitize_for_serialization(value, visited)
+            end
+          end
+        elsif object.class.const_defined?(:ATTRIBUTE_MAP)
           visited ||= Set.new
           obj_id = object.object_id
           raise Errors::SerializationError, 'Circular reference detected during serialization' if visited.include?(obj_id)
@@ -611,7 +628,8 @@ module Petstore::Client
       end
       return false unless klass.is_a?(Module)
 
-      klass.const_defined?(:OPENAPI_TYPES) || klass.respond_to?(:openapi_one_of) || klass.respond_to?(:openapi_any_of)
+      klass.const_defined?(:OPENAPI_TYPES) || klass.const_defined?(:TUPLE_TYPES, false) ||
+        klass.respond_to?(:openapi_one_of) || klass.respond_to?(:openapi_any_of)
     end
 
     def self.convert_to_type(data, return_type)
@@ -733,6 +751,8 @@ module Petstore::Client
           klass.build(data)
         elsif klass.const_defined?(:OPENAPI_DISCRIMINATOR_MAPPING, false)
           klass.build_subtype(data)
+        elsif klass.const_defined?(:TUPLE_TYPES, false)
+          deserialize_tuple(data, klass)
         elsif klass.const_defined?(:OPENAPI_TYPES)
           deserialize_model(data, klass)
         elsif klass.const_defined?(:VALUES)
@@ -744,6 +764,33 @@ module Petstore::Client
           klass.new(data)
         end
       end
+    end
+
+    # Decodes a tuple model: a JSON array of exactly TUPLE_TYPES.length elements,
+    # each converted by its own wire type in index order. A shorter or longer
+    # array is refused, so the value is always a full tuple.
+    #
+    # @param data [Object] the parsed payload
+    # @param klass [Class] a Data subclass declaring TUPLE_TYPES
+    # @return [Object] an instance of klass
+    # @raise [Errors::SerializationError] if the payload is not an array of that length
+    def self.deserialize_tuple(data, klass)
+      # @type var types: Array[String]
+      types = klass::TUPLE_TYPES
+      unless data.is_a?(Array) && data.length == types.length
+        raise Errors::SerializationError,
+              "Expected a JSON array of #{types.length} elements for #{klass}, got #{data.inspect}"
+      end
+
+      # @type var formats: Hash[Symbol, String]
+      formats = klass.const_defined?(:OPENAPI_FORMATS) ? klass::OPENAPI_FORMATS : {}
+      members = klass.members
+      values = data.each_with_index.map do |value, index|
+        converted = value.nil? ? nil : convert_to_type(value, types[index])
+        fmt = formats[members[index]]
+        converted.nil? || fmt.nil? ? converted : apply_format_on_deserialize(converted, fmt)
+      end
+      klass.new(*values)
     end
 
     def self.deserialize_model(data, klass)
@@ -1072,7 +1119,7 @@ module Petstore::Client
       Base64.strict_encode64(value)
     end
 
-    private_class_method :sanitize_for_serialization, :deserialize_model
+    private_class_method :sanitize_for_serialization, :deserialize_model, :deserialize_tuple
 
     # Canonical RFC 4122 UUID textual form. Validated on both the
     # deserialize and serialize paths for any `format: uuid` property.

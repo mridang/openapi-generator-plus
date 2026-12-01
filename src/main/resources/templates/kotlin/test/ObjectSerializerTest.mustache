@@ -2125,8 +2125,32 @@ class ObjectSerializerTest {
                     "{\"name\":\"f\",\"photoUrls\":[],\"location\":[1.5,2.5,\"x\"]}",
                 )
             assertNotNull(decoded)
-            assertEquals(3, decoded!!.location!!.size)
+            assertEquals(1.5, decoded!!.location!!.item0)
+            assertEquals(2.5, decoded.location!!.item1)
+            assertEquals("x", decoded.location!!.item2)
             assertTrue(serializer.serialize(decoded).contains("\"location\":[1.5,2.5,\"x\"]"))
+        }
+
+        @Test
+        @Tag("serializationobject012")
+        @DisplayName("a GeoPoint tuple encodes as a JSON array and decodes back to an equal value")
+        fun geoPointTupleRoundTripsAsAJsonArray() {
+            val original = {{modelPackage}}.GeoPoint(1.5, 2.5, "x")
+            val text = serializer.serialize(original)
+            assertEquals("[1.5,2.5,\"x\"]", text)
+            assertEquals(original, serializer.deserialize<{{modelPackage}}.GeoPoint>(text))
+        }
+
+        @Test
+        @Tag("serializationobject012")
+        @DisplayName("a GeoPoint tuple rejects an array shorter or longer than its three items")
+        fun geoPointTupleRejectsAnArrayOfTheWrongLength() {
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<{{modelPackage}}.GeoPoint>("[1.5,2.5]")
+            }
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<{{modelPackage}}.GeoPoint>("[1.5,2.5,\"x\",true]")
+            }
         }
 
         @Test

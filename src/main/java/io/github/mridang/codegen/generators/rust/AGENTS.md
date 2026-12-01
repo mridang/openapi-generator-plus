@@ -328,6 +328,15 @@ Why: the owner's decision on #157 is an exact decimal in all twelve SDKs, read w
 A union decodes its variant from the exact JSON text (#188): the discriminated oneOf, the untagged oneOf (hand-rolled, same order and message as serde's untagged enum) and the anyOf read the text with `object_serializer::json_text` (the same raw-value newtype, or the buffered value written back) and decode each variant with `object_serializer::from_json_text`, which drops serde_json's line and column so messages match a decode from a `Value`.
 Limits: a decimal in a body decoded by the repeated-key fallback, or written by an anyOf (merged through `serde_json::Value`), passes through an `f64`, so it keeps about 17 significant digits; a `uniqueItems` set and a map of decimals use `rust_decimal`'s own serde form (a JSON string on write). Test: `serializationobject410` to `413`, `serializationparam106`.
 
+### Tuples (D188, issue #85)
+
+Rule: a `prefixItems` tuple is a native Rust tuple. The public type is a type alias such as `pub type GeoPoint = (f64, f64, String);`, one element per index in order, each element at its normal type (a nullable element is `Option<T>`, an inline enum element keeps its typed enum). serde reads and writes the alias as a JSON array. No struct is generated for a tuple.
+Why: the tuple is the language's own positional type, so callers destructure it directly, and the wire form is the array the spec describes. A named struct would hide the positions behind field names the spec does not declare.
+Arity: exact. A decode of a shorter or longer array fails inside serde (`invalid length`, or a trailing-characters error) and reaches the caller as a malformed body, `SerializationError`. Encoding writes exactly the declared elements in index order.
+Where: `models/model.mustache` (the tuple branch, which suppresses the struct branch) and `constraint_validator.mustache` (a tuple gets a no-op `Validated` impl, since it has no named positions to check).
+Limits: the opt-in constraint validator does not check the element positions of a tuple, and a tuple cannot be a `HashSet` element because its `f64` elements are not `Hash`.
+Test: `a_geo_point_tuple_round_trips_as_a_three_element_json_array` and `a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected` in `test/object_serializer_test.mustache`; `a_tuple_of_prefix_items_keeps_its_mixed_items_in_order` in `test/composed_schema_test.mustache`.
+
 ## Known limitations and out of scope
 
 Out of scope in every SDK, and the README says so (S11, closed backlog issues #53, #70, #78, #88, #90): callbacks and webhooks, XML bodies and `xml.nodeType`, Link Objects and mutual TLS. OpenAPI 3.2 and 3.1 are tracked by epics #49 and #96, and 3.2 documents load through the shared parser extension (D150).

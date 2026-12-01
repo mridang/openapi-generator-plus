@@ -141,7 +141,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     public StatusEnum? Status { get; init; }
 
     [JsonPropertyName("location")]
-    public List<object>? Location { get; init; }
+    public (double, double, string)? Location { get; init; }
 
     /// <summary>
     /// Absolute URL to the pet's public profile page
@@ -222,7 +222,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
                         other.Tags
                     )
                     && EqualityComparer<StatusEnum?>.Default.Equals(this.Status, other.Status)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    && EqualityComparer<(double, double, string)?>.Default.Equals(
                         this.Location,
                         other.Location
                     )
@@ -250,7 +250,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.PhotoUrls));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
         hash.Add(this.Status);
-        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Location));
+        hash.Add(this.Location);
         hash.Add(this.HomepageUrl);
         hash.Add(this.ThumbnailRef);
         hash.Add(this.LinkTemplate);

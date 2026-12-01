@@ -1174,3 +1174,390 @@ extension DateComponents {
             && second == nil && nanosecond == nil
     }
 }
+
+/* Tuples (D188, #85): a Swift tuple is not Codable, so a model reads and writes a tuple property
+   through these helpers. The JSON is an array of exactly N elements; any other length is refused. */
+extension ObjectSerializer {
+
+    /* Reads a JSON array of exactly 2 elements into a 2-tuple. */
+    static func decodeTuple2<K: CodingKey, A: Decodable, B: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B) {
+        var elements = try container.nestedUnkeyedContainer(forKey: key)
+        guard elements.count == 2 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: container,
+                debugDescription: "Expected an array of 2 elements, found \(elements.count ?? 0)")
+        }
+        let a = try elements.decode(A.self)
+        let b = try elements.decode(B.self)
+        return (a, b)
+    }
+
+    /* Reads an optional tuple: an absent key or a JSON null is nil. */
+    static func decodeTupleIfPresent2<K: CodingKey, A: Decodable, B: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B)? {
+        guard container.contains(key) else { return nil }
+        if try container.decodeNil(forKey: key) { return nil }
+        let value: (A, B) = try decodeTuple2(container, forKey: key)
+        return value
+    }
+
+    /* Writes a 2-tuple as a JSON array of exactly 2 elements, in index order. */
+    static func encodeTuple2<K: CodingKey, A: Encodable, B: Encodable>(
+        _ value: (A, B), into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        var elements = container.nestedUnkeyedContainer(forKey: key)
+        try elements.encode(value.0)
+        try elements.encode(value.1)
+    }
+
+    /* Writes an optional tuple; a nil value leaves the key out. */
+    static func encodeTupleIfPresent2<K: CodingKey, A: Encodable, B: Encodable>(
+        _ value: (A, B)?, into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        guard let value else { return }
+        try encodeTuple2(value, into: &container, forKey: key)
+    }
+
+    /* Reads a JSON array of exactly 3 elements into a 3-tuple. */
+    static func decodeTuple3<K: CodingKey, A: Decodable, B: Decodable, C: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C) {
+        var elements = try container.nestedUnkeyedContainer(forKey: key)
+        guard elements.count == 3 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: container,
+                debugDescription: "Expected an array of 3 elements, found \(elements.count ?? 0)")
+        }
+        let a = try elements.decode(A.self)
+        let b = try elements.decode(B.self)
+        let c = try elements.decode(C.self)
+        return (a, b, c)
+    }
+
+    /* Reads an optional tuple: an absent key or a JSON null is nil. */
+    static func decodeTupleIfPresent3<K: CodingKey, A: Decodable, B: Decodable, C: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C)? {
+        guard container.contains(key) else { return nil }
+        if try container.decodeNil(forKey: key) { return nil }
+        let value: (A, B, C) = try decodeTuple3(container, forKey: key)
+        return value
+    }
+
+    /* Writes a 3-tuple as a JSON array of exactly 3 elements, in index order. */
+    static func encodeTuple3<K: CodingKey, A: Encodable, B: Encodable, C: Encodable>(
+        _ value: (A, B, C), into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        var elements = container.nestedUnkeyedContainer(forKey: key)
+        try elements.encode(value.0)
+        try elements.encode(value.1)
+        try elements.encode(value.2)
+    }
+
+    /* Writes an optional tuple; a nil value leaves the key out. */
+    static func encodeTupleIfPresent3<K: CodingKey, A: Encodable, B: Encodable, C: Encodable>(
+        _ value: (A, B, C)?, into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        guard let value else { return }
+        try encodeTuple3(value, into: &container, forKey: key)
+    }
+
+    /* Reads a JSON array of exactly 4 elements into a 4-tuple. */
+    static func decodeTuple4<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D) {
+        var elements = try container.nestedUnkeyedContainer(forKey: key)
+        guard elements.count == 4 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: container,
+                debugDescription: "Expected an array of 4 elements, found \(elements.count ?? 0)")
+        }
+        let a = try elements.decode(A.self)
+        let b = try elements.decode(B.self)
+        let c = try elements.decode(C.self)
+        let d = try elements.decode(D.self)
+        return (a, b, c, d)
+    }
+
+    /* Reads an optional tuple: an absent key or a JSON null is nil. */
+    static func decodeTupleIfPresent4<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D)? {
+        guard container.contains(key) else { return nil }
+        if try container.decodeNil(forKey: key) { return nil }
+        let value: (A, B, C, D) = try decodeTuple4(container, forKey: key)
+        return value
+    }
+
+    /* Writes a 4-tuple as a JSON array of exactly 4 elements, in index order. */
+    static func encodeTuple4<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable>(
+        _ value: (A, B, C, D), into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        var elements = container.nestedUnkeyedContainer(forKey: key)
+        try elements.encode(value.0)
+        try elements.encode(value.1)
+        try elements.encode(value.2)
+        try elements.encode(value.3)
+    }
+
+    /* Writes an optional tuple; a nil value leaves the key out. */
+    static func encodeTupleIfPresent4<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable>(
+        _ value: (A, B, C, D)?, into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        guard let value else { return }
+        try encodeTuple4(value, into: &container, forKey: key)
+    }
+
+    /* Reads a JSON array of exactly 5 elements into a 5-tuple. */
+    static func decodeTuple5<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E) {
+        var elements = try container.nestedUnkeyedContainer(forKey: key)
+        guard elements.count == 5 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: container,
+                debugDescription: "Expected an array of 5 elements, found \(elements.count ?? 0)")
+        }
+        let a = try elements.decode(A.self)
+        let b = try elements.decode(B.self)
+        let c = try elements.decode(C.self)
+        let d = try elements.decode(D.self)
+        let e = try elements.decode(E.self)
+        return (a, b, c, d, e)
+    }
+
+    /* Reads an optional tuple: an absent key or a JSON null is nil. */
+    static func decodeTupleIfPresent5<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E)? {
+        guard container.contains(key) else { return nil }
+        if try container.decodeNil(forKey: key) { return nil }
+        let value: (A, B, C, D, E) = try decodeTuple5(container, forKey: key)
+        return value
+    }
+
+    /* Writes a 5-tuple as a JSON array of exactly 5 elements, in index order. */
+    static func encodeTuple5<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable>(
+        _ value: (A, B, C, D, E), into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        var elements = container.nestedUnkeyedContainer(forKey: key)
+        try elements.encode(value.0)
+        try elements.encode(value.1)
+        try elements.encode(value.2)
+        try elements.encode(value.3)
+        try elements.encode(value.4)
+    }
+
+    /* Writes an optional tuple; a nil value leaves the key out. */
+    static func encodeTupleIfPresent5<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable>(
+        _ value: (A, B, C, D, E)?, into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        guard let value else { return }
+        try encodeTuple5(value, into: &container, forKey: key)
+    }
+
+    /* Reads a JSON array of exactly 6 elements into a 6-tuple. */
+    static func decodeTuple6<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable, F: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E, F) {
+        var elements = try container.nestedUnkeyedContainer(forKey: key)
+        guard elements.count == 6 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: container,
+                debugDescription: "Expected an array of 6 elements, found \(elements.count ?? 0)")
+        }
+        let a = try elements.decode(A.self)
+        let b = try elements.decode(B.self)
+        let c = try elements.decode(C.self)
+        let d = try elements.decode(D.self)
+        let e = try elements.decode(E.self)
+        let f = try elements.decode(F.self)
+        return (a, b, c, d, e, f)
+    }
+
+    /* Reads an optional tuple: an absent key or a JSON null is nil. */
+    static func decodeTupleIfPresent6<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable, F: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E, F)? {
+        guard container.contains(key) else { return nil }
+        if try container.decodeNil(forKey: key) { return nil }
+        let value: (A, B, C, D, E, F) = try decodeTuple6(container, forKey: key)
+        return value
+    }
+
+    /* Writes a 6-tuple as a JSON array of exactly 6 elements, in index order. */
+    static func encodeTuple6<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable, F: Encodable>(
+        _ value: (A, B, C, D, E, F), into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        var elements = container.nestedUnkeyedContainer(forKey: key)
+        try elements.encode(value.0)
+        try elements.encode(value.1)
+        try elements.encode(value.2)
+        try elements.encode(value.3)
+        try elements.encode(value.4)
+        try elements.encode(value.5)
+    }
+
+    /* Writes an optional tuple; a nil value leaves the key out. */
+    static func encodeTupleIfPresent6<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable, F: Encodable>(
+        _ value: (A, B, C, D, E, F)?, into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        guard let value else { return }
+        try encodeTuple6(value, into: &container, forKey: key)
+    }
+
+    /* Reads a JSON array of exactly 7 elements into a 7-tuple. */
+    static func decodeTuple7<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable, F: Decodable, G: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E, F, G) {
+        var elements = try container.nestedUnkeyedContainer(forKey: key)
+        guard elements.count == 7 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: container,
+                debugDescription: "Expected an array of 7 elements, found \(elements.count ?? 0)")
+        }
+        let a = try elements.decode(A.self)
+        let b = try elements.decode(B.self)
+        let c = try elements.decode(C.self)
+        let d = try elements.decode(D.self)
+        let e = try elements.decode(E.self)
+        let f = try elements.decode(F.self)
+        let g = try elements.decode(G.self)
+        return (a, b, c, d, e, f, g)
+    }
+
+    /* Reads an optional tuple: an absent key or a JSON null is nil. */
+    static func decodeTupleIfPresent7<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable, F: Decodable, G: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E, F, G)? {
+        guard container.contains(key) else { return nil }
+        if try container.decodeNil(forKey: key) { return nil }
+        let value: (A, B, C, D, E, F, G) = try decodeTuple7(container, forKey: key)
+        return value
+    }
+
+    /* Writes a 7-tuple as a JSON array of exactly 7 elements, in index order. */
+    static func encodeTuple7<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable, F: Encodable, G: Encodable>(
+        _ value: (A, B, C, D, E, F, G), into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        var elements = container.nestedUnkeyedContainer(forKey: key)
+        try elements.encode(value.0)
+        try elements.encode(value.1)
+        try elements.encode(value.2)
+        try elements.encode(value.3)
+        try elements.encode(value.4)
+        try elements.encode(value.5)
+        try elements.encode(value.6)
+    }
+
+    /* Writes an optional tuple; a nil value leaves the key out. */
+    static func encodeTupleIfPresent7<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable, F: Encodable, G: Encodable>(
+        _ value: (A, B, C, D, E, F, G)?, into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        guard let value else { return }
+        try encodeTuple7(value, into: &container, forKey: key)
+    }
+
+    /* Reads a JSON array of exactly 8 elements into a 8-tuple. */
+    static func decodeTuple8<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable, F: Decodable, G: Decodable, H: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E, F, G, H) {
+        var elements = try container.nestedUnkeyedContainer(forKey: key)
+        guard elements.count == 8 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: container,
+                debugDescription: "Expected an array of 8 elements, found \(elements.count ?? 0)")
+        }
+        let a = try elements.decode(A.self)
+        let b = try elements.decode(B.self)
+        let c = try elements.decode(C.self)
+        let d = try elements.decode(D.self)
+        let e = try elements.decode(E.self)
+        let f = try elements.decode(F.self)
+        let g = try elements.decode(G.self)
+        let h = try elements.decode(H.self)
+        return (a, b, c, d, e, f, g, h)
+    }
+
+    /* Reads an optional tuple: an absent key or a JSON null is nil. */
+    static func decodeTupleIfPresent8<K: CodingKey, A: Decodable, B: Decodable, C: Decodable, D: Decodable, E: Decodable, F: Decodable, G: Decodable, H: Decodable>(
+        _ container: KeyedDecodingContainer<K>, forKey key: K
+    ) throws -> (A, B, C, D, E, F, G, H)? {
+        guard container.contains(key) else { return nil }
+        if try container.decodeNil(forKey: key) { return nil }
+        let value: (A, B, C, D, E, F, G, H) = try decodeTuple8(container, forKey: key)
+        return value
+    }
+
+    /* Writes a 8-tuple as a JSON array of exactly 8 elements, in index order. */
+    static func encodeTuple8<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable, F: Encodable, G: Encodable, H: Encodable>(
+        _ value: (A, B, C, D, E, F, G, H), into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        var elements = container.nestedUnkeyedContainer(forKey: key)
+        try elements.encode(value.0)
+        try elements.encode(value.1)
+        try elements.encode(value.2)
+        try elements.encode(value.3)
+        try elements.encode(value.4)
+        try elements.encode(value.5)
+        try elements.encode(value.6)
+        try elements.encode(value.7)
+    }
+
+    /* Writes an optional tuple; a nil value leaves the key out. */
+    static func encodeTupleIfPresent8<K: CodingKey, A: Encodable, B: Encodable, C: Encodable, D: Encodable, E: Encodable, F: Encodable, G: Encodable, H: Encodable>(
+        _ value: (A, B, C, D, E, F, G, H)?, into container: inout KeyedEncodingContainer<K>, forKey key: K
+    ) throws {
+        guard let value else { return }
+        try encodeTuple8(value, into: &container, forKey: key)
+    }
+}
+
+/* Equality of a tuple property: a Swift optional of a tuple is not Equatable, so the model compares through these. */
+extension ObjectSerializer {
+
+    /* Two tuples of 2 elements are equal when every element is; two nil values are equal. */
+    static func sameTuple2<A: Equatable, B: Equatable>(_ lhs: (A, B)?, _ rhs: (A, B)?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.0 == rhs.0 && lhs.1 == rhs.1
+    }
+
+    /* Two tuples of 3 elements are equal when every element is; two nil values are equal. */
+    static func sameTuple3<A: Equatable, B: Equatable, C: Equatable>(_ lhs: (A, B, C)?, _ rhs: (A, B, C)?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.0 == rhs.0 && lhs.1 == rhs.1 && lhs.2 == rhs.2
+    }
+
+    /* Two tuples of 4 elements are equal when every element is; two nil values are equal. */
+    static func sameTuple4<A: Equatable, B: Equatable, C: Equatable, D: Equatable>(_ lhs: (A, B, C, D)?, _ rhs: (A, B, C, D)?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.0 == rhs.0 && lhs.1 == rhs.1 && lhs.2 == rhs.2 && lhs.3 == rhs.3
+    }
+
+    /* Two tuples of 5 elements are equal when every element is; two nil values are equal. */
+    static func sameTuple5<A: Equatable, B: Equatable, C: Equatable, D: Equatable, E: Equatable>(_ lhs: (A, B, C, D, E)?, _ rhs: (A, B, C, D, E)?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.0 == rhs.0 && lhs.1 == rhs.1 && lhs.2 == rhs.2 && lhs.3 == rhs.3 && lhs.4 == rhs.4
+    }
+
+    /* Two tuples of 6 elements are equal when every element is; two nil values are equal. */
+    static func sameTuple6<A: Equatable, B: Equatable, C: Equatable, D: Equatable, E: Equatable, F: Equatable>(_ lhs: (A, B, C, D, E, F)?, _ rhs: (A, B, C, D, E, F)?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.0 == rhs.0 && lhs.1 == rhs.1 && lhs.2 == rhs.2 && lhs.3 == rhs.3 && lhs.4 == rhs.4 && lhs.5 == rhs.5
+    }
+
+    /* Two tuples of 7 elements are equal when every element is; two nil values are equal. */
+    static func sameTuple7<A: Equatable, B: Equatable, C: Equatable, D: Equatable, E: Equatable, F: Equatable, G: Equatable>(_ lhs: (A, B, C, D, E, F, G)?, _ rhs: (A, B, C, D, E, F, G)?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.0 == rhs.0 && lhs.1 == rhs.1 && lhs.2 == rhs.2 && lhs.3 == rhs.3 && lhs.4 == rhs.4 && lhs.5 == rhs.5 && lhs.6 == rhs.6
+    }
+
+    /* Two tuples of 8 elements are equal when every element is; two nil values are equal. */
+    static func sameTuple8<A: Equatable, B: Equatable, C: Equatable, D: Equatable, E: Equatable, F: Equatable, G: Equatable, H: Equatable>(_ lhs: (A, B, C, D, E, F, G, H)?, _ rhs: (A, B, C, D, E, F, G, H)?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.0 == rhs.0 && lhs.1 == rhs.1 && lhs.2 == rhs.2 && lhs.3 == rhs.3 && lhs.4 == rhs.4 && lhs.5 == rhs.5 && lhs.6 == rhs.6 && lhs.7 == rhs.7
+    }
+}

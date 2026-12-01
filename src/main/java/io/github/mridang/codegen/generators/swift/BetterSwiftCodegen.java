@@ -1547,6 +1547,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        markTupleProperties(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -1556,6 +1557,61 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
         }
         return result;
+    }
+
+    /**
+     * Marks each property that names a tuple model (D188, #85) so the model template reads and
+     * writes it as a JSON array through {@code ObjectSerializer}. A Swift tuple is not Codable, so
+     * the containing model cannot use its synthesised coding. The arity is read from the tuple
+     * model's own slots, which every model is known by once the list is complete. Only arities 2
+     * to 8 have helpers; a property naming any other arity keeps the ordinary mapping.
+     *
+     * <p>Sets on the property {@code tupleArity}, {@code tupleOptional} (absent or nullable, read
+     * with the IfPresent helpers) and {@code tupleSlots} (one {@code index} entry per element, for
+     * {@code hash(into:)}), and {@code hasTupleProperty} on the containing model.
+     */
+    private static void markTupleProperties(final Map<String, ModelsMap> models) {
+        final Map<String, Integer> arities = new HashMap<>();
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model != null
+                        && Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))
+                        && model.vars != null) {
+                    arities.put(model.classname, model.vars.size());
+                }
+            }
+        }
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    final Integer arity = arities.get(prop.complexType);
+                    if (arity == null || arity < 2 || arity > 8) {
+                        continue;
+                    }
+                    final List<Map<String, Object>> slots = new ArrayList<>();
+                    for (int i = 0; i < arity; i++) {
+                        final Map<String, Object> slot = new HashMap<>();
+                        slot.put("index", i);
+                        slots.add(slot);
+                    }
+                    if (prop.vendorExtensions == null) {
+                        prop.vendorExtensions = new HashMap<>();
+                    }
+                    prop.vendorExtensions.put("tupleArity", arity);
+                    prop.vendorExtensions.put("tupleOptional", !prop.required || prop.isNullable);
+                    prop.vendorExtensions.put("tupleSlots", slots);
+                    if (model.vendorExtensions == null) {
+                        model.vendorExtensions = new HashMap<>();
+                    }
+                    model.vendorExtensions.put("hasTupleProperty", true);
+                }
+            }
+        }
     }
 
     private static void realiseClassicBaseAsUnion(final CodegenModel base) {

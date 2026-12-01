@@ -37,6 +37,8 @@ The policy behind the floor is the oldest Python release that still receives sec
 
 The mapping in the table comes from `BetterPythonCodegen.java` and the aliases in the generated `_types.py` and `_duration.py`.
 
+A `prefixItems` tuple (for example `GeoPoint`, a number, a number and a string) is a native Python tuple alias, `GeoPoint = tuple[float, float, str]`, with each slot typed by its item's own mapping above. A model field that uses it is typed with the alias, so `Pet.location` holds a tuple. The JSON array is read and written by `ObjectSerializer`, which rejects an array of the wrong length with a `SerializationException`, the same error as any other malformed body. Items after the prefix are not modelled.
+
 ## Dependencies
 
 Runtime dependencies are `urllib3` (2.8 or newer, below 3), `python_dateutil` (2.8.2 or newer) and `pydantic` (2.11 or newer, below 3). The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
@@ -181,7 +183,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Testing
 
-The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from Faker (`faker` >=30.0), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from Faker (`faker` >=30.0), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left out of that loop and covered by its own GeoPoint tests, and `contains` is not applied.
 
 **Browser test.** The SDK has no browser target, so no browser test runs.
 

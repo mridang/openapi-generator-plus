@@ -53,7 +53,10 @@ class Allowance {
         step: readInt32OrNull(json['step']),
 
         codes: json['codes'] != null
-            ? deserializeArray(json['codes'] as List, (e) => e as String)
+            ? deserializeArray(
+                json['codes'] as List,
+                (Object? e) => e as String,
+              )
             : null,
         limits: (json['limits'] as Map<String, dynamic>?)?.cast<String, int>(),
         tier: json['tier'] != null
@@ -62,7 +65,8 @@ class Allowance {
         parts: json['parts'] != null
             ? deserializeArray(
                 json['parts'] as List,
-                (e) => AllowanceTier.fromJson(e as Map<String, dynamic>),
+                (Object? e) =>
+                    AllowanceTier.fromJson(e as Map<String, dynamic>),
               )
             : null,
       );

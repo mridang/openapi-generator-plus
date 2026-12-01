@@ -44,6 +44,8 @@ The floor is written once, in `composer.json`, and PHPStan is configured with `p
 
 Model properties are `readonly`.
 
+A `prefixItems` tuple (a fixed-length array whose positions have their own types) becomes a `final readonly` class with one typed property per position, in order, such as `GeoPoint` with `float` and `string` properties. The class is written and read as a JSON array of exactly as many elements as it has positions: a shorter or longer array is refused with `SerializationException`, and each element is decoded as the type of its position. PHP has no tuple type that carries names and types, so the class stands in for it, and the generated `toArray()` and `fromArray()` methods hold the wire form.
+
 ## Dependencies
 
 | Dependency | Why |

@@ -46,9 +46,8 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
     #[SerializedName('status')]
     public readonly ?PetWithOwnerStatusEnum $status;
 
-    /** @var \Ds\Vector<mixed>|null */
     #[SerializedName('location')]
-    public readonly ?\Ds\Vector $location;
+    public readonly ?\PetstoreClient\Models\GeoPoint $location;
 
     /**
      * Absolute URL to the pet's public profile page
@@ -92,7 +91,6 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
     /**
      * @param \Ds\Set<string> $photoUrls
      * @param \Ds\Vector<\PetstoreClient\Models\Tag>|null $tags
-     * @param \Ds\Vector<mixed>|null $location
      */
     public function __construct(
         string $name,
@@ -102,7 +100,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
         ?\PetstoreClient\Models\Category $category = null,
         ?\Ds\Vector $tags = null,
         ?PetWithOwnerStatusEnum $status = null,
-        ?\Ds\Vector $location = null,
+        ?\PetstoreClient\Models\GeoPoint $location = null,
         ?string $homepageUrl = null,
         ?string $thumbnailRef = null,
         ?string $linkTemplate = null,
@@ -270,10 +268,8 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
 
     /**
      * Returns a copy of this model with location replaced. This model is not changed.
-     *
-     * @param \Ds\Vector<mixed>|null $location
      */
-    public function withLocation(?\Ds\Vector $location): self
+    public function withLocation(?\PetstoreClient\Models\GeoPoint $location): self
     {
         return new self(
             name: $this->name,

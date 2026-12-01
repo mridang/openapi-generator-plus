@@ -226,6 +226,12 @@ Test: `model_doc_test`.
 ### `format: number` is BigDecimal (D83, D96)
 Rule: bare `format: number` and `decimal` map to `BigDecimal`. A typed field is parsed with `JSON.parse(decimal_class: BigDecimal)` (only `deserialize` asks for it, so OAuth and error bodies keep `Float`), written through a marked string that `serialize` replaces with the bare plain-notation number (`JSON.generate` would quote a `BigDecimal`), and an untyped or free-form number is converted back to `Float`. A `type: string` decimal uses the `decimal` entry of `OPENAPI_FORMATS`: read from a JSON string only, written as a JSON string. Test: `object_serializer_test`, ids 002, 410 to 412.
 
+### Tuples are Data values (#85, D188)
+Rule: a prefixItems tuple is a `Data.define` value whose readers are the element names the shared model gives (item titles or item0..itemN), each typed by its normal mapping. The model file declares `Name = Data.define(...)` and then reopens `class Name` to set `TUPLE_TYPES` (the element wire types, in index order) and `OPENAPI_FORMATS`. `ObjectSerializer.deserialize_tuple` reads a JSON array of exactly `TUPLE_TYPES.length` elements and raises `Errors::SerializationError` otherwise; `sanitize_for_serialization` writes the elements in index order.
+Why: Ruby has no native tuple. `Data` is immutable and named, and it takes positional or keyword arguments. `Struct` is mutable, and `Rinda::Tuple` is a distributed tuple-space type with the wrong meaning. A dry-struct would encode an object, which is the wrong wire form.
+Where: `models/model.mustache`, `models/model_rbs.mustache`, `object_serializer.mustache`, `infrastructure_rbs.mustache`.
+Test: `object_serializer_test` (the `tuple models` describe and the `TestTupleModel` stub); `Pet.location` in the prefixItems test is read with `to_h.values`.
+
 ### Forced: free-form null retention (Second parity-audit tail)
 Rule: ruby strips `null` entries nested in free-form model values, as kotlin does; node and the others differ.
 Why: reachable only through a petstore free-form fixture edge; aligning needs per-field metadata the schema does not carry.

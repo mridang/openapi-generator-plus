@@ -37,6 +37,8 @@ The module also builds for `GOOS=wasip1 GOARCH=wasm`.
 | `enum` | named string type with constants | Marshalling and unmarshalling reject values outside the enum. A `$ref` to an enum with a `default` next to it starts at that member, whether the model is built with its `New` function or decoded without the key. |
 | `oneOf`, `anyOf` | struct holding an `any` value | Has `MarshalJSON` and `UnmarshalJSON`. Variants are tried in declaration order, or chosen by the discriminator when there is one. |
 
+A `prefixItems` tuple of two to eight items is a type alias of a generic Go tuple, `tuple.Tuple2` to `tuple.Tuple8` from the public package `pkg/tuple`, so a schema with `number, number, string` items becomes `type GeoPoint = tuple.Tuple3[float64, float64, string]`, with fields `V0` to `V2`. The value is written and read as a JSON array of exactly that many elements: a shorter or longer array fails the decode with an error and writes nothing partial. A tuple of one item or of more than eight items is a generated struct with the same array encoding instead. The alias is the public name of the type, and its fields are the way in.
+
 ## Dependencies
 
 Runtime modules, from the generated `go.mod`:

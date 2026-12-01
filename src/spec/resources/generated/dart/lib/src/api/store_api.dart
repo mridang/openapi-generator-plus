@@ -780,9 +780,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
-                (e) => deserializeMap(
+                (Object? e) => deserializeMap(
                   e,
-                  (e) => Category.fromJson(e as Map<String, dynamic>),
+                  (Object? e) => Category.fromJson(e as Map<String, dynamic>),
                 ),
               )
               as List<Map<String, Category>>,
@@ -844,7 +844,8 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) =>
-          deserializeMapFromJson(body, (e) => readInt32(e)) as Map<String, int>,
+          deserializeMapFromJson(body, (Object? e) => readInt32(e))
+              as Map<String, int>,
     );
   }
 
@@ -905,7 +906,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
-                (e) => deserializeArray(e, (e) => readInt32(e)),
+                (Object? e) => deserializeArray(e, (Object? e) => readInt32(e)),
               )
               as List<List<int>>,
     );
@@ -1545,7 +1546,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
-                (e) => deserializeMap(e, (e) => Swatch.fromJson(e as String)),
+                (Object? e) => deserializeMap(
+                  e,
+                  (Object? e) => Swatch.fromJson(e as String),
+                ),
               )
               as List<Map<String, Swatch>>,
     );
@@ -1611,7 +1615,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
-                (e) => deserializeMap(e, (e) => parseDateTime(e as String)),
+                (Object? e) => deserializeMap(
+                  e,
+                  (Object? e) => parseDateTime(e as String),
+                ),
               )
               as List<Map<String, DateTime>>,
     );
@@ -1809,7 +1816,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) =>
-          deserializeArrayFromJson(body, (e) => readDecimalValue(e))
+          deserializeArrayFromJson(body, (Object? e) => readDecimalValue(e))
               as List<Decimal>,
     );
   }

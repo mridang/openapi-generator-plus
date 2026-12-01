@@ -16,6 +16,7 @@
     Hash: untyped
     Array: untyped
     Nil: untyped
+    def self.Instance: (untyped) -> untyped
   end
 
   interface _CallObserver
@@ -848,6 +849,7 @@
     def self.sanitize_for_serialization: (untyped, ?Set[Integer]) -> untyped
     def self.sort_scalar_set: (Array[untyped]) -> Array[untyped]
     def self.deserialize_model: (untyped, untyped) -> untyped
+    def self.deserialize_tuple: (untyped, untyped) -> untyped
     def self.apply_format_on_deserialize: (untyped, String?) -> untyped
     def self.apply_format_on_serialize: (untyped, String?) -> untyped
     def self.validate_uuid: (untyped) -> String

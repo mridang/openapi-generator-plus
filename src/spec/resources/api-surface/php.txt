@@ -1566,6 +1566,15 @@ PetstoreClient\Models\Freeform::public function withAdditionalProperties(Ds\Map 
 PetstoreClient\Models\Freeform::public function withLabel(?string $label): PetstoreClient\Models\Freeform
 PetstoreClient\Models\Freeform::public readonly ?string $label
 PetstoreClient\Models\Freeform::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,mixed>]
+PetstoreClient\Models\GeoPoint::public const ELEMENT_TYPES = [ 0 => 'float', 1 => 'float', 2 => 'string']
+PetstoreClient\Models\GeoPoint::public function __construct(promoted float $item0, promoted float $item1, promoted string $item2)
+PetstoreClient\Models\GeoPoint::public function equals(mixed $other): bool
+PetstoreClient\Models\GeoPoint::public function hash(): mixed
+PetstoreClient\Models\GeoPoint::public function toArray(): array [doc return list]
+PetstoreClient\Models\GeoPoint::public readonly float $item0
+PetstoreClient\Models\GeoPoint::public readonly float $item1
+PetstoreClient\Models\GeoPoint::public readonly string $item2
+PetstoreClient\Models\GeoPoint::public static function fromArray(array $data): PetstoreClient\Models\GeoPoint [doc $data: array; throws InvalidArgumentException]
 PetstoreClient\Models\Ledger::public function __construct(int $entryId, ?Ds\Vector $entryIds = NULL) [doc $entryIds: Ds\Vector<int>|null]
 PetstoreClient\Models\Ledger::public function __toString(): string
 PetstoreClient\Models\Ledger::public function equals(mixed $other): bool
@@ -1701,7 +1710,7 @@ PetstoreClient\Models\Parcel::public function isPacket(): bool
 PetstoreClient\Models\Parcel::public static function build(mixed $data): PetstoreClient\Models\Parcel
 PetstoreClient\Models\Parcel::public static function fromLetter(PetstoreClient\Models\Letter $value): PetstoreClient\Models\Parcel
 PetstoreClient\Models\Parcel::public static function fromPacket(PetstoreClient\Models\Packet $value): PetstoreClient\Models\Parcel
-PetstoreClient\Models\Pet::public function __construct(string $name, Ds\Set $photoUrls, ?int $id = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetStatusEnum $status = NULL, ?Ds\Vector $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null; $location: Ds\Vector<mixed>|null]
+PetstoreClient\Models\Pet::public function __construct(string $name, Ds\Set $photoUrls, ?int $id = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetStatusEnum $status = NULL, ?PetstoreClient\Models\GeoPoint $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\Pet::public function __toString(): string
 PetstoreClient\Models\Pet::public function equals(mixed $other): bool
 PetstoreClient\Models\Pet::public function hash(): mixed
@@ -1709,7 +1718,7 @@ PetstoreClient\Models\Pet::public function withCategory(?PetstoreClient\Models\C
 PetstoreClient\Models\Pet::public function withHomepageUrl(?string $homepageUrl): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withId(?int $id): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withLinkTemplate(?string $linkTemplate): PetstoreClient\Models\Pet
-PetstoreClient\Models\Pet::public function withLocation(?Ds\Vector $location): PetstoreClient\Models\Pet [doc $location: Ds\Vector<mixed>|null]
+PetstoreClient\Models\Pet::public function withLocation(?PetstoreClient\Models\GeoPoint $location): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withName(string $name): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withNickname(?string $nickname): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withOwnerEmail(?string $ownerEmail): PetstoreClient\Models\Pet
@@ -1718,9 +1727,9 @@ PetstoreClient\Models\Pet::public function withStatus(?PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withTags(?Ds\Vector $tags): PetstoreClient\Models\Pet [doc $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\Pet::public function withThumbnailRef(?string $thumbnailRef): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withWeightKg(?float $weightKg): PetstoreClient\Models\Pet
-PetstoreClient\Models\Pet::public readonly ?Ds\Vector $location [doc Ds\Vector<mixed>|null]
 PetstoreClient\Models\Pet::public readonly ?Ds\Vector $tags [doc Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\Pet::public readonly ?PetstoreClient\Models\Category $category
+PetstoreClient\Models\Pet::public readonly ?PetstoreClient\Models\GeoPoint $location
 PetstoreClient\Models\Pet::public readonly ?PetstoreClient\Models\PetStatusEnum $status
 PetstoreClient\Models\Pet::public readonly ?float $weightKg
 PetstoreClient\Models\Pet::public readonly ?int $id
@@ -1862,7 +1871,7 @@ PetstoreClient\Models\PetTreatment::public function isSurgery(): bool
 PetstoreClient\Models\PetTreatment::public static function build(mixed $data): PetstoreClient\Models\PetTreatment
 PetstoreClient\Models\PetTreatment::public static function fromMedication(PetstoreClient\Models\Medication $value): PetstoreClient\Models\PetTreatment
 PetstoreClient\Models\PetTreatment::public static function fromSurgery(PetstoreClient\Models\Surgery $value): PetstoreClient\Models\PetTreatment
-PetstoreClient\Models\PetWithOwner::public function __construct(string $name, Ds\Set $photoUrls, string $ownerName, ?int $id = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetWithOwnerStatusEnum $status = NULL, ?Ds\Vector $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null; $location: Ds\Vector<mixed>|null]
+PetstoreClient\Models\PetWithOwner::public function __construct(string $name, Ds\Set $photoUrls, string $ownerName, ?int $id = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetWithOwnerStatusEnum $status = NULL, ?PetstoreClient\Models\GeoPoint $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\PetWithOwner::public function __toString(): string
 PetstoreClient\Models\PetWithOwner::public function equals(mixed $other): bool
 PetstoreClient\Models\PetWithOwner::public function hash(): mixed
@@ -1870,7 +1879,7 @@ PetstoreClient\Models\PetWithOwner::public function withCategory(?PetstoreClient
 PetstoreClient\Models\PetWithOwner::public function withHomepageUrl(?string $homepageUrl): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withId(?int $id): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withLinkTemplate(?string $linkTemplate): PetstoreClient\Models\PetWithOwner
-PetstoreClient\Models\PetWithOwner::public function withLocation(?Ds\Vector $location): PetstoreClient\Models\PetWithOwner [doc $location: Ds\Vector<mixed>|null]
+PetstoreClient\Models\PetWithOwner::public function withLocation(?PetstoreClient\Models\GeoPoint $location): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withName(string $name): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withNickname(?string $nickname): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withOwnerEmail(?string $ownerEmail): PetstoreClient\Models\PetWithOwner
@@ -1880,9 +1889,9 @@ PetstoreClient\Models\PetWithOwner::public function withStatus(?PetstoreClient\M
 PetstoreClient\Models\PetWithOwner::public function withTags(?Ds\Vector $tags): PetstoreClient\Models\PetWithOwner [doc $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\PetWithOwner::public function withThumbnailRef(?string $thumbnailRef): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withWeightKg(?float $weightKg): PetstoreClient\Models\PetWithOwner
-PetstoreClient\Models\PetWithOwner::public readonly ?Ds\Vector $location [doc Ds\Vector<mixed>|null]
 PetstoreClient\Models\PetWithOwner::public readonly ?Ds\Vector $tags [doc Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\PetWithOwner::public readonly ?PetstoreClient\Models\Category $category
+PetstoreClient\Models\PetWithOwner::public readonly ?PetstoreClient\Models\GeoPoint $location
 PetstoreClient\Models\PetWithOwner::public readonly ?PetstoreClient\Models\PetWithOwnerStatusEnum $status
 PetstoreClient\Models\PetWithOwner::public readonly ?float $weightKg
 PetstoreClient\Models\PetWithOwner::public readonly ?int $id
@@ -2684,6 +2693,7 @@ final class PetstoreClient\TransportOptionsBuilder
 final readonly class PetstoreClient\Auth\OAuth\DeviceAuthorization
 final readonly class PetstoreClient\CallInfo
 final readonly class PetstoreClient\CallOutcome
+final readonly class PetstoreClient\Models\GeoPoint implements Ds\Hashable
 final readonly class PetstoreClient\WireFormat
 interface PetstoreClient\ApiClient
 interface PetstoreClient\Api\PetApiInterface

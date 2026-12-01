@@ -42,6 +42,8 @@ mod error;
 pub use error::*;
 mod freeform;
 pub use freeform::*;
+mod geo_point;
+pub use geo_point::*;
 mod ledger;
 pub use ledger::*;
 mod letter;
