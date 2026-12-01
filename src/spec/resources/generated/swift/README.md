@@ -290,6 +290,10 @@ a header of the same name. `rawQuery` appends query text after the encoded query
 operation with no parameters and no security requirement still has the struct,
 with only these four settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ## One credential per security scheme
 
 An API that declares several security schemes does not need one authenticator that

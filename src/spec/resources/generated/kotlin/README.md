@@ -269,6 +269,10 @@ val transport = TransportOptions.builder().maxRetries(0).build()
 
 `TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ## Credentials
 
 A credential you pass to an authenticator always wins. When you pass none, the

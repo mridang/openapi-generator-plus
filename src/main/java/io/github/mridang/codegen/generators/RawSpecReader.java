@@ -7,9 +7,19 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Yaml;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.Parameter;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -272,6 +282,195 @@ public final class RawSpecReader {
                 ownerSchema.getProperties().put(
                         property.getKey(), new Schema<>().$ref("#/components/schemas/" + name));
             }
+        }
+    }
+
+    /**
+     * Replaces, in the parsed document, every schema that the document as written gives as a
+     * {@code $ref} to a component's {@code $id} (OpenAPI 3.1 and 3.2). The parser resolves such a
+     * reference and inlines a copy of the schema, so the named component is lost. The copy at the
+     * same location becomes a reference to {@code #/components/schemas/<name>}. The raw tree and
+     * the parsed model are walked side by side, so a location the model does not have is skipped.
+     *
+     * @param openAPI the parsed document, changed in place
+     * @param location the path of the specification file, or null
+     * @return the number of references restored, zero when the location is null or unreadable
+     */
+    @SuppressWarnings("rawtypes")
+    public static int restoreSchemaIdReferences(
+            @Nullable final OpenAPI openAPI, @Nullable final String location) {
+        final JsonNode root = read(location);
+        if (openAPI == null || root == null) {
+            return 0;
+        }
+        final String base = OpenApi32ParserExtension.baseLocation(root, location);
+        final Map<String, String> names = new HashMap<>();
+        for (final Map.Entry<String, JsonNode> entry :
+                root.path("components").path("schemas").properties()) {
+            final JsonNode id = entry.getValue().get("$id");
+            if (id != null && id.isTextual() && !id.asText().isBlank()) {
+                names.putIfAbsent(identity(id.asText().trim(), base), entry.getKey());
+            }
+        }
+        if (names.isEmpty()) {
+            return 0;
+        }
+        final SchemaIdRestorer restorer = new SchemaIdRestorer(names, base);
+        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
+            final JsonNode rawSchemas = root.path("components").path("schemas");
+            for (final Map.Entry<String, Schema> entry :
+                    openAPI.getComponents().getSchemas().entrySet()) {
+                entry.setValue(restorer.schema(
+                        rawSchemas.get(entry.getKey()), entry.getValue()));
+            }
+        }
+        final JsonNode rawPaths = root.path("paths");
+        if (openAPI.getPaths() != null) {
+            for (final Map.Entry<String, PathItem> path : openAPI.getPaths().entrySet()) {
+                final PathItem item = path.getValue();
+                if (item == null) {
+                    continue;
+                }
+                final JsonNode rawItem = rawPaths.path(path.getKey());
+                for (final Map.Entry<PathItem.HttpMethod, Operation> operation :
+                        item.readOperationsMap().entrySet()) {
+                    restorer.operation(
+                            rawItem.path(operation.getKey().name().toLowerCase(Locale.ROOT)),
+                            operation.getValue());
+                }
+            }
+        }
+        return restorer.count;
+    }
+
+    /** The absolute form of a URI reference, resolved against the base when one is known. */
+    private static String identity(final String reference, @Nullable final String base) {
+        try {
+            final URI uri = URI.create(reference);
+            if (uri.isAbsolute() || base == null) {
+                return uri.normalize().toString();
+            }
+            return OpenApi32ParserExtension.locationUri(base).resolve(uri).normalize().toString();
+        } catch (IllegalArgumentException e) {
+            return reference;
+        }
+    }
+
+    /** Walks the raw tree and the parsed model together, restoring each {@code $id} reference. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static final class SchemaIdRestorer {
+
+        private final Map<String, String> names;
+        @Nullable private final String base;
+        int count;
+
+        SchemaIdRestorer(final Map<String, String> names, @Nullable final String base) {
+            this.names = names;
+            this.base = base;
+        }
+
+        @Nullable Schema schema(@Nullable final JsonNode raw, @Nullable final Schema model) {
+            if (raw == null || model == null || !raw.isObject()) {
+                return model;
+            }
+            final JsonNode ref = raw.get("$ref");
+            if (ref != null && ref.isTextual()) {
+                final String target = targetName(ref.asText());
+                if (target == null) {
+                    return model;
+                }
+                count++;
+                return new Schema().$ref("#/components/schemas/" + target.replace("~", "~0")
+                        .replace("/", "~1"));
+            }
+            final Map properties = model.getProperties();
+            final JsonNode rawProperties = raw.get("properties");
+            if (properties != null && rawProperties != null && rawProperties.isObject()) {
+                for (final Map.Entry<String, JsonNode> property : rawProperties.properties()) {
+                    final Schema child = (Schema) properties.get(property.getKey());
+                    if (child != null) {
+                        properties.put(property.getKey(), schema(property.getValue(), child));
+                    }
+                }
+            }
+            final JsonNode rawItems = raw.get("items");
+            if (rawItems != null && model.getItems() != null) {
+                model.setItems(schema(rawItems, model.getItems()));
+            }
+            final JsonNode rawAdditional = raw.get("additionalProperties");
+            if (rawAdditional != null && model.getAdditionalProperties() instanceof Schema) {
+                model.setAdditionalProperties(
+                        schema(rawAdditional, (Schema) model.getAdditionalProperties()));
+            }
+            list(raw.get("allOf"), model.getAllOf());
+            list(raw.get("anyOf"), model.getAnyOf());
+            list(raw.get("oneOf"), model.getOneOf());
+            return model;
+        }
+
+        private void list(@Nullable final JsonNode rawList, @Nullable final List<Schema> models) {
+            if (rawList == null || !rawList.isArray() || models == null) {
+                return;
+            }
+            for (int i = 0; i < Math.min(rawList.size(), models.size()); i++) {
+                models.set(i, schema(rawList.get(i), models.get(i)));
+            }
+        }
+
+        void operation(final JsonNode rawOperation, @Nullable final Operation operation) {
+            if (operation == null || !rawOperation.isObject()) {
+                return;
+            }
+            final JsonNode rawParameters = rawOperation.get("parameters");
+            final List<Parameter> parameters = operation.getParameters();
+            if (rawParameters != null && rawParameters.isArray() && parameters != null) {
+                for (int i = 0; i < Math.min(rawParameters.size(), parameters.size()); i++) {
+                    final Parameter parameter = parameters.get(i);
+                    final JsonNode rawParameter = rawParameters.get(i);
+                    parameter.setSchema(schema(rawParameter.get("schema"), parameter.getSchema()));
+                    content(rawParameter.get("content"), parameter.getContent());
+                }
+            }
+            final JsonNode rawBody = rawOperation.get("requestBody");
+            if (rawBody != null && operation.getRequestBody() != null) {
+                content(rawBody.get("content"), operation.getRequestBody().getContent());
+            }
+            final JsonNode rawResponses = rawOperation.get("responses");
+            if (rawResponses != null && operation.getResponses() != null) {
+                for (final Map.Entry<String, ApiResponse> response :
+                        operation.getResponses().entrySet()) {
+                    if (response.getValue() != null) {
+                        content(rawResponses.path(response.getKey()).get("content"),
+                                response.getValue().getContent());
+                    }
+                }
+            }
+        }
+
+        private void content(@Nullable final JsonNode rawContent, @Nullable final Content content) {
+            if (rawContent == null || !rawContent.isObject() || content == null) {
+                return;
+            }
+            for (final Map.Entry<String, MediaType> media : content.entrySet()) {
+                final MediaType type = media.getValue();
+                if (type != null) {
+                    type.setSchema(schema(
+                            rawContent.path(media.getKey()).get("schema"), type.getSchema()));
+                }
+            }
+        }
+
+        /** The component name a reference points at, or null when it is not a schema $id. */
+        @Nullable private String targetName(final String reference) {
+            final int hash = reference.indexOf('#');
+            if (hash >= 0 && hash < reference.length() - 1) {
+                return null;
+            }
+            final String document = hash < 0 ? reference : reference.substring(0, hash);
+            if (document.isBlank()) {
+                return null;
+            }
+            return names.get(identity(document.trim(), base));
         }
     }
 

@@ -26,6 +26,10 @@ Console.WriteLine(result);
 
 All authentication is handled via `IAuthenticator` implementations passed to the client constructor.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Bearer Token
 
 ```csharp statements

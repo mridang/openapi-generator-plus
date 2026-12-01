@@ -882,6 +882,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 : "https://spdx.org/licenses/" + identifier + ".html");
             }
         }
+        // $id references: the reader inlined a copy of each referenced component, so the named
+        // component is restored at each location the document as written references it.
+        RawSpecReader.restoreSchemaIdReferences(openAPI, getInputSpec());
         io.github.mridang.codegen.SpecPreChecks.run(openAPI, LOGGER);
         io.github.mridang.codegen.SpecPreChecks.clear(openAPI);
         new InlinePathItemReferencesRule()
@@ -929,6 +932,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<Map<String, Object>> sharedClientSchemes = schemeCredentials(openAPI);
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
+        final List<Map<String, Object>> sharedSchemeDescriptions = schemeDescriptions(openAPI);
+        additionalProperties.put("securitySchemeDescriptions", sharedSchemeDescriptions);
+        additionalProperties.put("hasSecuritySchemeDescriptions", !sharedSchemeDescriptions.isEmpty());
         additionalProperties.put("hasBasicAuth", hasBasicAuth);
         additionalProperties.put("hasBearerAuth", hasBearerAuth);
         additionalProperties.put("hasDigestAuth", hasDigestAuth);
@@ -8825,6 +8831,40 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     "className",
                     authSpec.schemeClass() + authSpec.oauthSuffix() + "Authenticator");
             out.add(scheme);
+        }
+        return out;
+    }
+
+    /**
+     * Lists every security scheme that declares a {@code description}, in component order, for the
+     * README and SKILLS sections that describe the credentials. The text is plain: HTML entities
+     * are decoded, as for the other documentation text of the document.
+     *
+     * @param spec the parsed document
+     * @return one {@code schemeId} and {@code description} entry per described scheme; empty when
+     *     no scheme declares a description
+     */
+    final List<Map<String, Object>> schemeDescriptions(final OpenAPI spec) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        if (spec == null
+                || spec.getComponents() == null
+                || spec.getComponents().getSecuritySchemes() == null) {
+            return out;
+        }
+        for (final Map.Entry<String, SecurityScheme> entry :
+                spec.getComponents().getSecuritySchemes().entrySet()) {
+            final SecurityScheme scheme = entry.getValue();
+            if (scheme == null || scheme.getDescription() == null) {
+                continue;
+            }
+            final String text = htmlUnescape(scheme.getDescription()).strip();
+            if (text.isEmpty()) {
+                continue;
+            }
+            final Map<String, Object> described = new LinkedHashMap<>();
+            described.put("schemeId", entry.getKey());
+            described.put("description", text);
+            out.add(described);
         }
         return out;
     }

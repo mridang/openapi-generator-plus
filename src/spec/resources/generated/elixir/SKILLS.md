@@ -39,6 +39,10 @@ end
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Bearer Token
 
 ```elixir file

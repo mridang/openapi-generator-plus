@@ -324,6 +324,10 @@ path only, never the query string), and the message names them:
 `GET /items/7 returned status code 404`. `NetworkException` and
 `NetworkTimeoutException` carry them too.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Credentials
 
 Each credential comes from, in order: the argument you pass or a callback (a
