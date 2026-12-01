@@ -446,4 +446,19 @@ class BetterPHPCodegenTest {
     assertTrue(property.items.dataType.endsWith("\\DefaultsModesEnum"), property.items.dataType);
     assertTrue(property.defaultValue.contains("DefaultsModesEnum::LOW"), property.defaultValue);
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "\\\\PetstoreClient\\\\Models\\\\ReadingLevel::fromString('high')", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "string", "'high'"));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "\\\\PetstoreClient\\\\Models\\\\ReadingLevel::fromInt(7)", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 1, "int", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterPHPCodegen().formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "float", "1.5"));
+  }
 }
