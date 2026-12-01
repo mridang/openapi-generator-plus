@@ -476,9 +476,9 @@ class BetterDartCodegenTest {
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterDartCodegen codegen = new BetterDartCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "const ReadingLevel.string('high')", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
+        "ReadingLevel.string('high')", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "const ReadingLevel.int(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
+        "ReadingLevel.int(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
   }
 
   @Test
