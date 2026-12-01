@@ -3119,11 +3119,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         importList.add(entry);
                     }
                 }
-                modelMap.put(importContextKey, importList);
+                final List<Map<String, String>> kept = filterModelImports(model, importList);
+                modelMap.put(importContextKey, kept);
                 final String hasKey = "has"
                         + Character.toUpperCase(importContextKey.charAt(0))
                         + importContextKey.substring(1);
-                modelMap.put(hasKey, !importList.isEmpty());
+                modelMap.put(hasKey, !kept.isEmpty());
             }
 
             // Gap 13: Type decorator flag (Node/TypeScript @Type() decorators)
@@ -4543,6 +4544,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
     // Gap 12 — Model import context key
     // =========================================================================
+
+    /**
+     * Keeps the import context list of one model as the language needs it. The default keeps every
+     * import; a language overrides it to drop an import its file never uses.
+     *
+     * @param model the model whose imports these are
+     * @param imports the imports the model names, in order
+     * @return the imports the model's file keeps
+     */
+    protected List<Map<String, String>> filterModelImports(
+            final CodegenModel model, final List<Map<String, String>> imports) {
+        return imports;
+    }
 
     /**
      * Returns the template context key under which to store the

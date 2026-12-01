@@ -1090,17 +1090,26 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Keeps only the imports that name a variant of a oneOf union.
+     * A oneOf union with no properties of its own uses only its variants, so an import that one
+     * variant needs for its own property (a tuple it holds) is not used by the union's file.
      *
-     * @param modelMap the model whose import list is filtered in place
-     * @param variants the class names of the union's variants
+     * @param model the model whose imports these are
+     * @param imports the imports the model names, in order
+     * @return only the imports that name a variant, for such a union; every import otherwise
      */
-    @SuppressWarnings("unchecked")
-    private static void removeUnionImports(final ModelMap modelMap, final Set<String> variants) {
-        final Object imports = modelMap.get("tsImports");
-        if (imports instanceof List) {
-            ((List<Map<String, String>>) imports).removeIf(imp -> !variants.contains(imp.get("classname")));
+    @Override
+    protected List<Map<String, String>> filterModelImports(
+            final org.openapitools.codegen.CodegenModel model, final List<Map<String, String>> imports) {
+        if (model.oneOf.isEmpty() || !model.vars.isEmpty()) {
+            return imports;
         }
+        final List<Map<String, String>> kept = new ArrayList<>();
+        for (final Map<String, String> imp : imports) {
+            if (model.oneOf.contains(imp.get("classname"))) {
+                kept.add(imp);
+            }
+        }
+        return kept;
     }
 
     /** {@inheritDoc} */
@@ -2473,11 +2482,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 final CodegenModel model = modelMap.getModel();
                 if (model == null || model.vars == null) {
                     continue;
-                }
-                // A oneOf union with no properties of its own uses only its variants, so an import
-                // that one variant needs for its own property (a tuple it holds) is not used here.
-                if (!model.oneOf.isEmpty() && model.vars.isEmpty()) {
-                    removeUnionImports(modelMap, model.oneOf);
                 }
                 final boolean nestsModel = model.vars.stream().anyMatch(BetterNodeCodegen::nestsModel);
                 modelMap.put("hasTypeDecorator", model.vars.stream().anyMatch(this::needsTypeDecorator));
