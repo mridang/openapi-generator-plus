@@ -5751,7 +5751,7 @@ private class RoundTrip {
 
     @Test
     @Tag("serialization852")
-    @DisplayName("a union value inside a list, and a union default, serialise to the branch's own wire value")
+    @DisplayName("a union value in a list and a union default serialise to the branch wire value")
     fun aUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() {
         val json =
             serializer
