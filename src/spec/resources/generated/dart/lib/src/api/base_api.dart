@@ -1731,6 +1731,7 @@ class _CallRun {
           method: method,
           urlTemplate: _urlTemplate,
           target: target,
+          clock: _clock,
         ),
         headers,
       );
@@ -1751,7 +1752,7 @@ class _CallRun {
 
   /// Time since the hook started the call, on the client's clock: the duration
   /// the observer is given in its [CallOutcome]. Zero before the hook started.
-  Duration _elapsed() {
+  Duration _duration() {
     final started = _startedAt;
     return started == null ? Duration.zero : _clock.elapsed() - started;
   }
@@ -1779,7 +1780,7 @@ class _CallRun {
         statusCode: status,
         headers: _lowerCased(headers),
         error: null,
-        elapsed: _elapsed(),
+        duration: _duration(),
       ),
     );
     return result;
@@ -1806,7 +1807,7 @@ class _CallRun {
         statusCode: error.statusCode,
         headers: _lowerCasedOrNull(error.responseHeaders),
         error: error,
-        elapsed: _elapsed(),
+        duration: _duration(),
       );
     }
     if (error is SerializationException) {
@@ -1814,14 +1815,14 @@ class _CallRun {
         statusCode: error.statusCode ?? 0,
         headers: _lowerCasedOrNull(error.responseHeaders),
         error: error,
-        elapsed: _elapsed(),
+        duration: _duration(),
       );
     }
     return CallOutcome(
       statusCode: 0,
       headers: null,
       error: error,
-      elapsed: _elapsed(),
+      duration: _duration(),
     );
   }
 

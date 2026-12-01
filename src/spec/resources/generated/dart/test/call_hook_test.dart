@@ -41,6 +41,7 @@ CallInfo _info() => CallInfo.of(
   method: 'get',
   urlTemplate: '/items',
   target: 'https://api.example.com/items',
+  clock: const SystemClock(),
 );
 
 void main() {

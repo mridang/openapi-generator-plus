@@ -306,6 +306,7 @@ class _Setup {
         method: 'GET',
         urlTemplate: '/items/{id}',
         target: 'https://api.example.com/items/7',
+        clock: clock ?? const SystemClock(),
       ),
       <String, String>{},
     );

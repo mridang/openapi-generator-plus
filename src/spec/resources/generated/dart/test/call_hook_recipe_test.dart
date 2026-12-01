@@ -99,7 +99,7 @@ class _SpanObserver implements CallObserver {
     _span.setAttributes(attributes);
     _span.end();
     _hook.onRequest?.call(attributes);
-    _hook.onDuration?.call(outcome.elapsed.inMicroseconds / 1e6, attributes);
+    _hook.onDuration?.call(outcome.duration.inMicroseconds / 1e6, attributes);
   }
 
   static String? _errorType(CallOutcome outcome) {
@@ -512,6 +512,7 @@ class _Setup {
         method: 'GET',
         urlTemplate: '/items/{id}',
         target: 'https://api.example.com/items/7',
+        clock: clock ?? const SystemClock(),
       ),
       <String, String>{},
     );
