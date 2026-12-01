@@ -188,6 +188,46 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
+  /// Exports every order as a JSON text sequence
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func exportOrdersSequenceStream(
+    options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> JsonLinesStream<Order> {
+
+    let path = "/store/orders/sequence"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json-seq"],
+      contentType: "application/json",
+      returnType: "JsonLinesStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportOrdersSequence",
+      operationId: "exportOrdersSequence",
+      urlTemplate: "/store/orders/sequence",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForJsonLines(
+      params, streamOptions: streamOptions,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
+  }
+
   /// Read the audit trail, which needs a bearer token and an API key together
   /// One security requirement that names two schemes, so a request carries both credentials.
   ///

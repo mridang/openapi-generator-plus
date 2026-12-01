@@ -25,6 +25,7 @@ use PetstoreClient\Auth\NoAuth;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
 use PetstoreClient\Api\Options\ExportOrdersOptions;
+use PetstoreClient\Api\Options\ExportOrdersSequenceOptions;
 use PetstoreClient\Api\Options\GetAuditTrailOptions;
 use PetstoreClient\Api\Options\GetBySwatchOptions;
 use PetstoreClient\Api\Options\GetDefaultsOptions;
@@ -262,6 +263,55 @@ class StoreApi extends BaseApi implements StoreApiInterface
             securityRequirements: [],
             operationId: 'exportOrders',
             urlTemplate: '/store/orders/export',
+            itemType: \PetstoreClient\Models\Order::class,
+            streamOptions: $streamOptions,
+            cancellationToken: $options?->cancellationToken,
+        );
+
+        return $stream;
+    }
+
+    /**
+     * Exports every order as a JSON text sequence
+     * @param ExportOrdersSequenceOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
+     * @return \Generator<int, \PetstoreClient\Models\Order>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function exportOrdersSequenceStream(?ExportOrdersSequenceOptions $options = null, ?StreamOptions $streamOptions = null): \Generator
+    {
+        $path = '/store/orders/sequence';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var \Generator<int, \PetstoreClient\Models\Order> $stream */
+        $stream = $this->invokeApiForJsonLines(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json-seq'],
+            'application/json',
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [],
+            operationId: 'exportOrdersSequence',
+            urlTemplate: '/store/orders/sequence',
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,

@@ -798,6 +798,7 @@ class ClientTest {
         assertTrue("deleteOrder" in storeListed)
         assertTrue("deleteOrderWithHttpInfo" in storeListed)
         assertTrue("exportOrdersStream" in storeListed)
+        assertTrue("exportOrdersSequenceStream" in storeListed)
         assertTrue("getAuditTrail" in storeListed)
         assertTrue("getAuditTrailWithHttpInfo" in storeListed)
         assertTrue("getBySwatch" in storeListed)

@@ -246,6 +246,7 @@ export 'src/api/options/take_lock_options.dart';
 export 'src/api/options/create_account_options.dart';
 export 'src/api/options/delete_order_options.dart';
 export 'src/api/options/export_orders_options.dart';
+export 'src/api/options/export_orders_sequence_options.dart';
 export 'src/api/options/get_audit_trail_options.dart';
 export 'src/api/options/get_by_swatch_options.dart';
 export 'src/api/options/get_defaults_options.dart';

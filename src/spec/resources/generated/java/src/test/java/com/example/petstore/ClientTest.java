@@ -634,6 +634,7 @@ class ClientTest {
     assertTrue(storeListed.contains("deleteOrder"));
     assertTrue(storeListed.contains("deleteOrderWithHttpInfo"));
     assertTrue(storeListed.contains("exportOrdersStream"));
+    assertTrue(storeListed.contains("exportOrdersSequenceStream"));
     assertTrue(storeListed.contains("getAuditTrail"));
     assertTrue(storeListed.contains("getAuditTrailWithHttpInfo"));
     assertTrue(storeListed.contains("getBySwatch"));

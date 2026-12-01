@@ -2516,6 +2516,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
 
+  /store/orders/sequence:
+    get:
+      tags:
+        - store
+      summary: Exports every order as a JSON text sequence
+      operationId: exportOrdersSequence
+      security: []
+      responses:
+        '200':
+          description: One order per record
+          content:
+            application/json-seq:
+              schema:
+                $ref: '#/components/schemas/Order'
+
   /store/orders/events:
     get:
       tags:

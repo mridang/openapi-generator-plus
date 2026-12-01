@@ -32,6 +32,7 @@ import '../models/reservation_receipt.dart';
 import 'options/create_account_options.dart';
 import 'options/delete_order_options.dart';
 import 'options/export_orders_options.dart';
+import 'options/export_orders_sequence_options.dart';
 import 'options/get_audit_trail_options.dart';
 import 'options/get_by_swatch_options.dart';
 import 'options/get_defaults_options.dart';
@@ -98,6 +99,10 @@ abstract interface class StoreApiInterface {
   );
   Future<JsonLinesStream<Order>> exportOrdersStream(
     ExportOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
+  Future<JsonLinesStream<Order>> exportOrdersSequenceStream(
+    ExportOrdersSequenceOptions? options, [
     StreamOptions? streamOptions,
   ]);
   Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options);
@@ -427,6 +432,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       headerParams: headerParams,
       body: requestBody,
       accepts: ['application/x-ndjson'],
+      contentType: 'application/json',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+      streamOptions: streamOptions,
+    );
+  }
+
+  /// Exports every order as a JSON text sequence
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `streamOptions` the stream settings, or null for the defaults
+  /// Returns the open stream once the response headers arrive; close it when you stop early.
+  @override
+  Future<JsonLinesStream<Order>> exportOrdersSequenceStream(
+    ExportOrdersSequenceOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    var path = '/store/orders/sequence';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+    return invokeApiForJsonLines<Order>(
+      method: 'GET',
+      operation: 'StoreApi.exportOrdersSequence',
+      operationId: 'exportOrdersSequence',
+      urlTemplate: '/store/orders/sequence',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json-seq'],
       contentType: 'application/json',
       auth: noAuth,
       timeout: options?.timeout,

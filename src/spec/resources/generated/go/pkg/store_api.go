@@ -66,6 +66,7 @@ type StoreApiInterface interface {
 	DeleteOrder(ctx context.Context, orderId int64, callOptions ...RequestOption) error
 	DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[any], error)
 	ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
+	ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	GetBySwatch(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*Category, error)
@@ -381,6 +382,54 @@ func (a *StoreApi) ExportOrdersStream(ctx context.Context, callOptions ...Reques
 		headerParams: headerParams,
 		body:         requestBody,
 		accepts:      []string{"application/x-ndjson"},
+		contentType:  "application/json",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	}
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order])
+}
+
+// ExportOrdersSequenceStream Exports every order as a JSON text sequence
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithIdleTimeout and WithMaxEventBytes.
+//
+// The call returns once the response headers arrive: range over the stream's
+// All method to read it, and Close it when you stop early.
+//
+// GET /store/orders/sequence
+func (a *StoreApi) ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/orders/sequence"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	params := invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "exportOrdersSequence",
+		urlTemplate:  "/store/orders/sequence",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json-seq"},
 		contentType:  "application/json",
 		auth:         noAuth,
 		schemes:      []string{},

@@ -5088,9 +5088,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
 
     /**
+     * Whether a media type is a JSON text sequence (RFC 7464): {@code application/json-seq} or
+     * a structured suffix {@code +json-seq}. It streams like JSON Lines, with records instead of
+     * lines.
+     */
+    private static boolean isJsonSeqMediaType(String mt) {
+        return "application/json-seq".equals(mt) || mt.endsWith("+json-seq");
+    }
+
+    /**
      * Computes the streaming decorators of an operation from its spec signals: the 2xx
      * response media types and the request body kind. Written under non-{@code x-} names:
      * {@code streamKind} ({@code sse | jsonlines | binary | none}, the response side),
+     * {@code streamRecordSeparated} (the jsonlines kind is a JSON text sequence),
      * {@code hasStreamMethod}, {@code streamOnly} (no buffered method is generated),
      * {@code streamItemType} (the item or event schema type, null for binary),
      * {@code streamEventIsText} (the event data is the raw string), {@code hasStreamRequestBody}
@@ -5100,6 +5110,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         String kind = "none";
         boolean hasJsonSuccess = false;
         boolean hasBinarySuccess = false;
+        boolean recordSeparated = false;
         org.openapitools.codegen.CodegenProperty itemSchema = null;
         if (op.responses != null) {
             for (final org.openapitools.codegen.CodegenResponse r : op.responses) {
@@ -5117,9 +5128,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             kind = "sse";
                             itemSchema = schema;
                         }
-                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt)) {
+                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt) || isJsonSeqMediaType(mt)) {
                         if ("none".equals(kind) || "binary".equals(kind)) {
                             kind = "jsonlines";
+                            recordSeparated = isJsonSeqMediaType(mt);
                             itemSchema = schema;
                         }
                     } else if ("application/octet-stream".equals(mt)
@@ -5148,6 +5160,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "sse".equals(kind) && (itemSchema == null || (itemSchema.isString
                         && !itemSchema.isModel && !itemSchema.isEnum));
         d.put("streamKind", kind);
+        // true when the jsonlines kind is a JSON text sequence (RFC 7464): records are
+        // introduced by the RS byte 0x1E and end with LF, instead of one item per line.
+        d.put("streamRecordSeparated", "jsonlines".equals(kind) && recordSeparated);
         d.put("hasStreamMethod", !"none".equals(kind) || requestBody);
         d.put("streamOnly", streamOnly);
         d.put("streamItemType", streamOnly && itemSchema != null ? itemSchema.dataType : null);

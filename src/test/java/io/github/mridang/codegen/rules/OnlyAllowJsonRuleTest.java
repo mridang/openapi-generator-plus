@@ -112,4 +112,23 @@ class OnlyAllowJsonRuleTest extends BaseRuleTest<OnlyAllowJsonRule> {
                 .code("200", response -> response.hasContentTypes("application/vnd.api+json"))
             );
     }
+
+    @Test
+    @DisplayName("Should keep JSON text sequence and structured json-seq content types")
+    void shouldKeepJsonSeqAndStructuredJsonSeqContentTypes() {
+        OpenAPI openAPI = new OpenAPI().path("/test", new PathItem().get(new Operation()
+            .responses(new ApiResponses().addApiResponse("200", new ApiResponse()
+                .content(new Content()
+                    .addMediaType("application/json-seq", new MediaType())
+                    .addMediaType("application/geo+json-seq", new MediaType())
+                    .addMediaType("application/xml", new MediaType()))))));
+
+        rule.apply(openAPI, Map.of(), logger);
+
+        assertThat(openAPI)
+            .forOperation(HttpMethod.GET, "/test")
+            .hasResponses(responses -> responses
+                .code("200", response -> response.hasContentTypes("application/json-seq", "application/geo+json-seq"))
+            );
+    }
 }

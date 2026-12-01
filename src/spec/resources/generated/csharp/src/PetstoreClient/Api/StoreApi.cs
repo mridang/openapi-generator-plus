@@ -39,6 +39,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] ExportOrdersAccepts = ["application/x-ndjson"];
 
+    private static readonly string[] ExportOrdersSequenceAccepts = ["application/json-seq"];
+
     private static readonly string[] GetAuditTrailAccepts = ["application/json"];
 
     private static readonly string[] GetBySwatchAccepts = ["application/json"];
@@ -304,6 +306,46 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.ExportOrders",
                 operationId: "exportOrders",
                 urlTemplate: "/store/orders/export",
+                streamOptions: streamOptions,
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Exports every order as a JSON text sequence
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<JsonLinesStream<Order>> ExportOrdersSequenceStreamAsync(
+        ExportOrdersSequenceOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/orders/sequence";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForJsonLinesAsync<Order>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ExportOrdersSequenceAccepts,
+                "application/json",
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.ExportOrdersSequence",
+                operationId: "exportOrdersSequence",
+                urlTemplate: "/store/orders/sequence",
                 streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,

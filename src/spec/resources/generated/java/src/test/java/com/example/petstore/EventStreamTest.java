@@ -51,6 +51,15 @@ class EventStreamTest {
     return events;
   }
 
+  private static List<String> records(String text) {
+    try (JsonLinesStream<String> stream =
+        new JsonLinesStream<>(bytes(text), record -> record, 1024, "GET", "/items", true)) {
+      List<String> items = new ArrayList<>();
+      stream.forEachRemaining(items::add);
+      return items;
+    }
+  }
+
   private static List<String> lines(String text) {
     try (JsonLinesStream<String> stream =
         new JsonLinesStream<>(bytes(text), line -> line, 1024, "GET", "/items")) {
@@ -137,6 +146,63 @@ class EventStreamTest {
     SerializationException failure = assertThrows(SerializationException.class, stream::next);
     assertTrue(failure.getMessage().contains("Line 3"), failure.getMessage());
     assertFalse(stream.hasNext(), "the stream ended at the bad line");
+  }
+
+  @Test
+  @Tag("streaming034")
+  @DisplayName("a JSON sequence yields one decoded item per record")
+  void ajsonSequenceStreamYieldsOneDecodedItemPerRecord() {
+    assertEquals(List.of("{\"a\":1}", "{\"b\":2}"), records("\u001e{\"a\":1}\n\u001e{\"b\":2}\n"));
+  }
+
+  @Test
+  @Tag("streaming035")
+  @DisplayName("a JSON sequence record may span several lines")
+  void ajsonSequenceStreamRecordMaySpanSeveralLines() {
+    assertEquals(List.of("{\"a\":\n1}", "[2,\n3]"), records("\u001e{\"a\":\n1}\n\u001e[2,\n3]\n"));
+  }
+
+  @Test
+  @Tag("streaming036")
+  @DisplayName("an empty JSON sequence record is skipped")
+  void ajsonSequenceStreamEmptyRecordIsSkipped() {
+    assertEquals(List.of("{\"a\":1}"), records("\u001e\n\u001e{\"a\":1}\n\u001e  \n"));
+  }
+
+  @Test
+  @Tag("streaming037")
+  @DisplayName(
+      "a JSON sequence record that does not decode names its record number and ends the stream")
+  void ajsonSequenceStreamRecordThatDoesNotDecodeNamesItsRecordNumberAndEndsTheStream() {
+    JsonLinesStream<Integer> stream =
+        new JsonLinesStream<>(
+            bytes("\u001e1\n\u001e2\n\u001enope\n\u001e4\n"),
+            record -> {
+              try {
+                return Integer.parseInt(record);
+              } catch (NumberFormatException failure) {
+                throw new SerializationException("not a number", failure);
+              }
+            },
+            1024,
+            "GET",
+            "/items",
+            true);
+    assertEquals(1, stream.next());
+    assertEquals(2, stream.next());
+    SerializationException failure = assertThrows(SerializationException.class, stream::next);
+    assertTrue(failure.getMessage().contains("Record 3"), failure.getMessage());
+    assertFalse(stream.hasNext(), "the stream ended at the bad record");
+  }
+
+  @Test
+  @Tag("streaming038")
+  @DisplayName(
+      "a JSON sequence body with no record separator is a serialization error naming record 1")
+  void ajsonSequenceStreamBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne() {
+    SerializationException failure =
+        assertThrows(SerializationException.class, () -> records("{\"a\":1}\n"));
+    assertTrue(failure.getMessage().contains("Record 1"), failure.getMessage());
   }
 
   @Test

@@ -224,8 +224,12 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 {{#vendorExtensions.op.streamTyped}}{{operationId}}ItemType{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
 {{#vendorExtensions.op.streamsSse}}
                 {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
-{{/vendorExtensions.op.streamsSse}}
                 streamOptions);
+{{/vendorExtensions.op.streamsSse}}
+{{^vendorExtensions.op.streamsSse}}
+                streamOptions,
+                {{#vendorExtensions.op.streamRecordSeparated}}true{{/vendorExtensions.op.streamRecordSeparated}}{{^vendorExtensions.op.streamRecordSeparated}}false{{/vendorExtensions.op.streamRecordSeparated}});
+{{/vendorExtensions.op.streamsSse}}
     }
 {{/vendorExtensions.op.streamOnly}}
 {{^vendorExtensions.op.streamOnly}}

@@ -186,6 +186,8 @@ class OperationDecoratorTest {
         assertStream("application/x-ndjson", "Row", false, "jsonlines", true, "Row", false);
         assertStream("application/jsonl", "Row", false, "jsonlines", true, "Row", false);
         assertStream("application/jsonlines", "Row", false, "jsonlines", true, "Row", false);
+        assertStream("application/json-seq", "Row", false, "jsonlines", true, "Row", false);
+        assertStream("application/geo+json-seq", "Row", false, "jsonlines", true, "Row", false);
         assertStream("application/octet-stream", "File", false, "binary", false, null, false);
         assertStream("application/json", "Row", false, "none", false, null, false);
     }
@@ -564,6 +566,31 @@ class OperationDecoratorTest {
         p.isString = isString;
         p.isBinary = "File".equals(type);
         return new org.openapitools.codegen.CodegenMediaType(p, new java.util.LinkedHashMap<>(), new java.util.HashMap<>());
+    }
+
+    @Test
+    void aJsonTextSequenceIsARecordSeparatedJsonLinesStream() {
+        final CodegenOperation seq = bareOperation();
+        final org.openapitools.codegen.CodegenResponse r = new org.openapitools.codegen.CodegenResponse();
+        r.code = "200";
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json-seq", media("Row", false));
+        r.setContent(content);
+        seq.responses = new ArrayList<>(List.of(r));
+        ((AbstractBetterCodegen) new BetterJavaCodegen()).populateOperationDecorators(seq);
+        assertEquals(true, decorator(seq).get("streamRecordSeparated"));
+
+        final CodegenOperation lines = bareOperation();
+        final org.openapitools.codegen.CodegenResponse plain = new org.openapitools.codegen.CodegenResponse();
+        plain.code = "200";
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> linesContent =
+                new java.util.LinkedHashMap<>();
+        linesContent.put("application/x-ndjson", media("Row", false));
+        plain.setContent(linesContent);
+        lines.responses = new ArrayList<>(List.of(plain));
+        ((AbstractBetterCodegen) new BetterJavaCodegen()).populateOperationDecorators(lines);
+        assertEquals(false, decorator(lines).get("streamRecordSeparated"));
     }
 
     private static void assertStream(String mediaType, String type, boolean isString,

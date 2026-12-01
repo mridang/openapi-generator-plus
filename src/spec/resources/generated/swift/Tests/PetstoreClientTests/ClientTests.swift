@@ -2771,6 +2771,16 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
+  public func exportOrdersSequenceStream(
+    options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
+  ) async throws -> JsonLinesStream<Order> {
+    let parts: [String] = []
+    var call = "exportOrdersSequenceStream(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func getAuditTrail(options: GetAuditTrailOptions?) async throws -> ApiResponse {
     let parts: [String] = []
     var call = "getAuditTrail(" + parts.joined(separator: ",") + ")"
@@ -3484,6 +3494,7 @@ private func environmentClient(
     #expect(storeListed.contains("deleteOrder"))
     #expect(storeListed.contains("deleteOrderWithHTTPInfo"))
     #expect(storeListed.contains("exportOrdersStream"))
+    #expect(storeListed.contains("exportOrdersSequenceStream"))
     #expect(storeListed.contains("getAuditTrail"))
     #expect(storeListed.contains("getAuditTrailWithHTTPInfo"))
     #expect(storeListed.contains("getBySwatch"))

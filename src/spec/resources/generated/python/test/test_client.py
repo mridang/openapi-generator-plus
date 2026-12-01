@@ -933,6 +933,7 @@ class TestMocking:
         assert "delete_order" in store_listed
         assert "delete_order_with_http_info" in store_listed
         assert "export_orders_stream" in store_listed
+        assert "export_orders_sequence_stream" in store_listed
         assert "get_audit_trail" in store_listed
         assert "get_audit_trail_with_http_info" in store_listed
         assert "get_by_swatch" in store_listed

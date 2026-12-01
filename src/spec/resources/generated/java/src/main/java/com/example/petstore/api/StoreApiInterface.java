@@ -15,6 +15,7 @@ import com.example.petstore.StreamOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
 import com.example.petstore.api.options.DeleteOrderOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
+import com.example.petstore.api.options.ExportOrdersSequenceOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
 import com.example.petstore.api.options.GetBySwatchOptions;
 import com.example.petstore.api.options.GetDefaultsOptions;
@@ -201,6 +202,31 @@ public interface StoreApiInterface {
    */
   default JsonLinesStream<Order> exportOrdersStream(@Nullable ExportOrdersOptions options) {
     return exportOrdersStream(options, null);
+  }
+
+  /**
+   * Exports every order as a JSON text sequence
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  JsonLinesStream<Order> exportOrdersSequenceStream(
+      @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions);
+
+  /**
+   * Exports every order as a JSON text sequence
+   *
+   * <p>Convenience overload that keeps every stream setting at its default.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  default JsonLinesStream<Order> exportOrdersSequenceStream(
+      @Nullable ExportOrdersSequenceOptions options) {
+    return exportOrdersSequenceStream(options, null);
   }
 
   /**

@@ -93,6 +93,20 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
             ) ::
               PetstoreClient.JsonLinesStream.t()
 
+  @callback export_orders_sequence_stream(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
+
+  @callback export_orders_sequence_stream!(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.JsonLinesStream.t()
+
   @callback get_audit_trail(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Api.Options.GetAuditTrailOptions.t() | nil,
@@ -1117,6 +1131,117 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def export_orders_stream!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case export_orders_stream(api, options, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
+  end
+
+  defp export_orders_sequence_open(%__MODULE__{} = api, options, opts) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :cancellation_token,
+        :idle_timeout
+      ])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # A binary response is returned as a `ByteStream`, read as it arrives: the
+    # call is made as a stream.
+    call = Keyword.put(call, :stream, true)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+    path = "/store/orders/sequence"
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json-seq"],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"exportOrdersSequence", "/store/orders/sequence"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Exports every order as a JSON text sequence
+
+  The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  ## Parameters
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_event_bytes`.
+
+  ## Returns
+
+    * `{:ok, PetstoreClient.JsonLinesStream.t()}` on success.
+    * `{:error, exception}` on failure.
+  """
+  @spec export_orders_sequence_stream(
+          t(),
+          PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
+  @impl true
+  def export_orders_sequence_stream(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :cancellation_token,
+        :idle_timeout,
+        :max_event_bytes
+      ])
+
+    PetstoreClient.JsonLinesStream.open(
+      fn request_opts -> export_orders_sequence_open(api, options, request_opts) end,
+      opts,
+      decoder: fn line -> PetstoreClient.ObjectSerializer.deserialize(line, "Order") end
+    )
+  end
+
+  @doc """
+  Bang version of `export_orders_sequence_stream`. Raises on error.
+  """
+  @spec export_orders_sequence_stream!(
+          t(),
+          PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.JsonLinesStream.t()
+  @impl true
+  def export_orders_sequence_stream!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case export_orders_sequence_stream(api, options, opts) do
       {:ok, stream} -> stream
       {:error, error} -> raise error
     end
