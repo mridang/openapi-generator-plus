@@ -18,13 +18,15 @@ void main() {
           statusCode: 200,
           data: 'payload',
           rawBody: '{"value":"payload"}',
-          headers: {'content-type': 'application/json'},
+          headers: ResponseHeaders.fromMap({
+            'content-type': 'application/json',
+          }),
         );
 
         expect(result.statusCode, equals(200));
         expect(result.data, equals('payload'));
         expect(result.rawBody, equals('{"value":"payload"}'));
-        expect(result.headers, equals({'content-type': 'application/json'}));
+        expect(result.headers.get('content-type'), equals('application/json'));
       },
     );
 
@@ -33,13 +35,13 @@ void main() {
         statusCode: 204,
         data: null,
         rawBody: '',
-        headers: {},
+        headers: ResponseHeaders.fromMap({}),
       );
 
       expect(result.statusCode, equals(204));
       expect(result.data, isNull);
       expect(result.rawBody, isEmpty);
-      expect(result.headers, isEmpty);
+      expect(result.headers.names, isEmpty);
     });
 
     test(
@@ -51,7 +53,7 @@ void main() {
           statusCode: 200,
           data: data,
           rawBody: '{"id":1,"name":"example"}',
-          headers: {},
+          headers: ResponseHeaders.fromMap({}),
         );
 
         expect(result.data, equals(data));
@@ -63,41 +65,43 @@ void main() {
         statusCode: 200,
         data: 'payload',
         rawBody: '{"value":"payload"}',
-        headers: {},
+        headers: ResponseHeaders.fromMap({}),
       );
 
       expect(result.rawBody, equals('{"value":"payload"}'));
     });
 
     test(
-      'the headers of an API result are a read only copy taken when the result is built',
+      'the headers of a response are a copy taken when the response is built',
       tags: ['results006'],
       () {
-        final source = {'content-type': 'text/plain'};
+        final source = {
+          'content-type': ['text/plain'],
+        };
         final response = ApiHttpResponse(
           statusCode: 200,
           body: '',
-          headers: source,
+          headers: ResponseHeaders(source),
         );
-        source['x'] = 'y';
-        expect(response.headers.containsKey('x'), isFalse);
-        expect(() => response.headers['z'] = '1', throwsUnsupportedError);
+        source['x'] = ['y'];
+        expect(response.headers.get('x'), isNull);
       },
     );
 
     test('exposes headers', tags: ['results002'], () {
-      final source = {'content-type': 'application/json'};
+      final source = {
+        'content-type': ['application/json'],
+      };
       final result = ApiResult<String>(
         statusCode: 200,
         data: 'payload',
         rawBody: '',
-        headers: source,
+        headers: ResponseHeaders(source),
       );
 
-      source['x-added'] = 'late';
+      source['x-added'] = ['late'];
 
-      expect(result.headers, equals({'content-type': 'application/json'}));
-      expect(() => result.headers['x-other'] = 'v', throwsUnsupportedError);
+      expect(result.headers.get('x-added'), isNull);
     });
     test(
       'a result returns the payload raw body and response headers together exactly as supplied',
@@ -107,12 +111,14 @@ void main() {
           statusCode: 200,
           data: {'id': 1},
           rawBody: '{"id": 1}',
-          headers: {'Content-Type': 'application/json'},
+          headers: ResponseHeaders.fromMap({
+            'Content-Type': 'application/json',
+          }),
         );
 
         expect(result.data, equals({'id': 1}));
         expect(result.rawBody, equals('{"id": 1}'));
-        expect(result.headers, equals({'Content-Type': 'application/json'}));
+        expect(result.headers.get('Content-Type'), equals('application/json'));
       },
     );
   });

@@ -2452,12 +2452,19 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         boolean usesNumber = false;
         boolean usesBoolean = false;
         boolean usesDateTime = false;
+        boolean usesSetCookie = false;
         for (final Map<String, Object> source : declared) {
             final Map<String, Object> row = new HashMap<>(source);
             final String kind = Objects.requireNonNull((String) row.get("kind"));
+            final boolean setCookie = "set-cookie".equalsIgnoreCase(String.valueOf(row.get("wireName")));
             final String itemType;
             final String parser;
-            switch (kind) {
+            switch (setCookie ? "set-cookie" : kind) {
+                case "set-cookie":
+                    itemType = "String";
+                    parser = "";
+                    usesSetCookie = true;
+                    break;
                 case "integer":
                 case "long":
                     itemType = "int";
@@ -2485,10 +2492,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     break;
             }
             final boolean isArray = Boolean.TRUE.equals(row.get("isArray"));
-            usesSplit |= isArray;
+            usesSplit |= isArray && !setCookie;
             row.put("parser", parser);
             row.put("hasParser", !parser.isEmpty());
-            row.put("dartType", isArray ? "List<" + itemType + ">" : itemType);
+            row.put("isSetCookie", setCookie);
+            row.put("dartType", setCookie || isArray ? "List<" + itemType + ">" : itemType);
             rows.add(row);
         }
         final Map<String, Object> context = new HashMap<>();
@@ -2496,6 +2504,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("operationId", op.operationId);
         context.put("rows", rows);
         context.put("usesSplit", usesSplit);
+        context.put("usesSetCookie", usesSetCookie);
         context.put("usesInteger", usesInteger);
         context.put("usesNumber", usesNumber);
         context.put("usesBoolean", usesBoolean);

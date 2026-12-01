@@ -564,10 +564,7 @@ class BaseApi {
              * A Digest challenge the authenticator accepts is answered and the
              * request replayed once; anything else leaves the 401 as it is. */
             reauthenticated = true;
-            final challenge = _headerValue(
-              response.headers,
-              'www-authenticate',
-            );
+            final challenge = response.headers.get('www-authenticate');
             if (challenge != null && effectiveAuth.acceptChallenge(challenge)) {
               continue;
             }
@@ -615,7 +612,7 @@ class BaseApi {
             !_isTlsFailure(failure!)) {
           final delay = _retryDelay(
             retries,
-            const {},
+            ResponseHeaders.empty,
             timeSource.now(),
             jitter,
           );
@@ -680,12 +677,7 @@ class BaseApi {
       return _StreamReply(reply);
     }
     final bytes = await reply.readBounded(_streamErrorBodyLimit);
-    final contentType =
-        reply.headers.entries
-            .where((e) => e.key.toLowerCase() == 'content-type')
-            .map((e) => e.value)
-            .firstOrNull ??
-        '';
+    final contentType = reply.headers.get('content-type') ?? '';
     return ApiHttpResponse(
       statusCode: reply.statusCode,
       body: AbstractApiClient.isTextContentType(contentType)
@@ -968,16 +960,6 @@ class BaseApi {
     return target.startsWith('/') ? target : '/$target';
   }
 
-  /// The value of the response header [name], matched in any letter case, or
-  /// null when it is absent.
-  static String? _headerValue(Map<String, String> headers, String name) {
-    final values = headers.entries
-        .where((e) => e.key.toLowerCase() == name)
-        .map((e) => e.value)
-        .toList();
-    return values.isEmpty ? null : values.join(', ');
-  }
-
   /// Waits for [delay] before a retry. Overridable so a test does not have to
   /// wait for real time.
   Future<void> sleepBeforeRetry(Duration delay) => _clock.sleep(delay);
@@ -1041,7 +1023,7 @@ class BaseApi {
   /// to 8 s less up to 25% jitter.
   static Duration _retryDelay(
     int retries,
-    Map<String, String> headers,
+    ResponseHeaders headers,
     DateTime now,
     bool jitter,
   ) {
@@ -1172,12 +1154,7 @@ class BaseApi {
     T? data;
     try {
       if (returnType.isNotEmpty && response.body.isNotEmpty) {
-        final responseContentType =
-            response.headers.entries
-                .where((e) => e.key.toLowerCase() == 'content-type')
-                .map((e) => e.value)
-                .firstOrNull ??
-            '';
+        final responseContentType = response.headers.get('content-type') ?? '';
         /* Binary response handling: DefaultApiClient encodes non-text
          * response bodies as base64. When the SDK method expects bytes
          * (`List<int>` / `Uint8List`), decode the base64 back to raw
@@ -1761,7 +1738,7 @@ class _CallRun {
   /// reported and rethrown as it is.
   Future<R> observe<R>(
     Future<R> Function() body,
-    (int, Map<String, String>) Function(R result) describe,
+    (int, ResponseHeaders?) Function(R result) describe,
   ) async {
     if (_hook == null) {
       return body();
@@ -1777,7 +1754,7 @@ class _CallRun {
     _finish(
       CallOutcome(
         statusCode: status,
-        headers: _lowerCased(headers),
+        headers: headers,
         error: null,
         elapsed: _elapsed(),
       ),
@@ -1804,7 +1781,7 @@ class _CallRun {
     if (error is ApiException) {
       return CallOutcome(
         statusCode: error.statusCode,
-        headers: _lowerCasedOrNull(error.responseHeaders),
+        headers: error.responseHeaders,
         error: error,
         elapsed: _elapsed(),
       );
@@ -1812,7 +1789,7 @@ class _CallRun {
     if (error is SerializationException) {
       return CallOutcome(
         statusCode: error.statusCode ?? 0,
-        headers: _lowerCasedOrNull(error.responseHeaders),
+        headers: error.responseHeaders,
         error: error,
         elapsed: _elapsed(),
       );
@@ -1824,15 +1801,6 @@ class _CallRun {
       elapsed: _elapsed(),
     );
   }
-
-  static Map<String, String>? _lowerCasedOrNull(Map<String, String>? headers) =>
-      headers == null ? null : _lowerCased(headers);
-
-  static Map<String, String> _lowerCased(Map<String, String> headers) =>
-      Map.unmodifiable({
-        for (final entry in headers.entries)
-          entry.key.toLowerCase(): entry.value,
-      });
 }
 
 /* The credentials of every scheme one security requirement names together:

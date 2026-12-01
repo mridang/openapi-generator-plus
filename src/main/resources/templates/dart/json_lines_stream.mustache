@@ -1,6 +1,7 @@
 {{>api_info}}
 import 'dart:async';
 
+import 'api_http_response.dart';
 import 'byte_stream.dart';
 import 'errors/serialization_exception.dart';
 import 'event_stream.dart';
@@ -37,8 +38,8 @@ final class JsonLinesStream<T> extends Stream<T> {
   /// The HTTP status code of the response.
   int get statusCode => _source.statusCode;
 
-  /// The lower-cased response headers.
-  Map<String, String> get headers => _source.headers;
+  /// The response headers (see [ResponseHeaders]).
+  ResponseHeaders get headers => _source.headers;
 
   @override
   StreamSubscription<T> listen(

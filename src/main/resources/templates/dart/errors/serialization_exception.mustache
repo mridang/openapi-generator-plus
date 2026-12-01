@@ -1,4 +1,5 @@
 {{>api_info}}
+import '../api_http_response.dart';
 import '{{errorPrefixSnake}}_exception.dart';
 
 /// Exception raised when serialization or deserialization fails.
@@ -19,7 +20,7 @@ class SerializationException extends {{errorPrefix}}Exception {
   final int? statusCode;
 
   /// The headers of that response, or null.
-  final Map<String, String>? responseHeaders;
+  final ResponseHeaders? responseHeaders;
 
   /// The raw body of that response, or null.
   final String? responseBody;
@@ -53,7 +54,7 @@ class SerializationException extends {{errorPrefix}}Exception {
   /// [requestPath] is cut at the first `?` or `#`.
   SerializationException withResponse({
     required int statusCode,
-    required Map<String, String> responseHeaders,
+    required ResponseHeaders responseHeaders,
     required String responseBody,
     required String requestMethod,
     required String requestPath,

@@ -68,13 +68,13 @@ class _RecordingApiClient implements ApiClient {
       return ApiHttpResponse(
         statusCode: 200,
         body: '{"memoId":"m1"}',
-        headers: {'content-type': 'application/json'},
+        headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
       );
     }
     return ApiHttpResponse(
       statusCode: method == 'HEAD' ? 200 : 204,
       body: '',
-      headers: {},
+      headers: ResponseHeaders.fromMap({}),
     );
   }
 }
@@ -633,10 +633,9 @@ void main() {
       'typed response headers read each declared header in its type leaving absent ones empty',
       tags: ['headers501'],
       () {
-        final headers = GetMemoResponseHeaders.from({
-          'x-revision': '7',
-          'X-LABELS': 'a, b',
-        });
+        final headers = GetMemoResponseHeaders.from(
+          ResponseHeaders.fromMap({'x-revision': '7', 'X-LABELS': 'a, b'}),
+        );
 
         expect(headers.xRevision, equals(7));
         expect(headers.xLabels, equals(['a', 'b']));
@@ -649,7 +648,9 @@ void main() {
       tags: ['headers502'],
       () {
         expect(
-          () => GetMemoResponseHeaders.from({'x-revision': 'seven'}),
+          () => GetMemoResponseHeaders.from(
+            ResponseHeaders.fromMap({'x-revision': 'seven'}),
+          ),
           throwsA(
             isA<SerializationException>().having(
               (error) => error.message,
@@ -665,9 +666,11 @@ void main() {
       'a date-time response header is read into the date-time type',
       tags: ['headers800'],
       () {
-        final headers = GetMemoResponseHeaders.from({
-          'x-expires-at': '2024-05-06T07:08:09.123+02:00',
-        });
+        final headers = GetMemoResponseHeaders.from(
+          ResponseHeaders.fromMap({
+            'x-expires-at': '2024-05-06T07:08:09.123+02:00',
+          }),
+        );
 
         expect(
           headers.xExpiresAt?.millisecondsSinceEpoch,
@@ -681,7 +684,9 @@ void main() {
       tags: ['headers801'],
       () {
         expect(
-          () => GetMemoResponseHeaders.from({'x-expires-at': 'soon'}),
+          () => GetMemoResponseHeaders.from(
+            ResponseHeaders.fromMap({'x-expires-at': 'soon'}),
+          ),
           throwsA(
             isA<SerializationException>().having(
               (error) => error.message,

@@ -20,7 +20,11 @@ class _FakeApiClient implements ApiClient {
 
   void enqueue(String body, {int statusCode = 200}) {
     _responses.add(
-      ApiHttpResponse(statusCode: statusCode, body: body, headers: {}),
+      ApiHttpResponse(
+        statusCode: statusCode,
+        body: body,
+        headers: ResponseHeaders.fromMap({}),
+      ),
     );
   }
 

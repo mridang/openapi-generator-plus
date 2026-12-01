@@ -1,3 +1,4 @@
+import '../../api_http_response.dart';
 import '../../errors/serialization_exception.dart';
 import '../../object_serializer.dart' show parseDateTime;
 
@@ -29,8 +30,9 @@ class GetMemoResponseHeaders {
 
   /// Reads each declared header from [headers] by name, in any case. An absent
   /// header leaves its field null; a value that does not parse as the declared
-  /// type raises [SerializationException].
-  factory GetMemoResponseHeaders.from(Map<String, String> headers) =>
+  /// type raises [SerializationException]. A `Set-Cookie` field is the list of
+  /// every line the response carried, never a joined string.
+  factory GetMemoResponseHeaders.from(ResponseHeaders headers) =>
       GetMemoResponseHeaders(
         xRevision: _read(
           headers,
@@ -50,20 +52,15 @@ class GetMemoResponseHeaders {
         ),
       );
 
-  /// The value of the header [name] in [headers], compared without case, run
-  /// through [parse]; null when the header is absent.
+  /// The value of the header [name] in [headers] (see [ResponseHeaders.get]),
+  /// run through [parse]; null when the header is absent.
   static T? _read<T>(
-    Map<String, String> headers,
+    ResponseHeaders headers,
     String name,
     T Function(String value) parse,
   ) {
-    final wanted = name.toLowerCase();
-    for (final entry in headers.entries) {
-      if (entry.key.toLowerCase() == wanted) {
-        return parse(entry.value);
-      }
-    }
-    return null;
+    final value = headers.get(name);
+    return value == null ? null : parse(value);
   }
 
   /// The items of a list header: the value split on commas, each item trimmed.

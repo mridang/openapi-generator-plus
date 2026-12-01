@@ -1413,12 +1413,7 @@ void main() {
           null,
         );
         expect(resp.statusCode, equals(200));
-        final headerValue = resp.headers.entries
-            .firstWhere(
-              (e) => e.key.toLowerCase() == 'x-test-header',
-              orElse: () => const MapEntry('', ''),
-            )
-            .value;
+        final headerValue = resp.headers.get('x-test-header');
         expect(headerValue, equals('test-value'));
       } finally {
         await server.close();
@@ -2711,9 +2706,9 @@ void main() {
                     equals('Too many redirects (exceeded 3)'),
                   )
                   .having(
-                    (e) => e.responseHeaders?.containsKey('location'),
+                    (e) => e.responseHeaders?.get('location'),
                     'lower-cased location header',
-                    isTrue,
+                    isNotNull,
                   ),
             ),
           );
@@ -4029,12 +4024,9 @@ void main() {
             null,
           );
           expect(resp.statusCode, equals(200));
-          final headerEntry = resp.headers.entries.firstWhere(
-            (e) => e.key.toLowerCase() == 'x-custom-value',
-            orElse: () => const MapEntry('', ''),
-          );
-          expect(headerEntry.value, contains('val1'));
-          expect(headerEntry.value, contains('val2'));
+          final headerValue = resp.headers.get('x-custom-value');
+          expect(headerValue, contains('val1'));
+          expect(headerValue, contains('val2'));
         } finally {
           await server.close();
         }
@@ -5091,8 +5083,8 @@ void main() {
             null,
           );
           expect(resp.body, equals('{"ok":true}'));
-          expect(resp.headers.containsKey('content-encoding'), isFalse);
-          expect(resp.headers.containsKey('content-length'), isFalse);
+          expect(resp.headers.get('content-encoding'), isNull);
+          expect(resp.headers.get('content-length'), isNull);
         } finally {
           await server.close();
         }
@@ -5953,7 +5945,7 @@ void main() {
 
         expect(response.statusCode, equals(201));
         expect(response.body, equals('raw-body'));
-        expect(response.headers['x-raw'], equals('yes'));
+        expect(response.headers.get('x-raw'), equals('yes'));
       },
     );
 
@@ -6001,7 +5993,7 @@ void main() {
           null,
         );
 
-        expect(response.headers['content-length'], equals('2'));
+        expect(response.headers.get('content-length'), equals('2'));
       },
     );
 
@@ -6094,9 +6086,9 @@ void main() {
           null,
         );
 
-        expect(response.headers['x-mixed-case'], equals('v'));
+        expect(response.headers.get('x-mixed-case'), equals('v'));
         expect(
-          response.headers.keys.where((k) => k != k.toLowerCase()),
+          response.headers.names.where((k) => k != k.toLowerCase()),
           isEmpty,
         );
       },
@@ -6841,7 +6833,7 @@ void main() {
             null,
           );
           expect(
-            resp.headers['x-multi'],
+            resp.headers.get('x-multi'),
             allOf(contains('first'), contains('second')),
           );
         } finally {
@@ -8176,10 +8168,10 @@ void main() {
           expect(response.statusCode, equals(200));
           expect(response.body, equals('{"ok":true}'));
           expect(
-            response.headers['x-seen-accept-encoding'],
+            response.headers.get('x-seen-accept-encoding'),
             endsWith(', x-reverse'),
           );
-          expect(response.headers.containsKey('content-encoding'), isFalse);
+          expect(response.headers.get('content-encoding'), isNull);
         } finally {
           client.close();
         }

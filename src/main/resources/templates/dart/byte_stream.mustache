@@ -2,13 +2,15 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'api_http_response.dart';
+
 /// The body of a binary response, read as it arrives. An operation whose
 /// success response is binary returns one instead of buffering the bytes, so a
 /// large download never has to fit in memory.
 ///
 /// It is a single-subscription `Stream<List<int>>`: listen to it with
 /// `await for`, copy it with `IOSink.addStream`, or take every byte with
-/// [readAll]. It also carries the [statusCode] and the lower-cased [headers].
+/// [readAll]. It also carries the [statusCode] and the [headers].
 ///
 /// [close] is idempotent and aborts the connection instead of draining the rest
 /// of the body, so close the stream (`try`/`finally`) when you stop early;
@@ -23,10 +25,9 @@ final class ByteStream extends Stream<List<int>> {
   /// Wraps an open response body. This stream owns [source] and closes it.
   ByteStream({
     required this.statusCode,
-    required Map<String, String> headers,
+    required this.headers,
     required Stream<List<int>> source,
-  })  : headers = Map.unmodifiable(headers),
-        _source = source {
+  })  : _source = source {
     _controller = StreamController<List<int>>(
       onListen: _start,
       onPause: () => _subscription?.pause(),
@@ -38,9 +39,8 @@ final class ByteStream extends Stream<List<int>> {
   /// The HTTP status code of the response.
   final int statusCode;
 
-  /// The response headers, with lower-cased names and repeated values joined by
-  /// `, `.
-  final Map<String, String> headers;
+  /// The response headers (see [ResponseHeaders]).
+  final ResponseHeaders headers;
 
   final Stream<List<int>> _source;
   late final StreamController<List<int>> _controller;

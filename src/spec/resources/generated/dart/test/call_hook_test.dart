@@ -34,7 +34,11 @@ class _StepObserver implements CallObserver {
   }
 }
 
-const _outcome = CallOutcome(statusCode: 200, headers: {}, error: null);
+final _outcome = CallOutcome(
+  statusCode: 200,
+  headers: ResponseHeaders.fromMap({}),
+  error: null,
+);
 
 CallInfo _info() => CallInfo.of(
   operationId: 'listItems',

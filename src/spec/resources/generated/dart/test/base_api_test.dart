@@ -56,7 +56,7 @@ class _BodyCapturingApiClient implements ApiClient {
     return ApiHttpResponse(
       statusCode: 200,
       body: '{}',
-      headers: {'content-type': 'application/json'},
+      headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
     );
   }
 }
@@ -128,7 +128,7 @@ class _CapturingApiClient implements ApiClient {
     return ApiHttpResponse(
       statusCode: 200,
       body: '{}',
-      headers: {'content-type': 'application/json'},
+      headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
     );
   }
 }
@@ -171,8 +171,12 @@ class _ScriptedApiClient implements RetryingApiClient {
   }
 }
 
-ApiHttpResponse _reply(int status, {Map<String, String> headers = const {}}) =>
-    ApiHttpResponse(statusCode: status, body: '{}', headers: headers);
+ApiHttpResponse _reply(int status, {ResponseHeaders? headers}) =>
+    ApiHttpResponse(
+      statusCode: status,
+      body: '{}',
+      headers: headers ?? ResponseHeaders.empty,
+    );
 
 /// A client that runs on the test's [FakeClock]. Each send moves the clock by
 /// [takes] and then answers with the next of [replies]; a send after the
@@ -333,7 +337,7 @@ class _ScriptedStreamingClient
   }) async => ApiHttpResponse(
     statusCode: 200,
     body: '{}',
-    headers: {'content-type': 'application/json'},
+    headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
   );
 
   @override
@@ -356,16 +360,18 @@ class _ScriptedStreamingClient
     opened.add(opening);
     return ApiStreamResponse(
       statusCode: statuses[index],
-      headers: {'content-type': contentType},
+      headers: ResponseHeaders.fromMap({'content-type': contentType}),
       body: opening.stream,
     );
   }
 }
 
 /// The headers of a scripted response: a 401 carries a Digest challenge.
-Map<String, String> _digestHeaders(int status) => status == 401
-    ? {'WWW-Authenticate': 'Digest realm="api", nonce="abc", qop="auth"'}
-    : {'content-type': 'application/octet-stream'};
+ResponseHeaders _digestHeaders(int status) => ResponseHeaders.fromMap(
+  status == 401
+      ? {'WWW-Authenticate': 'Digest realm="api", nonce="abc", qop="auth"'}
+      : {'content-type': 'application/octet-stream'},
+);
 
 /// Answers each stream call from a script of statuses, every 401 with a
 /// Digest challenge, and keeps the headers each call was sent.
@@ -444,7 +450,7 @@ class _BufferedOnlyClient implements ApiClient {
     return ApiHttpResponse(
       statusCode: 200,
       body: '{}',
-      headers: {'content-type': 'application/json'},
+      headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
     );
   }
 }
@@ -501,13 +507,13 @@ class _EventStreamClient implements StreamingApiClient {
     if (text.isEmpty) {
       return ApiStreamResponse(
         statusCode: 204,
-        headers: const {},
+        headers: ResponseHeaders.empty,
         body: const Stream<List<int>>.empty(),
       );
     }
     return ApiStreamResponse(
       statusCode: 200,
-      headers: {'content-type': 'text/event-stream'},
+      headers: ResponseHeaders.fromMap({'content-type': 'text/event-stream'}),
       body: Stream<List<int>>.value(utf8.encode(text)),
     );
   }
@@ -1357,13 +1363,7 @@ void main() {
           expect(result.statusCode, equals(200));
           expect(result.data, isNotNull);
           expect(result.rawBody, contains('Fido'));
-          final hdr = result.headers.entries
-              .firstWhere(
-                (e) => e.key.toLowerCase() == 'x-test-header',
-                orElse: () => const MapEntry('', ''),
-              )
-              .value;
-          expect(hdr, equals('present'));
+          expect(result.headers.get('x-test-header'), equals('present'));
         } finally {
           await server.close();
         }
@@ -2451,7 +2451,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: 'AQI=',
-            headers: {'content-type': 'application/octet-stream'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/octet-stream',
+            }),
           ),
         ]);
         final api = _RecordingApi(client);
@@ -2503,7 +2505,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 201,
             body: '{"kind":"b"}',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
         ]);
         final api = _RecordingApi(client);
@@ -2530,7 +2534,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 201,
             body: '',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
         ]);
         final api = _RecordingApi(client);
@@ -4115,7 +4121,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: '',
-            headers: {'content-type': 'application/octet-stream'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/octet-stream',
+            }),
           ),
         ]);
         final api = _RecordingApi(client);
@@ -4139,7 +4147,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: '{"k":1}',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
         ]);
         final api = _RecordingApi(client);
@@ -4790,7 +4800,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: 'aGVsbG8=',
-            headers: {'content-type': 'application/pdf'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/pdf',
+            }),
           ),
         ]);
         final result = await _RecordingApi(client).invokeApiForResult<String>(
@@ -5371,7 +5383,7 @@ void main() {
       tags: ['retries026'],
       () async {
         final client = _ScriptedApiClient([
-          _reply(429, headers: {'retry-after': '3'}),
+          _reply(429, headers: ResponseHeaders.fromMap({'retry-after': '3'})),
           _reply(200),
         ]);
         final api = _RecordingApi(client);
@@ -5387,7 +5399,10 @@ void main() {
       tags: ['retries029'],
       () async {
         final client = _ScriptedApiClient([
-          _reply(503, headers: {'retry-after': 'soon'}),
+          _reply(
+            503,
+            headers: ResponseHeaders.fromMap({'retry-after': 'soon'}),
+          ),
           _reply(200),
         ]);
         final api = _RecordingApi(client);
@@ -5404,7 +5419,10 @@ void main() {
       tags: ['misc228'],
       () async {
         final client = _ScriptedApiClient([
-          _reply(503, headers: {'retry-after': 'soon'}),
+          _reply(
+            503,
+            headers: ResponseHeaders.fromMap({'retry-after': 'soon'}),
+          ),
           _reply(200),
         ]);
         final api = _RecordingApi(client);
@@ -5424,7 +5442,7 @@ void main() {
           DateTime.now().toUtc().add(const Duration(seconds: 30)),
         );
         final client = _ScriptedApiClient([
-          _reply(503, headers: {'retry-after': date}),
+          _reply(503, headers: ResponseHeaders.fromMap({'retry-after': date})),
           _reply(200),
         ]);
         final api = _RecordingApi(client);
@@ -5444,7 +5462,10 @@ void main() {
         );
         final client = _ClockedClient(
           replies: [
-            _reply(503, headers: {'retry-after': date}),
+            _reply(
+              503,
+              headers: ResponseHeaders.fromMap({'retry-after': date}),
+            ),
             _reply(200),
           ],
           takes: const Duration(seconds: 10),
@@ -5464,7 +5485,7 @@ void main() {
 
     test('retry After is capped at 60 seconds', tags: ['retries023'], () async {
       final client = _ScriptedApiClient([
-        _reply(503, headers: {'retry-after': '3600'}),
+        _reply(503, headers: ResponseHeaders.fromMap({'retry-after': '3600'})),
         _reply(200),
       ]);
       final api = _RecordingApi(client);
@@ -5539,7 +5560,7 @@ void main() {
       tags: ['retries025'],
       () async {
         final client = _ScriptedApiClient([
-          _reply(503, headers: {'retry-after': '5'}),
+          _reply(503, headers: ResponseHeaders.fromMap({'retry-after': '5'})),
           _reply(200),
         ], timeoutMillis: 1000);
         final api = _RecordingApi(client);
@@ -5704,7 +5725,7 @@ void main() {
       tags: ['misc164'],
       () async {
         final client = _ScriptedApiClient([
-          _reply(503, headers: {'retry-after': '1'}),
+          _reply(503, headers: ResponseHeaders.fromMap({'retry-after': '1'})),
           _reply(200),
         ], timeoutMillis: 60000);
         final api = _RecordingApi(client);
@@ -5721,7 +5742,7 @@ void main() {
       tags: ['misc166'],
       () async {
         final client = _ScriptedApiClient([
-          _reply(503, headers: {'retry-after': '1'}),
+          _reply(503, headers: ResponseHeaders.fromMap({'retry-after': '1'})),
           _reply(200),
         ], timeoutMillis: null);
         final api = _RecordingApi(client);
@@ -6687,7 +6708,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: '[]',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
         ]);
         final api = PetApi(
@@ -6718,12 +6741,16 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: '{"a":1}',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
           ApiHttpResponse(
             statusCode: 200,
             body: '{"a":1}',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
         ]);
         final api = StoreApi(
@@ -7116,7 +7143,7 @@ void main() {
     ApiHttpResponse jsonReply(int status, String body) => ApiHttpResponse(
       statusCode: status,
       body: body,
-      headers: {'content-type': 'application/json'},
+      headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
     );
 
     test(
@@ -7259,7 +7286,7 @@ void main() {
     ApiHttpResponse jsonReply(String body) => ApiHttpResponse(
       statusCode: 200,
       body: body,
-      headers: {'content-type': 'application/json'},
+      headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
     );
 
     test(
@@ -7451,7 +7478,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: '[1, 2',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
         ], maxRetries: 0);
         final api = _RecordingApi(client);
@@ -7468,7 +7497,7 @@ void main() {
             isA<SerializationException>()
                 .having((e) => e.statusCode, 'statusCode', 200)
                 .having(
-                  (e) => e.responseHeaders?['content-type'],
+                  (e) => e.responseHeaders?.get('content-type'),
                   'content-type',
                   'application/json',
                 )
@@ -8848,8 +8877,8 @@ void main() {
             equals(['p0-0', 'p0-1']),
           );
           expect(pages[0].result.statusCode, equals(200));
-          expect(pages[0].result.headers['x-page'], equals('0'));
-          expect(pages[1].result.headers['x-page'], equals('1'));
+          expect(pages[0].result.headers.get('x-page'), equals('0'));
+          expect(pages[1].result.headers.get('x-page'), equals('1'));
           expect(pages[0].result.data, isA<PetCatalogPage>());
           expect(pages[0].nextCursor, equals('c1'));
           expect(pages[1].nextCursor, isNull);
@@ -9816,7 +9845,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: '{"name":"a","photoUrls":[]}',
-            headers: {'content-type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'content-type': 'application/json',
+            }),
           ),
         ]);
         final api2 = PetApi(
@@ -10001,14 +10032,17 @@ void main() {
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
-          _reply(200, headers: {'X-Request-Id': 'abc'}),
+          _reply(
+            200,
+            headers: ResponseHeaders.fromMap({'X-Request-Id': 'abc'}),
+          ),
         ]);
 
         await _HookedApi(client, hook).invokeApi(method: 'GET', path: '/x');
 
         final outcome = hook.outcomes.single;
         expect(outcome.statusCode, equals(200));
-        expect(outcome.headers, equals({'x-request-id': 'abc'}));
+        expect(outcome.headers?.get('x-request-id'), equals('abc'));
         expect(outcome.error, isNull);
       },
     );
@@ -10019,7 +10053,10 @@ void main() {
       () async {
         final hook = _RecordingHook();
         final client = _ScriptedApiClient([
-          _reply(404, headers: {'X-Request-Id': 'abc'}),
+          _reply(
+            404,
+            headers: ResponseHeaders.fromMap({'X-Request-Id': 'abc'}),
+          ),
         ]);
 
         Object? thrown;
@@ -10032,7 +10069,7 @@ void main() {
         expect(thrown, isA<NotFoundException>());
         final outcome = hook.outcomes.single;
         expect(outcome.statusCode, equals(404));
-        expect(outcome.headers, equals({'x-request-id': 'abc'}));
+        expect(outcome.headers?.get('x-request-id'), equals('abc'));
         expect(identical(outcome.error, thrown), isTrue);
       },
     );
@@ -10127,7 +10164,9 @@ void main() {
           ApiHttpResponse(
             statusCode: 200,
             body: '[1, 2',
-            headers: {'Content-Type': 'application/json'},
+            headers: ResponseHeaders.fromMap({
+              'Content-Type': 'application/json',
+            }),
           ),
         ]);
 
@@ -10150,7 +10189,10 @@ void main() {
         expect(thrown, isA<SerializationException>());
         final outcome = hook.outcomes.single;
         expect(outcome.statusCode, equals(200));
-        expect(outcome.headers, equals({'content-type': 'application/json'}));
+        expect(
+          outcome.headers?.get('content-type'),
+          equals('application/json'),
+        );
         expect(identical(outcome.error, thrown), isTrue);
       },
     );

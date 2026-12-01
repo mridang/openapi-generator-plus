@@ -1,4 +1,5 @@
 {{>api_info}}
+import '../api_http_response.dart';
 import '../models/{{schemaFilename}}.dart';
 import '../object_serializer.dart';
 import 'api_exception.dart';
@@ -35,7 +36,7 @@ class {{className}} extends {{parentClassName}} {
   /// exception with the raw body and the decoding failure as its cause.
   static ApiException fromErrorResponse({
     required int statusCode,
-    Map<String, String>? responseHeaders,
+    ResponseHeaders? responseHeaders,
     String? responseBody,
     String? requestMethod,
     String? requestPath,

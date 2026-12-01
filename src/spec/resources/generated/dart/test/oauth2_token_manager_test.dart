@@ -32,7 +32,11 @@ class _FakeApiClient implements ApiClient, ClockedApiClient {
 
   void enqueue(String body, {int statusCode = 200}) {
     _responses.add(
-      ApiHttpResponse(statusCode: statusCode, body: body, headers: {}),
+      ApiHttpResponse(
+        statusCode: statusCode,
+        body: body,
+        headers: ResponseHeaders.fromMap({}),
+      ),
     );
   }
 
@@ -134,7 +138,11 @@ class _GatedApiClient implements ApiClient {
   }) async {
     requestCount++;
     await gate.future;
-    return ApiHttpResponse(statusCode: 200, body: responseBody, headers: {});
+    return ApiHttpResponse(
+      statusCode: 200,
+      body: responseBody,
+      headers: ResponseHeaders.fromMap({}),
+    );
   }
 }
 
