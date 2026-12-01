@@ -7802,6 +7802,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (p != null && property.isContainer && itemsAreUnion(p)) {
             /* A validator of an array of unions must not expect each element to be a model. */
             property.vendorExtensions.put("unionItems", true);
+            if (property.items != null) {
+                property.items.vendorExtensions.put("isUnionItem", true);
+            }
         }
         if (property.isContainer) {
             return property;

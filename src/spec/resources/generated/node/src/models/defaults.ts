@@ -162,15 +162,19 @@ export class Defaults {
   )
   readonly measure?: DefaultsMeasure = new DefaultsMeasure(7);
   @Expose({ name: "readings" })
-  @Type(() => ReadingLevel)
-  /* A nested model that declares additionalProperties keeps its free-form
-   * wire keys: class-transformer drops every key without an @Expose. */
+  /* An array of a oneOf or anyOf decodes each element through the union rules of the serializer,
+   * as a single union value does: class-transformer would leave a scalar element undecoded. */
   @Transform(
-    ({ value, obj }) =>
-      reattachAdditionalProperties(
-        value,
-        (obj as Record<string, unknown>)["readings"],
-      ),
+    ({ obj }) => {
+      const wire = (obj as Record<string, unknown>)["readings"];
+      return Array.isArray(wire)
+        ? wire.map((item: unknown) =>
+            item === null || item === undefined
+              ? item
+              : ObjectSerializer.deserialize(item, ReadingLevel),
+          )
+        : wire;
+    },
     { toClassOnly: true },
   )
   readonly readings?: Array<ReadingLevel> = [new ReadingLevel("high")];
