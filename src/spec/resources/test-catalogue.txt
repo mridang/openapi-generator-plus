@@ -3396,8 +3396,8 @@ headers801 | A declared date-time response header whose value is not an RFC 3339
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
 clock001 | A call hook is told the duration of the call measured on the injected clock
 clock002 | A call timeout ends a call once the injected clock passes it
-clock003 | A call that finishes before the injected clock passes its timeout is not cancelled
-clock004 | A stalled streamed body fails once the injected clock passes its idle timeout
+clock003 | A call that finishes before the injected clock passes its timeout is not cancelled | multi
+clock004 | A stalled streamed body fails once the injected clock passes its idle timeout | multi
 clock005 | The retry budget ends a call once the injected clock passes it
 clock006 | The response header deadline of a streamed call is read on the injected clock
 clock007 | A Retry-After given as an HTTP date is counted on the injected clock
