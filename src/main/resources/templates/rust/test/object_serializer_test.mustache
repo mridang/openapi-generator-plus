@@ -2515,3 +2515,16 @@ fn a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected() {
     assert!(serde_json::from_str::<GeoPoint>("[51.5,-0.12]").is_err());
     assert!(serde_json::from_str::<GeoPoint>(r#"[51.5,-0.12,"London",1]"#).is_err());
 }
+
+#[test]
+/* bhv: serializationobject012 */
+fn a_tuple_declared_inline_in_a_property_keeps_its_order_and_round_trips() {
+    use {{packageName}}::models::Letter;
+
+    let letter: Letter = serde_json::from_str(r#"{"kind":"letter","route":["depot",3]}"#).expect("failed to decode Letter");
+    let route = letter.route.as_ref().expect("route is missing");
+    assert_eq!("depot", route.0);
+    assert_eq!(3, route.1);
+    let text = serde_json::to_string(&letter).expect("failed to encode Letter");
+    assert!(text.contains(r#""route":["depot",3]"#), "body: {}", text);
+}

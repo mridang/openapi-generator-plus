@@ -563,11 +563,11 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 **Consequences.** The default variant must be one of the variants of the union. A document that names another schema fails to compile in the SDKs whose unions are closed types (Rust, Swift).
 
-## D188: Tuples stay lists of any values for now, with a warning
+## D188: Typed tuples for `prefixItems`
 
-**Decision.** A `prefixItems` tuple is still generated as a list of any values, with the positional types recorded in its documentation, and the generator now reports it as a specification warning, so the strict mode of D142 refuses it instead of shipping the untyped shape unnoticed. Typed tuples are deferred: when they are built, each tuple schema becomes a positional model that reads and writes a JSON array, in the idiom of each language (#85).
+**Decision.** A `prefixItems` tuple is a native positional type in every language: a tuple component such as `GeoPoint` (read from the document as written, since the normaliser drops `prefixItems`) and a tuple declared inline in a property are both typed. An inline tuple is hoisted into a named component `<Owner><Property>` (for example `LetterRoute` for the property `route` of `Letter`), and the property refers to it. Each slot is named by its item's title when that is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. The shared model code marks the tuple with `x-generator-tuple`, and each language renders its own tuple form with a JSON array codec that refuses an array of the wrong length (#85, #235).
 
-**Consequences.** Moving to typed tuples later changes the type of every tuple field in all twelve SDKs, so it is one decision for all of them. Until then callers read each position as an untyped value.
+**Consequences.** A tuple field is typed in all twelve SDKs, so the type of the position is known to the caller. An inline tuple whose generated name is already taken by another component is kept as a list of any values, and the generator logs it at debug level. Items after the declared prefix are not modelled.
 
 
 ## D189: Constraint validation is an opt-in check of the request body

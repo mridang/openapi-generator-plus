@@ -539,6 +539,7 @@ internal partial class ObjectSerializer
         options.Converters.Add(new FiniteDoubleConverter());
         options.Converters.Add(new HashSetJsonConverterFactory());
         options.Converters.Add(new GeoPointTupleConverter());
+        options.Converters.Add(new LetterRouteTupleConverter());
         return options;
     }
 
@@ -1784,6 +1785,58 @@ internal sealed class GeoPointTupleConverter : JsonConverter<(double, double, st
         JsonSerializer.Serialize(writer, item1, options);
         JsonSerializer.Serialize(writer, item2, options);
         JsonSerializer.Serialize(writer, item3, options);
+        writer.WriteEndArray();
+    }
+
+    /* A null element of a non-nullable type is refused by the element's own converter. */
+    private static T ReadElement<T>(JsonElement element, JsonSerializerOptions options)
+    {
+        return element.Deserialize<T>(options)!;
+    }
+}
+
+/// <summary>
+/// Reads and writes the LetterRoute tuple as a JSON array of exactly 2
+/// elements, in index order. A value that is not an array, or an array
+/// of any other length, is a <see cref="JsonException"/>.
+/// </summary>
+internal sealed class LetterRouteTupleConverter : JsonConverter<(string, int)>
+{
+    public override (string, int) Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        using JsonDocument document = JsonDocument.ParseValue(ref reader);
+        JsonElement root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException(
+                $"Expected a JSON array for LetterRoute but got {root.ValueKind}."
+            );
+        }
+        if (root.GetArrayLength() != 2)
+        {
+            throw new JsonException(
+                $"Expected 2 elements for LetterRoute but got {root.GetArrayLength()}."
+            );
+        }
+        string item1 = ReadElement<string>(root[0], options);
+        int item2 = ReadElement<int>(root[1], options);
+        return (item1, item2);
+    }
+
+    public override void Write(
+        Utf8JsonWriter writer,
+        (string, int) value,
+        JsonSerializerOptions options
+    )
+    {
+        var (item1, item2) = value;
+        writer.WriteStartArray();
+        JsonSerializer.Serialize(writer, item1, options);
+        JsonSerializer.Serialize(writer, item2, options);
         writer.WriteEndArray();
     }
 

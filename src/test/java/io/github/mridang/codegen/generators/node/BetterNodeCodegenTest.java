@@ -646,4 +646,48 @@ class BetterNodeCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         true, property.vendorExtensions.get("enumClass"));
   }
+
+    private static Map<String, String> importOf(final String name) {
+        final Map<String, String> imp = new HashMap<>();
+        imp.put("classname", name);
+        return imp;
+    }
+
+    @Test
+    void aOneOfUnionImportsOnlyItsVariants() {
+        final org.openapitools.codegen.CodegenModel parcel = new org.openapitools.codegen.CodegenModel();
+        parcel.oneOf = new java.util.TreeSet<>(List.of("Letter", "Packet"));
+        final List<Map<String, String>> imports =
+                List.of(importOf("Letter"), importOf("Packet"), importOf("LetterRoute"));
+
+        final List<String> kept = new BetterNodeCodegen().filterModelImports(parcel, imports).stream()
+                .map(imp -> imp.get("classname"))
+                .collect(Collectors.toList());
+
+        assertEquals(List.of("Letter", "Packet"), kept);
+    }
+
+    @Test
+    void aOneOfUnionIgnoresAVariantsPropertyTypeEvenWhenListedAmongItsProperties() {
+        final org.openapitools.codegen.CodegenModel parcel = new org.openapitools.codegen.CodegenModel();
+        parcel.oneOf = new java.util.TreeSet<>(List.of("Letter"));
+        final CodegenProperty route = new CodegenProperty();
+        route.dataType = "LetterRoute";
+        parcel.vars.add(route);
+        final List<Map<String, String>> imports = List.of(importOf("Letter"), importOf("LetterRoute"));
+
+        final List<String> kept = new BetterNodeCodegen().filterModelImports(parcel, imports).stream()
+                .map(imp -> imp.get("classname"))
+                .collect(Collectors.toList());
+
+        assertEquals(List.of("Letter"), kept);
+    }
+
+    @Test
+    void aModelThatIsNotAUnionKeepsEveryImport() {
+        final org.openapitools.codegen.CodegenModel letter = new org.openapitools.codegen.CodegenModel();
+        final List<Map<String, String>> imports = List.of(importOf("LetterRoute"));
+
+        assertEquals(imports, new BetterNodeCodegen().filterModelImports(letter, imports));
+    }
 }

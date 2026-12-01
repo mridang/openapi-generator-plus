@@ -14,6 +14,7 @@ defmodule PetstoreClient.Models.Letter do
 
   @type t :: %__MODULE__{
           pages: integer() | nil,
+          route: PetstoreClient.Models.LetterRoute.t() | nil,
           kind: String.t()
         }
 
@@ -22,6 +23,7 @@ defmodule PetstoreClient.Models.Letter do
   ]
   defstruct [
     :pages,
+    :route,
     kind: "letter"
   ]
 
@@ -30,6 +32,7 @@ defmodule PetstoreClient.Models.Letter do
   def attribute_map do
     %{
       pages: "pages",
+      route: "route",
       kind: "kind"
     }
   end
@@ -45,6 +48,7 @@ defmodule PetstoreClient.Models.Letter do
   def json_key_order do
     [
       "pages",
+      "route",
       "kind"
     ]
   end
@@ -96,6 +100,7 @@ defmodule PetstoreClient.Models.Letter do
   def openapi_types do
     %{
       pages: "integer()",
+      route: "LetterRoute",
       kind: "String.t()"
     }
   end

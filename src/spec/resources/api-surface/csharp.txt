@@ -1605,6 +1605,7 @@ PetstoreClient.Models.Letter: protected .ctor(PetstoreClient.Models.Letter origi
 PetstoreClient.Models.Letter: protected override System.Type EqualityContract { get; }
 PetstoreClient.Models.Letter: protected override bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.Letter: public .ctor()
+PetstoreClient.Models.Letter: public System.ValueTuple<string, int>? Route { get; init; }
 PetstoreClient.Models.Letter: public int? Pages { get; init; }
 PetstoreClient.Models.Letter: public override bool Equals(object? obj)
 PetstoreClient.Models.Letter: public override int GetHashCode()

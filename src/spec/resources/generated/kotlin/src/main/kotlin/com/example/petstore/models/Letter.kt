@@ -28,4 +28,9 @@ data class Letter(
     @SerialName("pages")
     @Serializable(with = com.example.petstore.StrictIntSerializer::class)
     val pages: Int? = null,
+    /**
+     * The `route` property.
+     */
+    @SerialName("route")
+    val route: LetterRoute? = null,
 )

@@ -11,5 +11,6 @@ module Petstore::Client::Models
     def with: (**untyped) -> Letter
     attr_reader kind: String
     attr_reader pages: Integer?
+    attr_reader route: LetterRoute?
   end
 end

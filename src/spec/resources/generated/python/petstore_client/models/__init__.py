@@ -32,6 +32,7 @@ from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
 from petstore_client.models.ledger import Ledger as Ledger
 from petstore_client.models.letter import Letter as Letter
+from petstore_client.models.letter_route import LetterRoute as LetterRoute
 from petstore_client.models.medication import Medication as Medication
 from petstore_client.models.member_not_found import MemberNotFound as MemberNotFound
 from petstore_client.models.memo import Memo as Memo

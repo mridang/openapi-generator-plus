@@ -7,13 +7,17 @@
 
 import '../object_serializer.dart';
 
+import 'letter_route.dart';
+
 /// Letter is a model class generated from the OpenAPI schema.
 class Letter {
   final String kind;
 
   final int? pages;
 
-  const Letter({this.kind = 'letter', this.pages});
+  final LetterRoute? route;
+
+  const Letter({this.kind = 'letter', this.pages, this.route});
 
   /// Creates a [Letter] from a JSON map.
   factory Letter.fromJson(Map<String, dynamic> json) {
@@ -37,6 +41,10 @@ class Letter {
         kind: json['kind'] as String,
 
         pages: readInt32OrNull(json['pages']),
+
+        route: json['route'] != null
+            ? letterRouteFromJson(json['route'])
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Letter: $e', e);
@@ -52,6 +60,9 @@ class Letter {
     if (pages != null) {
       json['pages'] = pages;
     }
+    if (route != null) {
+      json['route'] = letterRouteToJson(route);
+    }
     return json;
   }
 
@@ -60,10 +71,15 @@ class Letter {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Letter copyWith({String? kind, Object? pages = copyUnset}) {
+  Letter copyWith({
+    String? kind,
+    Object? pages = copyUnset,
+    Object? route = copyUnset,
+  }) {
     return Letter(
       kind: kind ?? this.kind,
       pages: copyField<int>(pages, this.pages),
+      route: copyField<LetterRoute>(route, this.route),
     );
   }
 
@@ -74,7 +90,10 @@ class Letter {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Letter && kind == other.kind && pages == other.pages;
+    return other is Letter &&
+        kind == other.kind &&
+        pages == other.pages &&
+        route == other.route;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -83,12 +102,12 @@ class Letter {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([kind, pages]);
+  int get hashCode => Object.hashAll([kind, pages, route]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'Letter(kind: $kind, pages: $pages)';
+  String toString() => 'Letter(kind: $kind, pages: $pages, route: $route)';
 }
