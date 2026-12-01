@@ -20,12 +20,16 @@ defmodule PetstoreClient.CallOutcome do
   * `error` - The very error the caller receives, or `nil` on success. A call
     that ends with an exit or a throw carries `{:exit, reason}` or
     `{:throw, value}`.
+  * `duration` - The time from the start of the call to its end, on the client's
+    clock.
   """
   @type t :: %__MODULE__{
           status_code: non_neg_integer(),
           headers: %{optional(String.t()) => String.t()} | nil,
-          error: Exception.t() | {:exit, term()} | {:throw, term()} | nil
+          error: Exception.t() | {:exit, term()} | {:throw, term()} | nil,
+          duration: Duration.t()
         }
 
-  defstruct status_code: 0, headers: nil, error: nil
+  @enforce_keys [:duration]
+  defstruct [:duration, status_code: 0, headers: nil, error: nil]
 end

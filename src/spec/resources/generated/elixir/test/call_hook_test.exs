@@ -65,7 +65,8 @@ defmodule PetstoreClient.CallHookTest do
     :ok =
       PetstoreClient.CallHook.finish_one(chained, observer, %PetstoreClient.CallOutcome{
         status_code: 200,
-        headers: %{}
+        headers: %{},
+        duration: %Duration{}
       })
 
     assert events() == [finished: :b, finished: :a]
@@ -80,7 +81,9 @@ defmodule PetstoreClient.CallHookTest do
     events()
 
     assert :ok =
-             PetstoreClient.CallHook.finish_one(chained, observer, %PetstoreClient.CallOutcome{})
+             PetstoreClient.CallHook.finish_one(chained, observer, %PetstoreClient.CallOutcome{
+               duration: %Duration{}
+             })
 
     assert events() == [finished: :c, finished: :b, finished: :a]
   end

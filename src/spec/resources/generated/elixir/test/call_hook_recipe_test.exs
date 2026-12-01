@@ -57,14 +57,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
           fn key, value, carrier -> Map.put(carrier, key, value) end
         )
 
-      {headers,
-       %{
-         span: span,
-         meter: meter,
-         attributes: attributes,
-         clock: info.clock,
-         started: info.clock.monotonic_ms()
-       }}
+      {headers, %{span: span, meter: meter, attributes: attributes}}
     end
 
     @impl true
@@ -90,7 +83,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
       if failure, do: :otel_span.set_status(state.span, :opentelemetry.status(:error, failure))
       :otel_span.end_span(state.span)
 
-      seconds = (state.clock.monotonic_ms() - state.started) / 1_000
+      seconds = outcome.duration.second + elem(outcome.duration.microsecond, 0) / 1_000_000
 
       context = :otel_ctx.get_current()
       :otel_counter.create(state.meter, :"http.client.request.count", %{unit: :"{request}"})
