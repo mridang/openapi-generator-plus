@@ -225,6 +225,57 @@ public final class RawSpecReader {
     }
 
     /**
+     * Hoists every tuple declared inline in a component's property (D188, #85) into a component
+     * named after the owner and the property (for example {@code Letter} and {@code route} give
+     * {@code LetterRoute}), then points that property at the new component. The property is read
+     * from the document as written, because the normaliser drops a {@code prefixItems} that sits
+     * inside a property. A tuple whose name is taken, or whose owner or property the parsed model
+     * does not carry, is left as a plain list and reported at debug level.
+     *
+     * @param schemas the component schemas of the parsed model, changed in place
+     * @param location the path of the specification file, or null
+     */
+    @SuppressWarnings("rawtypes")
+    public static void hoistInlineTuples(
+            final Map<String, Schema> schemas, @Nullable final String location) {
+        final JsonNode root = read(location);
+        final JsonNode components = root == null ? null : root.path("components").path("schemas");
+        if (components == null || !components.isObject()) {
+            return;
+        }
+        for (final Map.Entry<String, JsonNode> owner : components.properties()) {
+            final JsonNode properties = owner.getValue().path("properties");
+            if (!properties.isObject()) {
+                continue;
+            }
+            for (final Map.Entry<String, JsonNode> property : properties.properties()) {
+                final JsonNode prefix = property.getValue().get("prefixItems");
+                if (property.getKey().isEmpty() || !(property.getValue() instanceof ObjectNode)
+                        || !(prefix instanceof ArrayNode) || prefix.isEmpty()) {
+                    continue;
+                }
+                final Schema<?> ownerSchema = schemas.get(owner.getKey());
+                final String name = owner.getKey()
+                        + Character.toUpperCase(property.getKey().charAt(0))
+                        + property.getKey().substring(1);
+                if (ownerSchema == null || ownerSchema.getProperties() == null
+                        || !ownerSchema.getProperties().containsKey(property.getKey())
+                        || schemas.containsKey(name)
+                        || !name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+                    LOGGER.debug("Inline tuple {}.{} is kept as a list: its name is unusable or taken.",
+                            owner.getKey(), property.getKey());
+                    continue;
+                }
+                final ObjectNode copy = ((ObjectNode) property.getValue()).deepCopy();
+                OpenApi32ParserExtension.rewritePrefixItems(copy);
+                schemas.put(name, Json.mapper().convertValue(copy, Schema.class));
+                ownerSchema.getProperties().put(
+                        property.getKey(), new Schema<>().$ref("#/components/schemas/" + name));
+            }
+        }
+    }
+
+    /**
      * Returns the OpenAPI 3.2 fields of every security scheme declared inline under {@code
      * components.securitySchemes}, in document order. A scheme held behind a {@code $ref} is not
      * read.

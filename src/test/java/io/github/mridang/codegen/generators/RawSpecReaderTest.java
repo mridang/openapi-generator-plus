@@ -2,15 +2,17 @@ package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.Map;
+import java.util.Objects;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,6 +25,11 @@ import org.junit.jupiter.api.io.TempDir;
 class RawSpecReaderTest {
 
 
+
+    private static final String INLINE_TUPLE_SPEC = "components:\n  schemas:\n    Letter:\n"
+            + "      type: object\n      properties:\n        kind:\n          type: string\n"
+            + "        route:\n          type: array\n          prefixItems:\n"
+            + "            - type: string\n            - type: integer\n";
 
     private static Path write(final Path dir, final String yaml) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
@@ -262,5 +269,61 @@ class RawSpecReaderTest {
         assertEquals("object", point.getType());
         assertEquals(java.util.List.of("item0", "item1"), java.util.List.copyOf(point.getProperties().keySet()));
         assertEquals(true, point.getExtensions().get("x-generator-tuple"));
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static Schema<Object> letterModel() {
+        final Schema<Object> letter = new Schema<>();
+        final Map<String, Schema> properties = new LinkedHashMap<>();
+        properties.put("kind", new Schema<>().type("string"));
+        properties.put("route", new Schema<>().type("array"));
+        letter.setProperties(properties);
+        return letter;
+    }
+
+    @Test
+    @DisplayName("an inline tuple property is hoisted into a named component the property refers to")
+    void hoistsAnInlineTupleIntoANamedComponent(@TempDir final Path dir) throws IOException {
+        final Schema<Object> letter = letterModel();
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letter);
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        final Schema<?> tuple = Objects.requireNonNull(schemas.get("LetterRoute"));
+        assertEquals("object", tuple.getType());
+        assertEquals(List.of("item0", "item1"), List.copyOf(tuple.getProperties().keySet()));
+        assertEquals(true, tuple.getExtensions().get("x-generator-tuple"));
+        assertEquals("#/components/schemas/LetterRoute",
+                Objects.requireNonNull(letter.getProperties().get("route")).get$ref());
+        assertEquals("string", Objects.requireNonNull(letter.getProperties().get("kind")).getType());
+    }
+
+    @Test
+    @DisplayName("an inline tuple whose component name is taken stays a plain property")
+    void keepsAnInlineTupleWhoseComponentNameIsTaken(@TempDir final Path dir) throws IOException {
+        final Schema<Object> letter = letterModel();
+        final Schema<?> existing = new Schema<>().type("string");
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letter);
+        schemas.put("LetterRoute", existing);
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertSame(existing, schemas.get("LetterRoute"));
+        assertNull(Objects.requireNonNull(letter.getProperties().get("route")).get$ref());
+    }
+
+    @Test
+    @DisplayName("an inline tuple whose owner the parsed model does not carry is not hoisted")
+    void skipsAnInlineTupleWhoseOwnerIsNotInTheModel(@TempDir final Path dir) throws IOException {
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertTrue(schemas.isEmpty());
     }
 }

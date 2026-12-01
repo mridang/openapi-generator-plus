@@ -904,6 +904,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
             openAPI.getComponents().getSchemas().putAll(
                     RawSpecReader.tupleComponents(getInputSpec()));
+            // D188: a tuple declared inline in a component's property becomes a named component
+            // <Owner><Property> that the property refers to, as the components above do.
+            RawSpecReader.hoistInlineTuples(openAPI.getComponents().getSchemas(), getInputSpec());
         }
         new NormalizePrefixItemsRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // Normalize OAS 3.1 `contentEncoding`/`contentMediaType` onto the OAS
