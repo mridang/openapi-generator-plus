@@ -271,6 +271,16 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
                         $items[$itemKey] = \PetstoreClient\ObjectSerializer::deserialize($item, $innerType);
                     } elseif (
                         $innerType !== null
+                        && class_exists($innerType)
+                        && method_exists($innerType, 'build')
+                        && method_exists($innerType, 'getActualInstance')
+                    ) {
+                        /* A oneOf or anyOf element may be a scalar, which the model branch below
+                         * would leave raw: it is resolved through the union's own build() rules, as a
+                         * property of that union type is (D235). */
+                        $items[$itemKey] = $innerType::build($item);
+                    } elseif (
+                        $innerType !== null
                         && ((is_array($item) && class_exists($innerType)) || enum_exists($innerType))
                     ) {
                         /* AbstractObjectNormalizer's parent stores the chain
