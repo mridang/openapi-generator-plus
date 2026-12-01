@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace {{invokerPackage}}\Test\Api;
 
+use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\ApiClient;
 use {{invokerPackage}}\ApiHttpResponse;
 
@@ -32,6 +33,6 @@ class StoreMockApiClient implements ApiClient
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
-        return new ApiHttpResponse($this->statusCode, $this->body, ['Content-Type' => $this->contentType]);
+        return new ApiHttpResponse($this->statusCode, $this->body, new ResponseHeaders(['Content-Type' => $this->contentType]));
     }
 }

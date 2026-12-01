@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiClient;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Client;
@@ -106,7 +107,7 @@ test('an injected API client is shared by every API group of a client', function
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '', []);
+            return new ApiHttpResponse(200, '', new ResponseHeaders([]));
         }
     };
 
@@ -151,7 +152,7 @@ test('close on a client with a supplied transport leaves that transport usable',
         ): ApiHttpResponse {
             $this->sent++;
 
-            return new ApiHttpResponse(200, '', []);
+            return new ApiHttpResponse(200, '', new ResponseHeaders([]));
         }
     };
 
@@ -216,7 +217,7 @@ function newRecordingTransport(): array
         ): ApiHttpResponse {
             $this->counts->sent++;
 
-            return new ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
 
@@ -395,7 +396,7 @@ function newCapturingTransport(): array
             $this->seen->url = $url;
             $this->seen->headers = $headers;
 
-            return new ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
 
@@ -467,9 +468,9 @@ test('a credential that sends HTTP requests uses the clients transport', functio
         ): ApiHttpResponse {
             $this->sent++;
 
-            return new ApiHttpResponse(200, '{"access_token":"token-1","expires_in":3600}', [
+            return new ApiHttpResponse(200, '{"access_token":"token-1","expires_in":3600}', new ResponseHeaders([
                 'Content-Type' => 'application/json',
-            ]);
+            ]));
         }
     };
     $credential = new \PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(

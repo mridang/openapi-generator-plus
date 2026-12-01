@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Api\Options;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Errors\SerializationException;
 
 /**
@@ -30,17 +31,18 @@ final class HeadMemoResponseHeaders
     }
 
     /**
-     * Reads the declared headers from the raw response headers, such as the `headers` of the
-     * `ApiResult` the `WithHttpInfo` variant returns. Header names are compared without case, a list
-     * header is split on commas with each item trimmed, and an absent header stays null.
+     * Reads the declared headers from the headers of the response, such as the `headers` of the
+     * `ApiResult` the `WithHttpInfo` variant returns. Header names are compared without case. A
+     * scalar header reads its value with {@see ResponseHeaders::get()}; a list header is split on
+     * commas with each item trimmed, except Set-Cookie, whose lines are read one by one with
+     * {@see ResponseHeaders::getAll()}, since a cookie may carry a comma. An absent header stays null.
      *
-     * @param array<string, string> $headers the raw response headers
+     * @param ResponseHeaders $headers the headers of the response
      * @throws SerializationException when a declared header does not parse as its declared type
      */
-    public static function from(array $headers): self
+    public static function from(ResponseHeaders $headers): self
     {
-        $lower = array_change_key_case($headers, CASE_LOWER);
-        $raw = $lower['x-revision'] ?? null;
+        $raw = $headers->get('X-Revision');
         $xRevision = $raw === null ? null : self::parseInt('X-Revision', 'integer', $raw);
 
         return new self(

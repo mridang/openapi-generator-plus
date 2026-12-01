@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Errors;
 
+use PetstoreClient\ResponseHeaders;
+
 /**
  * Thrown when serialization or deserialization fails.
  *
@@ -34,10 +36,8 @@ final class SerializationException extends OpenAPIException
 
     /**
      * The headers of the response that could not be decoded.
-     *
-     * @var array<string, string>|null
      */
-    private ?array $responseHeaders = null;
+    private ?ResponseHeaders $responseHeaders = null;
 
     /** The raw body of the response that could not be decoded. */
     private ?string $responseBody = null;
@@ -52,11 +52,11 @@ final class SerializationException extends OpenAPIException
      * The same failure with the response it came from attached: the status, the headers and the
      * raw body, and the method and path of the request, without its query string.
      *
-     * @param array<string, string> $responseHeaders the response headers
+     * @param ResponseHeaders $responseHeaders the response headers
      */
     public function withResponse(
         int $statusCode,
-        array $responseHeaders,
+        ResponseHeaders $responseHeaders,
         string $responseBody,
         string $requestMethod,
         string $requestPath
@@ -79,10 +79,8 @@ final class SerializationException extends OpenAPIException
 
     /**
      * The headers of the response that could not be decoded, or null for an outgoing value.
-     *
-     * @return array<string, string>|null
      */
-    public function getResponseHeaders(): ?array
+    public function getResponseHeaders(): ?ResponseHeaders
     {
         return $this->responseHeaders;
     }

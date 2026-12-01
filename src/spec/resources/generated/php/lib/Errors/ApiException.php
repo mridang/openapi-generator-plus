@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Errors;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ObjectSerializer;
 use Throwable;
 
@@ -42,10 +43,8 @@ class ApiException extends OpenAPIException
 
     /**
      * The HTTP headers of the server response.
-     *
-     * @var array<string, string>|null
      */
-    protected readonly ?array $responseHeaders;
+    protected readonly ?ResponseHeaders $responseHeaders;
 
     /**
      * The deserialized error body.
@@ -71,14 +70,14 @@ class ApiException extends OpenAPIException
      * `(statusCode, message, …)`. The internal `parent::__construct` below
      * still follows native PHP `\Exception(message, code, previous)` order.
      *
-     * @param array<string, string>|null $responseHeaders HTTP response headers
+     * @param ResponseHeaders|null $responseHeaders HTTP response headers
      * @param string|null $requestMethod HTTP method of the failed request
      * @param string|null $requestPath path (or URL) of the failed request; the query string is dropped
      */
     public function __construct(
         int $statusCode = 0,
         string $message = "",
-        ?array $responseHeaders = null,
+        ?ResponseHeaders $responseHeaders = null,
         ?string $responseBody = null,
         mixed $errorBody = null,
         ?Throwable $previous = null,
@@ -124,10 +123,10 @@ class ApiException extends OpenAPIException
      * that is not JSON leaves the error body null. The caller throws the
      * returned exception.
      *
-     * @param array<string, string>|null $responseHeaders HTTP response headers
+     * @param ResponseHeaders|null $responseHeaders HTTP response headers
      * @param string|null $requestMethod HTTP method of the request that got this response
      * @param string|null $requestPath path (or URL) of that request; the query string is dropped
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): self> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): self> $errorSchemas
      *        the error factories of the operation by declared status (an exact status first, then
      *        4XX or 5XX, then default); a status with a factory is built by it, and without
      *        one the exception of the status is returned
@@ -135,7 +134,7 @@ class ApiException extends OpenAPIException
      */
     public static function fromResponse(
         int $statusCode,
-        ?array $responseHeaders,
+        ?ResponseHeaders $responseHeaders,
         ?string $responseBody,
         ?string $requestMethod = null,
         ?string $requestPath = null,
@@ -380,12 +379,12 @@ class ApiException extends OpenAPIException
      * exception {@see fromResponse()} gives, with the decoding failure as its cause and the raw
      * body kept.
      *
-     * @param array<string, string>|null $responseHeaders HTTP response headers
+     * @param ResponseHeaders|null $responseHeaders HTTP response headers
      * @internal used by the typed error of a declared schema
      */
     public static function statusFallback(
         int $statusCode,
-        ?array $responseHeaders,
+        ?ResponseHeaders $responseHeaders,
         ?string $responseBody,
         ?string $requestMethod,
         ?string $requestPath,
@@ -418,13 +417,7 @@ class ApiException extends OpenAPIException
      */
     public function getRequestId(): ?string
     {
-        foreach ($this->responseHeaders ?? [] as $name => $value) {
-            if (strtolower((string) $name) === 'x-request-id') {
-                return $value;
-            }
-        }
-
-        return null;
+        return $this->responseHeaders?->get('x-request-id');
     }
 
     /**
@@ -456,9 +449,9 @@ class ApiException extends OpenAPIException
     /**
      * Gets the HTTP response headers.
      *
-     * @return array<string, string>|null HTTP response headers
+     * @return ResponseHeaders|null HTTP response headers
      */
-    public function getResponseHeaders(): ?array
+    public function getResponseHeaders(): ?ResponseHeaders
     {
         return $this->responseHeaders;
     }
@@ -521,16 +514,16 @@ class ApiException extends OpenAPIException
         if ($this->requestMethod !== null && $this->requestPath !== null) {
             $rendered .= "\nRequest: " . $this->requestMethod . ' ' . $this->requestPath;
         }
-        if ($this->responseHeaders !== null && $this->responseHeaders !== []) {
+        if ($this->responseHeaders instanceof \PetstoreClient\ResponseHeaders && $this->responseHeaders->lines() !== []) {
             $shown = [];
-            foreach ($this->responseHeaders as $name => $value) {
-                $lower = strtolower((string) $name);
+            foreach ($this->responseHeaders->lines() as $name => $lines) {
                 $secret = in_array(
-                    $lower,
+                    $name,
                     ['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'www-authenticate', 'proxy-authenticate'],
                     true
-                ) || preg_match('/key|token|secret/', $lower) === 1;
-                $shown[$name] = $secret ? '***' : $value;
+                ) || preg_match('/key|token|secret/', $name) === 1;
+                /* Every line of a secret header is masked, Set-Cookie lines included. */
+                $shown[$name] = $secret ? '***' : implode(', ', $lines);
             }
             ksort($shown);
             $rendered .= "\nResponse headers: " . json_encode($shown, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

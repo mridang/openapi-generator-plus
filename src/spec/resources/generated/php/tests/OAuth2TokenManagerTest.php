@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
@@ -37,7 +38,7 @@ function makeOAuth2TokenManagerResponse(
     if ($refreshToken !== null) {
         $body['refresh_token'] = $refreshToken;
     }
-    return new ApiHttpResponse(200, (string) json_encode($body), ['Content-Type' => 'application/json']);
+    return new ApiHttpResponse(200, (string) json_encode($body), new ResponseHeaders(['Content-Type' => 'application/json']));
 }
 
 test('stores refresh token', function (): void {
@@ -234,7 +235,7 @@ test('an expires in beyond one year is clamped to one year', function (mixed $ex
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'huge', 'expires_in' => $expiresIn]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -249,7 +250,7 @@ test('an expires in beyond one year is clamped to one year', function (mixed $ex
 
 test('the token request body is serialised with its parameters in one fixed key order', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 'a1']), ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 'a1']), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
 
@@ -274,7 +275,7 @@ test('a padded decimal expires in string is accepted as a lifetime', function ()
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'padded',
         'expires_in' => " 3600.5\n",
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
 
@@ -289,7 +290,7 @@ test('an expires in string outside the plain decimal grammar leaves the token st
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'odd1', 'expires_in' => $expiresIn]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('odd2', 3600));
 
@@ -329,7 +330,7 @@ test('refresh token empty string preserves existing', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'new_access', 'expires_in' => 3600, 'refresh_token' => '']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -350,7 +351,7 @@ test('expires in as json string is accepted', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'str-tok', 'expires_in' => '3600']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -371,7 +372,7 @@ test('expires in as float is floored', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'flt-tok', 'expires_in' => 3600.5]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -392,7 +393,7 @@ test('expires in negative skips caching', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'neg1', 'expires_in' => -1]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('neg2', 3600));
 
@@ -412,7 +413,7 @@ test('throws when token request fails', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         401,
         (string) json_encode(['error' => 'invalid_client']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -428,7 +429,7 @@ test('throws when token request fails', function (): void {
 test('a 2xx token response that is not JSON raises OAuth2 Token Error', function (): void {
     // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException.
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, '<html>not json</html>', ['Content-Type' => 'text/html']));
+    $client->enqueueResponse(new ApiHttpResponse(200, '<html>not json</html>', new ResponseHeaders(['Content-Type' => 'text/html'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -444,7 +445,7 @@ test('a token endpoint request is sent once and not retried even when the server
     $client->enqueueResponse(new ApiHttpResponse(
         503,
         (string) json_encode(['error' => 'temporarily_unavailable']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -478,7 +479,7 @@ test('failed refresh falls back to the original grant', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         400,
         (string) json_encode(['error' => 'invalid_grant']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('fresh_access', 3600));
 
@@ -501,7 +502,7 @@ test('token response missing access token throws typed error', function (): void
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['refresh_token' => 'x']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -524,7 +525,7 @@ test('token endpoint error response parsed to typed error', function (): void {
             'error_description' => 'refresh token expired',
             'error_uri' => 'https://docs.example.com/errors/invalid_grant',
         ]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -563,7 +564,7 @@ test('token post requests no redirect from transport', function (): void {
 // non-2xx answer, so it is an OAuth2ServerException carrying the status.
 test('token endpoint redirect is rejected', function (int $status): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse($status, '', ['Location' => 'https://attacker.example.com/token']));
+    $client->enqueueResponse(new ApiHttpResponse($status, '', new ResponseHeaders(['Location' => 'https://attacker.example.com/token'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -583,7 +584,7 @@ test('token without expires in is cached indefinitely', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'no-expiry']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -618,7 +619,7 @@ test('a refresh response without expires in clears the stale expiry', function (
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'new']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -638,7 +639,7 @@ test('a 2xx token response that is not a JSON object is refused and its body is 
     string $message
 ): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, $body, ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -660,7 +661,7 @@ test('a 2xx token response that is not a JSON object is refused and its body is 
 
 test('unusable token response has the canonical message and no cause', function (string $body): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, $body, ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -685,7 +686,7 @@ test('token type other than bearer is refused without echoing it', function (mix
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'at', 'expires_in' => 3600, 'token_type' => $tokenType]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -710,7 +711,7 @@ test('a bearer or absent token type is accepted', function (array $extra): void 
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'at', 'expires_in' => 3600] + $extra),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -731,7 +732,7 @@ test('non string refresh token is ignored', function (mixed $refreshToken): void
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'at', 'expires_in' => 3600, 'refresh_token' => $refreshToken]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -749,7 +750,7 @@ test('non string refresh token is ignored', function (mixed $refreshToken): void
 
 test('a token server error names the status and any error code and description', function (int $status, string $body, string $expected): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse($status, $body, ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse($status, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -804,7 +805,7 @@ test('refresh grant in the params is posted exactly once', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         400,
         (string) json_encode(['error' => 'invalid_grant']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -841,7 +842,7 @@ test('failed exchange restores the previous session', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         400,
         (string) json_encode(['error' => 'invalid_grant']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -860,7 +861,7 @@ test('when the first code exchange fails no session is recorded', function (): v
     $client->enqueueResponse(new ApiHttpResponse(
         400,
         (string) json_encode(['error' => 'invalid_grant']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -877,7 +878,7 @@ test('ignores non string refresh token', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode(['access_token' => 'second', 'expires_in' => 3600, 'refresh_token' => 12345]),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $manager = new OAuth2TokenManager();
@@ -907,7 +908,7 @@ test('refresh grant carries the refresh token and the client credentials only', 
 
 test('an OAuth2 server error without an error code names the status and the raw body', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(502, '<html>bad gateway</html>', ['Content-Type' => 'text/html']));
+    $client->enqueueResponse(new ApiHttpResponse(502, '<html>bad gateway</html>', new ResponseHeaders(['Content-Type' => 'text/html'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -953,8 +954,8 @@ test('a form token request writes a space as plus and encodes other reserved pun
 test('when refresh and the fallback grant both fail the caller gets the fallback grants error', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('first', 0, 'revoked_refresh'));
-    $client->enqueueResponse(new ApiHttpResponse(401, (string) json_encode(['error' => 'invalid_grant']), ['Content-Type' => 'application/json']));
-    $client->enqueueResponse(new ApiHttpResponse(503, (string) json_encode(['error' => 'temporarily_unavailable']), ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(401, (string) json_encode(['error' => 'invalid_grant']), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(503, (string) json_encode(['error' => 'temporarily_unavailable']), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -975,7 +976,7 @@ test('a token error keeps a valid error code when its optional fields are malfor
         'error' => 'invalid_grant',
         'error_description' => 42,
         'error_uri' => ['https://example.com/help'],
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -992,7 +993,7 @@ test('a token error keeps a valid error code when its optional fields are malfor
 
 test('a non string error value is not taken as an error code', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(400, (string) json_encode(['error' => 7]), ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(400, (string) json_encode(['error' => 7]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -1014,7 +1015,7 @@ test('a synchronous header call on a credential that needs an async step raises 
 
 test('a non success token response surfaces as an OAuth2 server error with status and body', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(401, 'token endpoint refused', ['Content-Type' => 'text/plain']));
+    $client->enqueueResponse(new ApiHttpResponse(401, 'token endpoint refused', new ResponseHeaders(['Content-Type' => 'text/plain'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -1045,11 +1046,11 @@ test('an expires in value is honoured only as a decimal number otherwise the tok
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'first-token',
         'expires_in' => $expiresIn,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'second-token',
         'expires_in' => $expiresIn,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -1074,11 +1075,11 @@ test('a request that needs a new token uses the refresh grant first when a refre
         'access_token' => 'first-token',
         'refresh_token' => 'held-refresh',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'second-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -1096,14 +1097,14 @@ test('a rejected unreachable or malformed refresh falls back to the original gra
         'access_token' => 'first-token',
         'refresh_token' => 'stale-refresh',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(400, (string) json_encode([
         'error' => 'invalid_grant',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'fresh-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -1117,7 +1118,7 @@ test('a rejected unreachable or malformed refresh falls back to the original gra
 
 test('a token whose lifetime is not a finite number is not cached so the next call fetches one', function (string $body): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, $body, ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('inf2', 3600));
 
     $manager = new OAuth2TokenManager();
@@ -1136,7 +1137,7 @@ test('a token whose lifetime is not a finite number is not cached so the next ca
 
 test('a token response with an empty or non string access token or a non object body is refused', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 12345, 'expires_in' => 3600]), ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 12345, 'expires_in' => 3600]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
 
@@ -1146,7 +1147,7 @@ test('a token response with an empty or non string access token or a non object 
 
 test('an OAuth server error message names both its HTTP status and its OAuth error code', function (int $status, string $body, string $expected): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse($status, $body, ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse($status, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -1341,7 +1342,7 @@ test('token state set and read from several threads never shows a value that was
 
 function deviceAnswer(int $status, string $body): ApiHttpResponse
 {
-    return new ApiHttpResponse($status, $body, ['Content-Type' => 'application/json']);
+    return new ApiHttpResponse($status, $body, new ResponseHeaders(['Content-Type' => 'application/json']));
 }
 
 function devicePending(): ApiHttpResponse

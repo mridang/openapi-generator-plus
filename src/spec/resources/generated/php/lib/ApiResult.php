@@ -27,13 +27,13 @@ class ApiResult
      * @param int                     $statusCode HTTP status code
      * @param T|null                  $data       Deserialized response body (null for void responses)
      * @param string                  $rawBody    Raw response body string (never null; empty for no body)
-     * @param array<string, string>   $headers    Response headers (unmodifiable)
+     * @param ResponseHeaders         $headers    Response headers (unmodifiable; repeated lines kept, see ResponseHeaders)
      */
     public function __construct(
         public readonly int $statusCode,
         public readonly mixed $data,
         public readonly string $rawBody,
-        public readonly array $headers
+        public readonly ResponseHeaders $headers
     ) {
     }
 }

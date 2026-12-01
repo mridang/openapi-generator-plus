@@ -223,6 +223,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "ruby", "systemclock", "the default clock (D232); Ruby duck-types the clock, so only the default ships, in a file named after its one constant");
     allow(ALLOWED_EXTRA, "php", "sleeper", "PSR-20 has no sleep, so the wait of the clock (D232) is its own interface");
     allow(ALLOWED_EXTRA, "php", "systemsleeper", "the default sleeper (D232), one class per PHP file");
+    allow(ALLOWED_EXTRA, "php", "responseheaders", "the ResponseHeaders container that results, errors and streams share, one class per PHP file");
     allow(ALLOWED_EXTRA, "dart", "abstractapiclient", "dart base class the io and web clients extend");
     allow(ALLOWED_EXTRA, "node", "abstractapiclient", "TypeScript base class the node and web clients extend");
     allow(ALLOWED_EXTRA, "php", "abstractapiclient", "PHP base class the PSR-18 client extends");

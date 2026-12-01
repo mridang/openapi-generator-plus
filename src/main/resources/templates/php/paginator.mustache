@@ -103,13 +103,9 @@ final class Paginator implements \IteratorAggregate
      */
     private static function linkHeaderNext(ApiResult $result): ?string
     {
-        foreach ($result->headers as $name => $value) {
-            if (strtolower((string) $name) === 'link') {
-                return LinkHeader::next($value);
-            }
-        }
+        $link = $result->headers->get('link');
 
-        return null;
+        return $link === null ? null : LinkHeader::next($link);
     }
 
     /**

@@ -271,14 +271,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                callers can look them up consistently regardless of the casing
                the server used (HTTP header names are case-insensitive per
                RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
-               wire). Repeated header lines (for example multiple Link or
-               Set-Cookie headers) are joined with ', ' to preserve order
-               per RFC 7230 section 3.2.2. Each transport's execute() already
-               lowercases keys and exposes multi-value lists; we join them
-               for the public surface. The joined form is not directly
-               parseable for Set-Cookie; callers needing structured cookie
-               access should use a transport that exposes the raw response. */
-            $responseHeaders = self::joinedHeaders($response->headers);
+               wire). Every repeated header line is kept, in order, in the
+               ResponseHeaders the caller receives: get() joins the lines
+               except for Set-Cookie, and getAll() returns each line. */
+            $responseHeaders = new ResponseHeaders($response->headers);
             $contentEncoding = $response->headers['content-encoding'][0] ?? '';
             $limit = $this->maxResponseBytes();
             try {
@@ -306,7 +302,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             if ($contentEncoding !== '' && strtolower(trim($contentEncoding)) !== 'identity') {
                 /* D92: the headers describe the body the caller receives, and
                  * that body is no longer encoded or the wire length. */
-                unset($responseHeaders['content-encoding'], $responseHeaders['content-length']);
+                $responseHeaders = $responseHeaders->without('content-encoding', 'content-length');
             }
             $contentType = $response->headers['content-type'][0] ?? '';
             if (!$this->isTextContentType($contentType)) {
@@ -526,7 +522,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                         throw new ApiException(
                             $response->statusCode,
                             'Refusing to follow redirect to non-HTTP(S) URL: ' . self::redactUrl($nextUrl),
-                            self::joinedHeaders($response->headers)
+                            new ResponseHeaders($response->headers)
                         );
                     }
                     $crossOrigin = !self::sameOrigin($originalUrl, $nextUrl);
@@ -568,7 +564,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                         throw new ApiException(
                             $statusCode,
                             'Refusing to replay a streamed request body',
-                            self::joinedHeaders($response->headers)
+                            new ResponseHeaders($response->headers)
                         );
                     }
                     $isDowngrade = $prevScheme === 'https' && $nextScheme === 'http';
@@ -583,7 +579,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                             $statusCode,
                             'Refusing to replay request body across HTTPS->HTTP redirect: '
                             . self::redactUrl($url) . ' -> ' . self::redactUrl($nextUrl),
-                            self::joinedHeaders($response->headers)
+                            new ResponseHeaders($response->headers)
                         );
                     }
 
@@ -647,7 +643,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     throw new ApiException(
                         $response->statusCode,
                         "Too many redirects (exceeded $maxRedirects)",
-                        self::joinedHeaders($response->headers)
+                        new ResponseHeaders($response->headers)
                     );
                 }
             }
@@ -849,7 +845,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     private function wrapStream(string $method, string $url, RawStreamResponse $raw): ByteStream
     {
-        $headers = self::joinedHeaders($raw->headers);
+        $headers = new ResponseHeaders($raw->headers);
         $encoding = strtolower(trim($raw->headers['content-encoding'][0] ?? ''));
         $identity = $encoding === '' || $encoding === 'identity';
         $status = $raw->statusCode;
@@ -878,7 +874,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             /* D92: the headers describe the body the caller receives, so the wire
              * encoding and length of an encoded body go. */
-            unset($headers['content-encoding'], $headers['content-length']);
+            $headers = $headers->without('content-encoding', 'content-length');
         }
         $path = self::withoutQuery($url);
         $wire = 0;
@@ -1157,22 +1153,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             return null;
         }
         return min(60.0, max(0.0, (float) ($at - $now)));
-    }
-
-    /**
-     * Lower-cases header names and joins repeated values with ', ', the form
-     * the public response and the redirect refusals carry.
-     *
-     * @param array<array-key, array<array-key, string>> $headers transport headers, name to value list
-     * @return array<string, string>
-     */
-    private static function joinedHeaders(array $headers): array
-    {
-        $joined = [];
-        foreach ($headers as $name => $values) {
-            $joined[strtolower((string) $name)] = implode(', ', $values);
-        }
-        return $joined;
     }
 
     /**
@@ -1752,7 +1732,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         array $rawHeaders,
         int $limit,
     ): ResponseTooLargeException {
-        return new ResponseTooLargeException($statusCode, $limit, self::joinedHeaders($rawHeaders));
+        return new ResponseTooLargeException($statusCode, $limit, new ResponseHeaders($rawHeaders));
     }
 
     /**

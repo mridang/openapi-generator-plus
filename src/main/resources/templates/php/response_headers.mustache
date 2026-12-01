@@ -1,0 +1,83 @@
+{{>api_info}}
+namespace {{invokerPackage}};
+
+/**
+ * The headers of a response, every line of each header kept in the order the server sent them.
+ *
+ * A header the server repeats is not joined before it reaches the caller. {@see get()} returns one
+ * value for a name: the lines of every header joined with `, ` (RFC 9110 section 5.3), except
+ * Set-Cookie, whose first line it returns, because a cookie may carry a comma inside its Expires
+ * date and a join would corrupt it. {@see getAll()} returns every line of a header, Set-Cookie
+ * included. Names are matched without case. The object is immutable.
+ *
+ * @category Class
+ * @package  {{invokerPackage}}
+ */
+final readonly class ResponseHeaders
+{
+    /** @var array<string, list<string>> the lines of each header, keyed by the lower-cased name */
+    private array $lines;
+
+    /**
+     * @param array<string, string|list<string>> $headers each header name to one line, or to the list of its lines
+     */
+    public function __construct(array $headers = [])
+    {
+        $lines = [];
+        foreach ($headers as $name => $value) {
+            foreach ((array) $value as $line) {
+                $lines[strtolower((string) $name)][] = (string) $line;
+            }
+        }
+        $this->lines = $lines;
+    }
+
+    /**
+     * The value of a header: its lines joined with `, `, or only the first line for Set-Cookie.
+     * Null when the response did not carry the header.
+     */
+    public function get(string $name): ?string
+    {
+        $key = strtolower($name);
+        $values = $this->lines[$key] ?? [];
+        if ($values === []) {
+            return null;
+        }
+
+        return $key === 'set-cookie' ? $values[0] : implode(', ', $values);
+    }
+
+    /**
+     * Every line of a header in the order the server sent them, Set-Cookie included. Empty when the
+     * response did not carry the header.
+     *
+     * @return list<string>
+     */
+    public function getAll(string $name): array
+    {
+        return $this->lines[strtolower($name)] ?? [];
+    }
+
+    /**
+     * Every header with all of its lines, keyed by the lower-cased name.
+     *
+     * @return array<string, list<string>>
+     */
+    public function lines(): array
+    {
+        return $this->lines;
+    }
+
+    /**
+     * A copy without the named headers.
+     */
+    public function without(string ...$names): self
+    {
+        $lines = $this->lines;
+        foreach ($names as $name) {
+            unset($lines[strtolower($name)]);
+        }
+
+        return new self($lines);
+    }
+}

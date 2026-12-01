@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace {{invokerPackage}}\Test;
 
+use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\ByteStream;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\NetworkException;
@@ -20,7 +21,7 @@ function eventBytes(string ...$chunks): ByteStream
 
     return new ByteStream(
         200,
-        ['content-type' => 'text/event-stream'],
+        new ResponseHeaders(['content-type' => 'text/event-stream']),
         static function () use (&$pending): ?string {
             return array_shift($pending);
         },
@@ -83,7 +84,7 @@ function scriptedOpener(array $connections, array &$lastIds): \Closure
 /** A stream that answers 204 No Content. */
 function noContentStream(): ByteStream
 {
-    return new ByteStream(204, [], static fn (): ?string => null, static function (): void {
+    return new ByteStream(204, new ResponseHeaders([]), static fn (): ?string => null, static function (): void {
     });
 }
 
@@ -274,7 +275,7 @@ test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream r
     expect($none)->toHaveCount(1);
 
     $refused = [];
-    $stream = openEvents(scriptedOpener(["data: a\n\n", new ApiException(404, 'missing', [], '{}')], $refused));
+    $stream = openEvents(scriptedOpener(["data: a\n\n", new ApiException(404, 'missing', new ResponseHeaders([]), '{}')], $refused));
     try {
         $delivered = eventData($stream);
         test()->fail('Expected the 404 but got ' . count($delivered) . ' events');
@@ -283,7 +284,7 @@ test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream r
     }
 
     $wrongType = [];
-    $html = new ByteStream(200, ['content-type' => 'text/html'], static fn (): ?string => null, static function (): void {
+    $html = new ByteStream(200, new ResponseHeaders(['content-type' => 'text/html']), static fn (): ?string => null, static function (): void {
     });
     $stream = openEvents(scriptedOpener(["data: a\n\n", $html], $wrongType));
     expect(fn (): array => eventData($stream))->toThrow(SerializationException::class);

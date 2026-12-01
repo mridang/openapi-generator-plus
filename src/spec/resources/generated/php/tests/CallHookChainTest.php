@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\CallHookChain;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallOutcome;
@@ -22,7 +23,7 @@ test('chained hooks start in order finish their observers in reverse and skip a 
 
     $observer = CallHookChain::chain($first, $second, $third)->start(chainTestInfo(), $headers);
     expect($observer)->not->toBeNull();
-    $observer?->finish(new CallOutcome(200, [], null));
+    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null));
 
     expect($log->getArrayCopy())->toBe(['start:a', 'start:b', 'start:c', 'finish:c', 'finish:b', 'finish:a']);
 })->group('hooks020');
@@ -36,7 +37,7 @@ test('a hook that returns no observer is skipped while the other hooks still fin
     $headers = [];
 
     $observer = (new CallHookChain($first, $silent, $last))->start(chainTestInfo(), $headers);
-    $observer?->finish(new CallOutcome(200, [], null));
+    $observer?->finish(new CallOutcome(200, new ResponseHeaders([]), null));
 
     expect($log->getArrayCopy())->toBe(['start:a', 'start:silent', 'start:z', 'finish:z', 'finish:a']);
 })->group('langphp068');

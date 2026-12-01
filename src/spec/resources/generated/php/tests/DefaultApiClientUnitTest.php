@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
@@ -1233,7 +1234,7 @@ test('https to http downgrade refuses body replay on 307', function (): void {
                 'Refusing to replay request body across HTTPS->HTTP redirect: '
                 . 'https://api.example.com/secret -> http://insecure.example.com/sink'
             );
-            expect($e->getResponseHeaders())->toHaveKey('location');
+            expect($e->getResponseHeaders()?->lines())->toHaveKey('location');
         });
 })->group('retries017');
 
@@ -1446,7 +1447,7 @@ test('raises Api Error when the redirect budget is exhausted', function (): void
             }
             expect($e->getCode())->toBe(302);
             expect($e->getMessage())->toBe('Too many redirects (exceeded 3)');
-            expect($e->getResponseHeaders())->toHaveKey('location');
+            expect($e->getResponseHeaders()?->lines())->toHaveKey('location');
         });
 })->group('redirects018');
 
@@ -1563,7 +1564,7 @@ test('a redirect to a non http or https scheme raises an API exception', functio
             }
             expect($e->getCode())->toBe(302);
             expect($e->getMessage())->toBe('Refusing to follow redirect to non-HTTP(S) URL: file:///etc/passwd');
-            expect($e->getResponseHeaders())->toHaveKey('location');
+            expect($e->getResponseHeaders()?->lines())->toHaveKey('location');
         });
 })->group('redirects020');
 
@@ -2346,7 +2347,7 @@ test('with a response size limit a larger buffered body fails with the too large
         expect($e->getMessage())->toBe('Response body exceeds the limit of 1024 bytes');
         expect($e->getResponseBody())->toBe('');
         expect($e->isRetryable())->toBeFalse();
-        expect($e->getResponseHeaders())->toHaveKey('content-type');
+        expect($e->getResponseHeaders()?->lines())->toHaveKey('content-type');
     }
     $response = $unlimited->sendRequest('GET', $server->url('/whole'), [], null);
 
@@ -3876,7 +3877,7 @@ test('a request with a body fails with status 307 when a redirect downgrades htt
                 'Refusing to replay request body across HTTPS->HTTP redirect: '
                 . 'https://api.example.com/secret -> http://insecure.example.com/sink'
             );
-            expect($e->getResponseHeaders())->toHaveKey('location');
+            expect($e->getResponseHeaders()?->lines())->toHaveKey('location');
         });
 })->group('retries051');
 
@@ -4052,13 +4053,13 @@ test('the request is sent with the intended HTTP method and its response is retu
 })->group('misc275');
 
 test('headers from a received response are copied onto the error raised for that response', function (): void {
-    $ex = ApiException::fromResponse(400, ['x-request-id' => 'abc'], '{"code":"denied"}');
+    $ex = ApiException::fromResponse(400, new ResponseHeaders(['x-request-id' => 'abc']), '{"code":"denied"}');
 
-    expect($ex->getResponseHeaders())->toBe(['x-request-id' => 'abc']);
+    expect($ex->getResponseHeaders()?->lines())->toBe(['x-request-id' => ['abc']]);
 })->group('misc281');
 
 test('when a rendered message truncates a response body it states how many bytes were left out', function (): void {
-    $ex = new ApiException(500, 'boom', [], str_repeat('a', 1100));
+    $ex = new ApiException(500, 'boom', new ResponseHeaders([]), str_repeat('a', 1100));
 
     expect((string) $ex)->toContain('76 more bytes');
 })->group('misc280');

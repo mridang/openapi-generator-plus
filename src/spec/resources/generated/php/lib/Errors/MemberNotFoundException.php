@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Errors;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Models\MemberNotFound;
 use Throwable;
 
@@ -23,14 +24,14 @@ use Throwable;
 class MemberNotFoundException extends NotFoundException
 {
     /**
-     * @param array<string, string>|null $responseHeaders HTTP response headers
+     * @param ResponseHeaders|null $responseHeaders HTTP response headers
      * @param MemberNotFound|null $errorBody the response body decoded as {@see MemberNotFound}
      * @param string|null $requestMethod HTTP method of the failed request
      * @param string|null $requestPath path (or URL) of the failed request; the query string is dropped
      */
     public function __construct(
         string $message = "",
-        ?array $responseHeaders = null,
+        ?ResponseHeaders $responseHeaders = null,
         ?string $responseBody = null,
         ?MemberNotFound $errorBody = null,
         ?Throwable $previous = null,
@@ -63,13 +64,13 @@ class MemberNotFoundException extends NotFoundException
      * that does not match the schema yields the exception of the status with the raw body and the
      * decoding failure as its cause.
      *
-     * @param array<string, string>|null $responseHeaders HTTP response headers
+     * @param ResponseHeaders|null $responseHeaders HTTP response headers
      * @param string|null $requestMethod HTTP method of the request that got this response
      * @param string|null $requestPath path (or URL) of that request; the query string is dropped
      */
     public static function fromErrorResponse(
         int $statusCode,
-        ?array $responseHeaders,
+        ?ResponseHeaders $responseHeaders,
         ?string $responseBody,
         ?string $requestMethod = null,
         ?string $requestPath = null

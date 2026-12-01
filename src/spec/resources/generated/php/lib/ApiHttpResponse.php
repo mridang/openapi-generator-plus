@@ -24,12 +24,12 @@ class ApiHttpResponse
     /**
      * @param int                    $statusCode HTTP status code
      * @param string                 $body       Response body
-     * @param array<string, string>  $headers    Response headers (unmodifiable)
+     * @param ResponseHeaders       $headers    Response headers (unmodifiable; repeated lines kept, see ResponseHeaders)
      */
     public function __construct(
         public readonly int $statusCode,
         public readonly string $body,
-        public readonly array $headers
+        public readonly ResponseHeaders $headers
     ) {
     }
 }

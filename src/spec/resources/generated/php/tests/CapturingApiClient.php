@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiClient;
 use PetstoreClient\ApiHttpResponse;
 
@@ -30,6 +31,6 @@ class CapturingApiClient implements ApiClient
         $this->capturedUrl = $url;
         $this->capturedHeaders = $headers;
         $this->capturedBody = $body;
-        return new ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+        return new ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
     }
 }

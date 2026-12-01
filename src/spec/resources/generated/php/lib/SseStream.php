@@ -158,11 +158,9 @@ final class SseStream implements \IteratorAggregate, \Stringable
     }
 
     /**
-     * The lower-cased headers of the response of the connection that is open.
-     *
-     * @return array<string, string>
+     * The headers of the response of the connection that is open.
      */
-    public function getHeaders(): array
+    public function getHeaders(): ResponseHeaders
     {
         return $this->current->headers;
     }
@@ -243,7 +241,7 @@ final class SseStream implements \IteratorAggregate, \Stringable
         if ($stream->statusCode === 204) {
             return $stream;
         }
-        $type = $stream->headers['content-type'] ?? '';
+        $type = $stream->headers->get('content-type') ?? '';
         if (!str_starts_with(strtolower($type), 'text/event-stream')) {
             $stream->close();
 
@@ -408,10 +406,10 @@ final class SseStream implements \IteratorAggregate, \Stringable
         }
         $status = $failure->getStatusCode();
         $headers = $failure->getResponseHeaders();
-        if ($headers === null || !in_array($status, [429, 502, 503, 504], true)) {
+        if (!$headers instanceof \PetstoreClient\ResponseHeaders || !in_array($status, [429, 502, 503, 504], true)) {
             return null;
         }
-        $value = trim($headers['retry-after'] ?? '');
+        $value = trim($headers->get('retry-after') ?? '');
         if ($value === '') {
             return null;
         }

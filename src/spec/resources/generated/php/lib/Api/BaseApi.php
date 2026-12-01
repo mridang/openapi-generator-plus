@@ -17,6 +17,7 @@ use PetstoreClient\AbstractApiClient;
 use PetstoreClient\ApiClient;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\SerializationException;
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ApiResult;
 use PetstoreClient\BodySource;
@@ -175,7 +176,7 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
@@ -286,7 +287,7 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
@@ -395,7 +396,7 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
@@ -517,7 +518,7 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
@@ -662,7 +663,7 @@ class BaseApi
      * @param array<string, string>|null $headers
      * @param array<int|string, string> $successTypes
      * @param list<list<string>>    $securityRequirements
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      * @param CancellationToken|null $cancellationToken the token of this call, or null for none
      *
      * @return ApiResult<mixed>
@@ -787,7 +788,7 @@ class BaseApi
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
@@ -1127,11 +1128,11 @@ class BaseApi
      * reads a bounded part of its body, closes it and raises the typed error of a buffered call.
      *
      * @param \Closure(): array<string, string> $headersForAttempt builds the request headers for one attempt
-     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      * @param int                         $statusCode      set to the status that arrived
-     * @param array<string, string>|null  $responseHeaders set to the headers that arrived
+     * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
      * @param-out int                     $statusCode
-     * @param-out array<string, string>   $responseHeaders
+     * @param-out ResponseHeaders|null $responseHeaders
      *
      * @return ApiResult<ByteStream> the result whose data is the open stream; its raw body is empty
      *
@@ -1147,7 +1148,7 @@ class BaseApi
         ?Authenticator $effectiveAuth,
         array $errorSchemas,
         int &$statusCode,
-        ?array &$responseHeaders,
+        ?ResponseHeaders &$responseHeaders,
         ?int $idleTimeoutMs = null,
     ): ApiResult {
         $stream = $this->callStreaming(
@@ -1272,11 +1273,11 @@ class BaseApi
      * The body of an error response as a buffered call hands it over: the decoded text for a text
      * content type, and base64 text for anything else.
      *
-     * @param array<string, string> $headers the response headers, lower-cased
+     * @param ResponseHeaders $headers the response headers
      */
-    private function errorBodyText(string $bytes, array $headers): string
+    private function errorBodyText(string $bytes, ResponseHeaders $headers): string
     {
-        $contentType = $headers['content-type'] ?? '';
+        $contentType = $headers->get('content-type') ?? '';
         $mediaType = trim(explode(';', $contentType)[0]);
         if ($mediaType !== '' && !$this->isTextMediaType($mediaType)) {
             return base64_encode($bytes);
@@ -1305,22 +1306,20 @@ class BaseApi
      *
      * @param CallObserver|null          $observer   the observer {@see CallHook::start()} returned, if any
      * @param int                        $statusCode the status that arrived, or 0
-     * @param array<string, string>|null $headers    the response headers, or null when no response arrived
+     * @param ResponseHeaders|null       $headers    the response headers, or null when no response arrived
      * @param \Throwable|null            $error      the error the caller receives, or null on success
      */
     private function finishCall(
         ?CallObserver $observer,
         int $statusCode,
-        ?array $headers,
+        ?ResponseHeaders $headers,
         ?\Throwable $error
     ): void {
         if (!$observer instanceof \PetstoreClient\CallObserver) {
             return;
         }
         try {
-            $observer->finish(
-                new CallOutcome($statusCode, $headers === null ? null : array_change_key_case($headers, CASE_LOWER), $error)
-            );
+            $observer->finish(new CallOutcome($statusCode, $headers, $error));
         } catch (\Throwable) {
         }
     }
@@ -1395,12 +1394,9 @@ class BaseApi
         $data = null;
         if (trim($response->body) !== '') {
             $respContentType = null;
-            foreach ($response->headers as $name => $value) {
-                if (strtolower($name) === 'content-type') {
-                    $respContentType = explode(';', $value)[0];
-                    $respContentType = trim($respContentType);
-                    break;
-                }
+            $contentTypeLine = $response->headers->get('content-type');
+            if ($contentTypeLine !== null) {
+                $respContentType = trim(explode(';', $contentTypeLine)[0]);
             }
 
             $isNonJson = $respContentType !== null
@@ -1803,17 +1799,13 @@ class BaseApi
     /**
      * Whether a 401 carries a challenge the digest authenticator accepts.
      *
-     * @param array<string, string> $headers the response headers
+     * @param ResponseHeaders $headers the response headers
      */
-    private function acceptsChallenge(DigestAuthenticator $auth, array $headers): bool
+    private function acceptsChallenge(DigestAuthenticator $auth, ResponseHeaders $headers): bool
     {
-        foreach ($headers as $name => $value) {
-            if (strcasecmp((string) $name, 'WWW-Authenticate') === 0) {
-                return $auth->acceptChallenge($value);
-            }
-        }
+        $challenge = $headers->get('www-authenticate');
 
-        return false;
+        return $challenge !== null && $auth->acceptChallenge($challenge);
     }
 
     /**

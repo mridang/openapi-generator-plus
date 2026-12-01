@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
 use PetstoreClient\Auth\OAuth\UserAuthAuthorizationCodeAuthenticator;
@@ -30,7 +31,7 @@ function makeOAuth2AuthCodeMockClient(
     $client->enqueueResponse(new ApiHttpResponse(
         200,
         (string) json_encode($body),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
     return $client;
 }
@@ -139,12 +140,12 @@ test('includes refresh token on refresh', function (): void {
         'access_token' => 'access1',
         'refresh_token' => 'refresh1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     // Second call (getAuthHeaders refresh) returns new token
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -345,11 +346,11 @@ test('the code exchange goes to token Url and the refresh grant to refresh Url',
         'access_token' => 'access1',
         'refresh_token' => 'refresh1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -499,11 +500,11 @@ test('the refresh grant carries the client credentials', function (): void {
         'access_token' => 'access1',
         'refresh_token' => 'refresh1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -532,11 +533,11 @@ test('a rejected refresh surfaces OAuth2 Server Exception after one POST', funct
         'access_token' => 'access1',
         'refresh_token' => 'refresh1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(
         400,
         (string) json_encode(['error' => 'invalid_grant']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
@@ -562,12 +563,12 @@ test('second exchange code sends the new code', function (): void {
         'access_token' => 'token1',
         'refresh_token' => 'refresh1',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'token2',
         'refresh_token' => 'refresh2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -594,15 +595,15 @@ test('second exchange without refresh token drops the old refresh token', functi
         'access_token' => 'token1',
         'refresh_token' => 'refresh1',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'token2',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'token3',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -629,11 +630,11 @@ test('failed exchange keeps the previous session', function (): void {
         'access_token' => 'token1',
         'refresh_token' => 'refresh1',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(
         400,
         (string) json_encode(['error' => 'invalid_grant']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
@@ -709,11 +710,11 @@ test('invalidate Access Token drops the access token and keeps the refresh token
         'access_token' => 'access1',
         'refresh_token' => 'refresh1',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -846,16 +847,16 @@ test('a PKCE code verifier is sent only with the first code exchange never with 
         'access_token' => 'access1',
         'refresh_token' => 'refresh1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access2',
         'refresh_token' => 'refresh2',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access3',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = makePkceAuthenticator('verifier-value');
     $authenticator->setApiClient($client);
@@ -896,11 +897,11 @@ test('exchanging a code discards any refresh token previously held', function ()
         'access_token' => 'first',
         'refresh_token' => 'first-refresh',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'second',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Errors;
 
+use PetstoreClient\ResponseHeaders;
+
 /**
  * Exception for a buffered response whose body passed
  * {@see \PetstoreClient\TransportOptions::$maxResponseBytes}, counting either the bytes on
@@ -25,14 +27,14 @@ class ResponseTooLargeException extends ApiException
     /**
      * @param int                        $statusCode      the status code of the response
      * @param int                        $limit           the limit in bytes that the body passed
-     * @param array<string, string>|null $responseHeaders the lower-cased response headers
+     * @param ResponseHeaders|null $responseHeaders the response headers
      * @param string|null                $requestMethod   HTTP method of the request
      * @param string|null                $requestPath     path (or URL) of the request; the query string is dropped
      */
     public function __construct(
         int $statusCode,
         public readonly int $limit,
-        ?array $responseHeaders = null,
+        ?ResponseHeaders $responseHeaders = null,
         ?string $requestMethod = null,
         ?string $requestPath = null,
     ) {

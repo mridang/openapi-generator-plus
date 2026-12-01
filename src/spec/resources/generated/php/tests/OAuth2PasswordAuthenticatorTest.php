@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\ClientAuthMethod;
 use PetstoreClient\Auth\OAuth\LegacyAuthPasswordAuthenticator;
@@ -23,7 +24,7 @@ test('sends password grant type', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -47,7 +48,7 @@ test('sends username and password', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -72,7 +73,7 @@ test('sends client id and secret', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -97,7 +98,7 @@ test('returns authorization bearer header', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -122,12 +123,12 @@ test('uses refresh token on subsequent calls', function (): void {
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     // Second call uses refresh token
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -171,7 +172,7 @@ test('basic auth url encodes client id and secret', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -226,11 +227,11 @@ test('the password refresh grant goes to the refresh URL and falls back to the t
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -264,7 +265,7 @@ test('basic auth keeps the unreserved tilde literal and percent encodes reserved
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -292,7 +293,7 @@ test('the password grant token request body uses a fixed parameter order', funct
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -317,7 +318,7 @@ test('the password token body keeps tilde literal and percent encodes reserved p
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -369,11 +370,11 @@ test('refresh in body mode carries the client credentials', function (): void {
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -404,11 +405,11 @@ test('refresh in basic mode carries the basic header and no client id', function
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -439,16 +440,16 @@ test('rejected refresh re runs the password grant', function (): void {
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(
         400,
         (string) json_encode(['error' => 'invalid_grant']),
-        ['Content-Type' => 'application/json']
+        new ResponseHeaders(['Content-Type' => 'application/json'])
     ));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-3',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -479,11 +480,11 @@ test('invalidate Access Token keeps the refresh token and refreshes with it', fu
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -511,7 +512,7 @@ test('sends scopes with spaces as plus in the token body', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -535,11 +536,11 @@ test('the first grant goes to token Url and the refresh grant to refresh Url', f
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -568,11 +569,11 @@ test('without a refresh Url the refresh grant also goes to token Url', function 
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
@@ -597,7 +598,7 @@ test('the password scheme wrapper sends the spec scopes and urls', function (): 
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new LegacyAuthPasswordAuthenticator('https://api.example.com', 'my-client-id', 'my-client-secret', 'testuser', 'testpass');
     $authenticator->setApiClient($client);
@@ -615,11 +616,11 @@ test('the password wrapper sends the first grant to the token URL and refreshes 
         'access_token' => 'pw-token-1',
         'refresh_token' => 'refresh-1',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new LegacyAuthPasswordAuthenticator('https://api.example.com', 'my-client-id', 'my-client-secret', 'testuser', 'testpass');
     $authenticator->setApiClient($client);
@@ -671,11 +672,11 @@ test('the password grant posts to the token URL and refreshes at the refresh URL
         'access_token' => 'pw-token',
         'refresh_token' => 'pw-refresh',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',

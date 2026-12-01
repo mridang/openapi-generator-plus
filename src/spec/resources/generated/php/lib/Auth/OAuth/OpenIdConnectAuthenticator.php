@@ -18,6 +18,7 @@ use PetstoreClient\CancellationToken;
 use PetstoreClient\SystemClock;
 use Psr\Clock\ClockInterface;
 use PetstoreClient\Errors\ApiException;
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
@@ -291,21 +292,19 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     /**
      * Parse `Cache-Control: max-age=<seconds>` from response headers.
      *
-     * @param array<string, string> $headers response headers
+     * @param ResponseHeaders $headers response headers
      * @return int the parsed max-age in seconds, or 86400 (RFC 8414 default) if absent
      */
-    private function parseMaxAge(array $headers): int
+    private function parseMaxAge(ResponseHeaders $headers): int
     {
-        foreach ($headers as $name => $value) {
-            if (strcasecmp((string) $name, 'Cache-Control') === 0) {
-                if (preg_match('/max-age=(\d+)/i', (string) $value, $matches) === 1) {
-                    $digits = ltrim($matches[1], '0');
-                    if (strlen($digits) > 8) {
-                        return self::MAX_DISCOVERY_MAX_AGE_SECONDS;
-                    }
-                    return min((int) $digits, self::MAX_DISCOVERY_MAX_AGE_SECONDS);
+        $cacheControl = $headers->get('cache-control');
+        if ($cacheControl !== null) {
+            if (preg_match('/max-age=(\d+)/i', $cacheControl, $matches) === 1) {
+                $digits = ltrim($matches[1], '0');
+                if (strlen($digits) > 8) {
+                    return self::MAX_DISCOVERY_MAX_AGE_SECONDS;
                 }
-                return self::DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
+                return min((int) $digits, self::MAX_DISCOVERY_MAX_AGE_SECONDS);
             }
         }
         return self::DEFAULT_DISCOVERY_MAX_AGE_SECONDS;

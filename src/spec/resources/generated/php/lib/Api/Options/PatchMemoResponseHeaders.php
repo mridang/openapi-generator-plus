@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Api\Options;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Errors\SerializationException;
 
 /**
@@ -37,26 +38,27 @@ final class PatchMemoResponseHeaders
     }
 
     /**
-     * Reads the declared headers from the raw response headers, such as the `headers` of the
-     * `ApiResult` the `WithHttpInfo` variant returns. Header names are compared without case, a list
-     * header is split on commas with each item trimmed, and an absent header stays null.
+     * Reads the declared headers from the headers of the response, such as the `headers` of the
+     * `ApiResult` the `WithHttpInfo` variant returns. Header names are compared without case. A
+     * scalar header reads its value with {@see ResponseHeaders::get()}; a list header is split on
+     * commas with each item trimmed, except Set-Cookie, whose lines are read one by one with
+     * {@see ResponseHeaders::getAll()}, since a cookie may carry a comma. An absent header stays null.
      *
-     * @param array<string, string> $headers the raw response headers
+     * @param ResponseHeaders $headers the headers of the response
      * @throws SerializationException when a declared header does not parse as its declared type
      */
-    public static function from(array $headers): self
+    public static function from(ResponseHeaders $headers): self
     {
-        $lower = array_change_key_case($headers, CASE_LOWER);
-        $raw = $lower['x-revision'] ?? null;
+        $raw = $headers->get('X-Revision');
         $xRevision = $raw === null ? null : self::parseInt('X-Revision', 'integer', $raw);
-        $raw = $lower['x-labels'] ?? null;
+        $raw = self::items($headers, 'X-Labels');
         $xLabels = $raw === null ? null : array_map(
             trim(...),
-            explode(',', $raw),
+            $raw,
         );
-        $raw = $lower['x-archived'] ?? null;
+        $raw = $headers->get('X-Archived');
         $xArchived = $raw === null ? null : self::parseBool('X-Archived', $raw);
-        $raw = $lower['x-expires-at'] ?? null;
+        $raw = $headers->get('X-Expires-At');
         $xExpiresAt = $raw === null ? null : self::parseDateTime('X-Expires-At', $raw);
 
         return new self(
@@ -65,6 +67,24 @@ final class PatchMemoResponseHeaders
             xArchived: $xArchived,
             xExpiresAt: $xExpiresAt,
         );
+    }
+
+    /**
+     * The items of a list header, or null when the response did not carry it. A Set-Cookie line is
+     * one item, since a cookie may carry a comma; every other header is split on commas.
+     *
+     * @return list<string>|null
+     */
+    private static function items(ResponseHeaders $headers, string $name): ?array
+    {
+        if (strtolower($name) === 'set-cookie') {
+            $lines = $headers->getAll($name);
+
+            return $lines === [] ? null : $lines;
+        }
+        $value = $headers->get($name);
+
+        return $value === null ? null : explode(',', $value);
     }
 
     /**

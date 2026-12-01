@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiClient;
 use PetstoreClient\ApiHttpResponse;
 
@@ -57,7 +58,7 @@ class MockTokenApiClient implements ApiClient
             'noRedirect' => $noRedirect,
             'noDefaultHeaders' => $noDefaultHeaders,
         ];
-        $next = $this->responses[$this->callIndex++] ?? new ApiHttpResponse(500, '{}', []);
+        $next = $this->responses[$this->callIndex++] ?? new ApiHttpResponse(500, '{}', new ResponseHeaders([]));
         if ($next instanceof \Throwable) {
             throw $next;
         }
