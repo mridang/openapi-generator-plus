@@ -251,6 +251,10 @@ fn use_group<A: PetApiTrait>(_api: &A) {}
 
 A new operation in the API adds a method to the trait, so a fake that implements the whole trait stops compiling after you regenerate; keep the fake in one place, or wrap the generated type and forward the operations you do not fake, so only the operation you fake is written.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Credentials
 
 `Client::with_token(host, access_token, transport_options)` takes both

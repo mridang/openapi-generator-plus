@@ -30,6 +30,15 @@ import {{invokerPackage}}.{{clientClassName}};
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor{{#hasClientSchemes}} or, one per security scheme, to `{{clientClassName}}.builder(host)`{{/hasClientSchemes}}.
 
+{{#hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/securitySchemeDescriptions}}
+
+{{/hasSecuritySchemeDescriptions}}
+
 ### Bearer Token
 
 ```java statements

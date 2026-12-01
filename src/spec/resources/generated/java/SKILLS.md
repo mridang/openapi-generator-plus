@@ -35,6 +35,10 @@ try (Client client = Client.withToken(host, token)) {
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor or, one per security scheme, to `Client.builder(host)`.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Bearer Token
 
 ```java statements

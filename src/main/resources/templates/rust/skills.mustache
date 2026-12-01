@@ -21,6 +21,15 @@ use {{packageName}}::{{clientClassName}};
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
+{{#hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/securitySchemeDescriptions}}
+
+{{/hasSecuritySchemeDescriptions}}
+
 ### Bearer Token
 
 ```rust file
