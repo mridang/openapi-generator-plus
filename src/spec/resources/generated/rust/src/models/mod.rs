@@ -30,6 +30,8 @@ mod counters;
 pub use counters::*;
 mod defaults;
 pub use defaults::*;
+mod defaults_measure;
+pub use defaults_measure::*;
 mod department;
 pub use department::*;
 mod dry_food;
