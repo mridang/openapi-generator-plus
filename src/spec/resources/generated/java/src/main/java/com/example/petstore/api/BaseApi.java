@@ -908,6 +908,9 @@ public abstract class BaseApi {
     TraceContextUtil.injectTraceContext(headers);
 
     CallObserver observer = null;
+    /* D232: the duration starts once the hook's start has returned, so the time the hook
+     * spends starting is excluded; it runs to the moment the outcome is known. */
+    long observedFromNanos = 0L;
     final CallHook hook = config.getCallHook();
     if (hook != null) {
       observer =
@@ -920,6 +923,7 @@ public abstract class BaseApi {
                   serverAddressOf(urlWithoutQuery),
                   apiClient.clock()),
               headers);
+      observedFromNanos = apiClient.clock().nanoTime();
     }
     if (observer == null) {
       return sendAndDecode(
@@ -961,7 +965,7 @@ public abstract class BaseApi {
     } catch (RuntimeException | Error failure) {
       finishQuietly(
           observer,
-          outcomeOf(failure, Duration.ofNanos(apiClient.clock().nanoTime() - callStartNanos)));
+          outcomeOf(failure, Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
       throw failure;
     }
     finishQuietly(
@@ -970,7 +974,7 @@ public abstract class BaseApi {
             result.statusCode(),
             result.headers(),
             null,
-            Duration.ofNanos(apiClient.clock().nanoTime() - callStartNanos)));
+            Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
     return result;
   }
 

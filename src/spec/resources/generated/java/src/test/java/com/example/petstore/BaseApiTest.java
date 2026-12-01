@@ -4309,6 +4309,23 @@ public class BaseApiTest {
 
       assertEquals(
           new CallOutcome(200, JSON, null, java.time.Duration.ofMillis(250)), hook.outcomes.get(0));
+
+      /* D232: the clock is read after the hook's start returns, so the 100 ms the start
+       * advances is excluded and only the 250 ms of the send is the duration. */
+      java.util.List<CallOutcome> timed = new java.util.ArrayList<>();
+      CallHook slowStart =
+          (info, headers) -> {
+            ((ManualClock) info.clock()).advance(java.time.Duration.ofMillis(100));
+            return timed::add;
+          };
+      hookedCall(
+          new FixedApiClient(200, "{}", JSON).takes(java.time.Duration.ofMillis(250)),
+          slowStart,
+          "http://localhost",
+          "/items/7",
+          new HashMap<>());
+
+      assertEquals(java.time.Duration.ofMillis(250), timed.get(0).duration());
     }
 
     @Test

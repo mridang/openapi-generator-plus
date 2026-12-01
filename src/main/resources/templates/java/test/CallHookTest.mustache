@@ -114,7 +114,10 @@ class CallHookTest {
             CallInfo timed =
                     new CallInfo("echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
             List<CallOutcome> outcomes = new ArrayList<>();
-            CallHook measuring = (info, headers) -> outcomes::add;
+            CallHook measuring = (info, headers) -> {
+                clock.advance(Duration.ofMillis(100));
+                return outcomes::add;
+            };
             IllegalStateException refused = new IllegalStateException("refused");
             CallHook slowRefusal = (info, headers) -> {
                 clock.advance(Duration.ofMillis(40));
