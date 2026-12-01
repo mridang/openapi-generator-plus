@@ -451,9 +451,9 @@ class BetterPHPCodegenTest {
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterPHPCodegen codegen = new BetterPHPCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "\\\\PetstoreClient\\\\Models\\\\ReadingLevel::fromString('high')", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "string", "'high'"));
+        "new \\\\PetstoreClient\\\\Models\\\\ReadingLevel(['high'])", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "string", "'high'"));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "\\\\PetstoreClient\\\\Models\\\\ReadingLevel::fromInt(7)", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 1, "int", "7"));
+        "new \\\\PetstoreClient\\\\Models\\\\ReadingLevel([7])", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 1, "int", "7"));
   }
 
   @Test

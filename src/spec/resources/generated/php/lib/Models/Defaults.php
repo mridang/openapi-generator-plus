@@ -161,7 +161,7 @@ class Defaults implements \Ds\Hashable, \Stringable
         ?\Ds\Vector $categories = null,
         ?\Ds\Vector $modes = null,
         ?\Ds\Vector $amounts = null,
-        \PetstoreClient\Models\DefaultsMeasure $measure = \PetstoreClient\Models\DefaultsMeasure::fromInt(7),
+        \PetstoreClient\Models\DefaultsMeasure $measure = new \PetstoreClient\Models\DefaultsMeasure([7]),
         ?\Ds\Vector $readings = null,
     ) {
         $this->swatch = $swatch;
@@ -199,7 +199,7 @@ class Defaults implements \Ds\Hashable, \Stringable
         $this->modes = $modes ?? $modesDefault;
         $this->measure = $measure;
         /** @var \Ds\Vector<\PetstoreClient\Models\ReadingLevel> $readingsDefault */
-        $readingsDefault = new \Ds\Vector([ReadingLevel::fromString('high')]);
+        $readingsDefault = new \Ds\Vector([new ReadingLevel(['high'])]);
         $this->readings = $readings ?? $readingsDefault;
     }
 

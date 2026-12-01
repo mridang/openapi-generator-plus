@@ -1355,8 +1355,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         if (!"string".equals(branchType) && !"int".equals(branchType)) {
             return null;
         }
-        return unionType + "::from" + Character.toUpperCase(branchType.charAt(0))
-                + branchType.substring(1) + "(" + literal + ")";
+        return "new " + unionType + "([" + literal + "])";
     }
 
     /** {@inheritDoc} */
