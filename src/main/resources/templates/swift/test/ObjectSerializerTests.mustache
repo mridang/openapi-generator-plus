@@ -4266,6 +4266,15 @@ import Testing
     }
 
     /* D222: a nullable property with a schema default that is null is written as null and reads back as null. */
+    // bhv: serialization852
+    @Test("a union value in a list and a union default serialise to the branch wire value")
+    func testAUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() throws {
+        let defaults = try ObjectSerializer.deserialize(Data("{}".utf8), as: Defaults.self)
+        let json = try ObjectSerializer.serialize(defaults).filter { !$0.isWhitespace }
+        #expect(json.contains("\"readings\":[\"high\"]"), "\(json)")
+        #expect(json.contains("\"measure\":7"), "\(json)")
+    }
+
     // bhv: serialization851
     @Test("a nullable property with a default that is null is written as null")
     func testANullablePropertyWithADefaultThatIsNullIsWrittenAsNull() throws {
@@ -4553,12 +4562,4 @@ private final class RoundTripFaker {
         return result
     }
 
-    // bhv: serialization852
-    @Test("a union value in a list and a union default serialise to the branch wire value")
-    func testAUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() throws {
-        let defaults = try ObjectSerializer.deserialize(Data("{}".utf8), as: Defaults.self)
-        let json = try ObjectSerializer.serialize(defaults).filter { !$0.isWhitespace }
-        #expect(json.contains("\"readings\":[\"high\"]"), "\(json)")
-        #expect(json.contains("\"measure\":7"), "\(json)")
-    }
 }
