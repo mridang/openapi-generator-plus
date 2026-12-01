@@ -3216,7 +3216,11 @@ public class BaseApiTest
     {
         var hook = new RecordingHook { Edit = headers => headers["X-Custom"] = "replaced" };
         var client = new ScriptedApiClient(200);
-        var auth = new TestAuthenticator(headers: new Dictionary<string, string> { ["X-Custom"] = "auth-value" });
+        var auth = new TestAuthenticator(headers: new Dictionary<string, string>
+        {
+            ["X-Custom"] = "auth-value",
+            ["Authorization"] = "Bearer t1",
+        });
         var api = new HookedApi(client, new Configuration(
             "http://localhost",
             new Dictionary<string, string> { ["X-Default"] = "d" },
@@ -3226,6 +3230,7 @@ public class BaseApiTest
             "/items/7", auth: auth, headerParams: new Dictionary<string, string> { ["X-Operation"] = "o" });
 
         Dictionary<string, string> seen = Assert.Single(hook.SeenHeaders);
+        Assert.Equal("Bearer t1", seen["Authorization"]);
         Assert.Equal("auth-value", seen["X-Custom"]);
         Assert.Equal("d", seen["X-Default"]);
         Assert.Equal("o", seen["X-Operation"]);
