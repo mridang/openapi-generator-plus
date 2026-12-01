@@ -371,6 +371,49 @@ export class {{classname}} {
 {{/-first}}
 {{/anyOf}}
 {{^anyOf}}
+{{#vendorExtensions.isTuple}}
+{{#hasTemporalImport}}
+import { Temporal } from 'temporal-polyfill';
+{{/hasTemporalImport}}
+{{#hasUuidImport}}
+import { UUID } from '../brand{{importFileExtension}}';
+{{/hasUuidImport}}
+{{#hasUriImport}}
+import { URI } from '../brand{{importFileExtension}}';
+{{/hasUriImport}}
+{{#hasEmailImport}}
+import { Email } from '../brand{{importFileExtension}}';
+{{/hasEmailImport}}
+{{#hasDecimalImport}}
+import { Decimal } from '../brand{{importFileExtension}}';
+{{/hasDecimalImport}}
+
+{{#description}}
+/**
+ * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ */
+{{/description}}
+export type {{classname}} = [{{#vars}}{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}} | null{{/isNullable}}{{^-last}}, {{/-last}}{{/vars}}];
+{{#hasEnums}}
+
+{{#vars}}
+{{#isEnum}}
+export const {{classname}}{{enumName}} = {
+{{#allowableValues}}
+  {{#enumVars}}
+  {{#enumDescription}}
+  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
+  {{/enumDescription}}
+  {{{name}}}: {{{value}}},
+  {{/enumVars}}
+{{/allowableValues}}
+} as const;
+export type {{classname}}{{enumName}} = (typeof {{classname}}{{enumName}})[keyof typeof {{classname}}{{enumName}}];
+{{/isEnum}}
+{{/vars}}
+{{/hasEnums}}
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 import { Expose{{#hasTypeDecorator}}, Type{{/hasTypeDecorator}}{{#hasTransformDecorator}}, Transform{{/hasTransformDecorator}} } from 'class-transformer';
 {{#hasTemporalImport}}
 import { Temporal } from 'temporal-polyfill';
@@ -695,6 +738,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   )
 {{/vendorExtensions.prop.complexTypeIsUnion}}
 {{^vendorExtensions.prop.complexTypeIsUnion}}
+{{^vendorExtensions.prop.complexTypeIsTuple}}
   @Type(() => {{complexType}})
 {{#isModel}}
   /* A nested model that declares additionalProperties keeps its free-form
@@ -704,6 +748,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     { toClassOnly: true }
   )
 {{/isModel}}
+{{/vendorExtensions.prop.complexTypeIsTuple}}
 {{/vendorExtensions.prop.complexTypeIsUnion}}
 {{/isFreeFormObject}}
 {{/vendorExtensions.prop.complexTypeIsEnum}}
@@ -747,7 +792,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{^isEnum}}
 {{^vendorExtensions.prop.itemsComplexTypeIsEnum}}
 {{^isFreeFormObject}}
+{{^vendorExtensions.prop.complexTypeIsTuple}}
   @Type(() => {{complexType}})
+{{/vendorExtensions.prop.complexTypeIsTuple}}
 {{/isFreeFormObject}}
 {{/vendorExtensions.prop.itemsComplexTypeIsEnum}}
 {{/isEnum}}
@@ -757,12 +804,14 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/isDateTime}}
 {{/items}}
 {{#items.isModel}}
+{{^items.vendorExtensions.prop.complexTypeIsTuple}}
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
     ({ value, obj }) => reattachAdditionalProperties(value, (obj as Record<string, unknown>)['{{baseName}}']),
     { toClassOnly: true }
   )
+{{/items.vendorExtensions.prop.complexTypeIsTuple}}
 {{/items.isModel}}
 {{/isArray}}
 {{#isMap}}
@@ -1263,9 +1312,11 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{^vendorExtensions.prop.complexTypeIsEnum}}
 {{^isFreeFormObject}}
 {{^vendorExtensions.prop.complexTypeIsUnion}}
+{{^vendorExtensions.prop.complexTypeIsTuple}}
     if (this.{{name}} != null && (typeof this.{{name}} !== 'object' || Array.isArray(this.{{name}}))) {
       throw new TypeError(`{{name}} must be an object, got ${Array.isArray(this.{{name}}) ? 'array' : typeof this.{{name}}}`);
     }
+{{/vendorExtensions.prop.complexTypeIsTuple}}
 {{/vendorExtensions.prop.complexTypeIsUnion}}
 {{/isFreeFormObject}}
 {{/vendorExtensions.prop.complexTypeIsEnum}}
@@ -1346,6 +1397,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     }
 {{/items.isDate}}
 {{#items.isModel}}
+{{^items.vendorExtensions.prop.complexTypeIsTuple}}
     if (this.{{name}} != null) {
       for (const __e of this.{{name}} as Iterable<unknown>) {
         if (__e != null && (typeof __e !== 'object' || Array.isArray(__e))) {
@@ -1353,6 +1405,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
         }
       }
     }
+{{/items.vendorExtensions.prop.complexTypeIsTuple}}
 {{/items.isModel}}
 {{^items.dataFormat}}
 {{#items.isString}}
@@ -1624,6 +1677,7 @@ export type {{classname}}{{enumName}} = (typeof {{classname}}{{enumName}})[keyof
 {{/vendorExtensions.enumClass}}
 {{/vars}}
 {{/hasEnums}}
+{{/vendorExtensions.isTuple}}
 {{/anyOf}}
 {{/oneOf}}
 {{/isEnum}}

@@ -253,6 +253,10 @@ Test: `test_composed_schema.mustache`.
 ### Mock seam (mocking001 to 009, issue #122 and the Invoker line of #131)
 Rule: every API group has an interface and the client has one where the language can state it, additive next to the existing classes, using only SDK and standard-library types. `<Group>ApiProtocol(Protocol)` in the group file and `ClientProtocol(Protocol)` in the client file, both exported from `__init__`. `PetApi` is not changed: it satisfies the protocol structurally, and a fake subclasses the protocol so only the operations it fakes are written (the stubs return `None`). Tests: test/test_client.mustache (001, 002, 007, 008), test/api/test_pet_api.mustache (003 to 006). Where: the templates named above, `BetterPythonCodegen`, the README template (`Testing your code`), `docs/languages/python.md`.
 
+### Tuples (prefixItems, D188, issue #85)
+
+Rule: a `prefixItems` tuple is the native `tuple[...]` alias, `GeoPoint = tuple[float, float, str]`, emitted in `models/model.mustache` under the `isTuple` vendor extension, and each slot uses its item's own type. Why: the shared model is an object of ordered properties, but Python's native tuple is the public type the owner chose for the twelve SDKs; a named class would add a wrapper for no benefit. Arity: the array must be exactly `tupleArity` long. `ObjectSerializer._deserialize` routes a tuple alias to a cached `TypeAdapter`, which enforces the length and element types, and a wrong length surfaces as `SerializationException`. Encoding writes exactly the slots in index order through the existing `_sanitize_for_serialization` tuple branch. Tests: `test_object_serializer.mustache` checks a GeoPoint round trip and the wrong-length rejection; the every-model round trip leaves tuple models out, because the descriptor describes them as objects.
+
 ## Known limitations and out of scope
 
 Not decided or not done, each with its reason.

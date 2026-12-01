@@ -2810,11 +2810,34 @@ class ObjectSerializerTest {
             {{modelPackage}}.Pet pet = java.util.Objects.requireNonNull(serializer.deserialize(
                 "{\"name\":\"Rex\",\"photoUrls\":[\"u\"],\"location\":[1.5,2.5,\"north\"]}",
                 {{modelPackage}}.Pet.class));
-            java.util.List<Object> location = java.util.Objects.requireNonNull(pet.location);
-            assertEquals(3, location.size());
-            assertEquals(Double.valueOf(1.5), location.get(0));
-            assertEquals("north", location.get(2));
+            {{modelPackage}}.GeoPoint location = java.util.Objects.requireNonNull(pet.location);
+            assertEquals(Double.valueOf(1.5), location.item0());
+            assertEquals(Double.valueOf(2.5), location.item1());
+            assertEquals("north", location.item2());
             assertTrue(serializer.serialize(pet).contains("\"location\":[1.5,2.5,\"north\"]"));
+        }
+
+        @Tag("serializationobject012")
+        @Test
+        @DisplayName("a tuple model encodes as a JSON array in index order and decodes back equal")
+        void tupleModelEncodesAsAJsonArrayInIndexOrderAndDecodesBackEqual() {
+            String json = "[1.5,2.5,\"north\"]";
+            {{modelPackage}}.GeoPoint point = java.util.Objects.requireNonNull(
+                serializer.deserialize(json, {{modelPackage}}.GeoPoint.class));
+            assertEquals(json, serializer.serialize(point));
+            {{modelPackage}}.GeoPoint again = java.util.Objects.requireNonNull(
+                serializer.deserialize(serializer.serialize(point), {{modelPackage}}.GeoPoint.class));
+            assertEquals(point, again);
+        }
+
+        @Tag("serializationobject012")
+        @Test
+        @DisplayName("a tuple model rejects a JSON array shorter or longer than its arity")
+        void tupleModelRejectsAJsonArrayShorterOrLongerThanItsArity() {
+            for (String json : new String[] {"[]", "[1.5,2.5]", "[1.5,2.5,\"north\",7]"}) {
+                assertThrowsExactly(SerializationException.class, () ->
+                    serializer.deserialize(json, {{modelPackage}}.GeoPoint.class));
+            }
         }
 
         @Test

@@ -45,6 +45,8 @@ Java 21 is a long-term-support release, and it is the floor because the generate
 
 A schema named `Error` is generated as `ModelError`, because `Error` would shadow `java.lang.Error`. `true`, `false`, `null` and `_` are escaped when used as identifiers.
 
+A positional `prefixItems` tuple is a Java `record` named after its schema, such as `GeoPoint`, with one component per position, typed by each item's own mapping. It reads and writes a JSON array of exactly that many elements in position order: a shorter or longer array, or one that is not an array, fails with `SerializationException`, and items after the positional prefix are not modelled. Because a record has no builder, construct it with its canonical constructor.
+
 ## Dependencies
 
 | Dependency | Why |

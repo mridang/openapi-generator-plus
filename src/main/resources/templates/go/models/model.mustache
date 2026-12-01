@@ -2,10 +2,14 @@
 package models
 
 import (
+{{^hasTupleAlias}}
 	"encoding/json"
+{{/hasTupleAlias}}
+{{^hasTupleAlias}}
 {{#hasFmtImport}}
 	"fmt"
 {{/hasFmtImport}}
+{{/hasTupleAlias}}
 {{#hasNetipImport}}
 	"net/netip"
 {{/hasNetipImport}}
@@ -16,6 +20,10 @@ import (
 
 	"{{packageName}}/pkg/internal/exactdecimal"
 {{/hasExactDecimalImport}}
+{{#hasTupleAlias}}
+
+	"{{packageName}}/pkg/tuple"
+{{/hasTupleAlias}}
 {{#hasProtoDurationImport}}
 
 	"{{packageName}}/pkg/internal/protoduration"
@@ -36,6 +44,60 @@ import (
 
 {{#models}}
 {{#model}}
+{{#vendorExtensions.goTupleAlias}}
+// {{classname}} is a tuple of {{vendorExtensions.goTupleArity}} elements, written and read as a JSON array of exactly that length.
+type {{classname}} = tuple.{{vendorExtensions.goTupleGeneric}}[{{#vars}}{{{dataType}}}{{^-last}}, {{/-last}}{{/vars}}]
+{{/vendorExtensions.goTupleAlias}}
+{{#vendorExtensions.goTupleStruct}}
+// {{classname}} is a tuple of {{vendorExtensions.goTupleArity}} elements, written and read as a JSON array of exactly that length. It is a struct because the tuple has a length the generic tuple types do not cover.
+type {{classname}} struct {
+{{#vars}}
+	{{name}} {{{dataType}}}
+{{/vars}}
+}
+
+// MarshalJSON writes the elements as a JSON array in index order.
+func (o {{classname}}) MarshalJSON() ([]byte, error) {
+	return marshalJSON([]any{
+{{#vars}}
+		o.{{name}},
+{{/vars}}
+	})
+}
+
+// UnmarshalJSON reads a JSON array of exactly {{vendorExtensions.goTupleArity}} elements, and refuses any other length.
+func (o *{{classname}}) UnmarshalJSON(data []byte) error {
+	var elements []json.RawMessage
+	if err := json.Unmarshal(data, &elements); err != nil {
+		return fmt.Errorf("cannot unmarshal {{classname}}: expected a JSON array: %w", err)
+	}
+	if len(elements) != {{vendorExtensions.goTupleArity}} {
+		return fmt.Errorf("cannot unmarshal {{classname}}: expected exactly {{vendorExtensions.goTupleArity}} elements, got %d", len(elements))
+	}
+	var out {{classname}}
+{{#vars}}
+	if err := unmarshalValue(elements[{{vendorExtensions.tupleIndex}}], &out.{{name}}); err != nil {
+		return err
+	}
+{{/vars}}
+	*o = out
+	return nil
+}
+
+// Equal reports whether this {{classname}} is value-equal to other, by its canonical JSON.
+func (o *{{classname}}) Equal(other *{{classname}}) bool {
+	if o == nil || other == nil {
+		return o == other
+	}
+	a, errA := json.Marshal(o)
+	b, errB := json.Marshal(other)
+	if errA != nil || errB != nil {
+		return false
+	}
+	return string(a) == string(b)
+}
+{{/vendorExtensions.goTupleStruct}}
+{{^vendorExtensions.isTuple}}
 {{#isEnum}}
 // {{classname}} {{#description}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/description}}{{^description}}is an enumeration of allowed values.{{/description}}
 type {{classname}} {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}
@@ -805,5 +867,6 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{/-first}}
 {{/anyOf}}
 {{/isEnum}}
+{{/vendorExtensions.isTuple}}
 {{/model}}
 {{/models}}

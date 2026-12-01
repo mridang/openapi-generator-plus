@@ -403,6 +403,76 @@ end
 {{/-first}}
 {{/anyOf}}
 {{^anyOf}}
+{{#vendorExtensions.isTuple}}
+defmodule {{moduleName}}.Models.{{classname}} do
+  {{#isDeprecated}}
+  @moduledoc deprecated: "This schema is deprecated."
+  {{/isDeprecated}}
+  @moduledoc """
+  {{#description}}{{{description}}}{{/description}}{{^description}}Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.tupleArity}} elements, held as an Elixir tuple of the same arity.{{/description}}
+  """
+
+  @typedoc "A JSON array of exactly {{vendorExtensions.tupleArity}} elements, held as a tuple."
+  @type t ::
+          {
+  {{#vars}}
+            {{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#isNullable}} | nil{{/isNullable}}{{^-last}},{{/-last}}
+  {{/vars}}
+          }
+
+  @doc "Number of elements in the JSON array, and in the tuple."
+  @spec tuple_arity() :: {{vendorExtensions.tupleArity}}
+  def tuple_arity, do: {{vendorExtensions.tupleArity}}
+
+  @doc false
+  @spec element_types() :: [String.t()]
+  def element_types do
+    [
+  {{#vars}}
+      "{{#isByteArray}}ByteArray{{/isByteArray}}{{^isByteArray}}{{#isUuid}}UUID{{/isUuid}}{{^isUuid}}{{#isUri}}URI{{/isUri}}{{^isUri}}{{#vendorExtensions.isDecimalString}}DecimalString{{/vendorExtensions.isDecimalString}}{{^vendorExtensions.isDecimalString}}{{{dataType}}}{{/vendorExtensions.isDecimalString}}{{/isUri}}{{/isUuid}}{{/isByteArray}}"{{^-last}},{{/-last}}
+  {{/vars}}
+    ]
+  end
+
+  @doc """
+  Decodes a JSON array into the tuple. An array of any other length raises `SerializationError`, and so does a value that is not an array.
+  """
+  @spec build(term()) :: t()
+  def build(data) when is_list(data) and length(data) == {{vendorExtensions.tupleArity}} do
+    data
+    |> Enum.zip(element_types())
+    |> Enum.map(fn {item, type} -> {{moduleName}}.ObjectSerializer.convert_to_type(item, type) end)
+    |> List.to_tuple()
+  end
+
+  def build(data) when is_list(data) do
+    raise {{moduleName}}.Errors.SerializationError,
+          message: "Expected a JSON array of {{vendorExtensions.tupleArity}} elements for {{classname}}, got #{length(data)} elements"
+  end
+
+  def build(data) do
+    raise {{moduleName}}.Errors.SerializationError,
+          message: "Expected a JSON array for {{classname}}, got #{inspect(data)}"
+  end
+
+  @doc """
+  Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationError`.
+  """
+  @spec serialize(t()) :: [term()]
+  def serialize(value) when is_tuple(value) and tuple_size(value) == {{vendorExtensions.tupleArity}} do
+    value
+    |> Tuple.to_list()
+    |> Enum.zip(element_types())
+    |> Enum.map(fn {item, type} -> {{moduleName}}.ObjectSerializer.sanitize_field(item, type) end)
+  end
+
+  def serialize(value) do
+    raise {{moduleName}}.Errors.SerializationError,
+          message: "Expected a {{vendorExtensions.tupleArity}}-element tuple for {{classname}}, got #{inspect(value)}"
+  end
+end
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 {{#hasVars}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#isDeprecated}}
@@ -836,6 +906,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def openapi_types, do: %{}
 end
 {{/hasVars}}
+{{/vendorExtensions.isTuple}}
 {{/anyOf}}
 {{/oneOf}}
 {{/isEnum}}

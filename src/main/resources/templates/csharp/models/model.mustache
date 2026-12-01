@@ -618,15 +618,16 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     public required {{{datatypeWithEnum}}} {{name}} { get; init; }
 {{/isEnum}}
 {{^isEnum}}
-{{! A $ref to a top-level enum is a value type (cannot be null), so it skips
-    the null-guarding init accessor just like an inline enum -- otherwise the
-    `value ?? throw` / `null!` backing would fail to compile against a struct. }}
-{{#isEnumRef}}
+{{! A $ref to a top-level enum, or to a tuple (ValueTuple), is a value type (cannot
+    be null), so it skips the null-guarding init accessor just like an inline enum --
+    otherwise the `value ?? throw` / `null!` backing would fail to compile against a
+    struct. valueTypeRef is set by the generator for exactly those properties. }}
+{{#vendorExtensions.valueTypeRef}}
     [JsonRequired]
     [JsonPropertyName("{{baseName}}")]
     public required {{{dataType}}} {{name}} { get; init; }
-{{/isEnumRef}}
-{{^isEnumRef}}
+{{/vendorExtensions.valueTypeRef}}
+{{^vendorExtensions.valueTypeRef}}
 {{#isContainer}}{{>required_guarded_property}}{{/isContainer}}
 {{^isContainer}}
 {{^isPrimitiveType}}{{>required_guarded_property}}{{/isPrimitiveType}}
@@ -645,7 +646,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{/isString}}
 {{/isPrimitiveType}}
 {{/isContainer}}
-{{/isEnumRef}}
+{{/vendorExtensions.valueTypeRef}}
 {{/isEnum}}
 {{/isNullable}}
 {{/defaultValue}}

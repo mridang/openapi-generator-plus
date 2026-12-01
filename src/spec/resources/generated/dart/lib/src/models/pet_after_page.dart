@@ -30,7 +30,7 @@ class PetAfterPage {
         data: json['data'] != null
             ? deserializeArray(
                 json['data'] as List,
-                (e) => Pet.fromJson(e as Map<String, dynamic>),
+                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
               )
             : null,
 

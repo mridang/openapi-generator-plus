@@ -88,6 +88,8 @@ the request timeout, cancelling stops them, every retry rebuilds the headers
 (so it carries current authentication), and a single-use `BodySource`, or a
 multipart body with a single-use file part, is never retried.
 
+`TransportOptionsBuilder.TimeProvider(timeProvider)` injects the clock the SDK reads time from and waits on: a `System.TimeProvider` (by default `TimeProvider.System`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries. A test passes a time provider whose clock and timers it controls. `TransportOptionsBuilder.Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
 ### Per-call options
 
 Every operation takes an optional options object (named after the operation, as in

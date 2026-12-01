@@ -754,6 +754,39 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
+     * D188 (#85): a property whose type is a tuple model is typed as that Data value, not as
+     * {@code Types::Any}. Marks each such property with {@code rubyTupleClass} (the tuple's class
+     * name), which the model template reads, so the attribute is an instance check on the tuple.
+     */
+    private static void markTupleReferences(final Map<String, ModelsMap> models) {
+        final Set<String> tuples = new HashSet<>();
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model != null && Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
+                    tuples.add(model.classname);
+                }
+            }
+        }
+        if (tuples.isEmpty()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty property : model.vars) {
+                    if (property.complexType != null && tuples.contains(property.complexType)) {
+                        property.vendorExtensions.put("rubyTupleClass", property.complexType);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Records the wire name of the README's {@code format: byte} example
      * property, so the example can build the JSON it deserializes instead
      * of reading an undefined variable.
@@ -761,6 +794,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        markTupleReferences(result);
         final Object classname = additionalProperties.get("byteExampleClassname");
         final Object propertyName = additionalProperties.get("byteExamplePropertyName");
         for (final ModelsMap modelsMap : result.values()) {

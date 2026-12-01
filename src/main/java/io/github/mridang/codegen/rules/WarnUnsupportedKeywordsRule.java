@@ -58,9 +58,6 @@ public class WarnUnsupportedKeywordsRule extends SchemaWalkingRule {
                 "if/then/else", logger);
         note(schema.getPropertyNames() != null, "propertyNames", logger);
         note(schema.getContentSchema() != null, "contentSchema", logger);
-        // A prefixItems tuple is generated as a list of any values until typed tuples land
-        // (D188); the warning makes the strict mode refuse the lossy shape (F843).
-        note(schema.getPrefixItems() != null && !schema.getPrefixItems().isEmpty(), "prefixItems", logger);
         note(schema.get$anchor() != null, "$anchor", logger);
         note(schema.get$dynamicRef() != null, "$dynamicRef", logger);
         note(schema.get$dynamicAnchor() != null, "$dynamicAnchor", logger);

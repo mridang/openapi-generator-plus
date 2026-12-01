@@ -10,6 +10,7 @@ import 'package:collection/collection.dart';
 import '../object_serializer.dart';
 
 import 'category.dart';
+import 'geo_point.dart';
 import 'tag.dart';
 
 /// Pet is a model class generated from the OpenAPI schema.
@@ -59,7 +60,7 @@ class Pet {
   @Deprecated('This property is deprecated.')
   final PetStatusEnum? status;
 
-  final List<Object>? location;
+  final GeoPoint? location;
 
   /// Absolute URL to the pet's public profile page
   /// Example: `https://example.com/pets/fido`
@@ -131,19 +132,19 @@ class Pet {
             : null,
         photoUrls: deserializeArray(
           json['photoUrls'] as List,
-          (e) => e as String,
+          (Object? e) => e as String,
         ).toSet(),
         tags: json['tags'] != null
             ? deserializeArray(
                 json['tags'] as List,
-                (e) => Tag.fromJson(e as Map<String, dynamic>),
+                (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
               )
             : null,
         status: json['status'] != null
             ? PetStatusEnum.fromJson(json['status'] as String)
             : null,
         location: json['location'] != null
-            ? deserializeArray(json['location'] as List, (e) => e as Object)
+            ? geoPointFromJson(json['location'])
             : null,
 
         homepageUrl: json['homepageUrl'] != null
@@ -187,7 +188,7 @@ class Pet {
       json['status'] = status?.toJson();
     }
     if (location != null) {
-      json['location'] = wireListOrNull(location, location);
+      json['location'] = geoPointToJson(location);
     }
     if (homepageUrl != null) {
       json['homepageUrl'] = homepageUrl;
@@ -237,7 +238,7 @@ class Pet {
       photoUrls: photoUrls ?? this.photoUrls,
       tags: copyField<List<Tag>>(tags, this.tags),
       status: copyField<PetStatusEnum>(status, this.status),
-      location: copyField<List<Object>>(location, this.location),
+      location: copyField<GeoPoint>(location, this.location),
       homepageUrl: copyField<String>(homepageUrl, this.homepageUrl),
       thumbnailRef: copyField<String>(thumbnailRef, this.thumbnailRef),
       linkTemplate: copyField<String>(linkTemplate, this.linkTemplate),
@@ -261,7 +262,7 @@ class Pet {
         const DeepCollectionEquality().equals(photoUrls, other.photoUrls) &&
         const DeepCollectionEquality().equals(tags, other.tags) &&
         status == other.status &&
-        const DeepCollectionEquality().equals(location, other.location) &&
+        location == other.location &&
         homepageUrl == other.homepageUrl &&
         thumbnailRef == other.thumbnailRef &&
         linkTemplate == other.linkTemplate &&
@@ -283,7 +284,7 @@ class Pet {
     const DeepCollectionEquality().hash(photoUrls),
     const DeepCollectionEquality().hash(tags),
     status,
-    const DeepCollectionEquality().hash(location),
+    location,
     homepageUrl,
     thumbnailRef,
     linkTemplate,

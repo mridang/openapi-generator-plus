@@ -28,6 +28,18 @@ class {{classname}}({{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{^i
         return str(self.value)
 {{/isEnum}}
 {{^isEnum}}
+{{#vendorExtensions.isTuple}}
+{{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
+    written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
+from typing import Optional
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+
+{{classname}} = tuple[{{#vars}}{{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}}{{^-last}}, {{/-last}}{{/vars}}]
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 {{#oneOf}}
 {{#-first}}
 from __future__ import annotations
@@ -725,6 +737,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/imports}}
 
 {{classname}}.model_rebuild(raise_errors=False)
+{{/vendorExtensions.isTuple}}
 {{/isEnum}}
 {{/model}}
 {{/models}}

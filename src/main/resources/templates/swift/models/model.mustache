@@ -64,6 +64,10 @@ public enum {{classname}}{{enumName}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}
 
 {{/vendorExtensions.enumClass}}
 {{/vars}}
+{{#vendorExtensions.isTuple}}
+public typealias {{classname}} = ({{#vars}}{{{dataType}}}{{^-last}}, {{/-last}}{{/vars}})
+{{/vendorExtensions.isTuple}}
+{{^vendorExtensions.isTuple}}
 public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#vars}}
 {{#description}}
@@ -100,6 +104,24 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     {{#vendorExtensions.isSelfRecursive}}@Indirect public private(set) var{{/vendorExtensions.isSelfRecursive}}{{^vendorExtensions.isSelfRecursive}}public let{{/vendorExtensions.isSelfRecursive}} {{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}?
 {{/required}}
 {{/vars}}
+{{#vendorExtensions.hasTupleProperty}}
+
+    /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
+    public static func == (lhs: {{classname}}, rhs: {{classname}}) -> Bool {
+        return {{#vars}}{{#vendorExtensions.tupleArity}}ObjectSerializer.sameTuple{{vendorExtensions.tupleArity}}(lhs.{{name}}, rhs.{{name}}){{/vendorExtensions.tupleArity}}{{^vendorExtensions.tupleArity}}lhs.{{name}} == rhs.{{name}}{{/vendorExtensions.tupleArity}}{{^-last}} && {{/-last}}{{/vars}}
+    }
+
+    public func hash(into hasher: inout Hasher) {
+{{#vars}}
+{{#vendorExtensions.tupleSlots}}
+        hasher.combine({{name}}{{#vendorExtensions.tupleOptional}}?{{/vendorExtensions.tupleOptional}}.{{index}})
+{{/vendorExtensions.tupleSlots}}
+{{^vendorExtensions.tupleSlots}}
+        hasher.combine({{name}})
+{{/vendorExtensions.tupleSlots}}
+{{/vars}}
+    }
+{{/vendorExtensions.hasTupleProperty}}
 {{#isAdditionalPropertiesTrue}}
 
     /// Additional properties not defined in the schema.
@@ -151,6 +173,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 {{#vars}}
+{{#vendorExtensions.tupleArity}}
+        self.{{name}} = try ObjectSerializer.decodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}(container, forKey: .{{name}})
+{{/vendorExtensions.tupleArity}}
+{{^vendorExtensions.tupleArity}}
 {{#vendorExtensions.isDecimalString}}
 {{#required}}
 {{#isNullable}}
@@ -263,6 +289,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isNarrowInt}}
 {{/vendorExtensions.isDecimalString}}
+{{/vendorExtensions.tupleArity}}
 {{/vars}}
 {{#vars}}
 {{#isUri}}
@@ -307,6 +334,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 {{#vars}}
+{{#vendorExtensions.tupleArity}}
+        try ObjectSerializer.encodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}({{name}}, into: &container, forKey: .{{name}})
+{{/vendorExtensions.tupleArity}}
+{{^vendorExtensions.tupleArity}}
 {{#vendorExtensions.isDecimalString}}
 {{#required}}
 {{#isNullable}}
@@ -378,6 +409,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vendorExtensions.hasTextCodec}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isDecimalString}}
+{{/vendorExtensions.tupleArity}}
 {{/vars}}
     }
 {{/hasVars}}
@@ -418,6 +450,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 {{#vars}}
+{{#vendorExtensions.tupleArity}}
+        self.{{name}} = try ObjectSerializer.decodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}(container, forKey: .{{name}})
+{{/vendorExtensions.tupleArity}}
+{{^vendorExtensions.tupleArity}}
 {{#vendorExtensions.isDecimalString}}
 {{#required}}
 {{#isNullable}}
@@ -530,6 +566,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isNarrowInt}}
 {{/vendorExtensions.isDecimalString}}
+{{/vendorExtensions.tupleArity}}
 {{/vars}}
 
         /* Decode additional properties */
@@ -556,6 +593,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 {{#vars}}
+{{#vendorExtensions.tupleArity}}
+        try ObjectSerializer.encodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}({{name}}, into: &container, forKey: .{{name}})
+{{/vendorExtensions.tupleArity}}
+{{^vendorExtensions.tupleArity}}
 {{#vendorExtensions.isDecimalString}}
 {{#required}}
 {{#isNullable}}
@@ -627,6 +668,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vendorExtensions.hasTextCodec}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isDecimalString}}
+{{/vendorExtensions.tupleArity}}
 {{/vars}}
 
         /* Encode additional properties */
@@ -639,6 +681,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     }
 {{/isAdditionalPropertiesTrue}}
 }
+{{/vendorExtensions.isTuple}}
 {{#hasPasswordVars}}
 
 /* A `format: password` property never reaches a log: reflection, print and

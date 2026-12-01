@@ -74,7 +74,7 @@ pub struct PetWithOwner {
     #[serde(rename = "status", skip_serializing_if = "Option::is_none")]
     pub status: Option<PetWithOwnerStatusEnum>,
     #[serde(rename = "location", skip_serializing_if = "Option::is_none")]
-    pub location: Option<Vec<crate::json_value::JsonValue>>,
+    pub location: Option<GeoPoint>,
     /// Absolute URL to the pet's public profile page
     /// Example: `https://example.com/pets/fido`
     #[serde(
@@ -181,7 +181,7 @@ impl PetWithOwner {
     /// Returns this value with `location` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_location(mut self, location: Vec<crate::json_value::JsonValue>) -> Self {
+    pub fn with_location(mut self, location: GeoPoint) -> Self {
         self.location = Some(location);
         self
     }

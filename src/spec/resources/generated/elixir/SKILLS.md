@@ -333,6 +333,8 @@ defmodule NoRetriesClient do
 end
 ```
 
+`PetstoreClient.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `PetstoreClient.Clock` behaviour (by default `PetstoreClient.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `PetstoreClient.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
 `TransportOptions.new(content_decoders: [{name, decoder}])` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
 
 `TransportOptions.new(max_response_bytes: n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.

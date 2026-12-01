@@ -22,7 +22,10 @@ class PetEventPage {
     try {
       return PetEventPage(
         events: json['events'] != null
-            ? deserializeArray(json['events'] as List, (e) => e as String)
+            ? deserializeArray(
+                json['events'] as List,
+                (Object? e) => e as String,
+              )
             : null,
 
         upto: json['upto'] as String?,

@@ -1215,6 +1215,15 @@ Petstore::Client::Models::Freeform::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Freeform::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Freeform::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Freeform::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::GeoPoint#item0() [doc return: Object]
+Petstore::Client::Models::GeoPoint#item1() [doc return: Object]
+Petstore::Client::Models::GeoPoint#item2() [doc return: Object]
+Petstore::Client::Models::GeoPoint.[](*)
+Petstore::Client::Models::GeoPoint.inspect()
+Petstore::Client::Models::GeoPoint.members()
+Petstore::Client::Models::GeoPoint.new(*)
+Petstore::Client::Models::GeoPoint::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::GeoPoint::TUPLE_TYPES = ["Float", "Float", "String"]
 Petstore::Client::Models::Ledger#attribute entry_id: Integer
 Petstore::Client::Models::Ledger#attribute entry_ids?: Array<Integer>
 Petstore::Client::Models::Ledger#inspect() [doc return: String]
@@ -1355,7 +1364,7 @@ Petstore::Client::Models::Pet#attribute category?: Category
 Petstore::Client::Models::Pet#attribute homepage_url?: String
 Petstore::Client::Models::Pet#attribute id?: Integer
 Petstore::Client::Models::Pet#attribute link_template?: String
-Petstore::Client::Models::Pet#attribute location?: Array<Object>
+Petstore::Client::Models::Pet#attribute location?: GeoPoint
 Petstore::Client::Models::Pet#attribute name: String
 Petstore::Client::Models::Pet#attribute nickname?: String
 Petstore::Client::Models::Pet#attribute owner_email?: String
@@ -1524,7 +1533,7 @@ Petstore::Client::Models::PetWithOwner#attribute category?: Category
 Petstore::Client::Models::PetWithOwner#attribute homepage_url?: String
 Petstore::Client::Models::PetWithOwner#attribute id?: Integer
 Petstore::Client::Models::PetWithOwner#attribute link_template?: String
-Petstore::Client::Models::PetWithOwner#attribute location?: Array<Object>
+Petstore::Client::Models::PetWithOwner#attribute location?: GeoPoint
 Petstore::Client::Models::PetWithOwner#attribute name: String
 Petstore::Client::Models::PetWithOwner#attribute nickname?: String
 Petstore::Client::Models::PetWithOwner#attribute owner_email?: String
@@ -2260,6 +2269,7 @@ class Petstore::Client::Models::EdgeCases::PhaseEnum
 class Petstore::Client::Models::Employee < Dry::Struct
 class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
+class Petstore::Client::Models::GeoPoint < Data
 class Petstore::Client::Models::Ledger < Dry::Struct
 class Petstore::Client::Models::Letter < Dry::Struct
 class Petstore::Client::Models::Medication < Dry::Struct

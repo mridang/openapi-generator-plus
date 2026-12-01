@@ -72,6 +72,13 @@ Why: adding security must never move an argument.
 Where: `api/api.mustache`, `api/options.mustache`.
 Test: `test/api/` and the golden under `dart analyze`.
 
+### Tuples are records with a codec (D188, #85)
+Rule: a `prefixItems` tuple is a Dart 3 record typedef, `typedef GeoPoint = (double, double, String);`, not a generated class. The model file also holds `geoPointFromJson(Object? json)` and `geoPointToJson(GeoPoint? value)`; a property or array item that names the tuple calls them, through the `dartTupleCodec` vendor extension set in `markTuples`.
+Why: a record is the native tuple and carries structural equality, so no generated class is needed; a record cannot carry a `fromJson` factory, so the codec is a top-level function.
+Arity: the decoder reads through `readTupleItems` in `object_serializer.mustache`, which requires a JSON array of exactly the item count and throws `SerializationException` for any other length. The encoder writes exactly the items in index order.
+Where: `tuple_model.mustache`, `models/model.mustache` (the tuple branch and the codec call sites), `deserialize_arg.mustache`, `object_serializer.mustache`, `BetterDartCodegen.markTuples`.
+Test: `test/object_serializer_test.mustache`, group `round trip of every model`: a round trip and a wrong-length rejection per tuple model. A tuple is left out of `roundTripModels`, because `fromJson` does not exist on a record.
+
 ### Operations take an explicit `options` argument with no default (Forced divergences, D26)
 Rule: `findPetsByStatus(FindPetsByStatusOptions? options)`, called `findPetsByStatus(null)` when empty, for every operation. Do not special-case some operations to optional-positional.
 Why: one uniform shape; zero wire impact; the other eleven default it. An optional request body is therefore already omittable and D26 needs no extra overload.

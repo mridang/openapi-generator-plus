@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use {{invokerPackage}}\ObjectSerializer;
+use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\Models\Account;
 use {{invokerPackage}}\Models\Availability;
 use {{invokerPackage}}\Models\BinaryVault;
@@ -10,6 +11,7 @@ use {{invokerPackage}}\Models\Category;
 use {{invokerPackage}}\Models\Defaults;
 use {{invokerPackage}}\Models\DefaultsModeEnum;
 use {{invokerPackage}}\Models\EdgeCases;
+use {{invokerPackage}}\Models\GeoPoint;
 use {{invokerPackage}}\Models\Metadata;
 use {{invokerPackage}}\Models\NativeValues;
 use {{invokerPackage}}\Models\Order;
@@ -25,6 +27,25 @@ use {{invokerPackage}}\Models\StockItem;
 use {{invokerPackage}}\Models\Swatch;
 use {{invokerPackage}}\Models\Tag;
 use {{invokerPackage}}\Models\TreeNode;
+
+test('a geo point tuple round-trips through a JSON array with its elements in order', function (): void {
+    $point = new GeoPoint(1.5, -2.25, 'north');
+
+    $json = ObjectSerializer::serialize($point);
+
+    expect(json_decode($json, true, 512, JSON_THROW_ON_ERROR))->toBe([1.5, -2.25, 'north']);
+    expect(ObjectSerializer::deserialize($json, GeoPoint::class))->toEqual($point);
+})->group('serializationobject012');
+
+test('a geo point tuple refuses a JSON array with fewer elements than its arity', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25]', GeoPoint::class))
+        ->toThrow(SerializationException::class);
+})->group('serializationobject012');
+
+test('a geo point tuple refuses a JSON array with more elements than its arity', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('[1.5,-2.25,"north",7]', GeoPoint::class))
+        ->toThrow(SerializationException::class);
+})->group('serializationobject012');
 
 // -- content cookie bytes --
 
@@ -1717,7 +1738,7 @@ test('a tuple of prefix items keeps its mixed items in order', function (): void
         Pet::class
     );
 
-    expect($pet->location)->toBeInstanceOf(\Ds\Vector::class);
+    expect($pet->location)->toBeInstanceOf(GeoPoint::class);
     expect($pet->location?->toArray())->toBe([1.5, 2.5, 'here']);
     expect(ObjectSerializer::serialize($pet))->toContain('"location":[1.5,2.5,"here"]');
 })->group('serializationobject012');
@@ -3597,7 +3618,9 @@ test('every model round-trips random schema-valid values through JSON', function
     $schemas = roundTripSchema(json_decode($document, true, 512, JSON_THROW_ON_ERROR));
     $models = [
 {{#roundTripModels}}
+{{^model.vendorExtensions.isTuple}}
         '{{classname}}' => \{{invokerPackage}}\Models\{{classname}}::class,
+{{/model.vendorExtensions.isTuple}}
 {{/roundTripModels}}
     ];
     foreach ($models as $name => $class) {

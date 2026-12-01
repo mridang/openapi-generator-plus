@@ -71,6 +71,25 @@ int? readInt32OrNull(Object? value) => value == null ? null : readInt32(value);
 /// As [readInt64], with `null` staying `null`.
 int? readInt64OrNull(Object? value) => value == null ? null : readInt64(value);
 
+/// Reads [json], the JSON array of a tuple model, and returns its items.
+///
+/// The array must hold exactly [arity] items: a shorter or longer array, or a
+/// value that is not an array, raises a [SerializationException] that names
+/// the tuple [name].
+List<Object?> readTupleItems(Object? json, int arity, String name) {
+  if (json is! List) {
+    throw SerializationException(
+      'Expected a JSON array for $name, got ${json.runtimeType}',
+    );
+  }
+  if (json.length != arity) {
+    throw SerializationException(
+      'Expected $arity items for $name, got ${json.length}',
+    );
+  }
+  return json;
+}
+
 /// Reads the `format: decimal` number under [key] of [json] as an exact
 /// [Decimal].
 ///

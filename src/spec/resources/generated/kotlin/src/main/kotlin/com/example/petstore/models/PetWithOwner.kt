@@ -65,7 +65,7 @@ data class PetWithOwner(
      * The `location` property.
      */
     @SerialName("location")
-    val location: List<@Contextual Any>? = null,
+    val location: GeoPoint? = null,
     /**
      * Absolute URL to the pet's public profile page
      *

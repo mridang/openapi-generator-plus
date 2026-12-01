@@ -14,6 +14,7 @@ import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 /*
  * Non-discriminated oneOf wrapper. The default generated object serializer

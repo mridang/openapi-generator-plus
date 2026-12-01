@@ -90,7 +90,7 @@ type Pet struct {
 	//
 	// Deprecated: This property is deprecated.
 	Status   *PetStatusEnum `json:"status,omitempty"`
-	Location *[]any         `json:"location,omitempty"`
+	Location *GeoPoint      `json:"location,omitempty"`
 	/* HomepageUrl Absolute URL to the pet's public profile page */
 	// Example: https://example.com/pets/fido
 	HomepageUrl *string `json:"homepageUrl,omitempty"`
@@ -199,7 +199,7 @@ func (o Pet) WithoutStatus() Pet {
 }
 
 // WithLocation returns a copy of the model with Location replaced; the receiver is unchanged.
-func (o Pet) WithLocation(value []any) Pet {
+func (o Pet) WithLocation(value GeoPoint) Pet {
 	o.Location = &value
 	return o
 }

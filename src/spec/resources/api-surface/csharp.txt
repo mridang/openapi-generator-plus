@@ -1752,8 +1752,8 @@ PetstoreClient.Models.Pet: public .ctor(string name, System.Collections.Generic.
 PetstoreClient.Models.Pet: public PetstoreClient.Models.Category? Category { get; init; }
 PetstoreClient.Models.Pet: public PetstoreClient.Models.Pet.StatusEnum? Status { get; init; }
 PetstoreClient.Models.Pet: public System.Collections.Generic.List<PetstoreClient.Models.Tag>? Tags { get; init; }
-PetstoreClient.Models.Pet: public System.Collections.Generic.List<object>? Location { get; init; }
 PetstoreClient.Models.Pet: public System.Uri? HomepageUrl { get; init; }
+PetstoreClient.Models.Pet: public System.ValueTuple<double, double, string>? Location { get; init; }
 PetstoreClient.Models.Pet: public decimal? WeightKg { get; init; }
 PetstoreClient.Models.Pet: public long? Id { get; init; }
 PetstoreClient.Models.Pet: public override bool Equals(object? obj)
@@ -1937,8 +1937,8 @@ PetstoreClient.Models.PetWithOwner: public .ctor(string name, System.Collections
 PetstoreClient.Models.PetWithOwner: public PetstoreClient.Models.Category? Category { get; init; }
 PetstoreClient.Models.PetWithOwner: public PetstoreClient.Models.PetWithOwner.StatusEnum? Status { get; init; }
 PetstoreClient.Models.PetWithOwner: public System.Collections.Generic.List<PetstoreClient.Models.Tag>? Tags { get; init; }
-PetstoreClient.Models.PetWithOwner: public System.Collections.Generic.List<object>? Location { get; init; }
 PetstoreClient.Models.PetWithOwner: public System.Uri? HomepageUrl { get; init; }
+PetstoreClient.Models.PetWithOwner: public System.ValueTuple<double, double, string>? Location { get; init; }
 PetstoreClient.Models.PetWithOwner: public decimal? WeightKg { get; init; }
 PetstoreClient.Models.PetWithOwner: public long? Id { get; init; }
 PetstoreClient.Models.PetWithOwner: public override bool Equals(object? obj)

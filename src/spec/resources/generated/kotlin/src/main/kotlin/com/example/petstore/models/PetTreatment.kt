@@ -14,6 +14,7 @@ import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 /*
  * anyOf wrapper (lossless retain-all). A non-discriminated anyOf is documented

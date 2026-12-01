@@ -1,8 +1,13 @@
 package io.github.mridang.codegen.generators;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Yaml;
+import io.swagger.v3.oas.models.media.Schema;
 import java.io.File;
 import java.io.IOException;
 import java.util.Iterator;
@@ -188,6 +193,35 @@ public final class RawSpecReader {
         public Map<String, String> deviceScopes() {
             return java.util.Collections.unmodifiableMap(deviceScopes);
         }
+    }
+
+    /**
+     * Returns the component schemas written as {@code prefixItems} tuples, each rewritten into the
+     * typed object model that {@code NormalizePrefixItemsRule} produces (D188, #85). The generator's
+     * normaliser turns a 3.1 array into an array schema before the codegen runs and drops the tuple,
+     * so the codegen takes the tuple components back from the document as written.
+     *
+     * @param location the path of the specification file, or null
+     * @return the rewritten schemas keyed by component name, empty when there are none
+     */
+    public static Map<String, Schema<?>> tupleComponents(@Nullable final String location) {
+        final Map<String, Schema<?>> tuples = new LinkedHashMap<>();
+        final JsonNode root = read(location);
+        final JsonNode schemas = root == null ? null : root.path("components").path("schemas");
+        if (schemas == null || !schemas.isObject()) {
+            return tuples;
+        }
+        for (final Map.Entry<String, JsonNode> entry : schemas.properties()) {
+            final JsonNode prefix = entry.getValue().get("prefixItems");
+            if (!(entry.getValue() instanceof ObjectNode) || !(prefix instanceof ArrayNode)
+                    || prefix.isEmpty()) {
+                continue;
+            }
+            final ObjectNode copy = ((ObjectNode) entry.getValue()).deepCopy();
+            OpenApi32ParserExtension.rewritePrefixItems(copy);
+            tuples.put(entry.getKey(), Json.mapper().convertValue(copy, Schema.class));
+        }
+        return tuples;
     }
 
     /**

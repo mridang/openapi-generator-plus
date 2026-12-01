@@ -36,7 +36,7 @@ class Counters {
      * rejected unless the value schema is nullable. */
     final additionalProperties = deserializeMap(
       additionalPropertyEntries,
-      (e) => readInt32(e),
+      (Object? e) => readInt32(e),
     );
     try {
       return Counters(

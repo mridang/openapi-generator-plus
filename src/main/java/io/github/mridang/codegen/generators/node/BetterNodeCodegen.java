@@ -2453,6 +2453,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        markTupleReferences(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -2612,7 +2613,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @Override
     protected boolean needsTypeDecorator(CodegenProperty prop) {
-        if (isPlainDate(prop) || holdsUnion(prop)) {
+        if (isPlainDate(prop) || holdsUnion(prop) || holdsTuple(prop)) {
             return false;
         }
         return super.needsTypeDecorator(prop);
@@ -2628,6 +2629,74 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final Object decorators = prop.vendorExtensions.get("prop");
         return decorators instanceof Map
                 && Boolean.TRUE.equals(((Map<String, Object>) decorators).get("complexTypeIsUnion"));
+    }
+
+    /**
+     * Whether the property's type, or the items of its array, is a tuple model (D188, #85). A
+     * tuple is a TypeScript type alias with no class behind it, so class-transformer's
+     * {@code @Type} cannot name it; the property is kept as the decoded JSON array.
+     */
+    private static boolean holdsTuple(CodegenProperty prop) {
+        if (propFlag(prop, "complexTypeIsTuple")) {
+            return true;
+        }
+        return prop.isArray && prop.items != null && propFlag(prop.items, "complexTypeIsTuple");
+    }
+
+    /** Reads a flag from the property's decorator namespace, see {@code populatePropertyDecorators}. */
+    @SuppressWarnings("unchecked")
+    private static boolean propFlag(CodegenProperty prop, String name) {
+        final Object decorators = prop.vendorExtensions == null ? null : prop.vendorExtensions.get("prop");
+        return decorators instanceof Map && Boolean.TRUE.equals(((Map<String, Object>) decorators).get(name));
+    }
+
+    /**
+     * Sets a flag on the property's decorator namespace, the place the model template reads
+     * {@code vendorExtensions.prop.<name>} from, creating the namespace when it is absent.
+     */
+    @SuppressWarnings("unchecked")
+    private static void setPropFlag(CodegenProperty prop, String name) {
+        if (prop.vendorExtensions == null) {
+            prop.vendorExtensions = new HashMap<>();
+        }
+        ((Map<String, Object>) prop.vendorExtensions.computeIfAbsent("prop", k -> new HashMap<String, Object>()))
+                .put(name, true);
+    }
+
+    /**
+     * Marks every property whose type, or whose array items, name a tuple model (D188, #85), so the
+     * model template gives it no {@code @Type} and no nested-model transform. Runs once every model is
+     * known, because the tuple is named by its own model's {@code isTuple} flag.
+     */
+    private static void markTupleReferences(final Map<String, ModelsMap> objs) {
+        final Set<String> tuples = new HashSet<>();
+        for (final ModelsMap modelsMap : objs.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model != null && Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
+                    tuples.add(model.classname);
+                }
+            }
+        }
+        if (tuples.isEmpty()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : objs.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    if (tuples.contains(prop.complexType)) {
+                        setPropFlag(prop, "complexTypeIsTuple");
+                    }
+                    if (prop.items != null && tuples.contains(prop.items.complexType)) {
+                        setPropFlag(prop.items, "complexTypeIsTuple");
+                    }
+                }
+            }
+        }
     }
 
     /** Whether the model template emits an {@code @Transform} for the property. */
@@ -2651,7 +2720,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * {@code additionalProperties}, which class-transformer would drop.
      */
     private static boolean nestsModel(CodegenProperty prop) {
-        if (holdsUnion(prop)) {
+        if (holdsUnion(prop) || holdsTuple(prop)) {
             return false;
         }
         if (prop.isArray) {

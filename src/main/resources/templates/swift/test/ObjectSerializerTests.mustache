@@ -24,6 +24,28 @@ import Testing
         #expect(value == nil)
     }
 
+    /* A tuple property is written as a JSON array of its elements and reads back to the same values. */
+    // bhv: serializationobject012
+    @Test("a tuple property is written as a JSON array of its elements and reads back unchanged")
+    func testATuplePropertyIsWrittenAsAJsonArrayOfItsElementsAndReadsBackUnchanged() throws {
+        let original = Pet(name: "Rex", photoUrls: [], location: (1.5, 2.25, "north"))
+        let json = try ObjectSerializer.serialize(original)
+        let decoded = try ObjectSerializer.decodeFromData(Data(json.utf8), as: Pet.self)
+        #expect(decoded == original)
+    }
+
+    /* A tuple property must hold exactly its arity: a shorter or longer JSON array is refused. */
+    // bhv: serializationobject012
+    @Test(arguments: [
+        #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25]}"#,
+        #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25,"north","extra"]}"#,
+    ])
+    func testATuplePropertyWhoseArrayIsNotExactlyItsArityIsRefused(json: String) throws {
+        #expect(throws: (any Error).self) {
+            try ObjectSerializer.decodeFromData(Data(json.utf8), as: Pet.self)
+        }
+    }
+
     /* Keys the model does not declare are skipped, whether scalar or nested. */
     // bhv: serialization072
     @Test("keys the model does not declare are skipped without error at any depth and in any number")
@@ -1397,10 +1419,9 @@ import Testing
         let json = "{\"location\":[1.5,2,\"x\"],\"name\":\"p\",\"photoUrls\":[]}"
         let decoded = try ObjectSerializer.deserialize(json, as: Pet.self)
         let location = try #require(decoded?.location)
-        #expect(location.count == 3)
-        #expect(location[0].value as? Double == 1.5)
-        #expect(location[1].value as? Int == 2)
-        #expect(location[2].value as? String == "x")
+        #expect(location.0 == 1.5)
+        #expect(location.1 == 2)
+        #expect(location.2 == "x")
         let value = try #require(decoded)
         #expect(try ObjectSerializer.serialize(value).contains("\"location\":[1.5,2,\"x\"]"))
     }

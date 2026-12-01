@@ -88,6 +88,7 @@ __all__ = [
     "Employee",
     "Error",
     "Freeform",
+    "GeoPoint",
     "Ledger",
     "Letter",
     "Medication",
@@ -297,6 +298,9 @@ from petstore_client.models.error import (
 )
 from petstore_client.models.freeform import (
     Freeform as Freeform,
+)
+from petstore_client.models.geo_point import (
+    GeoPoint as GeoPoint,
 )
 from petstore_client.models.ledger import (
     Ledger as Ledger,
