@@ -1144,13 +1144,15 @@ import Testing
   @Test("finish gets the duration of the call measured on the client's clock")
   func testFinishGetsTheDurationOfTheCallMeasuredOnTheClientsClock() async throws {
     let hook = RecordingHook()
+    let clock = ManualClock()
     let transport = ScriptedTransport(
-      [.status(200)], clock: ManualClock(), elapse: .milliseconds(250))
+      [.status(200)], clock: clock, elapse: .milliseconds(250))
 
     _ = try await hookedApi(hook, transport: transport).getPetById(petId: 7)
 
     let outcome = try #require(hook.outcomes.first)
     #expect(outcome.duration == .milliseconds(250))
+    #expect((hook.infos.first?.clock as? ManualClock) === clock)
   }
 
   // bhv: hooks011

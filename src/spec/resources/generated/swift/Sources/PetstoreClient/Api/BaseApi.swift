@@ -198,7 +198,7 @@ public class BaseApi: @unchecked Sendable {
       guard let hook = hook else { return }
       let info = CallInfo(
         operationId: params.operationId, method: params.method,
-        urlTemplate: params.urlTemplate, target: target)
+        urlTemplate: params.urlTemplate, target: target, clock: clock)
       started = clock.uptime()
       observer = try hook.start(info: info, headers: &headers)
     }
