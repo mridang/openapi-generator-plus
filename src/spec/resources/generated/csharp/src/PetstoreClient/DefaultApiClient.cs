@@ -439,21 +439,15 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// </summary>
     internal static TimeSpan RetryDelay(
         int attempt,
-        IReadOnlyDictionary<string, string> responseHeaders,
+        ResponseHeaders responseHeaders,
         DateTimeOffset now,
         double jitter
     )
     {
-        foreach (KeyValuePair<string, string> entry in responseHeaders)
+        string? retryAfter = responseHeaders.Get("Retry-After");
+        if (retryAfter is not null && ParseRetryAfter(retryAfter, now) is { } waited)
         {
-            if (!string.Equals(entry.Key, "Retry-After", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-            if (ParseRetryAfter(entry.Value, now) is { } waited)
-            {
-                return waited;
-            }
+            return waited;
         }
         double backoff = Math.Min(
             InitialRetryDelaySeconds * Math.Pow(2, Math.Min(attempt, 16)),
@@ -721,7 +715,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             Task<T>
         > send,
         Func<T, int> statusOf,
-        Func<T, IReadOnlyDictionary<string, string>> headersOf,
+        Func<T, ResponseHeaders> headersOf,
         Action<T> discard,
         CancellationToken cancellationToken
     )
@@ -1079,7 +1073,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                            blocked redirect — matching java/kotlin/python and
                            the harmonised cross-SDK canonical. */
                         int refusedStatus = (int)response.StatusCode;
-                        Dictionary<string, string> refusedHeaders = CollectHeaders(response);
+                        ResponseHeaders refusedHeaders = CollectHeaders(response);
                         response.Dispose();
                         throw new ApiException(
                             refusedStatus,
@@ -1122,7 +1116,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                            matching the 8 SDKs that already throw. The body is
                            never leaked in either case; only the error surface
                            is harmonised. */
-                        Dictionary<string, string> downgradeHeaders = CollectHeaders(response);
+                        ResponseHeaders downgradeHeaders = CollectHeaders(response);
                         response.Dispose();
                         throw new ApiException(
                             redirectStatus,
@@ -1161,7 +1155,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                     {
                         /* The one stream was read to its end by the first request, so there is
                            nothing to send again, and it is never buffered to make that possible. */
-                        Dictionary<string, string> singleUseHeaders = CollectHeaders(response);
+                        ResponseHeaders singleUseHeaders = CollectHeaders(response);
                         response.Dispose();
                         throw new ApiException(
                             statusCode,
@@ -1281,7 +1275,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 )
                 {
                     int lastStatus = (int)response.StatusCode;
-                    Dictionary<string, string> lastHeaders = CollectHeaders(response);
+                    ResponseHeaders lastHeaders = CollectHeaders(response);
                     response.Dispose();
                     throw new ApiException(
                         lastStatus,
@@ -1373,7 +1367,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                passthrough) so the caller sees one uniform transport error. */
             int decodeStatus = (int)response.StatusCode;
             string decodeEncoding = string.Join(", ", response.Content.Headers.ContentEncoding);
-            Dictionary<string, string> decodeHeaders = CollectHeaders(response);
+            ResponseHeaders decodeHeaders = CollectHeaders(response);
             response.Dispose();
             throw ApiException.ForUnusableResponse(
                 decodeStatus,
@@ -1420,7 +1414,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             {
                 int decodeStatus = (int)response.StatusCode;
                 string decodeEncoding = string.Join(", ", response.Content.Headers.ContentEncoding);
-                Dictionary<string, string> decodeHeaders = CollectHeaders(response);
+                ResponseHeaders decodeHeaders = CollectHeaders(response);
                 response.Dispose();
                 throw ApiException.ForUnusableResponse(
                     decodeStatus,
@@ -1461,11 +1455,11 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         /* Gap BE+BF: response header keys are normalised to lowercase so callers
            can look them up consistently regardless of the casing the server used
            (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
-           HTTP/2 mandates lowercase on the wire). Repeated header lines are
-           joined with ", " to preserve order per RFC 7230 section 3.2.2. For
-           Set-Cookie specifically the joined form is not directly parseable;
-           applications that need structured cookie access should use
-           System.Net.CookieContainer attached to HttpClientHandler. */
+           HTTP/2 mandates lowercase on the wire). Every repeated line is kept in
+           order in the ResponseHeaders container: Get joins the lines of a name
+           with ", " (RFC 7230 section 3.2.2) except Set-Cookie, whose Get is its
+           first line, and GetValues returns every line, since a cookie's Expires
+           attribute holds a comma. */
         return new ApiHttpResponse(
             (int)response.StatusCode,
             responseBody,
@@ -1540,7 +1534,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     )
     {
         int status = (int)response.StatusCode;
-        Dictionary<string, string> responseHeaders = CollectHeaders(response);
+        ResponseHeaders responseHeaders = CollectHeaders(response);
         response.Dispose();
         return new Errors.ResponseTooLargeException(status, limit, responseHeaders);
     }
@@ -1710,7 +1704,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         try
         {
             int status = (int)response.StatusCode;
-            Dictionary<string, string> responseHeaders = CollectHeaders(response);
+            ResponseHeaders responseHeaders = CollectHeaders(response);
             Stream raw = await response
                 .Content.ReadAsStreamAsync(timeoutToken)
                 .ConfigureAwait(false);
@@ -1730,8 +1724,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                     response.Content.Headers.ContentEncoding
                 );
                 /* D92: the decoded body no longer matches the wire encoding. */
-                _ = responseHeaders.Remove("content-encoding");
-                _ = responseHeaders.Remove("content-length");
+                responseHeaders = responseHeaders
+                    .Without("content-encoding")
+                    .Without("content-length");
                 expected = null;
             }
             int? effectiveIdle = idleTimeout ?? _transportOptions.IdleTimeout;
@@ -1819,7 +1814,10 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         };
     }
 
-    /// <summary>The response and content headers as a lower-cased map with comma-joined values.</summary>
+    /// <summary>
+    /// The response and content headers as a lower-cased <see cref="ResponseHeaders"/>, with every
+    /// repeated line kept in the order received.
+    /// </summary>
     /// <summary>Whether a request body carries nothing: absent, an empty string, an empty byte array or a body source of length zero.</summary>
     private static bool IsEmptyBody(object? body) =>
         body switch
@@ -1831,21 +1829,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             _ => false,
         };
 
-    private static Dictionary<string, string> CollectHeaders(HttpResponseMessage response)
+    private static ResponseHeaders CollectHeaders(HttpResponseMessage response)
     {
-        Dictionary<string, string> responseHeaders = [];
-
-        foreach (KeyValuePair<string, IEnumerable<string>> header in response.Headers)
-        {
-            responseHeaders[AsciiLower(header.Key)] = string.Join(", ", header.Value);
-        }
-
-        foreach (KeyValuePair<string, IEnumerable<string>> header in response.Content.Headers)
-        {
-            responseHeaders[AsciiLower(header.Key)] = string.Join(", ", header.Value);
-        }
-
-        return responseHeaders;
+        return ResponseHeaders.From(response.Headers.Concat(response.Content.Headers));
     }
 
     private static bool IsRedirectStatus(int code)
@@ -2671,7 +2657,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         private readonly Stream _raw;
         private readonly Stream _body;
         private readonly int _statusCode;
-        private readonly Dictionary<string, string> _headers;
+        private readonly ResponseHeaders _headers;
         private readonly string _method;
         private readonly string _path;
         private readonly string _encoding;
@@ -2693,7 +2679,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             Stream raw,
             Stream body,
             int statusCode,
-            Dictionary<string, string> headers,
+            ResponseHeaders headers,
             string method,
             string path,
             string encoding,

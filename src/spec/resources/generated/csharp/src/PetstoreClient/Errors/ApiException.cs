@@ -18,7 +18,12 @@ public class ApiException : OpenAPIException
 {
     public int StatusCode { get; }
     public string? ResponseBody { get; private set; }
-    public Dictionary<string, string>? ResponseHeaders { get; private set; }
+
+    /// <summary>
+    /// The response headers, with every repeated line kept, or null when the failure did not come
+    /// from a response. Read them with <see cref="ResponseHeaders.Get"/> or <see cref="ResponseHeaders.GetValues"/>.
+    /// </summary>
+    public ResponseHeaders? ResponseHeaders { get; private set; }
 
     private object? errorBody;
 
@@ -70,7 +75,7 @@ public class ApiException : OpenAPIException
         int statusCode,
         string message,
         Exception innerException,
-        Dictionary<string, string>? responseHeaders
+        ResponseHeaders? responseHeaders
     )
     {
         return new ApiException(statusCode, message, innerException)
@@ -82,7 +87,7 @@ public class ApiException : OpenAPIException
     public ApiException(
         int statusCode,
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         object? errorBody = null
     )
@@ -105,24 +110,7 @@ public class ApiException : OpenAPIException
     /// The request id the server sent in the <c>x-request-id</c> response header, or
     /// null when the header is absent.
     /// </summary>
-    public string? RequestId
-    {
-        get
-        {
-            if (ResponseHeaders is null)
-            {
-                return null;
-            }
-            foreach (KeyValuePair<string, string> header in ResponseHeaders)
-            {
-                if (string.Equals(header.Key, "x-request-id", StringComparison.OrdinalIgnoreCase))
-                {
-                    return header.Value;
-                }
-            }
-            return null;
-        }
-    }
+    public string? RequestId => ResponseHeaders?.Get("x-request-id");
 
     /// <summary>
     /// Maps an HTTP response that was not a success to the exception for its
@@ -142,7 +130,7 @@ public class ApiException : OpenAPIException
     /// <returns>The exception for the status; the caller throws it.</returns>
     public static ApiException FromResponse(
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody,
         string? requestMethod = null,
         string? requestPath = null
@@ -172,7 +160,7 @@ public class ApiException : OpenAPIException
     /// <returns>The exception for the status; the caller throws it.</returns>
     public static ApiException FromResponse(
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody,
         string? requestMethod,
         string? requestPath,
@@ -237,7 +225,7 @@ public class ApiException : OpenAPIException
     /// </summary>
     internal static ApiException StatusFallback(
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody,
         string? requestMethod,
         string? requestPath,
@@ -257,7 +245,7 @@ public class ApiException : OpenAPIException
 
     private static ApiException Build(
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody,
         string? requestMethod,
         string? requestPath,
@@ -269,9 +257,7 @@ public class ApiException : OpenAPIException
         {
             message += $" for {requestMethod} {StripQuery(requestPath)}";
         }
-        Dictionary<string, string>? headers = responseHeaders is null
-            ? null
-            : new Dictionary<string, string>(responseHeaders);
+        ResponseHeaders? headers = responseHeaders;
         object? errorBody = null;
         if (!string.IsNullOrEmpty(responseBody))
         {
@@ -441,14 +427,23 @@ public class ApiException : OpenAPIException
                 .Append("\nHTTP status code: ")
                 .Append(StatusCode.ToString(CultureInfo.InvariantCulture));
         }
-        if (ResponseHeaders is { Count: > 0 })
+        if (ResponseHeaders is { } headers && headers.Names.Any())
         {
             /* D17: compact JSON, keys sorted, '/' unescaped. A header that can
-             * carry a credential is shown as *** (F1080). */
-            SortedDictionary<string, string> shown = new(StringComparer.Ordinal);
-            foreach (KeyValuePair<string, string> header in ResponseHeaders)
+             * carry a credential is shown as *** (F1080). Set-Cookie is read through
+             * GetValues and shown as one *** per line, so the number of cookies stays visible. */
+            SortedDictionary<string, object> shown = new(StringComparer.Ordinal);
+            foreach (string name in headers.Names)
             {
-                shown[header.Key] = IsSensitiveHeader(header.Key) ? "***" : header.Value;
+                IReadOnlyList<string> lines = headers.GetValues(name);
+                if (string.Equals(name, "set-cookie", StringComparison.OrdinalIgnoreCase))
+                {
+                    shown[name] = lines.Select(_ => "***").ToArray();
+                }
+                else
+                {
+                    shown[name] = IsSensitiveHeader(name) ? "***" : string.Join(", ", lines);
+                }
             }
             rendered
                 .Append("\nResponse headers: ")

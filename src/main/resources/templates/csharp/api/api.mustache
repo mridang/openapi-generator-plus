@@ -246,7 +246,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for {{operationId}} but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody);
         }
 {{/vendorExtensions.op.streamsBinary}}

@@ -24,30 +24,30 @@ public class ApiResultTest
             ["X-Request-Id"] = "abc123",
         };
 
-        var result = new ApiResult<string>(200, "payload", "\"payload\"", headers);
+        var result = new ApiResult<string>(
+            200,
+            "payload",
+            "\"payload\"",
+            ResponseHeaders.From(headers)
+        );
 
         Assert.Equal(200, result.StatusCode);
         Assert.Equal("payload", result.Data);
         Assert.Equal("\"payload\"", result.RawBody);
-        Assert.Equal("application/json", result.Headers["Content-Type"]);
-        Assert.Equal("abc123", result.Headers["X-Request-Id"]);
+        Assert.Equal("application/json", result.Headers.Get("Content-Type")!);
+        Assert.Equal("abc123", result.Headers.Get("X-Request-Id")!);
     }
 
     [Fact(DisplayName = "allows nil data for empty responses")]
     [Trait("bhv", "results001")]
     public void AllowsNilDataForEmptyResponses()
     {
-        var result = new ApiResult<string>(
-            204,
-            null,
-            string.Empty,
-            new Dictionary<string, string>()
-        );
+        var result = new ApiResult<string>(204, null, string.Empty, ResponseHeaders.Empty);
 
         Assert.Equal(204, result.StatusCode);
         Assert.Null(result.Data);
         Assert.Equal(string.Empty, result.RawBody);
-        Assert.Empty(result.Headers);
+        Assert.Empty(result.Headers.Names);
     }
 
     [Fact(DisplayName = "exposes headers")]
@@ -55,28 +55,22 @@ public class ApiResultTest
     public void ExposesHeaders()
     {
         var source = new Dictionary<string, string> { ["X-Key"] = "value" };
-        var result = new ApiResult<int>(200, 42, "42", source);
+        var result = new ApiResult<int>(200, 42, "42", ResponseHeaders.From(source));
 
         // Mutating the source dictionary after construction must not leak
         // into the result: the headers are defensively copied.
         source["X-Key"] = "mutated";
         source["X-New"] = "added";
 
-        Assert.Equal("value", result.Headers["X-Key"]);
-        Assert.False(result.Headers.ContainsKey("X-New"));
-        Assert.IsAssignableFrom<IReadOnlyDictionary<string, string>>(result.Headers);
+        Assert.Equal("value", result.Headers.Get("X-Key")!);
+        Assert.Null(result.Headers.Get("X-New"));
     }
 
     [Fact(DisplayName = "an API result exposes the deserialized data")]
     [Trait("bhv", "results004")]
     public void AnAPIResultExposesTheDeserializedData()
     {
-        var result = new ApiResult<string>(
-            200,
-            "payload",
-            "\"payload\"",
-            new Dictionary<string, string>()
-        );
+        var result = new ApiResult<string>(200, "payload", "\"payload\"", ResponseHeaders.Empty);
 
         Assert.Equal("payload", result.Data);
     }
@@ -85,12 +79,7 @@ public class ApiResultTest
     [Trait("bhv", "results005")]
     public void AResultExposesTheRawResponseBody()
     {
-        var result = new ApiResult<string>(
-            200,
-            null,
-            "{\"id\":1}",
-            new Dictionary<string, string>()
-        );
+        var result = new ApiResult<string>(200, null, "{\"id\":1}", ResponseHeaders.Empty);
 
         Assert.Equal("{\"id\":1}", result.RawBody);
     }
@@ -99,7 +88,7 @@ public class ApiResultTest
     [Trait("bhv", "langcsharp073")]
     public void ATypedValueCarriesItsDataUnchanged()
     {
-        var result = new ApiResult<int>(200, 42, "42", new Dictionary<string, string>());
+        var result = new ApiResult<int>(200, 42, "42", ResponseHeaders.Empty);
 
         Assert.Equal(42, result.Data);
     }
@@ -111,16 +100,13 @@ public class ApiResultTest
     public void TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt()
     {
         var source = new Dictionary<string, string> { ["x-trace"] = "abc" };
-        var result = new ApiResult<string>(200, "ok", "ok", source);
+        var result = new ApiResult<string>(200, "ok", "ok", ResponseHeaders.From(source));
 
         source["x-trace"] = "changed";
         source["x-evil"] = "1";
 
-        Assert.Equal("abc", result.Headers["x-trace"]);
-        Assert.False(result.Headers.ContainsKey("x-evil"));
-        Assert.True(
-            result.Headers is not IDictionary<string, string> writable || writable.IsReadOnly
-        );
+        Assert.Equal("abc", result.Headers.Get("x-trace")!);
+        Assert.Null(result.Headers.Get("x-evil"));
     }
 
     [Fact(
@@ -134,11 +120,11 @@ public class ApiResultTest
             200,
             new Freeform { Label = "x" },
             "{\"label\":\"x\"}",
-            headers
+            ResponseHeaders.From(headers)
         );
 
         Assert.Equal("x", result.Data!.Label);
         Assert.Equal("{\"label\":\"x\"}", result.RawBody);
-        Assert.Equal("42", result.Headers["X-Request-Id"]);
+        Assert.Equal("42", result.Headers.Get("X-Request-Id")!);
     }
 }

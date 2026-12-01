@@ -24,9 +24,7 @@ public class OAuth2TokenManagerTest
 
         internal void Enqueue(string body, int statusCode = 200)
         {
-            _responses.Enqueue(
-                new ApiHttpResponse(statusCode, body, new Dictionary<string, string>())
-            );
+            _responses.Enqueue(new ApiHttpResponse(statusCode, body, ResponseHeaders.Empty));
         }
 
         public string? LastBody { get; private set; }
@@ -419,7 +417,7 @@ public class OAuth2TokenManagerTest
             // Hold the "in flight" request long enough that all concurrent
             // callers pile up behind the single-flight lock.
             await Task.Delay(50).ConfigureAwait(false);
-            return new ApiHttpResponse(200, _body, new Dictionary<string, string>());
+            return new ApiHttpResponse(200, _body, ResponseHeaders.Empty);
         }
     }
 
@@ -1179,7 +1177,7 @@ public class OAuth2TokenManagerTest
 
         internal void Enqueue(string body)
         {
-            _responses.Enqueue(new ApiHttpResponse(200, body, new Dictionary<string, string>()));
+            _responses.Enqueue(new ApiHttpResponse(200, body, ResponseHeaders.Empty));
         }
 
         public Task<ApiHttpResponse> SendRequestAsync(
@@ -1265,7 +1263,7 @@ public class OAuth2TokenManagerTest
                 TokenRequestCancelled = true;
                 throw;
             }
-            return new ApiHttpResponse(200, "{}", new Dictionary<string, string>());
+            return new ApiHttpResponse(200, "{}", ResponseHeaders.Empty);
         }
     }
 
@@ -1709,7 +1707,7 @@ public class OAuth2TokenManagerTest
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok" + n + "\",\"expires_in\":3600}",
-                new Dictionary<string, string>()
+                ResponseHeaders.Empty
             );
         }
     }

@@ -56,8 +56,8 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
     /// <summary>The HTTP status code of the response.</summary>
     public int StatusCode => _source.StatusCode;
 
-    /// <summary>The response headers, with lower-cased names.</summary>
-    public IReadOnlyDictionary<string, string> Headers => _source.Headers;
+    /// <summary>The response headers, with lower-cased names and every repeated line kept.</summary>
+    public ResponseHeaders Headers => _source.Headers;
 
     /// <summary>Iterates the items; the stream ends when the response does.</summary>
     /// <param name="cancellationToken">Token that cancels the read.</param>

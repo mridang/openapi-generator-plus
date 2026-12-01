@@ -81,8 +81,8 @@ public class DefaultApiClientUnitTest
         );
 
         // Gap BE: response header keys are normalised to lowercase.
-        Assert.True(response.Headers.ContainsKey("x-test-header"));
-        Assert.Equal("test-value", response.Headers["x-test-header"]);
+        Assert.NotNull(response.Headers.Get("x-test-header"));
+        Assert.Equal("test-value", response.Headers.Get("x-test-header")!);
     }
 
     [Fact(
@@ -107,7 +107,7 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(201, response.StatusCode);
         Assert.Equal("raw-body", response.Body);
-        Assert.Equal("yes", response.Headers["x-raw"]);
+        Assert.Equal("yes", response.Headers.Get("x-raw")!);
     }
 
     [Fact(DisplayName = "a response body that is not decoded keeps its content length header")]
@@ -128,7 +128,7 @@ public class DefaultApiClientUnitTest
             null
         );
 
-        Assert.Equal("5", response.Headers["content-length"]);
+        Assert.Equal("5", response.Headers.Get("content-length")!);
     }
 
     [Fact(DisplayName = "response header names are returned in lower case")]
@@ -149,8 +149,8 @@ public class DefaultApiClientUnitTest
             null
         );
 
-        Assert.Equal("v", response.Headers["x-mixed-case"]);
-        Assert.DoesNotContain(response.Headers.Keys, key => key.Any(char.IsUpper));
+        Assert.Equal("v", response.Headers.Get("x-mixed-case")!);
+        Assert.DoesNotContain(response.Headers.Names, key => key.Any(char.IsUpper));
     }
 
     [Fact(DisplayName = "returns non 2 xx status code")]
@@ -253,8 +253,8 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(200, response.StatusCode);
         // Gap BE+BF: lowercase key, multi-value joined with ", ".
-        Assert.True(response.Headers.ContainsKey("x-custom-value"));
-        Assert.Equal("val1, val2", response.Headers["x-custom-value"]);
+        Assert.NotNull(response.Headers.Get("x-custom-value"));
+        Assert.Equal("val1, val2", response.Headers.Get("x-custom-value")!);
     }
 
     [Fact(DisplayName = "generates unique x request ID per request")]
@@ -2696,7 +2696,7 @@ public class DefaultApiClientUnitTest
         // A refused redirect carries the redirect's real status and headers.
         Assert.Equal(307, ex.StatusCode);
         Assert.NotNull(ex.ResponseHeaders);
-        Assert.Equal("http://downgraded.example.com/landed", ex.ResponseHeaders!["location"]);
+        Assert.Equal("http://downgraded.example.com/landed", ex.ResponseHeaders!.Get("location")!);
     }
 
     // ---- T-D3: non-http(s) redirect target is refused with a typed error ----
@@ -2727,7 +2727,7 @@ public class DefaultApiClientUnitTest
         );
         Assert.Equal(302, ex.StatusCode);
         Assert.NotNull(ex.ResponseHeaders);
-        Assert.True(ex.ResponseHeaders!.ContainsKey("location"));
+        Assert.NotNull(ex.ResponseHeaders!.Get("location"));
     }
 
     [Fact(
@@ -3628,7 +3628,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal(200, ex.StatusCode);
         // A response arrived, so the headers are kept: null would mean that none did.
         Assert.NotNull(ex.ResponseHeaders);
-        Assert.Equal("gzip", ex.ResponseHeaders!["content-encoding"]);
+        Assert.Equal("gzip", ex.ResponseHeaders!.Get("content-encoding")!);
         Assert.False(
             ex is PetstoreClient.Errors.NetworkException,
             "a corrupt body is not a network failure"
@@ -3751,8 +3751,8 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal("{\"ok\":true}", response.Body);
-        Assert.False(response.Headers.ContainsKey("content-encoding"));
-        Assert.False(response.Headers.ContainsKey("content-length"));
+        Assert.Null(response.Headers.Get("content-encoding"));
+        Assert.Null(response.Headers.Get("content-length"));
     }
 
     [Fact(DisplayName = "raw headerless deflate surfaces api exception with the real status")]
@@ -4673,7 +4673,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "misc169")]
     public void TheRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAtEightSeconds()
     {
-        var none = new Dictionary<string, string>();
+        var none = ResponseHeaders.Empty;
         var now = DateTimeOffset.UtcNow;
 
         Assert.Equal(TimeSpan.FromSeconds(0.5), DefaultApiClient.RetryDelay(0, none, now, 0));
@@ -6380,10 +6380,10 @@ public class DefaultApiClientUnitTest
         Assert.Equal("{\"ok\":true}", response.Body);
         Assert.EndsWith(
             ", x-reverse",
-            response.Headers["x-seen-accept-encoding"],
+            response.Headers.Get("x-seen-accept-encoding")!,
             StringComparison.Ordinal
         );
-        Assert.False(response.Headers.ContainsKey("content-encoding"));
+        Assert.Null(response.Headers.Get("content-encoding"));
     }
 
     [Fact(DisplayName = "a zstd response is decoded with a registered zstd decoder")]
@@ -6817,7 +6817,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("Response body exceeds the limit of 1024 bytes", ex.Message);
         Assert.Equal(string.Empty, ex.ResponseBody);
         Assert.False(ex.IsRetryable);
-        Assert.Equal("application/octet-stream", ex.ResponseHeaders!["content-type"]);
+        Assert.Equal("application/octet-stream", ex.ResponseHeaders!.Get("content-type")!);
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(4096, Convert.FromBase64String(response.Body).Length);
     }
@@ -7211,7 +7211,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "retries027")]
     public void BackoffDoublesFromHalfASecondToEightSecondsWithQuarterJitter()
     {
-        var none = new Dictionary<string, string>();
+        var none = ResponseHeaders.Empty;
         var now = DateTimeOffset.UtcNow;
 
         Assert.Equal(TimeSpan.FromSeconds(0.5), DefaultApiClient.RetryDelay(0, none, now, 0));
@@ -7225,7 +7225,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "retries030")]
     public void TheRetryBackoffJitterTakesAtMostAQuarterOffTheDelay()
     {
-        var none = new Dictionary<string, string>();
+        var none = ResponseHeaders.Empty;
         var now = DateTimeOffset.UtcNow;
 
         Assert.Equal(TimeSpan.FromSeconds(0.375), DefaultApiClient.RetryDelay(0, none, now, 1));
@@ -7238,7 +7238,7 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "retries041")]
     public void TheRetryBackoffStartsAtHalfASecondDoublesUpToEightSecondsAndHasUpTo25PercentJitter()
     {
-        var none = new Dictionary<string, string>();
+        var none = ResponseHeaders.Empty;
         var now = DateTimeOffset.UtcNow;
 
         Assert.Equal(TimeSpan.FromSeconds(0.5), DefaultApiClient.RetryDelay(0, none, now, 0));
@@ -7313,8 +7313,8 @@ public class DefaultApiClientUnitTest
         );
     }
 
-    private static Dictionary<string, string> Header(string retryAfter) =>
-        new() { ["retry-after"] = retryAfter };
+    private static ResponseHeaders Header(string retryAfter) =>
+        ResponseHeaders.From(new Dictionary<string, string> { ["retry-after"] = retryAfter });
 
     private sealed class SequenceHandler : HttpMessageHandler
     {

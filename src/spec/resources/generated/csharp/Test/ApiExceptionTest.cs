@@ -22,14 +22,16 @@ public class ApiExceptionTest
         var ex = new ApiException(
             404,
             "not found",
-            new Dictionary<string, string> { { "content-type", "application/json" } },
+            ResponseHeaders.From(
+                new Dictionary<string, string> { { "content-type", "application/json" } }
+            ),
             "{\"id\":7,\"name\":\"missing\"}",
             null
         );
 
         Assert.Equal(404, ex.StatusCode);
         Assert.Equal("{\"id\":7,\"name\":\"missing\"}", ex.ResponseBody);
-        Assert.Equal("application/json", ex.ResponseHeaders!["content-type"]);
+        Assert.Equal("application/json", ex.ResponseHeaders!.Get("content-type")!);
         Assert.Null(ex.ErrorBody);
     }
 
@@ -86,7 +88,7 @@ public class ApiExceptionTest
         var ex = new ApiException(
             500,
             "boom",
-            new Dictionary<string, string> { { "x-request-id", "abc" } },
+            ResponseHeaders.From(new Dictionary<string, string> { { "x-request-id", "abc" } }),
             "the body"
         );
 
@@ -105,12 +107,14 @@ public class ApiExceptionTest
         var ex = new ApiException(
             302,
             "moved",
-            new Dictionary<string, string>
-            {
-                { "x-b", "2" },
-                { "location", "https://example.com/a" },
-                { "x-a", "1" },
-            }
+            ResponseHeaders.From(
+                new Dictionary<string, string>
+                {
+                    { "x-b", "2" },
+                    { "location", "https://example.com/a" },
+                    { "x-a", "1" },
+                }
+            )
         );
 
         Assert.Contains(
@@ -129,7 +133,7 @@ public class ApiExceptionTest
         // generic parse happened to leave behind.
         var ex = ApiException.FromResponse(
             400,
-            new Dictionary<string, string>(),
+            ResponseHeaders.Empty,
             "{\"id\":42,\"name\":\"Dogs\"}"
         );
 
@@ -145,13 +149,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors007")]
     public void FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString()
     {
-        var ex = ApiException.FromResponse(
-            404,
-            new Dictionary<string, string>(),
-            "{}",
-            "GET",
-            "/items/7"
-        );
+        var ex = ApiException.FromResponse(404, ResponseHeaders.Empty, "{}", "GET", "/items/7");
 
         Assert.IsType<NotFoundException>(ex);
         Assert.Equal("GET", ex.RequestMethod);
@@ -183,7 +181,7 @@ public class ApiExceptionTest
     [Trait("bhv", "misc025")]
     public void ATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus()
     {
-        var ex = ApiException.FromResponse(401, new Dictionary<string, string>(), "{\"code\":7}");
+        var ex = ApiException.FromResponse(401, ResponseHeaders.Empty, "{\"code\":7}");
 
         Assert.IsType<UnauthorizedException>(ex);
         Assert.Equal(401, ex.StatusCode);
@@ -214,13 +212,7 @@ public class ApiExceptionTest
     [InlineData(302)]
     public void EveryStatusExceptionCarriesTheRequestContext(int status)
     {
-        var ex = ApiException.FromResponse(
-            status,
-            new Dictionary<string, string>(),
-            null,
-            "POST",
-            "/orders"
-        );
+        var ex = ApiException.FromResponse(status, ResponseHeaders.Empty, null, "POST", "/orders");
 
         Assert.Equal("POST", ex.RequestMethod);
         Assert.Equal("/orders", ex.RequestPath);
@@ -263,7 +255,7 @@ public class ApiExceptionTest
             ["Authorization"] = "Bearer abc",
             ["WWW-Authenticate"] = "Basic realm=x",
         };
-        var ex = new ApiException(401, "denied", headers, "");
+        var ex = new ApiException(401, "denied", ResponseHeaders.From(headers), "");
 
         string rendered = ex.ToString();
         Assert.DoesNotContain("Bearer abc", rendered, StringComparison.Ordinal);
@@ -326,7 +318,7 @@ public class ApiExceptionTest
     {
         string body = "﻿{\"code\":1}";
 
-        var ex = ApiException.FromResponse(400, new Dictionary<string, string>(), body);
+        var ex = ApiException.FromResponse(400, ResponseHeaders.Empty, body);
 
         Assert.Equal(body, ex.ResponseBody);
         var decoded = Assert.IsType<System.Text.Json.JsonElement>(ex.ErrorBody);
@@ -343,7 +335,7 @@ public class ApiExceptionTest
     [InlineData(503)]
     public void EverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError(int status)
     {
-        var ex = ApiException.FromResponse(status, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(status, ResponseHeaders.Empty, null);
 
         Assert.IsAssignableFrom<OpenAPIException>(ex);
     }
@@ -354,8 +346,8 @@ public class ApiExceptionTest
     [Trait("bhv", "errors095")]
     public void ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck()
     {
-        var notFound = ApiException.FromResponse(404, new Dictionary<string, string>(), null);
-        var unavailable = ApiException.FromResponse(503, new Dictionary<string, string>(), null);
+        var notFound = ApiException.FromResponse(404, ResponseHeaders.Empty, null);
+        var unavailable = ApiException.FromResponse(503, ResponseHeaders.Empty, null);
 
         Assert.IsAssignableFrom<ClientException>(notFound);
         Assert.IsAssignableFrom<ServerException>(unavailable);
@@ -367,7 +359,7 @@ public class ApiExceptionTest
     [InlineData(600)]
     public void AStatusOutsideAClassRangeIsNotClassifiedIntoThatClass(int status)
     {
-        var ex = ApiException.FromResponse(status, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(status, ResponseHeaders.Empty, null);
 
         Assert.Equal(typeof(ApiException), ex.GetType());
     }
@@ -376,7 +368,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors097")]
     public void AnUnrecognised4xxStatusRaisesTheGenericClientError()
     {
-        var ex = ApiException.FromResponse(499, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(499, ResponseHeaders.Empty, null);
 
         Assert.Equal(typeof(ClientException), ex.GetType());
     }
@@ -389,7 +381,7 @@ public class ApiExceptionTest
     {
         var ex = ApiException.FromResponse(
             400,
-            new Dictionary<string, string>(),
+            ResponseHeaders.Empty,
             null,
             "GET",
             "/items?key=secret#frag"
@@ -403,7 +395,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors012")]
     public void FromResponseWithoutARequestKeepsThePlainMessage()
     {
-        var ex = ApiException.FromResponse(500, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(500, ResponseHeaders.Empty, null);
 
         Assert.Null(ex.RequestMethod);
         Assert.Null(ex.RequestPath);
@@ -416,7 +408,7 @@ public class ApiExceptionTest
     {
         string deep = new string('[', 2000) + new string(']', 2000);
 
-        var ex = ApiException.FromResponse(500, new Dictionary<string, string>(), deep);
+        var ex = ApiException.FromResponse(500, ResponseHeaders.Empty, deep);
 
         Assert.IsType<InternalServerErrorException>(ex);
         Assert.Equal(deep, ex.ResponseBody);
@@ -431,7 +423,7 @@ public class ApiExceptionTest
     {
         string nested = new string('[', 100) + new string(']', 100);
 
-        var ex = ApiException.FromResponse(400, new Dictionary<string, string>(), nested);
+        var ex = ApiException.FromResponse(400, ResponseHeaders.Empty, nested);
 
         Assert.IsType<System.Text.Json.JsonElement>(ex.ErrorBody);
     }
@@ -440,11 +432,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors008")]
     public void ABOMPrefixedErrorBodyIsParsed()
     {
-        var ex = ApiException.FromResponse(
-            404,
-            new Dictionary<string, string>(),
-            "\uFEFF{\"code\":1}"
-        );
+        var ex = ApiException.FromResponse(404, ResponseHeaders.Empty, "\uFEFF{\"code\":1}");
 
         var body = Assert.IsType<System.Text.Json.JsonElement>(ex.ErrorBody);
         Assert.Equal(1, body.GetProperty("code").GetInt32());
@@ -454,7 +442,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors010")]
     public void FromResponseKeepsAScalarJsonBodyAsTheErrorBody()
     {
-        var ex = ApiException.FromResponse(400, new Dictionary<string, string>(), "\"just text\"");
+        var ex = ApiException.FromResponse(400, ResponseHeaders.Empty, "\"just text\"");
 
         var body = Assert.IsType<System.Text.Json.JsonElement>(ex.ErrorBody);
         Assert.Equal("just text", body.GetString());
@@ -464,7 +452,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors016")]
     public void GetTypedErrorBodyReturnsNullForAnEmptyResponseBody()
     {
-        var ex = ApiException.FromResponse(404, new Dictionary<string, string>(), "");
+        var ex = ApiException.FromResponse(404, ResponseHeaders.Empty, "");
 
         Assert.IsType<NotFoundException>(ex);
         Assert.Equal("", ex.ResponseBody);
@@ -475,7 +463,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors022")]
     public void OmitsEmptyHeadersAndAnEmptyBody()
     {
-        var ex = new ApiException(500, "boom", new Dictionary<string, string>(), "");
+        var ex = new ApiException(500, "boom", ResponseHeaders.Empty, "");
 
         Assert.Equal("boom\nHTTP status code: 500", ex.ToString());
     }
@@ -514,11 +502,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors017")]
     public void GetTypedErrorBodyThrowsSerializationExceptionForMalformedJSON()
     {
-        var ex = ApiException.FromResponse(
-            400,
-            new Dictionary<string, string>(),
-            "{\"id\":\"not-a-number\"}"
-        );
+        var ex = ApiException.FromResponse(400, ResponseHeaders.Empty, "{\"id\":\"not-a-number\"}");
 
         Assert.Throws<SerializationException>(() => ex.GetTypedErrorBody<Category>());
     }
@@ -531,7 +515,7 @@ public class ApiExceptionTest
     {
         var ex = ApiException.FromResponse(
             400,
-            new Dictionary<string, string>(),
+            ResponseHeaders.Empty,
             "\uFEFF{\"id\":7,\"name\":\"Dogs\"}"
         );
 
@@ -545,7 +529,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors015")]
     public void GetTypedErrorBodyReturnsNullWhenThereIsNoResponseBody()
     {
-        var ex = ApiException.FromResponse(500, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(500, ResponseHeaders.Empty, null);
 
         Assert.Null(ex.GetTypedErrorBody<Category>());
     }
@@ -556,7 +540,7 @@ public class ApiExceptionTest
     {
         var ex = ApiException.FromResponse(
             422,
-            new Dictionary<string, string>(),
+            ResponseHeaders.Empty,
             "{\"id\":1,\"name\":\"Cat\",\"extra\":\"drop-me\"}"
         );
 
@@ -657,13 +641,13 @@ public class ApiExceptionTest
     {
         var ex = ApiException.FromResponse(
             status,
-            new Dictionary<string, string> { { "x-request-id", "abc" } },
+            ResponseHeaders.From(new Dictionary<string, string> { { "x-request-id", "abc" } }),
             "{\"code\":\"denied\"}"
         );
 
         Assert.Equal(expected, ex.GetType());
         Assert.Equal(status, ex.StatusCode);
-        Assert.Equal("abc", ex.ResponseHeaders!["x-request-id"]);
+        Assert.Equal("abc", ex.ResponseHeaders!.Get("x-request-id")!);
         Assert.Equal("{\"code\":\"denied\"}", ex.ResponseBody);
         var body = Assert.IsType<System.Text.Json.JsonElement>(ex.ErrorBody);
         Assert.Equal("denied", body.GetProperty("code").GetString());
@@ -673,11 +657,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors005")]
     public void FromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson()
     {
-        var ex = ApiException.FromResponse(
-            599,
-            new Dictionary<string, string>(),
-            "<html>bad gateway</html>"
-        );
+        var ex = ApiException.FromResponse(599, ResponseHeaders.Empty, "<html>bad gateway</html>");
 
         Assert.IsType<ServerException>(ex);
         Assert.Equal("<html>bad gateway</html>", ex.ResponseBody);
@@ -819,20 +799,22 @@ public class ApiExceptionTest
         var ex = new ApiException(
             401,
             "denied",
-            new Dictionary<string, string>
-            {
-                { "Set-Cookie", "session=s3cret" },
-                { "WWW-Authenticate", "Bearer realm=x" },
-                { "x-api-key", "k-123" },
-                { "x-request-id", "abc" },
-            }
+            ResponseHeaders.From(
+                new Dictionary<string, string>
+                {
+                    { "Set-Cookie", "session=s3cret" },
+                    { "WWW-Authenticate", "Bearer realm=x" },
+                    { "x-api-key", "k-123" },
+                    { "x-request-id", "abc" },
+                }
+            )
         );
 
         string rendered = ex.ToString();
         Assert.DoesNotContain("s3cret", rendered, StringComparison.Ordinal);
         Assert.DoesNotContain("Bearer realm", rendered, StringComparison.Ordinal);
         Assert.DoesNotContain("k-123", rendered, StringComparison.Ordinal);
-        Assert.Contains("\"Set-Cookie\":\"***\"", rendered, StringComparison.Ordinal);
+        Assert.Contains("\"set-cookie\":[\"***\"]", rendered, StringComparison.Ordinal);
         Assert.Contains("\"x-request-id\":\"abc\"", rendered, StringComparison.Ordinal);
     }
 
@@ -891,7 +873,7 @@ public class ApiExceptionTest
     [InlineData(302, typeof(ApiException))]
     public void FromResponseMapsEveryStatusToItsException(int status, Type expected)
     {
-        var ex = ApiException.FromResponse(status, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(status, ResponseHeaders.Empty, null);
 
         Assert.Equal(expected, ex.GetType());
     }
@@ -900,7 +882,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors058")]
     public void A400ResponseMapsToTheBadRequestError()
     {
-        var ex = ApiException.FromResponse(400, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(400, ResponseHeaders.Empty, null);
 
         Assert.IsType<BadRequestException>(ex);
         Assert.Equal(400, ex.StatusCode);
@@ -910,7 +892,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors059")]
     public void A403ResponseMapsToTheForbiddenError()
     {
-        var ex = ApiException.FromResponse(403, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(403, ResponseHeaders.Empty, null);
 
         Assert.IsType<ForbiddenException>(ex);
         Assert.Equal(403, ex.StatusCode);
@@ -920,7 +902,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors060")]
     public void A404ResponseMapsToTheNotFoundError()
     {
-        var ex = ApiException.FromResponse(404, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(404, ResponseHeaders.Empty, null);
 
         Assert.IsType<NotFoundException>(ex);
         Assert.Equal(404, ex.StatusCode);
@@ -930,7 +912,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors061")]
     public void ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError()
     {
-        ApiException ex = ApiException.FromResponse(400, new Dictionary<string, string>(), null);
+        ApiException ex = ApiException.FromResponse(400, ResponseHeaders.Empty, null);
 
         Assert.IsAssignableFrom<ClientException>(ex);
         Assert.IsAssignableFrom<ApiException>(ex);
@@ -941,7 +923,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors066")]
     public void A429ResponseBecomesATooManyRequestsErrorThatIsAClientError()
     {
-        ApiException ex = ApiException.FromResponse(429, new Dictionary<string, string>(), null);
+        ApiException ex = ApiException.FromResponse(429, ResponseHeaders.Empty, null);
 
         Assert.IsType<TooManyRequestsException>(ex);
         Assert.IsAssignableFrom<ClientException>(ex);
@@ -951,7 +933,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors067")]
     public void A409ResponseBecomesAConflictError()
     {
-        var ex = ApiException.FromResponse(409, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(409, ResponseHeaders.Empty, null);
 
         Assert.IsType<ConflictException>(ex);
         Assert.Equal(409, ex.StatusCode);
@@ -961,7 +943,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors068")]
     public void A422ResponseBecomesAnUnprocessableEntityError()
     {
-        var ex = ApiException.FromResponse(422, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(422, ResponseHeaders.Empty, null);
 
         Assert.IsType<UnprocessableEntityException>(ex);
         Assert.Equal(422, ex.StatusCode);
@@ -971,7 +953,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors069")]
     public void A500ResponseBecomesAnInternalServerError()
     {
-        var ex = ApiException.FromResponse(500, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(500, ResponseHeaders.Empty, null);
 
         Assert.IsType<InternalServerErrorException>(ex);
         Assert.Equal(500, ex.StatusCode);
@@ -981,7 +963,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors070")]
     public void A502ResponseBecomesAServerError()
     {
-        var ex = ApiException.FromResponse(507, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(507, ResponseHeaders.Empty, null);
 
         Assert.IsType<ServerException>(ex);
         Assert.Equal(507, ex.StatusCode);
@@ -991,13 +973,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors011")]
     public void FromResponseNamesTheRequestInTheMessageAndTheFields()
     {
-        var ex = ApiException.FromResponse(
-            409,
-            new Dictionary<string, string>(),
-            null,
-            "DELETE",
-            "/orders/9"
-        );
+        var ex = ApiException.FromResponse(409, ResponseHeaders.Empty, null, "DELETE", "/orders/9");
 
         Assert.Equal("API returned status code 409 for DELETE /orders/9", ex.Message);
         Assert.Equal("DELETE", ex.RequestMethod);
@@ -1011,7 +987,7 @@ public class ApiExceptionTest
         var ex = new ApiException(
             409,
             "conflict",
-            new Dictionary<string, string> { { "x-request-id", "r-7" } },
+            ResponseHeaders.From(new Dictionary<string, string> { { "x-request-id", "r-7" } }),
             "{\"id\":3}"
         );
 
@@ -1025,7 +1001,7 @@ public class ApiExceptionTest
     [Trait("bhv", "errors028")]
     public void GetTypedErrorBodyReturnsNullForEmptyBody()
     {
-        var ex = ApiException.FromResponse(500, new Dictionary<string, string>(), "");
+        var ex = ApiException.FromResponse(500, ResponseHeaders.Empty, "");
 
         Assert.Null(ex.GetTypedErrorBody<Category>());
     }
@@ -1049,7 +1025,7 @@ public class ApiExceptionTest
     [InlineData(302, false)]
     public void AnErrorIsRetryableExactlyForTheStatusesTheClientRetries(int status, bool expected)
     {
-        var ex = ApiException.FromResponse(status, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(status, ResponseHeaders.Empty, null);
 
         Assert.Equal(expected, ex.IsRetryable);
     }
@@ -1066,7 +1042,7 @@ public class ApiExceptionTest
     {
         var ex = ApiException.FromResponse(
             500,
-            new Dictionary<string, string> { { header, "abc" } },
+            ResponseHeaders.From(new Dictionary<string, string> { { header, "abc" } }),
             null
         );
 
@@ -1086,7 +1062,7 @@ public class ApiExceptionTest
             ["4XX"] = (m, p, s, h, b) => new ApiException(s, "range", null, b),
             ["default"] = (m, p, s, h, b) => new ApiException(s, "default", null, b),
         };
-        var none = new Dictionary<string, string>();
+        var none = ResponseHeaders.Empty;
 
         Assert.Equal(
             "exact",
@@ -1125,12 +1101,12 @@ public class ApiExceptionTest
             "GET",
             "/x",
             400,
-            new Dictionary<string, string>(),
+            ResponseHeaders.Empty,
             "[1, 2"
         );
 
         Assert.Equal(
-            ApiException.FromResponse(400, new Dictionary<string, string>(), null).GetType(),
+            ApiException.FromResponse(400, ResponseHeaders.Empty, null).GetType(),
             ex.GetType()
         );
         Assert.Equal("[1, 2", ex.ResponseBody);
@@ -1282,7 +1258,7 @@ public class ApiExceptionTest
     [Trait("bhv", "misc015")]
     public void ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError()
     {
-        var ex = ApiException.FromResponse(400, new Dictionary<string, string>(), "[1,2]");
+        var ex = ApiException.FromResponse(400, ResponseHeaders.Empty, "[1,2]");
 
         Assert.Throws<SerializationException>(() => ex.GetTypedErrorBody<Category>());
     }
@@ -1314,13 +1290,7 @@ public class ApiExceptionTest
         string? path
     )
     {
-        var ex = ApiException.FromResponse(
-            500,
-            new Dictionary<string, string>(),
-            null,
-            method,
-            path
-        );
+        var ex = ApiException.FromResponse(500, ResponseHeaders.Empty, null, method, path);
 
         Assert.Equal("API returned status code 500", ex.Message);
     }
@@ -1351,7 +1321,7 @@ public class ApiExceptionTest
         Type expected
     )
     {
-        var ex = ApiException.FromResponse(status, new Dictionary<string, string>(), null);
+        var ex = ApiException.FromResponse(status, ResponseHeaders.Empty, null);
 
         Assert.Equal(expected, ex.GetType());
     }

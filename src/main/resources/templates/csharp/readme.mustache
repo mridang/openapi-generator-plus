@@ -235,9 +235,7 @@ API adds a value.
 
 ### Response headers
 
-`ApiResult.Headers` and `ApiException.ResponseHeaders` are a plain map with lower-cased names.
-A header the server repeats (`Link`, `Set-Cookie`) is joined into one value with `, ` in the
-order it arrived, so a `Set-Cookie` value is not parsed for you.
+`ApiResult.Headers`, `ApiStreamResponse.Headers`, `ByteStream.Headers` and `ApiException.ResponseHeaders` are a `ResponseHeaders` container with lower-cased names. It keeps every line the server sent for a name, in the order it arrived. `Get(name)` returns the value of a header, and a header the server repeats (such as `Link`) is joined into one value with `, `. `Set-Cookie` is the exception: `Get("Set-Cookie")` returns its first line and never a joined string, because a cookie's `Expires` date holds a comma. `GetValues(name)` returns every line of a header as a read-only list, so no cookie is lost. Both return nothing for a header the response does not carry (`Get` gives null, `GetValues` an empty list). A response header that the spec declares as `Set-Cookie` is a list in `<Operation>ResponseHeaders`, read from `GetValues`. The cookie values stay masked in the error text.
 
 ### Configuration and transport options
 

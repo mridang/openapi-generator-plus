@@ -379,7 +379,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for AddPet but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -466,7 +466,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for AddPetPhotos but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -602,7 +602,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for AddPetTreatment but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -703,7 +703,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for AttachPetFiles but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1055,7 +1055,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for FindPetsBornOn but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1153,7 +1153,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for FindPetsByStatus but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1309,7 +1309,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetExternalPetInfo but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1423,7 +1423,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetMultiServerPetInfo but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1628,7 +1628,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetPetAvatarThumbnail but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1737,7 +1737,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetPetById but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1848,7 +1848,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetPetByName but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2016,7 +2016,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetPetByNote but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2161,7 +2161,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetPetPassport but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2382,7 +2382,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetPetSummary but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2583,7 +2583,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetPetTag but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2850,7 +2850,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetStagingPetInfo but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2958,7 +2958,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetArchive but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3052,7 +3052,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetCatalog but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3193,7 +3193,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetEvents but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3316,7 +3316,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetFeed but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3452,7 +3452,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetMatches but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3546,7 +3546,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetNextUrl but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3683,7 +3683,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetNotes but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3809,7 +3809,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetOffsets but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -3951,7 +3951,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetPageNumbers but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -4093,7 +4093,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListPetsAfter but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -4431,7 +4431,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for SetPetPreferences but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -4612,7 +4612,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for UpdatePet but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -4716,7 +4716,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for UploadPetCertificate but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -4839,7 +4839,7 @@ public class PetApi : BaseApi, IPetApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for UploadPetDocument but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }

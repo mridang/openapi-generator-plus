@@ -37,7 +37,7 @@ public class MemberNotFoundException : NotFoundException
     /// <param name="errorBody">The response body decoded as <see cref="MemberNotFound"/>, if available.</param>
     public MemberNotFoundException(
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         MemberNotFound? errorBody = null
     )
@@ -63,7 +63,7 @@ public class MemberNotFoundException : NotFoundException
         string requestMethod,
         string requestPath,
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody
     )
     {

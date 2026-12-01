@@ -21,9 +21,7 @@ public class OpenIdConnectAuthenticatorTest
 
         internal void Enqueue(string body, int statusCode = 200)
         {
-            _responses.Enqueue(
-                new ApiHttpResponse(statusCode, body, new Dictionary<string, string>())
-            );
+            _responses.Enqueue(new ApiHttpResponse(statusCode, body, ResponseHeaders.Empty));
         }
 
         internal void EnqueueWithCacheControl(string body, string cacheControl)
@@ -32,7 +30,9 @@ public class OpenIdConnectAuthenticatorTest
                 new ApiHttpResponse(
                     200,
                     body,
-                    new Dictionary<string, string> { ["Cache-Control"] = cacheControl }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { ["Cache-Control"] = cacheControl }
+                    )
                 )
             );
         }
@@ -891,7 +891,9 @@ public class OpenIdConnectAuthenticatorTest
                             + "\"token_endpoint\":\"https://auth.example.com/token"
                             + Discoveries
                             + "\"}",
-                        new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
+                        ResponseHeaders.From(
+                            new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
+                        )
                     )
                 );
             }
@@ -905,7 +907,9 @@ public class OpenIdConnectAuthenticatorTest
                     "{\"access_token\":\"at-"
                         + _tokens
                         + "\",\"refresh_token\":\"rt-1\",\"expires_in\":3600}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -927,7 +931,9 @@ public class OpenIdConnectAuthenticatorTest
                         200,
                         "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                             + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                        new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
+                        ResponseHeaders.From(
+                            new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
+                        )
                     )
                 );
             }
@@ -936,7 +942,9 @@ public class OpenIdConnectAuthenticatorTest
                 new ApiHttpResponse(
                     200,
                     "{\"access_token\":\"at-1\",\"token_type\":\"Bearer\",\"expires_in\":3600}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -959,7 +967,12 @@ public class OpenIdConnectAuthenticatorTest
                     new ApiHttpResponse(
                         200,
                         "{\"access_token\":\"at-1\",\"token_type\":\"Bearer\",\"expires_in\":3600}",
-                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                        ResponseHeaders.From(
+                            new Dictionary<string, string>
+                            {
+                                { "Content-Type", "application/json" },
+                            }
+                        )
                     )
                 );
             }
@@ -968,7 +981,7 @@ public class OpenIdConnectAuthenticatorTest
             if (_discoveries == 2)
             {
                 return Task.FromResult(
-                    new ApiHttpResponse(500, "unavailable", new Dictionary<string, string>())
+                    new ApiHttpResponse(500, "unavailable", ResponseHeaders.Empty)
                 );
             }
             return Task.FromResult(
@@ -976,7 +989,9 @@ public class OpenIdConnectAuthenticatorTest
                     200,
                     "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                         + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                    new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Cache-Control", "max-age=0" } }
+                    )
                 )
             );
         }
@@ -999,7 +1014,9 @@ public class OpenIdConnectAuthenticatorTest
                     200,
                     "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                         + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                    new Dictionary<string, string> { { "Cache-Control", cacheControl } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Cache-Control", cacheControl } }
+                    )
                 )
             );
         }
@@ -1013,9 +1030,7 @@ public class OpenIdConnectAuthenticatorTest
 
         internal void Enqueue(string body, int statusCode = 200)
         {
-            _responses.Enqueue(
-                new ApiHttpResponse(statusCode, body, new Dictionary<string, string>())
-            );
+            _responses.Enqueue(new ApiHttpResponse(statusCode, body, ResponseHeaders.Empty));
         }
 
         public Task<ApiHttpResponse> SendRequestAsync(
@@ -1136,7 +1151,7 @@ public class OpenIdConnectAuthenticatorTest
                     200,
                     "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                         + "\"token_endpoint\":\"https://auth.example.com/token\"}",
-                    new Dictionary<string, string>()
+                    ResponseHeaders.Empty
                 );
             }
 
@@ -1145,7 +1160,9 @@ public class OpenIdConnectAuthenticatorTest
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"oidc-tok\",\"expires_in\":3600}",
-                new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                ResponseHeaders.From(
+                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                )
             );
         }
     }

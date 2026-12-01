@@ -23,6 +23,6 @@ public delegate ApiException ErrorFactory(
     string requestMethod,
     string requestPath,
     int statusCode,
-    IReadOnlyDictionary<string, string>? responseHeaders,
+    ResponseHeaders? responseHeaders,
     string? responseBody
 );

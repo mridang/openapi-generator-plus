@@ -137,18 +137,42 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
-        Assert.True(response.Headers.ContainsKey("x-custom-header"));
-        string link = response.Headers["link"];
+        Assert.NotNull(response.Headers.Get("x-custom-header"));
+        string link = response.Headers.Get("link")!;
         Assert.True(
             link.IndexOf("next", StringComparison.Ordinal) is var next and >= 0
                 && link.IndexOf("prev", StringComparison.Ordinal) > next,
             "both Link entries in order, got " + link
         );
-        string cookie = response.Headers["set-cookie"];
-        Assert.True(
-            cookie.IndexOf("a=1", StringComparison.Ordinal) is var a and >= 0
-                && cookie.IndexOf("b=2", StringComparison.Ordinal) > a,
-            "both Set-Cookie entries in order, got " + cookie
+    }
+
+    [Fact(
+        DisplayName = "each Set-Cookie response line stays its own value, in order, and get returns the first"
+    )]
+    [Trait("bhv", "transport097")]
+    public async Task SetCookieLinesStayUnjoinedInOrder()
+    {
+        var client = new DefaultApiClient();
+
+        var response = await client.SendRequestAsync(
+            "GET",
+            new Uri(_fixture.BaseUrl + "/test/response-headers"),
+            new Dictionary<string, string>(),
+            null
+        );
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(
+            new[]
+            {
+                "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+                "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
+            },
+            response.Headers.GetValues("set-cookie")
+        );
+        Assert.Equal(
+            "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+            response.Headers.Get("set-cookie")!
         );
     }
 
@@ -1481,8 +1505,8 @@ public class DefaultApiClientTest
             null
         );
 
-        Assert.False(response.Headers.ContainsKey("content-encoding"));
-        Assert.False(response.Headers.ContainsKey("content-length"));
+        Assert.Null(response.Headers.Get("content-encoding"));
+        Assert.Null(response.Headers.Get("content-length"));
     }
 
     [Fact(
@@ -1786,8 +1810,8 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
-        Assert.Contains("next", response.Headers["link"], StringComparison.Ordinal);
-        Assert.Contains("prev", response.Headers["link"], StringComparison.Ordinal);
+        Assert.Contains("next", response.Headers.Get("link")!, StringComparison.Ordinal);
+        Assert.Contains("prev", response.Headers.Get("link")!, StringComparison.Ordinal);
     }
 
     [Fact(

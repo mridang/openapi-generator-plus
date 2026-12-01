@@ -1,7 +1,5 @@
 {{>api_info}}
 
-using System.Collections.ObjectModel;
-
 namespace {{packageName}};
 
 /// <summary>
@@ -21,8 +19,8 @@ public interface IApiResult
     /// <summary>The raw response body string (never null; empty for no body).</summary>
     string RawBody { get; }
 
-    /// <summary>The response headers (unmodifiable).</summary>
-    IReadOnlyDictionary<string, string> Headers { get; }
+    /// <summary>The response headers (unmodifiable), with every repeated line kept.</summary>
+    ResponseHeaders Headers { get; }
 }
 
 /// <summary>
@@ -34,7 +32,7 @@ public class ApiResult<T>(
     int statusCode,
     T? data,
     string rawBody,
-    IReadOnlyDictionary<string, string> headers
+    ResponseHeaders headers
 ) : IApiResult
 {
     /// <summary>The HTTP status code.</summary>
@@ -46,9 +44,8 @@ public class ApiResult<T>(
     /// <summary>The raw response body string (never null; empty for no body).</summary>
     public string RawBody { get; } = rawBody;
 
-    /// <summary>The response headers (unmodifiable).</summary>
-    public IReadOnlyDictionary<string, string> Headers { get; } =
-        new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(headers));
+    /// <summary>The response headers (unmodifiable), with every repeated line kept.</summary>
+    public ResponseHeaders Headers { get; } = headers ?? throw new ArgumentNullException(nameof(headers));
 
     /// <inheritdoc/>
     object? IApiResult.Data => Data;

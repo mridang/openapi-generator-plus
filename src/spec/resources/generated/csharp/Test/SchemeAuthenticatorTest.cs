@@ -108,7 +108,7 @@ public sealed class SchemeAuthenticatorTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "{\"access_token\":\"tok1\",\"expires_in\":3600}",
-                    new Dictionary<string, string>()
+                    ResponseHeaders.Empty
                 )
             );
         }

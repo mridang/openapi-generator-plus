@@ -123,8 +123,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         observer.Finish(outcome);
     }
 
-    private static readonly IReadOnlyDictionary<string, string> NoHeaders =
-        new Dictionary<string, string>();
+    private static readonly ResponseHeaders NoHeaders = ResponseHeaders.Empty;
 
     [Fact(DisplayName = "the span is named with the spec operation id and has kind client")]
     [Trait("bhv", "telemetry001")]
@@ -281,7 +280,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
                     current = await refreshHeaders();
                     continue;
                 }
-                return new ApiHttpResponse(status, "{}", new Dictionary<string, string>());
+                return new ApiHttpResponse(status, "{}", ResponseHeaders.Empty);
             }
         }
     }

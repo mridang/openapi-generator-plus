@@ -147,7 +147,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for CreateAccount but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -348,7 +348,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetAuditTrail but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -431,7 +431,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetBySwatch but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -551,7 +551,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetDefaults but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -630,7 +630,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetDepartment but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -707,7 +707,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetGroupedCategories but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -788,7 +788,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetInventory but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -867,7 +867,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetMatrix but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -960,7 +960,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetMemo but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1083,7 +1083,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetNativeAmount but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1162,7 +1162,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetNativeValues but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1304,7 +1304,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetOrderById but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1404,7 +1404,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetOrderByTrackingId but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1496,7 +1496,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetStockItem but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1587,7 +1587,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetSwatch but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1666,7 +1666,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetSwatchGroups but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1745,7 +1745,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetTimestampGroups but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1823,7 +1823,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetTree but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -1988,7 +1988,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ListNativeAmounts but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2174,7 +2174,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for PatchMemo but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2297,7 +2297,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for PlaceOrder but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2381,7 +2381,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for ReserveStock but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -2493,7 +2493,7 @@ public class StoreApi : BaseApi, IStoreApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for SearchStore but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
