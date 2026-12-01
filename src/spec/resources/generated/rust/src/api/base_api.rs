@@ -15,7 +15,7 @@ use serde::de::DeserializeOwned;
 use crate::api_client::{
     insert_header, remove_header, ApiClient, MultipartValue, RequestBody, RequestOptions,
 };
-use crate::api_http_response::ApiHttpResponse;
+use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_result::ApiResult;
 use crate::api_stream_response::ApiStreamResponse;
 use crate::auth::Authenticator;
@@ -177,7 +177,7 @@ impl Delivered {
         }
     }
 
-    fn headers(&self) -> &HashMap<String, String> {
+    fn headers(&self) -> &ResponseHeaders {
         match self {
             Delivered::Buffered(response) => response.headers(),
             Delivered::Streamed(response) => response.headers(),
@@ -187,7 +187,7 @@ impl Delivered {
     /// The status, the headers and the text of the body of a response that is
     /// not a success. A stream is read up to [`STREAM_ERROR_BODY_LIMIT`] bytes
     /// and dropped, which closes it.
-    async fn into_error_parts(self) -> (u16, HashMap<String, String>, String) {
+    async fn into_error_parts(self) -> (u16, ResponseHeaders, String) {
         match self {
             Delivered::Buffered(response) => (
                 response.status_code(),
@@ -886,11 +886,7 @@ impl BaseApi {
                     /* A 401 with a challenge the challenge authenticator (HTTP
                      * Digest) accepts is answered: the request is replayed once
                      * with the answer. */
-                    let challenge = response
-                        .headers()
-                        .iter()
-                        .find(|(name, _)| name.eq_ignore_ascii_case("www-authenticate"))
-                        .map(|(_, value)| value.clone());
+                    let challenge = response.headers().get("www-authenticate");
                     if let Some(challenge) = challenge {
                         if auth.accept_challenge(&challenge) {
                             if let Some(answer) = auth.challenge_authorization(
@@ -916,9 +912,8 @@ impl BaseApi {
             if attempt < max_retries && is_retryable_status(response.status_code()) {
                 let retry_after = response
                     .headers()
-                    .iter()
-                    .find(|(name, _)| name.eq_ignore_ascii_case("retry-after"))
-                    .and_then(|(_, value)| parse_retry_after(value, clock.now()));
+                    .get("retry-after")
+                    .and_then(|value| parse_retry_after(&value, clock.now()));
                 let delay = retry_delay(
                     attempt,
                     retry_after,
@@ -1240,9 +1235,8 @@ fn decode_response<T: DeserializeOwned>(
         /* Check Content-Type before deserializing -- only deserialize JSON responses */
         let resp_content_type = response
             .headers()
-            .iter()
-            .find(|(k, _)| k.eq_ignore_ascii_case("content-type"))
-            .map(|(_, v)| v.split(';').next().unwrap_or("").trim().to_string());
+            .get("content-type")
+            .map(|v| v.split(';').next().unwrap_or("").trim().to_string());
 
         let is_json = match &resp_content_type {
             None => true,
@@ -1808,7 +1802,7 @@ mod tests {
             Box::pin(std::future::ready(()))
         }
     }
-    use crate::api_http_response::ApiHttpResponse;
+    use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
     use crate::ConfigurationBuilder;
     use std::collections::HashMap;
     use std::sync::Arc;
@@ -2003,7 +1997,8 @@ mod tests {
         > {
             let mut headers = HashMap::new();
             headers.insert("Content-Type".to_string(), self.content_type.clone());
-            let response = ApiHttpResponse::new(200, self.body.clone(), headers);
+            let response =
+                ApiHttpResponse::new(200, self.body.clone(), ResponseHeaders::from(headers));
             Box::pin(async move { Ok(response) })
         }
     }
@@ -2029,7 +2024,7 @@ mod tests {
             >,
         > {
             *self.accept.lock().unwrap() = headers.get("Accept").cloned();
-            let response = ApiHttpResponse::new(200, "{}".to_string(), HashMap::new());
+            let response = ApiHttpResponse::new(200, "{}".to_string(), ResponseHeaders::default());
             Box::pin(async move { Ok(response) })
         }
     }
@@ -2104,7 +2099,7 @@ mod tests {
                 .filter(|(name, _)| name.eq_ignore_ascii_case("accept"))
                 .map(|(name, value)| (name.clone(), value.clone()))
                 .collect();
-            let response = ApiHttpResponse::new(200, "{}".to_string(), HashMap::new());
+            let response = ApiHttpResponse::new(200, "{}".to_string(), ResponseHeaders::default());
             Box::pin(async move { Ok(response) })
         }
     }
@@ -2386,7 +2381,7 @@ mod tests {
                     Ok(ApiHttpResponse::new(
                         self.status,
                         "{}".to_string(),
-                        HashMap::new(),
+                        ResponseHeaders::default(),
                     ))
                 };
             Box::pin(async move { outcome })
@@ -2508,8 +2503,11 @@ mod tests {
                     + '_,
             >,
         > {
-            let response =
-                ApiHttpResponse::new(self.status, self.body.to_string(), self.headers.clone());
+            let response = ApiHttpResponse::new(
+                self.status,
+                self.body.to_string(),
+                ResponseHeaders::from(self.headers.clone()),
+            );
             Box::pin(async move { Ok(response) })
         }
     }
@@ -2551,7 +2549,7 @@ mod tests {
         assert_eq!(decode.status_code(), Some(200));
         assert_eq!(decode.response_body(), Some(r#"{"count":"many"}"#));
         let headers = decode.response_headers().expect("the headers are kept");
-        assert_eq!(headers.get("x-trace").map(String::as_str), Some("t1"));
+        assert_eq!(headers.get("x-trace").as_deref(), Some("t1"));
         assert_eq!(decode.request_method(), Some("GET"));
         assert_eq!(decode.request_path(), Some("/items/7"));
     }
@@ -2577,7 +2575,7 @@ mod tests {
             >,
         > {
             *self.url.lock().unwrap() = Some(url.to_string());
-            let response = ApiHttpResponse::new(200, "{}".to_string(), HashMap::new());
+            let response = ApiHttpResponse::new(200, "{}".to_string(), ResponseHeaders::default());
             Box::pin(async move { Ok(response) })
         }
     }
@@ -2815,7 +2813,11 @@ mod tests {
             } else {
                 200
             };
-            Ok(ApiHttpResponse::new(status, "{}".to_string(), headers))
+            Ok(ApiHttpResponse::new(
+                status,
+                "{}".to_string(),
+                ResponseHeaders::from(headers),
+            ))
         }
     }
 
@@ -3482,7 +3484,7 @@ mod tests {
     struct Seen {
         infos: Vec<CallInfo>,
         headers: Vec<HashMap<String, String>>,
-        finished: Vec<(u16, Option<HashMap<String, String>>, String)>,
+        finished: Vec<(u16, Option<ResponseHeaders>, String)>,
     }
 
     struct LogHook {
@@ -3977,7 +3979,13 @@ mod tests {
                     + '_,
             >,
         > {
-            Box::pin(async { Ok(ApiHttpResponse::new(200, String::new(), HashMap::new())) })
+            Box::pin(async {
+                Ok(ApiHttpResponse::new(
+                    200,
+                    String::new(),
+                    ResponseHeaders::default(),
+                ))
+            })
         }
 
         fn send_streaming(
@@ -4006,13 +4014,16 @@ mod tests {
             let response = if first {
                 crate::api_stream_response::ApiStreamResponse::new(
                     200,
-                    HashMap::from([("content-type".to_string(), "text/event-stream".to_string())]),
+                    ResponseHeaders::from(HashMap::from([(
+                        "content-type".to_string(),
+                        "text/event-stream".to_string(),
+                    )])),
                     futures_util::stream::iter(vec![Ok(bytes::Bytes::from("data: a\n\n"))]),
                 )
             } else {
                 crate::api_stream_response::ApiStreamResponse::new(
                     204,
-                    HashMap::new(),
+                    ResponseHeaders::default(),
                     futures_util::stream::iter(Vec::new()),
                 )
             };

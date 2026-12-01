@@ -106,7 +106,7 @@ impl FakeApiClient {
         responses.push(Ok(ApiHttpResponse::new(
             status_code,
             body.to_string(),
-            HashMap::new(),
+            petstore::ResponseHeaders::default(),
         )));
     }
 
@@ -650,7 +650,11 @@ impl ApiClient for CountingApiClient {
         let delay = self.delay_ms;
         Box::pin(async move {
             tokio::time::sleep(std::time::Duration::from_millis(delay)).await;
-            Ok(ApiHttpResponse::new(200, body, HashMap::new()))
+            Ok(ApiHttpResponse::new(
+                200,
+                body,
+                petstore::ResponseHeaders::default(),
+            ))
         })
     }
 }
@@ -2003,7 +2007,7 @@ impl ApiClient for AnswerOnceThenStall {
                 return Ok(ApiHttpResponse::new(
                     200,
                     r#"{"access_token":"old","refresh_token":"ref1","expires_in":0}"#.to_string(),
-                    HashMap::new(),
+                    petstore::ResponseHeaders::default(),
                 ));
             }
             let never: Result<ApiHttpResponse, BoxError> = std::future::pending().await;

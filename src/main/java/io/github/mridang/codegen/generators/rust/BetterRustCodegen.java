@@ -2420,12 +2420,17 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
             final Map<String, Object> copy = new HashMap<>(row);
+            /* A Set-Cookie header is a list of lines, one cookie per line: a cookie's Expires holds a
+             * comma, so the line is never split. */
+            final boolean setCookie = "set-cookie".equals(String.valueOf(row.get("wireName")).toLowerCase(Locale.ROOT));
+            copy.put("rustSetCookie", setCookie);
+            copy.put("isArray", setCookie || Boolean.TRUE.equals(row.get("isArray")));
             /* A header read as a string is a String whatever its format (a uuid, a date), so the
              * value is assignable; every other kind keeps its declared type. */
-            final String item = Boolean.TRUE.equals(row.get("isString"))
+            final String item = setCookie || Boolean.TRUE.equals(row.get("isString"))
                     ? "String" : String.valueOf(row.get("itemDataType"));
             copy.put("itemFieldType", item);
-            copy.put("fieldType", Boolean.TRUE.equals(row.get("isArray")) ? "Vec<" + item + ">" : item);
+            copy.put("fieldType", Boolean.TRUE.equals(copy.get("isArray")) ? "Vec<" + item + ">" : item);
             final Object description = row.get("description");
             /* The shared rows carry the core's escaped text (a quote as a backslash and a quote);
              * the template renders without HTML escaping, so only the rustdoc escape is needed. */

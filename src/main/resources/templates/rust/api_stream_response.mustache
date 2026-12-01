@@ -1,6 +1,6 @@
 {{>api_info}}
 
-use std::collections::HashMap;
+use crate::api_http_response::ResponseHeaders;
 use std::pin::Pin;
 
 use bytes::Bytes;
@@ -17,7 +17,7 @@ pub type BodyStream =
 /// read yet. Dropping it aborts the connection.
 pub struct ApiStreamResponse {
     status_code: u16,
-    headers: HashMap<String, String>,
+    headers: ResponseHeaders,
     body: BodyStream,
 }
 
@@ -25,7 +25,7 @@ impl ApiStreamResponse {
     /// Creates a response from its status, its lower-cased headers and its open body.
     pub fn new(
         status_code: u16,
-        headers: HashMap<String, String>,
+        headers: ResponseHeaders,
         body: impl Stream<Item = Result<Bytes, Box<dyn std::error::Error + Send + Sync>>> + Send + 'static,
     ) -> Self {
         Self {
@@ -41,19 +41,19 @@ impl ApiStreamResponse {
     }
 
     /// Returns the response headers, with lower-cased names.
-    pub fn headers(&self) -> &HashMap<String, String> {
+    pub fn headers(&self) -> &ResponseHeaders {
         &self.headers
     }
 
     /// Splits the response into its status, its headers and its open body.
-    pub fn into_parts(self) -> (u16, HashMap<String, String>, BodyStream) {
+    pub fn into_parts(self) -> (u16, ResponseHeaders, BodyStream) {
         (self.status_code, self.headers, self.body)
     }
 
     /// Reads at most `limit` bytes of the body and drops the rest, which closes
     /// the connection. A failure in the middle of the body ends the read with
     /// what has arrived.
-    pub(crate) async fn read_bounded(self, limit: usize) -> (u16, HashMap<String, String>, Vec<u8>) {
+    pub(crate) async fn read_bounded(self, limit: usize) -> (u16, ResponseHeaders, Vec<u8>) {
         use futures_util::StreamExt as _;
         let (status_code, headers, mut body) = self.into_parts();
         let mut collected: Vec<u8> = Vec::new();

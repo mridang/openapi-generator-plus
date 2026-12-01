@@ -1,6 +1,6 @@
 {{>api_info}}
 
-use std::collections::HashMap;
+use crate::api_http_response::ResponseHeaders;
 
 /// Represents a typed API response with deserialized data, status code,
 /// raw body, and headers. Returned by `with_http_info` methods.
@@ -16,7 +16,7 @@ pub struct ApiResult<T> {
     raw_body: String,
 
     /// The response headers (unmodifiable; exposed only through a shared reference).
-    headers: HashMap<String, String>,
+    headers: ResponseHeaders,
 }
 
 impl<T> ApiResult<T> {
@@ -25,7 +25,7 @@ impl<T> ApiResult<T> {
         status_code: u16,
         data: Option<T>,
         raw_body: String,
-        headers: HashMap<String, String>,
+        headers: ResponseHeaders,
     ) -> Self {
         Self {
             status_code,
@@ -56,7 +56,7 @@ impl<T> ApiResult<T> {
     }
 
     /// Returns the response headers.
-    pub fn headers(&self) -> &HashMap<String, String> {
+    pub fn headers(&self) -> &ResponseHeaders {
         &self.headers
     }
 }

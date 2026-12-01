@@ -14,6 +14,8 @@ use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use crate::api_http_response::ResponseHeaders;
+
 use crate::clock::Clock;
 
 /// What a call is, handed to [`CallHook::start`].
@@ -41,8 +43,8 @@ pub struct CallInfo {
 pub struct CallOutcome<'a> {
     /// The HTTP status, or `0` when no response arrived.
     pub status_code: u16,
-    /// The lower-cased response headers, or `None` when no response arrived.
-    pub headers: Option<&'a HashMap<String, String>>,
+    /// The response headers, or `None` when no response arrived.
+    pub headers: Option<&'a ResponseHeaders>,
     /// The very error the caller receives, or `None` on success.
     pub error: Option<&'a (dyn Error + 'static)>,
     /// The time from the start of the call to its end, read on the client's
@@ -171,7 +173,7 @@ fn finish_quietly(observer: Box<dyn CallObserver>, outcome: &CallOutcome<'_>) {
 pub(crate) struct CallScope {
     hooked: bool,
     observer: Option<Box<dyn CallObserver>>,
-    response: Option<(u16, HashMap<String, String>)>,
+    response: Option<(u16, ResponseHeaders)>,
     /// The clock the call is timed on, and the instant the call started.
     timing: Option<(Arc<dyn Clock>, Instant)>,
 }
@@ -216,14 +218,10 @@ impl CallScope {
         }
     }
 
-    /// Remembers the response that arrived, with its header names lower-cased.
-    pub(crate) fn record_response(&mut self, status_code: u16, headers: &HashMap<String, String>) {
+    /// Remembers the response that arrived, with every line of its headers.
+    pub(crate) fn record_response(&mut self, status_code: u16, headers: &ResponseHeaders) {
         if self.observer.is_some() {
-            let lowered = headers
-                .iter()
-                .map(|(name, value)| (name.to_ascii_lowercase(), value.clone()))
-                .collect();
-            self.response = Some((status_code, lowered));
+            self.response = Some((status_code, headers.clone()));
         }
     }
 

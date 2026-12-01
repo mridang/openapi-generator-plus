@@ -133,7 +133,7 @@ async fn with_certificate_verification_on_an_address_the_certificate_does_not_na
 }
 
 /* F1161: the mock's `/test/response-headers` answers with repeated Link and
- * Set-Cookie headers; they arrive joined, in order, under lower-cased names. */
+ * Set-Cookie headers; the Link entries arrive joined, in order, under lower-cased names. */
 #[tokio::test]
 /* bhv: transport022 */
 async fn repeated_response_headers_are_joined_in_order() {
@@ -144,13 +144,26 @@ async fn repeated_response_headers_are_joined_in_order() {
         .expect("unexpected error");
 
     assert_eq!(resp.status_code(), 200);
-    assert!(resp.headers().contains_key("x-custom-header"), "{:?}", resp.headers());
+    assert!(resp.headers().get("x-custom-header").is_some(), "{:?}", resp.headers());
     let link = resp.headers().get("link").expect("expected a link header");
     let (next, prev) = (link.find("next"), link.find("prev"));
     assert!(next.is_some() && prev > next, "expected both Link entries in order, got {:?}", link);
-    let cookie = resp.headers().get("set-cookie").expect("expected a set-cookie header");
-    let (first, second) = (cookie.find("a=1"), cookie.find("b=2"));
-    assert!(first.is_some() && second > first, "expected both Set-Cookie entries in order, got {:?}", cookie);
+}
+
+/* F1161: a Set-Cookie line is never joined: get_all returns each line, get returns the first. */
+#[tokio::test]
+/* bhv: transport097 */
+async fn set_cookie_lines_stay_unjoined_in_order() {
+    let chasm_url = testcontainers_helper::chasm_http_url();
+    let resp = DefaultApiClient::new(None)
+        .send_request("GET", &format!("{}/test/response-headers", chasm_url), &HashMap::new(), None)
+        .await
+        .expect("unexpected error");
+
+    let first = "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/";
+    let second = "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/";
+    assert_eq!(resp.headers().get_all("set-cookie"), vec![first.to_string(), second.to_string()]);
+    assert_eq!(resp.headers().get("set-cookie"), Some(first.to_string()));
 }
 
 #[tokio::test]
@@ -248,9 +261,9 @@ async fn a_proxy_that_requires_credentials_answers_407_when_none_are_sent() {
         .expect("the proxy answers with a status");
     assert_eq!(answer.status_code(), 407);
     assert!(
-        answer.headers().keys().any(|name| name.eq_ignore_ascii_case("proxy-authenticate")),
+        answer.headers().iter().any(|(name, _)| name.eq_ignore_ascii_case("proxy-authenticate")),
         "the 407 must carry a Proxy-Authenticate challenge, got: {:?}",
-        answer.headers().keys().collect::<Vec<_>>()
+        answer.headers().iter().map(|(name, _)| name).collect::<Vec<_>>()
     );
 }
 
@@ -974,7 +987,7 @@ async fn decompresses_gzip_response() {
     assert!(resp.body().contains("userId"), "expected decompressed body, got: {}", resp.body());
     /* D92: the headers describe the decoded body the caller received. */
     assert_eq!(None, resp.headers().get("content-encoding"));
-    assert!(!resp.headers().contains_key("content-length"));
+    assert!(resp.headers().get("content-length").is_none());
 }
 
 #[tokio::test]
@@ -991,7 +1004,7 @@ async fn a_br_response_is_decoded_with_the_sdk_codec_where_available_or_a_regist
     assert_eq!(resp.status_code(), 200);
     assert!(resp.body().contains("userId"), "expected decompressed body, got: {}", resp.body());
     assert_eq!(None, resp.headers().get("content-encoding"));
-    assert!(!resp.headers().contains_key("content-length"));
+    assert!(resp.headers().get("content-length").is_none());
 }
 
 #[tokio::test]
@@ -1008,7 +1021,7 @@ async fn default_api_client_decompresses_zstd_response() {
     assert_eq!(resp.status_code(), 200);
     assert!(resp.body().contains("userId"), "expected decompressed body, got: {}", resp.body());
     assert_eq!(None, resp.headers().get("content-encoding"));
-    assert!(!resp.headers().contains_key("content-length"));
+    assert!(resp.headers().get("content-length").is_none());
 }
 
 // Regression: POST/PUT/PATCH with body == None must emit an explicit

@@ -356,11 +356,11 @@ impl petstore::api_client::ApiClient for PlainTextApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "hello plain text".to_string(),
-                {
+                petstore::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "text/plain".to_string());
                     h
-                },
+                }),
             ))
         })
     }
@@ -393,14 +393,14 @@ impl petstore::api_client::ApiClient for VendorJsonApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 r#"{"title":"Not Found"}"#.to_string(),
-                {
+                petstore::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert(
                         "Content-Type".to_string(),
                         "application/problem+json".to_string(),
                     );
                     h
-                },
+                }),
             ))
         })
     }
@@ -511,11 +511,11 @@ impl petstore::api_client::ApiClient for CapturingApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "{}".to_string(),
-                {
+                petstore::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h
-                },
+                }),
             ))
         })
     }
@@ -1357,11 +1357,11 @@ impl petstore::api_client::ApiClient for QueryCapturingApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "{}".to_string(),
-                {
+                petstore::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h
-                },
+                }),
             ))
         })
     }
@@ -1683,11 +1683,11 @@ impl petstore::api_client::ApiClient for BinaryResponseApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 body,
-                {
+                petstore::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), ct);
                     h
-                },
+                }),
             ))
         })
     }
@@ -1747,8 +1747,11 @@ impl petstore::api_client::ApiClient for BinaryStreamApiClient {
             "content-type".to_string(),
             "application/octet-stream".to_string(),
         );
-        let response =
-            petstore::ApiStreamResponse::new(200, headers, futures_util::stream::iter(chunks));
+        let response = petstore::ApiStreamResponse::new(
+            200,
+            petstore::ResponseHeaders::from(headers),
+            futures_util::stream::iter(chunks),
+        );
         Box::pin(async move { Ok(response) })
     }
 }
@@ -1987,11 +1990,11 @@ impl petstore::api_client::ApiClient for HeaderCapturingApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "{}".to_string(),
-                {
+                petstore::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h
-                },
+                }),
             ))
         })
     }
@@ -2142,7 +2145,7 @@ fn make_api_error(code: u16) -> petstore::ApiError {
     petstore::ApiError::new(
         code,
         format!("status {}", code),
-        Some(HashMap::new()),
+        Some(petstore::ResponseHeaders::default()),
         Some(format!("{{\"code\":{}}}", code)),
     )
 }
@@ -2259,7 +2262,7 @@ fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
     let err = petstore::ApiError::new(
         400,
         "bad request".to_string(),
-        Some(headers),
+        Some(petstore::ResponseHeaders::from(headers)),
         Some(r#"{"title":"Bad Input","status":400}"#.to_string()),
     );
     let parsed: Option<Problem> = err.typed_error_body().expect("should deserialize");
@@ -2321,23 +2324,26 @@ fn the_raw_body_is_a_non_nil_string_even_for_an_empty_body() {
         201,
         Some(42),
         "{\"v\":42}".to_string(),
-        headers.clone(),
+        petstore::ResponseHeaders::from(headers.clone()),
     );
     assert_eq!(result.status_code(), 201);
     assert_eq!(result.data(), Some(&42));
     assert_eq!(result.raw_body(), "{\"v\":42}");
     assert_eq!(
-        result.headers().get("content-type").map(String::as_str),
+        result.headers().get("content-type").as_deref(),
         Some("application/json")
     );
     assert_eq!(result.into_data(), Some(42));
 
-    let response =
-        petstore::api_http_response::ApiHttpResponse::new(204, "no content".to_string(), headers);
+    let response = petstore::api_http_response::ApiHttpResponse::new(
+        204,
+        "no content".to_string(),
+        petstore::ResponseHeaders::from(headers),
+    );
     assert_eq!(response.status_code(), 204);
     assert_eq!(response.body(), "no content");
     assert_eq!(
-        response.headers().get("content-type").map(String::as_str),
+        response.headers().get("content-type").as_deref(),
         Some("application/json")
     );
 }
@@ -2662,11 +2668,11 @@ impl petstore::api_client::ApiClient for StatusSequenceApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 status,
                 "{}".to_string(),
-                {
+                petstore::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h
-                },
+                }),
             ))
         })
     }
@@ -2766,7 +2772,7 @@ impl petstore::api_client::ApiClient for DigestChallengeApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 status,
                 "{}".to_string(),
-                h,
+                petstore::ResponseHeaders::from(h),
             ))
         })
     }
@@ -2993,7 +2999,7 @@ impl petstore::api_client::ApiClient for ScriptedApiClient {
                     Ok(petstore::api_http_response::ApiHttpResponse::new(
                         status,
                         "{}".to_string(),
-                        h,
+                        petstore::ResponseHeaders::from(h),
                     ))
                 }
                 Scripted::Network => {
@@ -3905,7 +3911,7 @@ struct HookLog {
 
 struct Finished {
     status: u16,
-    headers: Option<HashMap<String, String>>,
+    headers: Option<petstore::ResponseHeaders>,
     kind: &'static str,
     text: String,
     address: usize,
@@ -4076,7 +4082,7 @@ impl petstore::api_client::ApiClient for HookClient {
                     Ok(petstore::api_http_response::ApiHttpResponse::new(
                         status,
                         body.to_string(),
-                        h,
+                        petstore::ResponseHeaders::from(h),
                     ))
                 }
                 HookStep::Network => {
@@ -4257,9 +4263,9 @@ async fn finish_gets_the_status_and_lower_cased_response_headers_with_no_error_o
     let headers = finishes[0].headers.as_ref().expect("a response arrived");
     assert_eq!(
         Some("application/json"),
-        headers.get("content-type").map(String::as_str)
+        headers.get("content-type").as_deref()
     );
-    assert!(!headers.contains_key("Content-Type"));
+    assert!(headers.get("Content-Type").is_none());
 }
 
 #[tokio::test]
@@ -4849,7 +4855,7 @@ impl petstore::api_client::ApiClient for StatusApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 status,
                 "{}".to_string(),
-                HashMap::new(),
+                petstore::ResponseHeaders::default(),
             ))
         })
     }
@@ -4919,7 +4925,7 @@ impl petstore::api_client::ApiClient for EmptyBodyApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 status,
                 String::new(),
-                HashMap::new(),
+                petstore::ResponseHeaders::default(),
             ))
         })
     }
@@ -5197,7 +5203,7 @@ impl petstore::api_client::ApiClient for ScriptedStreamingClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "{}".to_string(),
-                HashMap::new(),
+                petstore::ResponseHeaders::default(),
             ))
         })
     }
@@ -5233,7 +5239,7 @@ impl petstore::api_client::ApiClient for ScriptedStreamingClient {
         response_headers.insert("content-type".to_string(), self.content_type.clone());
         let response = petstore::ApiStreamResponse::new(
             self.statuses[index],
-            response_headers,
+            petstore::ResponseHeaders::from(response_headers),
             DropTrackingBody {
                 chunk: Some(bytes::Bytes::from(self.body.clone())),
                 dropped: flag,
@@ -5551,7 +5557,7 @@ impl petstore::api_client::ApiClient for BufferedOnlyApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "{}".to_string(),
-                HashMap::new(),
+                petstore::ResponseHeaders::default(),
             ))
         })
     }
@@ -5647,7 +5653,7 @@ impl petstore::api_client::ApiClient for EventsClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "{}".to_string(),
-                HashMap::new(),
+                petstore::ResponseHeaders::default(),
             ))
         })
     }
@@ -5676,7 +5682,7 @@ impl petstore::api_client::ApiClient for EventsClient {
         let response = if text.is_empty() {
             petstore::ApiStreamResponse::new(
                 204,
-                HashMap::new(),
+                petstore::ResponseHeaders::default(),
                 futures_util::stream::iter(Vec::new()),
             )
         } else {
@@ -5684,7 +5690,7 @@ impl petstore::api_client::ApiClient for EventsClient {
             response_headers.insert("content-type".to_string(), "text/event-stream".to_string());
             petstore::ApiStreamResponse::new(
                 200,
-                response_headers,
+                petstore::ResponseHeaders::from(response_headers),
                 futures_util::stream::iter(vec![Ok(bytes::Bytes::from(text))]),
             )
         };
@@ -6752,19 +6758,11 @@ async fn pages_yield_one_page_per_response_with_its_items_status_headers_body_an
     assert_eq!(200, pages[0].result().status_code());
     assert_eq!(
         Some("0"),
-        pages[0]
-            .result()
-            .headers()
-            .get("x-page")
-            .map(String::as_str)
+        pages[0].result().headers().get("x-page").as_deref()
     );
     assert_eq!(
         Some("1"),
-        pages[1]
-            .result()
-            .headers()
-            .get("x-page")
-            .map(String::as_str)
+        pages[1].result().headers().get("x-page").as_deref()
     );
     let decoded: &PetCatalogPage = pages[0].result().data().expect("the decoded body");
     assert_eq!(2, decoded.items.as_ref().expect("items").len());

@@ -223,7 +223,7 @@ mod tests {
     use super::*;
     use crate::api::base_api::{BaseApi, CallOptions, InvokeApiParams};
     use crate::api_client::{ApiClient, RequestBody};
-    use crate::api_http_response::ApiHttpResponse;
+    use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
     use crate::call_hook::CallScope;
     use crate::clock::{Clock, SystemClock};
     use crate::errors::ApiError;
@@ -279,7 +279,7 @@ mod tests {
     ) -> HashMap<String, String> {
         let mut headers = HashMap::new();
         let observer = h.hook.start(&info(), &mut headers).expect("an observer");
-        let response_headers = HashMap::new();
+        let response_headers = ResponseHeaders::default();
         observer.finish(&CallOutcome {
             status_code,
             headers: if status_code == 0 {
@@ -392,7 +392,11 @@ mod tests {
                 let status = self.statuses.lock().unwrap().remove(0);
                 let mut headers = HashMap::new();
                 headers.insert("Retry-After".to_string(), "0".to_string());
-                Ok(ApiHttpResponse::new(status, "{}".to_string(), headers))
+                Ok(ApiHttpResponse::new(
+                    status,
+                    "{}".to_string(),
+                    ResponseHeaders::from(headers),
+                ))
             };
             Box::pin(async move { outcome })
         }

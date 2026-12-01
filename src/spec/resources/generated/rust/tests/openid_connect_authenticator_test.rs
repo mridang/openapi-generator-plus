@@ -124,7 +124,7 @@ impl FakeApiClient {
         responses.push(Ok(ApiHttpResponse::new(
             status_code,
             body.to_string(),
-            HashMap::new(),
+            petstore::ResponseHeaders::default(),
         )));
     }
 
@@ -134,7 +134,7 @@ impl FakeApiClient {
         self.responses.lock().unwrap().push(Ok(ApiHttpResponse::new(
             200,
             body.to_string(),
-            headers,
+            petstore::ResponseHeaders::from(headers),
         )));
     }
 

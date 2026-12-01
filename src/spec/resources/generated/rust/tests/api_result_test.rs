@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 
-use petstore::ApiResult;
+use petstore::{ApiResult, ResponseHeaders};
 
 fn sample_headers() -> HashMap<String, String> {
     let mut headers = HashMap::new();
@@ -24,7 +24,7 @@ fn exposes_status_code_data_raw_body_and_headers() {
         200,
         Some("ok".to_string()),
         "ok".to_string(),
-        HashMap::new(),
+        ResponseHeaders::default(),
     );
     assert_eq!(result.status_code(), 200);
 }
@@ -36,7 +36,7 @@ fn an_api_result_exposes_the_deserialized_data() {
         200,
         Some("payload".to_string()),
         "payload".to_string(),
-        HashMap::new(),
+        ResponseHeaders::default(),
     );
     assert_eq!(result.data().map(|s| s.as_str()), Some("payload"));
 }
@@ -44,7 +44,8 @@ fn an_api_result_exposes_the_deserialized_data() {
 #[test]
 /* bhv: results001 */
 fn allows_nil_data_for_empty_responses() {
-    let result: ApiResult<String> = ApiResult::new(204, None, String::new(), HashMap::new());
+    let result: ApiResult<String> =
+        ApiResult::new(204, None, String::new(), ResponseHeaders::default());
     assert!(result.data().is_none());
 }
 
@@ -55,7 +56,7 @@ fn taking_the_data_out_of_a_result_consumes_the_result_and_returns_the_payload()
         200,
         Some("payload".to_string()),
         "payload".to_string(),
-        HashMap::new(),
+        ResponseHeaders::default(),
     );
     assert_eq!(result.into_data(), Some("payload".to_string()));
 }
@@ -67,7 +68,7 @@ fn a_result_exposes_the_raw_response_body() {
         200,
         Some("ok".to_string()),
         "{\"value\":\"ok\"}".to_string(),
-        HashMap::new(),
+        ResponseHeaders::default(),
     );
     assert_eq!(result.raw_body(), "{\"value\":\"ok\"}");
 }
@@ -79,10 +80,10 @@ fn exposes_headers() {
         200,
         Some("ok".to_string()),
         "ok".to_string(),
-        sample_headers(),
+        ResponseHeaders::from(sample_headers()),
     );
     assert_eq!(
-        result.headers().get("Content-Type").map(|s| s.as_str()),
+        result.headers().get("Content-Type").as_deref(),
         Some("application/json")
     );
 }
@@ -92,12 +93,14 @@ fn exposes_headers() {
 fn the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_built() {
     let mut source = HashMap::new();
     source.insert("X-Trace".to_string(), "one".to_string());
-    let result: ApiResult<String> = ApiResult::new(200, None, String::new(), source.clone());
-    source.insert("X-Trace".to_string(), "two".to_string());
-    assert_eq!(
-        result.headers().get("X-Trace").map(|s| s.as_str()),
-        Some("one")
+    let result: ApiResult<String> = ApiResult::new(
+        200,
+        None,
+        String::new(),
+        ResponseHeaders::from(source.clone()),
     );
+    source.insert("X-Trace".to_string(), "two".to_string());
+    assert_eq!(result.headers().get("X-Trace").as_deref(), Some("one"));
 }
 
 #[test]
@@ -111,10 +114,10 @@ fn a_result_returns_the_payload_raw_body_and_response_headers_together_exactly_a
         200,
         Some(data.clone()),
         r#"{"id": 1}"#.to_string(),
-        headers.clone(),
+        ResponseHeaders::from(headers.clone()),
     );
 
     assert_eq!(result.data(), Some(&data));
     assert_eq!(result.raw_body(), r#"{"id": 1}"#);
-    assert_eq!(result.headers(), &headers);
+    assert_eq!(result.headers(), &ResponseHeaders::from(headers));
 }

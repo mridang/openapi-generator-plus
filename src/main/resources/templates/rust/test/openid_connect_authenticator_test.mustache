@@ -111,7 +111,7 @@ impl FakeApiClient {
 
     fn enqueue(&self, body: &str, status_code: u16) {
         let mut responses = self.responses.lock().unwrap();
-        responses.push(Ok(ApiHttpResponse::new(status_code, body.to_string(), HashMap::new())));
+        responses.push(Ok(ApiHttpResponse::new(status_code, body.to_string(), {{packageName}}::ResponseHeaders::default())));
     }
 
     fn enqueue_cached(&self, body: &str, cache_control: &str) {
@@ -120,7 +120,7 @@ impl FakeApiClient {
         self.responses
             .lock()
             .unwrap()
-            .push(Ok(ApiHttpResponse::new(200, body.to_string(), headers)));
+            .push(Ok(ApiHttpResponse::new(200, body.to_string(), {{packageName}}::ResponseHeaders::from(headers))));
     }
 
     fn enqueue_error(&self, error: BoxError) {

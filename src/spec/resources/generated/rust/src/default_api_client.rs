@@ -22,7 +22,7 @@ use uuid::Uuid;
 use crate::api_client::{
     insert_header, remove_header, ApiClient, MultipartValue, RequestBody, RequestOptions,
 };
-use crate::api_http_response::ApiHttpResponse;
+use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
 use crate::body_source::{BodySource, MultipartPiece};
 use crate::clock::{Clock, SystemClock};
@@ -407,7 +407,7 @@ impl DefaultApiClient {
                     return Err(Box::new(ApiError::new(
                         status_code,
                         non_http_redirect_message(&next_url),
-                        Some(collect_headers(response.headers())),
+                        Some(ResponseHeaders::from_header_map(response.headers())),
                         None,
                     ))
                         as Box<dyn std::error::Error + Send + Sync>);
@@ -431,7 +431,7 @@ impl DefaultApiClient {
                     return Err(Box::new(ApiError::new(
                         status_code,
                         replay_refusal_message(current_url.as_ref(), &url, &next_url),
-                        Some(collect_headers(response.headers())),
+                        Some(ResponseHeaders::from_header_map(response.headers())),
                         None,
                     ))
                         as Box<dyn std::error::Error + Send + Sync>);
@@ -459,7 +459,7 @@ impl DefaultApiClient {
                     return Err(Box::new(ApiError::new(
                         status_code,
                         "Refusing to replay a streamed request body".to_string(),
-                        Some(collect_headers(response.headers())),
+                        Some(ResponseHeaders::from_header_map(response.headers())),
                         None,
                     ))
                         as Box<dyn std::error::Error + Send + Sync>);
@@ -527,7 +527,7 @@ impl DefaultApiClient {
                 return Err(Box::new(ApiError::new(
                     response.status().as_u16(),
                     format!("Too many redirects (exceeded {})", max),
-                    Some(collect_headers(response.headers())),
+                    Some(ResponseHeaders::from_header_map(response.headers())),
                     None,
                 ))
                     as Box<dyn std::error::Error + Send + Sync>);
@@ -667,17 +667,12 @@ impl ApiClient for DefaultApiClient {
                  * the server used (HTTP header names are case-insensitive per
                  * RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
                  * wire). Repeated header lines (for example multiple Link or
-                 * Set-Cookie headers) are joined with ", " to preserve order
-                 * per RFC 7230 section 3.2.2. The joined form is not directly
-                 * parseable for Set-Cookie; callers needing structured cookie
-                 * access should iterate `response.headers().get_all("set-cookie")`
-                 * on a reqwest Response themselves. */
-                let mut resp_headers: HashMap<String, String> = collect_headers(response.headers());
+                 * Set-Cookie headers) keep every line in wire order (RFC 7230
+                 * section 3.2.2); `ResponseHeaders::get` joins them, except
+                 * Set-Cookie, and `get_all` returns them all. */
+                let mut resp_headers = ResponseHeaders::from_header_map(response.headers());
 
-                let content_type = resp_headers
-                    .get("content-type")
-                    .cloned()
-                    .unwrap_or_default();
+                let content_type = resp_headers.get("content-type").unwrap_or_default();
                 /* A body-read failure that occurs AFTER response headers are
                  * received (connection reset, truncated chunked transfer) goes
                  * through the same classifier as a send-phase failure, so the
@@ -729,10 +724,7 @@ impl ApiClient for DefaultApiClient {
                  * failure: the server answered, so it is an ApiError carrying the
                  * real status code. The decoder stops one byte past the limit, so
                  * a small body that inflates hugely is never inflated in full. */
-                let content_encoding = resp_headers
-                    .get("content-encoding")
-                    .cloned()
-                    .unwrap_or_default();
+                let content_encoding = resp_headers.get("content-encoding").unwrap_or_default();
                 let max_output = limit.map(|limit| limit.saturating_add(1));
                 let resp_bytes = match decompress_body(
                     &content_encoding,
@@ -822,7 +814,7 @@ impl ApiClient for DefaultApiClient {
                     .dispatch(method, url, headers, body, options, true)
                     .await?;
                 let status_code = response.status().as_u16();
-                let resp_headers = collect_headers(response.headers());
+                let resp_headers = ResponseHeaders::from_header_map(response.headers());
                 let idle = match idle_override {
                     Some(gap) => Some(gap).filter(|gap| !gap.is_zero()),
                     None => self
@@ -843,10 +835,7 @@ impl ApiClient for DefaultApiClient {
                 /* A body the server compressed is decoded as it arrives, and the two
                  * headers that described the compressed body are dropped as the
                  * buffered path does. */
-                let encoding = resp_headers
-                    .get("content-encoding")
-                    .cloned()
-                    .unwrap_or_default();
+                let encoding = resp_headers.get("content-encoding").unwrap_or_default();
                 let body = match StreamDecoder::for_encoding(&encoding) {
                     Ok(Some(decoder)) => {
                         resp_headers.remove("content-encoding");
@@ -890,7 +879,7 @@ fn exceeds(read: usize, limit: u64) -> bool {
 /// The error of a buffered response whose body passed `max_response_bytes`.
 fn too_large(
     status_code: u16,
-    headers: HashMap<String, String>,
+    headers: ResponseHeaders,
     limit: u64,
 ) -> Box<dyn std::error::Error + Send + Sync> {
     Box::new(ResponseTooLargeError::new(status_code, headers, limit))
@@ -994,8 +983,8 @@ pub(crate) fn body_text(bytes: &[u8], content_type: &str) -> String {
 /// decoded when its `Content-Encoding` can be (a body cut at the limit that no
 /// longer decodes stays as it arrived), and the two headers that described the
 /// encoded body dropped as the buffered path does.
-pub(crate) fn error_body_text(raw: &[u8], headers: &mut HashMap<String, String>) -> String {
-    let encoding = headers.get("content-encoding").cloned().unwrap_or_default();
+pub(crate) fn error_body_text(raw: &[u8], headers: &mut ResponseHeaders) -> String {
+    let encoding = headers.get("content-encoding").unwrap_or_default();
     let bytes = match decompress_body(&encoding, raw, &[], None) {
         Ok(Some(decoded)) => {
             headers.remove("content-encoding");
@@ -1004,7 +993,7 @@ pub(crate) fn error_body_text(raw: &[u8], headers: &mut HashMap<String, String>)
         }
         _ => raw.to_vec(),
     };
-    let content_type = headers.get("content-type").cloned().unwrap_or_default();
+    let content_type = headers.get("content-type").unwrap_or_default();
     body_text(&bytes, &content_type)
 }
 
@@ -1263,7 +1252,7 @@ fn decode_failure(
     encoding: &str,
     error: std::io::Error,
     status_code: u16,
-    headers: &HashMap<String, String>,
+    headers: &ResponseHeaders,
 ) -> Box<dyn std::error::Error + Send + Sync> {
     Box::new(ApiError::with_source(
         status_code,
@@ -1283,7 +1272,7 @@ fn decoded_body(
     decoder: StreamDecoder,
     encoding: String,
     status_code: u16,
-    headers: HashMap<String, String>,
+    headers: ResponseHeaders,
 ) -> BodyStream {
     use futures_util::StreamExt as _;
     Box::pin(futures_util::stream::unfold(
@@ -1329,7 +1318,7 @@ fn decoded_body(
 }
 
 /// A body that fails on its first read, for an encoding the client cannot decode.
-fn failing_body(message: String, status_code: u16, headers: HashMap<String, String>) -> BodyStream {
+fn failing_body(message: String, status_code: u16, headers: ResponseHeaders) -> BodyStream {
     let error = std::io::Error::new(std::io::ErrorKind::InvalidData, message.clone());
     let failure: Box<dyn std::error::Error + Send + Sync> = Box::new(ApiError::with_source(
         status_code,
@@ -1442,22 +1431,6 @@ fn is_credential_header(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     SENSITIVE_HEADER_NAMES.contains(&lower.as_str())
         || crate::transport_options::is_sensitive_header(&lower)
-}
-
-/// Copies a response's headers into the map the SDK hands back: lower-case
-/// names, repeated lines joined with `, ` in wire order (RFC 9110 section 5.3).
-fn collect_headers(headers: &reqwest::header::HeaderMap) -> HashMap<String, String> {
-    let mut map: HashMap<String, String> = HashMap::new();
-    for name in headers.keys() {
-        let joined = headers
-            .get_all(name)
-            .iter()
-            .map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
-            .collect::<Vec<_>>()
-            .join(", ");
-        map.insert(name.as_str().to_string(), joined);
-    }
-    map
 }
 
 /// D16: the refusal text for a `Location` that is not an http(s) URL.
@@ -2021,7 +1994,7 @@ fn is_text_content_type(content_type: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        build_filename_directive, collect_headers, decode_text_body, is_credential_header,
+        build_filename_directive, decode_text_body, is_credential_header,
         is_https_to_http_body_replay, mime_for_filename, non_http_redirect_message, parse_charset,
         redacted_url, redirect_next_method, replay_refusal_message, same_origin,
         serialize_multipart_body, validate_multipart_field_name, validate_multipart_filename,
@@ -2178,7 +2151,7 @@ mod tests {
     }
 
     /* D13: a refusal carries the headers of the response that arrived, so the
-     * helper keeps every name lower-case and joins repeated lines in order. */
+     * helper keeps every name lower-case and keeps every repeated line in order. */
     #[test]
     /* bhv: transport090 */
     fn response_headers_repeated_on_the_wire_are_returned_with_every_value_present() {
@@ -2186,13 +2159,17 @@ mod tests {
         headers.append("Location", "http://b.example/y".parse().unwrap());
         headers.append("Set-Cookie", "a=1".parse().unwrap());
         headers.append("Set-Cookie", "b=2".parse().unwrap());
-        let collected = collect_headers(&headers);
+        let collected = crate::api_http_response::ResponseHeaders::from_header_map(&headers);
         assert_eq!(
-            Some(&"http://b.example/y".to_string()),
+            Some("http://b.example/y".to_string()),
             collected.get("location")
         );
-        assert_eq!(Some(&"a=1, b=2".to_string()), collected.get("set-cookie"));
-        assert_eq!(2, collected.len());
+        assert_eq!(Some("a=1".to_string()), collected.get("set-cookie"));
+        assert_eq!(
+            vec!["a=1".to_string(), "b=2".to_string()],
+            collected.get_all("set-cookie")
+        );
+        assert_eq!(2, collected.iter().count());
     }
 
     /* A request with no body has nothing to leak, so a redirect from HTTPS to plain HTTP

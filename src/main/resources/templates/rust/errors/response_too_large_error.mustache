@@ -1,6 +1,6 @@
 {{>api_info}}
 
-use std::collections::HashMap;
+use crate::api_http_response::ResponseHeaders;
 use std::fmt;
 
 use crate::errors::api_error::ApiError;
@@ -20,7 +20,7 @@ pub struct ResponseTooLargeError {
 
 impl ResponseTooLargeError {
     /// Creates the error for a response whose body passed `limit` bytes.
-    pub fn new(status_code: u16, response_headers: HashMap<String, String>, limit: u64) -> Self {
+    pub fn new(status_code: u16, response_headers: ResponseHeaders, limit: u64) -> Self {
         Self {
             api_error: ApiError::new(
                 status_code,

@@ -356,9 +356,8 @@ where
             |result: &ApiResult<B>| {
                 result
                     .headers()
-                    .iter()
-                    .find(|(name, _)| name.eq_ignore_ascii_case("link"))
-                    .and_then(|(_, value)| crate::link_header::next(value))
+                    .get("link")
+                    .and_then(|value| crate::link_header::next(&value))
             },
             request_path,
         )

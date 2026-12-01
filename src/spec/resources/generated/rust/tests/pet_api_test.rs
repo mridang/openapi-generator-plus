@@ -148,8 +148,8 @@ async fn the_with_http_info_variant_returns_a_result_with_status_data_headers_an
     assert!(
         result
             .headers()
-            .keys()
-            .any(|k| k.eq_ignore_ascii_case("content-type")),
+            .iter()
+            .any(|(k, _)| k.eq_ignore_ascii_case("content-type")),
         "the ApiResult must carry the response headers, got: {:?}",
         result.headers()
     );
@@ -589,11 +589,11 @@ async fn a_stream_exposes_the_status_and_the_lower_cased_response_headers() {
         .expect("get_pet_avatar_with_http_info failed");
     let stream = result.data().expect("the stream");
     assert_eq!(200, stream.status_code());
-    assert!(stream.headers().contains_key("content-type"));
+    assert!(stream.headers().get("content-type").is_some());
     assert!(stream
         .headers()
-        .keys()
-        .all(|name| *name == name.to_lowercase()));
+        .iter()
+        .all(|(name, _)| name == name.to_lowercase()));
     assert_eq!(stream.status_code(), result.status_code());
     assert_eq!(stream.headers(), result.headers());
     assert_eq!("", result.raw_body());
@@ -2593,7 +2593,10 @@ impl petstore::api_client::ApiClient for UrlRecordingApiClient {
             Ok(petstore::api_http_response::ApiHttpResponse::new(
                 200,
                 "{}".to_string(),
-                HashMap::from([("Content-Type".to_string(), "application/json".to_string())]),
+                petstore::ResponseHeaders::from(HashMap::from([(
+                    "Content-Type".to_string(),
+                    "application/json".to_string(),
+                )])),
             ))
         })
     }
@@ -4468,8 +4471,8 @@ async fn a_call_returning_the_full_response_keeps_the_status_code_and_decodes_th
     assert!(
         result
             .headers()
-            .keys()
-            .any(|k| k.eq_ignore_ascii_case("content-type")),
+            .iter()
+            .any(|(k, _)| k.eq_ignore_ascii_case("content-type")),
         "the ApiResult must carry the response headers, got: {:?}",
         result.headers()
     );

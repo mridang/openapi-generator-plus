@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
 
-use crate::api_http_response::ApiHttpResponse;
+use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_stream_response::ApiStreamResponse;
 use crate::body_source::BodySource;
 use crate::clock::{Clock, SystemClock};
@@ -378,7 +378,13 @@ mod tests {
                     + '_,
             >,
         > {
-            Box::pin(async { Ok(ApiHttpResponse::new(200, String::new(), HashMap::new())) })
+            Box::pin(async {
+                Ok(ApiHttpResponse::new(
+                    200,
+                    String::new(),
+                    ResponseHeaders::default(),
+                ))
+            })
         }
     }
 

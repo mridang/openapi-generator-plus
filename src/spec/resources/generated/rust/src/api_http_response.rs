@@ -9,6 +9,80 @@
 
 use std::collections::HashMap;
 
+/// The response headers, keyed by lower-cased name. Every repeated header line
+/// is kept, in wire order, so joining never loses a `Set-Cookie` line.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ResponseHeaders {
+    lines: HashMap<String, Vec<String>>,
+}
+
+impl ResponseHeaders {
+    /// Copies the headers of a response: lower-cased names, and every line of a
+    /// repeated name in wire order.
+    pub(crate) fn from_header_map(headers: &reqwest::header::HeaderMap) -> Self {
+        let mut lines: HashMap<String, Vec<String>> = HashMap::new();
+        for name in headers.keys() {
+            let values = headers
+                .get_all(name)
+                .iter()
+                .map(|value| String::from_utf8_lossy(value.as_bytes()).into_owned())
+                .collect();
+            lines.insert(name.as_str().to_string(), values);
+        }
+        Self { lines }
+    }
+
+    /// Returns the value of the header called `name`, compared without case.
+    /// The lines of a repeated header are joined with `, ` in wire order, except
+    /// `Set-Cookie`, whose value is its first line only, since a cookie value may
+    /// itself contain a comma. Returns `None` when the header is absent.
+    pub fn get(&self, name: &str) -> Option<String> {
+        let lines = self.lines.get(&name.to_ascii_lowercase())?;
+        if name.eq_ignore_ascii_case("set-cookie") {
+            lines.first().cloned()
+        } else {
+            Some(lines.join(", "))
+        }
+    }
+
+    /// Returns every line of the header called `name`, compared without case, in
+    /// wire order. Returns an empty list when the header is absent.
+    pub fn get_all(&self, name: &str) -> Vec<String> {
+        self.lines
+            .get(&name.to_ascii_lowercase())
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    /// Returns each header name, lower-cased, with its lines in wire order.
+    pub fn iter(&self) -> impl Iterator<Item = (&str, &[String])> {
+        self.lines
+            .iter()
+            .map(|(name, lines)| (name.as_str(), lines.as_slice()))
+    }
+
+    /// Returns true when the response carries no headers.
+    pub fn is_empty(&self) -> bool {
+        self.lines.is_empty()
+    }
+
+    /// Drops every line of the header called `name`, compared without case.
+    pub(crate) fn remove(&mut self, name: &str) {
+        self.lines.remove(&name.to_ascii_lowercase());
+    }
+}
+
+impl From<HashMap<String, String>> for ResponseHeaders {
+    /// Builds the headers from one line per name, the lower-cased name as the key.
+    fn from(headers: HashMap<String, String>) -> Self {
+        let lines = headers
+            .into_iter()
+            .map(|(name, value)| (name.to_ascii_lowercase(), vec![value]))
+            .collect();
+        Self { lines }
+    }
+}
+
 /// Represents an HTTP API response.
 #[derive(Debug, Clone)]
 pub struct ApiHttpResponse {
@@ -19,12 +93,12 @@ pub struct ApiHttpResponse {
     body: String,
 
     /// The response headers (unmodifiable; exposed only through a shared reference).
-    headers: HashMap<String, String>,
+    headers: ResponseHeaders,
 }
 
 impl ApiHttpResponse {
     /// Creates an ApiHttpResponse with the given values.
-    pub fn new(status_code: u16, body: String, headers: HashMap<String, String>) -> Self {
+    pub fn new(status_code: u16, body: String, headers: ResponseHeaders) -> Self {
         Self {
             status_code,
             body,
@@ -43,7 +117,7 @@ impl ApiHttpResponse {
     }
 
     /// Returns the response headers.
-    pub fn headers(&self) -> &HashMap<String, String> {
+    pub fn headers(&self) -> &ResponseHeaders {
         &self.headers
     }
 }

@@ -638,7 +638,7 @@ async fn the_raw_http_response_exposes_its_status_code_body_and_headers_under_pu
         .expect("unexpected error");
     assert_eq!(resp.status_code(), 201);
     assert_eq!(resp.body(), "raw-body");
-    assert_eq!(resp.headers().get("x-raw").map(String::as_str), Some("yes"));
+    assert_eq!(resp.headers().get("x-raw").as_deref(), Some("yes"));
 }
 
 #[tokio::test]
@@ -653,10 +653,7 @@ async fn a_response_body_that_is_not_decoded_keeps_its_content_length_header() {
         .send_request("GET", &base_url, &HashMap::new(), None)
         .await
         .expect("unexpected error");
-    assert_eq!(
-        resp.headers().get("content-length").map(String::as_str),
-        Some("5")
-    );
+    assert_eq!(resp.headers().get("content-length").as_deref(), Some("5"));
 }
 
 #[tokio::test]
@@ -745,10 +742,9 @@ async fn a_registered_decoder_is_advertised_in_accept_encoding_after_the_built_i
     let seen = resp
         .headers()
         .get("x-seen-accept-encoding")
-        .cloned()
         .unwrap_or_default();
     assert!(seen.ends_with(", x-reverse"), "got {:?}", seen);
-    assert!(!resp.headers().contains_key("content-encoding"));
+    assert!(resp.headers().get("content-encoding").is_none());
 }
 
 #[tokio::test]
@@ -763,10 +759,7 @@ async fn response_header_names_are_returned_in_lower_case() {
         .send_request("GET", &base_url, &HashMap::new(), None)
         .await
         .expect("unexpected error");
-    assert_eq!(
-        resp.headers().get("x-custom-thing").map(String::as_str),
-        Some("v")
-    );
+    assert_eq!(resp.headers().get("x-custom-thing").as_deref(), Some("v"));
 }
 
 #[tokio::test]
@@ -1659,10 +1652,9 @@ async fn returns_response_headers() {
         .await
         .expect("unexpected error");
     assert_eq!(resp.status_code(), 200);
-    let found = resp
-        .headers()
-        .iter()
-        .any(|(k, v)| k.to_lowercase() == "x-test-header" && v == "test-value");
+    let found = resp.headers().iter().any(|(k, lines)| {
+        k.to_lowercase() == "x-test-header" && lines.iter().any(|v| v == "test-value")
+    });
     assert!(
         found,
         "expected X-Test-Header: test-value in response headers, got: {:?}",
@@ -1750,11 +1742,7 @@ async fn joins_multi_value_response_headers() {
         .await
         .expect("unexpected error");
     assert_eq!(resp.status_code(), 200);
-    let value = resp
-        .headers()
-        .iter()
-        .find(|(k, _)| k.to_lowercase() == "x-custom-value")
-        .map(|(_, v)| v.as_str());
+    let value = resp.headers().get("x-custom-value");
     assert!(
         value.is_some(),
         "expected X-Custom-Value header to be present"
@@ -2149,12 +2137,12 @@ async fn a_decoded_body_drops_the_content_encoding_and_content_length_headers() 
         assert_eq!(resp.body(), ENCODED_PAYLOAD, "{}", encoding);
         /* D92: the returned headers describe the decoded body. */
         assert!(
-            !resp.headers().contains_key("content-encoding"),
+            resp.headers().get("content-encoding").is_none(),
             "{}",
             encoding
         );
         assert!(
-            !resp.headers().contains_key("content-length"),
+            resp.headers().get("content-length").is_none(),
             "{}",
             encoding
         );
@@ -2177,7 +2165,7 @@ async fn a_content_encoding_of_identity_passes_the_body_through_undecoded() {
     assert_eq!(resp.status_code(), 200);
     assert_eq!(resp.body(), ENCODED_PAYLOAD);
     assert_eq!(
-        resp.headers().get("content-encoding").map(|v| v.as_str()),
+        resp.headers().get("content-encoding").as_deref(),
         Some("identity")
     );
 }
@@ -6515,7 +6503,7 @@ async fn a_gzip_encoded_stream_is_decoded_incrementally_so_the_first_item_arrive
     );
     assert!(items.next().await.is_none());
     assert!(
-        !items.headers().contains_key("content-encoding"),
+        items.headers().get("content-encoding").is_none(),
         "the headers describe the decoded body"
     );
 }

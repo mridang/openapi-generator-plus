@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::api_client::{ApiClient, RequestOptions};
+use crate::api_http_response::ResponseHeaders;
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 use crate::auth::oauth::oauth2_authorization_code_authenticator::OAuth2AuthorizationCodeAuthenticator;
 use crate::auth::Authenticator;
@@ -71,17 +72,14 @@ const MAX_DISCOVERY_MAX_AGE_SECONDS: u64 = 31_536_000;
 ///
 /// Returns 86400 (RFC 8414 default) if the header is absent or does not
 /// contain a `max-age` directive. A larger value is clamped to one year.
-fn parse_max_age(headers: &HashMap<String, String>) -> u64 {
-    for (key, value) in headers {
-        if key.eq_ignore_ascii_case("cache-control") {
-            if let Some(idx) = value.to_ascii_lowercase().find("max-age=") {
-                let rest = &value[idx + "max-age=".len()..];
-                let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
-                if let Ok(seconds) = digits.parse::<u64>() {
-                    return seconds.min(MAX_DISCOVERY_MAX_AGE_SECONDS);
-                }
+fn parse_max_age(headers: &ResponseHeaders) -> u64 {
+    if let Some(value) = headers.get("cache-control") {
+        if let Some(idx) = value.to_ascii_lowercase().find("max-age=") {
+            let rest = &value[idx + "max-age=".len()..];
+            let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+            if let Ok(seconds) = digits.parse::<u64>() {
+                return seconds.min(MAX_DISCOVERY_MAX_AGE_SECONDS);
             }
-            return DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
         }
     }
     DEFAULT_DISCOVERY_MAX_AGE_SECONDS
