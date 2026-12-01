@@ -284,6 +284,7 @@ class StoreApi :
             operationId = "exportOrdersSequence",
             urlTemplate = "/store/orders/sequence",
             decoder = { objectSerializer.deserialize<Order>(it) },
+            recordSeparated = true,
             streamOptions = streamOptions,
         )
     }

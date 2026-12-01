@@ -192,6 +192,11 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.op.streamsSse}}
                 terminator = {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
 {{/vendorExtensions.op.streamsSse}}
+{{^vendorExtensions.op.streamsSse}}
+{{#vendorExtensions.op.streamRecordSeparated}}
+                recordSeparated = true,
+{{/vendorExtensions.op.streamRecordSeparated}}
+{{/vendorExtensions.op.streamsSse}}
                 streamOptions = streamOptions,
         )
     }

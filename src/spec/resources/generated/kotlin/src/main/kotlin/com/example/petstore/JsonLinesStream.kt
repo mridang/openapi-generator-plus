@@ -19,6 +19,12 @@ import java.util.concurrent.atomic.AtomicBoolean
  * [SerializationException] that names its 1-based line number and ends the stream, as does a line
  * over `maxEventBytes`.
  *
+ * With [recordSeparated] the same class reads a JSON text sequence (RFC 7464): a record starts
+ * with the RS byte 0x1E at the start of a line and runs to the next record, so it may span lines; a
+ * record with no content is skipped, a record that does not decode names its 1-based record number
+ * and ends the stream, a final record without a trailing newline is accepted, and a body with no RS
+ * byte at all is a serialization error that names record 1.
+ *
  * Collect [items], which reads the body once and closes the stream when the collection ends, or
  * take the items one by one with [next]. [close] is idempotent and aborts the connection instead
  * of draining it, so close the stream (`use { }`) when you stop early. Closing the client cancels
@@ -31,6 +37,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * @param maxLineBytes the longest a line may be
  * @param method the HTTP method of the request, for errors
  * @param path the path of the request, for errors
+ * @param recordSeparated true for a JSON text sequence (RFC 7464), false for JSON Lines
  */
 class JsonLinesStream<T>(
     private val source: ByteStream,
@@ -38,11 +45,17 @@ class JsonLinesStream<T>(
     maxLineBytes: Int,
     private val method: String,
     private val path: String,
+    private val recordSeparated: Boolean = false,
 ) : AutoCloseable {
     private val lines = LineReader(source, maxLineBytes)
     private val closedByCaller = AtomicBoolean()
 
     @Volatile private var lineNumber = 0L
+
+    /** The record being read in record mode, or null before the first record. */
+    private var record: StringBuilder? = null
+    private var recordNumber = 0L
+    private var sawRecordSeparator = false
 
     @Volatile private var done = false
 
@@ -83,10 +96,12 @@ class JsonLinesStream<T>(
             return null
         }
         try {
-            return readItem()
+            return if (recordSeparated) readRecord() else readItem()
         } catch (tooLong: TooLongException) {
             finish()
-            throw failure("Line ${lineNumber + 1} of the JSON Lines response is too long: ${tooLong.message}", tooLong)
+            val unit =
+                if (recordSeparated) "Record ${recordNumber + 1} of the JSON sequence" else "Line ${lineNumber + 1} of the JSON Lines"
+            throw failure("$unit response is too long: ${tooLong.message}", tooLong)
         } catch (cancelled: CancellationException) {
             finish()
             throw cancelled
@@ -112,6 +127,67 @@ class JsonLinesStream<T>(
             }
         }
     }
+
+    /**
+     * Reads records. A line that starts with RS opens a record and ends the one before it, which is
+     * decoded (a record with no content is skipped); any other line continues the open record with
+     * a newline in front of it.
+     */
+    private fun readRecord(): T? {
+        while (true) {
+            val line = lines.readLine()
+            if (line == null) {
+                if (!sawRecordSeparator) {
+                    throw missingSeparator()
+                }
+                val last = record
+                record = null
+                finish()
+                return last?.let { decodeRecord(it, recordNumber) }
+            }
+            if (line.startsWith(RECORD_SEPARATOR)) {
+                val previous = record
+                val previousNumber = recordNumber
+                record = StringBuilder(line.substring(1))
+                recordNumber++
+                sawRecordSeparator = true
+                val item = previous?.let { decodeRecord(it, previousNumber) }
+                if (item != null) {
+                    return item
+                }
+                continue
+            }
+            val open = record
+            if (open == null) {
+                if (line.isBlank()) {
+                    continue
+                }
+                throw missingSeparator()
+            }
+            open.append('\n').append(line)
+        }
+    }
+
+    /** Decodes a finished record; null for a record with no content. */
+    private fun decodeRecord(
+        text: StringBuilder,
+        number: Long,
+    ): T? {
+        val value = text.toString()
+        if (value.isBlank()) {
+            return null
+        }
+        val decoded =
+            try {
+                decoder(value)
+            } catch (error: SerializationException) {
+                throw failure("Record $number of the JSON sequence response does not decode: ${error.message}", error)
+            }
+        return decoded ?: throw failure("Record $number of the JSON sequence response decodes to nothing", null)
+    }
+
+    private fun missingSeparator(): SerializationException =
+        failure("Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", null)
 
     private fun decode(line: String): T {
         val value =
@@ -146,5 +222,11 @@ class JsonLinesStream<T>(
         finish()
     }
 
-    override fun toString(): String = "JsonLinesStream(statusCode=${source.statusCode}, linesRead=$lineNumber)"
+    override fun toString(): String =
+        "JsonLinesStream(statusCode=${source.statusCode}, linesRead=${if (recordSeparated) recordNumber else lineNumber})"
+
+    private companion object {
+        /** The record separator of RFC 7464. */
+        const val RECORD_SEPARATOR = "\u001E"
+    }
 }
