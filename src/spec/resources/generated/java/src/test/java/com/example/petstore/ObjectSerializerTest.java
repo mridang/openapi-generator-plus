@@ -6282,7 +6282,7 @@ class ObjectSerializerTest {
   @Test
   @Tag("serialization852")
   @DisplayName("a union value in a list and a union default serialise to the branch wire value")
-  void aUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() {
+  void unionValueInAListAndAUnionDefaultSerialiseToTheBranchWireValue() {
     final com.example.petstore.models.Defaults defaults =
         new ObjectSerializer()
             .deserialize(
