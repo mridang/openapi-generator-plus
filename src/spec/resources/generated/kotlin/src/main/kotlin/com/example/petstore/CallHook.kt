@@ -9,6 +9,7 @@ package com.example.petstore
 
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.SerializationException
+import kotlin.time.TimeMark
 
 /**
  * One small hook around every operation call.
@@ -84,7 +85,9 @@ data class CallInfo(
  * @property statusCode the HTTP status code, or 0 when no response arrived
  * @property headers the lower-cased read-only response headers, or `null` when no response arrived
  * @property error the very error the caller receives, or `null` on success
- * @property duration the time from the start of the call to its end, on the client's clock
+ * @property duration the time from the clock reading taken right after [CallHook.start] returns to
+ *   the reading taken before [CallObserver.finish] runs, on the client's clock; the time the hook
+ *   itself takes to start is not part of it
  */
 data class CallOutcome(
     val statusCode: Int,
@@ -129,10 +132,12 @@ private class ChainedCallHook(
 @PublishedApi
 internal class CallTracker(
     private val hook: CallHook?,
-    clock: Clock,
+    private val clock: Clock,
 ) {
     private var observer: CallObserver? = null
-    private val startedAt = clock.markNow()
+
+    // Read right after the hook's start returns, so the hook's own time is not part of the duration.
+    private lateinit var startedAt: TimeMark
 
     /** Starts the hook; an error it throws propagates and leaves nothing to finish. */
     fun start(
@@ -141,6 +146,7 @@ internal class CallTracker(
     ) {
         val active = hook ?: return
         observer = active.start(info(), headers)
+        startedAt = clock.markNow()
     }
 
     /** Finishes with the response that arrived and no error. */

@@ -3375,9 +3375,15 @@ class BaseApiTest {
         @Tag("hooks011")
         @DisplayName("finish gets the status and lower cased response headers with no error on a 2xx")
         fun finishGetsTheSuccess() {
-            val hook = RecordingHook()
-            runBlocking { HookedApi(TimedApiClient(FakeClock(), 250.milliseconds), hook).call() }
-            val outcome = hook.outcomes.single()
+            val clock = FakeClock()
+            val recorder = RecordingHook()
+            // The hook's own start takes 100 ms on the clock and the send takes 250 ms: only the send is timed.
+            val slowStart = CallHook { info, headers ->
+                clock.advance(100.milliseconds)
+                recorder.start(info, headers)
+            }
+            runBlocking { HookedApi(TimedApiClient(clock, 250.milliseconds), slowStart).call() }
+            val outcome = recorder.outcomes.single()
             assertEquals(200, outcome.statusCode)
             assertEquals(mapOf("content-type" to "application/json", "x-reply" to "yes"), outcome.headers)
             assertNull(outcome.error)
