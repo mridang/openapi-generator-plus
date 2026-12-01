@@ -4541,7 +4541,7 @@ private final class RoundTripFaker {
     }
 
     // bhv: serialization852
-    @Test("a union value inside a list, and a union default, serialise to the branch's own wire value")
+    @Test("a union value in a list and a union default serialise to the branch wire value")
     func testAUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() throws {
         let defaults = try ObjectSerializer.deserialize(Data("{}".utf8), as: Defaults.self)
         let json = try ObjectSerializer.serialize(defaults).filter { !$0.isWhitespace }
