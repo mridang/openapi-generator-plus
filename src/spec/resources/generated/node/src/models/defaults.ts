@@ -446,15 +446,6 @@ export class Defaults {
         `readings must be an array, got ${typeof this.readings}`,
       );
     }
-    if (this.readings != null) {
-      for (const __e of this.readings as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `readings elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
-    }
     if (this.mode != null) {
       const modeValues = Object.values(DefaultsModeEnum);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {

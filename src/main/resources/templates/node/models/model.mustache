@@ -1397,6 +1397,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     }
 {{/items.isDate}}
 {{#items.isModel}}
+{{^vendorExtensions.unionItems}}
 {{^items.vendorExtensions.prop.complexTypeIsTuple}}
     if (this.{{name}} != null) {
       for (const __e of this.{{name}} as Iterable<unknown>) {
@@ -1406,6 +1407,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
       }
     }
 {{/items.vendorExtensions.prop.complexTypeIsTuple}}
+{{/vendorExtensions.unionItems}}
 {{/items.isModel}}
 {{^items.dataFormat}}
 {{#items.isString}}

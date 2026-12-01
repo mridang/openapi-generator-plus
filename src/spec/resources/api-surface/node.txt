@@ -343,9 +343,11 @@ Defaults.readonly enabled?: boolean | undefined
 Defaults.readonly greeting?: string | undefined
 Defaults.readonly label?: string | null | undefined
 Defaults.readonly limits?: { [key: string]: number; } | undefined
+Defaults.readonly measure?: DefaultsMeasure | undefined
 Defaults.readonly mode?: DefaultsModeEnum | undefined
 Defaults.readonly modes?: DefaultsModesEnum[] | undefined
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal]
+Defaults.readonly readings?: ReadingLevel[] | undefined
 Defaults.readonly retries?: number | undefined
 Defaults.readonly scale?: number | undefined
 Defaults.readonly since?: string | undefined
@@ -360,6 +362,13 @@ Defaults.static readonly __requiredNullableFields: ReadonlySet<string>
 Defaults.static readonly __stringDecimalFields: ReadonlySet<string>
 Defaults.static readonly __uuidFields: ReadonlySet<string>
 Defaults.with(patch: Partial<Defaults>): Defaults
+DefaultsMeasure.constructor(instance: DefaultsMeasureType | DefaultsMeasureType[])
+DefaultsMeasure.equals(other: unknown): boolean
+DefaultsMeasure.getActualInstance(): DefaultsMeasureType
+DefaultsMeasure.getMatchedInstances(): DefaultsMeasureType[]
+DefaultsMeasure.readonly __isAnyOfComposite: true
+DefaultsMeasure.static readonly ANY_OF_SCHEMAS: string[]
+DefaultsMeasure.toJSON(): unknown
 DeletePetOptions.readonly apiKey?: string | undefined
 Department.__validate(): void
 Department.constructor(data?: Partial<Department>)
@@ -1973,6 +1982,7 @@ class ConflictError<T = unknown> extends ClientError<T>
 class Counters
 class DefaultApiClient extends AbstractApiClient
 class Defaults
+class DefaultsMeasure
 class Department
 class DeviceAuthDeviceAuthorizationAuthenticator extends OAuth2DeviceAuthorizationAuthenticator
 class DigestAuthenticator extends BaseAuthenticator implements ChallengeAuthenticator
@@ -2203,6 +2213,7 @@ type BodyStreamFactory = () => BodyStream | Promise<BodyStream>
 type Color = (typeof Color)[keyof typeof Color]
 type ContentDecoder = (encoded: Uint8Array) => Uint8Array
 type CredentialProvider = () => string | Promise<string>
+type DefaultsMeasureType = number | string
 type DefaultsModeEnum = (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum]
 type DefaultsModesEnum = (typeof DefaultsModesEnum)[keyof typeof DefaultsModesEnum]
 type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhaseEnum]
