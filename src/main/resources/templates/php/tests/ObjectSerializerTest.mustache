@@ -3630,7 +3630,7 @@ test('every model round-trips random schema-valid values through JSON', function
             $json = json_encode(roundTripFake($faker, $schemas, ['t' => 'ref', 'name' => $name], 0), JSON_THROW_ON_ERROR);
             $first = ObjectSerializer::deserialize($json, $class);
             $second = ObjectSerializer::deserialize(ObjectSerializer::serialize($first), $class);
-            expect(roundTripEquals($first, $second))->toBeTrue($name . ' ' . $json);
+            expect(roundTripEquals($first, $second))->toBeTrue($name . ' ' . $json . ' ' . roundTripDescribe($first, $second));
         }
     }
 })->group('serialization850');
@@ -3661,6 +3661,30 @@ function roundTripFake(\Faker\Generator $faker, array $schemas, array $schema, i
         'object' => roundTripObject($faker, $schemas, $schema, $depth),
         default => $faker->word(),
     };
+}
+
+/**
+ * Describes why two round-tripped values differ: each serialized to its wire JSON and, for two
+ * models of one class, the properties whose values are not equal, so a failure names the field.
+ */
+function roundTripDescribe(mixed $first, mixed $second): string
+{
+    $parts = [
+        'first=' . ObjectSerializer::serialize($first),
+        'second=' . ObjectSerializer::serialize($second),
+    ];
+    if (is_object($first) && is_object($second) && $first::class === $second::class) {
+        $other = get_object_vars($second);
+        $differing = [];
+        foreach (get_object_vars($first) as $property => $value) {
+            if (!ObjectSerializer::valuesEqual($value, $other[$property] ?? null)) {
+                $differing[] = (string) $property;
+            }
+        }
+        $parts[] = 'differing=' . ($differing === [] ? 'none' : implode(',', $differing));
+    }
+
+    return implode(' ', $parts);
 }
 
 function roundTripEquals(mixed $first, mixed $second): bool
