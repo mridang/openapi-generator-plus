@@ -5690,7 +5690,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("clock003")
   @DisplayName("a call that finishes before the injected clock passes its timeout is not cancelled")
-  void aCallThatFinishesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled() throws Exception {
+  void theCallThatFinishesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "1") : new Reply(200, ""), hits);
@@ -5716,7 +5716,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("clock004")
   @DisplayName("a stalled streamed body fails once the injected clock passes its idle timeout")
-  void aStalledStreamedBodyFailsOnceTheInjectedClockPassesItsIdleTimeout() throws Exception {
+  void theStalledStreamedBodyFailsOnceTheInjectedClockPassesItsIdleTimeout() throws Exception {
     ManualClock clock = new ManualClock();
     try (RawServer server =
         RawServer.serve(
@@ -5780,7 +5780,7 @@ class DefaultApiClientUnitTest {
   @Tag("clock006")
   @DisplayName(
       "a streamed call reads the time left of its response header deadline on the injected clock")
-  void aStreamedCallReadsTheTimeLeftOfItsResponseHeaderDeadlineOnTheInjectedClock()
+  void theStreamedCallReadsTheTimeLeftOfItsResponseHeaderDeadlineOnTheInjectedClock()
       throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(503, "1"), hits);
@@ -5809,7 +5809,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("clock007")
   @DisplayName("a retry after given as an HTTP date is counted on the injected clock")
-  void aRetryAfterGivenAsAnHTTPDateIsCountedOnTheInjectedClock() throws Exception {
+  void theRetryAfterGivenAsAnHTTPDateIsCountedOnTheInjectedClock() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted =
         scriptedServer(
