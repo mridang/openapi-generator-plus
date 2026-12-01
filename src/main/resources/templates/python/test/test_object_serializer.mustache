@@ -4015,3 +4015,10 @@ def _round_trip_object(faker: Faker, schemas: dict[str, Any], schema: dict[str, 
             if key not in names:
                 result[key] = _round_trip_fake(faker, schemas, schema['extra'], depth + 1)
     return result
+
+
+@pytest.mark.bhv("serialization852")
+def test_a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire_value() -> None:
+    wire = json.loads(ObjectSerializer().serialize(ObjectSerializer().deserialize("{}", "Defaults")))
+    assert wire["readings"] == ["high"]
+    assert wire["measure"] == 7
