@@ -3118,7 +3118,7 @@ class ObjectSerializerTest {
     @Tag("serializationobject012")
     @Test
     @DisplayName("a tuple declared inline in a property keeps its order and round trips")
-    void aTupleDeclaredInlineInAPropertyKeepsItsOrderAndRoundTrips() {
+    void anInlineTupleInAPropertyKeepsItsOrderAndRoundTrips() {
       com.example.petstore.models.Letter letter =
           java.util.Objects.requireNonNull(
               serializer.deserialize(
