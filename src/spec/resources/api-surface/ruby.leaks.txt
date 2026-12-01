@@ -1,4 +1,5 @@
 # Public Ruby signatures allowed to name a third-party type: <signature> | <reason>
+Petstore::Client::CallOutcome#duration() [doc return: ISO8601::Duration] | format: duration maps to the iso8601 gem's Duration; the call outcome reports the call's duration in that type, since Ruby has no duration type
 Petstore::Client::Models::EdgeCases#attribute cutoff?: Tod::TimeOfDay | format: time maps to the tod gem's TimeOfDay; Ruby has no time-of-day type
 Petstore::Client::Models::EdgeCases#attribute retry_after?: ISO8601::Duration | format: duration maps to the iso8601 gem's Duration; Ruby has no duration type
 Petstore::Client::Models::NativeValues#attribute wait?: ISO8601::Duration | format: duration maps to the iso8601 gem's Duration; Ruby has no duration type

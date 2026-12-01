@@ -5,14 +5,20 @@ require 'test_helper'
 describe Petstore::Client::CallHook do
   parallelize_me!
 
+  let(:clock) { FakeClock.new(1000.0) }
+
   let(:info) do
     Petstore::Client::CallInfo.new(
       operation_id: 'getItem', http_method: 'GET', url_template: '/items/{id}',
-      url: 'https://api.example.com/items/7', server_address: 'api.example.com'
+      url: 'https://api.example.com/items/7', server_address: 'api.example.com', clock: clock
     )
   end
 
-  let(:outcome) { Petstore::Client::CallOutcome.new(status_code: 200, headers: {}, error: nil) }
+  let(:outcome) do
+    Petstore::Client::CallOutcome.new(
+      status_code: 200, headers: {}, error: nil, duration: ISO8601::Duration.new('PT0.25S')
+    )
+  end
 
   # bhv: hooks020
   it 'chained hooks start in order finish their observers in reverse and skip a no op hook' do
@@ -52,10 +58,12 @@ describe Petstore::Client::CallHook do
     _(info.url_template).must_equal '/items/{id}'
     _(info.url).must_equal 'https://api.example.com/items/7'
     _(info.server_address).must_equal 'api.example.com'
+    _(info.clock).must_be_same_as clock
     _(info).must_be :frozen?
     _(outcome.status_code).must_equal 200
     _(outcome.headers).must_equal({})
     _(outcome.error).must_be_nil
+    _(outcome.duration.to_seconds.to_f).must_be_close_to 0.25, 1e-9
     _(outcome).must_be :frozen?
   end
 end

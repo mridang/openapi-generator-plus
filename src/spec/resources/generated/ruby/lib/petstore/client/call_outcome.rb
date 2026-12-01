@@ -14,7 +14,8 @@ module Petstore::Client
   # +status_code+ is 0 when no response arrived. +headers+ is the read-only
   # map of lower-cased response header names and is +nil+ when no response
   # arrived, never an empty map. +error+ is the very error object the caller
-  # receives, or +nil+ on success.
+  # receives, or +nil+ on success. +duration+ is the time from the start of the
+  # call to its end, on the client's clock, as an +ISO8601::Duration+.
   #
   # @!attribute [r] status_code
   #   @return [Integer]
@@ -22,5 +23,7 @@ module Petstore::Client
   #   @return [Hash{String => String}, nil]
   # @!attribute [r] error
   #   @return [Exception, nil]
-  CallOutcome = Data.define(:status_code, :headers, :error)
+  # @!attribute [r] duration
+  #   @return [ISO8601::Duration]
+  CallOutcome = Data.define(:status_code, :headers, :error, :duration)
 end
