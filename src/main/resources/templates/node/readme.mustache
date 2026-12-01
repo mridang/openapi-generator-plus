@@ -169,6 +169,15 @@ async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promis
 {{/exampleOperation}}
 {{/hasExampleOperation}}
 
+{{#hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/securitySchemeDescriptions}}
+
+{{/hasSecuritySchemeDescriptions}}
+
 ### Credentials
 
 An authenticator takes its credential from the argument you pass. When you pass none, it

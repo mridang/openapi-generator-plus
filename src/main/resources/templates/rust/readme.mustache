@@ -328,6 +328,15 @@ fn use_group<A: {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Trai
 
 A new operation in the API adds a method to the trait, so a fake that implements the whole trait stops compiling after you regenerate; keep the fake in one place, or wrap the generated type and forward the operations you do not fake, so only the operation you fake is written.
 
+{{#hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/securitySchemeDescriptions}}
+
+{{/hasSecuritySchemeDescriptions}}
+
 ### Credentials
 
 `{{clientClassName}}::with_token(host, access_token, transport_options)` takes both

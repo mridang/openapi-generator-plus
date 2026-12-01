@@ -210,7 +210,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * @param location the path or URL the document was read from, or null
      * @return the base location, or null when neither is known
      */
-    @Nullable static String baseLocation(final JsonNode root, @Nullable final String location) {
+    @Nullable public static String baseLocation(final JsonNode root, @Nullable final String location) {
         final JsonNode self = root.get("$self");
         if (self == null || !self.isTextual() || self.asText().isBlank()) {
             return location;
@@ -888,7 +888,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         }
     }
 
-    private static URI locationUri(final String location) {
+    public static URI locationUri(final String location) {
         final String lower = location.toLowerCase(Locale.ROOT);
         if (lower.startsWith("http:") || lower.startsWith("https:") || lower.startsWith("file:")) {
             return URI.create(location);
