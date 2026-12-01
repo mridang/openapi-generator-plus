@@ -153,8 +153,6 @@ __all__ = [
     "TreeNode",
     "Truck",
     "UnexpectedFailure",
-    "UploadPetCertificateRequest",
-    "UploadPetDocumentRequest",
     "UpstreamFailure",
     "Vehicle",
     "WetFood",
@@ -495,12 +493,6 @@ from petstore_client.models.truck import (
 )
 from petstore_client.models.unexpected_failure import (
     UnexpectedFailure as UnexpectedFailure,
-)
-from petstore_client.models.upload_pet_certificate_request import (
-    UploadPetCertificateRequest as UploadPetCertificateRequest,
-)
-from petstore_client.models.upload_pet_document_request import (
-    UploadPetDocumentRequest as UploadPetDocumentRequest,
 )
 from petstore_client.models.upstream_failure import (
     UpstreamFailure as UpstreamFailure,

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pydantic import StrictInt
 from pydantic import StrictStr
 from typing import Optional, Mapping
 from petstore_client.transport_options import _validated_call_headers
@@ -31,7 +32,7 @@ class GetPetByNoteOptions:
     """
 
     note: Optional[StrictStr]
-    rank: Optional[object]
+    rank: Optional[StrictInt]
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None
