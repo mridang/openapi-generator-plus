@@ -78,7 +78,7 @@ func TestBaseApi_AnAbsoluteURLInAPathBypassesTheClientBaseURL(t *testing.T) {
 // bhv: langgo019
 func TestBaseApi_BaseAttachRequestContextIsKeptOnceAndIgnoresOtherErrors(t *testing.T) {
 	t.Parallel()
-	failure := pkgerrors.FromResponse(404, nil, "")
+	failure := pkgerrors.FromResponse(404, NewResponseHeaders(nil), "")
 	attachRequestContext(failure, "GET", "/first?x=1")
 	attachRequestContext(failure, "POST", "/second")
 
@@ -101,7 +101,7 @@ func (c *acceptCapturingClient) SendRequest(method, url string, headers map[stri
 
 func (c *acceptCapturingClient) SendRequestWithOptions(method, url string, headers map[string]string, body any, opts *RequestOptions) (*ApiHttpResponse, error) {
 	c.headers = headers
-	return &ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: map[string]string{}}, nil
+	return &ApiHttpResponse{StatusCode: 200, Body: "{}"}, nil
 }
 
 func (c *acceptCapturingClient) Close() error { return nil }
@@ -382,7 +382,7 @@ func TestBaseApiUnit_TheRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAt
 	now := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
 	for retries := 0; retries < 8; retries++ {
 		base := min(retryInitialDelay<<retries, retryMaxDelay)
-		if delay := retryDelay(retries, nil, now, true); delay > base || delay < base*3/4 {
+		if delay := retryDelay(retries, NewResponseHeaders(nil), now, true); delay > base || delay < base*3/4 {
 			t.Errorf("retry %d: expected a wait between %v and %v, got %v", retries, base*3/4, base, delay)
 		}
 	}
@@ -553,7 +553,7 @@ func (c *eventStreamClient) SendStreaming(method, url string, headers map[string
 	}
 	c.sent = append(c.sent, sent)
 	if text == "" {
-		return NewApiStreamResponse(204, map[string]string{}, io.NopCloser(strings.NewReader(""))), nil
+		return NewApiStreamResponse(204, NewResponseHeaders(nil), io.NopCloser(strings.NewReader(""))), nil
 	}
 	return eventsResponse(text), nil
 }

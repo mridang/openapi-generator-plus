@@ -56,7 +56,6 @@ func (c *fakeAuthCodeClient) SendRequestWithOptions(method, url string, headers 
 	return &auth.ApiHttpResponse{
 		StatusCode: resp.statusCode,
 		Body:       resp.body,
-		Headers:    map[string]string{},
 	}, nil
 }
 

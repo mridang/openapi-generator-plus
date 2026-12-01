@@ -213,9 +213,6 @@ func TestStoreApi_GetOrderByIdWithHttpInfo(t *testing.T) {
 	if result.StatusCode != 200 {
 		t.Errorf("expected status 200, got %d", result.StatusCode)
 	}
-	if result.Headers == nil {
-		t.Error("expected non-nil Headers")
-	}
 }
 
 // bhv: operations099
@@ -1040,7 +1037,7 @@ func TestStoreApi_AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChose
 // bhv: headers501
 func TestStoreApi_TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty(t *testing.T) {
 	t.Parallel()
-	headers, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-revision": "7", "X-LABELS": "a, b"})
+	headers, err := options.NewGetMemoResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-revision": {"7"}, "X-LABELS": {"a, b"}}))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -1059,7 +1056,7 @@ func TestStoreApi_TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbse
 // bhv: headers502
 func TestStoreApi_AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError(t *testing.T) {
 	t.Parallel()
-	_, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-revision": "seven"})
+	_, err := options.NewGetMemoResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-revision": {"seven"}}))
 	var serErr *pkgerrors.SerializationError
 	if !errors.As(err, &serErr) {
 		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
@@ -1073,7 +1070,7 @@ func TestStoreApi_AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASeriali
 // bhv: headers800
 func TestStoreApi_ADateTimeResponseHeaderIsReadIntoTheDateTimeType(t *testing.T) {
 	t.Parallel()
-	headers, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-expires-at": "2024-05-06T07:08:09.123+02:00"})
+	headers, err := options.NewGetMemoResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-expires-at": {"2024-05-06T07:08:09.123+02:00"}}))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -1086,7 +1083,7 @@ func TestStoreApi_ADateTimeResponseHeaderIsReadIntoTheDateTimeType(t *testing.T)
 // bhv: headers801
 func TestStoreApi_ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError(t *testing.T) {
 	t.Parallel()
-	_, err := options.NewGetMemoResponseHeadersFrom(map[string]string{"x-expires-at": "soon"})
+	_, err := options.NewGetMemoResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-expires-at": {"soon"}}))
 	var serErr *pkgerrors.SerializationError
 	if !errors.As(err, &serErr) {
 		t.Fatalf("expected *SerializationError, got %T: %v", err, err)

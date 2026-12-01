@@ -50,9 +50,9 @@ func newJsonLinesStream[T any](source *ApiStreamResponse, decode func(string) (T
 // StatusCode returns the HTTP status code of the response.
 func (s *JsonLinesStream[T]) StatusCode() int { return s.source.StatusCode }
 
-// Headers returns the response headers with lower-cased names. Go has no
-// immutable map, so callers must not mutate it.
-func (s *JsonLinesStream[T]) Headers() map[string]string { return s.source.Headers }
+// Headers returns the response headers. Get reads one value and Values every
+// line of a repeated header.
+func (s *JsonLinesStream[T]) Headers() ResponseHeaders { return s.source.Headers }
 
 // All returns the items of the stream in order. The error of a failed stream is
 // the last value; the sequence ends after it.

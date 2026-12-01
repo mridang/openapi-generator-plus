@@ -42,16 +42,11 @@ var maxAgePattern = regexp.MustCompile(`(?i)max-age=(\d+)`)
 // `Cache-Control` response header. Returns 86400 when the header is absent
 // or does not contain a `max-age` directive. A larger value is clamped to one
 // year.
-func parseDiscoveryMaxAge(headers map[string]string) int {
-	for k, v := range headers {
-		if strings.EqualFold(k, "Cache-Control") {
-			match := maxAgePattern.FindStringSubmatch(v)
-			if len(match) >= 2 {
-				if seconds, err := strconv.Atoi(match[1]); err == nil {
-					return min(seconds, maxDiscoveryMaxAgeSeconds)
-				}
-			}
-			return defaultDiscoveryMaxAgeSeconds
+func parseDiscoveryMaxAge(headers errors_pkg.ResponseHeaders) int {
+	match := maxAgePattern.FindStringSubmatch(headers.Get("Cache-Control"))
+	if len(match) >= 2 {
+		if seconds, err := strconv.Atoi(match[1]); err == nil {
+			return min(seconds, maxDiscoveryMaxAgeSeconds)
 		}
 	}
 	return defaultDiscoveryMaxAgeSeconds

@@ -137,9 +137,9 @@ func (s *SseStream[T]) StatusCode() int {
 	return s.current.StatusCode
 }
 
-// Headers returns the response headers of the current connection with
-// lower-cased names. Go has no immutable map, so callers must not mutate it.
-func (s *SseStream[T]) Headers() map[string]string {
+// Headers returns the response headers of the current connection. Get reads one
+// value and Values every line of a repeated header.
+func (s *SseStream[T]) Headers() ResponseHeaders {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.current.Headers
@@ -154,7 +154,7 @@ func (s *SseStream[T]) connect() (*ApiStreamResponse, error) {
 	if response.StatusCode == http.StatusNoContent {
 		return response, nil
 	}
-	contentType := response.Headers["content-type"]
+	contentType := response.Headers.Get("content-type")
 	if !strings.HasPrefix(strings.ToLower(contentType), "text/event-stream") {
 		_ = response.Body.Close()
 		bare, _, _ := strings.Cut(contentType, ";")

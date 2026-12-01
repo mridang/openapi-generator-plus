@@ -173,9 +173,6 @@ func TestPetApi_GetPetByIdWithHttpInfo(t *testing.T) {
 	if result.StatusCode != 200 {
 		t.Errorf("expected status 200, got %d", result.StatusCode)
 	}
-	if result.Headers == nil {
-		t.Error("expected non-nil Headers")
-	}
 	if result.RawBody == "" {
 		t.Error("expected non-empty RawBody")
 	}
@@ -888,7 +885,7 @@ func TestPetApi_AStreamExposesTheStatusAndTheLowerCasedResponseHeaders(t *testin
 	if stream.StatusCode() != 200 {
 		t.Errorf("expected status 200, got %d", stream.StatusCode())
 	}
-	if _, ok := stream.Headers()["content-type"]; !ok {
+	if _, ok := stream.Headers().Get("content-type"); !ok {
 		t.Errorf("expected a content-type header, got %v", stream.Headers())
 	}
 	for name := range stream.Headers() {
@@ -2966,7 +2963,7 @@ func TestPetApi_AHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs(t 
 // bhv: mocking004
 func TestPetApi_AFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes(t *testing.T) {
 	t.Parallel()
-	typed := &pkgerrors.NotFoundError{ClientError: pkgerrors.ClientError{ApiError: *pkgerrors.NewApiError(404, "not found", "", nil, nil, nil)}}
+	typed := &pkgerrors.NotFoundError{ClientError: pkgerrors.ClientError{ApiError: *pkgerrors.NewApiError(404, "not found", "", petstore.NewResponseHeaders(nil), nil, nil)}}
 	fake := &recordingPetApi{err: typed}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3593,7 +3590,7 @@ func TestPetApi_AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactly
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if result.Data == nil || result.Data.Name != "Test" || !strings.Contains(result.RawBody, `"id":5`) || result.Headers["x-test"] != "header-value" {
+	if result.Data == nil || result.Data.Name != "Test" || !strings.Contains(result.RawBody, `"id":5`) || result.Headers.Get("x-test") != "header-value" {
 		t.Errorf("expected data, raw body and headers together, got %+v", result)
 	}
 }

@@ -24,9 +24,11 @@ When a response carries an enum value, or a discriminator value, that the SDK do
 
 **Decision (superseded).** Every enum had a catch-all member that an unknown wire value decoded to, and writing that member raised the serialization error. It was built in [#176](https://github.com/mridang/openapi-generator-plus/pull/176) for [#160](https://github.com/mridang/openapi-generator-plus/issues/160) and removed again by D200; no SDK has the member any more.
 
-## Repeated response headers are joined
+## Repeated response headers are joined, except Set-Cookie
 
-A response header that the server sends on several lines, such as `Link` or `Set-Cookie`, arrives as one value in which the lines are joined with `, ` in the order received. Header names are lower-cased. The headers are available from the `...WithHttpInfo` variant of each operation, which returns the status, the headers and the decoded body together.
+A response header that the server sends on several lines, such as `Link`, arrives as one value in which the lines are joined with `, ` in the order received. Header names are lower-cased. The headers are available from the `...WithHttpInfo` variant of each operation, which returns the status, the headers and the decoded body together.
+
+`Set-Cookie` is the exception. A cookie's `Expires` date contains a comma, so joining the lines would corrupt the cookie, and OpenAPI 3.2 (section "Representing the Set-Cookie Header") requires the lines to stay separate. The headers container of every response keeps each `Set-Cookie` line as its own value, in the order received. Its single-value accessor returns the first line for `Set-Cookie`, never a joined string, and its all-values accessor returns every line (`all(name)` in Java and Kotlin, `get_all(name)` in Python and Rust, `Values(name)` in Go, `GetValues(name)` in C#, `getAll(name)` in Node.js). A response header that the spec declares as `Set-Cookie` is a list-typed field. Error text still masks the cookie values. Each language page gives the exact accessor names.
 
 ## Streaming, uploads and pagination
 

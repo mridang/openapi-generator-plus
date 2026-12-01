@@ -2,10 +2,6 @@
 
 package options
 
-import (
-	"strings"
-)
-
 // OptionsMemoResponseHeaders holds the headers a successful OptionsMemo response
 // declares, each read in its declared type. Build it with
 // NewOptionsMemoResponseHeadersFrom from the headers of the raw response
@@ -20,18 +16,17 @@ func (h *OptionsMemoResponseHeaders) Allow() *string {
 }
 
 // NewOptionsMemoResponseHeadersFrom reads the declared headers from the raw response
-// headers, matching each name without regard to case. A string is kept as
+// headers, matching each name without regard to case. A declared Set-Cookie
+// array takes each line as one item, and every other array is split on commas
+// after each line is read in full. A string is kept as
 // sent, an integer is base 10 with an optional sign, a number is a decimal
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func NewOptionsMemoResponseHeadersFrom(headers map[string]string) (*OptionsMemoResponseHeaders, error) {
-	byName := make(map[string]string, len(headers))
-	for name, value := range headers {
-		byName[strings.ToLower(name)] = value
-	}
+func NewOptionsMemoResponseHeadersFrom(headers ResponseHeaders) (*OptionsMemoResponseHeaders, error) {
 	result := &OptionsMemoResponseHeaders{}
-	if raw, ok := byName["allow"]; ok {
+	if lines := headers.Values("allow"); lines != nil {
+		raw := headers.Get("allow")
 		value := raw
 		result.allow = &value
 	}

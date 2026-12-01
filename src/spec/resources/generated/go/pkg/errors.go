@@ -17,6 +17,8 @@ import errors_pkg "petstore/pkg/errors"
 type (
 	// OpenAPIError is the branded root every SDK error satisfies.
 	OpenAPIError = errors_pkg.OpenAPIError
+	// ResponseHeaders are the headers of a response: Get reads one value, Values every line.
+	ResponseHeaders = errors_pkg.ResponseHeaders
 	// ApiError is an HTTP-level failure.
 	ApiError = errors_pkg.ApiError
 	// ClientError is an HTTP 4xx failure.
@@ -117,3 +119,6 @@ var FromResponseWith = errors_pkg.FromResponseWith
 // error surface — the types above and the factory that builds them — can be
 // reached from the package root.
 var FromResponse = errors_pkg.FromResponse
+
+// NewResponseHeaders copies the headers of a response, as the transport reads them.
+var NewResponseHeaders = errors_pkg.NewResponseHeaders

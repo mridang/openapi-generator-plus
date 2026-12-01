@@ -54,7 +54,6 @@ func (c *fakeClientCredsClient) SendRequestWithOptions(method, url string, heade
 	return &auth.ApiHttpResponse{
 		StatusCode: resp.statusCode,
 		Body:       resp.body,
-		Headers:    map[string]string{},
 	}, nil
 }
 

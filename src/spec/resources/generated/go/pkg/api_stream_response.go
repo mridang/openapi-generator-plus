@@ -13,7 +13,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io"
-	"maps"
 )
 
 // ApiStreamResponse is an HTTP response whose body has not been read yet: the
@@ -27,17 +26,17 @@ type ApiStreamResponse struct {
 	/* StatusCode is the HTTP status code. */
 	StatusCode int
 
-	/* Headers are the response headers with lower-cased names. */
-	Headers map[string]string
+	/* Headers are the response headers. */
+	Headers ResponseHeaders
 
 	/* Body is the open response body, decoded when the server compressed it. */
 	Body io.ReadCloser
 }
 
 // NewApiStreamResponse creates a response over an open body. The headers are
-// copied.
-func NewApiStreamResponse(statusCode int, headers map[string]string, body io.ReadCloser) *ApiStreamResponse {
-	return &ApiStreamResponse{StatusCode: statusCode, Headers: maps.Clone(headers), Body: body}
+// kept as given.
+func NewApiStreamResponse(statusCode int, headers ResponseHeaders, body io.ReadCloser) *ApiStreamResponse {
+	return &ApiStreamResponse{StatusCode: statusCode, Headers: headers, Body: body}
 }
 
 // ReadBounded reads at most maxBytes of the body, closes it and returns the
@@ -48,12 +47,12 @@ func NewApiStreamResponse(statusCode int, headers map[string]string, body io.Rea
 func (r *ApiStreamResponse) ReadBounded(maxBytes int64) *ApiHttpResponse {
 	defer func() { _ = r.Body.Close() }()
 	raw, _ := io.ReadAll(io.LimitReader(r.Body, maxBytes))
-	contentType := r.Headers["content-type"]
+	contentType := r.Headers.Get("content-type")
 	text := base64.StdEncoding.EncodeToString(raw)
 	if isTextContentType(contentType) {
 		text = decodeBodyByCharset(raw, contentType)
 	}
-	return &ApiHttpResponse{StatusCode: r.StatusCode, Body: text, Headers: maps.Clone(r.Headers)}
+	return &ApiHttpResponse{StatusCode: r.StatusCode, Body: text, Headers: r.Headers}
 }
 
 // String describes the response by its status only; the headers and the body

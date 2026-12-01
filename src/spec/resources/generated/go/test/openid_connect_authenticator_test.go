@@ -67,7 +67,6 @@ func (c *fakeOIDCClient) SendRequestWithOptions(method, url string, headers map[
 	return &auth.ApiHttpResponse{
 		StatusCode: resp.statusCode,
 		Body:       resp.body,
-		Headers:    map[string]string{},
 	}, nil
 }
 
@@ -537,7 +536,7 @@ func TestOpenIdConnectAuthenticator_AfterTheCachedDiscoveryDocumentExpiresLaterC
 	moved := fakeResponse{
 		body:       `{"authorization_endpoint":"https://moved.example.com/authorize","token_endpoint":"https://moved.example.com/token"}`,
 		statusCode: 200,
-		headers:    map[string]string{"cache-control": "max-age=1"},
+		headers:    map[string][]string{"cache-control": {"max-age=1"}},
 	}
 	client := &recordingTokenClient{responses: []fakeResponse{
 		oidcDiscoveryResponse("max-age=1"),
@@ -720,7 +719,6 @@ func (c *gatedOIDCClient) SendRequestWithOptions(method, url string, headers map
 	return &auth.ApiHttpResponse{
 		StatusCode: 200,
 		Body:       `{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}`,
-		Headers:    map[string]string{},
 	}, nil
 }
 
@@ -768,7 +766,7 @@ func oidcDiscoveryResponse(cacheControl string) fakeResponse {
 		statusCode: 200,
 	}
 	if cacheControl != "" {
-		response.headers = map[string]string{"cache-control": cacheControl}
+		response.headers = map[string][]string{"cache-control": {cacheControl}}
 	}
 	return response
 }
@@ -1045,7 +1043,6 @@ func (discoveryOnlyClient) SendRequestWithOptions(method, url string, headers ma
 	return &auth.ApiHttpResponse{
 		StatusCode: 200,
 		Body:       `{"issuer":"https://issuer.example.com","authorization_endpoint":"https://issuer.example.com/authorize","token_endpoint":"https://issuer.example.com/token"}`,
-		Headers:    map[string]string{},
 	}, nil
 }
 

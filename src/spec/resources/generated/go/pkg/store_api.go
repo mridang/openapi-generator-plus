@@ -192,11 +192,7 @@ func (a *StoreApi) CreateAccountWithHTTPInfo(ctx context.Context, account Accoun
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Account
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -459,11 +455,7 @@ func (a *StoreApi) GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *ApiResponse
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -625,11 +617,7 @@ func (a *StoreApi) GetBySwatchWithHTTPInfo(ctx context.Context, pathSwatch Swatc
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Category
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -758,11 +746,7 @@ func (a *StoreApi) GetDefaultsWithHTTPInfo(ctx context.Context, callOptions ...R
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Defaults
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -891,11 +875,7 @@ func (a *StoreApi) GetDepartmentWithHTTPInfo(ctx context.Context, callOptions ..
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Department
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1025,11 +1005,7 @@ func (a *StoreApi) GetGroupedCategoriesWithHTTPInfo(ctx context.Context, callOpt
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]map[string]Category
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1159,11 +1135,7 @@ func (a *StoreApi) GetInventoryWithHTTPInfo(ctx context.Context, callOptions ...
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *map[string]int32
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1293,11 +1265,7 @@ func (a *StoreApi) GetMatrixWithHTTPInfo(ctx context.Context, callOptions ...Req
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[][]int32
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1453,11 +1421,7 @@ func (a *StoreApi) GetMemoWithHTTPInfo(ctx context.Context, memoId string, serve
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Memo
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1586,11 +1550,7 @@ func (a *StoreApi) GetNativeAmountWithHTTPInfo(ctx context.Context, callOptions 
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *decimal.Decimal
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1756,11 +1716,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *NativeValues
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1908,11 +1864,7 @@ func (a *StoreApi) GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, 
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Order
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2055,11 +2007,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Order
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2198,11 +2146,7 @@ func (a *StoreApi) GetStockItemWithHTTPInfo(ctx context.Context, options *opts.G
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *StockItem
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2331,11 +2275,7 @@ func (a *StoreApi) GetSwatchWithHTTPInfo(ctx context.Context, callOptions ...Req
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Swatch
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2465,11 +2405,7 @@ func (a *StoreApi) GetSwatchGroupsWithHTTPInfo(ctx context.Context, callOptions 
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]map[string]Swatch
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2599,11 +2535,7 @@ func (a *StoreApi) GetTimestampGroupsWithHTTPInfo(ctx context.Context, callOptio
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]map[string]DateTime
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2732,11 +2664,7 @@ func (a *StoreApi) GetTreeWithHTTPInfo(ctx context.Context, callOptions ...Reque
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *TreeNode
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2948,11 +2876,7 @@ func (a *StoreApi) ListNativeAmountsWithHTTPInfo(ctx context.Context, callOption
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]decimal.Decimal
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3188,11 +3112,7 @@ func (a *StoreApi) PatchMemoWithHTTPInfo(ctx context.Context, memoId string, mem
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Memo
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3324,11 +3244,7 @@ func (a *StoreApi) PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, cal
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Order
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3484,11 +3400,7 @@ func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *ReserveStockResponse
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3654,11 +3566,7 @@ func (a *StoreApi) SearchStoreWithHTTPInfo(ctx context.Context, options *opts.Se
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]Order
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding

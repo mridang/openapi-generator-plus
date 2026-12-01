@@ -63,8 +63,8 @@ func TestDefaultApiClient_TheTimeoutIsOneBudgetForEveryRedirectHop(t *testing.T)
 	}
 }
 
-// F1161: repeated response headers (Link, Set-Cookie) arrive joined, in order,
-// under their lower-cased names.
+// F1161: repeated response headers (Link) arrive joined, in order, under their
+// lower-cased names.
 // bhv: transport022
 func TestDefaultApiClient_RepeatedResponseHeadersAreJoinedInOrder(t *testing.T) {
 	t.Parallel()
@@ -72,16 +72,29 @@ func TestDefaultApiClient_RepeatedResponseHeadersAreJoinedInOrder(t *testing.T) 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if resp.Headers["x-custom-header"] == "" {
+	if resp.Headers.Get("x-custom-header") == "" {
 		t.Errorf("expected x-custom-header, got %v", resp.Headers)
 	}
-	link := resp.Headers["link"]
+	link := resp.Headers.Get("link")
 	if next, prev := strings.Index(link, "next"), strings.Index(link, "prev"); next < 0 || prev < next {
 		t.Errorf("expected both Link entries in order, got %q", link)
 	}
-	cookie := resp.Headers["set-cookie"]
-	if a, b := strings.Index(cookie, "a=1"), strings.Index(cookie, "b=2"); a < 0 || b < a {
-		t.Errorf("expected both Set-Cookie entries in order, got %q", cookie)
+}
+
+// bhv: transport097
+func TestDefaultApiClient_SetCookieLinesStayUnjoinedInOrder(t *testing.T) {
+	t.Parallel()
+	const first = "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/"
+	const second = "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/"
+	resp, err := NewDefaultApiClient(nil).SendRequest("GET", chasmHTTPURL+"/test/response-headers", map[string]string{}, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if lines := resp.Headers.Values("set-cookie"); len(lines) != 2 || lines[0] != first || lines[1] != second {
+		t.Errorf("expected the two Set-Cookie lines in order, got %q", lines)
+	}
+	if got := resp.Headers.Get("set-cookie"); got != first {
+		t.Errorf("expected Get to return the first Set-Cookie line, got %q", got)
 	}
 }
 
@@ -519,7 +532,7 @@ func TestDefaultApiClient_A3xxWhoseLocationIsAbsentOrUnparseableComesBackAsTheRe
 			if strings.ReplaceAll(resp.Body, " ", "") != tc.body {
 				t.Errorf("%s (follow=%v): expected body %s, got %q", tc.path, followRedirects, tc.body, resp.Body)
 			}
-			if got := resp.Headers["location"]; got != tc.location {
+			if got := resp.Headers.Get("location"); got != tc.location {
 				t.Errorf("%s (follow=%v): expected the Location %q kept, got %q", tc.path, followRedirects, tc.location, got)
 			}
 		}
@@ -555,7 +568,7 @@ func TestDefaultApiClient_ReturnsRedirectResponseWhenDisabled(t *testing.T) {
 	if resp.StatusCode != 302 {
 		t.Errorf("expected status 302, got %d", resp.StatusCode)
 	}
-	if got := resp.Headers["location"]; got != "/followed" {
+	if got := resp.Headers.Get("location"); got != "/followed" {
 		t.Errorf("expected the Location /followed kept, got %q", got)
 	}
 	if targetHits != 0 {
@@ -875,10 +888,10 @@ func assertDecompresses(t *testing.T, encoding string) {
 	if resp.StatusCode != 200 {
 		t.Errorf("expected status 200, got %d", resp.StatusCode)
 	}
-	if got, ok := resp.Headers["content-encoding"]; ok {
+	if got := resp.Headers.Get("content-encoding"); resp.Headers.Values("content-encoding") != nil {
 		t.Errorf("expected the decoded response to drop Content-Encoding, got %q", got)
 	}
-	if got, ok := resp.Headers["content-length"]; ok {
+	if got := resp.Headers.Get("content-length"); resp.Headers.Values("content-length") != nil {
 		t.Errorf("expected the decoded response to drop Content-Length, got %q", got)
 	}
 	if !strings.Contains(resp.Body, "compressed fixture body") {
@@ -1925,10 +1938,10 @@ func TestDefaultApiClient_ADecodedBodyDropsTheContentEncodingAndContentLengthHea
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got, ok := resp.Headers["content-encoding"]; ok {
+	if got := resp.Headers.Get("content-encoding"); resp.Headers.Values("content-encoding") != nil {
 		t.Errorf("expected the decoded response to drop Content-Encoding, got %q", got)
 	}
-	if got, ok := resp.Headers["content-length"]; ok {
+	if got := resp.Headers.Get("content-length"); resp.Headers.Values("content-length") != nil {
 		t.Errorf("expected the decoded response to drop Content-Length, got %q", got)
 	}
 }
@@ -3080,8 +3093,8 @@ func TestDefaultApiClient_ResponseHeadersRepeatedOnTheWireAreReturnedWithEveryVa
 	defer func() { _ = client.Close() }()
 
 	resp, err := client.SendRequest("GET", server.URL, nil, nil)
-	if err != nil || !strings.Contains(resp.Headers["x-multi"], "first") || !strings.Contains(resp.Headers["x-multi"], "second") {
-		t.Errorf("expected both values kept, got %q %v", resp.Headers["x-multi"], err)
+	if err != nil || !strings.Contains(resp.Headers.Get("x-multi"), "first") || !strings.Contains(resp.Headers.Get("x-multi"), "second") {
+		t.Errorf("expected both values kept, got %q %v", resp.Headers.Get("x-multi"), err)
 	}
 }
 
@@ -3188,7 +3201,7 @@ func TestDefaultApiClient_ResponseHeaderNamesAreReturnedInLowerCase(t *testing.T
 	defer func() { _ = client.Close() }()
 
 	resp, err := client.SendRequest("GET", server.URL, nil, nil)
-	if err != nil || resp.Headers["x-custom-thing"] != "v" {
+	if err != nil || resp.Headers.Get("x-custom-thing") != "v" {
 		t.Errorf("expected the lower-case header name, got %v %v", resp.Headers, err)
 	}
 }
@@ -3238,7 +3251,7 @@ func TestDefaultApiClient_TheRawHTTPResponseExposesItsStatusCodeBodyAndHeadersUn
 	defer func() { _ = client.Close() }()
 
 	resp, err := client.SendRequest("GET", server.URL, nil, nil)
-	if err != nil || resp.StatusCode != 201 || resp.Body != "raw-body" || resp.Headers["x-raw"] != "yes" {
+	if err != nil || resp.StatusCode != 201 || resp.Body != "raw-body" || resp.Headers.Get("x-raw") != "yes" {
 		t.Errorf("expected the status, body and headers public, got %+v %v", resp, err)
 	}
 }
@@ -3291,7 +3304,7 @@ func TestDefaultApiClient_AResponseBodyThatIsNotDecodedKeepsItsContentLengthHead
 	defer func() { _ = client.Close() }()
 
 	resp, err := client.SendRequest("GET", server.URL, nil, nil)
-	if err != nil || resp.Headers["content-length"] != "5" {
+	if err != nil || resp.Headers.Get("content-length") != "5" {
 		t.Errorf("expected Content-Length kept, got %v %v", resp.Headers, err)
 	}
 }

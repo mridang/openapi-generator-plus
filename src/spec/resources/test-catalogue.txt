@@ -1923,6 +1923,7 @@ transport093 | A server whose certificate is signed by a CA other than the confi
 transport094 | A per-call timeout bounds the whole call, body included: a body that trickles in past the budget fails with the network timeout error within the budget.
 transport095 | With maxResponseBytes set, a buffered body larger than it fails with the response-too-large error carrying the status and the limit; with no limit the same body is returned.
 transport096 | With maxResponseBytes set, a small compressed body that inflates past it fails with the response-too-large error.
+transport097 | Keeps each Set-Cookie response line as its own value, intact, in the order received, and out of the joined response headers.
 transport800 | One client instance shared by 50 concurrent calls, each sending its own distinct header, returns every call the response to its own request: no call sees another call's request or response
 transport801 | A decoder registered in the transport options under a Content-Encoding name is advertised in Accept-Encoding after the built-in codecs and decodes a response sent with that encoding
 transport802 | A content decoder registered under a name that is not an HTTP token, or under identity, is refused with an error naming the bad name
