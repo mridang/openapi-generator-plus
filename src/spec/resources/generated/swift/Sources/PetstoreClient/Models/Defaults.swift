@@ -96,8 +96,9 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)],
     categories: [Category]? = [Category(id: 1, name: "first")],
     modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high],
-    amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = DefaultsMeasure([Int64(7)])!,
-    readings: [ReadingLevel]? = [ReadingLevel([String("high")])!]
+    amounts: [ExactDecimal]? = nil,
+    measure: DefaultsMeasure? = DefaultsMeasure([Int64(7)]).unsafelyUnwrapped,
+    readings: [ReadingLevel]? = [ReadingLevel([String("high")]).unsafelyUnwrapped]
   ) {
     self.retries = retries
     self.mode = mode
@@ -243,11 +244,11 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.measure =
       container.contains(.measure)
       ? try container.decodeIfPresent(DefaultsMeasure.self, forKey: .measure)
-      : DefaultsMeasure([Int64(7)])!
+      : DefaultsMeasure([Int64(7)]).unsafelyUnwrapped
     self.readings =
       container.contains(.readings)
       ? try container.decodeIfPresent([ReadingLevel].self, forKey: .readings)
-      : [ReadingLevel([String("high")])!]
+      : [ReadingLevel([String("high")]).unsafelyUnwrapped]
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

@@ -234,9 +234,9 @@ class BetterSwiftCodegenTest {
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel([String(\"high\")])!", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+        "ReadingLevel([String(\"high\")]).unsafelyUnwrapped", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel([Int64(7)])!", codegen.formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
+        "ReadingLevel([Int64(7)]).unsafelyUnwrapped", codegen.formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
   }
 
   @Test
