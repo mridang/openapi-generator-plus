@@ -336,6 +336,10 @@ Client client = Client.builder("https://api.example.com")
 
 The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Credentials per security scheme
 
 `Client.builder(host)` takes one optional credential per security scheme,

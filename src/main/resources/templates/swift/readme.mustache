@@ -322,6 +322,15 @@ operation with no parameters and no security requirement still has the struct,
 with only these four settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
 {{#hasClientSchemes}}
+{{#hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/securitySchemeDescriptions}}
+
+{{/hasSecuritySchemeDescriptions}}
+
 ## One credential per security scheme
 
 An API that declares several security schemes does not need one authenticator that

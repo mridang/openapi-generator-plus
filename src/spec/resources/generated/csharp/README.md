@@ -160,6 +160,10 @@ a union, and the body is decoded as the schema of the status that arrived: `200`
 first, `201` as the second. Ask the union which one it holds with its `Is...()` and
 `As...()` members.
 
+### Security schemes
+
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+
 ### Credentials from the environment
 
 `Client.FromEnvironment()` reads the host from `SWAGGER_PETSTORE_OPEN_API_3_0_HOST` and the bearer

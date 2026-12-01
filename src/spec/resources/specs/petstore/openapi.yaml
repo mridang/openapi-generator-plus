@@ -2581,6 +2581,7 @@ components:
     petStoreBearer:
       type: http
       scheme: bearer
+      description: A bearer token from the sign-in flow, sent in the Authorization header.
       bearerFormat: JWT
     serviceToken:
       type: http

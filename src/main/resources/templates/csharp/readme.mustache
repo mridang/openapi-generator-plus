@@ -167,6 +167,15 @@ a union, and the body is decoded as the schema of the status that arrived: `200`
 first, `201` as the second. Ask the union which one it holds with its `Is...()` and
 `As...()` members.
 
+{{#hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/securitySchemeDescriptions}}
+
+{{/hasSecuritySchemeDescriptions}}
+
 ### Credentials from the environment
 
 `{{clientClassName}}.FromEnvironment()` reads the host from `{{envVarPrefix}}_HOST` and the bearer
