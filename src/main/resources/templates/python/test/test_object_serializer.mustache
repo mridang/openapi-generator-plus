@@ -86,7 +86,7 @@ class TestDateTimeSubSecondPrecision:
     cross-SDK common denominator every native date-time type supports.
     """
 
-    @pytest.mark.bhv("serializationobject046")
+    @pytest.mark.bhv("serializationobject045")
     def test_date_time_serialization_preserves_sub_second_precision(self) -> None:
         from {{packageName}}.models.photo_metadata import PhotoMetadata
 
@@ -958,7 +958,7 @@ class TestToPathValue:
     def test_returns_empty_string_for_nil_for_a_path_value(self) -> None:
         assert ObjectSerializer.to_path_value(None) == ''
 
-    @pytest.mark.bhv("serializationobject141")
+    @pytest.mark.bhv("serializationobject139")
     def test_returns_the_string_for_a_string_value_for_a_path_value(self) -> None:
         assert ObjectSerializer.to_path_value('hello') == 'hello'
 
@@ -966,7 +966,7 @@ class TestToPathValue:
     def test_converts_integer_to_string_for_a_path_value(self) -> None:
         assert ObjectSerializer.to_path_value(42) == '42'
 
-    @pytest.mark.bhv("serializationobject043")
+    @pytest.mark.bhv("serializationobject041")
     def test_converts_true_to_the_text_true_for_a_path_value(self) -> None:
         assert ObjectSerializer.to_path_value(True) == 'true'
 
@@ -984,7 +984,7 @@ class TestToQueryValue:
     def test_returns_the_string_for_a_string_value_for_a_query_value(self) -> None:
         assert ObjectSerializer.to_query_value('hello') == 'hello'
 
-    @pytest.mark.bhv("serializationobject037")
+    @pytest.mark.bhv("serializationobject036")
     def test_converts_integer_to_string_for_a_query_value(self) -> None:
         assert ObjectSerializer.to_query_value(42) == '42'
 
@@ -992,7 +992,7 @@ class TestToQueryValue:
     def test_converts_true_to_the_text_true_for_a_query_value(self) -> None:
         assert ObjectSerializer.to_query_value(True) == 'true'
 
-    @pytest.mark.bhv("serializationobject034")
+    @pytest.mark.bhv("serializationobject033")
     def test_converts_false_to_the_text_false_for_a_query_value(self) -> None:
         assert ObjectSerializer.to_query_value(False) == 'false'
 
@@ -1042,15 +1042,15 @@ class TestToQueryValue:
 
 
 class TestToHeaderValue:
-    @pytest.mark.bhv("serializationobject131")
+    @pytest.mark.bhv("serializationobject130")
     def test_returns_empty_string_for_nil_for_a_header_value(self) -> None:
         assert ObjectSerializer.to_header_value(None) == ''
 
-    @pytest.mark.bhv("serializationobject142")
+    @pytest.mark.bhv("serializationobject139")
     def test_returns_the_string_for_a_string_value_for_a_header_value(self) -> None:
         assert ObjectSerializer.to_header_value('hello') == 'hello'
 
-    @pytest.mark.bhv("serializationobject038")
+    @pytest.mark.bhv("serializationobject036")
     def test_converts_integer_to_string_for_a_header_value(self) -> None:
         assert ObjectSerializer.to_header_value(42) == '42'
 
@@ -1064,37 +1064,37 @@ class TestToHeaderValue:
 
 
 class TestToFormValue:
-    @pytest.mark.bhv("serializationobject132")
+    @pytest.mark.bhv("serializationobject130")
     def test_returns_empty_string_for_nil_for_a_form_value(self) -> None:
         assert ObjectSerializer.to_form_value(None) == ''
 
-    @pytest.mark.bhv("serializationobject140")
+    @pytest.mark.bhv("serializationobject139")
     def test_returns_the_string_for_a_string_value_for_a_form_value(self) -> None:
         assert ObjectSerializer.to_form_value('hello') == 'hello'
 
-    @pytest.mark.bhv("serializationobject039")
+    @pytest.mark.bhv("serializationobject036")
     def test_converts_integer_to_string_for_a_form_value(self) -> None:
         assert ObjectSerializer.to_form_value(42) == '42'
 
-    @pytest.mark.bhv("serializationobject042")
+    @pytest.mark.bhv("serializationobject041")
     def test_converts_true_to_the_text_true_for_a_form_value(self) -> None:
         assert ObjectSerializer.to_form_value(True) == 'true'
 
-    @pytest.mark.bhv("serializationobject035")
+    @pytest.mark.bhv("serializationobject033")
     def test_converts_false_to_the_text_false_for_a_form_value(self) -> None:
         assert ObjectSerializer.to_form_value(False) == 'false'
 
 
 class TestToCookieValue:
-    @pytest.mark.bhv("serializationobject133")
+    @pytest.mark.bhv("serializationobject130")
     def test_returns_empty_string_for_nil_for_a_cookie_value(self) -> None:
         assert ObjectSerializer.to_cookie_value(None) == ''
 
-    @pytest.mark.bhv("serializationobject143")
+    @pytest.mark.bhv("serializationobject139")
     def test_returns_the_string_for_a_string_value_for_a_cookie_value(self) -> None:
         assert ObjectSerializer.to_cookie_value('hello') == 'hello'
 
-    @pytest.mark.bhv("serializationobject040")
+    @pytest.mark.bhv("serializationobject036")
     def test_converts_integer_to_string_for_a_cookie_value(self) -> None:
         assert ObjectSerializer.to_cookie_value(42) == '42'
 

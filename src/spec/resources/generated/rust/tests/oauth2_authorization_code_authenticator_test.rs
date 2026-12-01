@@ -450,7 +450,7 @@ async fn authorize_url_with_existing_query_string_uses_amp_separator() {
 }
 
 #[test]
-/* bhv: authoauthtwoauthcode019 */
+/* bhv: authbasic006 */
 fn redacts_secret() {
     let auth = create_authenticator();
     let debug = format!("{:?}", auth);

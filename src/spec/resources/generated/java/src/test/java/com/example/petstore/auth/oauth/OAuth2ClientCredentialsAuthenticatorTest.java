@@ -289,7 +289,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoclientcred004")
+  @Tag("authoauthtwoauthcode014")
   @DisplayName("get host returns configured host")
   void getHostReturnsConfiguredHost() {
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -389,7 +389,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
    * absent and a {@code ***} redaction marker present.
    */
   @Test
-  @Tag("authoauthtwoclientcred014")
+  @Tag("authoauthtwoauthcode025")
   @DisplayName("the redacted repr shows the non secret fields")
   void theRedactedReprShowsTheNonSecretFields() {
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();
@@ -401,7 +401,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   }
 
   @Test
-  @Tag("authoauthtwoclientcred007")
+  @Tag("authbasic006")
   @DisplayName("redacts secret")
   void redactsSecret() {
     OAuth2ClientCredentialsAuthenticator auth = createAuthenticator();

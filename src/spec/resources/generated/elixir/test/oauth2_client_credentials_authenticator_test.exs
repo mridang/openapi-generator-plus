@@ -340,7 +340,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
       assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/token"
     end
 
-    @tag bhv: "authoauthtwoclientcred004"
+    @tag bhv: "authoauthtwoauthcode014"
     test "get host returns configured host" do
       auth = create_authenticator()
 
@@ -556,7 +556,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
                "Bearer tok2"
     end
 
-    @tag bhv: "authoauthtwoclientcred007"
+    @tag bhv: "authbasic006"
     test "redacts secret" do
       auth = create_authenticator()
 
@@ -564,7 +564,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
       assert inspect(auth) =~ ~s(client_secret: "***")
     end
 
-    @tag bhv: "authoauthtwoclientcred014"
+    @tag bhv: "authoauthtwoauthcode025"
     test "the redacted repr shows the non secret fields" do
       shown = create_authenticator() |> inspect()
 

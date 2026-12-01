@@ -678,7 +678,7 @@ void main() {
 
     test(
       'the typed error body accessor returns null without a response body',
-      tags: ['errors030'],
+      tags: ['errors015'],
       () {
         final err = ApiException.fromResponse(500, const {}, null);
 

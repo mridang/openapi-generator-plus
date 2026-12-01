@@ -64,7 +64,7 @@ test('returns empty string for nil for a path value', function (): void {
 
 test('returns the string for a string value for a path value', function (): void {
     expect(ObjectSerializer::toPathValue('hello'))->toBe('hello');
-})->group('serializationobject141');
+})->group('serializationobject139');
 
 test('converts integer to string for a path value', function (): void {
     expect(ObjectSerializer::toPathValue(42))->toBe('42');
@@ -72,11 +72,11 @@ test('converts integer to string for a path value', function (): void {
 
 test('converts true to the text true for a path value', function (): void {
     expect(ObjectSerializer::toPathValue(true))->toBe('true');
-})->group('serializationobject043');
+})->group('serializationobject041');
 
 test('converts false to the text false for a path value', function (): void {
     expect(ObjectSerializer::toPathValue(false))->toBe('false');
-})->group('serializationobject035');
+})->group('serializationobject033');
 
 // -- toQueryValue --
 
@@ -90,7 +90,7 @@ test('returns the string for a string value for a query value', function (): voi
 
 test('converts integer to string for a query value', function (): void {
     expect(ObjectSerializer::toQueryValue(42))->toBe('42');
-})->group('serializationobject037');
+})->group('serializationobject036');
 
 test('converts true to the text true for a query value', function (): void {
     expect(ObjectSerializer::toQueryValue(true))->toBe('true');
@@ -272,15 +272,15 @@ test('a header value for a list of strings is joined with commas', function (): 
 
 test('returns empty string for nil for a header value', function (): void {
     expect(ObjectSerializer::toHeaderValue(null))->toBe('');
-})->group('serializationobject131');
+})->group('serializationobject130');
 
 test('returns the string for a string value for a header value', function (): void {
     expect(ObjectSerializer::toHeaderValue('hello'))->toBe('hello');
-})->group('serializationobject142');
+})->group('serializationobject139');
 
 test('converts integer to string for a header value', function (): void {
     expect(ObjectSerializer::toHeaderValue(42))->toBe('42');
-})->group('serializationobject038');
+})->group('serializationobject036');
 
 test('joins array with comma', function (): void {
     expect(ObjectSerializer::toHeaderValue(['a', 'b', 'c']))->toBe('a,b,c');
@@ -290,37 +290,37 @@ test('joins array with comma', function (): void {
 
 test('returns empty string for nil for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(null))->toBe('');
-})->group('serializationobject132');
+})->group('serializationobject130');
 
 test('returns the string for a string value for a form value', function (): void {
     expect(ObjectSerializer::toFormValue('hello'))->toBe('hello');
-})->group('serializationobject140');
+})->group('serializationobject139');
 
 test('converts integer to string for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(42))->toBe('42');
-})->group('serializationobject039');
+})->group('serializationobject036');
 
 test('converts true to the text true for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(true))->toBe('true');
-})->group('serializationobject042');
+})->group('serializationobject041');
 
 test('converts false to the text false for a form value', function (): void {
     expect(ObjectSerializer::toFormValue(false))->toBe('false');
-})->group('serializationobject034');
+})->group('serializationobject033');
 
 // -- toCookieValue --
 
 test('returns empty string for nil for a cookie value', function (): void {
     expect(ObjectSerializer::toCookieValue(null))->toBe('');
-})->group('serializationobject133');
+})->group('serializationobject130');
 
 test('returns the string for a string value for a cookie value', function (): void {
     expect(ObjectSerializer::toCookieValue('hello'))->toBe('hello');
-})->group('serializationobject143');
+})->group('serializationobject139');
 
 test('converts integer to string for a cookie value', function (): void {
     expect(ObjectSerializer::toCookieValue(42))->toBe('42');
-})->group('serializationobject040');
+})->group('serializationobject036');
 
 // -- stringify --
 
@@ -418,7 +418,7 @@ test('date time serialization preserves sub second precision', function (): void
 
     $parsed = new \DateTimeImmutable($serialized);
     expect($parsed->format('U.v'))->toBe($original->format('U.v'));
-})->group('serializationobject046');
+})->group('serializationobject045');
 
 test('subseconds are preserved in a serialized datetime', function (): void {
     $result = ObjectSerializer::stringify(new \DateTimeImmutable('2024-01-01T12:30:45.123+00:00'));

@@ -488,7 +488,7 @@ class ClientTest {
     }
 
     @Test
-    @Tag("lifecycle014")
+    @Tag("authbearer010")
     @DisplayName("a client built without a token reads it from the environment")
     fun withTokenReadsTheTokenFromTheEnvironment() {
         var authorization: String? = null

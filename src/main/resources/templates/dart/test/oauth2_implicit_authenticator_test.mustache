@@ -39,7 +39,7 @@ void main() {
       expect(url, contains('scope=read%20write'));
     });
 
-    test('omits an empty state from the authorization url', tags: ['authoauthtwoimplicit009'], () {
+    test('omits an empty state from the authorization url', tags: ['authoauthtwoauthcode018'], () {
       final auth = _createAuthenticator();
 
       final url = auth.buildAuthorizationUrl('');
@@ -47,7 +47,7 @@ void main() {
       expect(url, isNot(contains('state=')));
     });
 
-    test('builds authorization url with state', tags: ['authoauthtwoimplicit005'], () {
+    test('builds authorization url with state', tags: ['authoauthtwoauthcode007'], () {
       final auth = _createAuthenticator();
 
       final url = auth.buildAuthorizationUrl('my-state');
@@ -113,13 +113,13 @@ void main() {
       expect(error.toString(), isNot(contains('tok-')));
     });
 
-    test('get host returns configured host', tags: ['authoauthtwoimplicit008'], () {
+    test('get host returns configured host', tags: ['authoauthtwoauthcode014'], () {
       final auth = _createAuthenticator();
 
       expect(auth.host(), equals('https://api.example.com'));
     });
 
-    test('redacts secret', tags: ['authoauthtwoimplicit010'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
       auth.setAccessToken('implicit-tok');
 
@@ -164,13 +164,13 @@ void main() {
       );
     });
 
-    test('the implicit authorization URL percent encodes reserved punctuation and keeps tilde', tags: ['authoauthtwoimplicit001'], () {
+    test('the implicit authorization URL percent encodes reserved punctuation and keeps tilde', tags: ['authoauthtwoauthcode004'], () {
       final url = _createAuthenticator().buildAuthorizationUrl("a~b*c!d'e(f)");
 
       expect(url, endsWith('&state=a~b%2Ac%21d%27e%28f%29'));
     });
 
-    test('the redacted repr shows the non secret fields', tags: ['authoauthtwoimplicit011'], () {
+    test('the redacted repr shows the non secret fields', tags: ['authoauthtwoauthcode025'], () {
       final auth = _createAuthenticator();
       auth.setAccessToken('implicit-tok');
 

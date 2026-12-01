@@ -717,7 +717,7 @@ describe("SchemeAuthenticators", () => {
     }
   });
 
-  // bhv: authoauthtwopassword012
+  // bhv: authoauthtwoauthcode020
   it("the password scheme wrapper sends the spec scopes and urls", async () => {
     for (const [, cls] of schemeWrappers.filter(
       ([, , base]) => base.name === "OAuth2PasswordAuthenticator",

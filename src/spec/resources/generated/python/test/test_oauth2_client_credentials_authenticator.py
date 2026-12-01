@@ -156,7 +156,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
         call_args = api_client.requests[-1]
         assert call_args.url == "https://auth.example.com/token"
 
-    @pytest.mark.bhv("authoauthtwoclientcred004")
+    @pytest.mark.bhv("authoauthtwoauthcode014")
     def test_get_host_returns_configured_host(self) -> None:
         auth = _create_authenticator()
 
@@ -247,7 +247,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
         decoded = base64.b64decode(auth_header[len("Basic ") :]).decode("utf-8")
         assert decoded == "id%2Bwith%2Fspecial:secret%26with%3Dstuff"
 
-    @pytest.mark.bhv("authoauthtwoclientcred007")
+    @pytest.mark.bhv("authbasic006")
     def test_redacts_secret(self) -> None:
         """The repr masks the client_secret as ``***`` and never leaks it."""
         auth = _create_authenticator()
@@ -436,7 +436,7 @@ class TestMachineAuthWrapper:
 
 
 class TestClientCredentialsRedactedRepr:
-    @pytest.mark.bhv("authoauthtwoclientcred014")
+    @pytest.mark.bhv("authoauthtwoauthcode025")
     def test_the_redacted_repr_shows_the_non_secret_fields(self) -> None:
         assert repr(_create_authenticator()) == (
             "OAuth2ClientCredentialsAuthenticator(host='https://api.example.com', "

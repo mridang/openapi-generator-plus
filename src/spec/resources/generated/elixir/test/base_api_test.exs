@@ -2138,7 +2138,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
   # F840: RFC 6265 cookie values go out raw when every character is a legal
   # cookie-octet; anything else fails on the client, before a request is sent.
-  @tag bhv: "langelixir029"
+  @tag bhv: "misc192"
   test "an auth cookie of legal cookie octets is sent unchanged", %{state: state} do
     for good <- ["a=b==", "%41%2F", "x/y+z", "A.B-C_D"] do
       auth = %TestAuthenticator{
@@ -3890,7 +3890,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert PetstoreClient.Errors.ApiError.typed_error_body(err, "Category") == nil
   end
 
-  @tag bhv: "errors030"
+  @tag bhv: "errors015"
   test "get Typed Error Body returns null when there is no response body" do
     err = PetstoreClient.Errors.ApiError.from_response(500, %{}, nil)
 

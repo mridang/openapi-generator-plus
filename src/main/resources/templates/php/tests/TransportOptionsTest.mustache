@@ -134,7 +134,7 @@ test('builder sets all fields', function (): void {
     expect($opts->userAgent)->toBe('TestAgent/1.0');
     expect($opts->defaultHeaders)->toBe(['X-Custom' => 'value']);
     expect($opts->injectRequestId)->toBeTrue();
-})->group('options017');
+})->group('config010');
 
 test('follow Redirects defaults to true with null max Redirects', function (): void {
     $opts = TransportOptions::builder()
@@ -245,7 +245,7 @@ test('builder produces independent instances', function (): void {
 
     expect($second->verifySsl)->toBe($first->verifySsl);
     expect($second)->not->toBe($first);
-})->group('options016');
+})->group('config006');
 
 // TimeoutConfigTests
 

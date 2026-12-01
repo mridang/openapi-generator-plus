@@ -193,7 +193,7 @@ test('a client built without a token reads it from the environment', function ()
         $auth = new PetStoreBearerAuthenticator('https://api.example.com');
         expect($auth->getAuthHeaders()['Authorization'])->toBe('Bearer from-environment');
     });
-})->group('lifecycle014');
+})->group('authbearer010');
 
 test('a client built without a host or token takes each from the environment when not passed', function (): void {
     withBearerTokenEnvironment('from-env', function (): void {

@@ -113,7 +113,7 @@ OpenIdConnectAuthenticator _createAuthenticator() {
 
 void main() {
   group('OpenIdConnectAuthenticator', () {
-    test('omits an empty state from the authorization url', tags: ['authoidc018'], () async {
+    test('omits an empty state from the authorization url', tags: ['authoauthtwoauthcode018'], () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"authorization_endpoint":"https://auth.example.com/authorize",'
@@ -206,7 +206,7 @@ void main() {
       expect(client.lastBody!, contains('code=oidc-code'));
     });
 
-    test('the synchronous header accessor raises instead of returning no credentials', tags: ['langdart076'], () {
+    test('the synchronous header accessor raises instead of returning no credentials', tags: ['langdart059'], () {
       expect(
         () => _createAuthenticator().authHeaders(),
         throwsA(isA<StateError>().having((e) => e.message, 'message',
@@ -400,7 +400,7 @@ void main() {
       );
     });
 
-    test('throws when no api client injected', tags: ['authoidc028'], () {
+    test('throws when no api client injected', tags: ['authoauthtwotokenmgr030'], () {
       final auth = _createAuthenticator();
 
       expect(
@@ -409,7 +409,7 @@ void main() {
       );
     });
 
-    test('get host returns configured host', tags: ['authoidc014'], () {
+    test('get host returns configured host', tags: ['authoauthtwoauthcode014'], () {
       final auth = _createAuthenticator();
 
       expect(auth.host(), equals('https://api.example.com'));
@@ -503,7 +503,7 @@ void main() {
       expect(client.getCount, equals(1));
     });
 
-    test('redacts secret', tags: ['authoidc019'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));
@@ -711,7 +711,7 @@ void main() {
       expect(headers['Authorization'], equals('Bearer oidc-tok'));
     });
 
-    test('the redacted repr shows the non secret fields', tags: ['authoidc023'], () {
+    test('the redacted repr shows the non secret fields', tags: ['authoauthtwoauthcode025'], () {
       expect(
         _createAuthenticator().toString(),
         equals(

@@ -305,7 +305,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         }
     }
 
-    // bhv: lifecycle014
+    // bhv: authbearer010
     @Test("a client built without a token reads it from the environment")
     func testAClientBuiltWithoutATokenReadsItFromTheEnvironment() async throws {
         let client = try environmentClient(environment: [

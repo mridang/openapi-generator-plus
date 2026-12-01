@@ -229,7 +229,7 @@ func TestTransportOptions_InjectRequestIdDefaultsToFalse(t *testing.T) {
 	}
 }
 
-// bhv: options017
+// bhv: config010
 func TestTransportOptions_BuilderSetsAllFields(t *testing.T) {
 	t.Parallel()
 	customAgent := "CustomAgent/2.0"
@@ -457,7 +457,7 @@ func TestTransportOptions_ModifyingSourceMapDoesNotAffectBuiltOptions(t *testing
 	}
 }
 
-// bhv: options016
+// bhv: config006
 func TestTransportOptions_BuilderProducesIndependentInstances(t *testing.T) {
 	t.Parallel()
 	builder := petstore.NewTransportOptionsBuilder().VerifySsl(false)

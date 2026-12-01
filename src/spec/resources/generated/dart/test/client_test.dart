@@ -413,7 +413,7 @@ void main() {
 
     test(
       'a client built without a token reads it from the environment',
-      tags: ['lifecycle014'],
+      tags: ['authbearer010'],
       () {
         final fromEnvironment = Platform
             .environment[BearerAuthenticator.defaultEnvironmentVariable];

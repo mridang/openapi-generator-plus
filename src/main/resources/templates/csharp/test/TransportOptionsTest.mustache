@@ -154,7 +154,7 @@ public class TransportOptionsTest
     }
 
     [Fact(DisplayName = "builder sets all fields")]
-    [Trait("bhv", "options017")]
+    [Trait("bhv", "config010")]
     public void BuilderSetsAllFields()
     {
         var opts = TransportOptions.Builder()
@@ -422,7 +422,7 @@ public class TransportOptionsTest
     }
 
     [Fact(DisplayName = "builder produces independent instances")]
-    [Trait("bhv", "options016")]
+    [Trait("bhv", "config006")]
     public void BuilderProducesIndependentInstances()
     {
         var builder = TransportOptions.Builder().VerifySsl(false);

@@ -73,7 +73,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       refute String.contains?(url, "scope=read+write")
     end
 
-    @tag bhv: "authoauthtwoimplicit005"
+    @tag bhv: "authoauthtwoauthcode007"
     test "builds authorization url with state" do
       auth = create_authenticator()
 
@@ -97,7 +97,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
                "https://auth.example.com/authorize?response_type=token&client_id=my-client-id&scope=read%20write&state=s"
     end
 
-    @tag bhv: "authoauthtwoimplicit009"
+    @tag bhv: "authoauthtwoauthcode018"
     test "omits an empty state from the authorization url" do
       auth = create_authenticator()
 
@@ -172,7 +172,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert headers["Authorization"] == "Bearer tok\tX"
     end
 
-    @tag bhv: "authoauthtwoimplicit001"
+    @tag bhv: "authoauthtwoauthcode004"
     test "the implicit authorization URL percent encodes reserved punctuation and keeps tilde" do
       auth =
         PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.new(
@@ -193,7 +193,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert String.contains?(url, "state=s%20t%27a%21te")
     end
 
-    @tag bhv: "authoauthtwoimplicit008"
+    @tag bhv: "authoauthtwoauthcode014"
     test "get host returns configured host" do
       auth = create_authenticator()
 
@@ -201,7 +201,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
                "https://api.example.com"
     end
 
-    @tag bhv: "authoauthtwoimplicit010"
+    @tag bhv: "authbasic006"
     test "redacts secret" do
       auth = create_authenticator()
 
@@ -215,7 +215,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert inspect(auth) =~ ~s(access_token: "***")
     end
 
-    @tag bhv: "authoauthtwoimplicit011"
+    @tag bhv: "authoauthtwoauthcode025"
     test "the redacted repr shows the non secret fields" do
       shown = create_authenticator() |> inspect()
 

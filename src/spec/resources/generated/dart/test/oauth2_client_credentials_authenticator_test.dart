@@ -197,7 +197,7 @@ void main() {
 
     test(
       'get host returns configured host',
-      tags: ['authoauthtwoclientcred004'],
+      tags: ['authoauthtwoauthcode014'],
       () {
         final auth = _createAuthenticator();
 
@@ -314,7 +314,7 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authoauthtwoclientcred007'], () {
+    test('redacts secret', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));
@@ -467,7 +467,7 @@ void main() {
 
     test(
       'the redacted repr shows the non secret fields',
-      tags: ['authoauthtwoclientcred014'],
+      tags: ['authoauthtwoauthcode025'],
       () {
         expect(
           _createAuthenticator().toString(),

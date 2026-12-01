@@ -143,7 +143,7 @@ async fn sends_username_and_password() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-/* bhv: authoauthtwopassword013 */
+/* bhv: authoauthtwoclientcred011 */
 async fn sends_client_id_and_secret() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
@@ -159,7 +159,7 @@ async fn sends_client_id_and_secret() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-/* bhv: authoauthtwopassword011 */
+/* bhv: authoauthtwoclientcred008 */
 async fn returns_authorization_bearer_header() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok-pwd","expires_in":3600}"#, 200);
@@ -196,14 +196,14 @@ async fn uses_refresh_token_on_subsequent_calls() {
 }
 
 #[test]
-/* bhv: authoauthtwopassword003 */
+/* bhv: authoauthtwoauthcode014 */
 fn get_host_returns_configured_host() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
 
 #[tokio::test(flavor = "multi_thread")]
-/* bhv: authoauthtwopassword002 */
+/* bhv: authoauthtwoclientcred002 */
 async fn basic_auth_url_encodes_client_id_and_secret() {
     // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
     // client_id and client_secret MUST be application/x-www-form-
@@ -241,7 +241,7 @@ async fn basic_auth_url_encodes_client_id_and_secret() {
 }
 
 #[test]
-/* bhv: authoauthtwopassword007 */
+/* bhv: authbasic006 */
 fn redacts_secret() {
     let auth = create_authenticator();
     let debug = format!("{:?}", auth);
@@ -251,7 +251,7 @@ fn redacts_secret() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-/* bhv: authoauthtwopassword012 */
+/* bhv: authoauthtwoauthcode020 */
 async fn the_password_scheme_wrapper_sends_the_spec_scopes_and_urls() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
@@ -395,7 +395,7 @@ async fn the_password_wrapper_sends_the_first_grant_to_the_token_url_and_refresh
 /// The Basic client-auth header keeps `-._~` literal and percent-encodes
 /// everything else, including `*`, `!`, `'`, `(` and `)`.
 #[tokio::test(flavor = "multi_thread")]
-/* bhv: authoauthtwopassword001 */
+/* bhv: authoauthtwoclientcred001 */
 async fn basic_auth_keeps_the_unreserved_tilde_literal_and_percent_encodes_reserved_punctuation() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"at","expires_in":3600}"#, 200);
@@ -442,7 +442,7 @@ async fn sends_scopes_with_spaces_as_plus_in_the_token_body() {
 
 /// The redacted representation shows every non-secret field.
 #[test]
-/* bhv: authoauthtwopassword018 */
+/* bhv: authoauthtwoauthcode025 */
 fn the_redacted_repr_shows_the_non_secret_fields() {
     let auth = create_authenticator();
     assert_eq!(
@@ -648,7 +648,7 @@ async fn invalidate_access_token_keeps_the_refresh_token_and_refreshes_with_it()
 /// The token request keeps ~ literal and percent-encodes * ! ' ( ) in the
 /// username and password.
 #[tokio::test(flavor = "multi_thread")]
-/* bhv: authoauthtwopassword005 */
+/* bhv: authoauthtwoclientcred006 */
 async fn the_password_token_body_keeps_tilde_literal_and_percent_encodes_reserved_punctuation() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);

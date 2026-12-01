@@ -239,7 +239,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(DisplayName = "returns the string for a string value for a path value")]
-        [Trait("bhv", "serializationobject141")]
+        [Trait("bhv", "serializationobject139")]
         public void ReturnsTheStringForAStringValueForAPathValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToPathValue("hello"));
@@ -253,7 +253,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(DisplayName = "converts true to the text true for a path value")]
-        [Trait("bhv", "serializationobject043")]
+        [Trait("bhv", "serializationobject041")]
         public void ConvertsTrueToTheTextTrueForAPathValue()
         {
             Assert.Equal("true", ObjectSerializer.ToPathValue(true));
@@ -291,7 +291,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(DisplayName = "converts integer to string for a query value")]
-        [Trait("bhv", "serializationobject037")]
+        [Trait("bhv", "serializationobject036")]
         public void ConvertsIntegerToStringForAQueryValue()
         {
             Assert.Equal("42", ObjectSerializer.ToQueryValue(42, null));
@@ -305,7 +305,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(DisplayName = "converts false to the text false for a query value")]
-        [Trait("bhv", "serializationobject034")]
+        [Trait("bhv", "serializationobject033")]
         public void ConvertsFalseToTheTextFalseForAQueryValue()
         {
             Assert.Equal("false", ObjectSerializer.ToQueryValue(false, null));
@@ -423,21 +423,21 @@ public static class ObjectSerializerTest
     public class ToHeaderValueTests
     {
         [Fact(DisplayName = "returns empty string for nil for a header value")]
-        [Trait("bhv", "serializationobject131")]
+        [Trait("bhv", "serializationobject130")]
         public void ReturnsEmptyStringForNilForAHeaderValue()
         {
             Assert.Equal("", ObjectSerializer.ToHeaderValue(null));
         }
 
         [Fact(DisplayName = "returns the string for a string value for a header value")]
-        [Trait("bhv", "serializationobject142")]
+        [Trait("bhv", "serializationobject139")]
         public void ReturnsTheStringForAStringValueForAHeaderValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToHeaderValue("hello"));
         }
 
         [Fact(DisplayName = "converts integer to string for a header value")]
-        [Trait("bhv", "serializationobject038")]
+        [Trait("bhv", "serializationobject036")]
         public void ConvertsIntegerToStringForAHeaderValue()
         {
             Assert.Equal("42", ObjectSerializer.ToHeaderValue(42));
@@ -472,7 +472,7 @@ public static class ObjectSerializerTest
     public class ToFormValueTests
     {
         [Fact(DisplayName = "returns empty string for nil for a form value")]
-        [Trait("bhv", "serializationobject132")]
+        [Trait("bhv", "serializationobject130")]
         public void ReturnsEmptyStringForNilForAFormValue()
         {
             Assert.Equal("", ObjectSerializer.ToFormValue(null));
@@ -486,28 +486,28 @@ public static class ObjectSerializerTest
         }
 
         [Fact(DisplayName = "returns the string for a string value for a form value")]
-        [Trait("bhv", "serializationobject140")]
+        [Trait("bhv", "serializationobject139")]
         public void ReturnsTheStringForAStringValueForAFormValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToFormValue("hello"));
         }
 
         [Fact(DisplayName = "converts integer to string for a form value")]
-        [Trait("bhv", "serializationobject039")]
+        [Trait("bhv", "serializationobject036")]
         public void ConvertsIntegerToStringForAFormValue()
         {
             Assert.Equal("42", ObjectSerializer.ToFormValue(42));
         }
 
         [Fact(DisplayName = "converts true to the text true for a form value")]
-        [Trait("bhv", "serializationobject042")]
+        [Trait("bhv", "serializationobject041")]
         public void ConvertsTrueToTheTextTrueForAFormValue()
         {
             Assert.Equal("true", ObjectSerializer.ToFormValue(true));
         }
 
         [Fact(DisplayName = "converts false to the text false for a form value")]
-        [Trait("bhv", "serializationobject035")]
+        [Trait("bhv", "serializationobject033")]
         public void ConvertsFalseToTheTextFalseForAFormValue()
         {
             Assert.Equal("false", ObjectSerializer.ToFormValue(false));
@@ -529,21 +529,21 @@ public static class ObjectSerializerTest
     public class ToCookieValueTests
     {
         [Fact(DisplayName = "returns empty string for nil for a cookie value")]
-        [Trait("bhv", "serializationobject133")]
+        [Trait("bhv", "serializationobject130")]
         public void ReturnsEmptyStringForNilForACookieValue()
         {
             Assert.Equal("", ObjectSerializer.ToCookieValue(null));
         }
 
         [Fact(DisplayName = "returns the string for a string value for a cookie value")]
-        [Trait("bhv", "serializationobject143")]
+        [Trait("bhv", "serializationobject139")]
         public void ReturnsTheStringForAStringValueForACookieValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToCookieValue("hello"));
         }
 
         [Fact(DisplayName = "converts integer to string for a cookie value")]
-        [Trait("bhv", "serializationobject040")]
+        [Trait("bhv", "serializationobject036")]
         public void ConvertsIntegerToStringForACookieValue()
         {
             Assert.Equal("42", ObjectSerializer.ToCookieValue(42));
@@ -647,7 +647,7 @@ public static class ObjectSerializerTest
          * Milliseconds (3 digits) are the cross-SDK common denominator every
          * native date-time type supports. */
         [Fact(DisplayName = "date time serialization preserves sub second precision")]
-        [Trait("bhv", "serializationobject046")]
+        [Trait("bhv", "serializationobject045")]
         public void DateTimeSerializationPreservesSubSecondPrecision()
         {
             var serializer = new ObjectSerializer();

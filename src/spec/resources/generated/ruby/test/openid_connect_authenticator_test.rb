@@ -170,7 +170,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     end
   end
 
-  # bhv: authoidc018
+  # bhv: authoauthtwoauthcode018
   it 'omits an empty state from the authorization url' do
     client = FakeOidcClient.new([discovery_response])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
@@ -244,7 +244,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(headers['Authorization']).must_equal 'Bearer oidc_tok'
   end
 
-  # bhv: authoidc028
+  # bhv: authoauthtwotokenmgr030
   it 'throws when no api client injected' do
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -261,7 +261,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err).must_be_instance_of RuntimeError
   end
 
-  # bhv: authoidc014
+  # bhv: authoauthtwoauthcode014
   it 'get host returns configured host' do
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -456,7 +456,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.request_path).must_equal '/.well-known/openid-configuration'
   end
 
-  # bhv: authoidc019
+  # bhv: authbasic006
   it 'redacts secret' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret. The overridden
@@ -697,7 +697,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(client.discovery_count).must_equal 1
   end
 
-  # bhv: authoidc023
+  # bhv: authoauthtwoauthcode025
   it 'the redacted repr shows the non secret fields' do
     auth = oidc_authenticator(FakeOidcClient.new([discovery_response]))
 

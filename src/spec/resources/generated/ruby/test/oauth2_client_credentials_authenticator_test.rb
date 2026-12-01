@@ -133,7 +133,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     _(client.last_url).must_equal 'https://auth.example.com/token'
   end
 
-  # bhv: authoauthtwoclientcred004
+  # bhv: authoauthtwoauthcode014
   it 'get host returns configured host' do
     _(auth.host).must_equal 'https://api.example.com'
   end
@@ -252,7 +252,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     _(decoded).must_equal 'id%2Bwith%2Fspecial:secret%26with%3Dstuff'
   end
 
-  # bhv: authoauthtwoclientcred007
+  # bhv: authbasic006
   it 'redacts secret' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret. The overridden
@@ -317,7 +317,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     _(body_client.last_body).must_include 'client_secret=secret~%2A%21%27%28%29'
   end
 
-  # bhv: authoauthtwoclientcred014
+  # bhv: authoauthtwoauthcode025
   it 'the redacted repr shows the non secret fields' do
     secret_auth = Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(
       'https://api.example.com', 'my_client_id', 'leaky_client_secret', 'https://auth.example.com/token', %w[read write]

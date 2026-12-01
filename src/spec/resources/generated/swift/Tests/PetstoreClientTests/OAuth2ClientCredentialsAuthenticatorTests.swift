@@ -302,7 +302,7 @@ import Testing
     #expect(bodyString.split(separator: "&").contains("client_secret=sec+ret~%2A%21%27%28%29"))
   }
 
-  // bhv: authoauthtwoclientcred004
+  // bhv: authoauthtwoauthcode014
   @Test("get host returns configured host")
   func testGetHostReturnsConfiguredHost() {
     let auth = createAuthenticator()
@@ -410,7 +410,7 @@ import Testing
     #expect(decoded == "id%2Bwith%2Fspecial:secret%26with%3Dstuff")
   }
 
-  // bhv: authoauthtwoclientcred007
+  // bhv: authbasic006
   @Test("redacts secret")
   func testRedactsSecret() async {
     let auth = createAuthenticator()
@@ -446,7 +446,7 @@ import Testing
     )
   }
 
-  // bhv: authoauthtwoclientcred014
+  // bhv: authoauthtwoauthcode025
   @Test("the redacted repr shows the non secret fields")
   func testTheRedactedReprShowsTheNonSecretFields() throws {
     let auth = OAuth2ClientCredentialsAuthenticator(

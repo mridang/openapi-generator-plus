@@ -788,7 +788,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "a generated SDK ships a quickstart example that builds a client and calls one operation"
     )]
-    [Trait("bhv", "langcsharp075")]
+    [Trait("bhv", "langswift086")]
     public void AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
     {
         var quickstart = Quickstart();
@@ -808,7 +808,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential"
     )]
-    [Trait("bhv", "langcsharp076")]
+    [Trait("bhv", "langswift087")]
     public void TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
     {
         var quickstart = Quickstart();
@@ -835,7 +835,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "the README usage fence and the quickstart hold the same statements line for line"
     )]
-    [Trait("bhv", "langcsharp077")]
+    [Trait("bhv", "langswift088")]
     public void TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
     {
         /* The quickstart is formatted by CSharpier and the README is not, so the
@@ -869,7 +869,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "every fence in the README and SKILLS tagged with the SDK language declares its kind"
     )]
-    [Trait("bhv", "langcsharp078")]
+    [Trait("bhv", "langswift089")]
     public void EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
@@ -882,7 +882,7 @@ public class MetadataTest
     }
 
     [Fact(DisplayName = "no fence tagged with the SDK language holds a placeholder line")]
-    [Trait("bhv", "langcsharp079")]
+    [Trait("bhv", "langswift090")]
     public void NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
@@ -916,7 +916,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "the SDK makefile has an examples target that builds every file under examples"
     )]
-    [Trait("bhv", "langcsharp080")]
+    [Trait("bhv", "langswift091")]
     public void TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
     {
         var makefile = ReadRootFile("Makefile");

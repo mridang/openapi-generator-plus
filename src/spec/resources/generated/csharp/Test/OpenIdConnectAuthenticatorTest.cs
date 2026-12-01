@@ -123,7 +123,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(DisplayName = "omits an empty state from the authorization url")]
-    [Trait("bhv", "authoidc018")]
+    [Trait("bhv", "authoauthtwoauthcode018")]
     public async Task OmitsAnEmptyStateFromTheAuthorizationUrl()
     {
         var client = new FakeApiClient();
@@ -215,7 +215,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(DisplayName = "throws when no api client injected")]
-    [Trait("bhv", "authoidc028")]
+    [Trait("bhv", "authoauthtwotokenmgr030")]
     public async Task ThrowsWhenNoApiClientInjected()
     {
         var auth = CreateAuthenticator();
@@ -517,7 +517,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(DisplayName = "get host returns configured host")]
-    [Trait("bhv", "authoidc014")]
+    [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
         var auth = CreateAuthenticator();
@@ -626,7 +626,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(DisplayName = "redacts secret")]
-    [Trait("bhv", "authoidc019")]
+    [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {
         var auth = CreateAuthenticator();
@@ -636,7 +636,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(DisplayName = "the redacted repr shows the non secret fields")]
-    [Trait("bhv", "authoidc023")]
+    [Trait("bhv", "authoauthtwoauthcode025")]
     public void TheRedactedReprShowsTheNonSecretFields()
     {
         Assert.Equal(

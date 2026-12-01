@@ -537,7 +537,7 @@ async fn throws_when_discovery_missing_token_endpoint() {
 }
 
 #[tokio::test]
-/* bhv: authoidc028 */
+/* bhv: authoauthtwotokenmgr030 */
 async fn throws_when_no_api_client_injected() {
     let auth = create_authenticator();
 
@@ -595,14 +595,14 @@ async fn a_max_age_beyond_one_year_is_clamped_to_one_year() {
 }
 
 #[test]
-/* bhv: authoidc014 */
+/* bhv: authoauthtwoauthcode014 */
 fn get_host_returns_configured_host() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
 
 #[test]
-/* bhv: authoidc019 */
+/* bhv: authbasic006 */
 fn redacts_secret() {
     let auth = create_authenticator();
     let debug = format!("{:?}", auth);
@@ -664,7 +664,7 @@ async fn generated_scheme_wrapper_discovers_from_its_spec_url_and_sends_the_open
 
 /// The redacted representation shows every non-secret field.
 #[test]
-/* bhv: authoidc023 */
+/* bhv: authoauthtwoauthcode025 */
 fn the_redacted_repr_shows_the_non_secret_fields() {
     let auth = create_authenticator();
     assert_eq!(
@@ -836,7 +836,7 @@ async fn discovery_accepts_a_matching_issuer_with_a_trailing_slash() {
 
 /// An empty state is left out of the authorization URL.
 #[tokio::test(flavor = "multi_thread")]
-/* bhv: authoidc018 */
+/* bhv: authoauthtwoauthcode018 */
 async fn omits_an_empty_state_from_the_authorization_url() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(DISCOVERY, 200);

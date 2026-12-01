@@ -1108,7 +1108,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("transport038")
+  @Tag("transport007")
   @DisplayName("sends a different request id with every request")
   void sendsADifferentRequestIdWithEveryRequest() throws Exception {
     TransportOptions transport = TransportOptions.builder().injectRequestId(true).build();
@@ -1126,7 +1126,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("transport039")
+  @Tag("transport010")
   @DisplayName("sends the transport default headers to the server")
   void sendsTheTransportDefaultHeadersToTheServer() throws Exception {
     TransportOptions transport = TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
