@@ -2321,6 +2321,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             return formatMapDefault(resolved, getTypeDeclaration(values), entries);
         }
+        if (!unionVariants(resolved).isEmpty()) {
+            return unionLiteral(resolved, value, prop == null ? null : prop.dataType);
+        }
         final String referenced = referencedName(resolved);
         if (referenced != null) {
             return referencedLiteral(referenced, value);
@@ -2482,6 +2485,158 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The branches of a union: its {@code oneOf}, else its {@code anyOf}. Empty when the schema is
+     * no union.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static List<Schema> unionVariants(@Nullable final Schema schema) {
+        if (schema == null) {
+            return List.of();
+        }
+        if (schema.getOneOf() != null && !schema.getOneOf().isEmpty()) {
+            return schema.getOneOf();
+        }
+        if (schema.getAnyOf() != null && !schema.getAnyOf().isEmpty()) {
+            return schema.getAnyOf();
+        }
+        return List.of();
+    }
+
+    /**
+     * Renders a union default (D235). The value must match exactly one branch: a discriminator
+     * picks the branch its tag names, otherwise the branch is the only one whose JSON type or enum
+     * accepts the value. A value that matches no branch or several is dropped with a warning, as
+     * is a branch the value cannot be rendered as. The branch's literal is wrapped by
+     * {@link #formatUnionDefault}.
+     *
+     * @param union     the union schema (oneOf or anyOf)
+     * @param value     the default as plain values
+     * @param unionType the language's type name of the union
+     * @return the literal, or {@code null} when the default is dropped
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private String unionLiteral(
+            final Schema union, @Nullable final Object value, @Nullable final String unionType) {
+        if (value == null || unionType == null) {
+            return null;
+        }
+        final List<Schema> variants = unionVariants(union);
+        final Integer branch = matchedUnionBranch(union, value);
+        if (branch == null) {
+            LOGGER.warn("The default {} of union {} matches no single branch, so it is dropped",
+                    value, unionType);
+            return null;
+        }
+        final Schema variant = variants.get(branch);
+        final String literal = containerLiteral(variant, value, null);
+        final String branchType = variant.get$ref() != null
+                ? toModelName(ModelUtils.getSimpleRef(variant.get$ref()))
+                : getTypeDeclaration(variant);
+        final String wrapped = literal == null ? null
+                : formatUnionDefault(unionType, branch, branchType, literal);
+        if (wrapped == null) {
+            LOGGER.warn("The default {} of union {} cannot be written as branch {}, so it is dropped",
+                    value, unionType, branchType);
+        }
+        return wrapped;
+    }
+
+    /**
+     * The index of the one branch a union default matches, or {@code null} when none or several
+     * do.
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private Integer matchedUnionBranch(final Schema union, final Object value) {
+        final List<Schema> variants = unionVariants(union);
+        final io.swagger.v3.oas.models.media.Discriminator discriminator = union.getDiscriminator();
+        if (discriminator != null && discriminator.getPropertyName() != null) {
+            if (!(value instanceof Map)) {
+                return null;
+            }
+            final Object tag = ((Map<?, ?>) value).get(discriminator.getPropertyName());
+            if (!(tag instanceof String)) {
+                return null;
+            }
+            final String mapped = discriminator.getMapping() == null
+                    ? null : discriminator.getMapping().get(tag);
+            final String target = mapped == null
+                    ? (String) tag : ModelUtils.getSimpleRef(mapped);
+            for (int index = 0; index < variants.size(); index++) {
+                final Schema variant = variants.get(index);
+                if (variant.get$ref() != null
+                        && target.equals(ModelUtils.getSimpleRef(variant.get$ref()))) {
+                    return index;
+                }
+            }
+            return null;
+        }
+        Integer found = null;
+        for (int index = 0; index < variants.size(); index++) {
+            if (acceptsDefault(variants.get(index), value)) {
+                if (found != null) {
+                    return null;
+                }
+                found = index;
+            }
+        }
+        return found;
+    }
+
+    /** Whether a union branch accepts a default value by its JSON type or its enum. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private boolean acceptsDefault(final Schema variant, final Object value) {
+        final Schema resolved = variant.get$ref() == null ? variant
+                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(variant.get$ref()));
+        if (resolved == null) {
+            return false;
+        }
+        if (resolved.getEnum() != null && !resolved.getEnum().isEmpty()) {
+            return resolved.getEnum().stream().anyMatch(member -> member.equals(value));
+        }
+        if (ModelUtils.isComposedSchema(resolved)) {
+            return false;
+        }
+        if (ModelUtils.isStringSchema(resolved)) {
+            return value instanceof String;
+        }
+        if (ModelUtils.isIntegerSchema(resolved)) {
+            return value instanceof Integer || value instanceof Long
+                    || value instanceof java.math.BigInteger;
+        }
+        if (ModelUtils.isNumberSchema(resolved)) {
+            return value instanceof Number;
+        }
+        if (ModelUtils.isBooleanSchema(resolved)) {
+            return value instanceof Boolean;
+        }
+        if (ModelUtils.isArraySchema(resolved)) {
+            return value instanceof List;
+        }
+        return value instanceof Map && (ModelUtils.isMapSchema(resolved)
+                || ModelUtils.isObjectSchema(resolved) || resolved.getProperties() != null);
+    }
+
+    /**
+     * Wraps the literal of the matched branch as the language's union type (D235). The default
+     * writes nothing, so a language opts in by overriding this; a union whose branch cannot be
+     * built as a literal of the union stays dropped.
+     *
+     * @param unionType  the language's type name of the union
+     * @param branch     the index of the matched branch in the union's {@code oneOf} or
+     *                   {@code anyOf}
+     * @param branchType the language's type name of the matched branch
+     * @param literal    the branch's default rendered as a literal of its type
+     * @return the literal of the union, or {@code null} when the language writes no such default
+     */
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        return null;
+    }
+
+    /**
      * The component name a schema references, directly or through a one-element {@code allOf}
      * (the normaliser's spelling of a {@code $ref} with siblings), or {@code null}.
      */
@@ -2507,6 +2662,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Schema target = this.openAPI == null ? null : ModelUtils.getSchema(this.openAPI, name);
         if (target == null) {
             return null;
+        }
+        if (!unionVariants(target).isEmpty()) {
+            return unionLiteral(target, value, toModelName(name));
         }
         if (target.getEnum() != null && !target.getEnum().isEmpty()) {
             if (!ModelUtils.isStringSchema(target) || !(value instanceof String)
@@ -7633,6 +7791,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (literal != null) {
                 property.defaultValue = containerDefaultLiteral(literal);
                 property.vendorExtensions.put("containerDefault", true);
+            }
+        } else if (p != null) {
+            /* D235: a union default is the one branch the value matches, wrapped as the union.
+             * The normaliser moves an inline union into a component, so the property is then a
+             * $ref whose default is the component's own, unless the property sets its own. */
+            final Schema union = p.get$ref() == null ? p
+                    : this.openAPI == null ? null
+                    : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(p.get$ref()));
+            final Object value = p.getDefault() != null ? p.getDefault()
+                    : union == null ? null : union.getDefault();
+            if (union != null && value != null && !unionVariants(union).isEmpty()) {
+                final String literal = unionLiteral(union, plainDefault(value), property.dataType);
+                if (literal != null) {
+                    property.defaultValue = literal;
+                }
             }
         }
         return property;

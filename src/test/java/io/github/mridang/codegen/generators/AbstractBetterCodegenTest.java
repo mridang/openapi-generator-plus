@@ -38,6 +38,7 @@ import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
@@ -555,6 +556,13 @@ class AbstractBetterCodegenTest {
   private static Schema<Object> oneOfSchema(Schema<?>... variants) {
     final Schema<Object> union = new Schema<>();
     union.setOneOf(new ArrayList<>(List.of(variants)));
+    return union;
+  }
+
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  private static Schema<Object> anyOfSchema(Schema<?>... variants) {
+    final Schema<Object> union = new Schema<>();
+    union.setAnyOf(new ArrayList<>(List.of(variants)));
     return union;
   }
 
@@ -1776,5 +1784,133 @@ class AbstractBetterCodegenTest {
     final CodegenProperty property = codegen.fromProperty("modes", modes, false, false);
 
     assertNull(property.vendorExtensions.get("containerDefault"));
+  }
+
+  @Test
+  @DisplayName("an array of a referenced union takes the default of the one branch each element matches (D235)")
+  void aUnionArrayDefaultWrapsTheMatchedBranch() {
+    final OpenAPI api = specWith(Map.of("Level", anyOfSchema(typed("string"), typed("integer"))));
+    final ArraySchema levels = new ArraySchema();
+    levels.setItems(refTo("Level"));
+    levels.setDefault(List.of("high"));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("levels", levels, false, false);
+
+    assertEquals(
+        "new java.util.ArrayList<>(java.util.List.of(Level.ofString(\"high\")))",
+        property.defaultValue);
+  }
+
+  @Test
+  @DisplayName("a scalar union default is wrapped as the one branch its value matches (D235)")
+  void aScalarUnionDefaultWrapsTheMatchedBranch() {
+    final Schema<Object> integer = typed("integer");
+    integer.setFormat("int64");
+    final Schema<Object> measure = anyOfSchema(typed("string"), integer);
+    measure.setDefault(7);
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(new OpenAPI());
+
+    final CodegenProperty property = codegen.fromProperty("measure", measure, false, false);
+
+    assertTrue(property.defaultValue.endsWith(".ofLong(7L)"), property.defaultValue);
+  }
+
+  @Test
+  @DisplayName("a union default that matches two branches is dropped (D235)")
+  void aUnionDefaultMatchingTwoBranchesIsDropped() {
+    final OpenAPI api = specWith(Map.of("Level", anyOfSchema(typed("string"), typed("string"))));
+    final ArraySchema levels = new ArraySchema();
+    levels.setItems(refTo("Level"));
+    levels.setDefault(List.of("high"));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("levels", levels, false, false);
+
+    assertNull(property.vendorExtensions.get("containerDefault"));
+  }
+
+  @Test
+  @DisplayName("a union default that matches no branch is dropped (D235)")
+  void aUnionDefaultMatchingNoBranchIsDropped() {
+    final Schema<Object> measure = anyOfSchema(typed("string"), typed("integer"));
+    measure.setDefault(true);
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(new OpenAPI());
+
+    final CodegenProperty property = codegen.fromProperty("measure", measure, false, false);
+
+    assertNull(property.defaultValue);
+  }
+
+  @Test
+  @DisplayName("a discriminated union default takes the branch its tag names (D235)")
+  void aDiscriminatedUnionDefaultTakesTheTaggedBranch() {
+    final Schema<Object> dry = objectSchema();
+    dry.setProperties(Map.of("kind", typed("string")));
+    final Schema<Object> wet = objectSchema();
+    wet.setProperties(Map.of("kind", typed("string")));
+    final Schema<Object> pet = oneOfSchema(refTo("Dry"), refTo("Wet"));
+    pet.setDiscriminator(new Discriminator().propertyName("kind"));
+    final OpenAPI api = specWith(Map.of("Pet", pet, "Dry", dry, "Wet", wet));
+    final ArraySchema pets = new ArraySchema();
+    pets.setItems(refTo("Pet"));
+    pets.setDefault(List.of(Map.of("kind", "Dry")));
+    final AbstractBetterCodegen codegen =
+        new BetterJavaCodegen() {
+          @Override
+          protected String formatModelDefault(
+              final String modelType, final List<ModelDefaultField> fields) {
+            return "new " + modelType + "()";
+          }
+        };
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("pets", pets, false, false);
+
+    assertEquals(
+        "new java.util.ArrayList<>(java.util.List.of(Pet.ofDry(new Dry())))",
+        property.defaultValue);
+  }
+
+  @Test
+  @DisplayName("a language that writes no union wrapper drops the union default (D235)")
+  void aUnionDefaultIsDroppedWhereTheLanguageWritesNoWrapper() {
+    final OpenAPI api = specWith(Map.of("Level", anyOfSchema(typed("string"), typed("integer"))));
+    final ArraySchema levels = new ArraySchema();
+    levels.setItems(refTo("Level"));
+    levels.setDefault(List.of("high"));
+    final AbstractBetterCodegen codegen =
+        new BetterJavaCodegen() {
+          @Override
+          @javax.annotation.Nullable
+          protected String formatUnionDefault(
+              final String unionType, final int branch, final String branchType,
+              final String literal) {
+            return null;
+          }
+        };
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("levels", levels, false, false);
+
+    assertNull(property.vendorExtensions.get("containerDefault"));
+  }
+
+  @Test
+  @DisplayName("a property that references a union component takes the component's default (D235)")
+  void aReferencedUnionComponentDefaultIsWrappedByTheProperty() {
+    final Schema<Object> measure = anyOfSchema(typed("string"), typed("integer"));
+    measure.setDefault("high");
+    final OpenAPI api = specWith(Map.of("Measure", measure));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("measure", refTo("Measure"), false, false);
+
+    assertEquals("Measure.ofString(\"high\")", property.defaultValue);
   }
 }
