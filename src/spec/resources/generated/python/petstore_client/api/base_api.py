@@ -9,6 +9,7 @@ import asyncio
 import base64
 import functools
 import ssl
+from datetime import timedelta
 from typing import (
     Any,
     Awaitable,
@@ -401,6 +402,8 @@ class BaseApi:
         Raises:
             ApiException: If the API call fails.
         """
+        clock = clock_of(self._api_client)
+        started = clock.monotonic()
         if stream and not isinstance(self._api_client, StreamingApiClient):
             transport = type(self._api_client)
             raise NotImplementedError(
@@ -626,6 +629,7 @@ class BaseApi:
                     url_template=url_template,
                     url=hook_url,
                     server_address=(split_url.hostname or "").lower(),
+                    clock=clock,
                 ),
                 headers,
             )
@@ -806,7 +810,7 @@ class BaseApi:
                     raw_body="",
                     headers=stream_response.headers,
                 )
-                self._finish_call(observer, response, None)
+                self._finish_call(observer, response, None, started)
                 return stream_result
 
             try:
@@ -910,18 +914,23 @@ class BaseApi:
                 headers=response.headers,
             )
         except BaseException as error:
-            self._finish_call(observer, response, error)
+            self._finish_call(observer, response, error, started)
             raise
-        self._finish_call(observer, response, None)
+        self._finish_call(observer, response, None, started)
         return result
 
-    @staticmethod
     def _finish_call(
+        self,
         observer: Optional[CallObserver],
         response: Optional[ApiHttpResponse],
         error: Optional[BaseException],
+        started: float,
     ) -> None:
-        """Tell the call hook's observer how the call ended; its own errors are swallowed."""
+        """Tell the call hook's observer how the call ended; its own errors are swallowed.
+
+        ``started`` is the client clock reading taken when the call began, so the
+        duration is the time from the start of the call to this end.
+        """
         if observer is None:
             return
         try:
@@ -930,6 +939,9 @@ class BaseApi:
                     status_code=response.status_code if response is not None else 0,
                     headers=response.headers if response is not None else None,
                     error=error,
+                    duration=timedelta(
+                        seconds=clock_of(self._api_client).monotonic() - started
+                    ),
                 )
             )
         except Exception:

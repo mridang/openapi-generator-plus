@@ -5156,7 +5156,7 @@ def _hook_api(server: ScriptedServer, hook: Any, **options: Any) -> StubApi:
     if "timeout" in options:
         builder.timeout(options["timeout"])
     return StubApi(
-        api_client=DefaultApiClient(builder.build()),
+        api_client=DefaultApiClient(builder.build(), clock=options.get("clock")),
         config=Configuration(base_url=server.url, call_hook=hook),
     )
 
@@ -5204,13 +5204,13 @@ class TestCallHook:
 
     @pytest.mark.bhv("hooks002")
     async def test_start_is_called_once_per_call_with_the_operation_id_method_and_url_without_its_query(
-        self, scripted: Any
+        self, scripted: Any, fake_clock: Any
     ) -> None:
         server = scripted((200, {}, "[]"))
         hook = _RecordingHook()
         api = PetApi(
             api_client=DefaultApiClient(
-                TransportOptions.builder().max_retries(0).build()
+                TransportOptions.builder().max_retries(0).build(), clock=fake_clock
             ),
             config=Configuration(base_url=server.url, call_hook=hook),
         )
@@ -5224,8 +5224,10 @@ class TestCallHook:
                 url_template="/pet/findByStatus",
                 url=server.url + "/pet/findByStatus",
                 server_address="127.0.0.1",
+                clock=fake_clock,
             )
         ]
+        assert hook.infos[0].clock is fake_clock
 
     @pytest.mark.parametrize(
         "base_url,expected",
@@ -5357,17 +5359,18 @@ class TestCallHook:
 
     @pytest.mark.bhv("hooks011")
     async def test_finish_gets_the_status_and_lower_cased_response_headers_with_no_error_on_a_2xx(
-        self, scripted: Any
+        self, scripted: Any, fake_clock: Any
     ) -> None:
         server = scripted((200, {"X-Mixed-Case": "v"}, "{}"))
-        hook = _RecordingHook()
+        hook = _RecordingHook(edit=lambda headers: fake_clock.advance(2.5))
 
-        await _hooked_get(_hook_api(server, hook))
+        await _hooked_get(_hook_api(server, hook, clock=fake_clock))
 
         outcome = hook.outcomes[0]
         assert outcome.status_code == 200
         assert outcome.headers is not None and outcome.headers["x-mixed-case"] == "v"
         assert outcome.error is None
+        assert outcome.duration == datetime.timedelta(seconds=2.5)
 
     @pytest.mark.bhv("hooks012")
     async def test_finish_gets_the_status_headers_and_the_same_typed_api_error_the_caller_receives(
@@ -5386,18 +5389,19 @@ class TestCallHook:
 
     @pytest.mark.bhv("hooks013")
     async def test_finish_gets_status_0_null_headers_and_the_network_error_when_no_response_arrived(
-        self, scripted: Any
+        self, scripted: Any, fake_clock: Any
     ) -> None:
         server = scripted(None)
-        hook = _RecordingHook()
+        hook = _RecordingHook(edit=lambda headers: fake_clock.advance(2.5))
 
         with pytest.raises(NetworkException) as exc_info:
-            await _hooked_get(_hook_api(server, hook, max_retries=0))
+            await _hooked_get(_hook_api(server, hook, max_retries=0, clock=fake_clock))
 
         outcome = hook.outcomes[0]
         assert outcome.status_code == 0
         assert outcome.headers is None
         assert outcome.error is exc_info.value
+        assert outcome.duration == datetime.timedelta(seconds=2.5)
 
     @pytest.mark.bhv("hooks014")
     async def test_finish_gets_the_timeout_error_when_the_end_to_end_budget_runs_out(

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from types import MappingProxyType
 from typing import Optional
 
@@ -9,6 +10,7 @@ from petstore_client.call_hook import (
     CallOutcome,
     chain,
 )
+from petstore_client.clock import SystemClock
 
 
 class _Log:
@@ -42,6 +44,7 @@ _INFO = CallInfo(
     url_template="/items/{id}",
     url="https://example.test/items/7",
     server_address="example.test",
+    clock=SystemClock(),
 )
 
 
@@ -55,7 +58,9 @@ class TestChain:
 
         observer = hook.start(_INFO, {})
         assert observer is not None
-        observer.finish(CallOutcome(status_code=200, headers={}, error=None))
+        observer.finish(
+            CallOutcome(status_code=200, headers={}, error=None, duration=timedelta())
+        )
 
         assert log.events == [
             "start a",
@@ -75,7 +80,9 @@ class TestChain:
 
         observer = hook.start(_INFO, {})
         assert observer is not None
-        observer.finish(CallOutcome(status_code=200, headers={}, error=None))
+        observer.finish(
+            CallOutcome(status_code=200, headers={}, error=None, duration=timedelta())
+        )
 
         assert log.events == [
             "start a",
@@ -90,7 +97,9 @@ class TestChain:
         observer = chain().start(_INFO, {})
 
         assert observer is not None
-        observer.finish(CallOutcome(status_code=0, headers=None, error=None))
+        observer.finish(
+            CallOutcome(status_code=0, headers=None, error=None, duration=timedelta())
+        )
 
     @pytest.mark.bhv("langpython041")
     def test_a_chain_is_a_call_hook(self) -> None:
@@ -111,7 +120,9 @@ class TestChain:
 
         observer = chain(_Hook("a", log), _Broken()).start(_INFO, {})
         assert observer is not None
-        observer.finish(CallOutcome(status_code=200, headers={}, error=None))
+        observer.finish(
+            CallOutcome(status_code=200, headers={}, error=None, duration=timedelta())
+        )
 
         assert log.events == ["start a", "finish a"]
 
@@ -119,7 +130,9 @@ class TestChain:
 class TestCallOutcome:
     @pytest.mark.bhv("langpython043")
     def test_the_response_headers_are_lower_cased_and_read_only(self) -> None:
-        outcome = CallOutcome(status_code=200, headers={"X-Mixed": "v"}, error=None)
+        outcome = CallOutcome(
+            status_code=200, headers={"X-Mixed": "v"}, error=None, duration=timedelta()
+        )
 
         assert outcome.headers is not None
         assert outcome.headers["x-mixed"] == "v"
@@ -127,4 +140,9 @@ class TestCallOutcome:
 
     @pytest.mark.bhv("langpython044")
     def test_no_response_means_no_headers_rather_than_an_empty_map(self) -> None:
-        assert CallOutcome(status_code=0, headers=None, error=None).headers is None
+        assert (
+            CallOutcome(
+                status_code=0, headers=None, error=None, duration=timedelta()
+            ).headers
+            is None
+        )
