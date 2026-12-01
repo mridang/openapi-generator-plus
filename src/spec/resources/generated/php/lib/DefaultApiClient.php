@@ -42,6 +42,15 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  */
 class DefaultApiClient extends AbstractApiClient
 {
+    /**
+     * How long Symfony waits for a chunk before it yields a tick. Short, so the wait between two
+     * looks at the body is the client's sleeper (D232), not the HTTP engine.
+     */
+    private const float STREAM_SELECT_SECONDS = 0.001;
+
+    /** The wait between two looks at a silent body, through the client's sleeper (the watchdog tick). */
+    private const float STREAM_POLL_SECONDS = 0.05;
+
     /** @var HttpClientInterface The underlying Symfony HTTP client. */
     private readonly HttpClientInterface $client;
 
@@ -407,7 +416,11 @@ class DefaultApiClient extends AbstractApiClient
                 $response->cancel();
                 throw new CancelledException();
             }
-            $chunks ??= $client->stream($response, $idleSeconds ?? \INF);
+            /* The silence is measured from the start of this read, on the injected clock and on the real
+             * clock; the real clock is the outer safety net, so a clock that never moves cannot hang a read. */
+            $silentOnClock = $this->monotonic();
+            $silentSince = microtime(true);
+            $chunks ??= $client->stream($response, $idleSeconds === null ? \INF : self::STREAM_SELECT_SECONDS);
             try {
                 /* The chunk handed out by the previous call is left current until now: moving
                  * on earlier would wait for the next chunk before the caller got this one. */
@@ -420,17 +433,32 @@ class DefaultApiClient extends AbstractApiClient
                     /* isTimeout() comes first: on a chunk that carries a transport failure (the abort
                      * of a cancellation among them) it raises that failure, handled below. */
                     if ($chunk->isTimeout()) {
-                        $finished = true;
-                        $response->cancel();
                         if ($cancellation instanceof \PetstoreClient\CancellationToken && $cancellation->isCancelled()) {
+                            $finished = true;
+                            $response->cancel();
                             throw new CancelledException();
                         }
-                        throw new NetworkTimeoutException(
-                            'The response body was silent for ' . (int) round(($idleSeconds ?? 0.0) * 1000) . ' ms',
-                            null,
-                            $method,
-                            $path
-                        );
+                        $silent = max($this->monotonic() - $silentOnClock, microtime(true) - $silentSince);
+                        if ($idleSeconds !== null && $silent >= $idleSeconds) {
+                            $finished = true;
+                            $response->cancel();
+                            throw new NetworkTimeoutException(
+                                'The response body was silent for ' . (int) round($idleSeconds * 1000) . ' ms',
+                                null,
+                                $method,
+                                $path
+                            );
+                        }
+                        /* The watchdog tick: the client's sleeper moves the clock on (a fake sleeper does it at once). */
+                        try {
+                            $this->pause(self::STREAM_POLL_SECONDS);
+                        } catch (CancelledException $e) {
+                            $finished = true;
+                            $response->cancel();
+                            throw $e;
+                        }
+                        $chunks->next();
+                        continue;
                     }
                     if ($cancellation instanceof \PetstoreClient\CancellationToken && $cancellation->isCancelled()) {
                         $finished = true;
