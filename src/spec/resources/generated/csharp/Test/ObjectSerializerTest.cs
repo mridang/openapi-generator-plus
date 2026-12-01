@@ -6077,9 +6077,9 @@ public static class ObjectSerializerTest
         {
             var json = _serializer
                 .Serialize(_serializer.Deserialize<Defaults>("{}"))
-                .Replace(" ", "");
-            Assert.Contains("\"readings\":[\"high\"]", json);
-            Assert.Contains("\"measure\":7", json);
+                .Replace(" ", "", StringComparison.Ordinal);
+            Assert.Contains("\"readings\":[\"high\"]", json, StringComparison.Ordinal);
+            Assert.Contains("\"measure\":7", json, StringComparison.Ordinal);
         }
 
         [Fact(DisplayName = "a nullable property with a default that is null is written as null")]

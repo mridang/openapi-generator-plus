@@ -4662,9 +4662,9 @@ public static class ObjectSerializerTest
         [Trait("bhv", "serialization852")]
         public void AUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue()
         {
-            var json = _serializer.Serialize(_serializer.Deserialize<Defaults>("{}")).Replace(" ", "");
-            Assert.Contains("\"readings\":[\"high\"]", json);
-            Assert.Contains("\"measure\":7", json);
+            var json = _serializer.Serialize(_serializer.Deserialize<Defaults>("{}")).Replace(" ", "", StringComparison.Ordinal);
+            Assert.Contains("\"readings\":[\"high\"]", json, StringComparison.Ordinal);
+            Assert.Contains("\"measure\":7", json, StringComparison.Ordinal);
         }
 
         [Fact(DisplayName = "a nullable property with a default that is null is written as null")]
