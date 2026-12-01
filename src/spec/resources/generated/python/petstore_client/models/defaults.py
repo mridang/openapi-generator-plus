@@ -98,7 +98,7 @@ class Defaults(ApiModel):
         default_factory=lambda: [Decimal("1.5"), Decimal("2.25")], alias="amounts"
     )
     measure: Optional[DefaultsMeasure] = Field(
-        default=DefaultsMeasure(7), alias="measure"
+        default_factory=lambda: DefaultsMeasure(7), alias="measure"
     )
     readings: Optional[List[ReadingLevel]] = Field(
         default_factory=lambda: [ReadingLevel("high")], alias="readings"

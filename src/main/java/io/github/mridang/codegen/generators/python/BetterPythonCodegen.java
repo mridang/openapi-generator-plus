@@ -1622,6 +1622,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
          * default_factory: the module imports those names after the class body (D225). */
         if (property.defaultValue != null
                 && (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
+                        || Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))
                         || property.defaultValue.startsWith("datetime."))) {
             property.vendorExtensions.put("defaultFactory", true);
         }
