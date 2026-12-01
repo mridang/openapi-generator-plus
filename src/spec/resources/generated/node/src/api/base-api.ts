@@ -749,6 +749,9 @@ export abstract class BaseApi {
             headers,
             this.clockOf(),
           );
+    /* The duration starts once the hook's start has returned, so the time the
+     * hook itself takes is not counted (D232). */
+    const durationStart = this.clockOf().monotonic();
     /* What the observer is told: no response yet, no error yet. */
     let statusCode = 0;
     let responseHeaders: Record<string, string> | null = null;
@@ -956,7 +959,7 @@ export abstract class BaseApi {
         statusCode,
         responseHeaders,
         failure,
-        BaseApi.durationSince(this.clockOf(), callStart),
+        BaseApi.durationSince(this.clockOf(), durationStart),
       );
     }
   }

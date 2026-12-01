@@ -3913,8 +3913,15 @@ describe("BaseApi call hook", () => {
       headers: { "X-Request-Id": "abc" },
     });
     const { hook, seen } = recording();
+    /* The hook's own start takes 100 ms on the clock; the duration leaves that out and keeps the 250 ms of the send. */
+    const slowStart: CallHook = {
+      start: (info, headers) => {
+        clock.advance(100);
+        return hook.start(info, headers);
+      },
+    };
 
-    await get(hooked(timed(clock, 250, client), hook));
+    await get(hooked(timed(clock, 250, client), slowStart));
 
     expect(seen.outcomes).toMatchObject([
       { statusCode: 204, headers: { "x-request-id": "abc" }, error: null },
