@@ -270,11 +270,14 @@ public class BaseApiTest
         public Action<IDictionary<string, string>>? Edit { get; init; }
         public Exception? ThrowOnStart { get; init; }
         public Exception? ThrowOnFinish { get; init; }
+        public FakeTimeProvider? Clock { get; init; }
+        public TimeSpan StartTakes { get; init; }
 
         public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
         {
             Infos.Add(info);
             SeenHeaders.Add(new Dictionary<string, string>(headers));
+            Clock?.Advance(StartTakes);
             if (ThrowOnStart is not null)
             {
                 throw ThrowOnStart;
@@ -727,15 +730,17 @@ public class BaseApiTest
     [Trait("bhv", "hooks011")]
     public async Task FinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx()
     {
-        var hook = new RecordingHook();
-
         var clock = new FakeTimeProvider();
+
+        /* The hook's start takes 100 ms of the fake clock and the send takes 250 ms:
+           the duration is the 250 ms inside the call, not the time the hook took. */
+        var hook = new RecordingHook { Clock = clock, StartTakes = TimeSpan.FromMilliseconds(100) };
 
         _ = await Hooked(
                 new ScriptedApiClient(200)
                 {
                     Clock = clock,
-                    Takes = TimeSpan.FromMilliseconds(1500),
+                    Takes = TimeSpan.FromMilliseconds(250),
                 },
                 hook
             )
@@ -747,7 +752,7 @@ public class BaseApiTest
         Assert.Equal("application/json", outcome.Headers["content-type"]);
         Assert.DoesNotContain("X-Reply", outcome.Headers.Keys);
         Assert.Null(outcome.Error);
-        Assert.Equal(TimeSpan.FromMilliseconds(1500), outcome.Duration);
+        Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
     }
 
     [Fact(

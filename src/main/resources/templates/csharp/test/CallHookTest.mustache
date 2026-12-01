@@ -83,7 +83,7 @@ public class CallHookTest
 
         Assert.Same(failure, thrown);
         Assert.Equal(["start a", "start b", "finish a 0"], log);
-        Assert.Equal(TimeSpan.FromSeconds(2), Assert.Single(first.Outcomes).Duration);
+        Assert.Equal(TimeSpan.Zero, Assert.Single(first.Outcomes).Duration);
     }
 
     [Fact(DisplayName = "a call hook chain refuses a null hook list")]

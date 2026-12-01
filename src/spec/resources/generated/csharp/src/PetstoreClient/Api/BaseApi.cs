@@ -837,15 +837,19 @@ public abstract class BaseApi
             return built;
         }
 
-        long callClockStart = ApiClient.TimeProvider.GetTimestamp();
+        /* The end-to-end budget starts before the credentials are obtained, so their time counts against it. */
+        long budgetStart = ApiClient.TimeProvider.GetTimestamp();
         Dictionary<string, string> headers = await BuildHeadersAsync(false).ConfigureAwait(false);
         long callElapsedMs = (long)
-            ApiClient.TimeProvider.GetElapsedTime(callClockStart).TotalMilliseconds;
+            ApiClient.TimeProvider.GetElapsedTime(budgetStart).TotalMilliseconds;
 
         /* The call hook starts once per call, on the final header set and before
            anything is encoded or sent. An error it throws propagates unchanged and
            nothing is sent; the observer it returns is finished exactly once below. */
         ICallObserver? observer = null;
+        /* D232: the duration starts when the clock is read immediately after the
+           hook's start returns, so the hook's own time is excluded. */
+        long callDurationStart = 0;
         ICallHook? callHook = Config.CallHook;
         if (callHook is not null)
         {
@@ -867,6 +871,7 @@ public abstract class BaseApi
                 ),
                 headers
             );
+            callDurationStart = ApiClient.TimeProvider.GetTimestamp();
             hookDelta = DiffHeaders(before, headers);
         }
         int callStatus = 0;
@@ -1324,12 +1329,13 @@ public abstract class BaseApi
         }
         finally
         {
+            /* The end is read here, once the outcome is known and before the observer finishes (D232). */
             FinishCall(
                 observer,
                 callStatus,
                 callHeaders,
                 callError,
-                ApiClient.TimeProvider.GetElapsedTime(callClockStart)
+                ApiClient.TimeProvider.GetElapsedTime(callDurationStart)
             );
         }
     }
