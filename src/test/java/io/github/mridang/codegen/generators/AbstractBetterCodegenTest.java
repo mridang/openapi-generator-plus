@@ -1913,4 +1913,34 @@ class AbstractBetterCodegenTest {
 
     assertEquals("Measure.ofString(\"high\")", property.defaultValue);
   }
+
+  @Test
+  @DisplayName("an array of a referenced union is flagged so no validator expects its elements to be models (D235)")
+  void anArrayOfAUnionIsFlaggedAsUnionItems() {
+    final OpenAPI api = specWith(Map.of("Level", anyOfSchema(typed("string"), typed("integer"))));
+    final ArraySchema levels = new ArraySchema();
+    levels.setItems(refTo("Level"));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(api);
+
+    final CodegenProperty property = codegen.fromProperty("levels", levels, false, false);
+
+    assertEquals(true, property.vendorExtensions.get("unionItems"));
+    assertNull(property.vendorExtensions.get("unionDefault"));
+  }
+
+  @Test
+  @DisplayName("a scalar union default is flagged so a language can build it lazily (D235)")
+  void aScalarUnionDefaultIsFlaggedAsUnionDefault() {
+    final Schema<Object> integer = typed("integer");
+    integer.setFormat("int64");
+    final Schema<Object> measure = anyOfSchema(typed("string"), integer);
+    measure.setDefault(7);
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(new OpenAPI());
+
+    final CodegenProperty property = codegen.fromProperty("measure", measure, false, false);
+
+    assertEquals(true, property.vendorExtensions.get("unionDefault"));
+  }
 }

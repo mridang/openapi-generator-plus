@@ -7792,7 +7792,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 property.defaultValue = containerDefaultLiteral(literal);
                 property.vendorExtensions.put("containerDefault", true);
             }
-        } else if (p != null) {
+        }
+        if (p != null && property.isContainer && itemsAreUnion(p)) {
+            /* A validator of an array of unions must not expect each element to be a model. */
+            property.vendorExtensions.put("unionItems", true);
+        }
+        if (property.isContainer) {
+            return property;
+        }
+        if (p != null) {
             /* D235: a union default is the one branch the value matches, wrapped as the union.
              * The normaliser moves an inline union into a component, so the property is then a
              * $ref whose default is the component's own, unless the property sets its own. */
@@ -7805,12 +7813,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final String literal = unionLiteral(union, plainDefault(value), property.dataType);
                 if (literal != null) {
                     property.defaultValue = literal;
+                    property.vendorExtensions.put("unionDefault", true);
                 }
             }
         }
         return property;
     }
 
+
+    /** Whether the items of an array schema are a union, inline or referenced (D235). */
+    @SuppressWarnings("rawtypes")
+    private boolean itemsAreUnion(final Schema array) {
+        if (!ModelUtils.isArraySchema(array)) {
+            return false;
+        }
+        final Schema items = ModelUtils.getSchemaItems(array);
+        if (items == null) {
+            return false;
+        }
+        final Schema resolved = items.get$ref() == null ? items
+                : this.openAPI == null ? null
+                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(items.get$ref()));
+        return resolved != null && !unionVariants(resolved).isEmpty();
+    }
 
     /**
      * Carries the default of a {@code $ref}'d property onto it, which the base
