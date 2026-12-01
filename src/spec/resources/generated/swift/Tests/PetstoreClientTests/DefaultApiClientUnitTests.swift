@@ -275,7 +275,7 @@ import Testing
     let response = try await client.sendRequest(
       method: "GET", url: origin + "/headers", headers: [:], body: nil)
     #expect(response.headers["x-custom-thing"] == "v")
-    #expect(response.headers["X-Custom-Thing"] == nil)
+    #expect(response.headers.names == ["x-custom-thing"])
   }
 
   /* A request with an HTTP method outside the standard set is sent with its body intact. */
@@ -532,7 +532,7 @@ import Testing
     let resp = try await client.sendRequest(
       method: "GET", url: origin + "/echo", headers: [:], body: nil)
     #expect(resp.statusCode == 200)
-    let value = resp.headers.first(where: { $0.key.lowercased() == "x-test-header" })?.value
+    let value = resp.headers.get("x-test-header")
     #expect(value == "test-value")
   }
 
@@ -587,8 +587,7 @@ import Testing
     }
     let resp = try await client.sendRequest(
       method: "GET", url: origin + "/ordered", headers: [:], body: nil)
-    let value = resp.headers.first(where: { $0.key.lowercased() == "x-ordered" })?.value
-    #expect(value == "first, second, third")
+    #expect(resp.headers.get("x-ordered") == "first, second, third")
   }
 
   // bhv: transport044
@@ -600,7 +599,7 @@ import Testing
     let resp = try await client.sendRequest(
       method: "GET", url: origin + "/multi-header", headers: [:], body: nil)
     #expect(resp.statusCode == 200)
-    let value = resp.headers.first(where: { $0.key.lowercased() == "x-custom-value" })?.value
+    let value = resp.headers.get("x-custom-value")
     #expect(value?.contains("val1") ?? false)
     #expect(value?.contains("val2") ?? false)
   }

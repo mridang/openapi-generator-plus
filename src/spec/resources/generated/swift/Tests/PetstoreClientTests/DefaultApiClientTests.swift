@@ -904,6 +904,21 @@ private final class HopCounter: @unchecked Sendable {
     return try #require(try echo(response)["headers"] as? [String: Any])
   }
 
+  /* Each Set-Cookie line of a response is its own value, kept whole and in the order received, and out of the joined value. */
+  // bhv: transport097
+  @Test("every Set-Cookie line is kept apart, in order")
+  func testEverySetCookieLineIsKeptApartInOrder() async throws {
+    let response = try await DefaultApiClient().sendRequest(
+      method: "GET", url: "\(chasmHttpUrl)/test/response-headers", headers: [:], body: nil)
+    #expect(
+      response.headers.getAll("set-cookie") == [
+        "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+        "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
+      ])
+    #expect(
+      response.headers.get("set-cookie") == "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/")
+  }
+
   /* One client instance is shared by 50 child tasks in flight at once. Each call sends its own X-Call-Id, and the
      mock server echoes the request it received, so every response must carry the id of the call that got it. */
   // bhv: transport800

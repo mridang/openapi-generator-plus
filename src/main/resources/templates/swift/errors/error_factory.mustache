@@ -8,4 +8,4 @@ import Foundation
 ///
 /// The arguments are the status code, the response headers, the raw response
 /// body and the method and path of the request.
-public typealias ErrorFactory = (Int, [String: String]?, String, String?, String?) -> ApiError
+public typealias ErrorFactory = (Int, ResponseHeaders?, String, String?, String?) -> ApiError

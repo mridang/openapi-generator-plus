@@ -12,21 +12,17 @@ public struct ListPetFeedResponseHeaders: Sendable {
   }
 
   /// Reads the declared headers from a raw response header map, matching
-  /// each name whatever its casing. An absent header leaves its property nil.
+  /// each name whatever its casing. An absent header leaves its property nil. A
+  /// `Set-Cookie` row is every line the response carried, never a joined value.
   ///
   /// - Parameter headers: The response headers, as `ApiResult.headers` gives them.
   /// - Returns: The declared headers in their declared types.
   /// - Throws: `SerializationError` when a header value does not parse as its
   ///   declared type.
-  public static func from(_ headers: [String: String]) throws -> ListPetFeedResponseHeaders {
+  public static func from(_ headers: ResponseHeaders) throws -> ListPetFeedResponseHeaders {
     return ListPetFeedResponseHeaders(
-      link: lookup(headers, "Link")
+      link: headers.get("Link")
     )
-  }
-
-  /// The value of the header `name`, compared without case, or nil.
-  private static func lookup(_ headers: [String: String], _ name: String) -> String? {
-    return headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
   }
 
   /// The comma-separated items of a header value, each one trimmed.

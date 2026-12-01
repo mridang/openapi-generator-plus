@@ -407,9 +407,9 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
   /// Returns 86400 (RFC 8414 default) if the header is absent or does not
   /// contain a `max-age` directive, and clamps a larger value to
   /// ``maxDiscoveryAgeSeconds``.
-  static func parseMaxAge(_ headers: [String: String]) -> Int {
+  static func parseMaxAge(_ headers: ResponseHeaders) -> Int {
     let defaultMaxAge = 86400
-    for (key, value) in headers where key.lowercased() == "cache-control" {
+    if let value = headers.get("cache-control") {
       guard
         let regex = try? NSRegularExpression(
           pattern: "max-age=(\\d+)", options: [.caseInsensitive]

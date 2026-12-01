@@ -218,7 +218,7 @@ import Testing
 
         #expect(text.contains("\"x-request-id\":\"abc\""))
         #expect(text.contains("\"set-cookie\":\"***\""))
-        #expect(text.contains("\"X-Api-Key\":\"***\""))
+        #expect(text.contains("\"x-api-key\":\"***\""))
         #expect(text.contains("\"authorization\":\"***\""))
         #expect(!text.contains("Bearer t"))
         #expect(text.contains(String(repeating: "a", count: 1024) + "... (17 more bytes)"))
@@ -1339,7 +1339,7 @@ import Testing
 private final class MockApiClient: ApiClient, @unchecked Sendable {
     var responseStatusCode: Int = 200
     var responseBody: String = "{}"
-    var responseHeaders: [String: String] = ["Content-Type": "application/json"]
+    var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
 
     func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
         async throws -> ApiHttpResponse

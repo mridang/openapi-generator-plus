@@ -122,7 +122,7 @@ import Testing
     var lastBody: Data? = nil
     var responseStatusCode: Int = 200
     var responseBody: String = "{}"
-    var responseHeaders: [String: String] = ["Content-Type": "application/json"]
+    var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
     var calls = 0
 
     /// The bytes a send carries. A pumped body has no bytes until it is read, so the mock reads
@@ -175,7 +175,7 @@ import Testing
       lastURL = url
       lastHeaders = headers
       lastBody = MockApiClient.bodyBytes(body)
-      let contentType = responseHeaders.first { $0.key.lowercased() == "content-type" }?.value
+      let contentType = responseHeaders.get("content-type")
       return stubStreamResponse(
         status: responseStatusCode, headers: responseHeaders,
         body: stubBodyBytes(responseBody, contentType: contentType))
@@ -237,7 +237,7 @@ import Testing
   /// One answer of ``ScriptedTransport``.
   private enum Step {
     case status(
-      Int, headers: [String: String] = ["Content-Type": "application/json"], body: String? = nil)
+      Int, headers: ResponseHeaders = ["Content-Type": "application/json"], body: String? = nil)
     case fail(any Error)
   }
 
@@ -841,12 +841,15 @@ import Testing
     {
       let status = statuses[min(seenAuthorization.count, statuses.count - 1)]
       seenAuthorization.append(headers["Authorization"])
-      var responseHeaders = ["Content-Type": "application/json"]
+      var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
       if status == 401 {
-        responseHeaders["WWW-Authenticate"] =
-          "Digest realm=\"http-auth@example.org\", qop=\"auth\", algorithm=MD5, "
-          + "nonce=\"7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v\", "
-          + "opaque=\"FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS\""
+        responseHeaders = [
+          "Content-Type": "application/json",
+          "WWW-Authenticate":
+            "Digest realm=\"http-auth@example.org\", qop=\"auth\", algorithm=MD5, "
+            + "nonce=\"7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v\", "
+            + "opaque=\"FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS\"",
+        ]
       }
       return ApiHttpResponse(
         statusCode: status, body: "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}",
@@ -1168,7 +1171,7 @@ import Testing
     #expect(outcome.statusCode == 200)
     #expect(outcome.headers?["x-request-id"] == "abc")
     #expect(outcome.headers?["content-type"] == "application/json")
-    #expect(outcome.headers?["X-Request-Id"] == nil)
+    #expect(outcome.headers?.names.contains("X-Request-Id") == false)
     #expect(outcome.error == nil)
   }
 

@@ -12,9 +12,9 @@ public struct CallOutcome: Sendable {
   /// The HTTP status code, or 0 when no response arrived.
   public let statusCode: Int
 
-  /// The response headers with lower-case names, or nil when no response
-  /// arrived. A response without headers has an empty dictionary, never nil.
-  public let headers: [String: String]?
+  /// The response headers (see ``ResponseHeaders``), or nil when no response
+  /// arrived. A response without headers has an empty container, never nil.
+  public let headers: ResponseHeaders?
 
   /// The very error the caller receives, or nil when the call succeeded.
   public let error: (any Error)?
@@ -25,7 +25,7 @@ public struct CallOutcome: Sendable {
 
   /// Creates the outcome of one call.
   public init(
-    statusCode: Int, headers: [String: String]?, error: (any Error)?, duration: Duration = .zero
+    statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero
   ) {
     self.statusCode = statusCode
     self.headers = headers

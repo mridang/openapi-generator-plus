@@ -7,6 +7,104 @@
 
 import Foundation
 
+/// The response headers, with lower-cased names. A header the server sent more
+/// than once keeps every line, in order. ``get(_:)`` joins the lines of a header
+/// with `, ` and, for `Set-Cookie`, returns the first line only, because a cookie
+/// can carry a comma of its own. ``getAll(_:)`` returns every line of any header.
+public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiteral {
+  private let lines: [String: [String]]
+
+  /// Creates the headers from the lines of each name, in order. The names are
+  /// lower-cased; lines given for one name by two keys are kept in that order.
+  public init(lines: [String: [String]]) {
+    var stored: [String: [String]] = [:]
+    for (name, values) in lines where !values.isEmpty {
+      stored[name.lowercased(), default: []].append(contentsOf: values)
+    }
+    self.lines = stored
+  }
+
+  /// Creates the headers from one line per name, as in `["X-Id": "1"]`.
+  public init(dictionaryLiteral elements: (String, String)...) {
+    self.init(lines: Dictionary(elements.map { ($0.0, [$0.1]) }, uniquingKeysWith: { $0 + $1 }))
+  }
+
+  /// Creates the headers from the values a transport reports, where a repeated
+  /// header is joined with `, `. A `Set-Cookie` value is split back into its
+  /// lines: a comma starts a new line only when the text after it is a cookie
+  /// (`name=value`), so the comma inside an `Expires` date never splits one.
+  init(transportValues: [String: String]) {
+    var lines: [String: [String]] = [:]
+    for (name, value) in transportValues {
+      let key = name.lowercased()
+      lines[key] = key == "set-cookie" ? ResponseHeaders.setCookieLines(value) : [value]
+    }
+    self.init(lines: lines)
+  }
+
+  /// Whether there are no headers at all.
+  public var isEmpty: Bool {
+    return lines.isEmpty
+  }
+
+  /// The lower-cased names of the headers, in no particular order.
+  public var names: [String] {
+    return Array(lines.keys)
+  }
+
+  /// The value of a header, or nil when it is absent. The lines of a repeated
+  /// header are joined with `, `, in order, except for `Set-Cookie`, which gives
+  /// its first line only.
+  public func get(_ name: String) -> String? {
+    let key = name.lowercased()
+    guard let values = lines[key], let first = values.first else { return nil }
+    return key == "set-cookie" ? first : values.joined(separator: ", ")
+  }
+
+  /// Every line of a header, in the order the server sent them; empty when the
+  /// header is absent.
+  public func getAll(_ name: String) -> [String] {
+    return lines[name.lowercased()] ?? []
+  }
+
+  /// The same value as ``get(_:)``.
+  public subscript(name: String) -> String? {
+    return get(name)
+  }
+
+  /// A copy without the named headers.
+  public func removing(_ names: [String]) -> ResponseHeaders {
+    var kept = lines
+    for name in names {
+      kept.removeValue(forKey: name.lowercased())
+    }
+    return ResponseHeaders(lines: kept)
+  }
+
+  /// Splits a `Set-Cookie` value that the transport joined with `, ` back into
+  /// its lines, each with its leading white space removed.
+  private static func setCookieLines(_ joined: String) -> [String] {
+    var lines: [String] = []
+    for piece in joined.components(separatedBy: ",") {
+      if !lines.isEmpty, !startsCookieLine(piece) {
+        lines[lines.count - 1] += "," + piece
+      } else {
+        lines.append(String(piece.drop(while: { $0 == " " || $0 == "\t" })))
+      }
+    }
+    return lines
+  }
+
+  /// Whether the text after a comma begins a cookie: a name, then `=`, before
+  /// any `;` and with no white space inside the name.
+  private static func startsCookieLine(_ piece: String) -> Bool {
+    let segment = piece.drop(while: { $0 == " " || $0 == "\t" }).prefix(while: { $0 != ";" })
+    guard let equals = segment.firstIndex(of: "=") else { return false }
+    let name = segment[..<equals]
+    return !name.isEmpty && !name.contains(where: { $0 == " " || $0 == "\t" })
+  }
+}
+
 /// Represents an HTTP API response.
 public struct ApiHttpResponse: Sendable {
   /// The HTTP status code of the response.
@@ -15,11 +113,11 @@ public struct ApiHttpResponse: Sendable {
   /// The response body.
   public let body: String
 
-  /// The response headers.
-  public let headers: [String: String]
+  /// The response headers (see ``ResponseHeaders``).
+  public let headers: ResponseHeaders
 
   /// Creates an ApiHttpResponse.
-  public init(statusCode: Int, body: String, headers: [String: String]) {
+  public init(statusCode: Int, body: String, headers: ResponseHeaders) {
     self.statusCode = statusCode
     self.body = body
     self.headers = headers

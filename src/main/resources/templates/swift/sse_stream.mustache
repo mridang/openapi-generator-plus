@@ -105,7 +105,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     public var statusCode: Int { lock.withLock { current.statusCode } }
 
     /// The lower-cased headers of the current connection.
-    public var headers: [String: String] { lock.withLock { current.headers } }
+    public var headers: ResponseHeaders { lock.withLock { current.headers } }
 
     /// The last event id seen, which a reconnect sends; empty when none.
     public var lastEventId: String { lock.withLock { lastId } }
@@ -309,7 +309,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
         guard let failure = failure, !(failure is NetworkError),
             [429, 502, 503, 504].contains(failure.statusCode),
             let headers = failure.responseHeaders,
-            let value = headers.first(where: { $0.key.caseInsensitiveCompare("retry-after") == .orderedSame })?.value
+            let value = headers.get("retry-after")
         else {
             return nil
         }

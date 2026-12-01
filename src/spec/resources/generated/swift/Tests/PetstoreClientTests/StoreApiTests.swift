@@ -706,7 +706,7 @@ private final class MockApiClient: ApiClient, @unchecked Sendable {
   var lastBody: Data? = nil
   var responseStatusCode: Int = 200
   var responseBody: String = "{}"
-  var responseHeaders: [String: String] = ["Content-Type": "application/json"]
+  var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
 
   /// Satisfies the ApiClient requirement that carries no request options.
   func sendRequest(method: String, url: String, headers: [String: String], body: Any?)

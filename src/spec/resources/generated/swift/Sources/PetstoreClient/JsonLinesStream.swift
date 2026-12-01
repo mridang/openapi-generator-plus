@@ -54,7 +54,7 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
   public var statusCode: Int { source.statusCode }
 
   /// The response headers, with lower-cased names.
-  public var headers: [String: String] { source.headers }
+  public var headers: ResponseHeaders { source.headers }
 
   public struct AsyncIterator: AsyncIteratorProtocol {
     fileprivate let owner: JsonLinesStream<T>

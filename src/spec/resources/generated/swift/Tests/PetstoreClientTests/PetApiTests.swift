@@ -900,8 +900,8 @@ final class PetApiTests {
     let stream = try await api.getPetAvatar(petId: 1)
     defer { stream.close() }
     #expect(stream.statusCode == 200)
-    #expect(stream.headers.keys.contains("content-type"))
-    #expect(stream.headers.keys.allSatisfy { $0 == $0.lowercased() })
+    #expect(stream.headers.names.contains("content-type"))
+    #expect(stream.headers.names.allSatisfy { $0 == $0.lowercased() })
 
     let result = try await api.getPetAvatarWithHTTPInfo(petId: 1)
     let info = try #require(result.data)
@@ -2806,7 +2806,7 @@ private final class MockApiClient: ApiClient, @unchecked Sendable {
   var lastBody: Data? = nil
   var responseStatusCode: Int = 200
   var responseBody: String = "{}"
-  var responseHeaders: [String: String] = ["Content-Type": "application/json"]
+  var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
 
   /// Satisfies the ApiClient requirement that carries no request options.
   func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
@@ -2840,7 +2840,7 @@ private final class MockApiClient: ApiClient, @unchecked Sendable {
     lastURL = url
     lastHeaders = headers
     lastBody = body as? Data ?? (body as? BodySource).flatMap { try? $0.open().data }
-    let contentType = responseHeaders.first { $0.key.lowercased() == "content-type" }?.value
+    let contentType = responseHeaders.get("content-type")
     return stubStreamResponse(
       status: responseStatusCode, headers: responseHeaders,
       body: stubBodyBytes(responseBody, contentType: contentType))

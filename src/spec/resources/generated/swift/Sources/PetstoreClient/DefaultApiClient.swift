@@ -1031,13 +1031,11 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        the server used (HTTP header names are case-insensitive per
        RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the wire).
        Repeated header lines (for example multiple Link or Set-Cookie
-       headers) are joined with ", " to preserve order per RFC 7230
-       section 3.2.2. NSHTTPURLResponse's allHeaderFields collapses
-       duplicates so we re-read each header via value(forHTTPHeaderField:),
-       which on iOS 13+/macOS 10.15+ returns the multi-value joined form
-       with ", " between values. The joined form is not directly
-       parseable for Set-Cookie; callers needing structured cookie
-       access should use HTTPCookie.cookies(withResponseHeaderFields:for:). */
+       headers) are joined with ", " by the platform, which keeps their order
+       per RFC 7230 section 3.2.2. The lines are not exposed separately, so
+       ResponseHeaders splits a Set-Cookie value back into its lines (a comma
+       starts a new cookie only before `name=`) and keeps every other header
+       joined, as get returns it. */
     let respHeaders = DefaultApiClient.lowercasedHeaders(of: httpResponse)
 
     /* Defend against a `Content-Encoding` lie WITHOUT mistaking a
@@ -1090,8 +1088,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         data, with: decoder, encoding: declaredCodings, limit: responseLimit,
         statusCode: httpResponse.statusCode, headers: respHeaders)
       /* The returned body is decoded, so these no longer describe it (D92). */
-      returnedHeaders.removeValue(forKey: "content-encoding")
-      returnedHeaders.removeValue(forKey: "content-length")
+      returnedHeaders = returnedHeaders.removing(["content-encoding", "content-length"])
     }
     let decodableCodings: Set<String> = ["", "identity", "gzip", "x-gzip", "deflate"]
     if !callerManagedEncoding, registered == nil,
@@ -1611,7 +1608,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// body, and decoded bytes past `limit` throw ``ResponseTooLargeError``.
   private static func decodeRegistered(
     _ data: Data, with decoder: TransportOptions.ContentDecoder, encoding: String,
-    limit: Int?, statusCode: Int, headers: [String: String]
+    limit: Int?, statusCode: Int, headers: ResponseHeaders
   ) throws -> Data {
     let decoded: Data
     do {
@@ -2591,17 +2588,17 @@ extension DefaultApiClient {
      undecodable-body error and the redirect refusals, so every ApiError for
      a response that arrived carries the real headers (nil means no response
      arrived). */
-  static func lowercasedHeaders(of httpResponse: HTTPURLResponse) -> [String: String] {
-    var headers: [String: String] = [:]
+  static func lowercasedHeaders(of httpResponse: HTTPURLResponse) -> ResponseHeaders {
+    var values: [String: String] = [:]
     for key in httpResponse.allHeaderFields.keys {
       guard let k = key as? String else { continue }
       if let joined = httpResponse.value(forHTTPHeaderField: k) {
-        headers[k.lowercased()] = joined
+        values[k.lowercased()] = joined
       } else if let v = httpResponse.allHeaderFields[key] as? String {
-        headers[k.lowercased()] = v
+        values[k.lowercased()] = v
       }
     }
-    return headers
+    return ResponseHeaders(transportValues: values)
   }
 
   /// Compare two URLs by scheme + host + effective port.

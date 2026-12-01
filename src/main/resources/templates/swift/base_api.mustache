@@ -202,7 +202,7 @@ public class BaseApi: @unchecked Sendable {
         /// status and the headers of a result, and an error thrown by `body` is
         /// reported and rethrown as it is.
         func observe<R>(
-            _ body: () async throws -> R, describe: (R) -> (Int, [String: String])
+            _ body: () async throws -> R, describe: (R) -> (Int, ResponseHeaders)
         ) async throws -> R {
             if hook == nil {
                 return try await body()
@@ -217,7 +217,7 @@ public class BaseApi: @unchecked Sendable {
             let (status, headers) = describe(result)
             finish(
                 CallOutcome(
-                    statusCode: status, headers: CallRun.lowerCased(headers), error: nil,
+                    statusCode: status, headers: headers, error: nil,
                     duration: elapsed()))
             return result
         }
@@ -239,24 +239,16 @@ public class BaseApi: @unchecked Sendable {
             if let apiError = error as? ApiError {
                 return CallOutcome(
                     statusCode: apiError.statusCode,
-                    headers: apiError.responseHeaders.map(CallRun.lowerCased), error: error,
+                    headers: apiError.responseHeaders, error: error,
                     duration: elapsed())
             }
             if let failure = error as? SerializationError {
                 return CallOutcome(
                     statusCode: failure.statusCode ?? 0,
-                    headers: failure.responseHeaders.map(CallRun.lowerCased), error: error,
+                    headers: failure.responseHeaders, error: error,
                     duration: elapsed())
             }
             return CallOutcome(statusCode: 0, headers: nil, error: error, duration: elapsed())
-        }
-
-        private static func lowerCased(_ headers: [String: String]) -> [String: String] {
-            var result: [String: String] = [:]
-            for (name, value) in headers {
-                result[name.lowercased()] = value
-            }
-            return result
         }
     }
 
@@ -448,12 +440,10 @@ public class BaseApi: @unchecked Sendable {
     /// Hands the `WWW-Authenticate` value of a 401 to a challenge authenticator
     /// and returns its answer when it accepted the challenge, else nil.
     private static func answerChallenge(
-        _ auth: Authenticator?, _ responseHeaders: [String: String], method: String, url: String
+        _ auth: Authenticator?, _ responseHeaders: ResponseHeaders, method: String, url: String
     ) -> String? {
         guard let challenger = auth as? ChallengeAuthenticating,
-            let challenge = responseHeaders.first(where: {
-                $0.key.caseInsensitiveCompare("WWW-Authenticate") == .orderedSame
-            })?.value,
+            let challenge = responseHeaders.get("WWW-Authenticate"),
             challenger.acceptChallenge(challenge)
         else { return nil }
         return challenger.authorization(method: method, requestTarget: requestTarget(of: url))
@@ -882,7 +872,7 @@ public class BaseApi: @unchecked Sendable {
         _ params: InvokeAPIParams, run: CallRun, as type: T.Type
     ) async throws -> ApiResult<T> {
         let (response, requestPath) = try await invokeAPIWithPath(params, run: run)
-        let responseContentType = response.headers.first(where: { $0.key.caseInsensitiveCompare("content-type") == .orderedSame })?.value ?? ""
+        let responseContentType = response.headers.get("content-type") ?? ""
         let isJsonResponse = responseContentType.isEmpty || headerSelector.isJsonMime(responseContentType)
         var data: T? = nil
         do {

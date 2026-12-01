@@ -31,8 +31,8 @@ public final class ByteStream: AsyncSequence, @unchecked Sendable {
   /// The HTTP status code of the response.
   public let statusCode: Int
 
-  /// The response headers, with lower-cased names and repeated values joined by `", "`.
-  public let headers: [String: String]
+  /// The response headers, with lower-cased names (see ``ResponseHeaders``).
+  public let headers: ResponseHeaders
 
   private let response: ApiStreamResponse
   private let lock = NSLock()

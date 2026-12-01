@@ -252,7 +252,8 @@ holding the status code, the response headers, the raw body and the decoded
 data; use it when you need to read a header. An operation whose success
 response declares headers also has a `<Operation>ResponseHeaders` type;
 `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared
-types.
+types, and a declared `Set-Cookie` field is the list of every line the response
+carried.
 
 `TransportOptionsBuilder.timeout(_:)` is in milliseconds (default 60000) and is
 one end-to-end budget for the whole call: connection, every redirect hop and
@@ -632,10 +633,7 @@ kept as a raw string. Regenerate the SDK when the API adds a value.
 
 ## Response headers
 
-`ApiResult.headers` and `ApiError.responseHeaders` are a plain dictionary with
-lower-cased names. A header the server repeats (`Link`, `Set-Cookie`) is joined
-into one value with `, ` in the order it arrived, so a `Set-Cookie` value is not
-parsed for you.
+`ApiResult.headers` and `ApiError.responseHeaders` are a `ResponseHeaders` with lower-cased names. `get(name)` returns the value of a header, or nil when it is absent: the lines of a header the server repeats (`Link`) are joined into one value with `, ` in the order they arrived. `Set-Cookie` is the exception, because a cookie can hold a comma: `get("set-cookie")` returns its first line only. `getAll(name)` returns every line of a header in order, and an empty array when it is absent, so `getAll("set-cookie")` holds every cookie. A `Set-Cookie` value is not parsed for you.
 
 ## Configuration and transport options
 

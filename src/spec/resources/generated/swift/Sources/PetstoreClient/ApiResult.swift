@@ -22,10 +22,10 @@ public struct ApiResult<T: Sendable>: Sendable {
   public let rawBody: String
 
   /// The response headers.
-  public let headers: [String: String]
+  public let headers: ResponseHeaders
 
   /// Creates an ApiResult.
-  public init(statusCode: Int, data: T?, rawBody: String, headers: [String: String]) {
+  public init(statusCode: Int, data: T?, rawBody: String, headers: ResponseHeaders) {
     self.statusCode = statusCode
     self.data = data
     self.rawBody = rawBody
