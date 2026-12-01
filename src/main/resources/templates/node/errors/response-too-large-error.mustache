@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import { ApiError } from './api-error{{importFileExtension}}';
 import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
 
@@ -17,7 +18,7 @@ export class ResponseTooLargeError extends ApiError {
   constructor(
     limit: number,
     statusCode: number,
-    responseHeaders: Record<string, string> | null = null,
+    responseHeaders: ResponseHeaders | null = null,
     options?: ApiErrorOptions
   ) {
     super(statusCode, `Response body exceeds the limit of ${limit} bytes`, responseHeaders, '', null, options);

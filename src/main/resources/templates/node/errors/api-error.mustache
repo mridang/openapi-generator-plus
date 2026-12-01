@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import type { ClassConstructor } from 'class-transformer';
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import { SerializationError } from './serialization-error{{importFileExtension}}';
@@ -14,7 +15,7 @@ import type { Clock } from '../clock{{importFileExtension}}';
 export type StatusErrorFactory = (
   statusCode: number,
   message: string,
-  responseHeaders: Record<string, string> | null,
+  responseHeaders: ResponseHeaders | null,
   responseBody: string | null,
   errorBody: unknown,
   options?: ApiErrorOptions
@@ -28,7 +29,7 @@ export type StatusErrorFactory = (
  */
 export type ErrorSchemaFactory = (
   statusCode: number,
-  responseHeaders: Record<string, string> | null,
+  responseHeaders: ResponseHeaders | null,
   responseBody: string | null,
   request?: { readonly method: string; readonly path: string; readonly clock?: Clock }
 ) => ApiError;
@@ -79,7 +80,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
    * distinct from an empty header map, matching the nullable-majority SDKs
    * (apierror-responsebody-headers-nullable-split).
    */
-  public readonly responseHeaders: Record<string, string> | null;
+  public readonly responseHeaders: ResponseHeaders | null;
 
   /** Deserialized error body, if available. */
   public readonly errorBody: T | null;
@@ -93,7 +94,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
   constructor(
     statusCode: number,
     message: string,
-    responseHeaders: Record<string, string> | null = null,
+    responseHeaders: ResponseHeaders | null = null,
     responseBody: string | null = null,
     errorBody: T | null = null,
     options?: ApiErrorOptions
@@ -135,7 +136,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
    */
   static fromResponse(
     statusCode: number,
-    responseHeaders: Record<string, string> | null,
+    responseHeaders: ResponseHeaders | null,
     responseBody: string | null,
     request?: { readonly method: string; readonly path: string; readonly clock?: Clock },
     errorSchemas?: ErrorSchemas
@@ -168,7 +169,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
    */
   static statusFallback(
     statusCode: number,
-    responseHeaders: Record<string, string> | null,
+    responseHeaders: ResponseHeaders | null,
     responseBody: string | null,
     request: { readonly method: string; readonly path: string; readonly clock?: Clock } | undefined,
     cause: unknown
@@ -178,7 +179,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
 
   private static statusError(
     statusCode: number,
-    responseHeaders: Record<string, string> | null,
+    responseHeaders: ResponseHeaders | null,
     responseBody: string | null,
     request: { readonly method: string; readonly path: string; readonly clock?: Clock } | undefined,
     cause?: unknown
@@ -227,15 +228,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
    * matched without regard to case, or null when the header is absent.
    */
   get requestId(): string | null {
-    if (this.responseHeaders === null) {
-      return null;
-    }
-    for (const [name, value] of Object.entries(this.responseHeaders)) {
-      if (name.toLowerCase() === 'x-request-id') {
-        return value;
-      }
-    }
-    return null;
+    return this.responseHeaders?.get('x-request-id') ?? null;
   }
 
   /**
@@ -291,7 +284,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
     if (this.requestMethod !== null && this.requestPath !== null) {
       msg += `\nRequest: ${ApiError.renderRequestPart(this.requestMethod)} ${ApiError.renderRequestPart(this.requestPath)}`;
     }
-    if (this.responseHeaders !== null && Object.keys(this.responseHeaders).length > 0) {
+    if (this.responseHeaders !== null && this.responseHeaders.names().length > 0) {
       msg += `\nResponse headers: ${ApiError.renderHeaders(this.responseHeaders)}`;
     }
     if (this.responseBody !== null && this.responseBody !== '') {
@@ -312,11 +305,11 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
   /**
    * Render the response headers as compact JSON with sorted keys, with the
    * value of every credential-bearing header replaced by `***`: Authorization,
-   * Proxy-Authorization, Cookie, Set-Cookie, WWW-Authenticate,
+   * Proxy-Authorization, Cookie, Set-Cookie (every line of it), WWW-Authenticate,
    * Proxy-Authenticate and any name containing key, token or secret. The
    * `responseHeaders` field keeps the real values.
    */
-  private static renderHeaders(headers: Record<string, string>): string {
+  private static renderHeaders(headers: ResponseHeaders): string {
     const sensitive = (name: string): boolean => {
       const lower = name.toLowerCase();
       return (
@@ -330,9 +323,10 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
       );
     };
     const shown = Object.fromEntries(
-      Object.keys(headers)
+      headers
+        .names()
         .sort()
-        .map((name): [string, string] => [name, sensitive(name) ? '***' : headers[name]!])
+        .map((name): [string, string] => [name, sensitive(name) ? '***' : headers.get(name) ?? ''])
     );
     return JSON.stringify(shown);
   }

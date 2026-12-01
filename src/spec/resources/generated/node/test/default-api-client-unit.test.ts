@@ -282,7 +282,7 @@ describe("DefaultApiClient unit", () => {
       {},
       null,
     );
-    expect(response.headers["x-test-header"]).toBe("test-value");
+    expect(response.headers.get("x-test-header")).toBe("test-value");
   });
 
   // bhv: transport050
@@ -350,7 +350,7 @@ describe("DefaultApiClient unit", () => {
       null,
     );
     expect(response.statusCode).toBe(200);
-    expect(response.headers["x-custom-value"]).toBe("val1, val2");
+    expect(response.headers.get("x-custom-value")).toBe("val1, val2");
   });
 
   // bhv: transport041
@@ -474,9 +474,9 @@ describe("DefaultApiClient unit", () => {
     expect(response.statusCode).toBe(200);
     expect(response.body).toBe('{"ok":true}');
     expect(
-      response.headers["x-seen-accept-encoding"]!.endsWith(", x-reverse"),
+      response.headers.get("x-seen-accept-encoding")!.endsWith(", x-reverse"),
     ).toBe(true);
-    expect(response.headers).not.toHaveProperty("content-encoding");
+    expect(response.headers.get("content-encoding")).toBeUndefined();
   });
 
   // bhv: transport006
@@ -2351,7 +2351,7 @@ describe("SendRequestOptions.noRedirect", () => {
       { noRedirect: true },
     );
     expect(response.statusCode).toBe(308);
-    expect(response.headers["location"]).toBe("/final");
+    expect(response.headers.get("location")).toBe("/final");
   });
 
   // bhv: redirects008
@@ -2366,7 +2366,7 @@ describe("SendRequestOptions.noRedirect", () => {
       null,
     );
     expect(response.statusCode).toBe(307);
-    expect(response.headers["location"]).toBe("/final");
+    expect(response.headers.get("location")).toBe("/final");
   });
 
   // bhv: redirects015
@@ -2396,7 +2396,7 @@ describe("SendRequestOptions.noRedirect", () => {
       { noRedirect: true },
     );
     expect(response.statusCode).toBe(307);
-    expect(response.headers["location"]).toBe("/final");
+    expect(response.headers.get("location")).toBe("/final");
   });
 });
 
@@ -2546,7 +2546,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
       "Refusing to replay request body across HTTPS->HTTP redirect: " +
         "https://secure.example/items -> http://evil.example/steal",
     );
-    expect((error as ApiError).responseHeaders).toHaveProperty("location");
+    expect((error as ApiError).responseHeaders?.get("location")).toBeDefined();
   });
 
   // bhv: retries016
@@ -3364,7 +3364,7 @@ describe("redirect exhaustion throws", () => {
     expect((error as ApiError).message).toContain(
       "Too many redirects (exceeded 3)",
     );
-    expect((error as ApiError).responseHeaders).toHaveProperty("location");
+    expect((error as ApiError).responseHeaders?.get("location")).toBeDefined();
   });
 
   // bhv: redirects023
@@ -3991,9 +3991,9 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
         null,
       );
       expect(response.body).toBe('{"userId":1}');
-      expect(response.headers).not.toHaveProperty("content-encoding");
-      expect(response.headers).not.toHaveProperty("content-length");
-      expect(response.headers["content-type"]).toBe("application/json");
+      expect(response.headers.get("content-encoding")).toBeUndefined();
+      expect(response.headers.get("content-length")).toBeUndefined();
+      expect(response.headers.get("content-type")).toBe("application/json");
     } finally {
       await client.close();
       await new Promise<void>((resolve) => srv.close(() => resolve()));
@@ -5148,7 +5148,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
       );
       expect(response.statusCode).toBe(201);
       expect(response.body).toBe("raw-body");
-      expect(response.headers["x-raw"]).toBe("yes");
+      expect(response.headers.get("x-raw")).toBe("yes");
     } finally {
       await local.close();
     }
@@ -5171,7 +5171,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
         {},
         null,
       );
-      expect(response.headers["content-length"]).toBe("5");
+      expect(response.headers.get("content-length")).toBe("5");
     } finally {
       await local.close();
     }
@@ -5222,7 +5222,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
         {},
         null,
       );
-      expect(response.headers["x-custom-thing"]).toBe("v");
+      expect(response.headers.get("x-custom-thing")).toBe("v");
     } finally {
       await local.close();
     }
@@ -5888,8 +5888,8 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
         {},
         null,
       );
-      expect(response.headers["x-multi"]).toContain("first");
-      expect(response.headers["x-multi"]).toContain("second");
+      expect(response.headers.get("x-multi")).toContain("first");
+      expect(response.headers.get("x-multi")).toContain("second");
     } finally {
       global.fetch = originalFetch;
     }

@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
 import { chain } from '../src/call-hook{{importFileExtension}}';
 import type { CallHook, CallInfo, CallObserver, CallOutcome } from '../src/call-hook{{importFileExtension}}';
 
@@ -10,7 +11,7 @@ const info: CallInfo = {
   url: 'https://api.example.com/items',
   serverAddress: 'api.example.com'
 };
-const outcome: CallOutcome = { statusCode: 200, headers: {}, error: null };
+const outcome: CallOutcome = { statusCode: 200, headers: new ResponseHeaders(), error: null };
 
 describe('chain', () => {
   // bhv: hooks020

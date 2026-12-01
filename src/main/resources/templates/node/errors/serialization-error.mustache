@@ -1,11 +1,12 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import { {{errorPrefix}}Error } from './{{errorPrefixKebab}}-error{{importFileExtension}}';
 
 /** The response, and the request it answers, a {@link SerializationError} is about. */
 export interface SerializationErrorResponse {
   readonly statusCode: number;
-  readonly responseHeaders: Record<string, string> | null;
+  readonly responseHeaders: ResponseHeaders | null;
   readonly responseBody: string | null;
   readonly requestMethod: string;
   readonly requestPath: string;
@@ -23,7 +24,7 @@ export class SerializationError extends {{errorPrefix}}Error {
   public readonly statusCode: number | null;
 
   /** Headers of that response, or null. */
-  public readonly responseHeaders: Record<string, string> | null;
+  public readonly responseHeaders: ResponseHeaders | null;
 
   /** Raw body of that response, or null. */
   public readonly responseBody: string | null;

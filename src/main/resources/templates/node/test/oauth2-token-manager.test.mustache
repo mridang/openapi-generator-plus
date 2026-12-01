@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
 import { OAuth2TokenManager } from '../src/auth/oauth/oauth2-token-manager{{importFileExtension}}';
 import { OAuth2ServerError } from '../src/errors/oauth2-server-error{{importFileExtension}}';
 import { OAuth2TokenError } from '../src/errors/oauth2-token-error{{importFileExtension}}';
@@ -45,7 +46,7 @@ class MockApiClient implements ApiClient {
     return {
       statusCode: this.responseStatus,
       body: this.responseBody,
-      headers: this.responseHeaders
+      headers: new ResponseHeaders(this.responseHeaders)
     };
   }
 }
@@ -221,7 +222,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: 200,
           body: JSON.stringify({ access_token: `tok${n}`, expires_in: 3600 }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -255,7 +256,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: 200,
           body: JSON.stringify(body),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -286,7 +287,7 @@ describe('OAuth2TokenManager', () => {
               refresh_token: 'old_refresh',
               expires_in: 0
             }),
-            headers: { 'content-type': 'application/json' }
+            headers: new ResponseHeaders({ 'content-type': 'application/json' })
           };
         }
         return {
@@ -296,7 +297,7 @@ describe('OAuth2TokenManager', () => {
             expires_in: 3600,
             refresh_token: ''
           }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -373,13 +374,13 @@ describe('OAuth2TokenManager', () => {
           return {
             statusCode: 200,
             body: JSON.stringify({ access_token: 'neg1', expires_in: -1 }),
-            headers: { 'content-type': 'application/json' }
+            headers: new ResponseHeaders({ 'content-type': 'application/json' })
           };
         }
         return {
           statusCode: 200,
           body: JSON.stringify({ access_token: 'neg2', expires_in: 3600 }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -418,9 +419,9 @@ describe('OAuth2TokenManager', () => {
   // bhv: auth057
   test('a rejected unreachable or malformed refresh falls back to the original grant', async () => {
     const replies: ApiHttpResponse[] = [
-      { statusCode: 200, body: JSON.stringify({ access_token: 'first', refresh_token: 'rt', expires_in: 0 }), headers: { 'content-type': 'application/json' } },
-      { statusCode: 503, body: 'unavailable', headers: {} },
-      { statusCode: 200, body: JSON.stringify({ access_token: 'fallback', expires_in: 3600 }), headers: { 'content-type': 'application/json' } },
+      { statusCode: 200, body: JSON.stringify({ access_token: 'first', refresh_token: 'rt', expires_in: 0 }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) },
+      { statusCode: 503, body: 'unavailable', headers: new ResponseHeaders() },
+      { statusCode: 200, body: JSON.stringify({ access_token: 'fallback', expires_in: 3600 }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) },
     ];
     const bodies: string[] = [];
     tokenManager.setApiClient({
@@ -441,8 +442,8 @@ describe('OAuth2TokenManager', () => {
   // bhv: auth058
   test('a request that needs a new token uses the refresh grant first when a refresh token is held', async () => {
     const replies: ApiHttpResponse[] = [
-      { statusCode: 200, body: JSON.stringify({ access_token: 'first', refresh_token: 'rt', expires_in: 0 }), headers: { 'content-type': 'application/json' } },
-      { statusCode: 200, body: JSON.stringify({ access_token: 'refreshed', expires_in: 3600 }), headers: { 'content-type': 'application/json' } },
+      { statusCode: 200, body: JSON.stringify({ access_token: 'first', refresh_token: 'rt', expires_in: 0 }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) },
+      { statusCode: 200, body: JSON.stringify({ access_token: 'refreshed', expires_in: 3600 }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) },
     ];
     const bodies: string[] = [];
     tokenManager.setApiClient({
@@ -556,7 +557,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: 200,
           body: JSON.stringify({ access_token: `zero${n}`, expires_in: 0 }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -586,7 +587,7 @@ describe('OAuth2TokenManager', () => {
           return {
             statusCode: 200,
             body: JSON.stringify({ access_token: 'odd-tok', expires_in: raw }),
-            headers: { 'content-type': 'application/json' }
+            headers: new ResponseHeaders({ 'content-type': 'application/json' })
           };
         }
       };
@@ -730,7 +731,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: next.status,
           body: JSON.stringify(next.body),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -792,7 +793,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: 200,
           body: JSON.stringify({ access_token: 'tok', refresh_token: 'ref-1', expires_in: 0 }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -1016,7 +1017,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: 200,
           body: JSON.stringify({ access_token: `edge${n}`, expires_in: expiresIn }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -1052,7 +1053,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: 200,
           body: JSON.stringify({ access_token: `half${n}`, expires_in: 60 }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -1077,7 +1078,7 @@ describe('OAuth2TokenManager', () => {
         return {
           statusCode: 200,
           body: JSON.stringify({ access_token: `clamp${n}`, expires_in: 9999999999 }),
-          headers: { 'content-type': 'application/json' }
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
         };
       }
     };
@@ -1161,7 +1162,7 @@ describe('OAuth2TokenManager', () => {
     pendingResolve!({
       statusCode: 200,
       body: JSON.stringify({ access_token: 'concurrent-token', expires_in: 3600 }),
-      headers: { 'content-type': 'application/json' }
+      headers: new ResponseHeaders({ 'content-type': 'application/json' })
     });
 
     const tokens = await Promise.all(requests);
@@ -1285,9 +1286,9 @@ describe('OAuth2TokenManager', () => {
   // bhv: auth026
   test('when refresh and the fallback grant both fail the caller gets the fallback grants error', async () => {
     const queued: ApiHttpResponse[] = [
-      { statusCode: 200, body: JSON.stringify({ access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 }), headers: { 'content-type': 'application/json' } },
-      { statusCode: 400, body: JSON.stringify({ error: 'invalid_grant' }), headers: { 'content-type': 'application/json' } },
-      { statusCode: 401, body: JSON.stringify({ error: 'invalid_client' }), headers: { 'content-type': 'application/json' } }
+      { statusCode: 200, body: JSON.stringify({ access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) },
+      { statusCode: 400, body: JSON.stringify({ error: 'invalid_grant' }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) },
+      { statusCode: 401, body: JSON.stringify({ error: 'invalid_client' }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) }
     ];
     const client: ApiClient = {
       clock,
@@ -1315,7 +1316,7 @@ describe('OAuth2TokenManager', () => {
       async sendRequest(): Promise<ApiHttpResponse> {
         calls++;
         if (calls === 1) {
-          return { statusCode: 200, body: JSON.stringify({ access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 }), headers: { 'content-type': 'application/json' } };
+          return { statusCode: 200, body: JSON.stringify({ access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) };
         }
         throw new DOMException('The operation was aborted', 'AbortError');
       }
@@ -1339,7 +1340,7 @@ describe('OAuth2TokenManager', () => {
       clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         calls++;
-        return { statusCode: 200, body: JSON.stringify({ access_token: `shared${calls}`, expires_in: 3600 }), headers: { 'content-type': 'application/json' } };
+        return { statusCode: 200, body: JSON.stringify({ access_token: `shared${calls}`, expires_in: 3600 }), headers: new ResponseHeaders({ 'content-type': 'application/json' }) };
       }
     };
     const manager = new OAuth2TokenManager();
@@ -1409,7 +1410,7 @@ describe('OAuth2DeviceAuthorizationAuthenticator', () => {
       if (answer === undefined) {
         throw new Error('no canned response left');
       }
-      return { statusCode: answer.status, body: answer.body, headers: { 'content-type': 'application/json' } };
+      return { statusCode: answer.status, body: answer.body, headers: new ResponseHeaders({ 'content-type': 'application/json' }) };
     }
   } as unknown as ApiClient);
 

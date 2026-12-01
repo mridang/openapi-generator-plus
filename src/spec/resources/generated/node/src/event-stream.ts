@@ -282,7 +282,7 @@ export function retryAfterOf(failure: unknown, now: number): number | null {
     return null;
   }
   return AbstractApiClient.retryAfterMillis(
-    failure.responseHeaders?.["retry-after"],
+    failure.responseHeaders?.get("retry-after"),
     now,
   );
 }

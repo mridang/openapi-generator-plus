@@ -369,6 +369,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             new SupportingFileSpec("clock.mustache", "src", "clock.ts"),
             new SupportingFileSpec("api_client.mustache", "src", "api-client.ts"),
             new SupportingFileSpec("abstract_api_client.mustache", "src", "abstract-api-client.ts"),
+            new SupportingFileSpec("response_headers.mustache", "src", "response-headers.ts"),
             new SupportingFileSpec("default_api_client.mustache", "src", "default-api-client.ts"),
             new SupportingFileSpec("web_api_client.mustache", "src", "default-api-client.web.ts"),
             new SupportingFileSpec("api_response.mustache", "src", "api-http-response.ts"),
@@ -2385,6 +2386,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final boolean isArray = Boolean.TRUE.equals(header.get("isArray"));
             header.put("tsType", isArray ? "Array<" + itemType + ">" : itemType);
             header.put("fieldName", toParamName(String.valueOf(header.get("wireName"))));
+            /* A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma. */
+            header.put("setCookie", "set-cookie".equals(String.valueOf(header.get("wireName")).toLowerCase(Locale.ROOT)));
             header.put("parser", parser);
             header.put("hasParser", parser != null);
             headers.add(header);

@@ -1,5 +1,7 @@
 import { SerializationError } from "../../errors/serialization-error.js";
 
+import type { ResponseHeaders } from "../../response-headers.js";
+
 /**
  * The headers the success response of the getMemo operation declares,
  * read in their declared types. An absent header leaves its field undefined.
@@ -17,7 +19,7 @@ export class GetMemoResponseHeaders {
   /** When the memo expires */
   readonly xExpiresAt: Date | undefined;
 
-  private constructor(headers: Readonly<Record<string, string>>) {
+  private constructor(headers: ResponseHeaders) {
     this.xRevision = readHeader(headers, "X-Revision", (value) =>
       parseIntegerHeader("X-Revision", "integer", value),
     );
@@ -34,32 +36,26 @@ export class GetMemoResponseHeaders {
 
   /**
    * Reads the declared headers from a response's headers, matching each name
-   * without regard to case.
+   * without regard to case. A declared Set-Cookie list takes every line; any
+   * other header is read as its single value.
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types
    * @throws SerializationError when a header value does not parse as its declared type
    */
-  static from(
-    headers: Readonly<Record<string, string>>,
-  ): GetMemoResponseHeaders {
+  static from(headers: ResponseHeaders): GetMemoResponseHeaders {
     return new GetMemoResponseHeaders(headers);
   }
 }
 
 /** The value of the header with this name in any case, parsed, or undefined when it is absent. */
 function readHeader<T>(
-  headers: Readonly<Record<string, string>>,
+  headers: ResponseHeaders,
   wireName: string,
   parse: (value: string) => T,
 ): T | undefined {
-  const wanted = wireName.toLowerCase();
-  for (const [name, value] of Object.entries(headers)) {
-    if (name.toLowerCase() === wanted) {
-      return parse(value);
-    }
-  }
-  return undefined;
+  const value = headers.get(wireName);
+  return value === undefined ? undefined : parse(value);
 }
 
 /** The error for a header value that does not parse as its declared type. */

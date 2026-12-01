@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as util from 'node:util';
@@ -3625,7 +3626,7 @@ describe('toBinary', () => {
       const answering = (body: string): StoreApi =>
         new StoreApi(
           {
-            sendRequest: async () => ({ statusCode: 200, body, headers: { 'content-type': 'application/json' } }),
+            sendRequest: async () => ({ statusCode: 200, body, headers: new ResponseHeaders({ 'content-type': 'application/json' }) }),
           } as unknown as ApiClient,
           Configuration.builder().baseUrl('http://localhost').build(),
         );

@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
 import { context, propagation, trace, metrics, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
@@ -97,7 +98,7 @@ function run(hook: CallHook, outcome: { statusCode: number; headers: Record<stri
   hook.start(info, headers)?.finish(outcome);
 }
 
-const ok = { statusCode: 200, headers: {}, error: null };
+const ok = { statusCode: 200, headers: new ResponseHeaders(), error: null };
 
 function scripted(...steps: Array<number | Error>): { client: ApiClient; sent: Array<Record<string, string>> } {
   const sent: Array<Record<string, string>> = [];
@@ -108,7 +109,7 @@ function scripted(...steps: Array<number | Error>): { client: ApiClient; sent: A
       if (step instanceof Error) {
         throw step;
       }
-      return { statusCode: step, body: '{}', headers: { 'content-type': 'application/json' } };
+      return { statusCode: step, body: '{}', headers: new ResponseHeaders({ 'content-type': 'application/json' }) };
     }
   };
   return { client, sent };
@@ -157,7 +158,7 @@ describe('OpenTelemetryCallHook', () => {
     for (const [status] of [[404], [503]]) {
       const { hook, exporter } = telemetry();
 
-      run(hook, { statusCode: status, headers: {}, error: new Error('status') });
+      run(hook, { statusCode: status, headers: new ResponseHeaders(), error: new Error('status') });
 
       const [span] = exporter.getFinishedSpans();
       expect(span!.attributes['error.type']).toBe(String(status));

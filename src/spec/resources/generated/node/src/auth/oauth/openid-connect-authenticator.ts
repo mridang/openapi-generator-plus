@@ -13,6 +13,7 @@ import {
   SerializationError,
 } from "../../errors/index.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
+import type { ResponseHeaders } from "../../response-headers.js";
 import {
   OAuth2AuthorizationCodeAuthenticator,
   type PkceState,
@@ -312,23 +313,20 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    * @returns the parsed max-age in seconds, or 86400 (RFC 8414 default) if
    *   the header is absent or does not contain a `max-age` directive
    */
-  private static parseMaxAge(
-    headers: Readonly<Record<string, string>>,
-  ): number {
-    for (const [name, value] of Object.entries(headers)) {
-      if (name.toLowerCase() === "cache-control") {
-        const match = OpenIdConnectAuthenticator.MAX_AGE_PATTERN.exec(value);
-        if (match) {
-          const seconds = Number.parseInt(match[1], 10);
-          return Number.isFinite(seconds)
-            ? Math.min(
-                seconds,
-                OpenIdConnectAuthenticator.MAX_DISCOVERY_MAX_AGE_SECONDS,
-              )
-            : OpenIdConnectAuthenticator.DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
-        }
-        return OpenIdConnectAuthenticator.DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
-      }
+  private static parseMaxAge(headers: ResponseHeaders): number {
+    const value = headers.get("cache-control");
+    if (value === undefined) {
+      return OpenIdConnectAuthenticator.DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
+    }
+    const match = OpenIdConnectAuthenticator.MAX_AGE_PATTERN.exec(value);
+    if (match) {
+      const seconds = Number.parseInt(match[1], 10);
+      return Number.isFinite(seconds)
+        ? Math.min(
+            seconds,
+            OpenIdConnectAuthenticator.MAX_DISCOVERY_MAX_AGE_SECONDS,
+          )
+        : OpenIdConnectAuthenticator.DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
     }
     return OpenIdConnectAuthenticator.DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
   }

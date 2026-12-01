@@ -35,6 +35,7 @@ import type {
 } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { ApiStreamResponse } from "../src/api-stream-response.js";
+import { ResponseHeaders } from "../src/response-headers.js";
 import { BodySource } from "../src/body-source.js";
 import type { ByteStream } from "../src/byte-stream.js";
 import { JsonLinesStream } from "../src/json-lines-stream.js";
@@ -97,7 +98,7 @@ class CapturingApiClient implements ApiClient {
     return {
       statusCode: this.responseStatus,
       body: this.responseBody,
-      headers: this.responseHeaders,
+      headers: new ResponseHeaders(this.responseHeaders),
     };
   }
 }
@@ -915,7 +916,7 @@ describe("BaseApi", () => {
     );
     expect(result).toBeDefined();
     expect(
-      (result as { headers: Record<string, string> }).headers["x-custom"],
+      (result as { headers: ResponseHeaders }).headers.get("x-custom"),
     ).toBe("auth-value");
   });
 
@@ -1012,7 +1013,7 @@ describe("BaseApi", () => {
         return {
           statusCode: 200,
           body,
-          headers: { "content-type": "application/json" },
+          headers: new ResponseHeaders({ "content-type": "application/json" }),
         };
       },
     };
@@ -1109,13 +1110,17 @@ describe("BaseApi", () => {
                 access_token: `tok-${issued}`,
                 expires_in: 3600,
               }),
-              headers: { "content-type": "application/json" },
+              headers: new ResponseHeaders({
+                "content-type": "application/json",
+              }),
             };
           }
           return {
             statusCode: apiStatus(headers["Authorization"]),
             body: "{}",
-            headers: { "content-type": "application/json" },
+            headers: new ResponseHeaders({
+              "content-type": "application/json",
+            }),
           };
         },
       };
@@ -1262,7 +1267,9 @@ describe("BaseApi", () => {
           return {
             statusCode: 401,
             body: "{}",
-            headers: { "content-type": "application/json" },
+            headers: new ResponseHeaders({
+              "content-type": "application/json",
+            }),
           };
         },
       };
@@ -1373,18 +1380,20 @@ describe("BaseApi", () => {
                     access_token: "tok-1",
                     expires_in: 3600,
                   }),
-                  headers: {},
+                  headers: new ResponseHeaders(),
                 }
               : {
                   statusCode: 400,
                   body: JSON.stringify({ error: "invalid_client" }),
-                  headers: {},
+                  headers: new ResponseHeaders(),
                 };
           }
           return {
             statusCode: 401,
             body: "{}",
-            headers: { "content-type": "application/json" },
+            headers: new ResponseHeaders({
+              "content-type": "application/json",
+            }),
           };
         },
       };
@@ -1435,7 +1444,9 @@ describe("BaseApi", () => {
             return {
               statusCode: 401,
               body: "{}",
-              headers: { "content-type": "application/json" },
+              headers: new ResponseHeaders({
+                "content-type": "application/json",
+              }),
             };
           },
         };
@@ -1482,7 +1493,9 @@ describe("BaseApi", () => {
             ? {
                 statusCode: 200,
                 body: "{}",
-                headers: { "content-type": "application/json" },
+                headers: new ResponseHeaders({
+                  "content-type": "application/json",
+                }),
               }
             : { statusCode: 401, body: "{}", headers: challengeHeaders };
         },
@@ -1616,7 +1629,7 @@ describe("BaseApi", () => {
     );
     expect(result).toBeDefined();
     expect(
-      (result as { headers: Record<string, string> }).headers["authorization"],
+      (result as { headers: ResponseHeaders }).headers.get("authorization"),
     ).toBe("Bearer secret-token-123");
   });
 
@@ -1639,7 +1652,7 @@ describe("BaseApi", () => {
       (json) => json as { headers: Record<string, string> },
     );
     expect(
-      (result as { headers: Record<string, string> }).headers["authorization"],
+      (result as { headers: ResponseHeaders }).headers.get("authorization"),
     ).toBe("Bearer client-token-456");
   });
 
@@ -2247,10 +2260,8 @@ describe("BaseApi content-type deserialization guard", () => {
     expect(error).toBeInstanceOf(SerializationError);
     const decode = error as SerializationError;
     expect(decode.statusCode).toBe(203);
-    expect(decode.responseHeaders).toEqual({
-      "content-type": "text/plain",
-      "x-request-id": "req-1",
-    });
+    expect(decode.responseHeaders?.get("content-type")).toBe("text/plain");
+    expect(decode.responseHeaders?.get("x-request-id")).toBe("req-1");
     expect(decode.responseBody).toBe("hello");
     expect(decode.requestMethod).toBe("GET");
     expect(decode.requestPath).toBe("/test/echo");
@@ -2679,11 +2690,7 @@ describe("BaseApi WithHTTPInfo variant", () => {
       null,
     );
     client.responseHeaders["x-trace"] = "two";
-    expect(result.headers["x-trace"]).toBe("one");
-    expect(Object.isFrozen(result.headers)).toBe(true);
-    expect(() => {
-      (result.headers as Record<string, string>)["x-trace"] = "three";
-    }).toThrow(TypeError);
+    expect(result.headers.get("x-trace")).toBe("one");
   });
 });
 
@@ -3286,7 +3293,7 @@ class RecordingApiClient implements ApiClient {
     return {
       statusCode: this.statusCode,
       body: "{}",
-      headers: { "content-type": "application/json" },
+      headers: new ResponseHeaders({ "content-type": "application/json" }),
     };
   }
 }
@@ -3719,7 +3726,7 @@ describe("BaseApi call hook", () => {
         return {
           statusCode: step.status,
           body: step.body ?? "{}",
-          headers: step.headers ?? json,
+          headers: new ResponseHeaders(step.headers ?? json),
         };
       },
     };
@@ -3892,7 +3899,7 @@ describe("BaseApi call hook", () => {
   });
 
   // bhv: hooks011
-  test("finish gets the status and lower cased response headers with no error on a 2xx", async () => {
+  test("finish gets the status and the response headers with no error on a 2xx", async () => {
     const { client } = scripted({
       status: 204,
       headers: { "X-Request-Id": "abc" },
@@ -3901,10 +3908,10 @@ describe("BaseApi call hook", () => {
 
     await get(hooked(client, hook));
 
-    expect(seen.outcomes).toEqual([
-      { statusCode: 204, headers: { "x-request-id": "abc" }, error: null },
-    ]);
-    expect(Object.isFrozen(seen.outcomes[0]!.headers)).toBe(true);
+    expect(seen.outcomes).toHaveLength(1);
+    expect(seen.outcomes[0]!.statusCode).toBe(204);
+    expect(seen.outcomes[0]!.headers?.get("x-request-id")).toBe("abc");
+    expect(seen.outcomes[0]!.error).toBeNull();
   });
 
   // bhv: hooks012
@@ -3917,7 +3924,7 @@ describe("BaseApi call hook", () => {
     expect(error).toBeInstanceOf(NotFoundError);
     expect(seen.outcomes).toHaveLength(1);
     expect(seen.outcomes[0]!.statusCode).toBe(404);
-    expect(seen.outcomes[0]!.headers).toEqual({ "x-trace": "t" });
+    expect(seen.outcomes[0]!.headers?.get("x-trace")).toBe("t");
     expect(seen.outcomes[0]!.error).toBe(error);
   });
 
@@ -4093,13 +4100,13 @@ describe("BaseApi call hook", () => {
               access_token: `tok-${issued}`,
               expires_in: 3600,
             }),
-            headers: json,
+            headers: new ResponseHeaders(json),
           };
         }
         return {
           statusCode: headers["Authorization"] === "Bearer tok-2" ? 200 : 401,
           body: "{}",
-          headers: json,
+          headers: new ResponseHeaders(json),
         };
       },
     };
@@ -4823,7 +4830,7 @@ describe("BaseApi binary streams", () => {
       return {
         statusCode: 200,
         body: "{}",
-        headers: { "content-type": "application/json" },
+        headers: new ResponseHeaders({ "content-type": "application/json" }),
       };
     }
     async sendStreaming(
@@ -4901,7 +4908,7 @@ describe("BaseApi binary streams", () => {
     const endless = { cancelled: false };
     const bounded = await streamApi({
       async sendRequest(): Promise<ApiHttpResponse> {
-        return { statusCode: 200, body: "{}", headers: {} };
+        return { statusCode: 200, body: "{}", headers: new ResponseHeaders() };
       },
       async sendStreaming(): Promise<ApiStreamResponse> {
         return new ApiStreamResponse(
@@ -5042,7 +5049,7 @@ describe("BaseApi binary streams", () => {
         return {
           statusCode: 200,
           body: "{}",
-          headers: { "content-type": "application/json" },
+          headers: new ResponseHeaders({ "content-type": "application/json" }),
         };
       }
     }
@@ -5657,8 +5664,8 @@ describe("BaseApi paged lists", () => {
     expect(pages).toHaveLength(2);
     expect(pages[0]!.items.map((pet) => pet.name)).toEqual(["p0-0", "p0-1"]);
     expect(pages[0]!.result.statusCode).toBe(200);
-    expect(pages[0]!.result.headers["x-page"]).toBe("0");
-    expect(pages[1]!.result.headers["x-page"]).toBe("1");
+    expect(pages[0]!.result.headers.get("x-page")).toBe("0");
+    expect(pages[1]!.result.headers.get("x-page")).toBe("1");
     expect(pages[0]!.result.data).toBeInstanceOf(PetCatalogPage);
     expect(pages[0]!.nextCursor).toBe("c1");
     expect(pages[1]!.nextCursor).toBeNull();
@@ -6101,7 +6108,7 @@ describe("BaseApi constraint validation", () => {
       sendRequest: async (...args: unknown[]) => {
         count += 1;
         lastBody = args[3];
-        return { statusCode: 204, body: "", headers: {} };
+        return { statusCode: 204, body: "", headers: new ResponseHeaders() };
       },
     } as unknown as ApiClient;
     return { client, sends: () => count, body: () => lastBody };

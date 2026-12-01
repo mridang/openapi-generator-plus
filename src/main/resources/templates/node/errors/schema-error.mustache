@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import { ApiError } from './api-error{{importFileExtension}}';
 import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
 {{^parentIsApi}}
@@ -20,7 +21,7 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
     statusCode: number,
 {{/parentIsFamily}}
     message: string = '',
-    responseHeaders: Record<string, string> | null = null,
+    responseHeaders: ResponseHeaders | null = null,
     responseBody: string | null = null,
     errorBody: {{schemaName}} | null = null,
     options?: ApiErrorOptions
@@ -42,7 +43,7 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
    */
   static fromErrorResponse(
     statusCode: number,
-    responseHeaders: Record<string, string> | null,
+    responseHeaders: ResponseHeaders | null,
     responseBody: string | null,
     request?: { readonly method: string; readonly path: string; readonly clock?: Clock }
   ): ApiError {

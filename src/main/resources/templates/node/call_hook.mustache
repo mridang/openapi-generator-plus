@@ -1,5 +1,7 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
+
 /**
  * What a call hook is told about the call it wraps.
  */
@@ -22,8 +24,8 @@ export interface CallInfo {
 export interface CallOutcome {
   /** The HTTP status code, or 0 when no response arrived. */
   readonly statusCode: number;
-  /** The lower-cased read-only response headers, or null when no response arrived. */
-  readonly headers: Readonly<Record<string, string>> | null;
+  /** The read-only response headers, or null when no response arrived. */
+  readonly headers: ResponseHeaders | null;
   /** The very error the caller receives, or null on success. */
   readonly error: unknown;
 }
