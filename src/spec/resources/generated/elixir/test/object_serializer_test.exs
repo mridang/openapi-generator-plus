@@ -568,9 +568,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
       assert elem(route, 0) == "depot"
       assert elem(route, 1) == 3
-
-      assert PetstoreClient.Models.Letter.serialize(letter) |> Jason.encode!() =~
-               ~s("route":["depot",3])
+      assert PetstoreClient.ObjectSerializer.serialize(letter) =~ ~s("route":["depot",3])
     end
   end
 
