@@ -9,6 +9,7 @@ from typing import Any, Awaitable, Callable, Optional
 
 import pytest
 
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.byte_stream import ByteStream
 from petstore_client.errors import (
     ApiException,
@@ -39,12 +40,14 @@ class _Source:
 
 def _bytes(text: str, chunk: int = 65536) -> ByteStream:
     return ByteStream(
-        200, {"content-type": "text/event-stream"}, _Source(text.encode("utf-8"), chunk)
+        200,
+        ResponseHeaders({"content-type": "text/event-stream"}),
+        _Source(text.encode("utf-8"), chunk),
     )
 
 
 def _no_content() -> ByteStream:
-    return ByteStream(204, {}, _Source(b""))
+    return ByteStream(204, ResponseHeaders(), _Source(b""))
 
 
 async def _parse(text: str, chunk: int = 65536) -> list[RawEvent]:
@@ -384,7 +387,10 @@ class TestSseStream:
         assert failure.value.status_code == 404
 
         wrong_type = _Script(
-            "data: a\n\n", ByteStream(200, {"content-type": "text/html"}, _Source(b""))
+            "data: a\n\n",
+            ByteStream(
+                200, ResponseHeaders({"content-type": "text/html"}), _Source(b"")
+            ),
         )
         with pytest.raises(SerializationException):
             await _data_of(await _sse(wrong_type, _fast()))

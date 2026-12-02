@@ -25,7 +25,7 @@ from petstore_client.opentelemetry_call_hook import OpenTelemetryCallHook
 from petstore_client.transport_options import TransportOptions
 
 _JSON = {"content-type": "application/json"}
-_OK = ApiHttpResponse(status_code=200, body="{}", headers=_JSON)
+_OK = ApiHttpResponse(status_code=200, body="{}", headers=ResponseHeaders(_JSON))
 
 
 class _Transport(DefaultApiClient):
@@ -224,7 +224,9 @@ class TestSpan:
     async def test_a_4xx_or_5xx_response_sets_the_error_type_to_the_status_code_and_marks_the_span_as_an_error(
         self, recorded: _Recorded, status: int
     ) -> None:
-        reply = ApiHttpResponse(status_code=status, body="{}", headers=_JSON)
+        reply = ApiHttpResponse(
+            status_code=status, body="{}", headers=ResponseHeaders(_JSON)
+        )
 
         with pytest.raises(Exception):
             await recorded.api(_Transport(reply)).get()
@@ -241,7 +243,9 @@ class TestSpan:
             (NetworkException("refused"), "network_error"),
             (RuntimeError("boom"), "_OTHER"),
             (
-                ApiHttpResponse(status_code=200, body='{"id": 1, ', headers=_JSON),
+                ApiHttpResponse(
+                    status_code=200, body='{"id": 1, ', headers=ResponseHeaders(_JSON)
+                ),
                 "serialization_error",
             ),
         ],
@@ -330,7 +334,9 @@ class TestSpan:
     async def test_the_span_ends_exactly_once_also_when_the_call_throws(
         self, recorded: _Recorded, caplog: pytest.LogCaptureFixture
     ) -> None:
-        reply = ApiHttpResponse(status_code=404, body="{}", headers=_JSON)
+        reply = ApiHttpResponse(
+            status_code=404, body="{}", headers=ResponseHeaders(_JSON)
+        )
 
         with caplog.at_level(logging.WARNING):
             await _fail(recorded.api(_Transport(reply)), NotFoundException)

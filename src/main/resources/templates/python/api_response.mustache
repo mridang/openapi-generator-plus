@@ -2,7 +2,9 @@
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Dict, Iterable, Iterator, List, Mapping, Optional, Tuple, Union
+from typing import Dict, Iterable, Iterator, List, Mapping, Optional, Tuple, TypeVar, Union, overload
+
+_T = TypeVar('_T')
 
 class ResponseHeaders:
     """The response headers: every value of every name, in the order received.
@@ -27,7 +29,13 @@ class ResponseHeaders:
             {name: tuple(values) for name, values in grouped.items()}
         )
 
-    def get(self, name: str, default: Optional[str] = None) -> Optional[str]:
+    @overload
+    def get(self, name: str) -> Optional[str]: ...
+
+    @overload
+    def get(self, name: str, default: _T) -> Union[str, _T]: ...
+
+    def get(self, name: str, default: object = None) -> object:
         """The first value of ``name``, or ``default`` when the response has no such header."""
         values = self._lines.get(name.lower())
         return values[0] if values else default

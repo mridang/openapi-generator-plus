@@ -495,7 +495,9 @@ class TestPetApi:
         assert info.data is not None
         async with info.data as streamed:
             assert info.status_code == streamed.status_code
-            assert dict(info.headers) == dict(streamed.headers)
+            assert {name: info.headers.get_all(name) for name in info.headers} == {
+                name: streamed.headers.get_all(name) for name in streamed.headers
+            }
             assert info.raw_body == ""
 
     @pytest.mark.bhv("operations046")

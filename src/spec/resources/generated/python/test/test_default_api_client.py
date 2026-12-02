@@ -376,7 +376,7 @@ class TestRedirectChainTimeoutIsOneBudget:
 
 class TestMultiValueResponseHeaders:
     @pytest.mark.bhv("transport022")
-    def test_repeated_response_headers_are_joined_in_order(
+    def test_repeated_response_headers_are_kept_as_separate_values_in_order(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -386,9 +386,10 @@ class TestMultiValueResponseHeaders:
         )
 
         assert response.headers.get("x-custom-header") == "foo"
-        link = response.headers.get("link")
-        assert link is not None
-        assert link.index('rel="next"') < link.index('rel="prev"')
+        links = response.headers.get_all("link")
+        assert len(links) == 2
+        assert 'rel="next"' in links[0]
+        assert 'rel="prev"' in links[1]
 
     @pytest.mark.bhv("transport097")
     def test_set_cookie_lines_stay_unjoined_in_order(self, chasm_http_url: Any) -> None:

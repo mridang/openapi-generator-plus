@@ -514,7 +514,7 @@ class TestDefaultApiClientUnit:
         assert id1 != id2
 
     @pytest.mark.bhv("transport044")
-    def test_joins_multi_value_response_headers(self) -> None:
+    def test_keeps_multi_value_response_headers_as_separate_values(self) -> None:
         import socketserver
         import threading
 
@@ -760,7 +760,7 @@ class TestDefaultApiClientUnit:
             TransportOptions.builder().build(), pool_manager=_Pool()
         )
         response = client.send_request("GET", "https://example.com/x", {}, None)
-        assert response.headers.get("x-multi") == "a, b"
+        assert response.headers.get_all("x-multi") == ("a", "b")
 
 
 class TestCharsetDecoding:
