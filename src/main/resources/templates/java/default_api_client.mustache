@@ -1186,7 +1186,7 @@ public final class DefaultApiClient implements ApiClient {
 
         final long limit;
         final int statusCode;
-        final ApiHttpResponse.ResponseHeaders headers;
+        final transient ApiHttpResponse.ResponseHeaders headers;
 
         BodyTooLarge(long limit, int statusCode, ApiHttpResponse.ResponseHeaders headers) {
             super("Response body exceeds the limit of " + limit + " bytes");

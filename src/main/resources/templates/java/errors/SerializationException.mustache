@@ -21,7 +21,7 @@ public class SerializationException extends {{errorPrefix}}Exception {
     private final int statusCode;
 
     /** The headers of that response, or {@code null} when there is none. */
-    @Nullable private final ApiHttpResponse.ResponseHeaders responseHeaders;
+    @Nullable private final transient ApiHttpResponse.ResponseHeaders responseHeaders;
 
     /** The raw body of that response, or {@code null} when there is none. */
     @Nullable private final String responseBody;
