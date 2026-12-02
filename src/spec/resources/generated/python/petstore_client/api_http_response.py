@@ -9,17 +9,15 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Dict, Iterable, Iterator, List, Mapping, Optional, Tuple, Union
 
-_SET_COOKIE = "set-cookie"
-
 
 class ResponseHeaders:
-    """The response headers: every line of every name, in the order received.
+    """The response headers: every value of every name, in the order received.
 
-    Names are case-insensitive and kept lower-cased. :meth:`get` returns one
-    value for a name: its repeated lines joined with ``', '``, except
-    ``Set-Cookie``, whose first line is returned, because a cookie's ``Expires``
-    date contains a comma and joining would corrupt it. :meth:`get_all` returns
-    every line of a name, ``Set-Cookie`` included. Instances are immutable.
+    Names are case-insensitive and kept lower-cased. Every repeated line is its
+    own value and nothing is joined: :meth:`get` returns the first value of a
+    name, and :meth:`get_all` returns every value. A ``Set-Cookie`` whose
+    ``Expires`` date contains a comma therefore comes back intact. Instances are
+    immutable.
     """
 
     __slots__ = ("_lines",)
@@ -37,19 +35,13 @@ class ResponseHeaders:
             {name: tuple(values) for name, values in grouped.items()}
         )
 
-    def get(self, name: str) -> Optional[str]:
-        """The value of ``name``: its lines joined with ``', '``, or only the first line
-        for ``Set-Cookie``; ``None`` when the response has no such header."""
-        key = name.lower()
-        values = self._lines.get(key)
-        if not values:
-            return None
-        if key == _SET_COOKIE:
-            return values[0]
-        return ", ".join(values)
+    def get(self, name: str, default: Optional[str] = None) -> Optional[str]:
+        """The first value of ``name``, or ``default`` when the response has no such header."""
+        values = self._lines.get(name.lower())
+        return values[0] if values else default
 
     def get_all(self, name: str) -> Tuple[str, ...]:
-        """Every line of ``name`` in the order received; an empty tuple when absent."""
+        """Every value of ``name`` in the order received; an empty tuple when absent."""
         return self._lines.get(name.lower(), ())
 
     def __contains__(self, name: object) -> bool:

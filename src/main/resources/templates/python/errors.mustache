@@ -2,7 +2,7 @@
 
 import json
 import re
-from typing import Any, Callable, Dict, Mapping, Optional, Type, TypeVar
+from typing import Any, Callable, Dict, List, Mapping, Optional, Type, TypeVar, Union
 
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.transport_options import _is_sensitive_header
@@ -34,19 +34,19 @@ def _escape_control_character(match: 're.Match[str]') -> str:
     return _NAMED_ESCAPES.get(char) or f'\\x{ord(char):02X}'
 
 
-def _rendered_headers(headers: ResponseHeaders) -> Dict[str, str]:
+def _rendered_headers(headers: ResponseHeaders) -> Dict[str, Union[str, List[str]]]:
     """The response headers with every credential value replaced by ``***``.
 
     A masked name is masked line by line (``get_all``), so every ``Set-Cookie`` line
-    is hidden and the count of lines still shows; the other names show their joined
-    value (``get``).
+    is hidden and the count of lines still shows; a header sent once is a string and a
+    repeated header is a list of every value, so no value is joined.
     """
-    rendered: Dict[str, str] = {}
+    rendered: Dict[str, Union[str, List[str]]] = {}
     for name in headers:
-        if name in _MASKED_RESPONSE_HEADERS or _is_sensitive_header(name):
-            rendered[name] = ', '.join('***' for _ in headers.get_all(name))
-        else:
-            rendered[name] = headers.get(name) or ''
+        masked = name in _MASKED_RESPONSE_HEADERS or _is_sensitive_header(name)
+        lines = ['***' if masked else line for line in headers.get_all(name)]
+        # A header sent once is a string; a repeated header is a list of every value.
+        rendered[name] = lines[0] if len(lines) == 1 else lines
     return rendered
 
 

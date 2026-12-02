@@ -159,7 +159,7 @@ The names come from the specification, so the seam is the normaliser: the `RUN_S
 
 ### Status, headers and the raw body
 
-Every operation has a `..._with_http_info` variant that returns the status code, the response headers (a `ResponseHeaders`, with lower-cased names), the raw body and the decoded data. `headers.get(name)` returns the joined value of a header, or the first line for `Set-Cookie`, and `None` when it is absent; `headers.get_all(name)` returns a tuple of every line in order, so `get_all('set-cookie')` holds every cookie. Every failure that carries an HTTP response is an `ApiException` that holds the status code, the response headers and the response body. A live response object is not exposed, because that would need streaming (see [decisions](../decisions.md)); to see or change what goes over the wire, use the call hook above or the transport you supply.
+Every operation has a `..._with_http_info` variant that returns the status code, the response headers (a `ResponseHeaders`, with lower-cased names), the raw body and the decoded data. `headers.get(name, default=None)` returns the first value of a header, or `default` when it is absent; `headers.get_all(name)` returns a tuple of every value in order, so `get_all('set-cookie')` holds every cookie and nothing is joined. Every failure that carries an HTTP response is an `ApiException` that holds the status code, the response headers and the response body. A live response object is not exposed, because that would need streaming (see [decisions](../decisions.md)); to see or change what goes over the wire, use the call hook above or the transport you supply.
 
 ```python
 result = await client.pet.add_pet_with_http_info(pet)

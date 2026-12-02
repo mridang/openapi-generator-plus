@@ -46,9 +46,9 @@ class {{className}}:
     def from_headers(cls, headers: ResponseHeaders) -> {{className}}:
         """Read the declared headers from ``headers``, matching each name in any case.
 
-        A ``Set-Cookie`` field is read line by line (:meth:`ResponseHeaders.get_all`),
-        so its values are never split on a comma; every other field reads its
-        joined value (:meth:`ResponseHeaders.get`).
+        A ``Set-Cookie`` field takes each line as one item (:meth:`ResponseHeaders.get_all`),
+        so its values are never split on a comma; every other field reads its first
+        value (:meth:`ResponseHeaders.get`), and an array field splits each line on commas.
 
         Raises:
             SerializationException: If a header value does not parse as its
@@ -119,7 +119,7 @@ def _read_list(
         if not lines:
             return None
         return [_parse(name, kind, line, parse) for line in lines]
-    value = headers.get(name)
-    if value is None:
+    lines = headers.get_all(name)
+    if not lines:
         return None
-    return [_parse(name, kind, item.strip(), parse) for item in value.split(',')]
+    return [_parse(name, kind, item.strip(), parse) for line in lines for item in line.split(',')]

@@ -1503,8 +1503,8 @@ class DefaultApiClient:
         # can look them up consistently regardless of the casing the server used
         # (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
         # HTTP/2 mandates lowercase on the wire). Every repeated line is kept (see
-        # ResponseHeaders): get joins them with ", " except for Set-Cookie, and
-        # get_all returns each line in order.
+        # ResponseHeaders): get returns the first value and get_all every one, in
+        # order; nothing is joined.
         # D92: the body above was decoded, so the headers must describe the body
         # the caller receives, not the encoded bytes on the wire.
         response_headers = _response_headers(
