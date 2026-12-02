@@ -901,7 +901,7 @@ private final class HopCounter: @unchecked Sendable {
                     let object = try JSONSerialization.jsonObject(with: Data(response.body.utf8)) as? [String: Any]
                     let headers = object?["headers"] as? [String: Any]
                     #expect(response.statusCode == 200)
-                    return (index, headers?.value(forName: "x-call-id") as? String)
+                    return (index, headers?["x-call-id"] as? String)
                 }
             }
             var results: [Int: String] = [:]
