@@ -1087,7 +1087,7 @@ public class BaseApiTest {
               null);
       assertEquals(201, result.statusCode());
       assertEquals("{\"ok\":true}", result.rawBody());
-      assertEquals("yes", result.headers().get("x-test"));
+      assertEquals("yes", result.headers().firstValue("x-test").orElse(null));
       assertTrue(result.data() != null && result.data().get("ok").asBoolean());
     }
 
@@ -1150,7 +1150,7 @@ public class BaseApiTest {
                       null));
       assertEquals(200, ex.getStatusCode());
       assertNotNull(ex.getResponseHeaders());
-      assertEquals("yes", ex.getResponseHeaders().get("x-test"));
+      assertEquals("yes", ex.getResponseHeaders().firstValue("x-test").orElse(null));
       assertEquals("{\"ok\":", ex.getResponseBody());
       assertEquals("GET", ex.getRequestMethod());
       assertEquals("/test/echo", ex.getRequestPath());
@@ -4463,7 +4463,9 @@ public class BaseApiTest {
 
       assertEquals(java.time.Duration.ofMillis(250), hook.outcomes.get(0).duration());
       assertEquals(404, hook.outcomes.get(0).statusCode());
-      assertEquals("application/json", hook.outcomes.get(0).headers().get("content-type"));
+      assertEquals(
+          "application/json",
+          hook.outcomes.get(0).headers().firstValue("content-type").orElse(null));
       assertSame(caught, hook.outcomes.get(0).error());
     }
 
@@ -4533,7 +4535,9 @@ public class BaseApiTest {
               () -> hookedCall(new FixedApiClient(200, "{not json", JSON), hook));
 
       assertEquals(200, hook.outcomes.get(0).statusCode());
-      assertEquals("application/json", hook.outcomes.get(0).headers().get("content-type"));
+      assertEquals(
+          "application/json",
+          hook.outcomes.get(0).headers().firstValue("content-type").orElse(null));
       assertSame(caught, hook.outcomes.get(0).error());
     }
 
@@ -5666,8 +5670,8 @@ public class BaseApiTest {
         assertEquals(2, pages.size());
         assertEquals(List.of("p0-0", "p0-1"), names(pages.get(0).items()));
         assertEquals(200, pages.get(0).result().statusCode());
-        assertEquals("0", pages.get(0).result().headers().get("X-Page"));
-        assertEquals("1", pages.get(1).result().headers().get("x-page"));
+        assertEquals("0", pages.get(0).result().headers().firstValue("X-Page").orElse(null));
+        assertEquals("1", pages.get(1).result().headers().firstValue("x-page").orElse(null));
         assertInstanceOf(
             com.example.petstore.models.PetCatalogPage.class, pages.get(0).result().data());
         assertEquals("c1", pages.get(0).nextCursor());

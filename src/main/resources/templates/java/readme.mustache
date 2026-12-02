@@ -78,8 +78,9 @@ HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See
 
 Every operation has a `...WithHttpInfo` variant returning an `ApiResult<T>`
 with `statusCode()`, `data()`, `rawBody()` and `headers()`. It is the way to read a response
-header: `headers().get(name)` returns one value (for `Set-Cookie`, the first line) and
-`headers().all(name)` returns every line of a repeated header.
+header: `headers().firstValue(name)` returns the first value as an `Optional<String>`, and
+`headers().allValues(name)` returns every value of a repeated header, each kept as its own value. Nothing
+is joined, so a `Set-Cookie` whose `Expires` contains a comma comes back intact; names match without case.
 An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type;
 `<Operation>ResponseHeaders.from(result.headers())` reads them in their declared types.
 
@@ -548,9 +549,9 @@ the client when the API adds a value.
 ### Response headers keep every line
 
 `ApiResult.headers()` and `ApiException.getResponseHeaders()` keep every repeated line
-of a header, in the order received, under its lower-cased name. `get(name)` joins the
-lines of a header with `, `, but `Set-Cookie` is never joined: `get` returns its first
-line, and `all(name)` returns every line. `Set-Cookie` lines are masked in error text.
+of a header as its own value, in the order received, under its lower-cased name. Nothing is
+joined: `firstValue(name)` returns the first value and `allValues(name)` returns every value.
+`Set-Cookie` lines are masked in error text.
 
 ### Response compression
 

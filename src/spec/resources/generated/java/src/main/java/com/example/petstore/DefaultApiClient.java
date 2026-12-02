@@ -556,7 +556,7 @@ public final class DefaultApiClient implements ApiClient {
         !"HEAD".equalsIgnoreCase(call.method) && status != 204 && status != 304 && status >= 200;
     long declaredLength = -1L;
     if (hasBody) {
-      String declared = responseHeaders.get("content-length");
+      String declared = responseHeaders.firstValue("content-length").orElse(null);
       if (declared != null
           && declared.trim().chars().allMatch(c -> c >= '0' && c <= '9')
           && !declared.trim().isEmpty()
@@ -1098,9 +1098,9 @@ public final class DefaultApiClient implements ApiClient {
       HttpResponse<byte[]> response =
           sendHeaderPhase(call, bufferedBodyHandler(method, maxResponseBytes), ignored -> {});
 
-      /* Header names are lower-cased and every repeated line is kept, in order: the
-      headers join the lines for get() and return each one from all(); Set-Cookie
-      is never joined (HTTP sends one cookie per line, and Expires holds a comma). */
+      /* Header names are lower-cased and every repeated line is kept as its own value,
+      in order: firstValue() returns the first and allValues() every one. Nothing is
+      joined (HTTP sends one cookie per line, and Expires holds a comma). */
       ApiHttpResponse.ResponseHeaders responseHeaders = copyResponseHeaders(response.headers());
 
       String contentEncoding = response.headers().firstValue("content-encoding").orElse("identity");
@@ -1295,7 +1295,7 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     private long declaredLength() {
-      String declared = headers.get("content-length");
+      String declared = headers.firstValue("content-length").orElse(null);
       if (declared == null) {
         return -1L;
       }

@@ -460,10 +460,10 @@ class DefaultApiClientTest {
           java.util.List.of(
               "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
               "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/"),
-          response.headers().all("set-cookie"));
+          response.headers().allValues("set-cookie"));
       assertEquals(
           "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
-          response.headers().get("set-cookie"));
+          response.headers().firstValue("set-cookie").orElse(null));
     }
 
     @Test
@@ -477,7 +477,8 @@ class DefaultApiClientTest {
               "GET", ChasmContainer.getBaseUrl() + "/test/response-headers", new HashMap<>(), null);
       assertEquals(200, response.statusCode());
       assertTrue(
-          response.headers().get("x-custom-header") != null, "headers were: " + response.headers());
+          response.headers().firstValue("x-custom-header").orElse(null) != null,
+          "headers were: " + response.headers());
     }
   }
 
@@ -1708,7 +1709,7 @@ class DefaultApiClientTest {
                     "http://127.0.0.1:" + server.getAddress().getPort() + "/resource",
                     new HashMap<>(),
                     null);
-        String values = String.join("|", response.headers().all("X-Repeated"));
+        String values = String.join("|", response.headers().allValues("X-Repeated"));
         assertTrue(values.contains("one") && values.contains("two"), values);
       } finally {
         server.stop(0);

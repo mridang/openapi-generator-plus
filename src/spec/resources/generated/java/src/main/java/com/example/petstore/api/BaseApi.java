@@ -1204,10 +1204,10 @@ public abstract class BaseApi {
       if (successDecoder != null && response.body() != null && !response.body().isEmpty()) {
         data = successDecoder.apply(response.statusCode(), response.body());
       } else if (returnType != null && response.body() != null && !response.body().isEmpty()) {
-        String responseContentType = "";
-        if (response.headers() != null && response.headers().get("content-type") != null) {
-          responseContentType = response.headers().get("content-type");
-        }
+        String responseContentType =
+            response.headers() == null
+                ? ""
+                : response.headers().firstValue("content-type").orElse("");
         boolean binaryReturnType = returnType == InputStream.class || returnType == byte[].class;
         if (binaryReturnType) {
           /* Binary return types (InputStream / byte[]) must never be
@@ -1532,7 +1532,7 @@ public abstract class BaseApi {
       String method,
       String url,
       @Nullable Object requestBody) {
-    String challenge = responseHeaders.get("WWW-Authenticate");
+    String challenge = responseHeaders.firstValue("WWW-Authenticate").orElse(null);
     if (challenge == null || !challenged.acceptChallenge(challenge)) {
       return null;
     }

@@ -30,7 +30,7 @@ final class LinkHeader {
   /**
    * Returns the URI reference of the first link whose relation type is {@code next}.
    *
-   * @param header the header value, repeated headers joined with a comma
+   * @param header one header line, such as one {@code Link} line; each line is parsed alone
    * @return the URI reference exactly as written, or {@code null} when there is no {@code next}
    *     link
    */

@@ -105,20 +105,22 @@ public final class GetMemoResponseHeaders {
   @Nullable
   private static <T> T read(
       ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
-    String value = headers.get(name);
+    String value = headers.firstValue(name).orElse(null);
     return value == null ? null : parser.apply(name, value);
   }
 
   @Nullable
   private static <T> List<T> readList(
       ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
-    String value = headers.get(name);
-    if (value == null) {
+    List<String> lines = headers.allValues(name);
+    if (lines.isEmpty()) {
       return null;
     }
     List<T> items = new ArrayList<>();
-    for (String item : value.split(",", -1)) {
-      items.add(parser.apply(name, item.trim()));
+    for (String line : lines) {
+      for (String item : line.split(",", -1)) {
+        items.add(parser.apply(name, item.trim()));
+      }
     }
     return List.copyOf(items);
   }

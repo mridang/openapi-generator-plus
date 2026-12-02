@@ -1435,7 +1435,7 @@ class ApiExceptionTest {
             ApiHttpResponse.ResponseHeaders.of(Map.of("retry-after", java.util.List.of("5"))),
             "{}");
 
-    assertEquals("5", ex.getResponseHeaders().get("retry-after"));
+    assertEquals("5", ex.getResponseHeaders().firstValue("retry-after").orElse(null));
   }
 
   @Test

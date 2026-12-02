@@ -216,7 +216,7 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
     if (stream.getStatusCode() == 204) {
       return stream;
     }
-    String declaredType = stream.getHeaders().get("content-type");
+    String declaredType = stream.getHeaders().firstValue("content-type").orElse(null);
     String type = declaredType == null ? "" : declaredType;
     if (!type.toLowerCase(Locale.ROOT).startsWith("text/event-stream")) {
       stream.close();
@@ -405,7 +405,7 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
       int status = api.getStatusCode();
       ApiHttpResponse.ResponseHeaders headers = api.getResponseHeaders();
       if (headers != null && (status == 429 || status == 502 || status == 503 || status == 504)) {
-        String value = headers.get("retry-after");
+        String value = headers.firstValue("retry-after").orElse(null);
         if (value != null) {
           long millis = DefaultApiClient.retryAfterMillis(value, clock.instant());
           return millis >= 0 ? millis : null;

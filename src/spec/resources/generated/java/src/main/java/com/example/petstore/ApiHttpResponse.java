@@ -15,8 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 
 /**
  * Represents an HTTP API response.
@@ -44,8 +44,6 @@ public record ApiHttpResponse(int statusCode, String body, ResponseHeaders heade
    */
   public static final class ResponseHeaders implements Serializable {
     @java.io.Serial private static final long serialVersionUID = 1L;
-
-    private static final String SET_COOKIE = "set-cookie";
 
     private final Map<String, List<String>> lines;
 
@@ -85,31 +83,24 @@ public record ApiHttpResponse(int statusCode, String body, ResponseHeaders heade
     }
 
     /**
-     * The value of a header: its lines joined with {@code ", "}, or for {@code Set-Cookie} its
-     * first line alone.
+     * The first value of a header, in any case. Repeated values are never joined; use {@link
+     * #allValues(String)} for every value.
      *
      * @param name the header name, in any case
-     * @return the value, or {@code null} when the response does not carry the header
+     * @return the first value, or empty when the response does not carry the header
      */
-    @Nullable
-    public String get(String name) {
-      List<String> values = all(name);
-      if (values.isEmpty()) {
-        return null;
-      }
-      if (SET_COOKIE.equals(name.toLowerCase(Locale.ROOT))) {
-        return values.get(0);
-      }
-      return String.join(", ", values);
+    public Optional<String> firstValue(String name) {
+      List<String> values = allValues(name);
+      return values.isEmpty() ? Optional.empty() : Optional.of(values.get(0));
     }
 
     /**
-     * Every line of a header, in the order received.
+     * Every value of a header, in the order received, each kept as its own value.
      *
      * @param name the header name, in any case
-     * @return the lines (unmodifiable), empty when the response does not carry the header
+     * @return the values (unmodifiable), empty when the response does not carry the header
      */
-    public List<String> all(String name) {
+    public List<String> allValues(String name) {
       return lines.getOrDefault(name.toLowerCase(Locale.ROOT), List.of());
     }
 

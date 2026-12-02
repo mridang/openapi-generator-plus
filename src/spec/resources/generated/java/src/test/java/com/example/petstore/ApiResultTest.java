@@ -33,7 +33,7 @@ class ApiResultTest {
     assertEquals(200, result.statusCode());
     assertEquals("payload", result.data());
     assertEquals("{\"value\":\"payload\"}", result.rawBody());
-    assertEquals("application/json", result.headers().get("content-type"));
+    assertEquals("application/json", result.headers().firstValue("content-type").orElse(null));
   }
 
   @Test
@@ -62,7 +62,7 @@ class ApiResultTest {
             "payload",
             ApiHttpResponse.ResponseHeaders.of(Map.of("x-request-id", java.util.List.of("abc"))));
 
-    assertEquals("abc", result.headers().get("x-request-id"));
+    assertEquals("abc", result.headers().firstValue("x-request-id").orElse(null));
   }
 
   @Test
@@ -99,7 +99,7 @@ class ApiResultTest {
         new ApiResult<>(200, "ok", "ok", ApiHttpResponse.ResponseHeaders.of(source));
     source.put("x-evil", java.util.List.of("1"));
 
-    assertNull(result.headers().get("x-evil"));
+    assertNull(result.headers().firstValue("x-evil").orElse(null));
   }
 
   @Test
@@ -118,6 +118,6 @@ class ApiResultTest {
     assertEquals(200, result.statusCode());
     assertEquals("payload", result.data());
     assertEquals("{\"a\":1}", result.rawBody());
-    assertEquals("application/json", result.headers().get("content-type"));
+    assertEquals("application/json", result.headers().firstValue("content-type").orElse(null));
   }
 }

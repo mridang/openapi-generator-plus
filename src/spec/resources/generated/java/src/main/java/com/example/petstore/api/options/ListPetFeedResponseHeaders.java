@@ -45,7 +45,7 @@ public final class ListPetFeedResponseHeaders {
   @Nullable
   private static <T> T read(
       ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
-    String value = headers.get(name);
+    String value = headers.firstValue(name).orElse(null);
     return value == null ? null : parser.apply(name, value);
   }
 }

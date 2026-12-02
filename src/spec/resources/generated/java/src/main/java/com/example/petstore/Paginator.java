@@ -436,8 +436,13 @@ public final class Paginator<T, C> implements Iterable<T> {
     /** The next link of the Link header of a page, or null when it names none. */
     @Nullable
     private static String linkHeaderNext(ApiResult<?> result) {
-      String link = result.headers().get("link");
-      return link == null ? null : LinkHeader.next(link);
+      for (String line : result.headers().allValues("link")) {
+        String next = LinkHeader.next(line);
+        if (next != null) {
+          return next;
+        }
+      }
+      return null;
     }
 
     /**

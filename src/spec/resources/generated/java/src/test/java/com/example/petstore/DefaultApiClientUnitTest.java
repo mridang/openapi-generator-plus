@@ -856,7 +856,7 @@ class DefaultApiClientUnitTest {
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo", Map.of(), null);
     assertNotNull(response.headers());
     // Header names may be lowercased by the HTTP client
-    assertEquals("test-value", response.headers().get("X-Test-Header"));
+    assertEquals("test-value", response.headers().firstValue("X-Test-Header").orElse(null));
   }
 
   @Test
@@ -901,8 +901,8 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("transport044")
-  @DisplayName("joins multi value response headers")
-  void joinsMultiValueResponseHeaders() throws Exception {
+  @DisplayName("keeps multi value response headers as separate values")
+  void keepsMultiValueResponseHeadersAsSeparateValues() throws Exception {
     server.createContext(
         "/multi-header",
         exchange -> {
@@ -917,18 +917,19 @@ class DefaultApiClientUnitTest {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/multi-header", Map.of(), null);
     assertEquals(200, response.statusCode());
-    assertEquals("a=1, b=2", response.headers().get("X-Multi"));
+    assertEquals(java.util.List.of("a=1", "b=2"), response.headers().allValues("X-Multi"));
   }
 
   @Test
   @Tag("transport022")
-  @DisplayName("repeated response headers are joined in order")
+  @DisplayName("repeated response headers are kept as separate values in order")
   void repeatedResponseHeadersAreJoinedInOrder() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/repeated-header", Map.of(), null);
     assertEquals(200, response.statusCode());
-    assertEquals("first, second, third", response.headers().get("X-Repeated"));
+    assertEquals(
+        java.util.List.of("first", "second", "third"), response.headers().allValues("X-Repeated"));
   }
 
   @Test
@@ -1528,7 +1529,7 @@ class DefaultApiClientUnitTest {
   void responseBodyThatIsNotDecodedKeepsItsContentLengthHeader() throws Exception {
     ApiHttpResponse response =
         new DefaultApiClient().sendRequest("GET", baseUrl + "/echo", Map.of(), null);
-    String length = response.headers().get("Content-Length");
+    String length = response.headers().firstValue("Content-Length").orElse(null);
     assertEquals(String.valueOf(response.body().getBytes(StandardCharsets.UTF_8).length), length);
   }
 
@@ -2567,7 +2568,7 @@ class DefaultApiClientUnitTest {
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/redirect-status?302", Map.of(), null);
     assertEquals(302, response.statusCode());
-    assertEquals("/echo", response.headers().get("location"));
+    assertEquals("/echo", response.headers().firstValue("location").orElse(null));
   }
 
   @Test
@@ -3186,7 +3187,7 @@ class DefaultApiClientUnitTest {
     assertNotNull(
         ex.getResponseHeaders(),
         "a response arrived, so null headers (no response) would mislead the caller");
-    assertEquals("gzip", ex.getResponseHeaders().get("content-encoding"));
+    assertEquals("gzip", ex.getResponseHeaders().firstValue("content-encoding").orElse(null));
     assertFalse(
         ex instanceof com.example.petstore.errors.NetworkException,
         "a corrupt body is not a network failure");
@@ -3341,8 +3342,13 @@ class DefaultApiClientUnitTest {
         client.sendRequest("GET", baseUrl + "/content-encoding-reverse", Map.of(), null);
     assertEquals(200, response.statusCode());
     assertEquals("{\"ok\":true}", response.body());
-    assertTrue(response.headers().get("x-seen-accept-encoding").endsWith(", x-reverse"));
-    assertFalse(response.headers().get("content-encoding") != null);
+    assertTrue(
+        response
+            .headers()
+            .firstValue("x-seen-accept-encoding")
+            .orElse(null)
+            .endsWith(", x-reverse"));
+    assertFalse(response.headers().firstValue("content-encoding").orElse(null) != null);
   }
 
   @Test
@@ -3354,8 +3360,8 @@ class DefaultApiClientUnitTest {
         client.sendRequest("GET", baseUrl + "/content-encoding-deflate", Map.of(), null);
     assertEquals(200, response.statusCode());
     assertEquals("{\"ok\":true}", response.body());
-    assertFalse(response.headers().get("content-encoding") != null);
-    assertFalse(response.headers().get("content-length") != null);
+    assertFalse(response.headers().firstValue("content-encoding").orElse(null) != null);
+    assertFalse(response.headers().firstValue("content-length").orElse(null) != null);
   }
 
   @Test
@@ -3377,8 +3383,8 @@ class DefaultApiClientUnitTest {
     ApiHttpResponse response =
         client.sendRequest("GET", baseUrl + "/content-encoding-gzip", Map.of(), null);
     assertEquals(200, response.statusCode());
-    assertFalse(response.headers().get("content-encoding") != null);
-    assertFalse(response.headers().get("content-length") != null);
+    assertFalse(response.headers().firstValue("content-encoding").orElse(null) != null);
+    assertFalse(response.headers().firstValue("content-length").orElse(null) != null);
   }
 
   @Test
@@ -3531,8 +3537,8 @@ class DefaultApiClientUnitTest {
         client.sendRequest("GET", baseUrl + "/content-encoding-identity", Map.of(), null);
     assertEquals(200, response.statusCode());
     assertEquals("{\"ok\":true}", response.body());
-    assertEquals("identity", response.headers().get("content-encoding"));
-    assertTrue(response.headers().get("content-length") != null);
+    assertEquals("identity", response.headers().firstValue("content-encoding").orElse(null));
+    assertTrue(response.headers().firstValue("content-length").orElse(null) != null);
   }
 
   @Test

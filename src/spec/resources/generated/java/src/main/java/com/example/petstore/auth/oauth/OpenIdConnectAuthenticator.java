@@ -282,7 +282,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    *     does not contain a {@code max-age} directive; a larger value is clamped to one year
    */
   private static long parseMaxAge(ApiHttpResponse.ResponseHeaders headers) {
-    String cacheControl = headers.get("Cache-Control");
+    String cacheControl = headers.firstValue("Cache-Control").orElse(null);
     if (cacheControl != null) {
       Matcher matcher = MAX_AGE_PATTERN.matcher(cacheControl);
       if (matcher.find()) {

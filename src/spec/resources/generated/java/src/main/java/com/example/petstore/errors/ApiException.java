@@ -338,7 +338,7 @@ public class ApiException extends OpenAPIException {
    */
   @Nullable
   public String getRequestId() {
-    return responseHeaders == null ? null : responseHeaders.get("x-request-id");
+    return responseHeaders == null ? null : responseHeaders.firstValue("x-request-id").orElse(null);
   }
 
   /** The path of a request path or URL, without its scheme, host, query string or fragment. */
@@ -697,9 +697,15 @@ public class ApiException extends OpenAPIException {
     if (responseHeaders != null && !responseHeaders.names().isEmpty()) {
       /* D17: compact JSON with the keys sorted, the same text as the other SDKs. A
        * sensitive header, Set-Cookie included, shows as *** whatever its lines are. */
-      java.util.Map<String, String> shown = new java.util.TreeMap<>();
+      /* A header sent once is a string; a repeated header is an array of every value,
+       * so no value is joined or dropped. */
+      java.util.Map<String, Object> shown = new java.util.TreeMap<>();
       for (String name : responseHeaders.names()) {
-        shown.put(name, isSensitiveHeader(name) ? "***" : responseHeaders.get(name));
+        java.util.List<String> values =
+            responseHeaders.allValues(name).stream()
+                .map(value -> isSensitiveHeader(name) ? "***" : value)
+                .toList();
+        shown.put(name, values.size() == 1 ? values.get(0) : values);
       }
       buf.append("\nResponse headers: ").append(ERROR_BODY_SERIALIZER.serialize(shown));
     }

@@ -48,7 +48,7 @@ public record ApiStreamResponse(
   public ApiHttpResponse readBounded(int maxBytes) {
     try (InputStream in = body) {
       byte[] bytes = in.readNBytes(maxBytes);
-      String declaredType = headers.get("content-type");
+      String declaredType = headers.firstValue("content-type").orElse(null);
       String contentType = declaredType == null ? "" : declaredType;
       String text =
           DefaultApiClient.isTextContentType(contentType)
