@@ -705,6 +705,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("page.mustache", libDir, "page.ex"),
             new SupportingFileSpec("api_client.mustache", libDir, "api_client.ex"),
             new SupportingFileSpec("default_api_client.mustache", libDir, "default_api_client.ex"),
+            new SupportingFileSpec("response_headers.mustache", libDir, "response_headers.ex"),
             new SupportingFileSpec("base_api.mustache", Path.of(libDir, "api").toString(), "base_api.ex"),
             new SupportingFileSpec("authenticator.mustache", Path.of(libDir, "auth").toString(), "authenticator.ex"),
             new SupportingFileSpec("main_module.mustache", "lib", pkg + ".ex"),

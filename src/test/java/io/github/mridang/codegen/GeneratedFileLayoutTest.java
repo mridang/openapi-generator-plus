@@ -230,6 +230,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "swift", "anycodable", "Swift has no dynamic JSON value type, so one is shipped");
     allow(ALLOWED_EXTRA, "elixir", "apimodule", "the macro every generated API module uses");
     allow(ALLOWED_EXTRA, "node", "brand", "TypeScript nominal-type brand helper");
+    allow(ALLOWED_EXTRA, "elixir", "responseheaders", "the ResponseHeaders struct that results, errors and streams match on, kept in its own module so it compiles first");
     allow(ALLOWED_EXTRA, "ruby", "responseheaders", "the ResponseHeaders container that results, errors and streams share, kept in its own Ruby file");
     allow(ALLOWED_EXTRA, "node", "responseheaders", "the ResponseHeaders container that results, errors and streams share, kept in its own TypeScript module");
     allow(ALLOWED_EXTRA, "php", "clientlifecycle", "PHP closes the transport through an explicit lifecycle");
