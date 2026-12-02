@@ -608,7 +608,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:ok, result} =
              {{moduleName}}.Api.BaseApi.invoke_api_for_result(state, :get, "/things", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert {{moduleName}}.ResponseHeaders.get(result.headers, "x-multi") == "a, b"
+    assert {{moduleName}}.ResponseHeaders.get_all(result.headers, "x-multi") == ["a", "b"]
   end
 
   @tag bhv: "misc228"

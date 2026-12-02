@@ -932,7 +932,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport022"
-  test "repeated response headers are joined in order" do
+  test "repeated response headers are kept as separate values in order" do
     base_url =
       start_server(200, "text/plain", "ok", [
         {"X-Custom-Value", "val1"},
@@ -944,7 +944,10 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     response =
       PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/multi", %{}, nil)
 
-    assert PetstoreClient.ResponseHeaders.get(response.headers, "x-custom-value") == "val1, val2"
+    assert PetstoreClient.ResponseHeaders.get_all(response.headers, "x-custom-value") == [
+             "val1",
+             "val2"
+           ]
   end
 
   @tag bhv: "transport027"

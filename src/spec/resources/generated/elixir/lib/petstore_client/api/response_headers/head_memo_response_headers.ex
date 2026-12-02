@@ -12,7 +12,8 @@ defmodule PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders do
   declared types. `from_headers/1` reads them from the `headers` of the `ApiResult` that
   the `_with_http_info` function returns; a header the response does not carry is `nil`, and
   a declared `Set-Cookie` is the list of its lines (`[]` when absent), read with `get_all/2`,
-  because a cookie's `Expires` date holds a comma and the lines are never joined.
+  because a cookie's `Expires` date holds a comma and the lines are never joined. A declared list
+  header takes every line of the header and splits each line on commas.
   """
 
   @typedoc """

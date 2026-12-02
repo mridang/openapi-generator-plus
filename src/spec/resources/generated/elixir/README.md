@@ -476,7 +476,7 @@ A model is a struct, and a struct never changes in place. Make a changed copy wi
 
 - An optional property that is absent and a property that is `null` both decode to `nil`; the model cannot tell them apart. A required property that is also nullable must be present, and an explicit `null` is kept. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
 - An enum value or a discriminator value the SDK does not know raises a `SerializationError` instead of passing through, so a spec that is out of date fails loudly.
-- A response header that repeats keeps every line. `ResponseHeaders.get(headers, name)` returns one value with its lines joined with `, `, except that `Set-Cookie` returns only its first line, and `ResponseHeaders.get_all(headers, name)` returns every line in the order received. Names are in lower case, and a missing header is `nil` (`[]` for `get_all`).
+- A response header that repeats keeps every line as its own value, and nothing is joined. `ResponseHeaders.get(headers, name)` returns the first value, or `nil` when the header is absent, and `ResponseHeaders.get_all(headers, name)` returns every value in order, `[]` when absent. A `Set-Cookie` whose `Expires` date contains a comma comes back intact through `get_all`.
 - A request body (except a raw binary upload, which is a `BodySource`) and a JSON, text or form response body are held in memory. A binary, JSON Lines or server-sent events response is a stream (see the Streaming section).
 - `Configuration` (the base URL and the headers of API calls) and `TransportOptions` (proxy, TLS, timeouts, retries) stay separate structs on purpose: the first describes the API, the second the connection.
 

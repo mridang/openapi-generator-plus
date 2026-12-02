@@ -722,13 +722,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport022"
-  test "repeated response headers are joined in order" do
+  test "repeated response headers are kept as separate values in order" do
     base_url =
       start_server(200, "text/plain", "ok", [{"X-Custom-Value", "val1"}, {"X-Custom-Value", "val2"}])
 
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/multi", %{}, nil)
-    assert {{moduleName}}.ResponseHeaders.get(response.headers, "x-custom-value") == "val1, val2"
+    assert {{moduleName}}.ResponseHeaders.get_all(response.headers, "x-custom-value") == ["val1", "val2"]
   end
 
   @tag bhv: "transport027"

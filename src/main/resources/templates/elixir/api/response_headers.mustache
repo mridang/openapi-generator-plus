@@ -6,7 +6,8 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   declared types. `from_headers/1` reads them from the `headers` of the `ApiResult` that
   the `_with_http_info` function returns; a header the response does not carry is `nil`, and
   a declared `Set-Cookie` is the list of its lines (`[]` when absent), read with `get_all/2`,
-  because a cookie's `Expires` date holds a comma and the lines are never joined.
+  because a cookie's `Expires` date holds a comma and the lines are never joined. A declared list
+  header takes every line of the header and splits each line on commas.
   """
 
   @typedoc """
@@ -49,13 +50,17 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       {{name}}: header(headers, "{{lowerName}}"),
 {{/plainText}}
 {{#textList}}
-      {{name}}: with_value(header(headers, "{{lowerName}}"), &split/1),
+      {{name}}: split_lines(headers, "{{lowerName}}"),
 {{/textList}}
 {{#parsedScalar}}
       {{name}}: with_value(header(headers, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
 {{/parsedScalar}}
 {{#parsedList}}
-      {{name}}: with_value(header(headers, "{{lowerName}}"), fn value -> Enum.map(split(value), &{{parser}}(&1, "{{wireName}}", "{{kind}}")) end),
+      {{name}}:
+        case split_lines(headers, "{{lowerName}}") do
+          nil -> nil
+          items -> Enum.map(items, &{{parser}}(&1, "{{wireName}}", "{{kind}}"))
+        end,
 {{/parsedList}}
 {{/headers}}
     }
@@ -69,7 +74,12 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
 {{/usesWithValue}}
 {{#usesSplit}}
 
-  defp split(value), do: value |> String.split(",") |> Enum.map(&String.trim/1)
+  defp split_lines(headers, name) do
+    case {{moduleName}}.ResponseHeaders.get_all(headers, name) do
+      [] -> nil
+      lines -> Enum.flat_map(lines, fn line -> line |> String.split(",") |> Enum.map(&String.trim/1) end)
+    end
+  end
 {{/usesSplit}}
 {{#usesInteger}}
 

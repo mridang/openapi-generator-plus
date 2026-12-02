@@ -12,7 +12,8 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
   declared types. `from_headers/1` reads them from the `headers` of the `ApiResult` that
   the `_with_http_info` function returns; a header the response does not carry is `nil`, and
   a declared `Set-Cookie` is the list of its lines (`[]` when absent), read with `get_all/2`,
-  because a cookie's `Expires` date holds a comma and the lines are never joined.
+  because a cookie's `Expires` date holds a comma and the lines are never joined. A declared list
+  header takes every line of the header and splits each line on commas.
   """
 
   @typedoc """
@@ -48,7 +49,7 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
     %__MODULE__{
       x_revision:
         with_value(header(headers, "x-revision"), &parse_integer(&1, "X-Revision", "integer")),
-      x_labels: with_value(header(headers, "x-labels"), &split/1),
+      x_labels: split_lines(headers, "x-labels"),
       x_archived:
         with_value(header(headers, "x-archived"), &parse_boolean(&1, "X-Archived", "boolean")),
       x_expires_at:
@@ -64,7 +65,15 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
   defp with_value(nil, _parse), do: nil
   defp with_value(value, parse), do: parse.(value)
 
-  defp split(value), do: value |> String.split(",") |> Enum.map(&String.trim/1)
+  defp split_lines(headers, name) do
+    case PetstoreClient.ResponseHeaders.get_all(headers, name) do
+      [] ->
+        nil
+
+      lines ->
+        Enum.flat_map(lines, fn line -> line |> String.split(",") |> Enum.map(&String.trim/1) end)
+    end
+  end
 
   defp parse_integer(value, wire_name, kind) do
     case Integer.parse(value) do

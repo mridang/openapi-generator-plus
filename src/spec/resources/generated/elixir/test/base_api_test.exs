@@ -1028,7 +1028,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert PetstoreClient.ResponseHeaders.get(result.headers, "x-multi") == "a, b"
+    assert PetstoreClient.ResponseHeaders.get_all(result.headers, "x-multi") == ["a", "b"]
   end
 
   @tag bhv: "misc228"

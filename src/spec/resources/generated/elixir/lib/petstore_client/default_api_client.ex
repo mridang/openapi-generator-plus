@@ -2140,13 +2140,11 @@ end
 
 defmodule PetstoreClient.ResponseHeaders do
   @moduledoc """
-  The headers of a response, with lower-cased names. Every line the server sent for a name is kept,
-  in the order received, so a `Set-Cookie` line is never joined to another: a cookie's `Expires`
-  date holds a comma.
+  The headers of a response, with lower-cased names. Every line the server sent for a name is kept as
+  its own value, in the order received, and nothing is joined: a cookie's `Expires` date holds a comma.
 
-  `get/2` returns one value for a name: its lines joined with `", "`, or only the first line for
-  `set-cookie`. `get_all/2` returns every line of a name. Both return `nil` or `[]` when the header
-  is absent. A `nil` argument counts as no headers, and a plain map of names to values, as a
+  `get/2` returns the first value of a name, and `get_all/2` returns every value. Both return `nil`
+  or `[]` when the header is absent. A `nil` argument counts as no headers, and a plain map of names to values, as a
   transport returns it, is read as its headers would be built by `new/1`.
   """
 
@@ -2173,19 +2171,11 @@ defmodule PetstoreClient.ResponseHeaders do
     %__MODULE__{lines: lines}
   end
 
-  @doc "The value of a header: its lines joined with `\", \"`, or the first line for `set-cookie`."
+  @doc "The first value of a header, or `nil` when the header is absent. Repeated values are never joined."
   @spec get(t() | map() | nil, String.t()) :: String.t() | nil
-  def get(headers, name) do
-    key = normalize_name(name)
+  def get(headers, name), do: List.first(lines_of(headers, normalize_name(name)))
 
-    case lines_of(headers, key) do
-      [] -> nil
-      [first | _rest] when key == "set-cookie" -> first
-      lines -> Enum.join(lines, ", ")
-    end
-  end
-
-  @doc "Every line of a header, in the order received, or `[]` when the header is absent."
+  @doc "Every value of a header, in the order received, or `[]` when the header is absent."
   @spec get_all(t() | map() | nil, String.t()) :: [String.t()]
   def get_all(headers, name), do: lines_of(headers, normalize_name(name))
 
@@ -2201,12 +2191,15 @@ defmodule PetstoreClient.ResponseHeaders do
   end
 
   @doc false
-  # Every header as one value for display: `set-cookie` keeps its lines as a list, every other name is
-  # its `get/2` value.
+  # Every header for display: a header sent once is its value, and a repeated header is the list of
+  # every value, so no value is joined.
   @spec to_map(t() | map() | nil) :: %{optional(String.t()) => String.t() | [String.t()]}
   def to_map(headers) do
     Map.new(names(headers), fn name ->
-      {name, if(name == "set-cookie", do: get_all(headers, name), else: get(headers, name))}
+      case get_all(headers, name) do
+        [value] -> {name, value}
+        values -> {name, values}
+      end
     end)
   end
 
