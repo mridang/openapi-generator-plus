@@ -162,7 +162,7 @@ class _RecordingApiClient:
     def send_request(self, method: str, url: str, headers: Dict[str, str], body: Any = None, no_redirect: bool = False) -> ApiHttpResponse:
         self.headers = headers
         self.body = body
-        return ApiHttpResponse(status_code=200, body=self.reply, headers={'content-type': 'application/json'})
+        return ApiHttpResponse(status_code=200, body=self.reply, headers=ResponseHeaders({'content-type': 'application/json'}))
 
 
 def _create_mock_server(status: int, content_type: str, body: str) -> tuple[StoreApi, HTTPServer]:
@@ -651,8 +651,8 @@ class _MethodRecordingApiClient:
         self.methods.append(method)
         self.urls.append(url)
         if method in ('GET', 'PATCH'):
-            return ApiHttpResponse(status_code=200, body='{"memoId":"m1"}', headers={'content-type': 'application/json'})
-        return ApiHttpResponse(status_code=200 if method == 'HEAD' else 204, body='', headers={})
+            return ApiHttpResponse(status_code=200, body='{"memoId":"m1"}', headers=ResponseHeaders({'content-type': 'application/json'}))
+        return ApiHttpResponse(status_code=200 if method == 'HEAD' else 204, body='', headers=ResponseHeaders({}))
 
 
 class TestStoreApiMemoOperations:

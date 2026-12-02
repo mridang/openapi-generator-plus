@@ -190,7 +190,7 @@ class _RecordingApiClient:
         return ApiHttpResponse(
             status_code=200,
             body=self.reply,
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
 
@@ -775,10 +775,12 @@ class _MethodRecordingApiClient:
             return ApiHttpResponse(
                 status_code=200,
                 body='{"memoId":"m1"}',
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         return ApiHttpResponse(
-            status_code=200 if method == "HEAD" else 204, body="", headers={}
+            status_code=200 if method == "HEAD" else 204,
+            body="",
+            headers=ResponseHeaders({}),
         )
 
 
