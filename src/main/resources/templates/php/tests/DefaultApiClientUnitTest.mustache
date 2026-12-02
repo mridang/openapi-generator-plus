@@ -3584,7 +3584,7 @@ test('response header names are returned in lower case', function (): void {
 
     $response = $client->sendRequest('GET', 'http://example.com/headers', [], null);
 
-    expect(array_keys($response->headers))->toContain('x-custom-header');
+    expect(array_keys($response->headers->lines()))->toContain('x-custom-header');
 })->group('misc040');
 
 test('a request with an HTTP method outside the standard set is sent with its body intact', function (): void {

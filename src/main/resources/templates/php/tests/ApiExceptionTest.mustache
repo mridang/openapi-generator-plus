@@ -362,8 +362,8 @@ test('the error factory of an operation is chosen by exact status then range the
         expect(ApiException::fromResponse($status, new ResponseHeaders([]), '{}', 'GET', '/x', $factories)->getMessage())->toBe($expected);
     }
 
-    /** @param array<string, string>|null $h */
-    $other = static fn (int $s, ?array $h, ?string $b): ApiException => new ApiException($s, 'other', $h, $b);
+    /** @param ResponseHeaders|null $h */
+    $other = static fn (int $s, ?ResponseHeaders $h, ?string $b): ApiException => new ApiException($s, 'other', $h, $b);
 
     expect(ApiException::fromResponse(502, new ResponseHeaders([]), '{}', 'GET', '/x', ['404' => $other])::class)
         ->toBe(\{{invokerPackage}}\Errors\BadGatewayException::class);

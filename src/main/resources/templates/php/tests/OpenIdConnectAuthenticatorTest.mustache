@@ -577,7 +577,7 @@ test('rediscovery after max age expiry keeps the exchanged session', function ()
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $expired = ['Cache-Control' => 'max-age=0'];
+    $expired = new ResponseHeaders(['Cache-Control' => 'max-age=0']);
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, $expired));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at-1',
@@ -788,8 +788,8 @@ test('a discovery response without a usable max age is cached for the default li
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, $headers));
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, $headers));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders($headers)));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders($headers)));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',

@@ -1146,7 +1146,7 @@ class BaseApi
      * @param int                         $statusCode      set to the status that arrived
      * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
      * @param-out int                     $statusCode
-     * @param-out ResponseHeaders|null $responseHeaders
+     * @param-out ResponseHeaders $responseHeaders
      *
      * @return ApiResult<ByteStream> the result whose data is the open stream; its raw body is empty
      *

@@ -638,7 +638,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $hops >= $maxRedirects
                     && self::isRedirectStatus($response->statusCode)
                     && isset($response->headers['location'][0])
-                    && self::resolveUrl($url, $response->headers['location'][0] ?? null) !== null
+                    && self::resolveUrl($url, $response->headers['location'][0]) !== null
                 ) {
                     throw new ApiException(
                         $response->statusCode,
@@ -1038,7 +1038,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $delay = $response === null
                 ? null
-                : $this->retryAfterSeconds($response->headers['retry-after'][0] ?? null, $this->clock->now()->getTimestamp());
+                : $this->retryAfterSeconds($response->headers->getFirstHeader('retry-after'), $this->clock->now()->getTimestamp());
             $delay ??= $this->backoffSeconds($attempt, $this->jitter());
             if ($budgetEnd !== null && $this->monotonic() + $delay >= $budgetEnd) {
                 break;

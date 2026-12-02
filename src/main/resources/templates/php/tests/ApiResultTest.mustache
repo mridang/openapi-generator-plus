@@ -7,7 +7,7 @@ use {{invokerPackage}}\ApiResult;
 
 test('the headers of an API result are a read only copy taken when the result is built', function (): void {
     $source = ['X-Request-Id' => 'abc'];
-    $result = new ApiResult(statusCode: 200, data: null, rawBody: '', headers: $source);
+    $result = new ApiResult(statusCode: 200, data: null, rawBody: '', headers: new ResponseHeaders($source));
 
     $source['X-Request-Id'] = 'changed';
 
