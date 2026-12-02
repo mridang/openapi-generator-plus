@@ -21,8 +21,16 @@ public struct OptionsMemoResponseHeaders: Sendable {
   ///   declared type.
   public static func from(_ headers: ResponseHeaders) throws -> OptionsMemoResponseHeaders {
     return OptionsMemoResponseHeaders(
-      allow: headers.get("Allow")
+      allow: headers.value(forName: "Allow")
     )
+  }
+
+  /// Every value of a list header, each split on commas, each item converted; nil when the header is absent.
+  private static func typedList<T>(_ lines: [String], _ convert: (String) throws -> T) rethrows
+    -> [T]?
+  {
+    guard !lines.isEmpty else { return nil }
+    return try lines.flatMap(items).map(convert)
   }
 
   /// The comma-separated items of a header value, each one trimmed.

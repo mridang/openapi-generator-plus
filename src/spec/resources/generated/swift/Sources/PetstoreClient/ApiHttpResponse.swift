@@ -7,6 +7,10 @@
 
 import Foundation
 
+#if canImport(FoundationNetworking)
+  import FoundationNetworking
+#endif
+
 /// The response headers, with lower-cased names. Every line of a repeated header
 /// is kept as its own value, in the order received, and nothing is joined.
 /// ``value(forName:)`` returns the first value of a header, and ``values(forName:)``

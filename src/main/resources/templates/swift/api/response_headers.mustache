@@ -35,27 +35,25 @@ public struct {{className}}: Sendable {
         return {{className}}(
 {{#rows}}
 {{#isSetCookie}}
-            {{varName}}: headers.getAll("{{{wireName}}}").isEmpty ? nil : headers.getAll("{{{wireName}}}"){{^-last}},{{/-last}}
+            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}"){{^-last}},{{/-last}}
 {{/isSetCookie}}
 {{^isSetCookie}}
 {{#isString}}
 {{#isArray}}
-            {{varName}}: headers.get("{{{wireName}}}").map(items){{^-last}},{{/-last}}
+            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}").flatMap(items){{^-last}},{{/-last}}
 {{/isArray}}
 {{^isArray}}
-            {{varName}}: headers.get("{{{wireName}}}"){{^-last}},{{/-last}}
+            {{varName}}: headers.value(forName: "{{{wireName}}}"){{^-last}},{{/-last}}
 {{/isArray}}
 {{/isString}}
 {{^isString}}
 {{#isArray}}
-            {{varName}}: try headers.get("{{{wireName}}}").map { raw in
-                try items(raw).map { item in
-                    try parse(item, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}ExactDecimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}}{{#isDateTime}}ObjectSerializer.parseDate($0){{/isDateTime}} }
-                }
+            {{varName}}: try typedList(headers.values(forName: "{{{wireName}}}")) { item in
+                try parse(item, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}ExactDecimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}}{{#isDateTime}}ObjectSerializer.parseDate($0){{/isDateTime}} }
             }{{^-last}},{{/-last}}
 {{/isArray}}
 {{^isArray}}
-            {{varName}}: try headers.get("{{{wireName}}}").map { raw in
+            {{varName}}: try headers.value(forName: "{{{wireName}}}").map { raw in
                 try parse(raw, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}ExactDecimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}}{{#isDateTime}}ObjectSerializer.parseDate($0){{/isDateTime}} }
             }{{^-last}},{{/-last}}
 {{/isArray}}
@@ -63,6 +61,12 @@ public struct {{className}}: Sendable {
 {{/isSetCookie}}
 {{/rows}}
         )
+    }
+
+    /// Every value of a list header, each split on commas, each item converted; nil when the header is absent.
+    private static func typedList<T>(_ lines: [String], _ convert: (String) throws -> T) rethrows -> [T]? {
+        guard !lines.isEmpty else { return nil }
+        return try lines.flatMap(items).map(convert)
     }
 
     /// The comma-separated items of a header value, each one trimmed.

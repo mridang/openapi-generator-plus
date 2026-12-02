@@ -409,7 +409,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
   /// ``maxDiscoveryAgeSeconds``.
   static func parseMaxAge(_ headers: ResponseHeaders) -> Int {
     let defaultMaxAge = 86400
-    if let value = headers.get("cache-control") {
+    if let value = headers.value(forName: "cache-control") {
       guard
         let regex = try? NSRegularExpression(
           pattern: "max-age=(\\d+)", options: [.caseInsensitive]

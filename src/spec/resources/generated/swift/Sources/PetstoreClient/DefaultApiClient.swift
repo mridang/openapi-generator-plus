@@ -1065,7 +1065,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        decode the encoded bytes itself, so we leave its body completely
        alone (no magic-byte inspection, no decode). */
     let residualEncoding =
-      (respHeaders["content-encoding"] ?? "")
+      (respHeaders.value(forName: "content-encoding") ?? "")
       .split(separator: ",")
       .last
       .map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
@@ -1073,7 +1073,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        bytes still in that encoding. Every token of a comma list must be one
        the SDK decodes or the identity coding. A caller-managed encoding is
        left alone, as above. */
-    let declaredCodings = (respHeaders["content-encoding"] ?? "")
+    let declaredCodings = (respHeaders.value(forName: "content-encoding") ?? "")
       .trimmingCharacters(in: .whitespaces)
       .lowercased()
     /* D205: a decoder registered under the encoding is used before any
@@ -1126,7 +1126,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       }
     }
 
-    let contentType = respHeaders["content-type"] ?? ""
+    let contentType = respHeaders.value(forName: "content-type") ?? ""
     let responseBody: String
     if DefaultApiClient.isTextContentType(contentType) {
       responseBody = DefaultApiClient.decodeText(data, contentType: contentType)

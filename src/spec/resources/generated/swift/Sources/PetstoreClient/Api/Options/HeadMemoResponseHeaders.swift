@@ -21,10 +21,18 @@ public struct HeadMemoResponseHeaders: Sendable {
   ///   declared type.
   public static func from(_ headers: ResponseHeaders) throws -> HeadMemoResponseHeaders {
     return HeadMemoResponseHeaders(
-      xRevision: try headers.get("X-Revision").map { raw in
+      xRevision: try headers.value(forName: "X-Revision").map { raw in
         try parse(raw, "X-Revision", "integer") { Int($0) }
       }
     )
+  }
+
+  /// Every value of a list header, each split on commas, each item converted; nil when the header is absent.
+  private static func typedList<T>(_ lines: [String], _ convert: (String) throws -> T) rethrows
+    -> [T]?
+  {
+    guard !lines.isEmpty else { return nil }
+    return try lines.flatMap(items).map(convert)
   }
 
   /// The comma-separated items of a header value, each one trimmed.

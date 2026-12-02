@@ -31,17 +31,26 @@ public struct PatchMemoResponseHeaders: Sendable {
   ///   declared type.
   public static func from(_ headers: ResponseHeaders) throws -> PatchMemoResponseHeaders {
     return PatchMemoResponseHeaders(
-      xRevision: try headers.get("X-Revision").map { raw in
+      xRevision: try headers.value(forName: "X-Revision").map { raw in
         try parse(raw, "X-Revision", "integer") { Int($0) }
       },
-      xLabels: headers.get("X-Labels").map(items),
-      xArchived: try headers.get("X-Archived").map { raw in
+      xLabels: headers.values(forName: "X-Labels").isEmpty
+        ? nil : headers.values(forName: "X-Labels").flatMap(items),
+      xArchived: try headers.value(forName: "X-Archived").map { raw in
         try parse(raw, "X-Archived", "boolean") { Bool($0) }
       },
-      xExpiresAt: try headers.get("X-Expires-At").map { raw in
+      xExpiresAt: try headers.value(forName: "X-Expires-At").map { raw in
         try parse(raw, "X-Expires-At", "date-time") { ObjectSerializer.parseDate($0) }
       }
     )
+  }
+
+  /// Every value of a list header, each split on commas, each item converted; nil when the header is absent.
+  private static func typedList<T>(_ lines: [String], _ convert: (String) throws -> T) rethrows
+    -> [T]?
+  {
+    guard !lines.isEmpty else { return nil }
+    return try lines.flatMap(items).map(convert)
   }
 
   /// The comma-separated items of a header value, each one trimmed.
