@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicLong
  * URL or the content.
  *
  * @property statusCode the HTTP status code of the response
- * @property headers the response headers (see [ResponseHeaders]); `get` joins repeated values, `all` lists every line
+ * @property headers the response headers (see [ResponseHeaders]); `get` returns the first value, `getAll` every value
  */
 class ByteStream(
     val statusCode: Int,

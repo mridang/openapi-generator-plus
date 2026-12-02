@@ -657,8 +657,8 @@ class DefaultApiClient internal constructor(
         }
 
         // Every repeated header line is kept, in order, under its lower-cased name
-        // (HTTP header names are case-insensitive, RFC 9110 section 5.1). ResponseHeaders joins
-        // the lines for get, except Set-Cookie, and lists them all for all.
+        // (HTTP header names are case-insensitive, RFC 9110 section 5.1). ResponseHeaders keeps
+        // each line as its own value: get returns the first and getAll returns every one.
         val responseHeaders = responseHeadersOf(hop.response)
 
         if (stream) {

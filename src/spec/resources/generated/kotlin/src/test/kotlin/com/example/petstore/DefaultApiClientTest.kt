@@ -77,8 +77,8 @@ class DefaultApiClientTest {
     inner class ResponseHeaders {
         @Test
         @Tag("transport022")
-        @DisplayName("repeated response headers are joined in order")
-        fun repeatedResponseHeadersAreJoined() {
+        @DisplayName("repeated response headers are kept as separate values in order")
+        fun repeatedResponseHeadersAreKeptAsSeparateValues() {
             val client = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
             val response =
                 runBlocking {
@@ -86,9 +86,10 @@ class DefaultApiClientTest {
                 }
             assertEquals(200, response.statusCode)
             assertEquals("foo", response.headers["x-custom-header"])
-            val link = response.headers["link"]!!
-            assertTrue(link.contains("rel=\"next\""), link)
-            assertTrue(link.contains("rel=\"prev\""), link)
+            val links = response.headers.getAll("link")
+            assertEquals(2, links.size, links.toString())
+            assertTrue(links[0].contains("rel=\"next\""), links.toString())
+            assertTrue(links[1].contains("rel=\"prev\""), links.toString())
         }
 
         @Test
@@ -106,7 +107,7 @@ class DefaultApiClientTest {
                     "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
                     "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
                 ),
-                response.headers.all("set-cookie"),
+                response.headers.getAll("set-cookie"),
             )
             assertEquals("a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/", response.headers["set-cookie"])
         }

@@ -1305,8 +1305,8 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport044")
-        @DisplayName("joins multi value response headers")
-        fun joinsMultiValueResponseHeaders() {
+        @DisplayName("keeps multi value response headers as separate values")
+        fun keepsMultiValueResponseHeadersAsSeparateValues() {
             val engine = FakeEngine { _ ->
                 respond(
                     content = "ok",
@@ -1324,8 +1324,7 @@ class DefaultApiClientUnitTest {
                 response = apiClient.sendRequest("GET", "http://localhost/multi-header", emptyMap(), null)
             }
             assertEquals(200, response!!.statusCode)
-            val value = response!!.headers["X-Custom-Value"]
-            assertEquals("val1, val2", value)
+            assertEquals(listOf("val1", "val2"), response!!.headers.getAll("X-Custom-Value"))
         }
     }
 
@@ -4961,7 +4960,7 @@ class DefaultApiClientUnitTest {
         }
         val response = DefaultApiClient(HttpClient(engine) { followRedirects = false })
             .sendRequest("GET", "http://localhost/cookies", emptyMap(), null)
-        assertEquals(listOf("a=1", "b=2"), response.headers.all("set-cookie"))
+        assertEquals(listOf("a=1", "b=2"), response.headers.getAll("set-cookie"))
         assertEquals("a=1", response.headers["set-cookie"])
     }
 

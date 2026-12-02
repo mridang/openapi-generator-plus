@@ -457,10 +457,10 @@ rather than falling back to a default or dropping the field.
 ### Repeated response headers
 
 `ApiResult.headers` and `ApiException.responseHeaders` keep every repeated line of a header, in
-the order received, under its lower-cased name. `get(name)` (or `headers[name]`) joins the lines of a
-header with `, ` and returns one string. `Set-Cookie` is never joined: `get` returns its first line,
-because a cookie's `Expires` date contains a comma, and `all(name)` returns every line, an empty list
-when the response does not carry the header. Error text still masks the cookie values.
+the order received, under its lower-cased name, and nothing is joined. `get(name)` (or `headers[name]`)
+returns the first value, and `getAll(name)` returns every value as a list, empty when the response does
+not carry the header. A `Set-Cookie` whose `Expires` contains a comma comes back intact. Error text
+still masks the cookie values.
 
 ### Configuration and transport options
 

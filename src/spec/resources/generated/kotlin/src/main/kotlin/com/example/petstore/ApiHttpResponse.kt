@@ -23,10 +23,10 @@ data class ApiHttpResponse(
 )
 
 /**
- * The headers of one response. Every repeated line is kept, in the order received, under its
- * lower-cased name. [get] joins the lines of a name with `", "`, except `Set-Cookie`, whose value
- * is its first line alone, because a cookie's `Expires` attribute holds a comma. [all] returns
- * every line, so no cookie is lost.
+ * The headers of one response. Every repeated line is kept as its own value, in the order
+ * received, under its lower-cased name, and nothing is joined. [get] returns the first value and
+ * [getAll] returns every value, so a cookie's `Expires` attribute, which holds a comma, is never
+ * split or merged.
  *
  * The container is read-only: it cannot be changed after it is built.
  */
@@ -34,27 +34,22 @@ class ResponseHeaders private constructor(
     private val lines: Map<String, List<String>>,
 ) {
     /**
-     * The value of a header: its lines joined with `", "`, or for `Set-Cookie` its first line
-     * alone. The name matches in any letter case.
+     * The first value of a header. The name matches in any letter case, and repeated values are
+     * never joined; use [getAll] for every value.
      *
      * @param name the header name
-     * @return the value, or null when the response does not carry the header
+     * @return the first value, or null when the response does not carry the header
      */
-    operator fun get(name: String): String? {
-        val values = all(name)
-        if (values.isEmpty()) {
-            return null
-        }
-        return if (name.equals(SET_COOKIE, ignoreCase = true)) values[0] else values.joinToString(", ")
-    }
+    operator fun get(name: String): String? = lines[name.lowercase(Locale.ROOT)]?.firstOrNull()
 
     /**
-     * Every line of a header, in the order received. The name matches in any letter case.
+     * Every value of a header, in the order received, each kept as its own value. The name matches in
+     * any letter case.
      *
      * @param name the header name
-     * @return the lines, empty when the response does not carry the header
+     * @return the values, empty when the response does not carry the header
      */
-    fun all(name: String): List<String> = lines[name.lowercase(Locale.ROOT)].orEmpty()
+    fun getAll(name: String): List<String> = lines[name.lowercase(Locale.ROOT)].orEmpty()
 
     /**
      * The lower-cased names of the headers the response carries.
@@ -78,8 +73,6 @@ class ResponseHeaders private constructor(
     override fun toString(): String = lines.toString()
 
     companion object {
-        private const val SET_COOKIE = "set-cookie"
-
         /**
          * Builds the headers from a transport's map of each name to every line of that name. Names
          * are lower-cased, a name with no lines is dropped, and the lines keep their order.

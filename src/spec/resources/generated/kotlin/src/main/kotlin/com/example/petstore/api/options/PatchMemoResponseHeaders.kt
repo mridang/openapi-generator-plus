@@ -29,7 +29,7 @@ class PatchMemoResponseHeaders(
         /**
          * Reads the declared headers from the response headers of a call, matching each name in
          * any letter case. A header the response does not carry stays null; a `Set-Cookie` row
-         * takes every line, and an array header is split on commas and each item trimmed.
+         * takes every line, and an array header takes every line split on commas, each item trimmed.
          *
          * @param headers the response headers, as `ApiResult.headers` holds them
          * @return the declared headers in their declared types
@@ -39,7 +39,11 @@ class PatchMemoResponseHeaders(
             PatchMemoResponseHeaders(
                 xRevision = header(headers, "X-Revision")?.let { parseInteger("X-Revision", it) },
                 xLabels =
-                    header(headers, "X-Labels")?.split(',')?.map { it.trim() },
+                    headers
+                        .getAll("X-Labels")
+                        .takeIf { it.isNotEmpty() }
+                        ?.flatMap { it.split(',') }
+                        ?.map { it.trim() },
                 xArchived = header(headers, "X-Archived")?.let { parseBoolean("X-Archived", it) },
                 xExpiresAt = header(headers, "X-Expires-At")?.let { parseDateTime("X-Expires-At", it) },
             )

@@ -9,6 +9,7 @@ package com.example.petstore.errors
 
 import com.example.petstore.ObjectSerializer
 import com.example.petstore.ResponseHeaders
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -376,11 +377,11 @@ private val CREDENTIAL_HEADER_NAMES: Set<String> =
 
 /**
  * The headers by name, one entry per name, with every credential-bearing value replaced by `***`.
- * A repeated header shows its joined value, and a `Set-Cookie` header is masked whatever its lines.
+ * A repeated header keeps every one of its values, and a `Set-Cookie` header is masked whatever its lines.
  */
-private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, String> =
+private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, List<String>> =
     headers.names().associateWith { name ->
-        if (isCredentialHeader(name)) "***" else headers[name].orEmpty()
+        headers.getAll(name).map { if (isCredentialHeader(name)) "***" else it }
     }
 
 /** Whether a lower-cased header name carries a credential or a cookie, by its name. */
@@ -419,5 +420,10 @@ private fun renderBody(body: String): String {
 }
 
 /** The headers as one compact JSON object with sorted keys, the same text in every SDK. */
-private fun compactJson(headers: Map<String, String>): String =
-    JsonObject(headers.toSortedMap().mapValues { JsonPrimitive(it.value) }).toString()
+private fun compactJson(headers: Map<String, List<String>>): String =
+    JsonObject(
+        headers.toSortedMap().mapValues { (_, lines) ->
+            // A header sent once is a string; a repeated header is an array of every value.
+            if (lines.size == 1) JsonPrimitive(lines[0]) else JsonArray(lines.map { JsonPrimitive(it) })
+        },
+    ).toString()

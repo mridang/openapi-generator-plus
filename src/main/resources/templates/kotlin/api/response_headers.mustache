@@ -46,7 +46,7 @@ class {{className}}(
         /**
          * Reads the declared headers from the response headers of a call, matching each name in
          * any letter case. A header the response does not carry stays null; a `Set-Cookie` row
-         * takes every line, and an array header is split on commas and each item trimmed.
+         * takes every line, and an array header takes every line split on commas, each item trimmed.
          *
          * @param headers the response headers, as `ApiResult.headers` holds them
          * @return the declared headers in their declared types
@@ -56,12 +56,14 @@ class {{className}}(
             {{className}}(
 {{#rows}}
 {{#setCookie}}
-                {{varName}} = headers.all("{{{wireName}}}").takeIf { it.isNotEmpty() },
+                {{varName}} = headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() },
 {{/setCookie}}
 {{^setCookie}}
 {{#isArray}}
                 {{varName}} =
-                    header(headers, "{{{wireName}}}")?.split(',')?.map { {{#parser}}{{parser}}("{{{wireName}}}", it.trim()){{/parser}}{{^parser}}it.trim(){{/parser}} },
+                    headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() }
+                        ?.flatMap { it.split(',') }
+                        ?.map { {{#parser}}{{parser}}("{{{wireName}}}", it.trim()){{/parser}}{{^parser}}it.trim(){{/parser}} },
 {{/isArray}}
 {{^isArray}}
                 {{varName}} = header(headers, "{{{wireName}}}"){{#parser}}?.let { {{parser}}("{{{wireName}}}", it) }{{/parser}},
