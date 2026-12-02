@@ -513,7 +513,7 @@ class ApiException extends {{errorPrefix}}Exception {
     }
     final headers = responseHeaders;
     if (headers != null && headers.names.isNotEmpty) {
-      // A header sent once is a string; a repeated header is a list of every value.
+      /* A header sent once is a string; a repeated header is a list of every value. */
       final sorted = <String, Object>{
         for (final name in headers.names.toList()..sort())
           name: _renderedHeader(name, headers.values(name)),

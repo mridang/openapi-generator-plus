@@ -1035,7 +1035,7 @@ void main() {
         expect(text, isNot(contains('"$leaked"')));
         expect(text, isNot(contains(': $leaked')));
       }
-      expect(err.responseHeaders!.get('Authorization'), equals('Bearer s1'));
+      expect(err.responseHeaders!.value('Authorization'), equals('Bearer s1'));
     });
 
     test(
