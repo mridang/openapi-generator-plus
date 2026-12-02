@@ -343,14 +343,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/echo", %{}, nil)
     assert response.status_code == 200
-    header_value =
-      response.headers
-      |> Enum.find(fn {k, _} -> String.downcase(k) == "x-test-header" end)
-      |> case do
-        {_, v} -> v
-        nil -> nil
-      end
-    assert header_value == "test-value"
+    assert {{moduleName}}.ResponseHeaders.get(response.headers, "x-test-header") == "test-value"
   end
 
   @tag bhv: "transport050"
@@ -419,15 +412,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       client, :get, "http://127.0.0.1:#{port}/multi-header", %{}, nil
     )
     assert response.status_code == 200
-    header_value =
-      response.headers
-      |> Enum.find(fn {k, _} -> String.downcase(k) == "x-custom-value" end)
-      |> case do
-        {_, v} -> v
-        nil -> nil
-      end
-    assert header_value != nil
-    assert String.contains?(header_value, "val1") and String.contains?(header_value, "val2")
+    assert {{moduleName}}.ResponseHeaders.get_all(response.headers, "x-custom-value") == ["val1", "val2"]
   end
 
   # ── Header injection tests ──────────────────────────────────────────────────

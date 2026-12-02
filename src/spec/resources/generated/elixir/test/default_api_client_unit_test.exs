@@ -425,16 +425,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/echo", %{}, nil)
 
     assert response.status_code == 200
-
-    header_value =
-      response.headers
-      |> Enum.find(fn {k, _} -> String.downcase(k) == "x-test-header" end)
-      |> case do
-        {_, v} -> v
-        nil -> nil
-      end
-
-    assert header_value == "test-value"
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "x-test-header") == "test-value"
   end
 
   @tag bhv: "transport050"
@@ -544,16 +535,10 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     assert response.status_code == 200
 
-    header_value =
-      response.headers
-      |> Enum.find(fn {k, _} -> String.downcase(k) == "x-custom-value" end)
-      |> case do
-        {_, v} -> v
-        nil -> nil
-      end
-
-    assert header_value != nil
-    assert String.contains?(header_value, "val1") and String.contains?(header_value, "val2")
+    assert PetstoreClient.ResponseHeaders.get_all(response.headers, "x-custom-value") == [
+             "val1",
+             "val2"
+           ]
   end
 
   # ── Header injection tests ──────────────────────────────────────────────────
