@@ -358,7 +358,7 @@
     def decode_record: (String, Integer) -> Array[untyped]?
     def missing_separator: () -> Errors::SerializationError
     def decode: (String) -> untyped
-    def failure: (String, Exception) -> Errors::SerializationError
+    def failure: (String, Exception?) -> Errors::SerializationError
   end
 
   interface _Opener
