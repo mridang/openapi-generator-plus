@@ -15,6 +15,7 @@ com.example.petstore.ApiHttpResponse$ResponseHeaders: public java.util.Optional<
 com.example.petstore.ApiHttpResponse$ResponseHeaders: public java.util.Set<java.lang.String> names()
 com.example.petstore.ApiHttpResponse$ResponseHeaders: public static com.example.petstore.ApiHttpResponse$ResponseHeaders empty()
 com.example.petstore.ApiHttpResponse$ResponseHeaders: public static com.example.petstore.ApiHttpResponse$ResponseHeaders of(java.util.Map<java.lang.String, java.util.List<java.lang.String>>)
+com.example.petstore.ApiHttpResponse$ResponseHeaders: public static com.example.petstore.ApiHttpResponse$ResponseHeaders ofSingle(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.ApiHttpResponse: public com.example.petstore.ApiHttpResponse$ResponseHeaders headers()
 com.example.petstore.ApiHttpResponse: public com.example.petstore.ApiHttpResponse(int, java.lang.String, com.example.petstore.ApiHttpResponse$ResponseHeaders)
 com.example.petstore.ApiHttpResponse: public final boolean equals(java.lang.Object)
