@@ -103,7 +103,7 @@ public class ApiException : {{errorPrefix}}Exception
     /// The request id the server sent in the <c>x-request-id</c> response header, or
     /// null when the header is absent.
     /// </summary>
-    public string? RequestId => ResponseHeaders?.Get("x-request-id");
+    public string? RequestId => ResponseHeaders?.GetValues("x-request-id").FirstOrDefault();
 
     /// <summary>
     /// Maps an HTTP response that was not a success to the exception for its

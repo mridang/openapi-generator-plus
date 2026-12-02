@@ -26,7 +26,7 @@ public sealed class HeadMemoResponseHeaders
         ArgumentNullException.ThrowIfNull(headers);
         return new HeadMemoResponseHeaders
         {
-            XRevision = headers.Get("X-Revision") is string header0
+            XRevision = headers.GetValues("X-Revision").FirstOrDefault() is string header0
                 ? int.TryParse(
                     header0,
                     System.Globalization.NumberStyles.AllowLeadingSign,

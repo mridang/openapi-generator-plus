@@ -123,9 +123,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "repeated response headers are joined in order")]
+    [Fact(DisplayName = "repeated response headers are kept as separate values in order")]
     [Trait("bhv", "transport022")]
-    public async Task RepeatedResponseHeadersAreJoinedInOrder()
+    public async Task RepeatedResponseHeadersAreKeptAsSeparateValuesInOrder()
     {
         var client = new DefaultApiClient();
 
@@ -137,13 +137,11 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
-        Assert.NotNull(response.Headers.Get("x-custom-header"));
-        string link = response.Headers.Get("link")!;
-        Assert.True(
-            link.IndexOf("next", StringComparison.Ordinal) is var next and >= 0
-                && link.IndexOf("prev", StringComparison.Ordinal) > next,
-            "both Link entries in order, got " + link
-        );
+        Assert.NotNull(response.Headers.GetValues("x-custom-header").FirstOrDefault());
+        IReadOnlyList<string> links = response.Headers.GetValues("link");
+        Assert.Equal(2, links.Count);
+        Assert.Contains("next", links[0], StringComparison.Ordinal);
+        Assert.Contains("prev", links[1], StringComparison.Ordinal);
     }
 
     [Fact(
@@ -172,7 +170,7 @@ public class DefaultApiClientTest
         );
         Assert.Equal(
             "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
-            response.Headers.Get("set-cookie")!
+            response.Headers.GetValues("set-cookie").FirstOrDefault()!
         );
     }
 
@@ -1505,8 +1503,8 @@ public class DefaultApiClientTest
             null
         );
 
-        Assert.Null(response.Headers.Get("content-encoding"));
-        Assert.Null(response.Headers.Get("content-length"));
+        Assert.Null(response.Headers.GetValues("content-encoding").FirstOrDefault());
+        Assert.Null(response.Headers.GetValues("content-length").FirstOrDefault());
     }
 
     [Fact(
@@ -1810,8 +1808,10 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
-        Assert.Contains("next", response.Headers.Get("link")!, StringComparison.Ordinal);
-        Assert.Contains("prev", response.Headers.Get("link")!, StringComparison.Ordinal);
+        IReadOnlyList<string> links = response.Headers.GetValues("link");
+        Assert.Equal(2, links.Count);
+        Assert.Contains("next", links[0], StringComparison.Ordinal);
+        Assert.Contains("prev", links[1], StringComparison.Ordinal);
     }
 
     [Fact(

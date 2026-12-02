@@ -74,7 +74,7 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
                 total += count;
             }
             byte[] body = bytes[..total];
-            string? contentType = Headers.Get("content-type");
+            string? contentType = Headers.GetValues("content-type").FirstOrDefault();
             _ = System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(
                 contentType,
                 out System.Net.Http.Headers.MediaTypeHeaderValue? media

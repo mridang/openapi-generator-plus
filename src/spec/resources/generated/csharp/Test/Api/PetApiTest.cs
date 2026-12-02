@@ -2134,7 +2134,10 @@ public class PetApiTest
         Assert.Equal(200, result.StatusCode);
         Assert.NotNull(result.Data);
         Assert.Contains("\"name\"", result.RawBody, StringComparison.Ordinal);
-        Assert.Equal("application/json", result.Headers.Get("Content-Type")!);
+        Assert.Equal(
+            "application/json",
+            result.Headers.GetValues("Content-Type").FirstOrDefault()!
+        );
     }
 
     [Fact(DisplayName = "a digit leading query parameter keeps its wire name")]

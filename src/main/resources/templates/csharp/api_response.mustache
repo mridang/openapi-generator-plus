@@ -18,16 +18,12 @@ public class ApiHttpResponse(int statusCode, string body, ResponseHeaders header
 }
 
 /// <summary>
-/// The headers of one response. Every repeated line is kept, in the order received, under its
-/// lower-cased name. <see cref="Get"/> joins the lines of a name with <c>", "</c>, except
-/// <c>Set-Cookie</c>, whose value is its first line alone, because a cookie's <c>Expires</c>
-/// attribute holds a comma. <see cref="GetValues"/> returns every line, so no cookie is lost.
-/// The container is immutable.
+/// The headers of one response. Every repeated line is kept as its own value, in the order
+/// received, under its lower-cased name, and nothing is joined: a cookie's <c>Expires</c>
+/// attribute holds a comma. <see cref="GetValues"/> returns every value. The container is immutable.
 /// </summary>
 public sealed class ResponseHeaders
 {
-    private const string SetCookie = "set-cookie";
-
     private static readonly ResponseHeaders NoHeaders = new(
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     );
@@ -90,31 +86,34 @@ public sealed class ResponseHeaders
     }
 
     /// <summary>
-    /// The value of a header: its lines joined with <c>", "</c>, or for <c>Set-Cookie</c> its
-    /// first line alone.
+    /// Every value of a header, in the order received, each kept as its own value. The name
+    /// matches in any letter case, and the list is empty when the response does not carry the header.
     /// </summary>
     /// <param name="name">The header name, in any case.</param>
-    /// <returns>The value, or null when the response does not carry the header.</returns>
-    public string? Get(string name)
-    {
-        IReadOnlyList<string> values = GetValues(name);
-        if (values.Count == 0)
-        {
-            return null;
-        }
-        return DefaultApiClient.AsciiLower(name) == SetCookie
-            ? values[0]
-            : string.Join(", ", values);
-    }
-
-    /// <summary>Every line of a header, in the order received.</summary>
-    /// <param name="name">The header name, in any case.</param>
-    /// <returns>The lines (read-only), empty when the response does not carry the header.</returns>
+    /// <returns>The values (read-only), empty when the response does not carry the header.</returns>
     public IReadOnlyList<string> GetValues(string name)
     {
         return _lines.TryGetValue(DefaultApiClient.AsciiLower(name), out IReadOnlyList<string>? values)
             ? values
             : [];
+    }
+
+    /// <summary>
+    /// Returns whether the response carries a header, and its values when it does, the way
+    /// <c>HttpHeaders.TryGetValues</c> does. Repeated values are never joined.
+    /// </summary>
+    /// <param name="name">The header name, in any case.</param>
+    /// <param name="values">The values, in the order received, when the header is present.</param>
+    /// <returns>True when the response carries the header.</returns>
+    public bool TryGetValues(string name, out IEnumerable<string> values)
+    {
+        if (_lines.TryGetValue(DefaultApiClient.AsciiLower(name), out IReadOnlyList<string>? lines))
+        {
+            values = lines;
+            return true;
+        }
+        values = [];
+        return false;
     }
 
     /// <summary>The lower-cased names of the headers the response carries.</summary>

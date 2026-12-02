@@ -26,7 +26,7 @@ public sealed class ListPetFeedResponseHeaders
         ArgumentNullException.ThrowIfNull(headers);
         return new ListPetFeedResponseHeaders
         {
-            Link = headers.Get("Link") is string header0 ? header0 : null,
+            Link = headers.GetValues("Link").FirstOrDefault() is string header0 ? header0 : null,
         };
     }
 }

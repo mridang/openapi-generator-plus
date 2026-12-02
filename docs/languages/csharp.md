@@ -171,7 +171,7 @@ The names come from the specification, so the seam is the normaliser: the `RUN_S
 
 ### Status, headers and the raw body
 
-Every operation has a `...WithHttpInfoAsync` variant that returns the status code, the lower-cased response headers (a `ResponseHeaders` container: `Get(name)` and `GetValues(name)`, see the readme), the raw body and the decoded data. Every failure that carries an HTTP response is an `ApiException` that holds the status code, the response headers and the response body. A live response object is not exposed, because that would need streaming (see [decisions](../decisions.md)); to see or change what goes over the wire, use the call hook above or the transport you supply.
+Every operation has a `...WithHttpInfoAsync` variant that returns the status code, the lower-cased response headers (a `ResponseHeaders` container with `GetValues(name)` and `TryGetValues(name, out values)`, see the readme), the raw body and the decoded data. Every failure that carries an HTTP response is an `ApiException` that holds the status code, the response headers and the response body. A live response object is not exposed, because that would need streaming (see [decisions](../decisions.md)); to see or change what goes over the wire, use the call hook above or the transport you supply.
 
 ```csharp
 ApiResult<Pet> result = await client.Pet.AddPetWithHttpInfoAsync(pet);
@@ -213,7 +213,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - `dependentRequired` and `dependentSchemas` are not enforced.
 - Webhooks and callbacks, XML bodies, Link Objects and `mutualTLS` security schemes are not generated. For mutual TLS, configure the certificate on your own `HttpClientHandler`.
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected with `ArgumentException`.
-- A header repeated by the server is joined into one value with `, `, except `Set-Cookie`: `Get` returns its first line and `GetValues` returns every line.
+- A header repeated by the server keeps every line as its own value and is never joined: `GetValues(name)` returns every value and `TryGetValues(name, out values)` reports presence; take the first with `GetValues(name).FirstOrDefault()`.
 - The SDK writes no logs; wrap the transport with a `DelegatingHandler` to log.
 - No `LICENSE` file is generated.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.

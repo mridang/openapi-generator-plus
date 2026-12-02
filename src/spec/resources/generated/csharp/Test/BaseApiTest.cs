@@ -754,8 +754,11 @@ public class BaseApiTest
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(200, outcome.StatusCode);
-        Assert.Equal("yes", outcome.Headers!.Get("x-reply")!);
-        Assert.Equal("application/json", outcome.Headers.Get("content-type")!);
+        Assert.Equal("yes", outcome.Headers!.GetValues("x-reply").FirstOrDefault()!);
+        Assert.Equal(
+            "application/json",
+            outcome.Headers.GetValues("content-type").FirstOrDefault()!
+        );
         Assert.DoesNotContain("X-Reply", outcome.Headers.Names);
         Assert.Null(outcome.Error);
         Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
@@ -785,7 +788,7 @@ public class BaseApiTest
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(404, outcome.StatusCode);
-        Assert.Equal("yes", outcome.Headers!.Get("x-reply")!);
+        Assert.Equal("yes", outcome.Headers!.GetValues("x-reply").FirstOrDefault()!);
         Assert.Same(thrown, outcome.Error);
         Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
     }
@@ -4257,7 +4260,10 @@ public class BaseApiTest
         );
 
         Assert.Equal(200, ex.StatusCode);
-        Assert.Equal("application/json", ex.ResponseHeaders!.Get("Content-Type")!);
+        Assert.Equal(
+            "application/json",
+            ex.ResponseHeaders!.GetValues("Content-Type").FirstOrDefault()!
+        );
         Assert.Equal("[1, 2", ex.ResponseBody);
         Assert.Equal("GET", ex.RequestMethod);
         Assert.Equal("/items/7", ex.RequestPath);

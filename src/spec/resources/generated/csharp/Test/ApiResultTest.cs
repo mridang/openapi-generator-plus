@@ -34,8 +34,11 @@ public class ApiResultTest
         Assert.Equal(200, result.StatusCode);
         Assert.Equal("payload", result.Data);
         Assert.Equal("\"payload\"", result.RawBody);
-        Assert.Equal("application/json", result.Headers.Get("Content-Type")!);
-        Assert.Equal("abc123", result.Headers.Get("X-Request-Id")!);
+        Assert.Equal(
+            "application/json",
+            result.Headers.GetValues("Content-Type").FirstOrDefault()!
+        );
+        Assert.Equal("abc123", result.Headers.GetValues("X-Request-Id").FirstOrDefault()!);
     }
 
     [Fact(DisplayName = "allows nil data for empty responses")]
@@ -62,8 +65,8 @@ public class ApiResultTest
         source["X-Key"] = "mutated";
         source["X-New"] = "added";
 
-        Assert.Equal("value", result.Headers.Get("X-Key")!);
-        Assert.Null(result.Headers.Get("X-New"));
+        Assert.Equal("value", result.Headers.GetValues("X-Key").FirstOrDefault()!);
+        Assert.Null(result.Headers.GetValues("X-New").FirstOrDefault());
     }
 
     [Fact(DisplayName = "an API result exposes the deserialized data")]
@@ -105,8 +108,8 @@ public class ApiResultTest
         source["x-trace"] = "changed";
         source["x-evil"] = "1";
 
-        Assert.Equal("abc", result.Headers.Get("x-trace")!);
-        Assert.Null(result.Headers.Get("x-evil"));
+        Assert.Equal("abc", result.Headers.GetValues("x-trace").FirstOrDefault()!);
+        Assert.Null(result.Headers.GetValues("x-evil").FirstOrDefault());
     }
 
     [Fact(
@@ -125,6 +128,6 @@ public class ApiResultTest
 
         Assert.Equal("x", result.Data!.Label);
         Assert.Equal("{\"label\":\"x\"}", result.RawBody);
-        Assert.Equal("42", result.Headers.Get("X-Request-Id")!);
+        Assert.Equal("42", result.Headers.GetValues("X-Request-Id").FirstOrDefault()!);
     }
 }
