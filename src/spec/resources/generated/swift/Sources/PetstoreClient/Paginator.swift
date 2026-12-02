@@ -226,7 +226,7 @@ extension Paginator where C == Void {
     return Paginator<T, Void> {
       LinkWalker<T, B>(
         baseURL: baseURL, requestPath: requestPath, fetch: fetch, items: items,
-        nextLink: { LinkHeader.next($0.headers["link"]) })
+        nextLink: { LinkHeader.next($0.headers.value(forName: "link")) })
     }
   }
 

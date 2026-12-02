@@ -380,7 +380,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     return try await withRetries(
       method: method, headers: headers, maxRetries: maxRetries, total: total,
       refreshHeaders: refreshHeaders,
-      statusCode: { $0.statusCode }, retryAfter: { $0.headers["retry-after"] },
+      statusCode: { $0.statusCode }, retryAfter: { $0.headers.value(forName: "retry-after") },
       discard: { _ in },
       send: { current, remaining in
         try await self.sendOnce(
@@ -491,7 +491,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     return try await withRetries(
       method: method, headers: headers, maxRetries: maxRetries, total: total,
       refreshHeaders: refreshHeaders,
-      statusCode: { $0.statusCode }, retryAfter: { $0.headers["retry-after"] },
+      statusCode: { $0.statusCode }, retryAfter: { $0.headers.value(forName: "retry-after") },
       discard: { $0.close() },
       send: { current, remaining in
         try await self.openStreamOnce(
@@ -2598,7 +2598,7 @@ extension DefaultApiClient {
         values[k.lowercased()] = v
       }
     }
-    return ResponseHeaders(transportValues: values)
+    return ResponseHeaders(transportValues: values, url: httpResponse.url)
   }
 
   /// Compare two URLs by scheme + host + effective port.

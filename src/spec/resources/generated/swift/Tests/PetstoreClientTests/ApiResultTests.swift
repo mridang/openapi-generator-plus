@@ -37,8 +37,8 @@ import Testing
       headers: ["X-Request-Id": "abc", "X-RateLimit-Remaining": "99"]
     )
     #expect(result.headers.names.count == 2)
-    #expect(result.headers["X-Request-Id"] == "abc")
-    #expect(result.headers["X-RateLimit-Remaining"] == "99")
+    #expect(result.headers.value(forName: "X-Request-Id") == "abc")
+    #expect(result.headers.value(forName: "X-RateLimit-Remaining") == "99")
   }
 
   // bhv: results002
@@ -84,6 +84,6 @@ import Testing
     let result = ApiResult<String>(
       statusCode: 200, data: nil, rawBody: "", headers: ResponseHeaders(lines: source))
     source["X-Trace"] = ["2"]
-    #expect(result.headers["X-Trace"] == "1")
+    #expect(result.headers.value(forName: "X-Trace") == "1")
   }
 }

@@ -30,7 +30,7 @@ import Testing
     #expect(err.statusCode == 404)
     #expect(err.message == "not found")
     #expect(err.responseBody == #"{"id":7,"name":"missing"}"#)
-    #expect(err.responseHeaders?["content-type"] == "application/json")
+    #expect(err.responseHeaders?.value(forName: "content-type") == "application/json")
     #expect(err.errorBody == nil)
   }
 

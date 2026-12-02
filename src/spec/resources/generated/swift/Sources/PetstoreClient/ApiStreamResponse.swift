@@ -114,7 +114,7 @@ public final class ApiStreamResponse: @unchecked Sendable {
       collected.append(chunk.prefix(maxBytes - collected.count))
     }
     close()
-    let contentType = headers["content-type"] ?? ""
+    let contentType = headers.value(forName: "content-type") ?? ""
     let text =
       DefaultApiClient.isTextContentType(contentType)
       ? DefaultApiClient.decodeText(collected, contentType: contentType)

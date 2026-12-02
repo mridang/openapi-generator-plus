@@ -633,7 +633,7 @@ kept as a raw string. Regenerate the SDK when the API adds a value.
 
 ## Response headers
 
-`ApiResult.headers` and `ApiError.responseHeaders` are a `ResponseHeaders` with lower-cased names. `get(name)` returns the value of a header, or nil when it is absent: the lines of a header the server repeats (`Link`) are joined into one value with `, ` in the order they arrived. `Set-Cookie` is the exception, because a cookie can hold a comma: `get("set-cookie")` returns its first line only. `getAll(name)` returns every line of a header in order, and an empty array when it is absent, so `getAll("set-cookie")` holds every cookie. A `Set-Cookie` value is not parsed for you.
+`ApiResult.headers` and `ApiError.responseHeaders` are a `ResponseHeaders` with lower-cased names. Every line of a repeated header is its own value, in the order it arrived, and nothing is joined. `value(forName:)` returns the first value, or nil when the header is absent, and `values(forName:)` returns every value in order, an empty array when it is absent. `cookies` holds the cookies the response set, parsed by `HTTPCookie.cookies(withResponseHeaderFields:for:)`, so `values(forName: "Set-Cookie")` keeps every cookie whole, even when its `Expires` contains a comma.
 
 ## Configuration and transport options
 

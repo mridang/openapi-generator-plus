@@ -113,7 +113,7 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
   /// (any letter case), or nil when the header is absent or there was no
   /// response.
   public var requestId: String? {
-    return responseHeaders?.get("x-request-id")
+    return responseHeaders?.value(forName: "x-request-id")
   }
 
   public var errorDescription: String? {
@@ -162,28 +162,35 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
     return out
   }
 
+  /// The configured headers with every credential-bearing value shown as `***`.
+  static func maskingSecrets(_ headers: [String: String]) -> [String: Any] {
+    return maskingSecrets(ResponseHeaders(lines: headers.mapValues { [$0] }))
+  }
+
   /// The headers with every credential-bearing value shown as `***`:
   /// authorization, cookie and challenge headers and any name containing
   /// `key`, `token` or `secret`.
-  static func maskingSecrets(_ headers: ResponseHeaders) -> [String: String] {
+  static func maskingSecrets(_ headers: ResponseHeaders) -> [String: Any] {
     let secretNames: Set<String> = [
       "authorization", "proxy-authorization", "cookie", "set-cookie",
       "www-authenticate", "proxy-authenticate",
     ]
-    var shown: [String: String] = [:]
+    var shown: [String: Any] = [:]
     for name in headers.names {
       let lower = name.lowercased()
       let secret =
         secretNames.contains(lower) || lower.contains("key") || lower.contains("token")
         || lower.contains("secret")
-      shown[name] = secret ? "***" : (headers.get(name) ?? "")
+      // A header sent once is a string; a repeated header is an array of every value.
+      let lines = headers.values(forName: name).map { secret ? "***" : $0 }
+      shown[name] = lines.count == 1 ? lines[0] : lines
     }
     return shown
   }
 
   /// The headers as compact JSON with the keys sorted and `/` left as it is
   /// (`{"a":"b"}`), so the rendered text is the same on every run.
-  static func compactJson(_ headers: [String: String]) -> String {
+  static func compactJson(_ headers: [String: Any]) -> String {
     guard
       let data = try? JSONSerialization.data(
         withJSONObject: headers, options: [.sortedKeys, .withoutEscapingSlashes]),

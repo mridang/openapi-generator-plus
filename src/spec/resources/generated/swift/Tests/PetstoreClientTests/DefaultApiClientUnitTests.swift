@@ -151,7 +151,7 @@ import Testing
       method: "GET", url: origin + "/raw", headers: [:], body: nil)
     #expect(response.statusCode == 201)
     #expect(response.body == "{\"ok\":true}")
-    #expect(response.headers["x-trace"] == "t-1")
+    #expect(response.headers.value(forName: "x-trace") == "t-1")
   }
 
   /* A caller's body stream stays readable after the request it was sent with fails. */
@@ -178,7 +178,7 @@ import Testing
     }
     let response = try await client.sendRequest(
       method: "GET", url: origin + "/length", headers: [:], body: nil)
-    #expect(response.headers["content-length"] == "5")
+    #expect(response.headers.value(forName: "content-length") == "5")
   }
 
   /* A well-formed gzip stream whose decoded content is an empty string or zero is returned as that content.
@@ -274,7 +274,7 @@ import Testing
     let (client, origin) = try makeClient { _ in (Data("{}".utf8), 200, ["X-Custom-Thing": "v"]) }
     let response = try await client.sendRequest(
       method: "GET", url: origin + "/headers", headers: [:], body: nil)
-    #expect(response.headers["x-custom-thing"] == "v")
+    #expect(response.headers.value(forName: "x-custom-thing") == "v")
     #expect(response.headers.names == ["x-custom-thing"])
   }
 
@@ -532,7 +532,7 @@ import Testing
     let resp = try await client.sendRequest(
       method: "GET", url: origin + "/echo", headers: [:], body: nil)
     #expect(resp.statusCode == 200)
-    let value = resp.headers.get("x-test-header")
+    let value = resp.headers.value(forName: "x-test-header")
     #expect(value == "test-value")
   }
 
@@ -580,26 +580,26 @@ import Testing
 
   /* A repeated response header keeps its values in the order they arrived, joined with ", ". */
   // bhv: transport022
-  @Test("repeated response headers are joined in order")
-  func testRepeatedResponseHeadersAreJoinedInOrder() async throws {
+  @Test("a repeated response header is returned as the platform gives it, in order")
+  func testARepeatedResponseHeaderIsReturnedAsThePlatformGivesIt() async throws {
     let (client, origin) = try makeClient { _ in
       (self.body("ok"), 200, ["X-Ordered": "first, second, third"])
     }
     let resp = try await client.sendRequest(
       method: "GET", url: origin + "/ordered", headers: [:], body: nil)
-    #expect(resp.headers.get("x-ordered") == "first, second, third")
+    #expect(resp.headers.value(forName: "x-ordered") == "first, second, third")
   }
 
   // bhv: transport044
-  @Test("joins multi value response headers")
-  func testJoinsMultiValueResponseHeaders() async throws {
+  @Test("returns multi value response headers")
+  func testReturnsMultiValueResponseHeaders() async throws {
     let (client, origin) = try makeClient { _ in
       (self.body("ok"), 200, ["X-Custom-Value": "val1, val2"])
     }
     let resp = try await client.sendRequest(
       method: "GET", url: origin + "/multi-header", headers: [:], body: nil)
     #expect(resp.statusCode == 200)
-    let value = resp.headers.get("x-custom-value")
+    let value = resp.headers.value(forName: "x-custom-value")
     #expect(value?.contains("val1") ?? false)
     #expect(value?.contains("val2") ?? false)
   }
@@ -1114,7 +1114,7 @@ import Testing
       method: "POST", url: origin + "/token",
       headers: [:], body: Data("grant_type=client_credentials".utf8), noRedirect: true)
     #expect(resp.statusCode == 307)
-    #expect(resp.headers["location"] == "https://other.example/x")
+    #expect(resp.headers.value(forName: "location") == "https://other.example/x")
   }
 
   /// 308 (Permanent Redirect) is likewise returned verbatim under
@@ -1227,8 +1227,9 @@ import Testing
         method: "GET", url: origin + "/content-encoding-reverse", headers: [:], body: nil)
       #expect(response.statusCode == 200)
       #expect(response.body == "{\"ok\":true}")
-      #expect(response.headers["x-seen-accept-encoding"]?.hasSuffix(", x-reverse") == true)
-      #expect(response.headers["content-encoding"] == nil)
+      #expect(
+        response.headers.value(forName: "x-seen-accept-encoding")?.hasSuffix(", x-reverse") == true)
+      #expect(response.headers.value(forName: "content-encoding") == nil)
     }
   #endif
 

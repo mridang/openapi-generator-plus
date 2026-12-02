@@ -124,7 +124,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     if stream.statusCode == 204 {
       return stream
     }
-    let type = stream.headers["content-type"] ?? ""
+    let type = stream.headers.value(forName: "content-type") ?? ""
     if !type.lowercased().hasPrefix("text/event-stream") {
       stream.close()
       let bare = (type.split(separator: ";").first.map(String.init) ?? type)
@@ -317,7 +317,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     guard let failure = failure, !(failure is NetworkError),
       [429, 502, 503, 504].contains(failure.statusCode),
       let headers = failure.responseHeaders,
-      let value = headers.get("retry-after")
+      let value = headers.value(forName: "retry-after")
     else {
       return nil
     }

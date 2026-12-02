@@ -7,39 +7,51 @@
 
 import Foundation
 
-/// The response headers, with lower-cased names. A header the server sent more
-/// than once keeps every line, in order. ``get(_:)`` joins the lines of a header
-/// with `, ` and, for `Set-Cookie`, returns the first line only, because a cookie
-/// can carry a comma of its own. ``getAll(_:)`` returns every line of any header.
+/// The response headers, with lower-cased names. Every line of a repeated header
+/// is kept as its own value, in the order received, and nothing is joined.
+/// ``value(forName:)`` returns the first value of a header, and ``values(forName:)``
+/// returns every value. ``cookies`` holds the cookies the response set.
 public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiteral {
   private let lines: [String: [String]]
+  private let storedCookies: [HTTPCookie]
 
-  /// Creates the headers from the lines of each name, in order. The names are
-  /// lower-cased; lines given for one name by two keys are kept in that order.
-  public init(lines: [String: [String]]) {
+  /// Creates the headers from the values of each name, in order. The names are
+  /// lower-cased; values given for one name by two keys are kept in that order.
+  public init(lines: [String: [String]], cookies: [HTTPCookie] = []) {
     var stored: [String: [String]] = [:]
     for (name, values) in lines where !values.isEmpty {
       stored[name.lowercased(), default: []].append(contentsOf: values)
     }
     self.lines = stored
+    self.storedCookies = cookies
   }
 
-  /// Creates the headers from one line per name, as in `["X-Id": "1"]`.
+  /// Creates the headers from one value per name, as in `["X-Id": "1"]`.
   public init(dictionaryLiteral elements: (String, String)...) {
     self.init(lines: Dictionary(elements.map { ($0.0, [$0.1]) }, uniquingKeysWith: { $0 + $1 }))
   }
 
-  /// Creates the headers from the values a transport reports, where a repeated
-  /// header is joined with `, `. A `Set-Cookie` value is split back into its
-  /// lines: a comma starts a new line only when the text after it is a cookie
-  /// (`name=value`), so the comma inside an `Expires` date never splits one.
-  init(transportValues: [String: String]) {
+  /// Creates the headers from the values a transport reports for a response
+  /// from `url`. `URLSession` joins a repeated header into one string, so the
+  /// `Set-Cookie` values are recovered with `HTTPCookie.cookies(withResponseHeaderFields:for:)`,
+  /// which parses each cookie itself; every other header keeps the value the
+  /// platform gives it.
+  init(transportValues: [String: String], url: URL?) {
     var lines: [String: [String]] = [:]
+    var setCookie: String?
     for (name, value) in transportValues {
-      let key = name.lowercased()
-      lines[key] = key == "set-cookie" ? ResponseHeaders.setCookieLines(value) : [value]
+      if name.lowercased() == "set-cookie" {
+        setCookie = value
+      } else {
+        lines[name.lowercased()] = [value]
+      }
     }
-    self.init(lines: lines)
+    var cookies: [HTTPCookie] = []
+    if let setCookie, let url {
+      cookies = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": setCookie], for: url)
+      lines["set-cookie"] = cookies.map(ResponseHeaders.headerLine)
+    }
+    self.init(lines: lines, cookies: cookies)
   }
 
   /// Whether there are no headers at all.
@@ -52,24 +64,21 @@ public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiter
     return Array(lines.keys)
   }
 
-  /// The value of a header, or nil when it is absent. The lines of a repeated
-  /// header are joined with `, `, in order, except for `Set-Cookie`, which gives
-  /// its first line only.
-  public func get(_ name: String) -> String? {
-    let key = name.lowercased()
-    guard let values = lines[key], let first = values.first else { return nil }
-    return key == "set-cookie" ? first : values.joined(separator: ", ")
+  /// The cookies the response set, parsed from its `Set-Cookie` headers.
+  public var cookies: [HTTPCookie] {
+    return storedCookies
   }
 
-  /// Every line of a header, in the order the server sent them; empty when the
+  /// The first value of a header, matched without regard to case, or nil when
+  /// the response does not carry it. Repeated values are never joined.
+  public func value(forName name: String) -> String? {
+    return lines[name.lowercased()]?.first
+  }
+
+  /// Every value of a header, in the order the server sent them; empty when the
   /// header is absent.
-  public func getAll(_ name: String) -> [String] {
+  public func values(forName name: String) -> [String] {
     return lines[name.lowercased()] ?? []
-  }
-
-  /// The same value as ``get(_:)``.
-  public subscript(name: String) -> String? {
-    return get(name)
   }
 
   /// A copy without the named headers.
@@ -78,30 +87,33 @@ public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiter
     for name in names {
       kept.removeValue(forKey: name.lowercased())
     }
-    return ResponseHeaders(lines: kept)
+    return ResponseHeaders(lines: kept, cookies: storedCookies)
   }
 
-  /// Splits a `Set-Cookie` value that the transport joined with `, ` back into
-  /// its lines, each with its leading white space removed.
-  private static func setCookieLines(_ joined: String) -> [String] {
-    var lines: [String] = []
-    for piece in joined.components(separatedBy: ",") {
-      if !lines.isEmpty, !startsCookieLine(piece) {
-        lines[lines.count - 1] += "," + piece
-      } else {
-        lines.append(String(piece.drop(while: { $0 == " " || $0 == "\t" })))
-      }
+  /// The `Set-Cookie` line of a cookie: `name=value`, then its `Expires`, `Path`,
+  /// `Domain`, `Secure` and `HttpOnly` attributes that it carries.
+  private static func headerLine(_ cookie: HTTPCookie) -> String {
+    var parts = ["\(cookie.name)=\(cookie.value)"]
+    if let expires = cookie.expiresDate {
+      let formatter = DateFormatter()
+      formatter.locale = Locale(identifier: "en_US_POSIX")
+      formatter.timeZone = TimeZone(identifier: "GMT")
+      formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+      parts.append("Expires=" + formatter.string(from: expires))
     }
-    return lines
-  }
-
-  /// Whether the text after a comma begins a cookie: a name, then `=`, before
-  /// any `;` and with no white space inside the name.
-  private static func startsCookieLine(_ piece: String) -> Bool {
-    let segment = piece.drop(while: { $0 == " " || $0 == "\t" }).prefix(while: { $0 != ";" })
-    guard let equals = segment.firstIndex(of: "=") else { return false }
-    let name = segment[..<equals]
-    return !name.isEmpty && !name.contains(where: { $0 == " " || $0 == "\t" })
+    if !cookie.path.isEmpty {
+      parts.append("Path=\(cookie.path)")
+    }
+    if !cookie.domain.isEmpty {
+      parts.append("Domain=\(cookie.domain)")
+    }
+    if cookie.isSecure {
+      parts.append("Secure")
+    }
+    if cookie.isHTTPOnly {
+      parts.append("HttpOnly")
+    }
+    return parts.joined(separator: "; ")
   }
 }
 

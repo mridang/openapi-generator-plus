@@ -453,7 +453,7 @@ public class BaseApi: @unchecked Sendable {
     _ auth: Authenticator?, _ responseHeaders: ResponseHeaders, method: String, url: String
   ) -> String? {
     guard let challenger = auth as? ChallengeAuthenticating,
-      let challenge = responseHeaders.get("WWW-Authenticate"),
+      let challenge = responseHeaders.value(forName: "WWW-Authenticate"),
       challenger.acceptChallenge(challenge)
     else { return nil }
     return challenger.authorization(method: method, requestTarget: requestTarget(of: url))
@@ -891,7 +891,7 @@ public class BaseApi: @unchecked Sendable {
     _ params: InvokeAPIParams, run: CallRun, as type: T.Type
   ) async throws -> ApiResult<T> {
     let (response, requestPath) = try await invokeAPIWithPath(params, run: run)
-    let responseContentType = response.headers.get("content-type") ?? ""
+    let responseContentType = response.headers.value(forName: "content-type") ?? ""
     let isJsonResponse =
       responseContentType.isEmpty || headerSelector.isJsonMime(responseContentType)
     var data: T? = nil

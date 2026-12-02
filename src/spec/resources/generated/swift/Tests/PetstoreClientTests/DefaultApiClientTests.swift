@@ -916,7 +916,8 @@ private final class HopCounter: @unchecked Sendable {
         "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
       ])
     #expect(
-      response.headers.get("set-cookie") == "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/")
+      response.headers.value(forName: "set-cookie")
+        == "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/")
   }
 
   /* One client instance is shared by 50 child tasks in flight at once. Each call sends its own X-Call-Id, and the

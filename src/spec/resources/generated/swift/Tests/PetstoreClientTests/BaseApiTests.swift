@@ -175,7 +175,7 @@ import Testing
       lastURL = url
       lastHeaders = headers
       lastBody = MockApiClient.bodyBytes(body)
-      let contentType = responseHeaders.get("content-type")
+      let contentType = responseHeaders.value(forName: "content-type")
       return stubStreamResponse(
         status: responseStatusCode, headers: responseHeaders,
         body: stubBodyBytes(responseBody, contentType: contentType))
@@ -2710,7 +2710,7 @@ import Testing
     let result = try await api.getPetByIdWithHTTPInfo(petId: 42)
     #expect(result.statusCode == 200)
     #expect(result.data?.id == 42)
-    #expect(result.headers["X-Trace-Id"] == "trace-123")
+    #expect(result.headers.value(forName: "X-Trace-Id") == "trace-123")
     #expect(result.rawBody.contains("Rex"))
   }
 
@@ -2967,7 +2967,7 @@ import Testing
       Issue.record("expected a SerializationError")
     } catch let error as SerializationError {
       #expect(error.statusCode == 200)
-      #expect(error.responseHeaders?["X-Request-Id"] == "req-9")
+      #expect(error.responseHeaders?.value(forName: "X-Request-Id") == "req-9")
       #expect(error.responseBody == "[1, 2")
       #expect(error.requestMethod == "GET")
       #expect(error.requestPath == "/items")
@@ -4280,8 +4280,8 @@ extension TraceContextUtilTests {
     #expect(pages.count == 2)
     #expect(pages[0].items.map(\.name) == ["p0-0", "p0-1"])
     #expect(pages[0].result.statusCode == 200)
-    #expect(pages[0].result.headers["x-page"] == "0")
-    #expect(pages[1].result.headers["x-page"] == "1")
+    #expect(pages[0].result.headers.value(forName: "x-page") == "0")
+    #expect(pages[1].result.headers.value(forName: "x-page") == "1")
     #expect(pages[0].result.data is PetCatalogPage)
     #expect(pages[0].nextCursor == "c1")
     #expect(pages[1].nextCursor == nil)
