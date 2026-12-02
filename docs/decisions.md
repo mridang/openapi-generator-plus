@@ -24,113 +24,13 @@ When a response carries an enum value, or a discriminator value, that the SDK do
 
 **Decision (superseded).** Every enum had a catch-all member that an unknown wire value decoded to, and writing that member raised the serialization error. It was built in [#176](https://github.com/mridang/openapi-generator-plus/pull/176) for [#160](https://github.com/mridang/openapi-generator-plus/issues/160) and removed again by D200; no SDK has the member any more.
 
-## Repeated response headers are joined, except Set-Cookie
+## Repeated response headers keep every value
 
-A response header that the server sends on several lines, such as `Link`, arrives as one value in which the lines are joined with `, ` in the order received. Header names are lower-cased. The headers are available from the `...WithHttpInfo` variant of each operation, which returns the status, the headers and the decoded body together.
+The SDK never joins the values of a response header into one string. A header that the server sends on several lines, such as `Link` or `Set-Cookie`, keeps each line as its own value, in the order received. Header names are matched without regard to case. Every result, error, stream and call-hook outcome exposes two lookups, named after the platform's own header API: a single-value lookup that returns the first value (the only value of a header the server sent once), and an all-values lookup that returns every value, so a `Set-Cookie` whose `Expires` date contains a comma comes back intact. Iterating over every header stays possible in each language. A response header that the spec declares is typed, and a declared `Set-Cookie` is a list.
 
-`Set-Cookie` is the exception. A cookie's `Expires` date contains a comma, so joining the lines would corrupt the cookie, and OpenAPI 3.2 (section "Representing the Set-Cookie Header") requires the lines to stay separate. The headers container of every response keeps each `Set-Cookie` line as its own value, in the order received. Its single-value accessor returns the first line for `Set-Cookie`, never a joined string, and its all-values accessor returns every line (`all(name)` in Java and Kotlin, `get_all(name)` in Python and Rust, `Values(name)` in Go, `GetValues(name)` in C#, `getAll(name)` in Node.js). A response header that the spec declares as `Set-Cookie` is a list-typed field. Error text still masks the cookie values. Each language page gives the exact accessor names.
+The names are: `Get` and `Values` in Go; `firstValue` and `allValues` in Java; `get` and `getAll` in Kotlin; `GetValue` and `GetValues` in C#; `get` and `get_list` in Python; `get` and `getAll` in Node.js; `[]` and `get_fields` in Ruby; `getFirstHeader` and `getHeader` in PHP; `get` and `get_all` in Rust; `value` and `values` in Dart; `value(forName:)` and `values(forName:)` in Swift; `get/2` and `get_all/2` in Elixir. Each language page gives the exact signature.
 
-## Streaming, uploads and pagination
-
-A binary response is a `ByteStream`, so a large download never has to fit in memory, and a binary request body is a `BodySource` that is sent as it is read. A JSON Lines or server-sent events response has no buffered method: its `<operation>Stream` method returns a lazy sequence of items, and server-sent events reconnect with `Last-Event-ID` on a GET. A paged list gets an `<operation>Pages` method that returns a paginator with `items()` and `pages()`. Every SDK keeps retries, redirects, authentication refresh and the error contract up to the first body byte, and the call `timeout` stops at the response headers while an `idleTimeout` bounds each gap in the body. The decisions are D118 to D128 below, the per-language names are in each `docs/languages/<lang>.md` page, and an injected transport that cannot stream fails a stream call with a clear error while its buffered calls keep working.
-
-## Options for a single call
-
-Every operation accepts three settings that apply to that one call and replace the client-wide value: a timeout in milliseconds, extra headers (which win over a default header of the same name) and a retry count. Where a language has a native way to cancel a call, it is used instead of a shared wrapper: a `context.Context` in Go, a `CancellationToken` in C#, an `AbortSignal` in the Node.js per-call options, coroutine cancellation in Kotlin, thread interruption in Java, and so on; Dart, PHP and Elixir take an SDK-owned `CancellationToken` in the options of the call. A client-level cancellation set on the transport options cancels every call of the client (D202). Cancelling is never reported as a timeout.
-
-## Several success responses decode by status
-
-When an operation declares more than one 2xx response with different schemas, it returns a union of those schemas, and the body is decoded as the schema of the status that actually arrived, never by guessing from the shape of the body. Each language page shows how to ask the union which variant it holds.
-
-## Unions are built with typed constructors where the language allows it
-
-A `oneOf` or `anyOf` model is built from a variant, not from an untyped value, and read back through a per-variant test and accessor, wherever the language allows: `ofVariant`, `isVariant` and `asVariant` in Java, `FromVariant` in C#, `fromVariant` in Kotlin, Swift and PHP, `from_<variant>` in Ruby, a constructor per variant such as `NewDryFoodPetFood` in Go, a named constructor per variant in Dart, a sum type in Rust, a union type in TypeScript and module functions in Elixir. In Python the union is a pydantic wrapper that takes the variant as its one argument and rejects anything that is not a declared variant, so you read it with `isinstance` on `actual_instance`. A model that uses `allOf` with a discriminator is a different shape and is still open (issue #104).
-
-## Credentials come from an argument, then the environment
-
-An authenticator takes its credential as an argument. When you pass none, most SDKs read an environment variable once, when the client or authenticator is built, and an empty value counts as unset. An argument always wins over the environment. A credential that is found in neither place fails at construction time, not on the first request. A bearer token or an API key that rotates can instead come from a provider function that is called for every request. The variable names differ by language and by generated package, so they are listed on each language page. The OAuth 2 and OpenID Connect authenticators of every SDK, Dart and PHP included, read the environment the same way (#119).
-
-## Errors say which request failed
-
-An API error carries the HTTP method and the path of the request, without the query string and the fragment because a query may hold a credential, and the message shows them: `API returned status code 404 for GET /items/7`. The same fields exist on a network error and on a timeout, so a log line from a failed call tells you which call it was.
-
-## Closing a client finishes what is running
-
-Closing a client is safe to do twice. A request that is already in flight finishes, a request that starts afterwards fails with the error for a closed client, and an HTTP client that you supplied is never closed by the SDK. To stop one request, cancel that request (see the options for a single call above), not the client.
-
-## Every API group and the client can be replaced in your tests
-
-Every API group has an interface (an interface, protocol, trait or behaviour, whichever the language has) listing the operations of the group, and the client has one where the language can state it, so a test can replace the SDK with a hand-written fake: no mocking library, no network. The interfaces sit next to the existing classes and change nothing about them. The forms of an operation that leave out the optional parameters are default methods or extensions, so a fake writes one form per operation. A new operation in the API adds a member to the interface, and a fake that implements the whole interface stops compiling after you regenerate; the README of each SDK says how to write a fake that does not. Go has no client interface, because a Go interface cannot hold fields, so its `Client` fields are typed as the group interfaces and a struct literal of fakes closes cleanly; Elixir calls modules, so its fake is a module that implements the group behaviour.
-
-## Configuration and transport options are separate
-
-`Configuration` says what the API is (the base URL, the default headers and the server). `TransportOptions` says how bytes travel (proxy, TLS, timeout, retries and redirects). They overlap a little on purpose, because merging them would be a larger break than the overlap costs. The README of each SDK says which setting goes where.
-
-## Optional and nullable are not told apart on the way out
-
-A property that is optional and nullable is the language's own optional type, and an absent value and an explicit `null` are sent the same way, as absent, in every language except TypeScript. A property that is required and nullable is always written, as `null` when it has no value. A three-state type (absent, `null`, value) for PATCH-style APIs stays declined for now (decision [D112](#d112-the-three-state-optional-stays-declined)).
-
-A query parameter that is required and nullable is kept the same way: when its value is `null` the key is still sent, with an empty value (`?note=`), never dropped, in every language. Its Options field is the language's nullable type with no default, so the caller must still state it. An empty string for a required nullable string parameter is still refused, and a required parameter that is not nullable still refuses `null`. Header, cookie, form, `content` and `deepObject` parameters keep their current behaviour.
-
-## D110: Rust does not target the browser
-
-**Context.** The Rust SDK is built on `reqwest` with `rustls-tls-native-roots`, Tokio, and native compression crates. The progenitor comparison ([#134](https://github.com/mridang/openapi-generator-plus/issues/134)) asked whether the crate should also build for `wasm32-unknown-unknown`. Go builds for `wasip1` (a different target, covered by `GoWasmSpec`) and Dart has a web transport; Rust had no stated position.
-
-**Options considered.** (1) Support the browser target: it needs `cfg` branches for the transport, the TLS stack, the timers and the proxy and redirect options (none of which exist in a browser `fetch`), and a separate test harness. (2) Declare it unsupported and say so. (3) Say nothing.
-
-**What was compared.** The progenitor comparison (#134) and `docs/comparisons/ogen.md` do not show a peer that promises browser support for a native-HTTP client. No browser build was benchmarked, because every transport option the SDK promises (proxy, CA, redirects, retries per socket) has no browser equivalent.
-
-**Decision.** The `wasm32-unknown-unknown` browser target is not supported (owner decision of 2026-11-20). No code changes.
-
-**Consequences.** Documented in [the Rust page](languages/rust.md#known-limits), the Rust `AGENTS.md` and the generated Rust README. Nobody adds `cfg` branches for the browser. A browser user calls the API through a server-side process.
-
-## D111: Each SDK keeps the call style of its language
-
-**Context.** ogen and progenitor each expose one style (ogen: blocking calls with a `context`; progenitor: `async`). Our twelve SDKs follow their language today, and the question was whether to add the other variant.
-
-**Options considered.** (1) Offer a blocking and an async variant of every operation in every language. (2) Offer both only in languages with a split ecosystem (Rust, Python). (3) Keep one style per language, the style its developers expect.
-
-**What was compared.** `docs/comparisons/ogen.md` (Go, blocking with `context.Context`), progenitor (Rust, async over `reqwest`) and swift-openapi-generator (`async throws` only). Doubling the operations would double the public surface of every SDK and every test suite, and the parity rules require the same shape in all twelve.
-
-**Decision.** There are no sync and async variants. Node.js, Python, Dart, Rust, Swift, Kotlin and C# are asynchronous only; Java, PHP, Ruby, Go and Elixir are blocking only (owner decision of 2026-11-20). No code changes.
-
-**Consequences.** Each language page lists its style under known limits. A caller who wants the other style wraps the call in its language's own machinery (a thread, a task or a runtime `block_on`).
-
-## D112: The three-state optional stays declined
-
-**Context.** ogen models optional and nullable values as `OptT`, `NilT` and `OptNilT` with `Set` and `Null` flags, so a PATCH-style call can send an absent key, an explicit `null` or a value ([docs/comparisons/ogen.md](comparisons/ogen.md), row "Optional and nullable"). Our SDKs use the language's own optional type and send absent and `null` the same way (F834).
-
-**Options considered.** (1) A generator-owned wrapper type in all twelve languages. (2) Native three-state types where a language has one (TypeScript `undefined` versus `null`) and a wrapper elsewhere. (3) Keep the native optional and decline.
-
-**What was compared.** ogen's `OptNil` types in Go, and the reference SDKs named in the root `AGENTS.md`, which keep the native optional. A wrapper changes every model signature in all twelve SDKs, and the shape must be identical across languages; no design was found that is idiomatic in each.
-
-**Decision.** The three-state optional stays declined for now (owner decision of 2026-11-20). An optional and nullable property keeps the language's own optional type, and absent and `null` encode the same. A required nullable property is still written as `null`.
-
-**Consequences.** A PATCH API that needs to clear a field with `null` cannot do so through a model; it needs a raw request. Revisit only with one design that works in all twelve languages. Documented in every language page's known limits.
-
-## D113: An integer with no format is 64-bit
-
-**Context.** An unformatted `type: integer` was 32-bit in all twelve SDKs (D54), so a server value above 2,147,483,647, such as a large identifier, failed to decode. The ogen comparison ([docs/comparisons/ogen.md](comparisons/ogen.md), row "Integer without format") found ogen maps it to `int`, which is 64-bit on the platforms that matter, and the progenitor comparison ([#134](https://github.com/mridang/openapi-generator-plus/issues/134)) found the same question. OpenAPI treats an integer without a format as unbounded.
-
-**Options considered.** (1) Keep 32-bit and tell users to declare `int64`. (2) Widen it only where the language's native integer is already 64-bit. (3) Widen it everywhere.
-
-**What was compared.** Option 2 leaves Java, Kotlin, C#, Go, Rust and Swift with a different type from Python, Ruby, PHP, Dart, Elixir and Node for the same schema, which the parity rules forbid. Option 3 changes the public type of every such field in six SDKs (`Integer` to `Long`, `int32` to `int64`, `i32` to `i64`, `Int` to `Int64` and so on), but the other six already hold 64-bit values.
-
-**Decision.** An unformatted `integer` is 64-bit in all twelve SDKs (owner decision of 2026-11-20, supersedes D54 for the unformatted case). The generator writes `format: int64` on the schema before generation, so the range check and the error for a value outside the range are the ones `int64` already has. `format: int32` stays 32-bit.
-
-**Consequences.** This is a breaking change to the type of every unformatted integer field, parameter and response in Java, Kotlin, C#, Go, Rust and Swift. A test in every language decodes a value above 2^31 (serialization131). In Node a value above 2^53 loses precision, as for `int64`. [docs/types.md](types.md) and each language page state the rule.
-
-## D114: Go operations take the context as their first argument
-
-**Context.** Issue [#146](https://github.com/mridang/openapi-generator-plus/issues/146) asked whether Go operations should take the cancellation context as the first argument, as Go code and ogen do, instead of inside the per-call options. [docs/comparisons/ogen.md](comparisons/ogen.md) lists the difference between the two clients.
-
-**Options considered.** (1) Keep the context inside the options and default to a background context. (2) Take `ctx context.Context` as the first parameter of every operation.
-
-**What was compared.** The reference clients named in the root `AGENTS.md` (the AWS SDK for Go v2, client-go, Stainless Go SDKs) and ogen all take the context first. Settled decision S7 (cancellation) already chose option 2 for the Go SDK, and the generated operations and every Go test already have the shape `api.AddPet(ctx, pet, options, callOptions...)`; the issue text described an older shape.
-
-**Decision.** Go operations take `ctx` first, before the path parameters, the body and the options. No code changes were needed; the issue is answered by S7 and this record.
-
-**Consequences.** A caller that has no context passes `context.Background()`. The trace context comes from the same argument (D101), and the `otelhook` adapter records its request count and duration in it too, so a metric exemplar names the caller's span, as the ambient context does in the other SDKs.
+Swift is the one place the platform joins repeated lines before the SDK sees them: `URLSession` gives a repeated header as one comma-joined string. The SDK recovers the separate `Set-Cookie` lines with Foundation's `HTTPCookie.cookies(withResponseHeaderFields:for:)`, which parses each cookie itself. Any other repeated header keeps the form Foundation gives it. The Swift page says so.
 
 ## D115: Header parameters named Accept, Content-Type or Authorization are ignored
 
