@@ -593,6 +593,43 @@ class OperationDecoratorTest {
         assertEquals(false, decorator(lines).get("streamRecordSeparated"));
     }
 
+    @Test
+    void aStructuredJsonTextSequenceStreamsAsRecordsWithNoBufferedMethod() {
+        for (String mediaType : List.of("application/geo+json-seq", "application/vnd.example+json-seq")) {
+            final CodegenOperation op = bareOperation();
+            final org.openapitools.codegen.CodegenResponse r = new org.openapitools.codegen.CodegenResponse();
+            r.code = "200";
+            final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                    new java.util.LinkedHashMap<>();
+            content.put(mediaType, media("Row", false));
+            r.setContent(content);
+            op.responses = new ArrayList<>(List.of(r));
+            ((AbstractBetterCodegen) new BetterJavaCodegen()).populateOperationDecorators(op);
+            final Map<String, Object> deco = decorator(op);
+            assertEquals("jsonlines", deco.get("streamKind"), mediaType);
+            assertEquals(true, deco.get("streamRecordSeparated"), mediaType);
+            assertEquals(true, deco.get("streamOnly"), mediaType);
+            assertEquals(true, deco.get("hasStreamMethod"), mediaType);
+        }
+    }
+
+    @Test
+    void aPlainGeoJsonIsNotAStreamEvenThoughItIsAJsonSuffix() {
+        final CodegenOperation op = bareOperation();
+        final org.openapitools.codegen.CodegenResponse r = new org.openapitools.codegen.CodegenResponse();
+        r.code = "200";
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/geo+json", media("Row", false));
+        r.setContent(content);
+        op.responses = new ArrayList<>(List.of(r));
+        ((AbstractBetterCodegen) new BetterJavaCodegen()).populateOperationDecorators(op);
+        final Map<String, Object> deco = decorator(op);
+        assertEquals("none", deco.get("streamKind"));
+        assertEquals(false, deco.get("streamRecordSeparated"));
+        assertEquals(false, deco.get("hasStreamMethod"));
+    }
+
     private static void assertStream(String mediaType, String type, boolean isString,
             String kind, boolean only, @javax.annotation.Nullable String item, boolean text) {
         final CodegenOperation op = bareOperation();
