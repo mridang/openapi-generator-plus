@@ -25,7 +25,7 @@ const MISSING_RECORD_SEPARATOR: &str =
 /// does not decode is a [`SerializationError`] that names its 1-based line number
 /// and ends the stream, as does a line over `max_event_bytes`.
 ///
-/// With [`with_record_separator`](Self::with_record_separator) the same class reads
+/// With `with_record_separator` the same class reads
 /// a JSON text sequence (RFC 7464): a record starts with the RS byte 0x1E at the
 /// start of a line and runs to the next record, so it may span lines. A record with
 /// no content is skipped, a record that does not decode names its 1-based record
