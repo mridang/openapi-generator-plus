@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"unicode/utf8"
 )
@@ -71,11 +72,11 @@ func errorBodyJSONDepth(data []byte) int {
 	return max
 }
 
-// ResponseHeaders are the headers of a response. A header the response repeats
-// keeps every line, in the order received, under its lower-cased name. Get reads
-// one value: the lines of a repeated header are joined with ", ", except
-// Set-Cookie, whose lines are never joined (an Expires attribute holds a comma),
-// so Get returns its first line. Values returns every line of any header. The
+// ResponseHeaders are the headers of a response. Every line of a repeated header
+// is kept as its own value, in the order received, under its lower-cased name:
+// nothing is joined, because a Set-Cookie line holds a comma in its Expires
+// attribute. Get returns the first value of a header, the way http.Header.Get
+// does, and Values returns every value. Names match without regard to case. The
 // zero value holds no headers. A ResponseHeaders is read-only.
 type ResponseHeaders struct {
 	values map[string][]string
@@ -91,18 +92,25 @@ func NewResponseHeaders(header map[string][]string) ResponseHeaders {
 	return ResponseHeaders{values: values}
 }
 
-// Get returns the value of a header, matched without regard to case: the lines
-// of a repeated header joined with ", ", or for Set-Cookie its first line. It
-// returns an empty string when the response carried no such header.
+// Get returns the first value of a header, matched without regard to case, or an
+// empty string when the response carried no such header.
 func (h ResponseHeaders) Get(name string) string {
 	lines := h.values[strings.ToLower(name)]
 	if len(lines) == 0 {
 		return ""
 	}
-	if strings.EqualFold(name, "set-cookie") {
-		return lines[0]
+	return lines[0]
+}
+
+// Names returns the lower-cased names of the headers the response carried, sorted,
+// so every header can be read with Values.
+func (h ResponseHeaders) Names() []string {
+	names := make([]string, 0, len(h.values))
+	for name := range h.values {
+		names = append(names, name)
 	}
-	return strings.Join(lines, ", ")
+	sort.Strings(names)
+	return names
 }
 
 // Values returns a copy of every line of a header, in the order received, or nil
@@ -315,13 +323,22 @@ func isSecretResponseHeader(name string) bool {
 // value of every credential-bearing header is shown as ***; ResponseHeaders
 // keeps the real values.
 func compactHeadersJSON(headers ResponseHeaders) string {
-	shown := make(map[string]string, len(headers.values))
-	for name := range headers.values {
-		value := headers.Get(name)
-		if isSecretResponseHeader(name) {
-			value = "***"
+	shown := make(map[string]any, len(headers.values))
+	for name, lines := range headers.values {
+		masked := make([]string, len(lines))
+		for i, line := range lines {
+			masked[i] = line
+			if isSecretResponseHeader(name) {
+				masked[i] = "***"
+			}
 		}
-		shown[name] = value
+		// A header sent once is a string; a repeated header is an array holding
+		// every value, so no value is joined or dropped.
+		if len(masked) == 1 {
+			shown[name] = masked[0]
+		} else {
+			shown[name] = masked
+		}
 	}
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)

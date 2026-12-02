@@ -430,7 +430,7 @@ The module version follows semantic versioning; the clients, the `RequestOption`
 
 - Optional and nullable: an optional property that is absent and one that is `null` both read as a nil pointer, and a nil pointer is left out when a model is encoded, so a decoded `null` is not sent again. A required, nullable property is the exception: the key must be present, `null` is kept, and encoding writes it. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
 - Unknown values fail loudly: an enum value or a discriminator value the SDK does not know returns an error that names the value; it is never coerced to a default.
-- Repeated response headers are joined into one value with `, ` in `Get` (so repeated `Link` lines arrive as one string). `Set-Cookie` is never joined: `Get` returns its first line and `Values` returns every line.
+- Repeated response headers keep every value and are never joined. `Get` returns the first value of a header and `Values` returns every value, in the order received, so a `Set-Cookie` whose `Expires` contains a comma comes back intact. Names match without regard to case.
 - `Configuration` (base URL, default headers) and `TransportOptions` (timeout, proxy, TLS, retries) stay separate objects: the client builds the first from the authenticator's host and takes the second as an argument.
 
 ## Build

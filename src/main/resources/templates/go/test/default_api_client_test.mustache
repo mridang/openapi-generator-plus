@@ -54,10 +54,10 @@ func TestDefaultApiClient_TheTimeoutIsOneBudgetForEveryRedirectHop(t *testing.T)
 	}
 }
 
-// F1161: repeated response headers (Link) arrive joined, in order, under their
-// lower-cased names.
+// F1161: repeated response headers (Link) arrive as separate values, in order,
+// under their lower-cased names.
 // bhv: transport022
-func TestDefaultApiClient_RepeatedResponseHeadersAreJoinedInOrder(t *testing.T) {
+func TestDefaultApiClient_RepeatedResponseHeadersAreKeptAsSeparateValuesInOrder(t *testing.T) {
 	t.Parallel()
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", chasmHTTPURL+"/test/response-headers", map[string]string{}, nil)
 	if err != nil {
@@ -66,9 +66,9 @@ func TestDefaultApiClient_RepeatedResponseHeadersAreJoinedInOrder(t *testing.T) 
 	if resp.Headers.Get("x-custom-header") == "" {
 		t.Errorf("expected x-custom-header, got %v", resp.Headers)
 	}
-	link := resp.Headers.Get("link")
-	if next, prev := strings.Index(link, "next"), strings.Index(link, "prev"); next < 0 || prev < next {
-		t.Errorf("expected both Link entries in order, got %q", link)
+	links := resp.Headers.Values("link")
+	if len(links) != 2 || !strings.Contains(links[0], "next") || !strings.Contains(links[1], "prev") {
+		t.Errorf("expected both Link entries as separate values in order, got %q", links)
 	}
 }
 
@@ -3083,8 +3083,8 @@ func TestDefaultApiClient_ResponseHeadersRepeatedOnTheWireAreReturnedWithEveryVa
 	defer func() { _ = client.Close() }()
 
 	resp, err := client.SendRequest("GET", server.URL, nil, nil)
-	if err != nil || !strings.Contains(resp.Headers.Get("x-multi"), "first") || !strings.Contains(resp.Headers.Get("x-multi"), "second") {
-		t.Errorf("expected both values kept, got %q %v", resp.Headers.Get("x-multi"), err)
+	if values := resp.Headers.Values("x-multi"); err != nil || len(values) != 2 || values[0] != "first" || values[1] != "second" {
+		t.Errorf("expected both values kept in order, got %q %v", values, err)
 	}
 }
 
