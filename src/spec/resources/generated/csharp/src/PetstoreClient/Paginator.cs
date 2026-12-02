@@ -402,7 +402,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <summary>The URL of the rel="next" link in a page's Link header, or null when it names none.</summary>
     private static string? LinkHeaderNext<TBody>(ApiResult<TBody> result)
     {
-        return result.Headers.GetValues("link").FirstOrDefault() is { } link
+        return ResponseHeaders.FirstOf(result.Headers.GetValues("link")) is { } link
             ? LinkHeader.Next(link)
             : null;
     }

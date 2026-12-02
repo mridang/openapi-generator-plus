@@ -583,7 +583,7 @@ public abstract class BaseApi
         {
             return false;
         }
-        string? challenge = headers.GetValues("WWW-Authenticate").FirstOrDefault();
+        string? challenge = ResponseHeaders.FirstOf(headers.GetValues("WWW-Authenticate"));
         return challenge is not null && challenged.AcceptChallenge(challenge);
     }
 
@@ -1214,9 +1214,9 @@ public abstract class BaseApi
             {
                 try
                 {
-                    string? responseContentType = response
-                        .Headers.GetValues("Content-Type")
-                        .FirstOrDefault();
+                    string? responseContentType = ResponseHeaders.FirstOf(
+                        response.Headers.GetValues("Content-Type")
+                    );
 
                     bool binaryTarget =
                         typeof(T) == typeof(System.IO.Stream) || typeof(T) == typeof(byte[]);

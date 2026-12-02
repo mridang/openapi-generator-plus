@@ -171,7 +171,8 @@ public sealed class SseStream<T>
         {
             return stream;
         }
-        string type = stream.Headers.GetValues("content-type").FirstOrDefault() ?? string.Empty;
+        string type =
+            ResponseHeaders.FirstOf(stream.Headers.GetValues("content-type")) ?? string.Empty;
         if (!type.StartsWith("text/event-stream", StringComparison.OrdinalIgnoreCase))
         {
             await stream.DisposeAsync().ConfigureAwait(false);
@@ -382,7 +383,7 @@ public sealed class SseStream<T>
             && failure.ResponseHeaders is { } headers
         )
         {
-            if (headers.GetValues("retry-after").FirstOrDefault() is { } retryAfter)
+            if (ResponseHeaders.FirstOf(headers.GetValues("retry-after")) is { } retryAfter)
             {
                 TimeSpan? parsed = DefaultApiClient.ParseRetryAfter(retryAfter, now);
                 return parsed is { } delay ? (long)delay.TotalMilliseconds : null;

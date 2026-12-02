@@ -36,7 +36,7 @@ public sealed class GetMemoResponseHeaders
         ArgumentNullException.ThrowIfNull(headers);
         return new GetMemoResponseHeaders
         {
-            XRevision = headers.GetValues("X-Revision").FirstOrDefault() is string header0
+            XRevision = ResponseHeaders.FirstOf(headers.GetValues("X-Revision")) is string header0
                 ? int.TryParse(
                     header0,
                     System.Globalization.NumberStyles.AllowLeadingSign,
@@ -49,7 +49,7 @@ public sealed class GetMemoResponseHeaders
             XLabels = headers.GetValues("X-Labels") is { Count: > 0 } header1
                 ? [.. header1.SelectMany(line => line.Split(',')).Select(item => item.Trim())]
                 : null,
-            XArchived = headers.GetValues("X-Archived").FirstOrDefault() is string header2
+            XArchived = ResponseHeaders.FirstOf(headers.GetValues("X-Archived")) is string header2
                 ? header2 switch
                 {
                     "true" => true,
@@ -57,7 +57,8 @@ public sealed class GetMemoResponseHeaders
                     _ => throw Invalid("X-Archived", "boolean", header2),
                 }
                 : null,
-            XExpiresAt = headers.GetValues("X-Expires-At").FirstOrDefault() is string header3
+            XExpiresAt = ResponseHeaders.FirstOf(headers.GetValues("X-Expires-At"))
+                is string header3
                 ? PetstoreClient.ObjectSerializer.ParseDateTimeOrNull(header3)
                     ?? throw Invalid("X-Expires-At", "date-time", header3)
                 : null,

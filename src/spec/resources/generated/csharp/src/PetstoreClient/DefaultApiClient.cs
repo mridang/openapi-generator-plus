@@ -444,7 +444,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         double jitter
     )
     {
-        string? retryAfter = responseHeaders.GetValues("Retry-After").FirstOrDefault();
+        string? retryAfter = ResponseHeaders.FirstOf(responseHeaders.GetValues("Retry-After"));
         if (retryAfter is not null && ParseRetryAfter(retryAfter, now) is { } waited)
         {
             return waited;

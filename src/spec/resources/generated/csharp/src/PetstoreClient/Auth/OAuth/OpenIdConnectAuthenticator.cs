@@ -349,7 +349,7 @@ public partial class OpenIdConnectAuthenticator
     /// </returns>
     private static long ParseMaxAge(ResponseHeaders headers)
     {
-        if (headers.GetValues("Cache-Control").FirstOrDefault() is not string cacheControl)
+        if (ResponseHeaders.FirstOf(headers.GetValues("Cache-Control")) is not string cacheControl)
         {
             return DefaultMaxAgeSeconds;
         }

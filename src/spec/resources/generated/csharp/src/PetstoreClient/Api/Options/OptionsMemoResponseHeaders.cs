@@ -26,7 +26,9 @@ public sealed class OptionsMemoResponseHeaders
         ArgumentNullException.ThrowIfNull(headers);
         return new OptionsMemoResponseHeaders
         {
-            Allow = headers.GetValues("Allow").FirstOrDefault() is string header0 ? header0 : null,
+            Allow = ResponseHeaders.FirstOf(headers.GetValues("Allow")) is string header0
+                ? header0
+                : null,
         };
     }
 }

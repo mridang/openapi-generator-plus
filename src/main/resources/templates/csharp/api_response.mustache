@@ -98,6 +98,9 @@ public sealed class ResponseHeaders
             : [];
     }
 
+    /// <summary>The first of a list of values, or null when the list is empty.</summary>
+    internal static string? FirstOf(IReadOnlyList<string> values) => values is [var first, ..] ? first : null;
+
     /// <summary>
     /// Returns whether the response carries a header, and its values when it does, the way
     /// <c>HttpHeaders.TryGetValues</c> does. Repeated values are never joined.
