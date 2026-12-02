@@ -128,7 +128,7 @@ class JsonLinesStream<T>(
      * decoded (a record with no content is skipped); any other line continues the open record with
      * a newline in front of it.
      */
-    private fun readRecord(): T? {
+    private suspend fun readRecord(): T? {
         while (true) {
             val line = lines.readLine()
             if (line == null) {
@@ -150,17 +150,21 @@ class JsonLinesStream<T>(
                 if (item != null) {
                     return item
                 }
-                continue
+            } else {
+                appendRecordLine(line)
             }
-            val open = record
-            if (open == null) {
-                if (line.isBlank()) {
-                    continue
-                }
-                throw missingSeparator()
-            }
-            open.append('\n').append(line)
         }
+    }
+
+    private fun appendRecordLine(line: String) {
+        val open = record
+        if (open == null) {
+            if (line.isBlank()) {
+                return
+            }
+            throw missingSeparator()
+        }
+        open.append('\n').append(line)
     }
 
     /** Decodes a finished record; null for a record with no content. */
