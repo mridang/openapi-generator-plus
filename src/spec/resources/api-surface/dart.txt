@@ -531,6 +531,12 @@ ExportOrdersOptions::final Map<String, String>? headers
 ExportOrdersOptions::final String? rawQuery
 ExportOrdersOptions::final int? maxRetries
 ExportOrdersOptions::final int? timeout
+ExportOrdersSequenceOptions::ExportOrdersSequenceOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ExportOrdersSequenceOptions::final CancellationToken? cancellationToken
+ExportOrdersSequenceOptions::final Map<String, String>? headers
+ExportOrdersSequenceOptions::final String? rawQuery
+ExportOrdersSequenceOptions::final int? maxRetries
+ExportOrdersSequenceOptions::final int? timeout
 FindPetsBornOnOptions::FindPetsBornOnOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 FindPetsBornOnOptions::final CancellationToken? cancellationToken
 FindPetsBornOnOptions::final Map<String, String>? headers
@@ -857,7 +863,7 @@ HttpAwareAuthenticator::void setApiClient(ApiClient client)
 InternalApiKeyAuthenticator::InternalApiKeyAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
 InternalServerErrorException::InternalServerErrorException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 JsonLinesStream::Future<void> close()
-JsonLinesStream::JsonLinesStream<T>(ByteStream _source, T Function(String) _decoder, int maxLineBytes, String _method, String _path)
+JsonLinesStream::JsonLinesStream<T>(ByteStream _source, T Function(String) _decoder, int maxLineBytes, String _method, String _path, [bool recordSeparated = false])
 JsonLinesStream::Map<String, String> get headers
 JsonLinesStream::StreamSubscription<T> listen(void Function(T)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 JsonLinesStream::String toString()
@@ -2005,6 +2011,7 @@ StoreApi::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? op
 StoreApi::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApi::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApi::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApi::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options) [uses decimal:Decimal]
 StoreApi::Future<List<List<int>>> getMatrix(GetMatrixOptions? options)
@@ -2065,6 +2072,7 @@ StoreApiInterface::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOp
 StoreApiInterface::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApiInterface::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<List<List<int>>> getMatrix(GetMatrixOptions? options)
@@ -2438,6 +2446,7 @@ class DryFood
 class EdgeCases
 class Employee
 class ExportOrdersOptions
+class ExportOrdersSequenceOptions
 class FindPetsBornOnOptions
 class FindPetsByStatusOptions
 class ForbiddenException extends ClientException
