@@ -10,6 +10,7 @@ class petstore_client.api.options.delete_order_options.DeleteOrderOptions
 class petstore_client.api.options.delete_pet_options.DeletePetOptions
 class petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions
 class petstore_client.api.options.export_orders_options.ExportOrdersOptions
+class petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions
 class petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions
 class petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions
 class petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions
@@ -403,6 +404,7 @@ export petstore_client.api.options.DeleteOrderOptions = petstore_client.api.opti
 export petstore_client.api.options.DeletePetOptions = petstore_client.api.options.delete_pet_options.DeletePetOptions
 export petstore_client.api.options.DownloadPetDocumentOptions = petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions
 export petstore_client.api.options.ExportOrdersOptions = petstore_client.api.options.export_orders_options.ExportOrdersOptions
+export petstore_client.api.options.ExportOrdersSequenceOptions = petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions
 export petstore_client.api.options.FindPetsBornOnOptions = petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions
 export petstore_client.api.options.FindPetsByStatusOptions = petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions
 export petstore_client.api.options.GetAuditTrailOptions = petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions
@@ -714,6 +716,16 @@ petstore_client.api.options.export_orders_options.ExportOrdersOptions.headers: c
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.max_retries: int | None
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.raw_query: str | None
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.timeout: int | None
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.__delattr__(self, name)
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.__eq__(self, other)
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.__post_init__(self) -> None
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.__repr__(self)
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.__setattr__(self, name, value)
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.max_retries: int | None
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.raw_query: str | None
+petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.timeout: int | None
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__delattr__(self, name)
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__eq__(self, other)
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1668,6 +1680,7 @@ petstore_client.api.store_api.StoreApi.create_account(self, account: petstore_cl
 petstore_client.api.store_api.StoreApi.create_account_with_http_info(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.account.Account]
 petstore_client.api.store_api.StoreApi.delete_order(self, order_id: int, options: petstore_client.api.options.delete_order_options.DeleteOrderOptions | None = None) -> None
 petstore_client.api.store_api.StoreApi.delete_order_with_http_info(self, order_id: int, options: petstore_client.api.options.delete_order_options.DeleteOrderOptions | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.store_api.StoreApi.export_orders_sequence_stream(self, options: petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApi.export_orders_stream(self, options: petstore_client.api.options.export_orders_options.ExportOrdersOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApi.get_audit_trail(self, options: petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions | None = None) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.store_api.StoreApi.get_audit_trail_with_http_info(self, options: petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
@@ -1728,6 +1741,7 @@ petstore_client.api.store_api.StoreApiProtocol.create_account(self, account: pet
 petstore_client.api.store_api.StoreApiProtocol.create_account_with_http_info(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.account.Account]
 petstore_client.api.store_api.StoreApiProtocol.delete_order(self, order_id: int, options: petstore_client.api.options.delete_order_options.DeleteOrderOptions | None = None) -> None
 petstore_client.api.store_api.StoreApiProtocol.delete_order_with_http_info(self, order_id: int, options: petstore_client.api.options.delete_order_options.DeleteOrderOptions | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.store_api.StoreApiProtocol.export_orders_sequence_stream(self, options: petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApiProtocol.export_orders_stream(self, options: petstore_client.api.options.export_orders_options.ExportOrdersOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApiProtocol.get_audit_trail(self, options: petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions | None = None) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.store_api.StoreApiProtocol.get_audit_trail_with_http_info(self, options: petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
@@ -2076,7 +2090,7 @@ petstore_client.json_lines_stream.JsonLinesStream.__aenter__(self) -> petstore_c
 petstore_client.json_lines_stream.JsonLinesStream.__aexit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: traceback | None) -> None
 petstore_client.json_lines_stream.JsonLinesStream.__aiter__(self) -> petstore_client.json_lines_stream.JsonLinesStream[~T]
 petstore_client.json_lines_stream.JsonLinesStream.__anext__(self) -> ~T
-petstore_client.json_lines_stream.JsonLinesStream.__init__(self, source: petstore_client.byte_stream.ByteStream, decoder: Callable[[str], ~T], max_line_bytes: int, method: str, path: str) -> None
+petstore_client.json_lines_stream.JsonLinesStream.__init__(self, source: petstore_client.byte_stream.ByteStream, decoder: Callable[[str], ~T], max_line_bytes: int, method: str, path: str, record_separated: bool = False) -> None
 petstore_client.json_lines_stream.JsonLinesStream.__repr__(self) -> str
 petstore_client.json_lines_stream.JsonLinesStream.close(self) -> None
 petstore_client.json_lines_stream.JsonLinesStream.property headers: collections.abc.Mapping[str, str]
