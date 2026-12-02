@@ -565,15 +565,22 @@ fn render_error(
         if !headers.is_empty() {
             /* Compact JSON with the keys sorted (D17), so the line is the same
              * on every run and in every SDK. */
-            let sorted: std::collections::BTreeMap<&str, String> = headers
+            /* A header sent once is a string; a repeated header is an array of
+             * every value, so no value is joined or dropped. */
+            let sorted: std::collections::BTreeMap<&str, serde_json::Value> = headers
                 .iter()
                 .map(|(name, _)| {
-                    let shown = if is_secret_response_header(name) {
-                        "***".to_string()
+                    let shown: Vec<String> = headers
+                        .get_all(name)
+                        .into_iter()
+                        .map(|line| if is_secret_response_header(name) { "***".to_string() } else { line })
+                        .collect();
+                    let value = if shown.len() == 1 {
+                        serde_json::Value::String(shown[0].clone())
                     } else {
-                        headers.get(name).unwrap_or_default()
+                        serde_json::Value::from(shown)
                     };
-                    (name, shown)
+                    (name, value)
                 })
                 .collect();
             let json = serde_json::to_string(&sorted).unwrap_or_default();

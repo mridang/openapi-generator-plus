@@ -158,7 +158,7 @@ async fn with_certificate_verification_on_an_address_the_certificate_does_not_na
 }
 
 /* F1161: the mock's `/test/response-headers` answers with repeated Link and
- * Set-Cookie headers; the Link entries arrive joined, in order, under lower-cased names. */
+ * Set-Cookie headers; the Link entries arrive as separate values, in order, under lower-cased names. */
 #[tokio::test]
 /* bhv: transport022 */
 async fn repeated_response_headers_are_joined_in_order() {
@@ -179,12 +179,17 @@ async fn repeated_response_headers_are_joined_in_order() {
         "{:?}",
         resp.headers()
     );
-    let link = resp.headers().get("link").expect("expected a link header");
-    let (next, prev) = (link.find("next"), link.find("prev"));
+    let links = resp.headers().get_all("link");
+    assert_eq!(
+        2,
+        links.len(),
+        "expected both Link lines as separate values, got {:?}",
+        links
+    );
     assert!(
-        next.is_some() && prev > next,
+        links[0].contains("next") && links[1].contains("prev"),
         "expected both Link entries in order, got {:?}",
-        link
+        links
     );
 }
 

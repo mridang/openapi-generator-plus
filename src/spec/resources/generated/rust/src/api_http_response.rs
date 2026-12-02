@@ -32,20 +32,14 @@ impl ResponseHeaders {
         Self { lines }
     }
 
-    /// Returns the value of the header called `name`, compared without case.
-    /// The lines of a repeated header are joined with `, ` in wire order, except
-    /// `Set-Cookie`, whose value is its first line only, since a cookie value may
-    /// itself contain a comma. Returns `None` when the header is absent.
+    /// Returns the first value of the header called `name`, compared without case,
+    /// or `None` when the header is absent. Repeated values are never joined; use
+    /// `get_all` for every value.
     pub fn get(&self, name: &str) -> Option<String> {
-        let lines = self.lines.get(&name.to_ascii_lowercase())?;
-        if name.eq_ignore_ascii_case("set-cookie") {
-            lines.first().cloned()
-        } else {
-            Some(lines.join(", "))
-        }
+        self.lines.get(&name.to_ascii_lowercase())?.first().cloned()
     }
 
-    /// Returns every line of the header called `name`, compared without case, in
+    /// Returns every value of the header called `name`, compared without case, in
     /// wire order. Returns an empty list when the header is absent.
     pub fn get_all(&self, name: &str) -> Vec<String> {
         self.lines
