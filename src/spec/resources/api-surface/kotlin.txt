@@ -150,9 +150,10 @@ com/example/petstore/JsonLinesStream: public final fun getHeaders ()Ljava/util/M
 com/example/petstore/JsonLinesStream: public final fun getStatusCode ()I
 com/example/petstore/JsonLinesStream: public final fun items ()Lkotlinx/coroutines/flow/Flow;
 com/example/petstore/JsonLinesStream: public final fun next (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/JsonLinesStream: public fun <init> (Lcom/example/petstore/ByteStream;Lkotlin/jvm/functions/Function1;ILjava/lang/String;Ljava/lang/String;)V
+com/example/petstore/JsonLinesStream: public fun <init> (Lcom/example/petstore/ByteStream;Lkotlin/jvm/functions/Function1;ILjava/lang/String;Ljava/lang/String;Z)V
 com/example/petstore/JsonLinesStream: public fun close ()V
 com/example/petstore/JsonLinesStream: public fun toString ()Ljava/lang/String;
+com/example/petstore/JsonLinesStream: public static final field RECORD_SEPARATOR Ljava/lang/String;
 com/example/petstore/ObjectSerializer$Companion: public final fun getContextualSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
 com/example/petstore/ObjectSerializer$Companion: public final fun jsonMaxDepth (Ljava/lang/String;)I
 com/example/petstore/ObjectSerializer: public final fun contextualSerializer (Lkotlin/reflect/KClass;)Lkotlinx/serialization/KSerializer;
@@ -294,7 +295,7 @@ com/example/petstore/api/BaseApi: protected final fun getApiClient ()Lcom/exampl
 com/example/petstore/api/BaseApi: protected final fun getAuthenticator ()Lcom/example/petstore/auth/Authenticator;
 com/example/petstore/api/BaseApi: protected final fun getConfig ()Lcom/example/petstore/Configuration;
 com/example/petstore/api/BaseApi: protected final fun invokeApi (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/api/BaseApi: protected final fun invokeApiForJsonLines (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/example/petstore/StreamOptions;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/BaseApi: protected final fun invokeApiForJsonLines (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/example/petstore/StreamOptions;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/BaseApi: protected final fun invokeApiForSse (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/BaseApi: protected final fun invokeApiForStream (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Object;[Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/auth/Authenticator;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/BaseApi: protected final fun isValidCookieName (Ljava/lang/String;)Z
@@ -612,6 +613,7 @@ com/example/petstore/api/StoreApi: public fun createAccount (Lcom/example/petsto
 com/example/petstore/api/StoreApi: public fun createAccountWithHttpInfo (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun deleteOrder (JLcom/example/petstore/api/options/DeleteOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun deleteOrderWithHttpInfo (JLcom/example/petstore/api/options/DeleteOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun exportOrdersSequenceStream (Lcom/example/petstore/api/options/ExportOrdersSequenceOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun exportOrdersStream (Lcom/example/petstore/api/options/ExportOrdersOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun getAuditTrail (Lcom/example/petstore/api/options/GetAuditTrailOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun getAuditTrailWithHttpInfo (Lcom/example/petstore/api/options/GetAuditTrailOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -675,6 +677,7 @@ com/example/petstore/api/StoreApiInterface: public abstract fun createAccount (L
 com/example/petstore/api/StoreApiInterface: public abstract fun createAccountWithHttpInfo (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun deleteOrder (JLcom/example/petstore/api/options/DeleteOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun deleteOrderWithHttpInfo (JLcom/example/petstore/api/options/DeleteOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun exportOrdersSequenceStream (Lcom/example/petstore/api/options/ExportOrdersSequenceOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun exportOrdersStream (Lcom/example/petstore/api/options/ExportOrdersOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun getAuditTrail (Lcom/example/petstore/api/options/GetAuditTrailOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun getAuditTrailWithHttpInfo (Lcom/example/petstore/api/options/GetAuditTrailOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -789,6 +792,12 @@ com/example/petstore/api/options/ExportOrdersOptions: public final fun getRawQue
 com/example/petstore/api/options/ExportOrdersOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ExportOrdersOptions: public fun <init> ()V
 com/example/petstore/api/options/ExportOrdersOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public fun <init> ()V
+com/example/petstore/api/options/ExportOrdersSequenceOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getRawQuery ()Ljava/lang/String;
@@ -3024,6 +3033,7 @@ public final class com/example/petstore/api/options/DeleteOrderOptions
 public final class com/example/petstore/api/options/DeletePetOptions
 public final class com/example/petstore/api/options/DownloadPetDocumentOptions
 public final class com/example/petstore/api/options/ExportOrdersOptions
+public final class com/example/petstore/api/options/ExportOrdersSequenceOptions
 public final class com/example/petstore/api/options/FindPetsBornOnOptions
 public final class com/example/petstore/api/options/FindPetsByStatusOptions
 public final class com/example/petstore/api/options/GetAuditTrailOptions
