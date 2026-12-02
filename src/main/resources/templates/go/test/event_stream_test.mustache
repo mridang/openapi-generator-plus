@@ -54,6 +54,21 @@ func linesOf(t *testing.T, text string) []string {
 	return items
 }
 
+// recordsOf reads the records of a JSON text sequence as strings.
+func recordsOf(t *testing.T, text string) []string {
+	t.Helper()
+	stream := newJsonLinesStream(eventsResponse(text), decodeText, 1024, "GET", "/items")
+	stream.recordSeparated = true
+	var items []string
+	for item, err := range stream.All() {
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		items = append(items, item)
+	}
+	return items
+}
+
 // connectionScript opens an event stream whose n-th connection (from 1) is the
 // n-th entry: a string is the body of a 200 response, an error fails the
 // connection and a *ApiStreamResponse is used as it is. The last entry repeats.
@@ -157,6 +172,74 @@ func TestEventStream_AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNam
 	var serialization *pkgerrors.SerializationError
 	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "line 3") {
 		t.Errorf("expected a *SerializationError naming line 3, got %v", failure)
+	}
+}
+
+// bhv: streaming034
+func TestEventStream_AJSONSequenceStreamYieldsOneDecodedItemPerRecord(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, recordsOf(t, "\x1e{\"a\":1}\n\x1e{\"b\":2}\n"), "{\"a\":1}", "{\"b\":2}")
+}
+
+// bhv: streaming035
+func TestEventStream_AJSONSequenceRecordMaySpanSeveralLines(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, recordsOf(t, "\x1e{\"a\":\n1}\n\x1e[2,\n3]\n"), "{\"a\":\n1}", "[2,\n3]")
+}
+
+// bhv: streaming036
+func TestEventStream_AnEmptyJSONSequenceRecordIsSkipped(t *testing.T) {
+	t.Parallel()
+	wantStrings(t, recordsOf(t, "\x1e\n\x1e{\"a\":1}\n\x1e  \n"), "{\"a\":1}")
+}
+
+// bhv: streaming037
+func TestEventStream_AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAndEndsTheStream(t *testing.T) {
+	t.Parallel()
+	decode := func(record string) (int, error) {
+		number, err := strconv.Atoi(record)
+		if err != nil {
+			return 0, newSerializationError("not a number", err)
+		}
+		return number, nil
+	}
+	stream := newJsonLinesStream(eventsResponse("\x1e1\n\x1e2\n\x1enope\n\x1e4\n"), decode, 1024, "GET", "/items")
+	stream.recordSeparated = true
+
+	var items []int
+	var failure error
+	for item, err := range stream.All() {
+		if err != nil {
+			failure = err
+			continue
+		}
+		items = append(items, item)
+	}
+
+	if len(items) != 2 || items[0] != 1 || items[1] != 2 {
+		t.Errorf("expected the items before the bad record, got %v", items)
+	}
+	var serialization *pkgerrors.SerializationError
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 3") {
+		t.Errorf("expected a *SerializationError naming record 3, got %v", failure)
+	}
+}
+
+// bhv: streaming038
+func TestEventStream_AJSONSequenceBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne(t *testing.T) {
+	t.Parallel()
+	stream := newJsonLinesStream(eventsResponse("{\"a\":1}\n"), decodeText, 1024, "GET", "/items")
+	stream.recordSeparated = true
+
+	var failure error
+	for _, err := range stream.All() {
+		if err != nil {
+			failure = err
+		}
+	}
+	var serialization *pkgerrors.SerializationError
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 1") {
+		t.Errorf("expected a *SerializationError naming record 1, got %v", failure)
 	}
 }
 

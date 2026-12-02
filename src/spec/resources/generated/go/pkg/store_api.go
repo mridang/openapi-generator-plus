@@ -387,7 +387,7 @@ func (a *StoreApi) ExportOrdersStream(ctx context.Context, callOptions ...Reques
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 	}
-	return invokeJsonLines(a.baseApi, params, decodeItem[Order])
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], false)
 }
 
 // ExportOrdersSequenceStream Exports every order as a JSON text sequence
@@ -435,7 +435,7 @@ func (a *StoreApi) ExportOrdersSequenceStream(ctx context.Context, callOptions .
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 	}
-	return invokeJsonLines(a.baseApi, params, decodeItem[Order])
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], true)
 }
 
 // GetAuditTrail Read the audit trail, which needs a bearer token and an API key together

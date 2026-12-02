@@ -252,11 +252,11 @@ func (b *baseApi) invokeApiForStream(params invokeApiParams) (*ApiStreamResponse
 	return streamed, err
 }
 
-// invokeJsonLines invokes an operation whose success response is JSON Lines
-// and returns its items as a lazy stream. Everything up to the response headers
-// is the buffered call (see invokeApiForStream); decode turns one line into an
-// item.
-func invokeJsonLines[T any](b *baseApi, params invokeApiParams, decode func(string) (T, error)) (*JsonLinesStream[T], error) {
+// invokeJsonLines invokes an operation whose success response is JSON Lines (or,
+// with recordSeparated, a JSON text sequence) and returns its items as a lazy
+// stream. Everything up to the response headers is the buffered call (see
+// invokeApiForStream); decode turns one line, or one record, into an item.
+func invokeJsonLines[T any](b *baseApi, params invokeApiParams, decode func(string) (T, error), recordSeparated bool) (*JsonLinesStream[T], error) {
 	response, err := b.invokeApiForStream(params)
 	if err != nil {
 		return nil, err
@@ -265,7 +265,9 @@ func invokeJsonLines[T any](b *baseApi, params invokeApiParams, decode func(stri
 	if params.settings != nil && params.settings.maxEventBytes != nil {
 		limit = *params.settings.maxEventBytes
 	}
-	return newJsonLinesStream(response, decode, limit, params.method, requestPathOf(params.path)), nil
+	stream := newJsonLinesStream(response, decode, limit, params.method, requestPathOf(params.path))
+	stream.recordSeparated = recordSeparated
+	return stream, nil
 }
 
 // invokeSse invokes an operation whose success response is server-sent events

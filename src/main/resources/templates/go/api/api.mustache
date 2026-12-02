@@ -254,7 +254,7 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 {{/hasSseTerminator}}
 {{/vendorExtensions.op.streamsSse}}
 {{#vendorExtensions.op.streamsJsonLines}}
-	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.op.streamTyped}}decodeItem[{{{vendorExtensions.op.streamData}}}]{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}decodeText{{/vendorExtensions.op.streamTyped}})
+	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.op.streamTyped}}decodeItem[{{{vendorExtensions.op.streamData}}}]{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}decodeText{{/vendorExtensions.op.streamTyped}}, {{#vendorExtensions.op.streamRecordSeparated}}true{{/vendorExtensions.op.streamRecordSeparated}}{{^vendorExtensions.op.streamRecordSeparated}}false{{/vendorExtensions.op.streamRecordSeparated}})
 {{/vendorExtensions.op.streamsJsonLines}}
 }
 {{/vendorExtensions.op.streamOnly}}
