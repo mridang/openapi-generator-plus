@@ -1948,7 +1948,7 @@ public class BaseApiTest
     {
         var ex = new BadRequestException(
             "boom",
-            new Dictionary<string, string>(),
+            ResponseHeaders.From(new Dictionary<string, string>()),
             "{\"id\":42,\"name\":\"Dogs\"}",
             null);
         var typed = ex.GetTypedErrorBody<{{packageName}}.Models.Category>();
@@ -1963,7 +1963,7 @@ public class BaseApiTest
     {
         var ex = new BadRequestException(
             "boom",
-            new Dictionary<string, string>(),
+            ResponseHeaders.From(new Dictionary<string, string>()),
             "",
             null);
         Assert.Null(ex.GetTypedErrorBody<{{packageName}}.Models.Category>());

@@ -792,7 +792,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             {
                 delay = RetryDelay(
                     attempt,
-                    new Dictionary<string, string>(),
+                    ResponseHeaders.From(new Dictionary<string, string>()),
                     clock.GetUtcNow(),
                     JitterSample(_transportOptions.Jitter)
                 );

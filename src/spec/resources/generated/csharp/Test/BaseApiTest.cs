@@ -2717,7 +2717,7 @@ public class BaseApiTest
     {
         var ex = new BadRequestException(
             "boom",
-            new Dictionary<string, string>(),
+            ResponseHeaders.From(new Dictionary<string, string>()),
             "{\"id\":42,\"name\":\"Dogs\"}",
             null
         );
@@ -2731,7 +2731,12 @@ public class BaseApiTest
     [Trait("bhv", "errors015")]
     public void TheTypedErrorBodyAccessorReturnsNullWithoutAResponseBody()
     {
-        var ex = new BadRequestException("boom", new Dictionary<string, string>(), "", null);
+        var ex = new BadRequestException(
+            "boom",
+            ResponseHeaders.From(new Dictionary<string, string>()),
+            "",
+            null
+        );
         Assert.Null(ex.GetTypedErrorBody<PetstoreClient.Models.Category>());
     }
 
