@@ -112,7 +112,7 @@ module Petstore::Client
         return super unless sink && block
 
         reporting = proc do |response|
-          sink.push_head(response.code.to_i, response.each_header.to_h)
+          sink.push_head(response.code.to_i, response.to_hash)
           block.call(response)
         end
         super(uri, req, &reporting)

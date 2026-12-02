@@ -2725,7 +2725,7 @@ describe {{moduleName}}::Api::BaseApi do
 
     outcome = hook.outcomes.first
     _(outcome.status_code).must_equal 200
-    _(outcome.headers.to_h).must_equal({ 'content-type' => 'application/json', 'x-trace' => 'abc' })
+    _(outcome.headers.to_h).must_equal({ 'content-type' => ['application/json'], 'x-trace' => ['abc'] })
     _(outcome.headers).must_be :frozen?
     _(outcome.error).must_be_nil
     _(outcome.duration.to_seconds.to_f).must_be_close_to 0.25, 1e-9

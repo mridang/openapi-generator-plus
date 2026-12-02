@@ -183,7 +183,7 @@ describe {{moduleName}}::Errors::ApiError do
       status_code: 401, message: 'denied', response_headers: headers, response_body: nil
     )
 
-    _(err.message).must_include('"Proxy-Authenticate":"***","WWW-Authenticate":"***","x-id":"1"')
+    _(err.message).must_include('"proxy-authenticate":"***","www-authenticate":"***","x-id":"1"')
     _(err.response_headers.get('WWW-Authenticate')).must_equal 'Bearer realm="x"'
   end
 
@@ -464,7 +464,7 @@ describe {{moduleName}}::Errors::ApiError do
       _(err).must_be_instance_of(expected)
       _(err).must_be_kind_of({{apiErrorParent}})
       _(err.status_code).must_equal(status)
-      _(err.response_headers.to_h).must_equal({ 'x-request-id' => 'abc' })
+      _(err.response_headers.to_h).must_equal({ 'x-request-id' => ['abc'] })
       _(err.response_body).must_equal('{"code":7}')
       _(err.error_body).must_equal({ 'code' => 7 })
     end

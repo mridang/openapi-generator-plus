@@ -54,7 +54,7 @@ describe 'README' do
   it 'the README documents per call options error request context and design notes' do
     ['### Per-call options', '### Errors', '`request_path`', '### Response compression', '### Logging',
      '### Streaming', '### Versioning', '### Credentials', '### Optional and nullable are not told apart',
-     '### An unknown enum value or discriminator fails loudly', '### Repeated response headers', '`get_fields`',
+     '### An unknown enum value or discriminator fails loudly', '### Repeated response headers', '`get_fields(name)`',
      '### `Configuration` and `TransportOptions`'].each do |text|
       _(readme).must_include text
     end
