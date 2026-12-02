@@ -3521,7 +3521,7 @@ func (c *retryScriptClient) SendRequestWithOptions(method, url string, headers m
 	}
 	resp := &ApiHttpResponse{StatusCode: reply.status, Body: "{}"}
 	if reply.retryAfter != "" {
-		resp.Headers.Get("Retry-After") = reply.retryAfter
+		resp.Headers = NewResponseHeaders(map[string][]string{"Retry-After": {reply.retryAfter}})
 	}
 	return resp, nil
 }

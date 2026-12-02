@@ -40,7 +40,7 @@ func TestApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
 	t.Parallel()
 	// A 204 No Content response carries no deserialized body, so Data is nil
 	// while the status, raw body, and headers are still populated.
-	result := {{packageName}}.NewApiResult[string](204, nil, "", map[string]string{})
+	result := {{packageName}}.NewApiResult[string](204, nil, "", {{packageName}}.NewResponseHeaders(map[string][]string{}))
 
 	if result.StatusCode != 204 {
 		t.Errorf("StatusCode = %d, want 204", result.StatusCode)
@@ -67,7 +67,7 @@ func TestApiResult_ResultHoldsStructData(t *testing.T) {
 	}
 	data := payload{ID: 7, Name: "rex"}
 
-	result := {{packageName}}.NewApiResult[payload](201, &data, "", map[string]string{"Location": "/resources/7"})
+	result := {{packageName}}.NewApiResult[payload](201, &data, "", {{packageName}}.NewResponseHeaders(map[string][]string{"Location": {"/resources/7"}}))
 
 	if result.StatusCode != 201 {
 		t.Errorf("StatusCode = %d, want 201", result.StatusCode)
@@ -88,7 +88,7 @@ func TestApiResult_AnAPIResultExposesTheDeserializedData(t *testing.T) {
 	t.Parallel()
 	data := "payload"
 
-	result := {{packageName}}.NewApiResult[string](200, &data, "", map[string]string{})
+	result := {{packageName}}.NewApiResult[string](200, &data, "", {{packageName}}.NewResponseHeaders(map[string][]string{}))
 
 	if result.Data == nil {
 		t.Fatal("expected the deserialized data to be exposed, got nil")
@@ -103,7 +103,7 @@ func TestApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
 	t.Parallel()
 	raw := `{"ok":true}`
 
-	result := {{packageName}}.NewApiResult[string](200, nil, raw, map[string]string{})
+	result := {{packageName}}.NewApiResult[string](200, nil, raw, {{packageName}}.NewResponseHeaders(map[string][]string{}))
 
 	if result.RawBody != raw {
 		t.Errorf("RawBody = %q, want %q", result.RawBody, raw)

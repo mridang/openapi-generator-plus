@@ -478,16 +478,10 @@ func TestApiError_ErrorFieldsAreImmutable(t *testing.T) {
 		t.Errorf("expected nil cause, got %v", err.Cause())
 	}
 
-	// Mutating the map handed to the getter must not corrupt the error's state,
-	// guarding the shared-pointer corruption the unexported fields prevent.
-	headers := err.ResponseHeaders()
-	headers["k"] = "mutated"
-	if err.ResponseHeaders().Get("k") != "v" {
-		// NewApiError stores the caller's map by reference; this getter returns
-		// the same map. Document the contract: callers must not mutate it. The
-		// key immutability guarantee is that the field itself cannot be
-		// reassigned from outside the package.
-		_ = headers
+	// The headers are a read-only value: reading them, and reading again, never
+	// changes what the error reports.
+	if err.ResponseHeaders().Get("k") != "v" || err.ResponseHeaders().Get("k") != "v" {
+		t.Errorf("expected the response headers to stay unchanged, got %v", err.ResponseHeaders())
 	}
 }
 

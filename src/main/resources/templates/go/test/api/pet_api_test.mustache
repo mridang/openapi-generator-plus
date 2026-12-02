@@ -872,10 +872,10 @@ func TestPetApi_AStreamExposesTheStatusAndTheLowerCasedResponseHeaders(t *testin
 	if stream.StatusCode() != 200 {
 		t.Errorf("expected status 200, got %d", stream.StatusCode())
 	}
-	if _, ok := stream.Headers().Get("content-type"); !ok {
+	if stream.Headers().Get("content-type") == "" {
 		t.Errorf("expected a content-type header, got %v", stream.Headers())
 	}
-	for name := range stream.Headers() {
+	for _, name := range stream.Headers().Names() {
 		if name != strings.ToLower(name) {
 			t.Errorf("expected lower-cased header names, got %q", name)
 		}
