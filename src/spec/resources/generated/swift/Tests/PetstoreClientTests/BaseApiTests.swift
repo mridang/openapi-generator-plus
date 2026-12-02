@@ -1178,8 +1178,8 @@ import Testing
     let outcome = try #require(hook.outcomes.first)
     #expect(hook.outcomes.count == 1)
     #expect(outcome.statusCode == 200)
-    #expect(outcome.headers?["x-request-id"] == "abc")
-    #expect(outcome.headers?["content-type"] == "application/json")
+    #expect(outcome.headers?.value(forName: "x-request-id") == "abc")
+    #expect(outcome.headers?.value(forName: "content-type") == "application/json")
     #expect(outcome.headers?.names.contains("X-Request-Id") == false)
     #expect(outcome.error == nil)
   }
@@ -1196,7 +1196,7 @@ import Testing
     } catch let thrown as NotFoundError {
       let outcome = try #require(hook.outcomes.first)
       #expect(outcome.statusCode == 404)
-      #expect(outcome.headers?["x-reason"] == "gone")
+      #expect(outcome.headers?.value(forName: "x-reason") == "gone")
       #expect((outcome.error as? NotFoundError) === thrown)
     }
     #expect(hook.outcomes.count == 1)
@@ -1268,7 +1268,7 @@ import Testing
     let outcome = try #require(hook.outcomes.first)
     #expect(hook.outcomes.count == 1)
     #expect(outcome.statusCode == 200)
-    #expect(outcome.headers?["x-seen"] == "1")
+    #expect(outcome.headers?.value(forName: "x-seen") == "1")
     #expect(outcome.error is SerializationError)
   }
 

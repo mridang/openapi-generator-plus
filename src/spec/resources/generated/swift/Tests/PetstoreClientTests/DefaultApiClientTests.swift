@@ -911,7 +911,7 @@ private final class HopCounter: @unchecked Sendable {
     let response = try await DefaultApiClient().sendRequest(
       method: "GET", url: "\(chasmHttpUrl)/test/response-headers", headers: [:], body: nil)
     #expect(
-      response.headers.getAll("set-cookie") == [
+      response.headers.values(forName: "set-cookie") == [
         "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
         "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
       ])
@@ -940,7 +940,7 @@ private final class HopCounter: @unchecked Sendable {
             try JSONSerialization.jsonObject(with: Data(response.body.utf8)) as? [String: Any]
           let headers = object?["headers"] as? [String: Any]
           #expect(response.statusCode == 200)
-          return (index, headers?["x-call-id"] as? String)
+          return (index, headers?.value(forName: "x-call-id") as? String)
         }
       }
       var results: [Int: String] = [:]
@@ -2052,7 +2052,7 @@ private final class HopCounter: @unchecked Sendable {
       _ = try await client(follow().maxRedirects(2)).sendRequest(
         method: "GET", url: server.origin + "/start", headers: [:], body: nil)
     }
-    #expect(error?.responseHeaders?["location"] != nil)
+    #expect(error?.responseHeaders?.value(forName: "location") != nil)
     #expect(error?.message == DefaultApiClient.tooManyRedirectsMessage(limit: 2))
   }
 
@@ -2066,7 +2066,7 @@ private final class HopCounter: @unchecked Sendable {
       _ = try await client().sendRequest(
         method: "GET", url: server.origin + "/start", headers: [:], body: nil)
     }
-    #expect(error?.responseHeaders?["location"] != nil)
+    #expect(error?.responseHeaders?.value(forName: "location") != nil)
     #expect(
       error?.message
         == DefaultApiClient.nonHttpRedirectMessage(next: "ftp://files.example.org/data"))

@@ -2528,7 +2528,7 @@ final class PetApiTests {
         let error = await #expect(throws: ApiError.self) {
             _ = try await api.getPetById(petId: 1)
         }
-        #expect(error?.responseHeaders?["x-trace"] == "abc")
+        #expect(error?.responseHeaders?.value(forName: "x-trace") == "abc")
     }
 
     /* A generated call raises the typed error for each listed error status. */
