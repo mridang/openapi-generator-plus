@@ -913,6 +913,7 @@ impl BaseApi {
         mut params: InvokeApiParams<'_>,
         options: Option<&StreamOptions>,
         raw: bool,
+        record_separated: bool,
     ) -> Result<JsonLinesStream<T>, Box<dyn std::error::Error + Send + Sync>>
     where
         T: DeserializeOwned,
@@ -935,7 +936,8 @@ impl BaseApi {
             max_line_bytes,
             &method,
             &request_path,
-        ))
+        )
+        .with_record_separator(record_separated))
     }
 
     /// Invokes an operation whose success response is server-sent events and

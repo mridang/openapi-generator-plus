@@ -33,9 +33,9 @@ final class SsoAuthAuthenticator extends OpenIdConnectAuthenticator
         parent::__construct(
             $host,
             'https://auth.example.com/.well-known/openid-configuration',
-            static::credentialOrEnvironment($clientId, 'clientId'),
-            static::credentialOrEnvironment($clientSecret, 'clientSecret'),
-            static::credentialOrEnvironment($redirectUri, 'redirectUri'),
+            self::credentialOrEnvironment($clientId, 'clientId'),
+            self::credentialOrEnvironment($clientSecret, 'clientSecret'),
+            self::credentialOrEnvironment($redirectUri, 'redirectUri'),
             []
         );
     }

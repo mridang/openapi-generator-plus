@@ -346,7 +346,7 @@ impl StoreApi {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<Order>(params, stream_options, false)
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, false)
             .await
     }
 
@@ -418,7 +418,7 @@ impl StoreApi {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<Order>(params, stream_options, false)
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, true)
             .await
     }
 

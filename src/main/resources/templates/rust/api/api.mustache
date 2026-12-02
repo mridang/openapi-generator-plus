@@ -1268,7 +1268,7 @@ impl {{classname}} {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItemRust}}}>(params, stream_options, {{^vendorExtensions.op.streamTyped}}true{{/vendorExtensions.op.streamTyped}}{{#vendorExtensions.op.streamTyped}}false{{/vendorExtensions.op.streamTyped}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItemRust}}}>(params, stream_options, {{^vendorExtensions.op.streamTyped}}true{{/vendorExtensions.op.streamTyped}}{{#vendorExtensions.op.streamTyped}}false{{/vendorExtensions.op.streamTyped}}, {{#vendorExtensions.op.streamRecordSeparated}}true{{/vendorExtensions.op.streamRecordSeparated}}{{^vendorExtensions.op.streamRecordSeparated}}false{{/vendorExtensions.op.streamRecordSeparated}})
             .await
 {{/vendorExtensions.op.streamsJsonLines}}
 {{#vendorExtensions.op.streamsSse}}
