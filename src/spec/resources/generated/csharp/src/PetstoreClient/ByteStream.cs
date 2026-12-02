@@ -52,7 +52,7 @@ public sealed class ByteStream : Stream
     /// <summary>The HTTP status code of the response.</summary>
     public int StatusCode { get; }
 
-    /// <summary>The response headers, with lower-cased names (unmodifiable). <see cref="ResponseHeaders.Get"/> joins a repeated header with <c>", "</c>, except <c>Set-Cookie</c>; <see cref="ResponseHeaders.GetValues"/> returns every line.</summary>
+    /// <summary>The response headers, with lower-cased names (unmodifiable). Every value of a repeated header is kept as its own value; <see cref="ResponseHeaders.GetValues"/> returns them all.</summary>
     public ResponseHeaders Headers { get; }
 
     /// <inheritdoc/>

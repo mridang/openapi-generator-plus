@@ -14,7 +14,7 @@ public class ApiException : {{errorPrefix}}Exception
     public string? ResponseBody { get; private set; }
     /// <summary>
     /// The response headers, with every repeated line kept, or null when the failure did not come
-    /// from a response. Read them with <see cref="ResponseHeaders.Get"/> or <see cref="ResponseHeaders.GetValues"/>.
+    /// from a response. Read every value of a header with <see cref="ResponseHeaders.GetValues"/>.
     /// </summary>
     public ResponseHeaders? ResponseHeaders { get; private set; }
 

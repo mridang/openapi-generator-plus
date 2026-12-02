@@ -1308,10 +1308,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
            can look them up consistently regardless of the casing the server used
            (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
            HTTP/2 mandates lowercase on the wire). Every repeated line is kept in
-           order in the ResponseHeaders container: Get joins the lines of a name
-           with ", " (RFC 7230 section 3.2.2) except Set-Cookie, whose Get is its
-           first line, and GetValues returns every line, since a cookie's Expires
-           attribute holds a comma. */
+           order in the ResponseHeaders container as its own value, and nothing is
+           joined: GetValues returns every value, since a cookie's Expires attribute
+           holds a comma. */
         return new ApiHttpResponse((int)response.StatusCode, responseBody, CollectHeaders(response));
     }
 
