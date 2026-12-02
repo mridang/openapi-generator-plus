@@ -2368,7 +2368,7 @@ PetstoreClient\Psr18ApiClient::protected function execute(string $method, string
 PetstoreClient\Psr18ApiClient::protected function executeStreaming(string $method, string $url, array $headers, mixed $body, ?float $idleSeconds): PetstoreClient\RawStreamResponse [doc $headers: array<string,string>; $idleSeconds: float|null; throws PetstoreClient\Errors\NetworkException; throws PetstoreClient\CancelledException]
 PetstoreClient\Psr18ApiClient::public function __construct(promoted Psr\Http\Client\ClientInterface $httpClient, promoted Psr\Http\Message\RequestFactoryInterface $requestFactory, promoted Psr\Http\Message\StreamFactoryInterface $streamFactory, ?PetstoreClient\TransportOptions $transportOptions = NULL) [doc $httpClient: Psr\Http\Client\ClientInterface; $requestFactory: Psr\Http\Message\RequestFactoryInterface; $streamFactory: Psr\Http\Message\StreamFactoryInterface; $transportOptions: PetstoreClient\TransportOptions|null]
 PetstoreClient\Psr18ApiClient::public function close(): void
-PetstoreClient\ResponseHeaders::public function __construct(array $headers = [)) [doc $headers: array<string,string|list<string>>]
+PetstoreClient\ResponseHeaders::public function __construct(array $headers = [)) [doc $headers: array<string,string|string[]>]
 PetstoreClient\ResponseHeaders::public function getFirstHeader(string $name): ?string
 PetstoreClient\ResponseHeaders::public function getHeader(string $name): array [doc return list<string>]
 PetstoreClient\ResponseHeaders::public function lines(): array [doc return array<string,list<string>>]
