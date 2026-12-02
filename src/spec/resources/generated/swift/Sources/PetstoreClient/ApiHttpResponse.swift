@@ -13,17 +13,25 @@ import Foundation
 /// returns every value. ``cookies`` holds the cookies the response set.
 public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiteral {
   private let lines: [String: [String]]
-  private let storedCookies: [HTTPCookie]
+  /// The raw `Set-Cookie` value the platform joined, and the URL it came from, so
+  /// that the cookies can be parsed by the platform on demand.
+  private let setCookieValue: String?
+  private let responseURL: URL?
 
   /// Creates the headers from the values of each name, in order. The names are
   /// lower-cased; values given for one name by two keys are kept in that order.
-  public init(lines: [String: [String]], cookies: [HTTPCookie] = []) {
+  public init(lines: [String: [String]]) {
+    self.init(lines: lines, setCookieValue: nil, responseURL: nil)
+  }
+
+  private init(lines: [String: [String]], setCookieValue: String?, responseURL: URL?) {
     var stored: [String: [String]] = [:]
     for (name, values) in lines where !values.isEmpty {
       stored[name.lowercased(), default: []].append(contentsOf: values)
     }
     self.lines = stored
-    self.storedCookies = cookies
+    self.setCookieValue = setCookieValue
+    self.responseURL = responseURL
   }
 
   /// Creates the headers from one value per name, as in `["X-Id": "1"]`.
@@ -46,12 +54,12 @@ public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiter
         lines[name.lowercased()] = [value]
       }
     }
-    var cookies: [HTTPCookie] = []
     if let setCookie, let url {
-      cookies = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": setCookie], for: url)
+      let cookies = HTTPCookie.cookies(
+        withResponseHeaderFields: ["Set-Cookie": setCookie], for: url)
       lines["set-cookie"] = cookies.map(ResponseHeaders.headerLine)
     }
-    self.init(lines: lines, cookies: cookies)
+    self.init(lines: lines, setCookieValue: setCookie, responseURL: url)
   }
 
   /// Whether there are no headers at all.
@@ -64,9 +72,11 @@ public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiter
     return Array(lines.keys)
   }
 
-  /// The cookies the response set, parsed from its `Set-Cookie` headers.
+  /// The cookies the response set, parsed by the platform from its `Set-Cookie` headers.
   public var cookies: [HTTPCookie] {
-    return storedCookies
+    guard let setCookieValue, let responseURL else { return [] }
+    return HTTPCookie.cookies(
+      withResponseHeaderFields: ["Set-Cookie": setCookieValue], for: responseURL)
   }
 
   /// The first value of a header, matched without regard to case, or nil when
@@ -87,7 +97,12 @@ public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiter
     for name in names {
       kept.removeValue(forKey: name.lowercased())
     }
-    return ResponseHeaders(lines: kept, cookies: storedCookies)
+    let keepsCookies = !names.contains { $0.lowercased() == "set-cookie" }
+    return ResponseHeaders(
+      lines: kept,
+      setCookieValue: keepsCookies ? setCookieValue : nil,
+      responseURL: keepsCookies ? responseURL : nil
+    )
   }
 
   /// The `Set-Cookie` line of a cookie: `name=value`, then its `Expires`, `Path`,

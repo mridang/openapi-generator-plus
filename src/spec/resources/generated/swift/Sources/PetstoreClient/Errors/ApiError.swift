@@ -181,7 +181,7 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
       let secret =
         secretNames.contains(lower) || lower.contains("key") || lower.contains("token")
         || lower.contains("secret")
-      // A header sent once is a string; a repeated header is an array of every value.
+      /* A header sent once is a string; a repeated header is an array of every value. */
       let lines = headers.values(forName: name).map { secret ? "***" : $0 }
       shown[name] = lines.count == 1 ? lines[0] : lines
     }
