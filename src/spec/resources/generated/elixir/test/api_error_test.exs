@@ -212,7 +212,7 @@ defmodule PetstoreClient.ApiErrorTest do
       "authorization" => "Bearer s1",
       "proxy-authorization" => "Basic s2",
       "cookie" => "sid=s3",
-      "Set-Cookie" => "sid=s4",
+      "Set-Cookie" => ["sid=s4", "pref=s4b"],
       "www-authenticate" => "Bearer realm=s5",
       "proxy-authenticate" => "Basic realm=s6",
       "x-api-key" => "s7",
@@ -235,7 +235,7 @@ defmodule PetstoreClient.ApiErrorTest do
 
     assert rendered =~ ~s("x-id":"1")
     assert rendered =~ ~s("authorization":"***")
-    assert rendered =~ ~s("Set-Cookie":["***"])
+    assert rendered =~ ~s("set-cookie":["***","***"])
     assert err.response_headers == PetstoreClient.ResponseHeaders.new(headers)
   end
 

@@ -541,9 +541,6 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
           [_, seconds] -> String.to_integer(seconds)
           _ -> @default_discovery_max_age_seconds
         end
-
-      _ ->
-        @default_discovery_max_age_seconds
     end
   end
 end
