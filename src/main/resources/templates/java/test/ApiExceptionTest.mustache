@@ -45,7 +45,7 @@ class ApiExceptionTest {
         assertEquals("{\"id\":7,\"name\":\"missing\"}", ex.getResponseBody());
         assertEquals(
                 "application/json",
-                Objects.requireNonNull(ex.getResponseHeaders()).get("content-type"));
+                Objects.requireNonNull(ex.getResponseHeaders()).firstValue("content-type").orElse(null));
         assertNull(ex.getErrorBody());
     }
 
@@ -191,7 +191,7 @@ class ApiExceptionTest {
                         + "{\"retry-after\":\"5\",\"set-cookie\":\"***\",\"x-api-key\":\"***\"}",
                 ex.toString());
         assertEquals("sid=abc",
-                java.util.Objects.requireNonNull(ex.getResponseHeaders()).get("set-cookie"));
+                java.util.Objects.requireNonNull(ex.getResponseHeaders()).firstValue("set-cookie").orElse(null));
     }
 
     @Test
@@ -199,7 +199,7 @@ class ApiExceptionTest {
     @DisplayName("authorization cookie and challenge headers are masked in the rendered message")
     void authorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMessage() {
         ApiException ex = new ApiException(
-                401, "no", new java.util.LinkedHashMap<>(Map.of(
+                401, "no", {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.of(Map.of(
                         "www-authenticate", "Bearer realm=r", "proxy-authenticate", "Basic",
                         "x-auth-token", "t", "authorization", "a", "proxy-authorization", "p",
                         "cookie", "c", "content-type", "text/plain")), null);
@@ -491,7 +491,7 @@ class ApiExceptionTest {
             assertEquals(entry.getValue(), ex.getClass());
             assertEquals(entry.getKey(), ex.getStatusCode());
             assertEquals("abc",
-                    Objects.requireNonNull(ex.getResponseHeaders()).get("x-request-id"));
+                    Objects.requireNonNull(ex.getResponseHeaders()).firstValue("x-request-id").orElse(null));
             assertEquals("{\"code\":\"denied\"}", ex.getResponseBody());
             assertEquals(Map.of("code", "denied"), ex.getErrorBody());
         }
@@ -763,7 +763,7 @@ class ApiExceptionTest {
     @DisplayName("a body that does not match its declared error schema keeps the raw body and a cause")
     void bodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause() {
         ApiException ex = {{invokerPackage}}.errors.{{{className}}}.fromErrorResponse(
-                "GET", "/x", {{sampleStatus}}, Map.of(), "[1, 2");
+                "GET", "/x", {{sampleStatus}}, {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.empty(), "[1, 2");
 
         assertEquals(
                 ApiException.fromResponse("GET", "/x", {{sampleStatus}}, ApiHttpResponse.ResponseHeaders.empty(), "[1, 2").getClass(),

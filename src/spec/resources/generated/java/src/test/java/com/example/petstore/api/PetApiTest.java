@@ -273,7 +273,7 @@ class PetApiTest {
   void streamExposesTheStatusAndTheLowerCasedResponseHeaders() throws Exception {
     try (ByteStream stream = api.getPetAvatar(1L)) {
       assertThat(stream.getStatusCode()).isEqualTo(200);
-      assertThat(stream.getHeaders()).containsKey("content-type");
+      assertThat(stream.getHeaders().names()).contains("content-type");
       assertThat(stream.getHeaders().names())
           .allMatch(name -> name.equals(name.toLowerCase(java.util.Locale.ROOT)));
     }
@@ -2097,7 +2097,10 @@ class PetApiTest {
       this.capturedUrl = url;
       this.capturedHeaders = headers;
       return new com.example.petstore.ApiHttpResponse(
-          200, "plain summary", java.util.Map.of("Content-Type", "text/plain"));
+          200,
+          "plain summary",
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+              java.util.Map.of("Content-Type", "text/plain")));
     }
   }
 
@@ -2197,7 +2200,10 @@ class PetApiTest {
       this.capturedBody = body == null ? null : String.valueOf(body);
       this.capturedHeaders = headers;
       return new com.example.petstore.ApiHttpResponse(
-          200, responseBody, java.util.Map.of("Content-Type", "application/json"));
+          200,
+          responseBody,
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+              java.util.Map.of("Content-Type", "application/json")));
     }
   }
 

@@ -743,7 +743,9 @@ class OAuth2PasswordAuthenticatorTest {
           calledUrl.set(url);
           calledBody.set(body != null ? body.toString() : "");
           return new com.example.petstore.ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              com.example.petstore.ApiHttpResponse.ResponseHeaders.empty());
         };
     com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator auth =
         new com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator(

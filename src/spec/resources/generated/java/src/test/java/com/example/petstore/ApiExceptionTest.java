@@ -51,7 +51,8 @@ class ApiExceptionTest {
     assertEquals(404, ex.getStatusCode());
     assertEquals("{\"id\":7,\"name\":\"missing\"}", ex.getResponseBody());
     assertEquals(
-        "application/json", Objects.requireNonNull(ex.getResponseHeaders()).get("content-type"));
+        "application/json",
+        Objects.requireNonNull(ex.getResponseHeaders()).firstValue("content-type").orElse(null));
     assertNull(ex.getErrorBody());
   }
 
@@ -214,7 +215,10 @@ class ApiExceptionTest {
             + "{\"retry-after\":\"5\",\"set-cookie\":\"***\",\"x-api-key\":\"***\"}",
         ex.toString());
     assertEquals(
-        "sid=abc", java.util.Objects.requireNonNull(ex.getResponseHeaders()).get("set-cookie"));
+        "sid=abc",
+        java.util.Objects.requireNonNull(ex.getResponseHeaders())
+            .firstValue("set-cookie")
+            .orElse(null));
   }
 
   @Test
@@ -225,7 +229,7 @@ class ApiExceptionTest {
         new ApiException(
             401,
             "no",
-            new java.util.LinkedHashMap<>(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
                 Map.of(
                     "www-authenticate",
                     "Bearer realm=r",
@@ -664,7 +668,9 @@ class ApiExceptionTest {
 
       assertEquals(entry.getValue(), ex.getClass());
       assertEquals(entry.getKey(), ex.getStatusCode());
-      assertEquals("abc", Objects.requireNonNull(ex.getResponseHeaders()).get("x-request-id"));
+      assertEquals(
+          "abc",
+          Objects.requireNonNull(ex.getResponseHeaders()).firstValue("x-request-id").orElse(null));
       assertEquals("{\"code\":\"denied\"}", ex.getResponseBody());
       assertEquals(Map.of("code", "denied"), ex.getErrorBody());
     }
@@ -1008,7 +1014,11 @@ class ApiExceptionTest {
   void bodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause() {
     ApiException ex =
         com.example.petstore.errors.UnexpectedFailureException.fromErrorResponse(
-            "GET", "/x", 400, Map.of(), "[1, 2");
+            "GET",
+            "/x",
+            400,
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.empty(),
+            "[1, 2");
 
     assertEquals(
         ApiException.fromResponse(
