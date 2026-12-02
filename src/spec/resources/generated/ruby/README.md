@@ -229,7 +229,7 @@ An operation that declares an error response with a schema raises a class of its
 
 ### Raw responses
 
-Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the lines of the header joined with `, `, or `nil` when it is absent, and `result.headers.get_all('set-cookie')` returns every `Set-Cookie` line in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types.
+Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types.
 
 ### Cancellation
 
@@ -418,7 +418,7 @@ A response holding an enum value the SDK does not list, or a discriminator it do
 
 ### Repeated response headers
 
-`headers` of a response is a `ResponseHeaders`: every line of a header the server sent several times is kept, in the order received. `get(name)` joins the lines with `, `, except for `Set-Cookie`, where it returns the first line only, because a cookie's `Expires` date contains a comma. `get_all(name)` returns an array of every line, `Set-Cookie` included, and an empty array when the header is absent. Names are matched without regard to case.
+`headers` of a response is a `ResponseHeaders`: every line of a header the server sent several times is kept as its own value, in the order received, and nothing is joined. `get(name)` returns the first value, or `nil` when the header is absent. `get_fields(name)` returns an array of every value, `Set-Cookie` included, and an empty array when the header is absent. Names are matched without regard to case, and a `Set-Cookie` whose `Expires` date contains a comma comes back intact.
 
 ### Several 2xx responses decode by status
 

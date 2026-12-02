@@ -3,13 +3,10 @@
 {{>api_info}}
 
 module {{moduleName}}
-  # The headers of a response, every line of each header kept in the order the
-  # server sent them.
-  #
-  # #get returns one value for a name: the lines of the header joined with
-  # +, +, except Set-Cookie, whose first line it returns, because a cookie may
-  # carry a comma inside its Expires date and a join would corrupt it. #get_all
-  # returns every line of a header, Set-Cookie included. Names are matched
+  # The headers of a response. Every line of a repeated header is kept as its
+  # own value, in the order the server sent them, and nothing is joined: a
+  # Set-Cookie line holds a comma in its Expires date. #get returns the first
+  # value of a header and #get_fields returns every value. Names are matched
   # without regard to case. The object is frozen.
   class ResponseHeaders
     # @param headers [Hash{String => String, Array<String>}, nil] each header
@@ -33,33 +30,28 @@ module {{moduleName}}
       new(headers)
     end
 
-    # The value of a header: its lines joined with +, +, or only the first line
-    # for Set-Cookie.
+    # The first value of a header.
     #
     # @param name [String] the header name, in any case
-    # @return [String, nil] the value, or nil when the response did not carry the header
+    # @return [String, nil] the first value, or nil when the response did not carry the header
     def get(name)
-      key = name.to_s.downcase
-      values = @lines.fetch(key, [])
-      return nil if values.empty?
-
-      key == 'set-cookie' ? values.first : values.join(', ')
+      @lines.fetch(name.to_s.downcase, []).first
     end
 
-    # Every line of a header in the order the server sent them, Set-Cookie
+    # Every value of a header in the order the server sent them, Set-Cookie
     # included.
     #
     # @param name [String] the header name, in any case
-    # @return [Array<String>] the lines, empty when the response did not carry the header
-    def get_all(name)
+    # @return [Array<String>] the values, empty when the response did not carry the header
+    def get_fields(name)
       @lines.fetch(name.to_s.downcase, []).dup
     end
 
-    # Every header as #get reads it, keyed by its lower-cased name.
+    # Every header with each of its values, keyed by its lower-cased name.
     #
-    # @return [Hash{String => String}]
+    # @return [Hash{String => Array<String>}]
     def to_h
-      @lines.keys.to_h { |name| [name, get(name)] }
+      @lines.transform_values(&:dup)
     end
 
     # Whether the response carried no header at all.

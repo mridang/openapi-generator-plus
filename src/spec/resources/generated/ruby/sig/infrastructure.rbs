@@ -174,16 +174,16 @@ module Petstore::Client
     def self.by_name: (String) -> ServerConfiguration
   end
 
-  # The headers of a response, every line of each header kept in order.
-  # get joins repeated lines with ", " except Set-Cookie, whose first line it
-  # returns; get_all returns every line. Frozen after construction.
+  # The headers of a response, every value of each header kept in order and
+  # never joined. get returns the first value; get_fields returns every value.
+  # Frozen after construction.
   class ResponseHeaders
     def initialize: (?(Hash[untyped, untyped]?)) -> void
     def self.wrap: (ResponseHeaders | Hash[untyped, untyped]) -> ResponseHeaders
                  | (nil) -> nil
     def get: (String) -> String?
-    def get_all: (String) -> Array[String]
-    def to_h: () -> Hash[String, String]
+    def get_fields: (String) -> Array[String]
+    def to_h: () -> Hash[String, Array[String]]
     def empty?: () -> bool
     def without: (*String) -> ResponseHeaders
   end

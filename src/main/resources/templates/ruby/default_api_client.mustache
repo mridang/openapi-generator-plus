@@ -400,8 +400,8 @@ module {{moduleName}}
       # lower-cases them), since HTTP header names are case-insensitive per RFC
       # 7230 section 3.2 and HTTP/2 mandates lowercase on the wire. Every
       # repeated line is kept, unjoined, so Set-Cookie lines stay whole.
-      # ResponseHeaders#get joins them per RFC 7230 section 3.2.2, except for
-      # Set-Cookie; #get_all returns every line.
+      # ResponseHeaders#get returns the first value and #get_fields every one;
+      # nothing is joined.
       response_headers = ResponseHeaders.new(response.headers)
       # D92: once the body has been decoded, Content-Encoding and Content-Length
       # describe bytes the caller no longer holds, so they are not returned. An

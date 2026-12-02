@@ -48,7 +48,7 @@ module Petstore::Client
 
         # Every line of the header +name+, or nil when the response did not carry it.
         def self.lines_of(headers, name)
-          lines = headers.get_all(name)
+          lines = headers.get_fields(name)
           lines.empty? ? nil : lines
         end
         private_class_method :lines_of

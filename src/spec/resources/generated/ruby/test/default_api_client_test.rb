@@ -1274,31 +1274,35 @@ describe Petstore::Client::DefaultApiClient do
       response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
       _(response.headers.get('x-custom-header')).must_equal('foo')
-      link = response.headers.get('link')
-      _(link.index('rel="next"')).must_be :<, link.index('rel="prev"')
-      cookies = response.headers.get_all('set-cookie')
+      links = response.headers.get_fields('link')
+      _(links.size).must_equal(2)
+      _(links[0]).must_include('rel="next"')
+      _(links[1]).must_include('rel="prev"')
+      cookies = response.headers.get_fields('set-cookie')
       _(cookies.index { |line| line.start_with?('a=1') }).must_be :<, cookies.index { |line| line.start_with?('b=2') }
     end
 
     # bhv: transport022
-    it 'repeated response headers are joined in order' do
+    it 'repeated response headers are kept as separate values in order' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
       _(response.headers.get('x-custom-header')).must_equal('foo')
-      link = response.headers.get('link')
-      _(link.index('rel="next"')).must_be :<, link.index('rel="prev"')
+      links = response.headers.get_fields('link')
+      _(links.size).must_equal(2)
+      _(links[0]).must_include('rel="next"')
+      _(links[1]).must_include('rel="prev"')
     end
 
     # bhv: transport097
-    it 'each Set-Cookie line is kept whole and in order, and get returns the first line' do
+    it 'each Set-Cookie line is kept whole and in order, and get returns the first value' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
-      _(response.headers.get_all('set-cookie')).must_equal([
-                                                             'a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/',
-                                                             'b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/'
-                                                           ])
+      _(response.headers.get_fields('set-cookie')).must_equal([
+                                                                'a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/',
+                                                                'b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/'
+                                                              ])
       _(response.headers.get('set-cookie')).must_equal('a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/')
     end
 

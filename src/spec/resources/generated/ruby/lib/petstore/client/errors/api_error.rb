@@ -230,15 +230,18 @@ module Petstore::Client
       private
 
       # The response headers with every credential value replaced by +***+.
-      # Every Set-Cookie line is masked, so the masked form names the header
-      # once, whatever the number of cookies.
+      # Every value of a credential header is masked, so each Set-Cookie line
+      # shows as +***+. A header sent once is a string; a repeated header is an
+      # array of every value, so no value is joined.
       #
-      # @return [Hash{String => String}]
+      # @return [Hash{String => String, Array<String>}]
       def rendered_headers
-        headers = ::Petstore::Client::TransportOptions.redact_headers(response_headers.to_h)
-        headers.each_key { |name| headers[name] = '***' if CREDENTIAL_RESPONSE_HEADERS.include?(name.to_s.downcase) }
-        headers['set-cookie'] = '***' unless response_headers.get_all('set-cookie').empty?
-        headers
+        response_headers.to_h.to_h do |name, values|
+          masked = ::Petstore::Client::TransportOptions.sensitive_header?(name) ||
+                   CREDENTIAL_RESPONSE_HEADERS.include?(name.to_s.downcase)
+          lines = values.map { |value| masked ? '***' : value }
+          [name, lines.size == 1 ? lines.first : lines]
+        end
       end
 
       # The response body cut at {MAX_RENDERED_BODY_BYTES} bytes, control
