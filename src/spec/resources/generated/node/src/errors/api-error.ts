@@ -406,10 +406,14 @@ export class ApiError<T = unknown> extends OpenAPIError {
       headers
         .names()
         .sort()
-        .map((name): [string, string] => [
-          name,
-          sensitive(name) ? "***" : (headers.get(name) ?? ""),
-        ]),
+        .map((name): [string, string | string[]] => {
+          // A header sent once is a string; a repeated header is an array holding
+          // every value, so no value is joined or dropped.
+          const values = headers
+            .getAll(name)
+            .map((value) => (sensitive(name) ? "***" : value));
+          return [name, values.length === 1 ? values[0] : values];
+        }),
     );
     return JSON.stringify(shown);
   }

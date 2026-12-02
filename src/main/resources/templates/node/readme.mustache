@@ -570,12 +570,7 @@ so a server that adds a value is noticed instead of silently mishandled.
 
 ### Repeated response headers
 
-`ApiResult.headers` is a `ResponseHeaders` keyed by lower-cased name. `get(name)` reads one value: the
-lines of a header the server repeats (`Link`, `Vary`) are joined with `", "`, in the order received.
-`Set-Cookie` is never joined, because a cookie's `Expires` holds a comma; `get('set-cookie')` returns
-its first line, and `getAll(name)` returns every line of any header as a new array, empty when the
-response carried none. A declared Set-Cookie header in a `<Operation>ResponseHeaders` type reads every
-line through `getAll`.
+`ApiResult.headers` is a `ResponseHeaders` keyed by lower-cased name. Every line of a header the server repeats (`Link`, `Set-Cookie`) is kept as its own value, in the order received, and nothing is joined. `get(name)` returns the first value, or `undefined` when the response carried none. `getAll(name)` returns every value as a new array, empty when the response carried none. Names match without regard to case, and `names()` lists the headers the response carried. A `Set-Cookie` whose `Expires` contains a comma comes back intact through `getAll`.
 
 ### Configuration and TransportOptions are separate
 

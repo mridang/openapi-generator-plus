@@ -1,12 +1,11 @@
 {{>api_info}}
 
 /**
- * The headers of an HTTP response. A header the response repeats keeps every
- * line, in the order received, under its lower-cased name. `get` reads one
- * value: the lines of a repeated header are joined with ", ", except
- * Set-Cookie, whose lines are never joined (an `Expires` attribute holds a
- * comma), so `get` returns its first line. `getAll` returns every line. A
- * ResponseHeaders is read-only.
+ * The headers of an HTTP response. Every line of a repeated header is kept as
+ * its own value, in the order received, under its lower-cased name: nothing is
+ * joined, because a Set-Cookie line holds a comma in its `Expires` attribute.
+ * `get` returns the first value of a header and `getAll` returns every value.
+ * Names match without regard to case. A ResponseHeaders is read-only.
  */
 export class ResponseHeaders {
   private readonly lines: ReadonlyMap<string, readonly string[]>;
@@ -26,23 +25,17 @@ export class ResponseHeaders {
   }
 
   /**
-   * The value of a header, matched without regard to case: the lines of a
-   * repeated header joined with ", ", or for Set-Cookie its first line.
+   * The first value of a header, matched without regard to case.
    *
    * @param name the header name
-   * @returns the value, or undefined when the response carried no such header
+   * @returns the first value, or undefined when the response carried no such header
    */
   get(name: string): string | undefined {
-    const key = name.toLowerCase();
-    const lines = this.lines.get(key);
-    if (lines === undefined || lines.length === 0) {
-      return undefined;
-    }
-    return key === 'set-cookie' ? lines[0] : lines.join(', ');
+    return this.lines.get(name.toLowerCase())?.[0];
   }
 
   /**
-   * Every line of a header, in the order received, matched without regard to case.
+   * Every value of a header, in the order received, matched without regard to case.
    *
    * @param name the header name
    * @returns a new array of the lines, empty when the response carried no such header

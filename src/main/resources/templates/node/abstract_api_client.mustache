@@ -1071,9 +1071,9 @@ export abstract class AbstractApiClient implements ApiClient {
      * can look them up consistently regardless of the casing the server used
      * (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
      * HTTP/2 mandates lowercase on the wire). The ResponseHeaders keeps each
-     * Set-Cookie line unjoined (see collectHeaders); its get joins the lines
-     * of any other repeated header with ", " in the order received, and
-     * returns the first Set-Cookie line.
+     * repeated line as its own value, in the order received (see
+     * collectHeaders); its get returns the first value and its getAll
+     * returns every value.
      */
     const responseHeaders = AbstractApiClient.collectHeaders(response);
     /* The body returned above is decoded, so the encoding and the length

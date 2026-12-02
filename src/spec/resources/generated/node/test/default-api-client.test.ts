@@ -393,7 +393,7 @@ describe("DefaultApiClient", () => {
 
   describe("multi-value response headers", () => {
     // bhv: transport022
-    test("repeated Link lines are joined in order", async () => {
+    test("repeated Link lines stay separate values in order", async () => {
       const chasmUrl = process.env["CHASM_HTTP_URL"]!;
 
       const response = await new DefaultApiClient().sendRequest(
@@ -404,11 +404,10 @@ describe("DefaultApiClient", () => {
       );
 
       expect(response.headers.get("x-custom-header")).toBe("foo");
-      const link = response.headers.get("link")!;
-      expect(link.indexOf('rel="next"')).toBeGreaterThanOrEqual(0);
-      expect(link.indexOf('rel="next"')).toBeLessThan(
-        link.indexOf('rel="prev"'),
-      );
+      const links = response.headers.getAll("link");
+      expect(links).toHaveLength(2);
+      expect(links[0]).toContain('rel="next"');
+      expect(links[1]).toContain('rel="prev"');
     });
 
     // bhv: transport097

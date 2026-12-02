@@ -5888,8 +5888,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
         {},
         null,
       );
-      expect(response.headers.get("x-multi")).toContain("first");
-      expect(response.headers.get("x-multi")).toContain("second");
+      expect(response.headers.getAll("x-multi")).toEqual(["first", "second"]);
     } finally {
       global.fetch = originalFetch;
     }
