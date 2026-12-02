@@ -975,7 +975,7 @@ class StoreApiTest {
   void typedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
     GetMemoResponseHeaders headers =
         GetMemoResponseHeaders.from(
-            com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
                 Map.of("x-revision", "7", "X-LABELS", "a, b")));
 
     assertThat(headers.xRevision()).isEqualTo(7);
@@ -991,7 +991,7 @@ class StoreApiTest {
     assertThatThrownBy(
             () ->
                 GetMemoResponseHeaders.from(
-                    com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+                    com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
                         Map.of("x-revision", "seven"))))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Revision' is not a valid integer: 'seven'");
@@ -1003,7 +1003,7 @@ class StoreApiTest {
   void dateTimeResponseHeaderIsReadIntoTheDateTimeType() {
     GetMemoResponseHeaders headers =
         GetMemoResponseHeaders.from(
-            com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
                 Map.of("x-expires-at", "2024-05-06T07:08:09.123+02:00")));
 
     assertThat(java.util.Objects.requireNonNull(headers.xExpiresAt()).toInstant())
@@ -1017,7 +1017,7 @@ class StoreApiTest {
     assertThatThrownBy(
             () ->
                 GetMemoResponseHeaders.from(
-                    com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+                    com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
                         Map.of("x-expires-at", "soon"))))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Expires-At' is not a valid date-time: 'soon'");

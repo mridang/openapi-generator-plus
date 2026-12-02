@@ -1907,7 +1907,7 @@ class PetApiTest {
             this.capturedUrl = url;
             this.capturedHeaders = headers;
             return new {{invokerPackage}}.ApiHttpResponse(
-                    200, "plain summary", {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.of(java.util.Map.of("Content-Type", "text/plain")));
+                    200, "plain summary", {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(java.util.Map.of("Content-Type", "text/plain")));
         }
     }
 
@@ -2000,7 +2000,7 @@ class PetApiTest {
             this.capturedBody = body == null ? null : String.valueOf(body);
             this.capturedHeaders = headers;
             return new {{invokerPackage}}.ApiHttpResponse(
-                    200, responseBody, {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.of(java.util.Map.of("Content-Type", "application/json")));
+                    200, responseBody, {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(java.util.Map.of("Content-Type", "application/json")));
         }
     }
 

@@ -2099,7 +2099,7 @@ class PetApiTest {
       return new com.example.petstore.ApiHttpResponse(
           200,
           "plain summary",
-          com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
               java.util.Map.of("Content-Type", "text/plain")));
     }
   }
@@ -2202,7 +2202,7 @@ class PetApiTest {
       return new com.example.petstore.ApiHttpResponse(
           200,
           responseBody,
-          com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
               java.util.Map.of("Content-Type", "application/json")));
     }
   }

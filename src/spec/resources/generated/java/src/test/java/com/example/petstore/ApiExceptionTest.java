@@ -229,7 +229,7 @@ class ApiExceptionTest {
         new ApiException(
             401,
             "no",
-            com.example.petstore.ApiHttpResponse.ResponseHeaders.of(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
                 Map.of(
                     "www-authenticate",
                     "Bearer realm=r",

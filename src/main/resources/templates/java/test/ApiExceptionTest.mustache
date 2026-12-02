@@ -199,7 +199,7 @@ class ApiExceptionTest {
     @DisplayName("authorization cookie and challenge headers are masked in the rendered message")
     void authorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMessage() {
         ApiException ex = new ApiException(
-                401, "no", {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.of(Map.of(
+                401, "no", {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(Map.of(
                         "www-authenticate", "Bearer realm=r", "proxy-authenticate", "Basic",
                         "x-auth-token", "t", "authorization", "a", "proxy-authorization", "p",
                         "cookie", "c", "content-type", "text/plain")), null);
