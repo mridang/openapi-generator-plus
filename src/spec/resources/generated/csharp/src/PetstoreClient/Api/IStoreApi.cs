@@ -53,6 +53,13 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>ExportOrdersSequence</c> operation as a stream of JSON Lines items.</summary>
+    Task<JsonLinesStream<Order>> ExportOrdersSequenceStreamAsync(
+        ExportOrdersSequenceOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>GetAuditTrail</c> operation.</summary>
     Task<ApiResponse> GetAuditTrailAsync(
         GetAuditTrailOptions? options = null,

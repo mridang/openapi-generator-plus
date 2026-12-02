@@ -84,6 +84,11 @@ Petstore::Client::Api::Options::ExportOrdersOptions#max_retries()
 Petstore::Client::Api::Options::ExportOrdersOptions#raw_query()
 Petstore::Client::Api::Options::ExportOrdersOptions#timeout()
 Petstore::Client::Api::Options::ExportOrdersOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ExportOrdersOptions]
+Petstore::Client::Api::Options::ExportOrdersSequenceOptions#headers()
+Petstore::Client::Api::Options::ExportOrdersSequenceOptions#max_retries()
+Petstore::Client::Api::Options::ExportOrdersSequenceOptions#raw_query()
+Petstore::Client::Api::Options::ExportOrdersSequenceOptions#timeout()
+Petstore::Client::Api::Options::ExportOrdersSequenceOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ExportOrdersSequenceOptions]
 Petstore::Client::Api::Options::FindPetsBornOnOptions#headers()
 Petstore::Client::Api::Options::FindPetsBornOnOptions#max_retries()
 Petstore::Client::Api::Options::FindPetsBornOnOptions#raw_query()
@@ -604,6 +609,7 @@ Petstore::Client::Api::StoreApi#create_account(account, options = ?) [doc param 
 Petstore::Client::Api::StoreApi#create_account_with_http_info(account, options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::StoreApi#delete_order(order_id, options = ?) [doc param order_id: Integer; param options: DeleteOrderOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
 Petstore::Client::Api::StoreApi#delete_order_with_http_info(order_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
+Petstore::Client::Api::StoreApi#export_orders_sequence_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersSequenceOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: JsonLinesStream]
 Petstore::Client::Api::StoreApi#export_orders_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: JsonLinesStream]
 Petstore::Client::Api::StoreApi#get_audit_trail(options = ?) [doc param options: GetAuditTrailOptions; raise: ApiError; return: ApiResponse]
 Petstore::Client::Api::StoreApi#get_audit_trail_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
@@ -938,7 +944,8 @@ Petstore::Client::JsonLinesStream#headers() [doc return: Hash{String => String}]
 Petstore::Client::JsonLinesStream#inspect() [doc return: String]
 Petstore::Client::JsonLinesStream#status_code() [doc return: Integer]
 Petstore::Client::JsonLinesStream#to_s() [doc return: String]
-Petstore::Client::JsonLinesStream.new(source:, decoder:, max_line_bytes:, method:, path:) [doc param source: ByteStream; param decoder: #call, nil; param max_line_bytes: Integer; param method: String; param path: String; return: JsonLinesStream]
+Petstore::Client::JsonLinesStream.new(source:, decoder:, max_line_bytes:, method:, path:, record_separated: ?) [doc param source: ByteStream; param decoder: #call, nil; param max_line_bytes: Integer; param method: String; param path: String; param record_separated: Boolean; return: JsonLinesStream]
+Petstore::Client::JsonLinesStream::RECORD_SEPARATOR = "\u001E"
 Petstore::Client::Models::Account#attribute id?: Integer
 Petstore::Client::Models::Account#attribute password?: String
 Petstore::Client::Models::Account#attribute username: String
@@ -1100,9 +1107,11 @@ Petstore::Client::Models::Defaults#attribute enabled?: Boolean
 Petstore::Client::Models::Defaults#attribute greeting?: String
 Petstore::Client::Models::Defaults#attribute label?: String
 Petstore::Client::Models::Defaults#attribute limits?: Hash<String, Integer>
+Petstore::Client::Models::Defaults#attribute measure?: DefaultsMeasure
 Petstore::Client::Models::Defaults#attribute mode?: Defaults::ModeEnum
 Petstore::Client::Models::Defaults#attribute modes?: Array<Defaults::ModesEnum>
 Petstore::Client::Models::Defaults#attribute ratio?: BigDecimal
+Petstore::Client::Models::Defaults#attribute readings?: Array<ReadingLevel>
 Petstore::Client::Models::Defaults#attribute retries?: Integer
 Petstore::Client::Models::Defaults#attribute scale?: Float
 Petstore::Client::Models::Defaults#attribute since?: Date
@@ -1131,6 +1140,16 @@ Petstore::Client::Models::Defaults::ModesEnum::VALUES = ["low", "medium", "high"
 Petstore::Client::Models::Defaults::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Defaults::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Defaults::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DefaultsMeasure.actual_instance(value) [doc param value: Object; return: Object, nil]
+Petstore::Client::Models::DefaultsMeasure.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::DefaultsMeasure.matched_instances(value) [doc param value: Object; return: Array<Object>]
+Petstore::Client::Models::DefaultsMeasure.openapi_any_of()
+Petstore::Client::Models::DefaultsMeasure::Composite#==(other)
+Petstore::Client::Models::DefaultsMeasure::Composite#anyof_matched_instances()
+Petstore::Client::Models::DefaultsMeasure::Composite#eql?(other)
+Petstore::Client::Models::DefaultsMeasure::Composite#hash()
+Petstore::Client::Models::DefaultsMeasure::Composite#method_missing(name, *args, &&)
+Petstore::Client::Models::DefaultsMeasure::Composite.new(instances) [doc param instances: Array<Object>; return: Composite]
 Petstore::Client::Models::Department#attribute lead?: Employee
 Petstore::Client::Models::Department#attribute name: String
 Petstore::Client::Models::Department#inspect() [doc return: String]
@@ -2116,6 +2135,7 @@ class Petstore::Client::Api::Options::DeleteOrderOptions
 class Petstore::Client::Api::Options::DeletePetOptions
 class Petstore::Client::Api::Options::DownloadPetDocumentOptions
 class Petstore::Client::Api::Options::ExportOrdersOptions
+class Petstore::Client::Api::Options::ExportOrdersSequenceOptions
 class Petstore::Client::Api::Options::FindPetsBornOnOptions
 class Petstore::Client::Api::Options::FindPetsByStatusOptions
 class Petstore::Client::Api::Options::GetAuditTrailOptions
@@ -2273,6 +2293,7 @@ class Petstore::Client::Models::Counters < Dry::Struct
 class Petstore::Client::Models::Defaults < Dry::Struct
 class Petstore::Client::Models::Defaults::ModeEnum
 class Petstore::Client::Models::Defaults::ModesEnum
+class Petstore::Client::Models::DefaultsMeasure::Composite
 class Petstore::Client::Models::Department < Dry::Struct
 class Petstore::Client::Models::DryFood < Dry::Struct
 class Petstore::Client::Models::EdgeCases < Dry::Struct
@@ -2378,6 +2399,7 @@ module Petstore::Client::CallHook
 module Petstore::Client::DefaultApiClient::QueryParamsEncoder
 module Petstore::Client::Errors
 module Petstore::Client::Models
+module Petstore::Client::Models::DefaultsMeasure
 module Petstore::Client::Models::Parcel
 module Petstore::Client::Models::PetFood
 module Petstore::Client::Models::PetTreatment
@@ -2390,7 +2412,7 @@ module Petstore::Client::Models::TreatmentRecord
 module Petstore::Client::Servers
 module Petstore::Client::Types include Petstore::Client::Types::Builder
 protected Petstore::Client::Api::BaseApi#invoke_api(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, operation_id: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, nil; param auth: Object, nil; param operation_id: String, nil; raise: Errors::ApiError; return: Object, nil]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_json_lines(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiError; return: JsonLinesStream]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_json_lines(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, record_separated: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param record_separated: Boolean; raise: Errors::ApiError; return: JsonLinesStream]
 protected Petstore::Client::Api::BaseApi#invoke_api_for_result(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, stream: ?, idle_timeout: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, Hash{Integer, String => String}, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param stream: Boolean; param idle_timeout: Numeric, nil; raise: Errors::ApiError; raise: Errors::SerializationError; return: ApiResult]
 protected Petstore::Client::Api::BaseApi#invoke_api_for_sse(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, terminator: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param terminator: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiError; return: SseStream]
 protected Petstore::Client::Api::BaseApi#invoke_api_for_stream(method, path, query_params, header_params, body, accepts, content_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiError; return: ApiResult]

@@ -848,6 +848,19 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        if (!branchType.matches("[a-z][a-z0-9]*")) {
+            return null;
+        }
+        final String typed = "long".equals(branchType) && literal.matches("-?[0-9]+")
+                ? literal + "L" : literal;
+        return "new " + unionType + "((object)" + typed + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return "global::" + packageName + ".Models." + enumType + "." + member;
     }

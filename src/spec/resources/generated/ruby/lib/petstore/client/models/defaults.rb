@@ -14,6 +14,7 @@ require 'dry-struct'
 require_relative '../types'
 require_relative 'swatch'
 require_relative 'category'
+require_relative 'reading_level'
 
 # :nodoc:
 module Petstore::Client
@@ -91,7 +92,9 @@ module Petstore::Client
         stamps: 'stamps',
         categories: 'categories',
         modes: 'modes',
-        amounts: 'amounts'
+        amounts: 'amounts',
+        measure: 'measure',
+        readings: 'readings'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -119,7 +122,9 @@ module Petstore::Client
         stamps: 'Array<Time>',
         categories: 'Array<Category>',
         modes: 'Array<Defaults::ModesEnum>',
-        amounts: 'Array<BigDecimal>'
+        amounts: 'Array<BigDecimal>',
+        measure: 'DefaultsMeasure',
+        readings: 'Array<ReadingLevel>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -215,6 +220,8 @@ module Petstore::Client
       attribute :categories, Types::Any.optional.meta(omittable: true).default([Category.new(id: 1, name: 'first')].freeze)
       attribute :modes, Types::Any.optional.meta(omittable: true).default([Defaults::ModesEnum::LOW, Defaults::ModesEnum::HIGH].freeze)
       attribute :amounts, Types::Any.optional.meta(omittable: true).default([1.5, 2.25].freeze)
+      attribute :measure, Types::Any.optional.meta(omittable: true).default(7)
+      attribute :readings, Types::Any.optional.meta(omittable: true).default(['high'].freeze)
     end
   end
 end

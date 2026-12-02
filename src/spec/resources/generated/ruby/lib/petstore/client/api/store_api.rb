@@ -156,6 +156,33 @@ module Petstore::Client
         )
       end
 
+      # Exports every order as a JSON text sequence
+      # @param options [ExportOrdersSequenceOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
+      # @return [JsonLinesStream] the open stream; close it when you stop early
+      # @raise [ApiError] if fails to make API call
+      def export_orders_sequence_stream(options = nil, stream_options = nil)
+        path = '/store/orders/sequence'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_json_lines(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json-seq'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_orders_sequence',
+          spec_operation_id: 'exportOrdersSequence',
+          url_template: '/store/orders/sequence',
+          request_options: options,
+          item_type: 'Order',
+          stream_options: stream_options,
+          record_separated: true
+        )
+      end
+
       # Read the audit trail, which needs a bearer token and an API key together
       # One security requirement that names two schemes, so a request carries both credentials.
       # @param options [GetAuditTrailOptions] per-call options: the optional timeout, headers and max_retries

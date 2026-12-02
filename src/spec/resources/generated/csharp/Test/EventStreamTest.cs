@@ -71,6 +71,24 @@ public class EventStreamTest
         return items;
     }
 
+    private static async Task<List<string>> RecordsAsync(string text)
+    {
+        using JsonLinesStream<string> stream = new(
+            Bytes(text),
+            value => value,
+            1024,
+            "GET",
+            "/items",
+            true
+        );
+        List<string> items = [];
+        await foreach (string item in stream)
+        {
+            items.Add(item);
+        }
+        return items;
+    }
+
     /// <summary>Opens an event stream whose n-th connection (from 1) is the n-th script entry.</summary>
     private sealed class Script(params object[] connections)
     {
@@ -177,6 +195,82 @@ public class EventStreamTest
 
         Assert.Contains("Line 3", failure.Message, StringComparison.Ordinal);
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad line");
+    }
+
+    [Fact(DisplayName = "a JSON sequence stream yields one decoded item per record")]
+    [Trait("bhv", "streaming034")]
+    public async Task AJSONSequenceStreamYieldsOneDecodedItemPerRecord()
+    {
+        Assert.Equal(
+            ["{\"a\":1}", "{\"b\":2}"],
+            await RecordsAsync("\u001e{\"a\":1}\n\u001e{\"b\":2}\n")
+        );
+    }
+
+    [Fact(DisplayName = "a JSON sequence record may span several lines")]
+    [Trait("bhv", "streaming035")]
+    public async Task AJSONSequenceRecordMaySpanSeveralLines()
+    {
+        Assert.Equal(
+            ["{\"a\":\n1}", "[2,\n3]"],
+            await RecordsAsync("\u001e{\"a\":\n1}\n\u001e[2,\n3]\n")
+        );
+    }
+
+    [Fact(DisplayName = "an empty JSON sequence record is skipped")]
+    [Trait("bhv", "streaming036")]
+    public async Task AnEmptyJSONSequenceRecordIsSkipped()
+    {
+        Assert.Equal(["{\"a\":1}"], await RecordsAsync("\u001e\n\u001e{\"a\":1}\n\u001e  \n"));
+    }
+
+    [Fact(
+        DisplayName = "a JSON sequence record that does not decode names its record number and ends the stream"
+    )]
+    [Trait("bhv", "streaming037")]
+    public async Task AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAndEndsTheStream()
+    {
+        using JsonLinesStream<int> stream = new(
+            Bytes("\u001e1\n\u001e2\n\u001enope\n\u001e4\n"),
+            value =>
+                int.TryParse(
+                    value,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out int number
+                )
+                    ? number
+                    : throw new SerializationException("not a number"),
+            1024,
+            "GET",
+            "/items",
+            true
+        );
+        Assert.True(await stream.MoveNextAsync(default));
+        Assert.Equal(1, stream.Current);
+        Assert.True(await stream.MoveNextAsync(default));
+        Assert.Equal(2, stream.Current);
+
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
+            async () =>
+            {
+                _ = await stream.MoveNextAsync(default);
+            }
+        );
+
+        Assert.Contains("Record 3", failure.Message, StringComparison.Ordinal);
+        Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad record");
+    }
+
+    [Fact(
+        DisplayName = "a JSON sequence body with no record separator is a serialization error naming record 1"
+    )]
+    [Trait("bhv", "streaming038")]
+    public async Task AJSONSequenceBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne()
+    {
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(() =>
+            RecordsAsync("{\"a\":1}\n")
+        );
+        Assert.Contains("Record 1", failure.Message, StringComparison.Ordinal);
     }
 
     [Fact(

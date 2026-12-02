@@ -647,6 +647,35 @@ class BetterNodeCodegenTest {
         true, property.vendorExtensions.get("enumClass"));
   }
 
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "number", "7"));
+  }
+
+  @Test
+  void anArrayOfAUnionIsMarkedSoItsElementsDecodeThroughTheUnionRules() {
+    final io.swagger.v3.oas.models.media.StringSchema text = new io.swagger.v3.oas.models.media.StringSchema();
+    final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
+    level.setAnyOf(new java.util.ArrayList<>(java.util.List.of(text)));
+    final io.swagger.v3.oas.models.media.ArraySchema levels = new io.swagger.v3.oas.models.media.ArraySchema();
+    levels.setItems(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Level"));
+    final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components());
+    api.getComponents().addSchemas("Level", level);
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    codegen.setOpenAPI(api);
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("readings", levels, false, false);
+
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.vendorExtensions.get("unionItems"));
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
+  }
+
     private static Map<String, String> importOf(final String name) {
         final Map<String, String> imp = new HashMap<>();
         imp.put("classname", name);

@@ -1475,6 +1475,13 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        return unionType + "(" + literal + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
     }
@@ -1615,6 +1622,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
          * default_factory: the module imports those names after the class body (D225). */
         if (property.defaultValue != null
                 && (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
+                        || Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))
                         || property.defaultValue.startsWith("datetime."))) {
             property.vendorExtensions.put("defaultFactory", true);
         }

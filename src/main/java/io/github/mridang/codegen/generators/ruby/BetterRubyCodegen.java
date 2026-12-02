@@ -1262,6 +1262,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        /* A single matched branch is the bare variant, with no wrapper. */
+        return literal;
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "::" + member;
     }

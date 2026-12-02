@@ -220,6 +220,12 @@ public record Defaults
     [JsonPropertyName("amounts")]
     public List<decimal>? Amounts { get; init; } = [1.5m, 2.25m];
 
+    [JsonPropertyName("measure")]
+    public DefaultsMeasure? Measure { get; init; } = new DefaultsMeasure((object)7L);
+
+    [JsonPropertyName("readings")]
+    public List<ReadingLevel>? Readings { get; init; } = [new ReadingLevel((object)"high")];
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Defaults? other)
     {
@@ -269,6 +275,14 @@ public record Defaults
                         this.Amounts,
                         other.Amounts
                     )
+                    && EqualityComparer<DefaultsMeasure?>.Default.Equals(
+                        this.Measure,
+                        other.Measure
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Readings,
+                        other.Readings
+                    )
             );
     }
 
@@ -294,6 +308,8 @@ public record Defaults
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Categories));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Modes));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Amounts));
+        hash.Add(this.Measure);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Readings));
         return hash.ToHashCode();
     }
 
@@ -332,6 +348,10 @@ public record Defaults
         sb.Append(", Modes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Modes));
         sb.Append(", Amounts=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
+        sb.Append(", Measure=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Measure));
+        sb.Append(", Readings=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Readings));
         sb.Append('}');
         return sb.ToString();
     }

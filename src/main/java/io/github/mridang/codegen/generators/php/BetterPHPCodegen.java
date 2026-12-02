@@ -1350,6 +1350,17 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        if (!"string".equals(branchType) && !"int".equals(branchType)) {
+            return null;
+        }
+        return "new " + unionType + "([" + literal + "])";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return "\\" + modelPackage + "\\" + enumType + "::" + member;
     }

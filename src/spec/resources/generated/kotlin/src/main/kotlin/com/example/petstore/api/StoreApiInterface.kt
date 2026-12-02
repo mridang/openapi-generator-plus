@@ -16,6 +16,7 @@ import com.example.petstore.StreamOptions
 import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.DeleteOrderOptions
 import com.example.petstore.api.options.ExportOrdersOptions
+import com.example.petstore.api.options.ExportOrdersSequenceOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetDefaultsOptions
@@ -97,6 +98,12 @@ interface StoreApiInterface {
     /** The `exportOrders` operation as a stream; it has no buffered form. */
     suspend fun exportOrdersStream(
         options: ExportOrdersOptions? = null,
+        streamOptions: StreamOptions? = null,
+    ): JsonLinesStream<Order>
+
+    /** The `exportOrdersSequence` operation as a stream; it has no buffered form. */
+    suspend fun exportOrdersSequenceStream(
+        options: ExportOrdersSequenceOptions? = null,
         streamOptions: StreamOptions? = null,
     ): JsonLinesStream<Order>
 

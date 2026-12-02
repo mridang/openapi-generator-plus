@@ -19,6 +19,7 @@ use PetstoreClient\StreamOptions;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
 use PetstoreClient\Api\Options\ExportOrdersOptions;
+use PetstoreClient\Api\Options\ExportOrdersSequenceOptions;
 use PetstoreClient\Api\Options\GetAuditTrailOptions;
 use PetstoreClient\Api\Options\GetBySwatchOptions;
 use PetstoreClient\Api\Options\GetDefaultsOptions;
@@ -103,6 +104,16 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function exportOrdersStream(?ExportOrdersOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
+
+    /**
+     * Exports every order as a JSON text sequence
+     * @param ExportOrdersSequenceOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
+     * @return \Generator<int, \PetstoreClient\Models\Order>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function exportOrdersSequenceStream(?ExportOrdersSequenceOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
 
     /**
      * Read the audit trail, which needs a bearer token and an API key together

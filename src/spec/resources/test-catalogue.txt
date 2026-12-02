@@ -3147,6 +3147,7 @@ langcsharp074 | Every HTTP status maps to the exception class for that status
 serialization131 | An integer with no format is 64-bit: a value above 2^31 decodes exactly into its field.
 serialization850 | Every model, filled with random schema-valid values from a seeded faker (enum members, formats, bounds, oneOf and anyOf variants, nullable values and additional properties), encodes to JSON and decodes back to a value equal to the first decode
 serialization851 | A nullable property with a schema default that is null is written as an explicit null, so it reads back as null and not as its default
+serialization852 | A union value in a list and a union default serialise to the branch wire value: a default array of a union writes each element as its wire value, and a scalar union default writes its wire value exactly
 enums012 | An enum value the spec does not list fails the decode with the serialization error, and the message names the enum and the value.
 streaming001 | A binary stream call delivers the bytes in order and returns before the body has ended
 streaming008 | A non-2xx streaming call raises the typed error with the status and the error body and never returns a stream
@@ -3170,6 +3171,11 @@ streaming030 | A transport that does not implement the streaming method makes a 
 streaming031 | Closing a live endless stream returns promptly and does not wait for the server to finish
 streaming032 | A reset or truncation after the headers raises a StreamError, and a StreamError is a network error
 streaming033 | Stopping a stream early without reading it to the end releases the connection
+streaming034 | A JSON sequence stream yields one decoded item per record
+streaming035 | A JSON sequence record may span several lines
+streaming036 | An empty JSON sequence record is skipped
+streaming037 | A JSON sequence record that does not decode names its 1-based record number and ends the stream
+streaming038 | A JSON sequence body with no record separator is a serialization error naming record 1
 streaming002 | A JSON Lines stream yields one decoded item per line and skips blank lines
 streaming003 | A JSON Lines stream accepts CRLF line ends and a last line without a newline
 streaming004 | A JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it

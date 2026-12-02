@@ -900,7 +900,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.JsonLinesStream.open(
       fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, request_opts) end,
       opts,
-      decoder: {{#vendorExtensions.op.streamTyped}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{vendorExtensions.op.streamItemDecode}}}") end{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}nil{{/vendorExtensions.op.streamTyped}}
+      decoder: {{#vendorExtensions.op.streamTyped}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{vendorExtensions.op.streamItemDecode}}}") end{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}nil{{/vendorExtensions.op.streamTyped}}{{#vendorExtensions.op.streamRecordSeparated}},
+      record_separated: true{{/vendorExtensions.op.streamRecordSeparated}}
     )
 {{/vendorExtensions.op.streamsJsonLines}}
   end

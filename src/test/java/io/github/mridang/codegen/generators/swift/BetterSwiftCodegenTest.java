@@ -229,4 +229,19 @@ class BetterSwiftCodegenTest {
     org.junit.jupiter.api.Assertions.assertTrue(
         property.defaultValue.contains("DefaultsModesEnum.low"), property.defaultValue);
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.fromString(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.fromInt64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterSwiftCodegen().formatUnionDefault("ReadingLevel", 0, "Medication", "nil"));
+  }
 }

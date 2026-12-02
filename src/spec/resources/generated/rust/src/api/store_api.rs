@@ -346,7 +346,79 @@ impl StoreApi {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<Order>(params, stream_options, false)
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, false)
+            .await
+    }
+
+    /// Exports every order as a JSON text sequence
+    ///
+    /// The response is returned as a stream that is read as it arrives; the call
+    /// returns once the response headers have arrived, and a status that is not a
+    /// success raises the usual typed error. There is no buffered form of this
+    /// operation.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `stream_options`: the stream settings, or `None` for the defaults.
+    pub async fn export_orders_sequence_stream(
+        &self,
+        options: Option<&ExportOrdersSequenceOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, crate::Error> {
+        self.export_orders_sequence_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the export_orders_sequence operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_orders_sequence_invoke(
+        &self,
+        options: Option<&ExportOrdersSequenceOptions>,
+
+        request_content_type: Option<&str>,
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/orders/sequence".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.export_orders_sequence",
+            method: "GET",
+            path: &path,
+            operation_id: "exportOrdersSequence",
+            url_template: "/store/orders/sequence",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json-seq"],
+            content_type: request_content_type,
+            return_type: "JsonLinesStream<Order>",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* A JSON Lines response is returned as a stream of decoded items, not
+         * read yet; the call returns once the response headers have arrived. */
+        self.base
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, true)
             .await
     }
 
@@ -3417,6 +3489,12 @@ pub trait StoreApiTrait {
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
+    fn export_orders_sequence_stream(
+        &self,
+        options: Option<&ExportOrdersSequenceOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
     fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -3715,6 +3793,14 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
         StoreApi::export_orders_stream(self, options, stream_options)
+    }
+    fn export_orders_sequence_stream(
+        &self,
+        options: Option<&ExportOrdersSequenceOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
+        StoreApi::export_orders_sequence_stream(self, options, stream_options)
     }
     fn get_audit_trail(
         &self,

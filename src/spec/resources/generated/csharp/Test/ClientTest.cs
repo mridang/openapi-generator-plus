@@ -808,6 +808,7 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("DeleteOrderAsync", StoreListed);
         Assert.Contains("DeleteOrderWithHttpInfoAsync", StoreListed);
         Assert.Contains("ExportOrdersStreamAsync", StoreListed);
+        Assert.Contains("ExportOrdersSequenceStreamAsync", StoreListed);
         Assert.Contains("GetAuditTrailAsync", StoreListed);
         Assert.Contains("GetAuditTrailWithHttpInfoAsync", StoreListed);
         Assert.Contains("GetBySwatchAsync", StoreListed);

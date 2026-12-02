@@ -1031,6 +1031,8 @@ defmodule PetstoreClient.ClientTest do
     assert :delete_order_with_http_info in store_listed
     assert :export_orders_stream in store_listed
     assert :export_orders_stream! in store_listed
+    assert :export_orders_sequence_stream in store_listed
+    assert :export_orders_sequence_stream! in store_listed
     assert :get_audit_trail in store_listed
     assert :get_audit_trail! in store_listed
     assert :get_audit_trail_with_http_info in store_listed

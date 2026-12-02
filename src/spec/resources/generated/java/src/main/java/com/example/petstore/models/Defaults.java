@@ -225,6 +225,16 @@ public class Defaults {
   @Nullable
   public final List<BigDecimal> amounts;
 
+  /** The {@code measure} property. */
+  @JsonProperty("measure")
+  @Nullable
+  public final DefaultsMeasure measure;
+
+  /** The {@code readings} property. */
+  @JsonProperty("readings")
+  @Nullable
+  public final List<ReadingLevel> readings;
+
   /** Creates an instance with every property at its default. */
   public Defaults() {
     this(new Builder());
@@ -278,6 +288,11 @@ public class Defaults {
         builder.amounts == null
             ? null
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.amounts));
+    this.measure = builder.measure;
+    this.readings =
+        builder.readings == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.readings));
   }
 
   /**
@@ -316,6 +331,8 @@ public class Defaults {
     builder.categories = this.categories;
     builder.modes = this.modes;
     builder.amounts = this.amounts;
+    builder.measure = this.measure;
+    builder.readings = this.readings;
     return builder;
   }
 
@@ -377,6 +394,12 @@ public class Defaults {
     private List<BigDecimal> amounts =
         new java.util.ArrayList<>(
             java.util.List.of(new java.math.BigDecimal("1.5"), new java.math.BigDecimal("2.25")));
+
+    @Nullable private DefaultsMeasure measure = DefaultsMeasure.ofLong(7L);
+
+    @Nullable
+    private List<ReadingLevel> readings =
+        new java.util.ArrayList<>(java.util.List.of(ReadingLevel.ofString("high")));
 
     private Builder() {}
 
@@ -632,6 +655,33 @@ public class Defaults {
       return this;
     }
 
+    /**
+     * Sets the "measure" property.
+     *
+     * @param measure the new value
+     * @return this builder
+     */
+    @JsonProperty("measure")
+    public Builder measure(@Nullable DefaultsMeasure measure) {
+      this.measure = measure;
+      return this;
+    }
+
+    /**
+     * Sets the "readings" property.
+     *
+     * @param readings the new value
+     * @return this builder
+     */
+    @JsonProperty("readings")
+    public Builder readings(@Nullable List<ReadingLevel> readings) {
+      this.readings =
+          readings == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(readings));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -678,7 +728,9 @@ public class Defaults {
         && com.example.petstore.ObjectSerializer.structuralEquals(this.stamps, other.stamps)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.categories, other.categories)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.modes, other.modes)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.amounts, other.amounts);
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.amounts, other.amounts)
+        && java.util.Objects.equals(this.measure, other.measure)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.readings, other.readings);
   }
 
   @Override
@@ -702,7 +754,9 @@ public class Defaults {
         com.example.petstore.ObjectSerializer.structuralHashCode(stamps),
         com.example.petstore.ObjectSerializer.structuralHashCode(categories),
         com.example.petstore.ObjectSerializer.structuralHashCode(modes),
-        com.example.petstore.ObjectSerializer.structuralHashCode(amounts));
+        com.example.petstore.ObjectSerializer.structuralHashCode(amounts),
+        measure,
+        com.example.petstore.ObjectSerializer.structuralHashCode(readings));
   }
 
   @Override
@@ -731,6 +785,9 @@ public class Defaults {
     sb.append(", modes=").append(com.example.petstore.ObjectSerializer.structuralToString(modes));
     sb.append(", amounts=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(amounts));
+    sb.append(", measure=").append(measure);
+    sb.append(", readings=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(readings));
     sb.append("}");
     return sb.toString();
   }

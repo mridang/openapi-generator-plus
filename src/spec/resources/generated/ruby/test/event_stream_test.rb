@@ -48,6 +48,11 @@ describe 'Petstore::Client::EventStream' do
     events
   end
 
+  def records(text)
+    Petstore::Client::JsonLinesStream.new(source: bytes(text), decoder: nil, max_line_bytes: 1024, method: 'GET',
+                                          path: '/items', record_separated: true).to_a
+  end
+
   def lines(text)
     Petstore::Client::JsonLinesStream.new(source: bytes(text), decoder: nil, max_line_bytes: 1024, method: 'GET',
                                           path: '/items').to_a
@@ -98,6 +103,38 @@ describe 'Petstore::Client::EventStream' do
     _(items).must_equal [1, 2]
     _(failure.message).must_include 'Line 3'
     _(stream.to_a).must_equal []
+  end
+
+  # bhv: streaming034
+  it 'a JSON sequence stream yields one decoded item per record' do
+    _(records("\u001e{\"a\":1}\n\u001e{\"b\":2}\n")).must_equal ['{"a":1}', '{"b":2}']
+  end
+
+  # bhv: streaming035
+  it 'a JSON sequence record may span several lines' do
+    _(records("\u001e{\"a\":\n1}\n\u001e[2,\n3]\n")).must_equal ["{\"a\":\n1}", "[2,\n3]"]
+  end
+
+  # bhv: streaming036
+  it 'an empty JSON sequence record is skipped' do
+    _(records("\u001e\n\u001e{\"a\":1}\n\u001e  \n")).must_equal ['{"a":1}']
+  end
+
+  # bhv: streaming037
+  it 'a JSON sequence record that does not decode names its record number and ends the stream' do
+    stream = Petstore::Client::JsonLinesStream.new(source: bytes("\u001e1\n\u001e2\n\u001enope\n\u001e4\n"), decoder: number,
+                                                   max_line_bytes: 1024, method: 'GET', path: '/items', record_separated: true)
+    items = []
+    failure = assert_raises(Petstore::Client::Errors::SerializationError) { stream.each { |item| items << item } }
+    _(items).must_equal [1, 2]
+    _(failure.message).must_include 'Record 3'
+    _(stream.to_a).must_equal []
+  end
+
+  # bhv: streaming038
+  it 'a JSON sequence body with no record separator is a serialization error naming record 1' do
+    failure = assert_raises(Petstore::Client::Errors::SerializationError) { records("{\"a\":1}\n") }
+    _(failure.message).must_include 'Record 1'
   end
 
   # bhv: streaming005

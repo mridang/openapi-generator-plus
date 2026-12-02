@@ -6,6 +6,13 @@ import Foundation
 /// that does not decode raises a ``SerializationError`` that names its 1-based
 /// line number and ends the stream, as does a line over `maxEventBytes`.
 ///
+/// With `recordSeparated` the same class reads a JSON text sequence (RFC 7464): a
+/// record starts with the RS byte 0x1E at the start of a line and runs to the next
+/// record, so it may span lines. A record with no content is skipped, a record
+/// that does not decode names its 1-based record number and ends the stream, a
+/// final record without a newline is decoded, and a body with no RS byte at all is
+/// a serialization error that names record 1.
+///
 /// It is an `AsyncSequence` of `T`: iterate it with `for try await`, and call
 /// ``close()`` (`defer { stream.close() }`) when you stop early. ``close()`` is
 /// idempotent and aborts the connection instead of draining it; a closed stream
@@ -24,6 +31,10 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     private let lock = NSLock()
     private var lineNumber = 0
     private var finished = false
+    private let recordSeparated: Bool
+    private var record: String?
+    private var recordNumber = 0
+    private var sawRecordSeparator = false
 
     /// Wraps an open response body. This stream owns `source` and closes it.
     ///
@@ -33,15 +44,17 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     ///   - maxLineBytes: The longest a line may be, in bytes.
     ///   - method: The method of the request, named in errors.
     ///   - path: The path of the request, named in errors.
+    ///   - recordSeparated: True for a JSON text sequence (RFC 7464), false for JSON Lines.
     init(
         source: ByteStream, decode: @escaping @Sendable (String) throws -> T, maxLineBytes: Int,
-        method: String, path: String
+        method: String, path: String, recordSeparated: Bool = false
     ) {
         self.source = source
         self.lines = LineReader(source: source, maxBytes: maxLineBytes)
         self.decode = decode
         self.method = method
         self.path = path
+        self.recordSeparated = recordSeparated
     }
 
     /// The HTTP status code of the response.
@@ -81,6 +94,9 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
             return nil
         }
         do {
+            if recordSeparated {
+                return try await nextRecordItem()
+            }
             while true {
                 let line: String?
                 do {
@@ -123,6 +139,79 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
         }
     }
 
+    /// Reads records. A line that starts with RS opens a record and ends the one
+    /// before it, which is decoded (a record with no content is skipped); any other
+    /// line continues the open record with a newline in front of it.
+    private func nextRecordItem() async throws -> T? {
+        while true {
+            let line: String?
+            do {
+                line = try await lines.readLine()
+            } catch let tooLong as OverLimit {
+                throw failure(
+                    "Record \(recordNumber + 1) of the JSON sequence response is too long: \(tooLong.message)",
+                    cause: nil)
+            }
+            if isFinished {
+                return nil
+            }
+            guard let text = line else {
+                guard sawRecordSeparator else {
+                    throw missingRecordSeparator()
+                }
+                let last = record
+                record = nil
+                if let last, let item = try decodeRecord(last, number: recordNumber) {
+                    return item
+                }
+                finish()
+                return nil
+            }
+            if text.hasPrefix("\u{1E}") {
+                let previous = record
+                let previousNumber = recordNumber
+                record = String(text.dropFirst())
+                recordNumber += 1
+                sawRecordSeparator = true
+                if let previous, let item = try decodeRecord(previous, number: previousNumber) {
+                    return item
+                }
+                continue
+            }
+            guard let open = record else {
+                if text.allSatisfy({ $0.isWhitespace }) {
+                    continue
+                }
+                throw missingRecordSeparator()
+            }
+            record = open + "\n" + text
+        }
+    }
+
+    /// Decodes one finished record; nil for a record with no content.
+    private func decodeRecord(_ text: String, number: Int) throws -> T? {
+        if text.allSatisfy({ $0.isWhitespace }) {
+            return nil
+        }
+        do {
+            return try decode(text)
+        } catch let broken as SerializationError {
+            throw failure(
+                "Record \(number) of the JSON sequence response does not decode: \(broken.message)",
+                cause: broken)
+        } catch {
+            throw failure(
+                "Record \(number) of the JSON sequence response does not decode: \(error.localizedDescription)",
+                cause: error)
+        }
+    }
+
+    private func missingRecordSeparator() -> SerializationError {
+        return failure(
+            "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)",
+            cause: nil)
+    }
+
     /// Closes the stream and aborts the connection; later calls do nothing. A
     /// read that is waiting returns `nil`.
     public func close() {
@@ -134,7 +223,7 @@ extension JsonLinesStream: CustomStringConvertible, CustomDebugStringConvertible
     /// The stream by its status code and the lines read; the headers and the
     /// content are never shown.
     public var description: String {
-        let count = lock.withLock { lineNumber }
+        let count = lock.withLock { recordSeparated ? recordNumber : lineNumber }
         return "JsonLinesStream(statusCode: \(source.statusCode), linesRead: \(count))"
     }
 

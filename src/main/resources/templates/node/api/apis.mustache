@@ -240,6 +240,9 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.op.streamsSse}}
       {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
 {{/vendorExtensions.op.streamsSse}}
+{{^vendorExtensions.op.streamsSse}}
+      {{#vendorExtensions.op.streamRecordSeparated}}true{{/vendorExtensions.op.streamRecordSeparated}}{{^vendorExtensions.op.streamRecordSeparated}}false{{/vendorExtensions.op.streamRecordSeparated}},
+{{/vendorExtensions.op.streamsSse}}
       streamOptions,
 {{#vendorExtensions.op.hasErrorSchemaResponses}}
       {

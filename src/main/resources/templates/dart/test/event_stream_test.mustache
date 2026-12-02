@@ -36,6 +36,15 @@ Future<List<String>> _lines(String text) => JsonLinesStream<String>(
       '/items',
     ).toList();
 
+Future<List<String>> _records(String text) => JsonLinesStream<String>(
+      _bytes(text),
+      (record) => record,
+      1024,
+      'GET',
+      '/items',
+      true,
+    ).toList();
+
 /// Opens an event stream whose n-th connection (from 1) is the n-th entry: a
 /// string is the body, a [ByteStream] is used as it is and an error is thrown.
 class _Script {
@@ -121,6 +130,43 @@ void main() {
       );
       expect(await reader.moveNext(), isFalse,
           reason: 'the stream ended at the bad line');
+    });
+
+    test('a JSON sequence stream yields one decoded item per record', tags: ['streaming034'], () async {
+      expect(await _records('\u001e{"a":1}\n\u001e{"b":2}\n'), equals(['{"a":1}', '{"b":2}']));
+    });
+
+    test('a JSON sequence record may span several lines', tags: ['streaming035'], () async {
+      expect(await _records('\u001e{"a":\n1}\n\u001e[2,\n3]\n'), equals(['{"a":\n1}', '[2,\n3]']));
+    });
+
+    test('an empty JSON sequence record is skipped', tags: ['streaming036'], () async {
+      expect(await _records('\u001e\n\u001e{"a":1}\n\u001e  \n'), equals(['{"a":1}']));
+    });
+
+    test('a JSON sequence record that does not decode names its record number and ends the stream', tags: ['streaming037'], () async {
+      final stream = JsonLinesStream<int>(
+          _bytes('\u001e1\n\u001e2\n\u001enope\n\u001e4\n'), _number, 1024, 'GET', '/items', true);
+      final reader = StreamIterator(stream);
+      expect(await reader.moveNext(), isTrue);
+      expect(reader.current, equals(1));
+      expect(await reader.moveNext(), isTrue);
+      expect(reader.current, equals(2));
+      await expectLater(
+        reader.moveNext(),
+        throwsA(isA<SerializationException>()
+            .having((e) => e.message, 'message', contains('Record 3'))),
+      );
+      expect(await reader.moveNext(), isFalse,
+          reason: 'the stream ended at the bad record');
+    });
+
+    test('a JSON sequence body with no record separator is a serialization error naming record 1', tags: ['streaming038'], () async {
+      await expectLater(
+        _records('{"a":1}\n'),
+        throwsA(isA<SerializationException>()
+            .having((e) => e.message, 'message', contains('Record 1'))),
+      );
     });
 
     test('a line or event longer than the limit raises a serialization error and ends the stream', tags: ['streaming005'], () async {

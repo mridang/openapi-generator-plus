@@ -1025,6 +1025,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "export_orders_sequence_stream",
+            "ExportOrdersSequenceOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "get_audit_trail",
             "GetAuditTrailOptions",
             False,

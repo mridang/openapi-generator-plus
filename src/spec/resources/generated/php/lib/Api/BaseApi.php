@@ -436,6 +436,7 @@ class BaseApi
         ?string $itemType = null,
         ?StreamOptions $streamOptions = null,
         ?CancellationToken $cancellationToken = null,
+        bool $recordSeparated = false,
     ): \Generator {
         $options = $streamOptions ?? new StreamOptions();
         /** @var ApiResult<ByteStream> $result */
@@ -470,7 +471,7 @@ class BaseApi
             ? null
             : static fn (string $line): mixed => ObjectSerializer::deserialize($line, $itemType, []);
 
-        return EventStream::jsonLines($source, $decoder, $options->maxEventBytes ?? 1048576, $method, $path);
+        return EventStream::jsonLines($source, $decoder, $options->maxEventBytes ?? 1048576, $method, $path, $recordSeparated);
     }
 
     /**

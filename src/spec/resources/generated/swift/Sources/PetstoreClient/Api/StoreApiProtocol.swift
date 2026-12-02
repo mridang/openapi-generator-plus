@@ -20,6 +20,9 @@ public protocol StoreApiProtocol: Sendable {
     -> ApiResult<Void>
   func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> JsonLinesStream<Order>
+  func exportOrdersSequenceStream(
+    options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
+  ) async throws -> JsonLinesStream<Order>
   func getAuditTrail(options: GetAuditTrailOptions?) async throws -> ApiResponse
   func getAuditTrailWithHTTPInfo(options: GetAuditTrailOptions?) async throws -> ApiResult<
     ApiResponse
@@ -137,6 +140,11 @@ extension StoreApiProtocol {
   /// The `exportOrdersStream` operation with every optional parameter left out.
   public func exportOrdersStream() async throws -> JsonLinesStream<Order> {
     try await exportOrdersStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `exportOrdersSequenceStream` operation with every optional parameter left out.
+  public func exportOrdersSequenceStream() async throws -> JsonLinesStream<Order> {
+    try await exportOrdersSequenceStream(options: nil, streamOptions: nil)
   }
 
   /// The `getAuditTrail` operation with every optional parameter left out.

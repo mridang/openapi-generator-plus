@@ -782,6 +782,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        return "new " + unionType + "(" + literal + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
     }

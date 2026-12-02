@@ -12,6 +12,9 @@ import 'byte_stream.dart';
 import 'errors/serialization_exception.dart';
 import 'event_stream.dart';
 
+/// The record separator of RFC 7464.
+const String _recordSeparator = '\u001e';
+
 /// The items of a JSON Lines response, decoded one per line as they arrive.
 /// Blank lines are skipped, and a last line without a newline counts. A line
 /// that does not decode raises a [SerializationException] that names its
@@ -23,6 +26,13 @@ import 'event_stream.dart';
 /// subscription closes it too. [close] is idempotent and aborts the connection
 /// instead of draining it. Closing the client cancels the streams still open.
 /// [toString] shows the status code and the lines read, never the content.
+///
+/// With `recordSeparated` the same class reads a JSON text sequence (RFC 7464):
+/// a record starts with the RS byte 0x1E at the start of a line and runs to the
+/// next record, so it may span lines. A record with no content is skipped, a
+/// record that does not decode names its 1-based record number and ends the
+/// stream, a final record without a newline is decoded, and a body with no RS
+/// byte at all is a serialization error that names record 1.
 final class JsonLinesStream<T> extends Stream<T> {
   /// Wraps an open response body. This stream owns `source` and closes it.
   JsonLinesStream(
@@ -30,15 +40,21 @@ final class JsonLinesStream<T> extends Stream<T> {
     this._decoder,
     int maxLineBytes,
     this._method,
-    this._path,
-  ) : _lines = LineReader(_source, maxLineBytes);
+    this._path, [
+    bool recordSeparated = false,
+  ]) : _lines = LineReader(_source, maxLineBytes),
+       _recordSeparated = recordSeparated;
 
   final ByteStream _source;
   final LineReader _lines;
   final T Function(String line) _decoder;
   final String _method;
   final String _path;
+  final bool _recordSeparated;
   int _lineNumber = 0;
+  String? _record;
+  int _recordNumber = 0;
+  bool _sawRecordSeparator = false;
   bool _listened = false;
 
   /// The HTTP status code of the response.
@@ -83,7 +99,88 @@ final class JsonLinesStream<T> extends Stream<T> {
     );
   }
 
-  Stream<T> _items() async* {
+  Stream<T> _items() => _recordSeparated ? _recordItems() : _lineItems();
+
+  /// Reads records. A line that starts with RS opens a record and ends the one
+  /// before it, which is decoded (a record with no content is skipped); any
+  /// other line continues the open record with a newline in front of it.
+  Stream<T> _recordItems() async* {
+    try {
+      while (true) {
+        final String? line;
+        try {
+          line = await _lines.readLine();
+        } on OverLimit catch (tooLong) {
+          throw _failure(
+            'Record ${_recordNumber + 1} of the JSON sequence response is too long: '
+            '${tooLong.message}',
+            tooLong,
+          );
+        }
+        if (line == null) {
+          if (!_sawRecordSeparator) {
+            throw _missingSeparator();
+          }
+          final last = _record;
+          _record = null;
+          if (last != null) {
+            final decoded = _decodeRecord(last, _recordNumber);
+            if (decoded != null) {
+              yield decoded.$1;
+            }
+          }
+          return;
+        }
+        if (line.startsWith(_recordSeparator)) {
+          final previous = _record;
+          final previousNumber = _recordNumber;
+          _record = line.substring(1);
+          _recordNumber++;
+          _sawRecordSeparator = true;
+          if (previous != null) {
+            final decoded = _decodeRecord(previous, previousNumber);
+            if (decoded != null) {
+              yield decoded.$1;
+            }
+          }
+          continue;
+        }
+        if (_record == null) {
+          if (line.trim().isEmpty) {
+            continue;
+          }
+          throw _missingSeparator();
+        }
+        _record = '$_record\n$line';
+      }
+    } finally {
+      await _source.close();
+    }
+  }
+
+  /// Decodes one finished record, or null for a record with no content.
+  (T,)? _decodeRecord(String text, int number) {
+    if (text.trim().isEmpty) {
+      return null;
+    }
+    try {
+      return (_decoder(text),);
+    } on SerializationException catch (failure) {
+      throw _failure(
+        'Record $number of the JSON sequence response does not decode: '
+        '${failure.message}',
+        failure,
+      );
+    }
+  }
+
+  SerializationException _missingSeparator() => _failure(
+    'Record 1 of the JSON sequence response does not start with the record '
+    'separator (RS, 0x1E)',
+    null,
+  );
+
+  Stream<T> _lineItems() async* {
     try {
       while (true) {
         final String? line;
@@ -120,7 +217,7 @@ final class JsonLinesStream<T> extends Stream<T> {
     }
   }
 
-  SerializationException _failure(String message, Object cause) =>
+  SerializationException _failure(String message, Object? cause) =>
       SerializationException(message, cause).withResponse(
         statusCode: _source.statusCode,
         responseHeaders: _source.headers,
@@ -137,5 +234,6 @@ final class JsonLinesStream<T> extends Stream<T> {
   /// and the content are never shown.
   @override
   String toString() =>
-      'JsonLinesStream(statusCode: ${_source.statusCode}, linesRead: $_lineNumber)';
+      'JsonLinesStream(statusCode: ${_source.statusCode}, linesRead: '
+      '${_recordSeparated ? _recordNumber : _lineNumber})';
 }

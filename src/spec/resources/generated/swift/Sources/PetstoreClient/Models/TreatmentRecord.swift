@@ -27,6 +27,16 @@ public struct TreatmentRecord: Codable, @unchecked Sendable {
     self._values = values
   }
 
+  /// The non-failable form of `init?(_:)` for a value that is known to hold one variant (D235).
+  private init(unchecked values: [Any]) {
+    self._values = values
+  }
+
+  /// Wraps a `Surgery` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromSurgery(_ value: Surgery) -> TreatmentRecord {
+    return TreatmentRecord(unchecked: [value])
+  }
+
   /// Whether any retained variant is a `Surgery`.
   public var isSurgery: Bool {
     return _values.contains { $0 is Surgery }
@@ -35,6 +45,11 @@ public struct TreatmentRecord: Codable, @unchecked Sendable {
   /// The first retained variant that is a `Surgery`, or nil when none is.
   public var asSurgery: Surgery? {
     return _values.lazy.compactMap { $0 as? Surgery }.first
+  }
+
+  /// Wraps a `Medication` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromMedication(_ value: Medication) -> TreatmentRecord {
+    return TreatmentRecord(unchecked: [value])
   }
 
   /// Whether any retained variant is a `Medication`.

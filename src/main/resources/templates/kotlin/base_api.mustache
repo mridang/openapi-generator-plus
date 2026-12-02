@@ -937,6 +937,7 @@ abstract class BaseApi {
      * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @param decoder decodes one line into an item, or null to hand each line over as a string
      * @param streamOptions the stream settings, or null
+     * @param recordSeparated true when the body is a JSON text sequence (RFC 7464), not JSON Lines
      * @return the open stream of items
      * @throws ApiException if the API call fails
      */
@@ -958,6 +959,7 @@ abstract class BaseApi {
         decoder: ((String) -> T?)? = null,
         streamOptions: StreamOptions? = null,
         callRawQuery: String? = null,
+        recordSeparated: Boolean = false,
     ): JsonLinesStream<T> {
         val options = streamOptions ?: StreamOptions()
         val stream =
@@ -974,6 +976,7 @@ abstract class BaseApi {
             options.maxEventBytes ?: DEFAULT_MAX_EVENT_BYTES,
             method,
             requestPathOf(resolveUrl(path)),
+            recordSeparated,
         )
     }
 

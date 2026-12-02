@@ -26,6 +26,10 @@ defmodule {{moduleName}}.EventStreamTest do
     text |> bytes() |> JsonLinesStream.from_source(& &1, 1024) |> Enum.to_list()
   end
 
+  defp records(text) do
+    text |> bytes() |> JsonLinesStream.from_source(& &1, 1024, true) |> Enum.to_list()
+  end
+
   # An opener whose n-th connection (from 1) is the n-th entry of the script: a text, a
   # `ByteStream`, or an exception that the request fails with. It records the last event id of
   # each request in `ids/1`.
@@ -88,6 +92,50 @@ defmodule {{moduleName}}.EventStreamTest do
     assert_received {:item, 1}
     assert_received {:item, 2}
     refute_received {:item, 4}
+  end
+
+  @tag bhv: "streaming034"
+  test "a JSON sequence stream yields one decoded item per record" do
+    assert records(~s(\x1e{"a":1}\n\x1e{"b":2}\n)) == [~s({"a":1}), ~s({"b":2})]
+  end
+
+  @tag bhv: "streaming035"
+  test "a JSON sequence record may span several lines" do
+    assert records(~s(\x1e{"a":\n1}\n\x1e[2,\n3]\n)) == [~s({"a":\n1}), "[2,\n3]"]
+  end
+
+  @tag bhv: "streaming036"
+  test "an empty JSON sequence record is skipped" do
+    assert records(~s(\x1e\n\x1e{"a":1}\n\x1e  \n)) == [~s({"a":1})]
+  end
+
+  @tag bhv: "streaming037"
+  test "a JSON sequence record that does not decode names its record number and ends the stream" do
+    decoder = fn record ->
+      case Integer.parse(record) do
+        {number, ""} -> number
+        _ -> raise SerializationError, message: "not a number"
+      end
+    end
+
+    stream = "\x1e1\n\x1e2\n\x1enope\n\x1e4\n" |> bytes() |> JsonLinesStream.from_source(decoder, 1024, true)
+    parent = self()
+
+    error =
+      assert_raise SerializationError, fn ->
+        Enum.each(stream, fn item -> send(parent, {:item, item}) end)
+      end
+
+    assert error.message =~ "Record 3"
+    assert_received {:item, 1}
+    assert_received {:item, 2}
+    refute_received {:item, 4}
+  end
+
+  @tag bhv: "streaming038"
+  test "a JSON sequence body with no record separator is a serialization error naming record 1" do
+    error = assert_raise SerializationError, fn -> records(~s({"a":1}\n)) end
+    assert error.message =~ "Record 1"
   end
 
   @tag bhv: "streaming005"

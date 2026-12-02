@@ -93,6 +93,11 @@ class EventStreamTest {
             JsonLinesStream(bytes(text), { it }, 1024, "GET", "/items").use { it.items().toList() }
         }
 
+    private fun records(text: String): List<String> =
+        runBlocking {
+            JsonLinesStream(bytes(text), { it }, 1024, "GET", "/items", recordSeparated = true).use { it.items().toList() }
+        }
+
     @Test
     @Tag("streaming002")
     @DisplayName("a JSON Lines stream yields one decoded item per line and skips blank lines")
@@ -128,6 +133,57 @@ class EventStreamTest {
             assertEquals("/items", failure.requestPath)
             assertNull(stream.next(), "the stream ended at the bad line")
         }
+    }
+
+    @Test
+    @Tag("streaming034")
+    @DisplayName("a JSON sequence stream yields one decoded item per record")
+    fun ajsonSequenceStreamYieldsOneDecodedItemPerRecord() {
+        assertEquals(listOf("{\"a\":1}", "{\"b\":2}"), records("\u001e{\"a\":1}\n\u001e{\"b\":2}\n"))
+    }
+
+    @Test
+    @Tag("streaming035")
+    @DisplayName("a JSON sequence record may span several lines")
+    fun ajsonSequenceStreamRecordMaySpanSeveralLines() {
+        assertEquals(listOf("{\"a\":\n1}", "[2,\n3]"), records("\u001e{\"a\":\n1}\n\u001e[2,\n3]\n"))
+    }
+
+    @Test
+    @Tag("streaming036")
+    @DisplayName("an empty JSON sequence record is skipped")
+    fun ajsonSequenceStreamEmptyRecordIsSkipped() {
+        assertEquals(listOf("{\"a\":1}"), records("\u001e\n\u001e{\"a\":1}\n\u001e  \n"))
+    }
+
+    @Test
+    @Tag("streaming037")
+    @DisplayName("a JSON sequence record that does not decode names its record number and ends the stream")
+    fun ajsonSequenceStreamRecordThatDoesNotDecodeNamesItsRecordNumberAndEndsTheStream() {
+        val stream =
+            JsonLinesStream(
+                bytes("\u001e1\n\u001e2\n\u001enope\n\u001e4\n"),
+                { record -> record.toIntOrNull() ?: throw SerializationException("not a number") },
+                1024,
+                "GET",
+                "/items",
+                recordSeparated = true,
+            )
+        runBlocking {
+            assertEquals(1, stream.next())
+            assertEquals(2, stream.next())
+            val failure = assertThrows(SerializationException::class.java) { runBlocking { stream.next() } }
+            assertTrue(failure.message!!.contains("Record 3"), failure.message)
+            assertNull(stream.next(), "the stream ended at the bad record")
+        }
+    }
+
+    @Test
+    @Tag("streaming038")
+    @DisplayName("a JSON sequence body with no record separator is a serialization error naming record 1")
+    fun ajsonSequenceStreamBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne() {
+        val failure = assertThrows(SerializationException::class.java) { records("{\"a\":1}\n") }
+        assertTrue(failure.message!!.contains("Record 1"), failure.message)
     }
 
     @Test

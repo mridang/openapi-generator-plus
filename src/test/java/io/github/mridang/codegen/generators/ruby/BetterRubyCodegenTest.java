@@ -317,5 +317,13 @@ class BetterRubyCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         "String", property.vendorExtensions.get("enumMemberType"));
   }
-}
 
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterRubyCodegen codegen = new BetterRubyCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "'high'", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "7", codegen.formatUnionDefault("ReadingLevel", 1, "Integer", "7"));
+  }
+}

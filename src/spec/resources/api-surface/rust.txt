@@ -93,6 +93,7 @@ async fn petstore::api::StoreApi::create_account(&self, petstore::models::Accoun
 async fn petstore::api::StoreApi::create_account_with_http_info(&self, petstore::models::Account, Option<&petstore::api::options::CreateAccountOptions>) -> Result<petstore::ApiResult<petstore::models::Account>, petstore::errors::Error>
 async fn petstore::api::StoreApi::delete_order(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::StoreApi::delete_order_with_http_info(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::StoreApi::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::get_audit_trail(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
 async fn petstore::api::StoreApi::get_audit_trail_with_http_info(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
@@ -259,6 +260,10 @@ field petstore::api::options::ExportOrdersOptions::headers: HashMap<String, Stri
 field petstore::api::options::ExportOrdersOptions::max_retries: Option<u32>
 field petstore::api::options::ExportOrdersOptions::raw_query: Option<String>
 field petstore::api::options::ExportOrdersOptions::timeout: Option<Duration>
+field petstore::api::options::ExportOrdersSequenceOptions::headers: HashMap<String, String>
+field petstore::api::options::ExportOrdersSequenceOptions::max_retries: Option<u32>
+field petstore::api::options::ExportOrdersSequenceOptions::raw_query: Option<String>
+field petstore::api::options::ExportOrdersSequenceOptions::timeout: Option<Duration>
 field petstore::api::options::FindPetsBornOnOptions::headers: HashMap<String, String>
 field petstore::api::options::FindPetsBornOnOptions::max_retries: Option<u32>
 field petstore::api::options::FindPetsBornOnOptions::raw_query: Option<String>
@@ -639,9 +644,11 @@ field petstore::models::Defaults::enabled: Option<bool>
 field petstore::models::Defaults::greeting: Option<String>
 field petstore::models::Defaults::label: Option<String>
 field petstore::models::Defaults::limits: Option<HashMap<String, i32>>
+field petstore::models::Defaults::measure: Option<petstore::models::DefaultsMeasure>
 field petstore::models::Defaults::mode: Option<petstore::models::DefaultsModeEnum>
 field petstore::models::Defaults::modes: Option<Vec<petstore::models::DefaultsModesEnum>>
 field petstore::models::Defaults::ratio: Option<f64>
+field petstore::models::Defaults::readings: Option<Vec<petstore::models::ReadingLevel>>
 field petstore::models::Defaults::retries: Option<i32>
 field petstore::models::Defaults::scale: Option<f32>
 field petstore::models::Defaults::since: Option<chrono::NaiveDate>
@@ -650,6 +657,8 @@ field petstore::models::Defaults::swatch: Option<petstore::models::Swatch>
 field petstore::models::Defaults::swatches: Option<Vec<petstore::models::Swatch>>
 field petstore::models::Defaults::tags: Option<Vec<String>>
 field petstore::models::Defaults::weight: Option<f64>
+field petstore::models::DefaultsMeasure::i64: Option<i64>
+field petstore::models::DefaultsMeasure::string: Option<String>
 field petstore::models::Department::lead: Option<Box<petstore::models::Employee>>
 field petstore::models::Department::name: String
 field petstore::models::DryFood::food_type: String
@@ -1155,6 +1164,7 @@ fn petstore::api::StoreApiTrait::create_account(&self, petstore::models::Account
 fn petstore::api::StoreApiTrait::create_account_with_http_info(&self, petstore::models::Account, Option<&petstore::api::options::CreateAccountOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Account>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::delete_order(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::delete_order_with_http_info(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::get_audit_trail(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::get_audit_trail_with_http_info(&self, Option<&petstore::api::options::GetAuditTrailOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
@@ -1257,6 +1267,11 @@ fn petstore::api::options::ExportOrdersOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ExportOrdersOptions::new() -> Self
 fn petstore::api::options::ExportOrdersOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ExportOrdersOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::ExportOrdersSequenceOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::ExportOrdersSequenceOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::ExportOrdersSequenceOptions::new() -> Self
+fn petstore::api::options::ExportOrdersSequenceOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::ExportOrdersSequenceOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::new() -> Self
@@ -1868,9 +1883,11 @@ fn petstore::models::Defaults::with_enabled(self, bool) -> Self
 fn petstore::models::Defaults::with_greeting(self, String) -> Self
 fn petstore::models::Defaults::with_label(self, String) -> Self
 fn petstore::models::Defaults::with_limits(self, HashMap<String, i32>) -> Self
+fn petstore::models::Defaults::with_measure(self, petstore::models::DefaultsMeasure) -> Self
 fn petstore::models::Defaults::with_mode(self, petstore::models::DefaultsModeEnum) -> Self
 fn petstore::models::Defaults::with_modes(self, Vec<petstore::models::DefaultsModesEnum>) -> Self
 fn petstore::models::Defaults::with_ratio(self, f64) -> Self
+fn petstore::models::Defaults::with_readings(self, Vec<petstore::models::ReadingLevel>) -> Self
 fn petstore::models::Defaults::with_retries(self, i32) -> Self
 fn petstore::models::Defaults::with_scale(self, f32) -> Self
 fn petstore::models::Defaults::with_since(self, chrono::NaiveDate) -> Self
@@ -1879,6 +1896,7 @@ fn petstore::models::Defaults::with_swatch(self, petstore::models::Swatch) -> Se
 fn petstore::models::Defaults::with_swatches(self, Vec<petstore::models::Swatch>) -> Self
 fn petstore::models::Defaults::with_tags(self, Vec<String>) -> Self
 fn petstore::models::Defaults::with_weight(self, f64) -> Self
+fn petstore::models::DefaultsMeasure::matches_any(&self) -> bool
 fn petstore::models::Department::new(String) -> Self
 fn petstore::models::Department::with_lead(self, Box<petstore::models::Employee>) -> Self
 fn petstore::models::Department::with_name(self, String) -> Self
@@ -2192,6 +2210,7 @@ impl Clone for petstore::api::options::DeleteOrderOptions
 impl Clone for petstore::api::options::DeletePetOptions
 impl Clone for petstore::api::options::DownloadPetDocumentOptions
 impl Clone for petstore::api::options::ExportOrdersOptions
+impl Clone for petstore::api::options::ExportOrdersSequenceOptions
 impl Clone for petstore::api::options::FindPetsBornOnOptions
 impl Clone for petstore::api::options::FindPetsByStatusOptions
 impl Clone for petstore::api::options::GetAuditTrailOptions
@@ -2321,6 +2340,7 @@ impl Clone for petstore::models::Circle
 impl Clone for petstore::models::Color
 impl Clone for petstore::models::Counters
 impl Clone for petstore::models::Defaults
+impl Clone for petstore::models::DefaultsMeasure
 impl Clone for petstore::models::DefaultsModeEnum
 impl Clone for petstore::models::DefaultsModesEnum
 impl Clone for petstore::models::Department
@@ -2443,6 +2463,7 @@ impl Debug for petstore::api::options::DeleteOrderOptions
 impl Debug for petstore::api::options::DeletePetOptions
 impl Debug for petstore::api::options::DownloadPetDocumentOptions
 impl Debug for petstore::api::options::ExportOrdersOptions
+impl Debug for petstore::api::options::ExportOrdersSequenceOptions
 impl Debug for petstore::api::options::FindPetsBornOnOptions
 impl Debug for petstore::api::options::FindPetsByStatusOptions
 impl Debug for petstore::api::options::GetAuditTrailOptions
@@ -2603,6 +2624,7 @@ impl Debug for petstore::models::Circle
 impl Debug for petstore::models::Color
 impl Debug for petstore::models::Counters
 impl Debug for petstore::models::Defaults
+impl Debug for petstore::models::DefaultsMeasure
 impl Debug for petstore::models::DefaultsModeEnum
 impl Debug for petstore::models::DefaultsModesEnum
 impl Debug for petstore::models::Department
@@ -2702,6 +2724,7 @@ impl Default for petstore::api::options::DeleteOrderOptions
 impl Default for petstore::api::options::DeletePetOptions
 impl Default for petstore::api::options::DownloadPetDocumentOptions
 impl Default for petstore::api::options::ExportOrdersOptions
+impl Default for petstore::api::options::ExportOrdersSequenceOptions
 impl Default for petstore::api::options::FindPetsBornOnOptions
 impl Default for petstore::api::options::FindPetsByStatusOptions
 impl Default for petstore::api::options::GetAuditTrailOptions
@@ -2786,6 +2809,7 @@ impl Default for petstore::models::Circle
 impl Default for petstore::models::Color
 impl Default for petstore::models::Counters
 impl Default for petstore::models::Defaults
+impl Default for petstore::models::DefaultsMeasure
 impl Default for petstore::models::DefaultsModeEnum
 impl Default for petstore::models::DefaultsModesEnum
 impl Default for petstore::models::Department
@@ -3089,6 +3113,7 @@ impl PartialEq for petstore::models::Circle
 impl PartialEq for petstore::models::Color
 impl PartialEq for petstore::models::Counters
 impl PartialEq for petstore::models::Defaults
+impl PartialEq for petstore::models::DefaultsMeasure
 impl PartialEq for petstore::models::DefaultsModeEnum
 impl PartialEq for petstore::models::DefaultsModesEnum
 impl PartialEq for petstore::models::Department
@@ -3202,6 +3227,7 @@ impl StructuralPartialEq for petstore::models::Circle
 impl StructuralPartialEq for petstore::models::Color
 impl StructuralPartialEq for petstore::models::Counters
 impl StructuralPartialEq for petstore::models::Defaults
+impl StructuralPartialEq for petstore::models::DefaultsMeasure
 impl StructuralPartialEq for petstore::models::DefaultsModeEnum
 impl StructuralPartialEq for petstore::models::DefaultsModesEnum
 impl StructuralPartialEq for petstore::models::Department
@@ -3460,6 +3486,7 @@ impl serde::Serialize for petstore::models::Circle
 impl serde::Serialize for petstore::models::Color
 impl serde::Serialize for petstore::models::Counters
 impl serde::Serialize for petstore::models::Defaults
+impl serde::Serialize for petstore::models::DefaultsMeasure
 impl serde::Serialize for petstore::models::DefaultsModeEnum
 impl serde::Serialize for petstore::models::DefaultsModesEnum
 impl serde::Serialize for petstore::models::Department
@@ -3561,6 +3588,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Circle
 impl<'de> serde::Deserialize<'de> for petstore::models::Color
 impl<'de> serde::Deserialize<'de> for petstore::models::Counters
 impl<'de> serde::Deserialize<'de> for petstore::models::Defaults
+impl<'de> serde::Deserialize<'de> for petstore::models::DefaultsMeasure
 impl<'de> serde::Deserialize<'de> for petstore::models::DefaultsModeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::DefaultsModesEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Department
@@ -3796,6 +3824,7 @@ struct petstore::api::options::DeleteOrderOptions
 struct petstore::api::options::DeletePetOptions
 struct petstore::api::options::DownloadPetDocumentOptions
 struct petstore::api::options::ExportOrdersOptions
+struct petstore::api::options::ExportOrdersSequenceOptions
 struct petstore::api::options::FindPetsBornOnOptions
 struct petstore::api::options::FindPetsByStatusOptions
 struct petstore::api::options::GetAuditTrailOptions
@@ -3947,6 +3976,7 @@ struct petstore::models::Category
 struct petstore::models::Circle
 struct petstore::models::Counters
 struct petstore::models::Defaults
+struct petstore::models::DefaultsMeasure
 struct petstore::models::Department
 struct petstore::models::DryFood
 struct petstore::models::EdgeCases

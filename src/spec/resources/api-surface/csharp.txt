@@ -11,7 +11,7 @@ PetstoreClient.Api.BaseApi: protected PetstoreClient.IApiClient ApiClient { get;
 PetstoreClient.Api.BaseApi: protected System.Collections.Generic.IDictionary<string, object?> ToDeepObjectFields(object value)
 PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.ByteStream>> InvokeApiForStreamAsync(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<T>> InvokeApiForResultAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, System.Func<int, string, T?>? decodeByStatus = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, bool recordSeparated = false, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.SseStream<T>> InvokeApiForSseAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, string? terminator = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<T?> InvokeApiAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null)
 PetstoreClient.Api.BaseApi: protected static bool IsValidCookieName(string name)
@@ -190,6 +190,7 @@ PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> OptionsMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.Options.OptionsMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> SubmitAllowanceWithHttpInfoAsync(PetstoreClient.Models.Allowance allowance, PetstoreClient.Api.Options.SubmitAllowanceOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> TraceMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.Options.TraceMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersSequenceStreamAsync(PetstoreClient.Api.Options.ExportOrdersSequenceOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersStreamAsync(PetstoreClient.Api.Options.ExportOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> CreateAccountAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IStoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.ApiResponse> GetAuditTrailAsync(PetstoreClient.Api.Options.GetAuditTrailOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -266,6 +267,11 @@ PetstoreClient.Api.Options.ExportOrdersOptions: public System.Collections.Generi
 PetstoreClient.Api.Options.ExportOrdersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public string? RawQuery { get; init; }
+PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public .ctor()
+PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public int? MaxRetries { get; init; }
+PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public int? Timeout { get; init; }
+PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public .ctor()
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public int? MaxRetries { get; init; }
@@ -809,6 +815,7 @@ PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.A
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> OptionsMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.Options.OptionsMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> SubmitAllowanceWithHttpInfoAsync(PetstoreClient.Models.Allowance allowance, PetstoreClient.Api.Options.SubmitAllowanceOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> TraceMemoWithHttpInfoAsync(string memoId, PetstoreClient.Api.Options.TraceMemoOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersSequenceStreamAsync(PetstoreClient.Api.Options.ExportOrdersSequenceOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<PetstoreClient.Models.Order>> ExportOrdersStreamAsync(PetstoreClient.Api.Options.ExportOrdersOptions? options = null, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.Account> CreateAccountAsync(PetstoreClient.Models.Account account, PetstoreClient.Api.Options.CreateAccountOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.StoreApi: public System.Threading.Tasks.Task<PetstoreClient.Models.ApiResponse> GetAuditTrailAsync(PetstoreClient.Api.Options.GetAuditTrailOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -1466,10 +1473,12 @@ PetstoreClient.Models.Defaults: protected virtual System.Type EqualityContract {
 PetstoreClient.Models.Defaults: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.Defaults: public .ctor()
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Defaults.ModeEnum? Mode { get; init; }
+PetstoreClient.Models.Defaults: public PetstoreClient.Models.DefaultsMeasure? Measure { get; init; }
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Swatch? Swatch { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Category>? Categories { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Defaults.ModesEnum>? Modes { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.ReadingLevel>? Readings { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<PetstoreClient.Models.Swatch>? Swatches { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateOnly>? Dates { get; init; }
 PetstoreClient.Models.Defaults: public System.Collections.Generic.List<System.DateTimeOffset>? Stamps { get; init; }
@@ -1490,6 +1499,17 @@ PetstoreClient.Models.Defaults: public static bool op_Inequality(PetstoreClient.
 PetstoreClient.Models.Defaults: public string? Greeting { get; init; }
 PetstoreClient.Models.Defaults: public string? Label { get; init; }
 PetstoreClient.Models.Defaults: public virtual bool Equals(PetstoreClient.Models.Defaults? other)
+PetstoreClient.Models.DefaultsMeasure: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
+PetstoreClient.Models.DefaultsMeasure: public .ctor(object value)
+PetstoreClient.Models.DefaultsMeasure: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.DefaultsMeasure: public bool Equals(PetstoreClient.Models.DefaultsMeasure? other)
+PetstoreClient.Models.DefaultsMeasure: public bool IsLong()
+PetstoreClient.Models.DefaultsMeasure: public bool IsString()
+PetstoreClient.Models.DefaultsMeasure: public long? AsLong()
+PetstoreClient.Models.DefaultsMeasure: public object? ActualInstance { get; }
+PetstoreClient.Models.DefaultsMeasure: public override bool Equals(object? obj)
+PetstoreClient.Models.DefaultsMeasure: public override int GetHashCode()
+PetstoreClient.Models.DefaultsMeasure: public string? AsString()
 PetstoreClient.Models.Department: protected .ctor(PetstoreClient.Models.Department original)
 PetstoreClient.Models.Department: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Department: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -2587,6 +2607,7 @@ public class PetstoreClient.Errors.UnexpectedFailureException : PetstoreClient.E
 public class PetstoreClient.Errors.UnprocessableEntityException : PetstoreClient.Errors.ClientException
 public class PetstoreClient.Errors.UnsupportedMediaTypeException : PetstoreClient.Errors.ClientException
 public class PetstoreClient.Errors.UpstreamFailureException : PetstoreClient.Errors.ServerException
+public class PetstoreClient.Models.DefaultsMeasure : System.IEquatable<PetstoreClient.Models.DefaultsMeasure>
 public class PetstoreClient.Models.PetTreatment : System.IEquatable<PetstoreClient.Models.PetTreatment>
 public class PetstoreClient.Models.ReadingInlineLevel : System.IEquatable<PetstoreClient.Models.ReadingInlineLevel>
 public class PetstoreClient.Models.ReadingLevel : System.IEquatable<PetstoreClient.Models.ReadingLevel>
@@ -2713,6 +2734,7 @@ public sealed class PetstoreClient.Api.Options.DeleteOrderOptions
 public sealed class PetstoreClient.Api.Options.DeletePetOptions
 public sealed class PetstoreClient.Api.Options.DownloadPetDocumentOptions
 public sealed class PetstoreClient.Api.Options.ExportOrdersOptions
+public sealed class PetstoreClient.Api.Options.ExportOrdersSequenceOptions
 public sealed class PetstoreClient.Api.Options.FindPetsBornOnOptions
 public sealed class PetstoreClient.Api.Options.FindPetsByStatusOptions
 public sealed class PetstoreClient.Api.Options.GetAuditTrailOptions

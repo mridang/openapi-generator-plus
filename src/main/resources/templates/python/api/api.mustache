@@ -246,6 +246,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.op.streamTyped}}
             item_type='{{{vendorExtensions.op.streamItemPython}}}',
 {{/vendorExtensions.op.streamTyped}}
+{{#vendorExtensions.op.streamRecordSeparated}}
+            record_separated=True,
+{{/vendorExtensions.op.streamRecordSeparated}}
 {{#vendorExtensions.op.streamsSse}}
 {{#hasSseTerminator}}
             terminator='{{{sseTerminator}}}',

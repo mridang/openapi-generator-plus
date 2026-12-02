@@ -5365,21 +5365,18 @@ class DefaultApiClientUnitTest {
   void atlsOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried()
       throws Exception {
     try (java.net.ServerSocket plain = new java.net.ServerSocket(0)) {
-      java.util.concurrent.atomic.AtomicInteger accepted = replyInPlaintext(plain);
+      replyInPlaintext(plain);
       String url = "https://127.0.0.1:" + plain.getLocalPort() + "/read";
-      /* The JDK client may reconnect once by itself while negotiating the protocol, so a run
-       * with retries disabled gives the connection count of a single attempt to compare to. */
-      DefaultApiClient single =
-          new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
-      assertThrowsExactly(
-          com.example.petstore.errors.NetworkException.class,
-          () -> single.sendRequest("GET", url, Map.of(), null));
-      int oneAttempt = accepted.getAndSet(0);
-      DefaultApiClient client = new DefaultApiClient();
+      /* Every retry waits on the injected clock before it is sent, so a recorded pause means a
+       * retry happened. Counting sockets would also count the JDK's own reconnects, which vary. */
+      List<java.time.Duration> slept = new java.util.ArrayList<>();
+      DefaultApiClient client =
+          new DefaultApiClient(
+              TransportOptions.builder().clock(new SleepRecordingClock(slept)).build());
       assertThrowsExactly(
           com.example.petstore.errors.NetworkException.class,
           () -> client.sendRequest("GET", url, Map.of(), null));
-      assertTrue(accepted.get() <= oneAttempt, "a TLS failure is not retried");
+      assertEquals(List.of(), slept, "a TLS failure is not retried");
     }
   }
 

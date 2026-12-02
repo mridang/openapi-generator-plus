@@ -2279,6 +2279,12 @@ void main() {
     });
   });
 
+  test('a union value in a list and a union default serialise to the branch wire value', tags: ['serialization852'], () {
+    final wire = serialize(deserialize<Defaults>('{}', Defaults.fromJson)).replaceAll(RegExp(r'\s'), '');
+    expect(wire, contains('"readings":["high"]'));
+    expect(wire, contains('"measure":7'));
+  });
+
   group('integer fields', () {
     test('an integer with no format is 64 bit so a value above 2 31 decodes exactly into its field', tags: ['serialization131'], () {
       final ledger = deserialize<Ledger>('{"entryId":3000000000,"entryIds":[4000000000]}', Ledger.fromJson);

@@ -357,7 +357,8 @@
 
   class JsonLinesStream
     include Enumerable[untyped]
-    def initialize: (source: ByteStream, decoder: (^(String) -> untyped)?, max_line_bytes: Integer, method: String, path: String) -> void
+    RECORD_SEPARATOR: String
+    def initialize: (source: ByteStream, decoder: (^(String) -> untyped)?, max_line_bytes: Integer, method: String, path: String, ?record_separated: bool) -> void
     def status_code: () -> Integer
     def headers: () -> ResponseHeaders
     def each: () { (untyped) -> void } -> self
@@ -367,8 +368,11 @@
     def to_s: () -> String
     private
     def read_item: () -> Array[untyped]?
+    def read_record: () -> Array[untyped]?
+    def decode_record: (String, Integer) -> Array[untyped]?
+    def missing_separator: () -> Errors::SerializationError
     def decode: (String) -> untyped
-    def failure: (String, Exception) -> Errors::SerializationError
+    def failure: (String, Exception?) -> Errors::SerializationError
   end
 
   interface _Opener
@@ -1201,7 +1205,7 @@
       def scheme_authenticator: (*String) -> Auth::Authenticator?
       def requirement_authenticator: (*Array[String]) -> Auth::Authenticator?
       def invoke_api_for_result: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, (String | Hash[Integer | String, String])?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?stream: bool, ?idle_timeout: Numeric?) -> ApiResult[untyped]
-      def invoke_api_for_json_lines: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> JsonLinesStream
+      def invoke_api_for_json_lines: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?record_separated: bool) -> JsonLinesStream
       def invoke_api_for_sse: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?terminator: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> SseStream
       def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> ApiResult[ByteStream]
       def invoke_api: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, String?, ?(Auth::Authenticator | Object)?, ?operation_id: String?) -> untyped

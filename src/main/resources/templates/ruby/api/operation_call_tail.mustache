@@ -15,4 +15,5 @@
 {{#vendorExtensions.op.streamsSse}}
           terminator: {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
 {{/vendorExtensions.op.streamsSse}}
-          stream_options: stream_options{{/vendorExtensions.op.streamOnly}}
+          stream_options: stream_options{{#vendorExtensions.op.streamRecordSeparated}},
+          record_separated: true{{/vendorExtensions.op.streamRecordSeparated}}{{/vendorExtensions.op.streamOnly}}

@@ -471,4 +471,37 @@ class BetterDartCodegenTest {
     assertThat(property.defaultValue)
         .isEqualTo("const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high]");
   }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.string('high')", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.int(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterDartCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "[]"));
+  }
+
+  @Test
+  void anArrayOfAUnionMarksItsItemsSoTheyDecodeWithoutAMapCast() {
+    final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
+    level.setAnyOf(new java.util.ArrayList<>(java.util.List.of(new io.swagger.v3.oas.models.media.StringSchema())));
+    final io.swagger.v3.oas.models.media.ArraySchema levels = new io.swagger.v3.oas.models.media.ArraySchema();
+    levels.setItems(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Level"));
+    final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components());
+    api.getComponents().addSchemas("Level", level);
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(api);
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("readings", levels, false, false);
+
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
+  }
 }

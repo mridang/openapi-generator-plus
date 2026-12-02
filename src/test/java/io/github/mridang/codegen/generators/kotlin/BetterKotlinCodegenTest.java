@@ -315,4 +315,19 @@ class BetterKotlinCodegenTest {
         assertEquals(List.of(), codegen.additionalProperties().get("clientSchemes"));
         assertEquals(false, codegen.additionalProperties().get("hasClientSchemes"));
     }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.fromString(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel.fromLong(7L)", codegen.formatUnionDefault("ReadingLevel", 1, "Long", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterKotlinCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "x"));
+  }
 }

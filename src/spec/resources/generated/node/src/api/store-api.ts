@@ -78,6 +78,9 @@ export interface StoreApiInterface {
   exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  exportOrdersSequenceStream(
+    streamOptions?: StreamOptions,
+  ): Promise<JsonLinesStream<Order>>;
   getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>;
   getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
@@ -418,11 +421,44 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       NO_AUTH,
       false,
       (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      false,
       streamOptions,
       undefined,
       "exportOrders",
       "exportOrders",
       "/store/orders/export",
+    );
+  }
+
+  /**
+   * Exports every order as a JSON text sequence
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @return JsonLinesStream<Order> the open stream; close it when you stop early
+   * @throws {ApiError} if fails to make API call
+   */
+  async exportOrdersSequenceStream(
+    streamOptions?: StreamOptions,
+  ): Promise<JsonLinesStream<Order>> {
+    const path = `/store/orders/sequence`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForJsonLines<Order>(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json-seq"],
+      "application/json",
+      NO_AUTH,
+      false,
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      true,
+      streamOptions,
+      undefined,
+      "exportOrdersSequence",
+      "exportOrdersSequence",
+      "/store/orders/sequence",
     );
   }
 

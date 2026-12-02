@@ -988,6 +988,14 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return null;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        /* A single matched branch is the bare variant, with no wrapper. */
+        return literal;
+    }
+
     /** The enum module's atom: the member name lower-cased, as a sibling enum default is. */
     @Override
     protected String formatEnumDefault(final String enumType, final String member) {

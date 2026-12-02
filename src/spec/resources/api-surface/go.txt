@@ -244,9 +244,11 @@ field petstore/pkg/models.Defaults.Enabled *bool `json:"enabled,omitempty"`
 field petstore/pkg/models.Defaults.Greeting *string `json:"greeting,omitempty"`
 field petstore/pkg/models.Defaults.Label *string `json:"label"`
 field petstore/pkg/models.Defaults.Limits *map[string]int32 `json:"limits,omitempty"`
+field petstore/pkg/models.Defaults.Measure *petstore/pkg/models.DefaultsMeasure `json:"measure,omitempty"`
 field petstore/pkg/models.Defaults.Mode *petstore/pkg/models.DefaultsModeEnum `json:"mode,omitempty"`
 field petstore/pkg/models.Defaults.Modes *[]petstore/pkg/models.DefaultsModesEnum `json:"modes,omitempty"`
 field petstore/pkg/models.Defaults.Ratio *float64 `json:"ratio,omitempty"`
+field petstore/pkg/models.Defaults.Readings *[]petstore/pkg/models.ReadingLevel `json:"readings,omitempty"`
 field petstore/pkg/models.Defaults.Retries *int32 `json:"retries,omitempty"`
 field petstore/pkg/models.Defaults.Scale *float32 `json:"scale,omitempty"`
 field petstore/pkg/models.Defaults.Since *cloud.google.com/go/civil.Date `json:"since,omitempty"`
@@ -672,6 +674,7 @@ func petstore/pkg/models.NewCircle(float64) *petstore/pkg/models.Circle
 func petstore/pkg/models.NewCircleShape(petstore/pkg/models.Circle) petstore/pkg/models.Shape
 func petstore/pkg/models.NewCounters() *petstore/pkg/models.Counters
 func petstore/pkg/models.NewDefaults() *petstore/pkg/models.Defaults
+func petstore/pkg/models.NewDefaultsMeasure(...any) petstore/pkg/models.DefaultsMeasure
 func petstore/pkg/models.NewDepartment(string) *petstore/pkg/models.Department
 func petstore/pkg/models.NewDryFood(float64) *petstore/pkg/models.DryFood
 func petstore/pkg/models.NewDryFoodPetFood(petstore/pkg/models.DryFood) petstore/pkg/models.PetFood
@@ -679,6 +682,7 @@ func petstore/pkg/models.NewEdgeCases() *petstore/pkg/models.EdgeCases
 func petstore/pkg/models.NewEmployee(string) *petstore/pkg/models.Employee
 func petstore/pkg/models.NewError() *petstore/pkg/models.Error
 func petstore/pkg/models.NewFreeform() *petstore/pkg/models.Freeform
+func petstore/pkg/models.NewInt64DefaultsMeasure(int64) petstore/pkg/models.DefaultsMeasure
 func petstore/pkg/models.NewInt64ReadingInlineLevel(int64) petstore/pkg/models.ReadingInlineLevel
 func petstore/pkg/models.NewInt64ReadingLevel(int64) petstore/pkg/models.ReadingLevel
 func petstore/pkg/models.NewLedger(int64) *petstore/pkg/models.Ledger
@@ -739,6 +743,7 @@ func petstore/pkg/models.NewSquareShape(petstore/pkg/models.Square) petstore/pkg
 func petstore/pkg/models.NewStateConflict() *petstore/pkg/models.StateConflict
 func petstore/pkg/models.NewStockItem(petstore/pkg/models.Priority) *petstore/pkg/models.StockItem
 func petstore/pkg/models.NewStrictTag() *petstore/pkg/models.StrictTag
+func petstore/pkg/models.NewStringDefaultsMeasure(string) petstore/pkg/models.DefaultsMeasure
 func petstore/pkg/models.NewStringMapReadingShape(map[string]string) petstore/pkg/models.ReadingShape
 func petstore/pkg/models.NewStringReadingInlineLevel(string) petstore/pkg/models.ReadingInlineLevel
 func petstore/pkg/models.NewStringReadingLevel(string) petstore/pkg/models.ReadingLevel
@@ -910,6 +915,7 @@ method (*petstore/pkg.StoreApi).CreateAccount(context.Context, petstore/pkg/mode
 method (*petstore/pkg.StoreApi).CreateAccountWithHTTPInfo(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method (*petstore/pkg.StoreApi).DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.StoreApi).DeleteOrderWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.StoreApi).ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).GetAuditTrail(context.Context, *petstore/pkg/options.GetAuditTrailOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method (*petstore/pkg.StoreApi).GetAuditTrailWithHTTPInfo(context.Context, *petstore/pkg/options.GetAuditTrailOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
@@ -1167,6 +1173,8 @@ method (*petstore/pkg/models.DateTime).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DateTime).UnmarshalText([]byte) error
 method (*petstore/pkg/models.Defaults).Equal(*petstore/pkg/models.Defaults) bool
 method (*petstore/pkg/models.Defaults).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DefaultsMeasure).Equal(*petstore/pkg/models.DefaultsMeasure) bool
+method (*petstore/pkg/models.DefaultsMeasure).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DefaultsModeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DefaultsModesEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Department).Equal(*petstore/pkg/models.Department) bool
@@ -1506,9 +1514,11 @@ method (petstore/pkg/models.Defaults).WithEnabled(bool) petstore/pkg/models.Defa
 method (petstore/pkg/models.Defaults).WithGreeting(string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithLabel(string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithLimits(map[string]int32) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithMeasure(petstore/pkg/models.DefaultsMeasure) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithMode(petstore/pkg/models.DefaultsModeEnum) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithModes([]petstore/pkg/models.DefaultsModesEnum) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithRatio(float64) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithReadings([]petstore/pkg/models.ReadingLevel) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithRetries(int32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithScale(float32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithSince(cloud.google.com/go/civil.Date) petstore/pkg/models.Defaults
@@ -1525,9 +1535,11 @@ method (petstore/pkg/models.Defaults).WithoutEnabled() petstore/pkg/models.Defau
 method (petstore/pkg/models.Defaults).WithoutGreeting() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutLabel() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutLimits() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutMeasure() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutMode() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutModes() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRatio() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutReadings() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRetries() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutScale() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutSince() petstore/pkg/models.Defaults
@@ -1536,6 +1548,13 @@ method (petstore/pkg/models.Defaults).WithoutSwatch() petstore/pkg/models.Defaul
 method (petstore/pkg/models.Defaults).WithoutSwatches() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutTags() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutWeight() petstore/pkg/models.Defaults
+method (petstore/pkg/models.DefaultsMeasure).ActualInstance() any
+method (petstore/pkg/models.DefaultsMeasure).AsInt64() (int64, bool)
+method (petstore/pkg/models.DefaultsMeasure).AsString() (string, bool)
+method (petstore/pkg/models.DefaultsMeasure).IsInt64() bool
+method (petstore/pkg/models.DefaultsMeasure).IsString() bool
+method (petstore/pkg/models.DefaultsMeasure).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DefaultsMeasure).MatchedInstances() []any
 method (petstore/pkg/models.DefaultsModeEnum).IsValid() bool
 method (petstore/pkg/models.DefaultsModeEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DefaultsModeEnum).String() string
@@ -2225,6 +2244,7 @@ method petstore/pkg.StoreApiInterface.CreateAccount(context.Context, petstore/pk
 method petstore/pkg.StoreApiInterface.CreateAccountWithHTTPInfo(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method petstore/pkg.StoreApiInterface.DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.DeleteOrderWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.StoreApiInterface.ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.GetAuditTrail(context.Context, *petstore/pkg/options.GetAuditTrailOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method petstore/pkg.StoreApiInterface.GetAuditTrailWithHTTPInfo(context.Context, *petstore/pkg/options.GetAuditTrailOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
@@ -2484,6 +2504,7 @@ type petstore/pkg/models.Color string
 type petstore/pkg/models.Counters struct
 type petstore/pkg/models.DateTime struct
 type petstore/pkg/models.Defaults struct
+type petstore/pkg/models.DefaultsMeasure struct
 type petstore/pkg/models.DefaultsModeEnum string
 type petstore/pkg/models.DefaultsModesEnum string
 type petstore/pkg/models.Department struct

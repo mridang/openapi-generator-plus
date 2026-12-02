@@ -24,18 +24,33 @@ import (
 // *NetworkTimeoutError. Close is idempotent, and closing the client cancels the
 // stream.
 //
+// A JSON text sequence (application/json-seq, RFC 7464, and +json-seq types) is
+// read by the same stream in record mode: a record starts with the RS byte 0x1E
+// at the start of a line and runs to the next record, so it may span lines. A
+// record with no content is skipped, a record that does not decode names its
+// 1-based record number and ends the stream, a final record without a line end
+// is accepted, and a body with no RS byte at all is an error naming record 1.
+//
 // String shows the status code and the number of lines read, never the headers,
 // the URL or the data.
 type JsonLinesStream[T any] struct {
-	source     *ApiStreamResponse
-	lines      *lineReader
-	decode     func(string) (T, error)
-	method     string
-	path       string
-	lineNumber atomic.Int64
-	done       bool
-	closed     atomic.Bool
+	source          *ApiStreamResponse
+	lines           *lineReader
+	decode          func(string) (T, error)
+	method          string
+	path            string
+	recordSeparated bool
+	lineNumber      atomic.Int64
+	recordNumber    atomic.Int64
+	record          string
+	hasRecord       bool
+	sawSeparator    bool
+	done            bool
+	closed          atomic.Bool
 }
+
+// jsonSeqRecordSeparator is the RS byte that opens each record of a JSON text sequence.
+const jsonSeqRecordSeparator = "\x1e"
 
 func newJsonLinesStream[T any](source *ApiStreamResponse, decode func(string) (T, error), maxLineBytes int, method, path string) *JsonLinesStream[T] {
 	return &JsonLinesStream[T]{
@@ -78,6 +93,9 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 	if s.done || s.closed.Load() {
 		return zero, false, nil
 	}
+	if s.recordSeparated {
+		return s.nextRecord()
+	}
 	for {
 		line, more, readErr := s.lines.readLine()
 		if readErr != nil {
@@ -107,6 +125,87 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 	}
 }
 
+// nextRecord reads records. A line that starts with RS opens a record and ends the
+// one before it, which is decoded (a record with no content is skipped); any other
+// line continues the open record with a newline in front of it.
+func (s *JsonLinesStream[T]) nextRecord() (item T, ok bool, err error) {
+	var zero T
+	for {
+		line, more, readErr := s.lines.readLine()
+		if readErr != nil {
+			s.done = true
+			if tooLong, isLong := isTooLong(readErr); isLong {
+				return zero, false, s.serializationFailure(fmt.Sprintf("record %d of the JSON sequence response is too long: %s", s.recordNumber.Load()+1, tooLong.message), tooLong)
+			}
+			if errors.Is(readErr, io.ErrClosedPipe) {
+				return zero, false, nil
+			}
+			return zero, false, readErr
+		}
+		if !more {
+			s.done = true
+			if !s.sawSeparator {
+				return zero, false, s.missingSeparator()
+			}
+			last, hasLast := s.record, s.hasRecord
+			s.record, s.hasRecord = "", false
+			if hasLast {
+				decoded, found, decodeErr := s.decodeRecord(last, s.recordNumber.Load())
+				if decodeErr != nil {
+					return zero, false, decodeErr
+				}
+				if found {
+					return decoded, true, nil
+				}
+			}
+			return zero, false, nil
+		}
+		if strings.HasPrefix(line, jsonSeqRecordSeparator) {
+			previous, hadPrevious := s.record, s.hasRecord
+			previousNumber := s.recordNumber.Load()
+			s.record, s.hasRecord = line[len(jsonSeqRecordSeparator):], true
+			s.recordNumber.Add(1)
+			s.sawSeparator = true
+			if hadPrevious {
+				decoded, found, decodeErr := s.decodeRecord(previous, previousNumber)
+				if decodeErr != nil {
+					return zero, false, decodeErr
+				}
+				if found {
+					return decoded, true, nil
+				}
+			}
+			continue
+		}
+		if !s.hasRecord {
+			if strings.TrimSpace(line) == "" {
+				continue
+			}
+			s.done = true
+			return zero, false, s.missingSeparator()
+		}
+		s.record += "\n" + line
+	}
+}
+
+// decodeRecord decodes one finished record; found is false for a record with no content.
+func (s *JsonLinesStream[T]) decodeRecord(text string, number int64) (decoded T, found bool, err error) {
+	var zero T
+	if strings.TrimSpace(text) == "" {
+		return zero, false, nil
+	}
+	value, decodeErr := s.decode(text)
+	if decodeErr != nil {
+		s.done = true
+		return zero, false, s.serializationFailure(fmt.Sprintf("record %d of the JSON sequence response does not decode: %s", number, decodeErr.Error()), decodeErr)
+	}
+	return value, true, nil
+}
+
+func (s *JsonLinesStream[T]) missingSeparator() error {
+	return s.serializationFailure("record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", nil)
+}
+
 func (s *JsonLinesStream[T]) serializationFailure(message string, cause error) error {
 	failure := newSerializationError(message, cause)
 	failure.AttachResponse(s.source.StatusCode, s.source.Headers, "", s.method, s.path)
@@ -125,7 +224,11 @@ func (s *JsonLinesStream[T]) Close() error {
 
 // String describes the stream by its status code and the lines read so far.
 func (s *JsonLinesStream[T]) String() string {
-	return fmt.Sprintf("JsonLinesStream{statusCode=%d, linesRead=%d}", s.source.StatusCode, s.lineNumber.Load())
+	read := s.lineNumber.Load()
+	if s.recordSeparated {
+		read = s.recordNumber.Load()
+	}
+	return fmt.Sprintf("JsonLinesStream{statusCode=%d, linesRead=%d}", s.source.StatusCode, read)
 }
 
 // GoString is String for the %#v verb, which would otherwise show the headers.

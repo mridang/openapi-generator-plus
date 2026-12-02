@@ -144,6 +144,11 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             terminator: {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
 {{/vendorExtensions.op.streamsSse}}
             streamOptions: $streamOptions,
+{{^vendorExtensions.op.streamsSse}}
+{{#vendorExtensions.op.streamRecordSeparated}}
+            recordSeparated: true,
+{{/vendorExtensions.op.streamRecordSeparated}}
+{{/vendorExtensions.op.streamsSse}}
         );
 
         return $stream;

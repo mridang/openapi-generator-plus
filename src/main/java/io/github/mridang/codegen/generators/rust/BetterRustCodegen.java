@@ -957,6 +957,19 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
+            return null;
+        }
+        /* The union holds one Option field per branch, named after the branch's type. */
+        return unionType + " { " + branchType.toLowerCase(java.util.Locale.ROOT) + ": Some("
+                + literal + "), ..Default::default() }";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "::" + member;
     }

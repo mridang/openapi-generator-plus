@@ -41,6 +41,7 @@ from ..errors import ApiException
 from .options.create_account_options import CreateAccountOptions
 from .options.delete_order_options import DeleteOrderOptions
 from .options.export_orders_options import ExportOrdersOptions
+from .options.export_orders_sequence_options import ExportOrdersSequenceOptions
 from .options.get_audit_trail_options import GetAuditTrailOptions
 from .options.get_by_swatch_options import GetBySwatchOptions
 from .options.get_defaults_options import GetDefaultsOptions
@@ -135,6 +136,14 @@ class StoreApiProtocol(Protocol):
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """The ``export_orders_stream`` operation: its JSON Lines items as a stream."""
+        ...
+
+    async def export_orders_sequence_stream(
+        self,
+        options: Optional[ExportOrdersSequenceOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> JsonLinesStream[Order]:
+        """The ``export_orders_sequence_stream`` operation: its JSON Lines items as a stream."""
         ...
 
     async def get_audit_trail(
@@ -715,6 +724,39 @@ class StoreApi(BaseApi):
             url_template="/store/orders/export",
             request_options=options,
             item_type="Order",
+            stream_options=stream_options,
+        )
+
+    async def export_orders_sequence_stream(
+        self,
+        options: Optional[ExportOrdersSequenceOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> JsonLinesStream[Order]:
+        """Exports every order as a JSON text sequence
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
+        :return: JsonLinesStream[Order]
+        :raises ApiException: if the first request fails
+        """
+        path = "/store/orders/sequence"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_json_lines(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json-seq"],
+            "application/json",
+            NO_AUTH,
+            operation_name="export_orders_sequence",
+            operation_id="exportOrdersSequence",
+            url_template="/store/orders/sequence",
+            request_options=options,
+            item_type="Order",
+            record_separated=True,
             stream_options=stream_options,
         )
 

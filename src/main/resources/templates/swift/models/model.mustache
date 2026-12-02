@@ -902,7 +902,17 @@ public struct {{classname}}: Codable, @unchecked Sendable {
         guard !values.isEmpty else { return nil }
         self._values = values
     }
+
+    /// The non-failable form of `init?(_:)` for a value that is known to hold one variant (D235).
+    private init(unchecked values: [Any]) {
+        self._values = values
+    }
 {{#composedSchemas.anyOf}}
+
+    /// Wraps a `{{{dataType}}}` as this anyOf, without the failable initialiser: a single variant is never empty.
+    public static func from{{vendorExtensions.variantName}}(_ value: {{{dataType}}}) -> {{classname}} {
+        return {{classname}}(unchecked: [value])
+    }
 
     /// Whether any retained variant is a `{{{dataType}}}`.
     public var is{{vendorExtensions.variantName}}: Bool {

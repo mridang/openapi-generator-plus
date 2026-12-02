@@ -913,6 +913,19 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
+            return null;
+        }
+        final String typed = "Long".equals(branchType) && literal.matches("-?[0-9]+")
+                ? literal + "L" : literal;
+        return unionType + ".from" + branchType + "(" + typed + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String formatEnumDefault(final String enumType, final String member) {
         return enumType + "." + member;
     }

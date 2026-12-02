@@ -22,8 +22,17 @@ defmodule PetstoreClient.JsonLinesStream do
   `close/1` is idempotent and aborts the connection; call it when you stop without enumerating
   the stream to its end. Enumerating to the end, or stopping early, closes it.
 
+  With `record_separated` the same module reads a JSON text sequence (RFC 7464,
+  `application/json-seq` and `+json-seq` types): a record starts with the RS byte 0x1E at the start
+  of a line and runs to the next record, so it may span lines. A record with no content is skipped,
+  a record that does not decode names its 1-based record number and ends the stream, a final record
+  without a line end is decoded, and a body with no RS byte at all is a serialization error that
+  names record 1.
+
   `inspect/1` shows the status code and the items delivered, never the data.
   """
+
+  @rs 0x1E
 
   alias PetstoreClient.ByteStream
   alias PetstoreClient.Errors.SerializationError
@@ -35,10 +44,11 @@ defmodule PetstoreClient.JsonLinesStream do
           source: ByteStream.t(),
           decoder: (String.t() -> term()) | nil,
           max_bytes: pos_integer(),
+          record_separated: boolean(),
           counters: :atomics.atomics_ref()
         }
 
-  defstruct [:status_code, :headers, :source, :decoder, :max_bytes, :counters]
+  defstruct [:status_code, :headers, :source, :decoder, :max_bytes, :record_separated, :counters]
 
   @doc """
   Opens a JSON Lines stream; a failure of the request is returned.
@@ -56,7 +66,8 @@ defmodule PetstoreClient.JsonLinesStream do
          from_source(
            source,
            Keyword.get(settings, :decoder),
-           Keyword.get(opts, :max_event_bytes) || 1_048_576
+           Keyword.get(opts, :max_event_bytes) || 1_048_576,
+           Keyword.get(settings, :record_separated, false)
          )}
 
       {:error, _exception} = error ->
@@ -65,14 +76,15 @@ defmodule PetstoreClient.JsonLinesStream do
   end
 
   @doc "A stream over an open `ByteStream`."
-  @spec from_source(ByteStream.t(), (String.t() -> term()) | nil, pos_integer()) :: t()
-  def from_source(%ByteStream{} = source, decoder, max_bytes) do
+  @spec from_source(ByteStream.t(), (String.t() -> term()) | nil, pos_integer(), boolean()) :: t()
+  def from_source(%ByteStream{} = source, decoder, max_bytes, record_separated \\ false) do
     %__MODULE__{
       status_code: source.status_code,
       headers: source.headers,
       source: source,
       decoder: decoder,
       max_bytes: max_bytes,
+      record_separated: record_separated,
       counters: :atomics.new(1, signed: false)
     }
   end
@@ -96,7 +108,11 @@ defmodule PetstoreClient.JsonLinesStream do
       lines: EventStream.new_lines(stream.max_bytes),
       line_no: 0,
       queue: [],
-      eof: false
+      eof: false,
+      record_separated: stream.record_separated,
+      record: nil,
+      record_no: 0,
+      saw_rs: false
     }
   end
 
@@ -109,7 +125,8 @@ defmodule PetstoreClient.JsonLinesStream do
       next(state, stream)
     else
       :atomics.add(stream.counters, 1, 1)
-      {[decode(line, number, stream.decoder)], state}
+      unit = if stream.record_separated, do: "Record", else: "Line"
+      {[decode(line, number, stream.decoder, unit)], state}
     end
   end
 
@@ -123,9 +140,13 @@ defmodule PetstoreClient.JsonLinesStream do
 
       _finished ->
         last = EventStream.rest(state.lines)
-        next(enqueue(%{state | eof: true}, if(last, do: [last], else: [])), stream)
+        state = enqueue(%{state | eof: true}, if(last, do: [last], else: []))
+        next(if(stream.record_separated, do: close_records(state), else: state), stream)
     end
   end
+
+  defp enqueue(%{record_separated: true} = state, lines),
+    do: Enum.reduce(lines, state, &fold_record/2)
 
   defp enqueue(state, lines) do
     {numbered, line_no} =
@@ -134,15 +155,54 @@ defmodule PetstoreClient.JsonLinesStream do
     %{state | queue: state.queue ++ numbered, line_no: line_no}
   end
 
-  defp decode(line, _number, nil), do: line
+  # A line that starts with RS opens a record and ends the one before it; any other line continues
+  # the open record with a newline in front of it. Each finished record is queued as {number, text}.
+  defp fold_record({:error, _exception} = error, state),
+    do: %{state | queue: state.queue ++ [{state.record_no, error}]}
 
-  defp decode(line, number, decoder) do
+  defp fold_record(<<@rs, rest::binary>>, state) do
+    state = close_record(state)
+    number = state.record_no + 1
+    %{state | record: {number, rest}, record_no: number, saw_rs: true}
+  end
+
+  defp fold_record(line, %{record: nil} = state) do
+    if String.trim(line) == "", do: state, else: missing_separator(state)
+  end
+
+  defp fold_record(line, %{record: {number, text}} = state),
+    do: %{state | record: {number, text <> "\n" <> line}}
+
+  defp close_record(%{record: nil} = state), do: state
+
+  defp close_record(%{record: {number, text}} = state),
+    do: %{state | record: nil, queue: state.queue ++ [{number, text}]}
+
+  # At the end of the body the open record is finished, and a body that had no RS byte is an error.
+  defp close_records(state) do
+    state = close_record(state)
+    if state.saw_rs, do: state, else: missing_separator(state)
+  end
+
+  defp missing_separator(state) do
+    error =
+      %SerializationError{
+        message:
+          "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)"
+      }
+
+    %{state | queue: state.queue ++ [{1, {:error, error}}], saw_rs: true}
+  end
+
+  defp decode(line, _number, nil, _unit), do: line
+
+  defp decode(line, number, decoder, unit) do
     decoder.(line)
   rescue
     error in [SerializationError] ->
       reraise %{
                 error
-                | message: "Line #{number} of the stream does not decode: #{error.message}"
+                | message: "#{unit} #{number} of the stream does not decode: #{error.message}"
               },
               __STACKTRACE__
   end

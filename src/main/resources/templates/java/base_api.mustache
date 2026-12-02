@@ -579,6 +579,8 @@ public abstract class BaseApi {
      *                        {@code null} (or empty) for none
      * @param itemType        the type of each line, or {@code null} to hand each line over as a string
      * @param streamOptions   the stream settings, or {@code null}
+     * @param recordSeparated {@code true} when the body is a JSON text sequence (RFC 7464) rather
+     *                        than JSON Lines
      * @return the open stream of items
      * @throws ApiException if the API call fails
      */
@@ -599,7 +601,8 @@ public abstract class BaseApi {
             String urlTemplate,
             @Nullable String rawQuery,
             @Nullable Type itemType,
-            @Nullable StreamOptions streamOptions) {
+            @Nullable StreamOptions streamOptions,
+            boolean recordSeparated) {
         StreamOptions options = streamOptions == null ? new StreamOptions() : streamOptions;
         ByteStream stream =
                 java.util.Objects.requireNonNull(
@@ -615,7 +618,7 @@ public abstract class BaseApi {
                         : line -> objectSerializer.<T>deserialize(line, itemType);
         Integer limit = options.getMaxEventBytes();
         return new JsonLinesStream<>(
-                stream, decoder, limit != null ? limit : 1024 * 1024, method, path);
+                stream, decoder, limit != null ? limit : 1024 * 1024, method, path, recordSeparated);
     }
 
     /**
