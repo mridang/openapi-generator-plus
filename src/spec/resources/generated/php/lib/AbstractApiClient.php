@@ -275,7 +275,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                in the ResponseHeaders the caller receives: getFirstHeader() returns the
                first and getHeader() returns every one. Nothing is joined. */
             $responseHeaders = new ResponseHeaders($response->headers);
-            $contentEncoding = $response->headers['content-encoding'][0] ?? '';
+            $contentEncoding = $response->headers->getFirstHeader('content-encoding') ?? '';
             $limit = $this->maxResponseBytes();
             try {
                 $decoded = $limit === null
@@ -304,7 +304,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                  * that body is no longer encoded or the wire length. */
                 $responseHeaders = $responseHeaders->without('content-encoding', 'content-length');
             }
-            $contentType = $response->headers['content-type'][0] ?? '';
+            $contentType = $response->headers->getFirstHeader('content-type') ?? '';
             if (!$this->isTextContentType($contentType)) {
                 $responseBody = base64_encode($responseBody);
             } else {
@@ -505,7 +505,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 $currentBody = $body;
                 $currentHeaders = $mergedHeaders;
                 while ($hops < $maxRedirects && self::isRedirectStatus($response->statusCode)) {
-                    $location = ($response->headers['location'] ?? [null])[0];
+                    $location = $response->headers->getFirstHeader('location');
                     if ($location === null) {
                         break;
                     }
@@ -637,8 +637,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 if (
                     $hops >= $maxRedirects
                     && self::isRedirectStatus($response->statusCode)
-                    && isset($response->headers['location'][0])
-                    && self::resolveUrl($url, $response->headers['location'][0]) !== null
+                    && ($response->headers->getFirstHeader('location') !== null)
+                    && self::resolveUrl($url, $response->headers->getFirstHeader('location')) !== null
                 ) {
                     throw new ApiException(
                         $response->statusCode,
@@ -846,13 +846,13 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     private function wrapStream(string $method, string $url, RawStreamResponse $raw): ByteStream
     {
         $headers = new ResponseHeaders($raw->headers);
-        $encoding = strtolower(trim($raw->headers['content-encoding'][0] ?? ''));
+        $encoding = strtolower(trim($raw->headers->getFirstHeader('content-encoding') ?? ''));
         $identity = $encoding === '' || $encoding === 'identity';
         $status = $raw->statusCode;
         $hasBody = strtoupper($method) !== 'HEAD' && $status !== 204 && $status !== 304 && $status >= 200;
         $declared = null;
         if ($hasBody && $identity) {
-            $length = trim($raw->headers['content-length'][0] ?? '');
+            $length = trim($raw->headers->getFirstHeader('content-length') ?? '');
             if ($length !== '' && ctype_digit($length) && strlen($length) < 18) {
                 $declared = (int) $length;
             }
@@ -1038,7 +1038,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $delay = $response === null
                 ? null
-                : $this->retryAfterSeconds($response->headers['retry-after'] ?? null, $this->clock->now()->getTimestamp());
+                : $this->retryAfterSeconds($response->headers->getFirstHeader('retry-after') ?? null, $this->clock->now()->getTimestamp());
             $delay ??= $this->backoffSeconds($attempt, $this->jitter());
             if ($budgetEnd !== null && $this->monotonic() + $delay >= $budgetEnd) {
                 break;

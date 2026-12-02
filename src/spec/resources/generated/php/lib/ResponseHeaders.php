@@ -28,7 +28,7 @@ final readonly class ResponseHeaders
     private array $lines;
 
     /**
-     * @param array<string, string|list<string>> $headers each header name to one line, or to the list of its lines
+     * @param array<string, string|array<string>> $headers each header name to one line, or to the list of its lines
      */
     public function __construct(array $headers = [])
     {
