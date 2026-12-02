@@ -14,7 +14,7 @@ module {{moduleName}}
     def initialize(headers = nil)
       lines = {} #: Hash[String, Array[String]]
       (headers || {}).each do |name, value|
-        (lines[name.to_s.downcase] ||= []).concat(Array(value).map { |line| line.to_s })
+        (lines[name.to_s.downcase] ||= []).concat(Array(value).map { |line| String(line) })
       end
       @lines = lines.transform_values(&:freeze).freeze
       freeze

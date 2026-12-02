@@ -50,7 +50,7 @@ module Petstore::Client
         # @raise [Petstore::Client::Errors::SerializationError] when a header value
         #   does not parse as its declared type
         def self.from_headers(headers)
-          headers = ::Petstore::Client::ResponseHeaders.wrap(headers)
+          headers = ::Petstore::Client::ResponseHeaders.wrap(headers) || ::Petstore::Client::ResponseHeaders.new
           new(
             x_revision: headers.get('X-Revision')&.then { |value| parse_value('X-Revision', 'integer', 'integer', value) },
             x_labels: headers.get('X-Labels')&.split(',')&.map { |item| parse_value('X-Labels', 'string', 'string', item.strip) },

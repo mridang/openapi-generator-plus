@@ -42,7 +42,7 @@ module {{moduleName}}
         # @raise [{{moduleName}}::Errors::SerializationError] when a header value
         #   does not parse as its declared type
         def self.from_headers(headers)
-          headers = ::{{moduleName}}::ResponseHeaders.wrap(headers)
+          headers = ::{{moduleName}}::ResponseHeaders.wrap(headers) || ::{{moduleName}}::ResponseHeaders.new
           new(
 {{#headers}}
 {{#isArray}}

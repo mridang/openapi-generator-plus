@@ -584,7 +584,7 @@ module {{moduleName}}
           current_body = serialized_body
           current_headers = merged.dup
           while hops < max_redirects && redirect_status?(response.status)
-            location = ResponseHeaders.wrap(response.headers).get('location')
+            location = (ResponseHeaders.wrap(response.headers) || ResponseHeaders.new).get('location')
             break if location.nil? || location.empty?
 
             next_url = resolve_url(url, location)
@@ -690,7 +690,7 @@ module {{moduleName}}
           # matching the other SDKs. A 3xx with no usable Location breaks out of
           # the loop early and is a legitimate terminal response, so the budget
           # check is gated on the hop count.
-          if hops >= max_redirects && redirect_status?(response.status) && !ResponseHeaders.wrap(response.headers).get('location').to_s.empty?
+          if hops >= max_redirects && redirect_status?(response.status) && !(ResponseHeaders.wrap(response.headers) || ResponseHeaders.new).get('location').to_s.empty?
             raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})")
           end
         end

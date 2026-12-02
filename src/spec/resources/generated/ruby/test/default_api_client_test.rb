@@ -1279,7 +1279,7 @@ describe Petstore::Client::DefaultApiClient do
       _(links[0]).must_include('rel="next"')
       _(links[1]).must_include('rel="prev"')
       cookies = response.headers.get_fields('set-cookie')
-      _(cookies.index { |line| line.start_with?('a=1') }).must_be :<, (cookies.index { |line| line.start_with?('b=2') })
+      _(cookies.index { |line| line.start_with?('a=1') }).must_be :<, cookies.index { |line| line.start_with?('b=2') }
     end
 
     # bhv: transport022
