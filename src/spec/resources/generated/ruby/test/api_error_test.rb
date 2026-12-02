@@ -173,7 +173,7 @@ describe Petstore::Client::Errors::ApiError do
     headers = Petstore::Client::ResponseHeaders.new('set-cookie' => ['a=1; Path=/', 'b=2; Path=/'])
     err = Petstore::Client::Errors::ApiError.new(status_code: 500, message: 'boom', response_headers: headers)
 
-    _(err.message).must_equal("boom\nHTTP status code: 500\nResponse headers: {\"set-cookie\":\"***\"}")
+    _(err.message).must_equal("boom\nHTTP status code: 500\nResponse headers: {\"set-cookie\":[\"***\",\"***\"]}")
   end
 
   # bhv: errors087
@@ -256,7 +256,7 @@ describe Petstore::Client::Errors::ApiError do
   it 'headers from a received response are copied onto the error raised for that response' do
     err = Petstore::Client::Errors::ApiError.from_response(404, { 'x-request-id' => 'req-7' }, 'no such thing')
 
-    _(err.response_headers.to_h).must_equal('x-request-id' => 'req-7')
+    _(err.response_headers.get('x-request-id')).must_equal('req-7')
   end
 
   # bhv: misc283

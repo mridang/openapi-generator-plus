@@ -585,7 +585,7 @@ module Petstore::Client
           current_body = serialized_body
           current_headers = merged.dup
           while hops < max_redirects && redirect_status?(response.status)
-            location = response.headers['location']
+            location = response.headers.get('location')
             break if location.nil? || location.empty?
 
             next_url = resolve_url(url, location)
@@ -687,7 +687,7 @@ module Petstore::Client
           # matching the other SDKs. A 3xx with no usable Location breaks out of
           # the loop early and is a legitimate terminal response, so the budget
           # check is gated on the hop count.
-          raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})") if hops >= max_redirects && redirect_status?(response.status) && !response.headers['location'].to_s.empty?
+          raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})") if hops >= max_redirects && redirect_status?(response.status) && !response.headers.get('location').to_s.empty?
         end
       rescue Faraday::TimeoutError, Faraday::ConnectionFailed, Faraday::SSLError => e
         raise network_error_class(e).new(message: redact_url_text(e.message))
@@ -807,10 +807,10 @@ module Petstore::Client
     # The wait a +Retry-After+ header asks for (delta-seconds or an HTTP date),
     # capped, or +nil+ when there is none or it cannot be read.
     def retry_after(headers)
-      pair = headers.find { |name, _value| name.to_s.casecmp?('retry-after') }
-      return nil unless pair
+      value = headers.get('retry-after')
+      return nil if value.nil?
 
-      text = pair.last.to_s.strip
+      text = value.to_s.strip
       seconds = if text.match?(/\A\d+(?:\.\d+)?\z/)
                   text.to_f
                 else
