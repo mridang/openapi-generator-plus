@@ -102,7 +102,7 @@ test('escapes control characters in the rendered body', function (): void {
 
     expect($text)->toContain('"x-request-id":"abc"');
     expect($text)->toContain('"set-cookie":"***"');
-    expect($text)->toContain('"X-Api-Key":"***"');
+    expect($text)->toContain('"x-api-key":"***"');
     expect($text)->toContain('"authorization":"***"');
     expect($text)->not->toContain('Bearer t');
     expect($text)->toContain(str_repeat('a', 1024) . '... (17 more bytes)');
@@ -369,7 +369,7 @@ test('the error factory of an operation is chosen by exact status then range the
 })->group('errors203');
 
 test('a body that does not match its declared error schema keeps the raw body and a cause', function (): void {
-    $ex = \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(400, [], '[1, 2', 'GET', '/x');
+    $ex = \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(400, new ResponseHeaders([]), '[1, 2', 'GET', '/x');
 
     expect($ex::class)->toBe(ApiException::fromResponse(400, new ResponseHeaders([]), '[1, 2', 'GET', '/x')::class);
     expect($ex->getResponseBody())->toBe('[1, 2');

@@ -102,7 +102,7 @@ test('returns response headers', function (): void {
 
     $response = $client->sendRequest('GET', 'http://example.com/echo', [], null);
 
-    expect($response->headers)->toHaveKey('x-test-header');
+    expect($response->headers->lines())->toHaveKey('x-test-header');
     expect($response->headers->getFirstHeader('x-test-header'))->toBe('test-value');
 })->group('transport051');
 
@@ -4444,7 +4444,7 @@ test('a binary stream call delivers the bytes in order and returns before the bo
 
     $psr = inlinePsr18Client('payload', ['X-Mixed-Case' => 'kept'])
         ->sendStreaming('GET', 'http://example.com/items/blob', [], null);
-    expect($psr->headers)->toHaveKey('x-mixed-case');
+    expect($psr->headers->lines())->toHaveKey('x-mixed-case');
     expect($psr->read(3))->toBe('pay');
     expect($psr->readAll())->toBe('load');
 })->group('streaming001');
