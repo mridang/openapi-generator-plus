@@ -8,7 +8,6 @@
 
 package com.example.petstore;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -35,16 +34,15 @@ public record ApiHttpResponse(int statusCode, String body, ResponseHeaders heade
   }
 
   /**
-   * The headers of one response. Every repeated line is kept, in the order received, under its
-   * lower-cased name. {@link #get(String)} joins the lines of a name with {@code ", "}, except
-   * {@code Set-Cookie}, whose value is its first line alone, because a cookie's {@code Expires}
-   * attribute holds a comma. {@link #all(String)} returns every line, so no cookie is lost.
+   * The headers of one response. Every repeated line is kept as its own value, in the order
+   * received, under its lower-cased name, and nothing is joined: a cookie's {@code Expires}
+   * attribute holds a comma. {@link #firstValue(String)} returns the first value and {@link
+   * #allValues(String)} returns every value.
    *
    * <p>The container is immutable.
    */
-  public static final class ResponseHeaders implements Serializable {
-    @java.io.Serial private static final long serialVersionUID = 1L;
-
+  public static final class ResponseHeaders {
+    /** The values of each lower-cased name, in the order received. */
     private final Map<String, List<String>> lines;
 
     private ResponseHeaders(Map<String, List<String>> lines) {
