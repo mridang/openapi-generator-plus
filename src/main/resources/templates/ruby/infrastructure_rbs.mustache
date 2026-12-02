@@ -176,8 +176,7 @@
   # Frozen after construction.
   class ResponseHeaders
     def initialize: (?(Hash[untyped, untyped]?)) -> void
-    def self.wrap: (ResponseHeaders | Hash[untyped, untyped]) -> ResponseHeaders
-                 | (nil) -> nil
+    def self.wrap: (ResponseHeaders | Hash[untyped, untyped] | nil) -> ResponseHeaders?
     def get: (String) -> String?
     def get_fields: (String) -> Array[String]
     def to_h: () -> Hash[String, Array[String]]

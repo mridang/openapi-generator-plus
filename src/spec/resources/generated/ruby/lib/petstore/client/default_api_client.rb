@@ -585,7 +585,7 @@ module Petstore::Client
           current_body = serialized_body
           current_headers = merged.dup
           while hops < max_redirects && redirect_status?(response.status)
-            location = response.headers.get('location')
+            location = ResponseHeaders.wrap(response.headers).get('location')
             break if location.nil? || location.empty?
 
             next_url = resolve_url(url, location)
@@ -687,7 +687,7 @@ module Petstore::Client
           # matching the other SDKs. A 3xx with no usable Location breaks out of
           # the loop early and is a legitimate terminal response, so the budget
           # check is gated on the hop count.
-          raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})") if hops >= max_redirects && redirect_status?(response.status) && !response.headers.get('location').to_s.empty?
+          raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})") if hops >= max_redirects && redirect_status?(response.status) && !ResponseHeaders.wrap(response.headers).get('location').to_s.empty?
         end
       rescue Faraday::TimeoutError, Faraday::ConnectionFailed, Faraday::SSLError => e
         raise network_error_class(e).new(message: redact_url_text(e.message))
@@ -791,7 +791,7 @@ module Petstore::Client
     # header of +response+ when it carries a usable one, else an exponential
     # backoff with jitter.
     def retry_delay(attempt, response)
-      asked = response && retry_after(response.headers)
+      asked = response && retry_after(ResponseHeaders.wrap(response.headers))
       return asked if asked
 
       backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f

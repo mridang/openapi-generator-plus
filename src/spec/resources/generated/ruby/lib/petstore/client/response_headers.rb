@@ -16,10 +16,10 @@ module Petstore::Client
   class ResponseHeaders
     # @param headers [Hash{String => String, Array<String>}, nil] each header
     #   name to one line, or to the list of its lines
-    def initialize(headers = {})
-      lines = {}
+    def initialize(headers = nil)
+      lines = {} #: Hash[String, Array[String]]
       (headers || {}).each do |name, value|
-        (lines[name.to_s.downcase] ||= []).concat(Array(value).map(&:to_s))
+        (lines[name.to_s.downcase] ||= []).concat(Array(value).map { |line| line.to_s })
       end
       @lines = lines.transform_values(&:freeze).freeze
       freeze
@@ -40,7 +40,7 @@ module Petstore::Client
     # @param name [String] the header name, in any case
     # @return [String, nil] the first value, or nil when the response did not carry the header
     def get(name)
-      @lines.fetch(name.to_s.downcase, []).first
+      @lines.fetch(name.to_s.downcase, [] #: Array[String]).first
     end
 
     # Every value of a header in the order the server sent them, Set-Cookie
@@ -49,7 +49,7 @@ module Petstore::Client
     # @param name [String] the header name, in any case
     # @return [Array<String>] the values, empty when the response did not carry the header
     def get_fields(name)
-      @lines.fetch(name.to_s.downcase, []).dup
+      @lines.fetch(name.to_s.downcase, [] #: Array[String]).dup
     end
 
     # Every header with each of its values, keyed by its lower-cased name.
@@ -72,7 +72,7 @@ module Petstore::Client
     # @return [ResponseHeaders]
     def without(*names)
       drop = names.map { |name| name.to_s.downcase }
-      self.class.new(@lines.reject { |name, _| drop.include?(name) })
+      self.class.new(@lines.except(*drop))
     end
   end
 end
