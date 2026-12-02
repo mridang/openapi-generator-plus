@@ -3384,7 +3384,14 @@ class BaseApiTest {
         @Tag("errors029")
         @DisplayName("get Typed Error Body deserializes the raw body into the requested type")
         fun deserializesRawBody() {
-            val ex = BadRequestException("boom", emptyMap(), "{\"id\":42,\"name\":\"Dogs\"}", null)
+            val ex =
+                BadRequestException(
+                    "boom",
+                    com.example.petstore.ResponseHeaders
+                        .of(emptyMap()),
+                    "{\"id\":42,\"name\":\"Dogs\"}",
+                    null,
+                )
             val typed = ex.getTypedErrorBody<com.example.petstore.models.Category>()
             assertNotNull(typed)
             assertEquals(42L, typed!!.id)
@@ -3395,7 +3402,14 @@ class BaseApiTest {
         @Tag("errors015")
         @DisplayName("get Typed Error Body returns null when there is no response body")
         fun returnsNullWhenThereIsNoResponseBody() {
-            val ex = BadRequestException("boom", emptyMap(), "", null)
+            val ex =
+                BadRequestException(
+                    "boom",
+                    com.example.petstore.ResponseHeaders
+                        .of(emptyMap()),
+                    "",
+                    null,
+                )
             assertNull(ex.getTypedErrorBody<com.example.petstore.models.Category>())
         }
     }
@@ -3619,7 +3633,16 @@ class BaseApiTest {
             clock.advance(elapsed)
             failure?.let { throw it }
             super.sendRequest(method, url, headers, body, noRedirect)
-            return ApiHttpResponse(200, "{}", mapOf("Content-Type" to "application/json", "X-Reply" to "yes"))
+            return ApiHttpResponse(
+                200,
+                "{}",
+                com.example.petstore.ResponseHeaders.of(
+                    mapOf(
+                        "Content-Type" to listOf("application/json"),
+                        "X-Reply" to listOf("yes"),
+                    ),
+                ),
+            )
         }
     }
 
