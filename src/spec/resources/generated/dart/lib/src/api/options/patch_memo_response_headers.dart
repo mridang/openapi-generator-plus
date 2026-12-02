@@ -39,7 +39,7 @@ class PatchMemoResponseHeaders {
           'X-Revision',
           (value) => _integer('X-Revision', value),
         ),
-        xLabels: _read(headers, 'X-Labels', _split),
+        xLabels: _readItems(headers, 'X-Labels', (item) => item),
         xArchived: _read(
           headers,
           'X-Archived',
@@ -59,13 +59,27 @@ class PatchMemoResponseHeaders {
     String name,
     T Function(String value) parse,
   ) {
-    final value = headers.get(name);
+    final value = headers.value(name);
     return value == null ? null : parse(value);
   }
 
-  /// The items of a list header: the value split on commas, each item trimmed.
-  static List<String> _split(String value) =>
-      value.split(',').map((item) => item.trim()).toList();
+  /// The items of a list header: every value of the header split on commas, each
+  /// item trimmed, or null when the response did not carry it. A value is never
+  /// joined with another before it is split.
+  static List<T>? _readItems<T>(
+    ResponseHeaders headers,
+    String name,
+    T Function(String item) parse,
+  ) {
+    final lines = headers.values(name);
+    if (lines.isEmpty) {
+      return null;
+    }
+    return [
+      for (final line in lines)
+        for (final item in line.split(',')) parse(item.trim()),
+    ];
+  }
 
   /// [value] read as a base-10 integer with an optional sign; [kind] names the
   /// declared type in the error.

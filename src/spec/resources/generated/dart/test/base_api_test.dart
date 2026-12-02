@@ -1363,7 +1363,7 @@ void main() {
           expect(result.statusCode, equals(200));
           expect(result.data, isNotNull);
           expect(result.rawBody, contains('Fido'));
-          expect(result.headers.get('x-test-header'), equals('present'));
+          expect(result.headers.value('x-test-header'), equals('present'));
         } finally {
           await server.close();
         }
@@ -7497,7 +7497,7 @@ void main() {
             isA<SerializationException>()
                 .having((e) => e.statusCode, 'statusCode', 200)
                 .having(
-                  (e) => e.responseHeaders?.get('content-type'),
+                  (e) => e.responseHeaders?.value('content-type'),
                   'content-type',
                   'application/json',
                 )
@@ -8877,8 +8877,8 @@ void main() {
             equals(['p0-0', 'p0-1']),
           );
           expect(pages[0].result.statusCode, equals(200));
-          expect(pages[0].result.headers.get('x-page'), equals('0'));
-          expect(pages[1].result.headers.get('x-page'), equals('1'));
+          expect(pages[0].result.headers.value('x-page'), equals('0'));
+          expect(pages[1].result.headers.value('x-page'), equals('1'));
           expect(pages[0].result.data, isA<PetCatalogPage>());
           expect(pages[0].nextCursor, equals('c1'));
           expect(pages[1].nextCursor, isNull);
@@ -10043,7 +10043,7 @@ void main() {
 
         final outcome = hook.outcomes.single;
         expect(outcome.statusCode, equals(200));
-        expect(outcome.headers?.get('x-request-id'), equals('abc'));
+        expect(outcome.headers?.value('x-request-id'), equals('abc'));
         expect(outcome.error, isNull);
       },
     );
@@ -10070,7 +10070,7 @@ void main() {
         expect(thrown, isA<NotFoundException>());
         final outcome = hook.outcomes.single;
         expect(outcome.statusCode, equals(404));
-        expect(outcome.headers?.get('x-request-id'), equals('abc'));
+        expect(outcome.headers?.value('x-request-id'), equals('abc'));
         expect(identical(outcome.error, thrown), isTrue);
       },
     );
@@ -10191,7 +10191,7 @@ void main() {
         final outcome = hook.outcomes.single;
         expect(outcome.statusCode, equals(200));
         expect(
-          outcome.headers?.get('content-type'),
+          outcome.headers?.value('content-type'),
           equals('application/json'),
         );
         expect(identical(outcome.error, thrown), isTrue);

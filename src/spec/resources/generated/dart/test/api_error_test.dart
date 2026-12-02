@@ -30,7 +30,7 @@ void main() {
         expect(err.message, equals('not found'));
         expect(err.responseBody, equals('{"id":7,"name":"missing"}'));
         expect(
-          err.responseHeaders?.get('content-type'),
+          err.responseHeaders?.value('content-type'),
           equals('application/json'),
         );
         expect(err.errorBody, isNull);
@@ -547,7 +547,7 @@ void main() {
 
           expect(err.runtimeType, equals(expected));
           expect(err.statusCode, equals(status));
-          expect(err.responseHeaders?.get('x-request-id'), equals('abc'));
+          expect(err.responseHeaders?.value('x-request-id'), equals('abc'));
           expect(err.responseBody, equals('{"code":7}'));
           expect(err.errorBody, equals({'code': 7}));
         });
@@ -1584,7 +1584,7 @@ void main() {
         '{}',
       );
 
-      expect(err.responseHeaders?.get('retry-after'), equals('5'));
+      expect(err.responseHeaders?.value('retry-after'), equals('5'));
     },
   );
 

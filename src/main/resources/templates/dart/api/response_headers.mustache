@@ -42,16 +42,14 @@ class {{className}} {
 {{^isSetCookie}}
 {{#isArray}}
 {{#hasParser}}
-        {{varName}}: _read(
+        {{varName}}: _readItems(
           headers,
           '{{#lambda.dartString}}{{wireName}}{{/lambda.dartString}}',
-          (value) => _split(value)
-              .map((item) => {{parser}}('{{#lambda.dartString}}{{wireName}}{{/lambda.dartString}}', item{{#isLong}}, 'long'{{/isLong}}))
-              .toList(),
+          (item) => {{parser}}('{{#lambda.dartString}}{{wireName}}{{/lambda.dartString}}', item{{#isLong}}, 'long'{{/isLong}}),
         ),
 {{/hasParser}}
 {{^hasParser}}
-        {{varName}}: _read(headers, '{{#lambda.dartString}}{{wireName}}{{/lambda.dartString}}', _split),
+        {{varName}}: _readItems(headers, '{{#lambda.dartString}}{{wireName}}{{/lambda.dartString}}', (item) => item),
 {{/hasParser}}
 {{/isArray}}
 {{^isArray}}
@@ -77,7 +75,7 @@ class {{className}} {
     String name,
     T Function(String value) parse,
   ) {
-    final value = headers.get(name);
+    final value = headers.value(name);
     return value == null ? null : parse(value);
   }
 {{#usesSetCookie}}
@@ -85,15 +83,29 @@ class {{className}} {
   /// Every line of the header [name], or null when the response did not carry
   /// it.
   static List<String>? _lines(ResponseHeaders headers, String name) {
-    final values = headers.getAll(name);
+    final values = headers.values(name);
     return values.isEmpty ? null : values;
   }
 {{/usesSetCookie}}
 {{#usesSplit}}
 
-  /// The items of a list header: the value split on commas, each item trimmed.
-  static List<String> _split(String value) =>
-      value.split(',').map((item) => item.trim()).toList();
+  /// The items of a list header: every value of the header split on commas, each
+  /// item trimmed, or null when the response did not carry it. A value is never
+  /// joined with another before it is split.
+  static List<T>? _readItems<T>(
+    ResponseHeaders headers,
+    String name,
+    T Function(String item) parse,
+  ) {
+    final lines = headers.values(name);
+    if (lines.isEmpty) {
+      return null;
+    }
+    return [
+      for (final line in lines)
+        for (final item in line.split(',')) parse(item.trim()),
+    ];
+  }
 {{/usesSplit}}
 {{#usesInteger}}
 

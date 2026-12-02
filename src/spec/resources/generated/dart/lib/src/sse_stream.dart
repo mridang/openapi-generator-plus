@@ -146,7 +146,7 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     if (stream.statusCode == 204) {
       return stream;
     }
-    final type = stream.headers.get('content-type') ?? '';
+    final type = stream.headers.value('content-type') ?? '';
     if (!type.toLowerCase().startsWith('text/event-stream')) {
       await stream.close();
       final semicolon = type.indexOf(';');

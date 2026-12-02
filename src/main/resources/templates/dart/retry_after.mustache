@@ -10,7 +10,7 @@ const Duration maxRetryAfter = Duration(seconds: 60);
 /// case of the name) as a wait capped at 60 s, or null when it is absent or
 /// not understood.
 Duration? retryAfterOf(ResponseHeaders headers, DateTime now) {
-  final raw = headers.get('retry-after')?.trim();
+  final raw = headers.value('retry-after')?.trim();
   if (raw == null || raw.isEmpty) {
     return null;
   }

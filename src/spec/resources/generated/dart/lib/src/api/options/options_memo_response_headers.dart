@@ -28,7 +28,7 @@ class OptionsMemoResponseHeaders {
     String name,
     T Function(String value) parse,
   ) {
-    final value = headers.get(name);
+    final value = headers.value(name);
     return value == null ? null : parse(value);
   }
 }

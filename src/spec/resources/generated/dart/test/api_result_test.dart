@@ -26,7 +26,10 @@ void main() {
         expect(result.statusCode, equals(200));
         expect(result.data, equals('payload'));
         expect(result.rawBody, equals('{"value":"payload"}'));
-        expect(result.headers.get('content-type'), equals('application/json'));
+        expect(
+          result.headers.value('content-type'),
+          equals('application/json'),
+        );
       },
     );
 
@@ -84,7 +87,7 @@ void main() {
           headers: ResponseHeaders(source),
         );
         source['x'] = ['y'];
-        expect(response.headers.get('x'), isNull);
+        expect(response.headers.value('x'), isNull);
       },
     );
 
@@ -101,7 +104,7 @@ void main() {
 
       source['x-added'] = ['late'];
 
-      expect(result.headers.get('x-added'), isNull);
+      expect(result.headers.value('x-added'), isNull);
     });
     test(
       'a result returns the payload raw body and response headers together exactly as supplied',
@@ -118,7 +121,10 @@ void main() {
 
         expect(result.data, equals({'id': 1}));
         expect(result.rawBody, equals('{"id": 1}'));
-        expect(result.headers.get('Content-Type'), equals('application/json'));
+        expect(
+          result.headers.value('Content-Type'),
+          equals('application/json'),
+        );
       },
     );
   });

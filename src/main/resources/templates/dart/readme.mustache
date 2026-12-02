@@ -559,12 +559,7 @@ the SDK never maps an unknown value to a default.
 
 ### Response headers
 
-`headers` on a response is a `ResponseHeaders` with lower-cased names. `get(name)`
-returns a header as one string, with a header sent on several lines joined with
-`, ` in the order received, and `null` when it is absent. `getAll(name)` returns a
-list of every line in order (an empty list when absent). `Set-Cookie` is the one
-exception: its lines are never joined, so `get('set-cookie')` returns the first
-line and `getAll('set-cookie')` returns every cookie.
+`headers` on a response is a `ResponseHeaders` with lower-cased names. Every line of a repeated header is its own value, in the order received, and nothing is joined. `value(name)` returns the first value, or `null` when it is absent, and does not throw on a repeated header (unlike `dart:io`'s `HttpHeaders.value`). `values(name)` returns every value as a list (an empty list when absent). `Set-Cookie` keeps each cookie whole, so `values('set-cookie')` holds every cookie even when its `Expires` contains a comma.
 
 ### `Configuration` and `TransportOptions` are separate
 

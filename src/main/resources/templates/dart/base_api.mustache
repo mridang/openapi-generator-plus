@@ -533,7 +533,7 @@ class BaseApi {
              * A Digest challenge the authenticator accepts is answered and the
              * request replayed once; anything else leaves the 401 as it is. */
             reauthenticated = true;
-            final challenge = response.headers.get('www-authenticate');
+            final challenge = response.headers.value('www-authenticate');
             if (challenge != null && effectiveAuth.acceptChallenge(challenge)) {
               continue;
             }
@@ -617,7 +617,7 @@ class BaseApi {
       return _StreamReply(reply);
     }
     final bytes = await reply.readBounded(_streamErrorBodyLimit);
-    final contentType = reply.headers.get('content-type') ?? '';
+    final contentType = reply.headers.value('content-type') ?? '';
     return ApiHttpResponse(
       statusCode: reply.statusCode,
       body: AbstractApiClient.isTextContentType(contentType)
@@ -1083,7 +1083,7 @@ class BaseApi {
     T? data;
     try {
       if (returnType.isNotEmpty && response.body.isNotEmpty) {
-        final responseContentType = response.headers.get('content-type') ?? '';
+        final responseContentType = response.headers.value('content-type') ?? '';
         /* Binary response handling: DefaultApiClient encodes non-text
          * response bodies as base64. When the SDK method expects bytes
          * (`List<int>` / `Uint8List`), decode the base64 back to raw

@@ -678,7 +678,7 @@ void main() {
       final stream = await api.getPetAvatar(1, null);
       try {
         expect(stream.statusCode, equals(200));
-        expect(stream.headers.get('content-type'), isNotNull);
+        expect(stream.headers.value('content-type'), isNotNull);
         expect(stream.headers.names, everyElement(predicate<String>((name) => name == name.toLowerCase())));
       } finally {
         await stream.close();
@@ -687,7 +687,7 @@ void main() {
       final data = result.data!;
       try {
         expect(result.statusCode, equals(data.statusCode));
-        expect(result.headers.get('content-type'), equals(data.headers.get('content-type')));
+        expect(result.headers.value('content-type'), equals(data.headers.value('content-type')));
         expect(result.rawBody, isEmpty);
       } finally {
         await data.close();

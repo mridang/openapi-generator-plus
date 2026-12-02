@@ -419,7 +419,7 @@ class ApiException extends OpenAPIException {
 
   /// The request id the server sent in the `x-request-id` response header, or
   /// null when the header is absent.
-  String? get requestId => responseHeaders?.get('x-request-id');
+  String? get requestId => responseHeaders?.value('x-request-id');
 
   /// This error with the request that raised it recorded.
   ///
@@ -522,9 +522,10 @@ class ApiException extends OpenAPIException {
     }
     final headers = responseHeaders;
     if (headers != null && headers.names.isNotEmpty) {
-      final sorted = <String, String>{
+      // A header sent once is a string; a repeated header is a list of every value.
+      final sorted = <String, Object>{
         for (final name in headers.names.toList()..sort())
-          name: _isSecretHeader(name) ? '***' : headers.get(name)!,
+          name: _renderedHeader(name, headers.values(name)),
       };
       buf.write('\nResponse headers: ${jsonEncode(sorted)}');
     }
@@ -548,6 +549,15 @@ class ApiException extends OpenAPIException {
     'www-authenticate',
     'proxy-authenticate',
   };
+
+  /// The rendered value of the header [name]: every value masked when it is a
+  /// credential, one string for a header sent once and a list for a repeated one.
+  static Object _renderedHeader(String name, List<String> values) {
+    final lines = [
+      for (final value in values) _isSecretHeader(name) ? '***' : value,
+    ];
+    return lines.length == 1 ? lines.first : lines;
+  }
 
   /// Whether the value of the header [name] is a credential: one of the fixed
   /// names, or any name containing `key`, `token` or `secret`.

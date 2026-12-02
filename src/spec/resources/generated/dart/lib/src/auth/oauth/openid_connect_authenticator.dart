@@ -423,7 +423,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   /// Returns 86400 (RFC 8414 default) if the header is absent or does not
   /// contain a `max-age` directive, and clamps a parsed value to one year.
   static int _parseMaxAge(ResponseHeaders headers) {
-    final cacheControl = headers.get('cache-control');
+    final cacheControl = headers.value('cache-control');
     final match = cacheControl == null
         ? null
         : _maxAgePattern.firstMatch(cacheControl);

@@ -20,7 +20,7 @@ void main() {
       expect(err.statusCode, equals(404));
       expect(err.message, equals('not found'));
       expect(err.responseBody, equals('{"id":7,"name":"missing"}'));
-      expect(err.responseHeaders?.get('content-type'), equals('application/json'));
+      expect(err.responseHeaders?.value('content-type'), equals('application/json'));
       expect(err.errorBody, isNull);
     });
 
@@ -375,7 +375,7 @@ void main() {
 
         expect(err.runtimeType, equals(expected));
         expect(err.statusCode, equals(status));
-        expect(err.responseHeaders?.get('x-request-id'), equals('abc'));
+        expect(err.responseHeaders?.value('x-request-id'), equals('abc'));
         expect(err.responseBody, equals('{"code":7}'));
         expect(err.errorBody, equals({'code': 7}));
       });
@@ -1070,7 +1070,7 @@ void main() {
     test('headers from a received response are copied onto the error raised for that response', tags: ['misc281'], () {
       final err = ApiException.fromResponse(503, ResponseHeaders.fromMap({'retry-after': '5'}), '{}');
 
-      expect(err.responseHeaders?.get('retry-after'), equals('5'));
+      expect(err.responseHeaders?.value('retry-after'), equals('5'));
     });
 
     test('the packages root module re exports every error type in the error tree', tags: ['misc283'], () {

@@ -863,7 +863,7 @@ void main() {
         final stream = await api.getPetAvatar(1, null);
         try {
           expect(stream.statusCode, equals(200));
-          expect(stream.headers.get('content-type'), isNotNull);
+          expect(stream.headers.value('content-type'), isNotNull);
           expect(
             stream.headers.names,
             everyElement(
@@ -878,8 +878,8 @@ void main() {
         try {
           expect(result.statusCode, equals(data.statusCode));
           expect(
-            result.headers.get('content-type'),
-            equals(data.headers.get('content-type')),
+            result.headers.value('content-type'),
+            equals(data.headers.value('content-type')),
           );
           expect(result.rawBody, isEmpty);
         } finally {
