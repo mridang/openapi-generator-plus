@@ -146,6 +146,7 @@ com.example.petstore.DefaultApiClient: public void close()
 com.example.petstore.JsonLinesStream: public T next()
 com.example.petstore.JsonLinesStream: public boolean hasNext()
 com.example.petstore.JsonLinesStream: public com.example.petstore.JsonLinesStream(com.example.petstore.ByteStream, java.util.function.Function<java.lang.String, T>, int, java.lang.String, java.lang.String)
+com.example.petstore.JsonLinesStream: public com.example.petstore.JsonLinesStream(com.example.petstore.ByteStream, java.util.function.Function<java.lang.String, T>, int, java.lang.String, java.lang.String, boolean)
 com.example.petstore.JsonLinesStream: public int getStatusCode()
 com.example.petstore.JsonLinesStream: public java.lang.String toString()
 com.example.petstore.JsonLinesStream: public java.util.Map<java.lang.String, java.lang.String> getHeaders()
@@ -310,7 +311,7 @@ com.example.petstore.api.BaseApi: protected <T> com.example.petstore.ApiResult<T
 com.example.petstore.api.BaseApi: protected <T> com.example.petstore.ApiResult<T> invokeApiForResult(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, java.lang.reflect.Type, com.example.petstore.auth.Authenticator, java.lang.Integer, java.lang.Integer, java.util.function.BiFunction<java.lang.Integer, java.lang.String, T>)
 com.example.petstore.api.BaseApi: protected <T> com.example.petstore.ApiResult<T> invokeApiForResult(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, java.lang.reflect.Type, com.example.petstore.auth.Authenticator, java.lang.Integer, java.lang.Integer, java.util.function.BiFunction<java.lang.Integer, java.lang.String, T>, java.util.Map<java.lang.String, com.example.petstore.errors.ErrorFactory>)
 com.example.petstore.api.BaseApi: protected <T> com.example.petstore.ApiResult<T> invokeApiForResult(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, java.lang.reflect.Type, com.example.petstore.auth.Authenticator, java.lang.Integer, java.lang.Integer, java.util.function.BiFunction<java.lang.Integer, java.lang.String, T>, java.util.Map<java.lang.String, com.example.petstore.errors.ErrorFactory>, java.lang.String, java.lang.String, java.lang.String)
-com.example.petstore.api.BaseApi: protected <T> com.example.petstore.JsonLinesStream<T> invokeApiForJsonLines(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, com.example.petstore.auth.Authenticator, java.lang.Integer, java.lang.Integer, java.util.Map<java.lang.String, com.example.petstore.errors.ErrorFactory>, java.lang.String, java.lang.String, java.lang.String, java.lang.reflect.Type, com.example.petstore.StreamOptions)
+com.example.petstore.api.BaseApi: protected <T> com.example.petstore.JsonLinesStream<T> invokeApiForJsonLines(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, com.example.petstore.auth.Authenticator, java.lang.Integer, java.lang.Integer, java.util.Map<java.lang.String, com.example.petstore.errors.ErrorFactory>, java.lang.String, java.lang.String, java.lang.String, java.lang.reflect.Type, com.example.petstore.StreamOptions, boolean)
 com.example.petstore.api.BaseApi: protected <T> com.example.petstore.SseStream<T> invokeApiForSse(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, com.example.petstore.auth.Authenticator, java.lang.Integer, java.lang.Integer, java.util.Map<java.lang.String, com.example.petstore.errors.ErrorFactory>, java.lang.String, java.lang.String, java.lang.String, java.lang.reflect.Type, java.lang.String, com.example.petstore.StreamOptions)
 com.example.petstore.api.BaseApi: protected <U> U decodeVariant(java.lang.String, java.lang.reflect.Type, java.util.function.Function<java.lang.Object, U>)
 com.example.petstore.api.BaseApi: protected com.example.petstore.ApiResult<com.example.petstore.ByteStream> invokeApiForStream(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, com.example.petstore.auth.Authenticator, java.lang.Integer, java.lang.Integer, java.util.Map<java.lang.String, com.example.petstore.errors.ErrorFactory>, java.lang.String, java.lang.String, java.lang.String)
@@ -838,6 +839,7 @@ com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.ut
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.util.List<java.util.Map<java.lang.String, java.time.OffsetDateTime>>> getTimestampGroupsWithHttpInfo(com.example.petstore.api.options.GetTimestampGroupsOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.util.Map<java.lang.String, java.lang.Integer>> getInventoryWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.util.Map<java.lang.String, java.lang.Integer>> getInventoryWithHttpInfo(com.example.petstore.api.options.GetInventoryOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.JsonLinesStream<com.example.petstore.models.Order> exportOrdersSequenceStream(com.example.petstore.api.options.ExportOrdersSequenceOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.JsonLinesStream<com.example.petstore.models.Order> exportOrdersStream(com.example.petstore.api.options.ExportOrdersOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.SseStream<com.example.petstore.models.Order> watchOrdersStream(com.example.petstore.api.options.WatchOrdersOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.SseStream<java.lang.String> watchNoticesStream(com.example.petstore.api.options.WatchNoticesOptions, com.example.petstore.StreamOptions)
@@ -931,6 +933,7 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<java.util.List<java.util.Map<java.lang.String, com.example.petstore.models.Swatch>>> getSwatchGroupsWithHttpInfo(com.example.petstore.api.options.GetSwatchGroupsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<java.util.List<java.util.Map<java.lang.String, java.time.OffsetDateTime>>> getTimestampGroupsWithHttpInfo(com.example.petstore.api.options.GetTimestampGroupsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<java.util.Map<java.lang.String, java.lang.Integer>> getInventoryWithHttpInfo(com.example.petstore.api.options.GetInventoryOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.JsonLinesStream<com.example.petstore.models.Order> exportOrdersSequenceStream(com.example.petstore.api.options.ExportOrdersSequenceOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.JsonLinesStream<com.example.petstore.models.Order> exportOrdersStream(com.example.petstore.api.options.ExportOrdersOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.SseStream<com.example.petstore.models.Order> watchOrdersStream(com.example.petstore.api.options.WatchOrdersOptions, com.example.petstore.StreamOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.SseStream<java.lang.String> watchNoticesStream(com.example.petstore.api.options.WatchNoticesOptions, com.example.petstore.StreamOptions)
@@ -992,6 +995,7 @@ com.example.petstore.api.StoreApiInterface: public default com.example.petstore.
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<java.util.List<java.util.Map<java.lang.String, com.example.petstore.models.Swatch>>> getSwatchGroupsWithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<java.util.List<java.util.Map<java.lang.String, java.time.OffsetDateTime>>> getTimestampGroupsWithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<java.util.Map<java.lang.String, java.lang.Integer>> getInventoryWithHttpInfo()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.JsonLinesStream<com.example.petstore.models.Order> exportOrdersSequenceStream(com.example.petstore.api.options.ExportOrdersSequenceOptions)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.JsonLinesStream<com.example.petstore.models.Order> exportOrdersStream(com.example.petstore.api.options.ExportOrdersOptions)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.SseStream<com.example.petstore.models.Order> watchOrdersStream(com.example.petstore.api.options.WatchOrdersOptions)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.SseStream<java.lang.String> watchNoticesStream(com.example.petstore.api.options.WatchNoticesOptions)
@@ -1113,6 +1117,15 @@ com.example.petstore.api.options.ExportOrdersOptions: public java.lang.Integer m
 com.example.petstore.api.options.ExportOrdersOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.ExportOrdersOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.ExportOrdersOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public com.example.petstore.api.options.ExportOrdersSequenceOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public com.example.petstore.api.options.ExportOrdersSequenceOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public com.example.petstore.api.options.ExportOrdersSequenceOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public com.example.petstore.api.options.ExportOrdersSequenceOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public com.example.petstore.api.options.ExportOrdersSequenceOptions()
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.FindPetsBornOnOptions: public com.example.petstore.api.options.FindPetsBornOnOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.FindPetsBornOnOptions: public com.example.petstore.api.options.FindPetsBornOnOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.FindPetsBornOnOptions: public com.example.petstore.api.options.FindPetsBornOnOptions rawQuery(java.lang.String)
@@ -3621,6 +3634,7 @@ public final class com.example.petstore.api.options.DeleteOrderOptions
 public final class com.example.petstore.api.options.DeletePetOptions
 public final class com.example.petstore.api.options.DownloadPetDocumentOptions
 public final class com.example.petstore.api.options.ExportOrdersOptions
+public final class com.example.petstore.api.options.ExportOrdersSequenceOptions
 public final class com.example.petstore.api.options.FindPetsBornOnOptions
 public final class com.example.petstore.api.options.FindPetsByStatusOptions
 public final class com.example.petstore.api.options.GetAuditTrailOptions
