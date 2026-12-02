@@ -806,7 +806,7 @@ public class BaseApi: @unchecked Sendable {
   /// - Returns: The open ``JsonLinesStream``.
   /// - Throws: ``ApiError`` if the API call fails.
   func invokeAPIForJsonLines<T: Sendable>(
-    _ params: InvokeAPIParams, streamOptions: StreamOptions?,
+    _ params: InvokeAPIParams, streamOptions: StreamOptions?, recordSeparated: Bool = false,
     decode: @escaping @Sendable (String) throws -> T
   ) async throws -> JsonLinesStream<T> {
     try Self.validate(streamOptions)
@@ -817,7 +817,8 @@ public class BaseApi: @unchecked Sendable {
     return JsonLinesStream(
       source: stream, decode: decode,
       maxLineBytes: streamOptions?.maxEventBytes ?? Self.defaultMaxEventBytes,
-      method: params.method, path: ApiError.pathOfRequestURL(resolveURL(params.path)))
+      method: params.method, path: ApiError.pathOfRequestURL(resolveURL(params.path)),
+      recordSeparated: recordSeparated)
   }
 
   /// Whether a header of this name is set by any layer a stream call merges.

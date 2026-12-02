@@ -146,6 +146,64 @@ import FoundationNetworking
         #expect(try await nextElement(of: stream) == nil, "the stream ended at the bad line")
     }
 
+    private func records(_ text: String) async throws -> [String] {
+        let stream = JsonLinesStream<String>(
+            source: bytes(text), decode: { (line: String) -> String in line }, maxLineBytes: 1024,
+            method: "GET", path: "/items", recordSeparated: true)
+        var items: [String] = []
+        for try await item in stream {
+            items.append(item)
+        }
+        return items
+    }
+
+    /* A JSON text sequence stream yields one decoded item per record. */
+    // bhv: streaming034
+    @Test("a JSON sequence stream yields one decoded item per record")
+    func testAJSONSequenceStreamYieldsOneDecodedItemPerRecord() async throws {
+        #expect(try await records("\u{1E}{\"a\":1}\n\u{1E}{\"b\":2}\n") == ["{\"a\":1}", "{\"b\":2}"])
+    }
+
+    /* A JSON text sequence record may span several lines. */
+    // bhv: streaming035
+    @Test("a JSON sequence record may span several lines")
+    func testAJSONSequenceRecordMaySpanSeveralLines() async throws {
+        #expect(try await records("\u{1E}{\"a\":\n1}\n\u{1E}[2,\n3]\n") == ["{\"a\":\n1}", "[2,\n3]"])
+    }
+
+    /* An empty JSON text sequence record is skipped. */
+    // bhv: streaming036
+    @Test("an empty JSON sequence record is skipped")
+    func testAnEmptyJSONSequenceRecordIsSkipped() async throws {
+        #expect(try await records("\u{1E}\n\u{1E}{\"a\":1}\n\u{1E}  \n") == ["{\"a\":1}"])
+    }
+
+    /* A JSON text sequence record that does not decode names its record number and ends the stream. */
+    // bhv: streaming037
+    @Test("a JSON sequence record that does not decode names its record number and ends the stream")
+    func testAJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAndEndsTheStream() async throws {
+        let stream = JsonLinesStream<Int>(
+            source: bytes("\u{1E}1\n\u{1E}2\n\u{1E}nope\n\u{1E}4\n"), decode: { [self] in try number($0) },
+            maxLineBytes: 1024, method: "GET", path: "/items", recordSeparated: true)
+        #expect(try await nextElement(of: stream) == 1)
+        #expect(try await nextElement(of: stream) == 2)
+        let failure = await #expect(throws: SerializationError.self) {
+            _ = try await nextElement(of: stream)
+        }
+        #expect(failure?.message.contains("Record 3") == true)
+        #expect(try await nextElement(of: stream) == nil, "the stream ended at the bad record")
+    }
+
+    /* A JSON text sequence body with no record separator is a serialization error naming record 1. */
+    // bhv: streaming038
+    @Test("a JSON sequence body with no record separator is a serialization error naming record 1")
+    func testAJSONSequenceBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne() async throws {
+        let failure = await #expect(throws: SerializationError.self) {
+            _ = try await records("{\"a\":1}\n")
+        }
+        #expect(failure?.message.contains("Record 1") == true)
+    }
+
     /* A line or event longer than the limit raises a serialization error and ends the stream. */
     // bhv: streaming005
     @Test("a line or event longer than the limit raises a serialization error and ends the stream")

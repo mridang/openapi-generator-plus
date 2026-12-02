@@ -225,6 +225,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
     return try await invokeAPIForJsonLines(
       params, streamOptions: streamOptions,
+      recordSeparated: true,
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 

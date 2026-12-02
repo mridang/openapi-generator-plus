@@ -157,6 +157,9 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.op.streamsJsonLines}}
         return try await invokeAPIForJsonLines(
             params, streamOptions: streamOptions,
+{{#vendorExtensions.op.streamRecordSeparated}}
+            recordSeparated: true,
+{{/vendorExtensions.op.streamRecordSeparated}}
             decode: {{#vendorExtensions.op.streamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItemSwift}}}.self) }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.op.streamTyped}})
 {{/vendorExtensions.op.streamsJsonLines}}
     }
