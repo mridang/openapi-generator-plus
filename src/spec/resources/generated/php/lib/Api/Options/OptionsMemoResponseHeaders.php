@@ -32,15 +32,16 @@ final class OptionsMemoResponseHeaders
     /**
      * Reads the declared headers from the headers of the response, such as the `headers` of the
      * `ApiResult` the `WithHttpInfo` variant returns. Header names are compared without case. A
-     * scalar header reads its value with {@see ResponseHeaders::get()}; a list header is split on
-     * commas with each item trimmed, except Set-Cookie, whose lines are read one by one with
-     * {@see ResponseHeaders::getAll()}, since a cookie may carry a comma. An absent header stays null.
+     * scalar header reads its first value with {@see ResponseHeaders::getFirstHeader()}; a list header
+     * takes every value, splits each on commas and trims each item, except Set-Cookie, whose values are
+     * taken one by one with {@see ResponseHeaders::getHeader()}, since a cookie may carry a comma. An
+     * absent header stays null.
      *
      * @param ResponseHeaders $headers the headers of the response
      */
     public static function from(ResponseHeaders $headers): self
     {
-        $allow = $headers->get('Allow');
+        $allow = $headers->getFirstHeader('Allow');
 
         return new self(
             allow: $allow,

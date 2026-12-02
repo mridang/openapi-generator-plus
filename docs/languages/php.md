@@ -180,8 +180,8 @@ Every operation has a `...WithHttpInfo` variant that returns the status code, th
 ```php
 $result = $client->pet->addPetWithHttpInfo($body);
 $status = $result->statusCode;
-$etag = $result->headers->get('etag');
-$cookies = $result->headers->getAll('set-cookie');
+$etag = $result->headers->getFirstHeader('etag');
+$cookies = $result->headers->getHeader('set-cookie');
 $raw = $result->rawBody;
 
 try {
@@ -217,7 +217,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - `dependentRequired` and `dependentSchemas` are not enforced.
 - Webhooks and callbacks, XML bodies, Link Objects and `mutualTLS` security schemes are not generated. For mutual TLS, configure the certificate on your own PSR-18 client.
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected.
-- A header repeated by the server is joined into one value with `, `, except `Set-Cookie`: `get()` returns its first line and `getAll()` returns every line (see Raw responses).
+- A header repeated by the server keeps every line as its own value and is never joined: `getFirstHeader()` returns the first value and `getHeader()` returns every value (see Raw responses).
 - The SDK does not log; wrap your own PSR-18 client with a PSR-3 logging decorator.
 - No `LICENSE` file is generated.
 - Operations are blocking only, as a plain method call, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.

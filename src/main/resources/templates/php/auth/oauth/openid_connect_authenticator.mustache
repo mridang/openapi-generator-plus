@@ -283,7 +283,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
      */
     private function parseMaxAge(ResponseHeaders $headers): int
     {
-        $cacheControl = $headers->get('cache-control');
+        $cacheControl = $headers->getFirstHeader('cache-control');
         if ($cacheControl !== null) {
             if (preg_match('/max-age=(\d+)/i', $cacheControl, $matches) === 1) {
                 $digits = ltrim($matches[1], '0');

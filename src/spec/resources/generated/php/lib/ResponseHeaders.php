@@ -14,13 +14,10 @@ declare(strict_types=1);
 namespace PetstoreClient;
 
 /**
- * The headers of a response, every line of each header kept in the order the server sent them.
- *
- * A header the server repeats is not joined before it reaches the caller. {@see get()} returns one
- * value for a name: the lines of every header joined with `, ` (RFC 9110 section 5.3), except
- * Set-Cookie, whose first line it returns, because a cookie may carry a comma inside its Expires
- * date and a join would corrupt it. {@see getAll()} returns every line of a header, Set-Cookie
- * included. Names are matched without case. The object is immutable.
+ * The headers of a response. Every line of a repeated header is kept as its own value, in the order
+ * the server sent them, and nothing is joined: a Set-Cookie line holds a comma in its Expires date.
+ * {@see getFirstHeader()} returns the first value of a header and {@see getHeader()} returns every
+ * value. Names are matched without case. The object is immutable.
  *
  * @category Class
  * @package  PetstoreClient
@@ -45,27 +42,20 @@ final readonly class ResponseHeaders
     }
 
     /**
-     * The value of a header: its lines joined with `, `, or only the first line for Set-Cookie.
-     * Null when the response did not carry the header.
+     * The first value of a header, or null when the response did not carry the header.
      */
-    public function get(string $name): ?string
+    public function getFirstHeader(string $name): ?string
     {
-        $key = strtolower($name);
-        $values = $this->lines[$key] ?? [];
-        if ($values === []) {
-            return null;
-        }
-
-        return $key === 'set-cookie' ? $values[0] : implode(', ', $values);
+        return $this->lines[strtolower($name)][0] ?? null;
     }
 
     /**
-     * Every line of a header in the order the server sent them, Set-Cookie included. Empty when the
-     * response did not carry the header.
+     * Every value of a header in the order the server sent them. Empty when the response did not
+     * carry the header.
      *
      * @return list<string>
      */
-    public function getAll(string $name): array
+    public function getHeader(string $name): array
     {
         return $this->lines[strtolower($name)] ?? [];
     }

@@ -241,7 +241,7 @@ final class SseStream implements \IteratorAggregate, \Stringable
         if ($stream->statusCode === 204) {
             return $stream;
         }
-        $type = $stream->headers->get('content-type') ?? '';
+        $type = $stream->headers->getFirstHeader('content-type') ?? '';
         if (!str_starts_with(strtolower($type), 'text/event-stream')) {
             $stream->close();
 
@@ -409,7 +409,7 @@ final class SseStream implements \IteratorAggregate, \Stringable
         if (!$headers instanceof \PetstoreClient\ResponseHeaders || !in_array($status, [429, 502, 503, 504], true)) {
             return null;
         }
-        $value = trim($headers->get('retry-after') ?? '');
+        $value = trim($headers->getFirstHeader('retry-after') ?? '');
         if ($value === '') {
             return null;
         }

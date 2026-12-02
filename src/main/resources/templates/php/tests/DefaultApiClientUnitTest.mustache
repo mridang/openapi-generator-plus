@@ -103,7 +103,7 @@ test('returns response headers', function (): void {
     $response = $client->sendRequest('GET', 'http://example.com/echo', [], null);
 
     expect($response->headers)->toHaveKey('x-test-header');
-    expect($response->headers['x-test-header'])->toBe('test-value');
+    expect($response->headers->getFirstHeader('x-test-header'))->toBe('test-value');
 })->group('transport051');
 
 test('returns non 2xx status code', function (): void {
@@ -165,9 +165,7 @@ test('joins multi value response headers', function (): void {
     $response = $client->sendRequest('GET', 'http://example.com/multi-header', [], null);
 
     expect($response->statusCode)->toBe(200);
-    expect($response->headers)->toHaveKey('x-custom-value');
-    expect($response->headers['x-custom-value'])->toContain('val1');
-    expect($response->headers['x-custom-value'])->toContain('val2');
+    expect($response->headers->getHeader('x-custom-value'))->toBe(['val1', 'val2']);
 })->group('transport044');
 
 test('a user agent set on transport options is kept as given and none sends no User Agent header', function (): void {
@@ -1804,7 +1802,7 @@ test('a decoded body drops the Content Encoding and Content Length headers', fun
 
     expect($response->headers)->not->toHaveKey('content-encoding');
     expect($response->headers)->not->toHaveKey('content-length');
-    expect($response->headers['content-type'] ?? null)->toBe('application/json');
+    expect($response->headers->getFirstHeader('content-type'))->toBe('application/json');
 })->group('transport027');
 
 test('a response body that is not decoded keeps its Content Length header', function (): void {
@@ -1819,7 +1817,7 @@ test('a response body that is not decoded keeps its Content Length header', func
 
     $response = $client->sendRequest('GET', 'http://example.com/echo', [], null);
 
-    expect($response->headers['content-length'] ?? null)->toBe('11');
+    expect($response->headers->getFirstHeader('content-length'))->toBe('11');
 })->group('misc037');
 
 test('a content encoding of identity passes the body through undecoded', function (string $declared): void {
@@ -1836,7 +1834,7 @@ test('a content encoding of identity passes the body through undecoded', functio
 
     expect($response->statusCode)->toBe(200);
     expect($response->body)->toBe('{"ok":true}');
-    expect($response->headers['content-encoding'] ?? null)->toBe($declared);
+    expect($response->headers->getFirstHeader('content-encoding'))->toBe($declared);
 })->group('transport033')->with([
     'lower case' => ['identity'],
     'upper case' => ['IDENTITY'],
@@ -3077,7 +3075,7 @@ test('a 308 is returned verbatim when redirects are turned off for the call', fu
     $response = $client->sendRequest('POST', 'https://api.example.com/start', [], 'x=1', noRedirect: true);
 
     expect($response->statusCode)->toBe(308);
-    expect($response->headers['location'] ?? null)->toBe('https://api.example.com/moved');
+    expect($response->headers->getFirstHeader('location'))->toBe('https://api.example.com/moved');
 })->group('redirects022');
 
 test('generates unique X Request ID per request', function (): void {
@@ -3462,7 +3460,7 @@ test('a registered decoder is advertised in Accept Encoding after the built in c
 
     expect($response->statusCode)->toBe(200);
     expect($response->body)->toBe('{"ok":true}');
-    expect($response->headers['x-seen-accept-encoding'])->toEndWith(', x-reverse');
+    expect($response->headers->getFirstHeader('x-seen-accept-encoding'))->toEndWith(', x-reverse');
     expect($response->headers)->not->toHaveKey('content-encoding');
 })->group('transport801');
 

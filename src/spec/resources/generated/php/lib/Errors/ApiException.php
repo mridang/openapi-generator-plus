@@ -417,7 +417,7 @@ class ApiException extends OpenAPIException
      */
     public function getRequestId(): ?string
     {
-        return $this->responseHeaders?->get('x-request-id');
+        return $this->responseHeaders?->getFirstHeader('x-request-id');
     }
 
     /**
@@ -522,8 +522,10 @@ class ApiException extends OpenAPIException
                     ['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'www-authenticate', 'proxy-authenticate'],
                     true
                 ) || preg_match('/key|token|secret/', $name) === 1;
-                /* Every line of a secret header is masked, Set-Cookie lines included. */
-                $shown[$name] = $secret ? '***' : implode(', ', $lines);
+                /* Every line of a secret header is masked, Set-Cookie lines included. A header sent
+                   once is a string; a repeated header is a list of every value, so none is joined. */
+                $values = array_map(static fn (string $line): string => $secret ? '***' : $line, $lines);
+                $shown[$name] = count($values) === 1 ? $values[0] : $values;
             }
             ksort($shown);
             $rendered .= "\nResponse headers: " . json_encode($shown, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

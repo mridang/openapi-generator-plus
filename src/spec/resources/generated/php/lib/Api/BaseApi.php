@@ -1291,7 +1291,7 @@ class BaseApi
      */
     private function errorBodyText(string $bytes, ResponseHeaders $headers): string
     {
-        $contentType = $headers->get('content-type') ?? '';
+        $contentType = $headers->getFirstHeader('content-type') ?? '';
         $mediaType = trim(explode(';', $contentType)[0]);
         if ($mediaType !== '' && !$this->isTextMediaType($mediaType)) {
             return base64_encode($bytes);
@@ -1435,7 +1435,7 @@ class BaseApi
         $data = null;
         if (trim($response->body) !== '') {
             $respContentType = null;
-            $contentTypeLine = $response->headers->get('content-type');
+            $contentTypeLine = $response->headers->getFirstHeader('content-type');
             if ($contentTypeLine !== null) {
                 $respContentType = trim(explode(';', $contentTypeLine)[0]);
             }
@@ -1844,7 +1844,7 @@ class BaseApi
      */
     private function acceptsChallenge(DigestAuthenticator $auth, ResponseHeaders $headers): bool
     {
-        $challenge = $headers->get('www-authenticate');
+        $challenge = $headers->getFirstHeader('www-authenticate');
 
         return $challenge !== null && $auth->acceptChallenge($challenge);
     }

@@ -544,7 +544,7 @@ A response value that is not in a declared enum, or a `oneOf` payload whose disc
 
 ### Repeated response headers
 
-A header the server repeats arrives in `ApiResult::$headers` and in `ApiException::getResponseHeaders()` as a `ResponseHeaders` that keeps every line in order. `get($name)` joins the lines with `, ` under the lower-cased name, except for `Set-Cookie`, where it returns the first line only, because a cookie's `Expires` date contains a comma. `getAll($name)` returns a list of every line, `Set-Cookie` included, and an empty list when the header is absent.
+A header the server repeats arrives in `ApiResult::$headers` and in `ApiException::getResponseHeaders()` as a `ResponseHeaders` that keeps every line as its own value, in order, and never joins them. `getFirstHeader($name)` returns the first value, or `null` when the header is absent. `getHeader($name)` returns a list of every value, empty when the header is absent, so a `Set-Cookie` whose `Expires` date contains a comma comes back intact.
 
 ### Configuration and transport options are separate
 

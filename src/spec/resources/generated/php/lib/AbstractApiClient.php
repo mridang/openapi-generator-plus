@@ -271,9 +271,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                callers can look them up consistently regardless of the casing
                the server used (HTTP header names are case-insensitive per
                RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
-               wire). Every repeated header line is kept, in order, in the
-               ResponseHeaders the caller receives: get() joins the lines
-               except for Set-Cookie, and getAll() returns each line. */
+               wire). Every repeated header line is kept as its own value, in order,
+               in the ResponseHeaders the caller receives: getFirstHeader() returns the
+               first and getHeader() returns every one. Nothing is joined. */
             $responseHeaders = new ResponseHeaders($response->headers);
             $contentEncoding = $response->headers['content-encoding'][0] ?? '';
             $limit = $this->maxResponseBytes();

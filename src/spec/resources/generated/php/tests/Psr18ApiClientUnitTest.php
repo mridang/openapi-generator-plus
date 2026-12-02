@@ -72,7 +72,7 @@ test('response header names are returned lowercased whatever case the server sen
 
     $response = $client->sendRequest('GET', 'http://example.com/echo', [], null);
 
-    expect($response->headers->get('x-test-header'))->toBe('test-value');
+    expect($response->headers->getFirstHeader('x-test-header'))->toBe('test-value');
 })->group('langphp016');
 
 test('a non 2xx response is returned to the caller with its status code intact', function (): void {
@@ -95,7 +95,7 @@ test('response headers repeated on the wire are returned with every value presen
 
     $result = $client->sendRequest('GET', 'http://example.com/multi-header', [], null);
 
-    expect($result->headers->getAll('x-custom-value'))->toBe(['val1', 'val2']);
+    expect($result->headers->getHeader('x-custom-value'))->toBe(['val1', 'val2']);
 })->group('transport090');
 
 test('sends an empty User Agent header when the option is the empty string', function (): void {

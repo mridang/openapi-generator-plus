@@ -40,25 +40,26 @@ final class GetMemoResponseHeaders
     /**
      * Reads the declared headers from the headers of the response, such as the `headers` of the
      * `ApiResult` the `WithHttpInfo` variant returns. Header names are compared without case. A
-     * scalar header reads its value with {@see ResponseHeaders::get()}; a list header is split on
-     * commas with each item trimmed, except Set-Cookie, whose lines are read one by one with
-     * {@see ResponseHeaders::getAll()}, since a cookie may carry a comma. An absent header stays null.
+     * scalar header reads its first value with {@see ResponseHeaders::getFirstHeader()}; a list header
+     * takes every value, splits each on commas and trims each item, except Set-Cookie, whose values are
+     * taken one by one with {@see ResponseHeaders::getHeader()}, since a cookie may carry a comma. An
+     * absent header stays null.
      *
      * @param ResponseHeaders $headers the headers of the response
      * @throws SerializationException when a declared header does not parse as its declared type
      */
     public static function from(ResponseHeaders $headers): self
     {
-        $raw = $headers->get('X-Revision');
+        $raw = $headers->getFirstHeader('X-Revision');
         $xRevision = $raw === null ? null : self::parseInt('X-Revision', 'integer', $raw);
         $raw = self::items($headers, 'X-Labels');
         $xLabels = $raw === null ? null : array_map(
             trim(...),
             $raw,
         );
-        $raw = $headers->get('X-Archived');
+        $raw = $headers->getFirstHeader('X-Archived');
         $xArchived = $raw === null ? null : self::parseBool('X-Archived', $raw);
-        $raw = $headers->get('X-Expires-At');
+        $raw = $headers->getFirstHeader('X-Expires-At');
         $xExpiresAt = $raw === null ? null : self::parseDateTime('X-Expires-At', $raw);
 
         return new self(
@@ -70,21 +71,22 @@ final class GetMemoResponseHeaders
     }
 
     /**
-     * The items of a list header, or null when the response did not carry it. A Set-Cookie line is
-     * one item, since a cookie may carry a comma; every other header is split on commas.
+     * The items of a list header, or null when the response did not carry it. A Set-Cookie value is
+     * one item, since a cookie may carry a comma; every other header splits each of its values on commas.
      *
      * @return list<string>|null
      */
     private static function items(ResponseHeaders $headers, string $name): ?array
     {
-        if (strtolower($name) === 'set-cookie') {
-            $lines = $headers->getAll($name);
-
-            return $lines === [] ? null : $lines;
+        $lines = $headers->getHeader($name);
+        if ($lines === []) {
+            return null;
         }
-        $value = $headers->get($name);
+        if (strtolower($name) === 'set-cookie') {
+            return $lines;
+        }
 
-        return $value === null ? null : explode(',', $value);
+        return array_merge(...array_map(static fn (string $line): array => explode(',', $line), $lines));
     }
 
     /**
