@@ -99,15 +99,22 @@ module {{moduleName}}
     # headers are read, so the call returns at the headers even when the first
     # body byte is still to come.
     module HeadSignal
+      # The thread-local slot that holds the status and the raw header lines of
+      # the last response read on this thread, for a buffered call to keep the
+      # lines Faraday would join.
+      RAW_HEAD_KEY = :raw_response_head
+
       def request(uri, req = nil, &block)
         # A streamed request body has been read once: the library must not send
         # it again of its own accord after a dropped connection.
         send(:max_retries=, 0) if req&.body_stream
-        sink = Thread.current[StreamBody::SINK_KEY]
-        return super unless sink && block
+        return super unless block
 
+        sink = Thread.current[StreamBody::SINK_KEY]
         reporting = proc do |response|
-          sink.push_head(response.code.to_i, response.to_hash)
+          lines = response.to_hash
+          Thread.current[RAW_HEAD_KEY] = [response.code.to_i, lines]
+          sink&.push_head(response.code.to_i, lines)
           block.call(response)
         end
         super(uri, req, &reporting)
@@ -367,8 +374,12 @@ module {{moduleName}}
       seconds = ms ? ms.to_f / 1000.0 : nil
       deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
+      Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
                                        timeout_ms, max_retries || @transport_options.max_retries)
+      raw_head = Thread.current[HeadSignal::RAW_HEAD_KEY]
+      Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
+      raw_lines = raw_head && raw_head[0] == response.status.to_i ? raw_head[1] : nil
       content_type = response.headers['content-type'].to_s
       # A malformed Content-Encoding body (a truncated/garbage
       # gzip/deflate/br/zstd payload) arrived with a real response, so it
@@ -402,7 +413,7 @@ module {{moduleName}}
       # repeated line is kept, unjoined, so Set-Cookie lines stay whole.
       # ResponseHeaders#get returns the first value and #get_fields every one;
       # nothing is joined.
-      response_headers = ResponseHeaders.new(response.headers)
+      response_headers = ResponseHeaders.new(raw_lines || response.headers)
       # D92: once the body has been decoded, Content-Encoding and Content-Length
       # describe bytes the caller no longer holds, so they are not returned. An
       # identity or empty body keeps both.

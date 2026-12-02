@@ -40,7 +40,7 @@ module Petstore::Client
     # @param name [String] the header name, in any case
     # @return [String, nil] the first value, or nil when the response did not carry the header
     def get(name)
-      values = @lines.fetch(name.to_s.downcase, []) # : Array[String]
+      values = Array(@lines[name.to_s.downcase])
       values.first
     end
 
@@ -50,7 +50,7 @@ module Petstore::Client
     # @param name [String] the header name, in any case
     # @return [Array<String>] the values, empty when the response did not carry the header
     def get_fields(name)
-      values = @lines.fetch(name.to_s.downcase, []) # : Array[String]
+      values = Array(@lines[name.to_s.downcase])
       values.dup
     end
 
