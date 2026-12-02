@@ -208,7 +208,7 @@ describe('PetApi', () => {
       },
       async sendStreaming(_method: string, _url: string, headers: Record<string, string>): Promise<ApiStreamResponse> {
         sent.push({ ...headers });
-        return new ApiStreamResponse(200, { 'content-type': 'image/png' }, new ReadableStream<Uint8Array>({
+        return new ApiStreamResponse(200, new ResponseHeaders({ 'content-type': 'image/png' }), new ReadableStream<Uint8Array>({
           start(controller) {
             controller.close();
           },
@@ -261,7 +261,7 @@ describe('PetApi', () => {
       },
       async sendStreaming(_method: string, _url: string, headers: Record<string, string>, body: unknown): Promise<ApiStreamResponse> {
         sent.push({ headers: { ...headers }, body });
-        return new ApiStreamResponse(200, { 'content-type': 'image/png' }, new ReadableStream<Uint8Array>({
+        return new ApiStreamResponse(200, new ResponseHeaders({ 'content-type': 'image/png' }), new ReadableStream<Uint8Array>({
           start(controller) {
             controller.enqueue(new TextEncoder().encode('processed-scan'));
             controller.close();

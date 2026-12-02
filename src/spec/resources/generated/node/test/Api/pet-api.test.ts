@@ -267,7 +267,7 @@ describe("PetApi", () => {
         sent.push({ ...headers });
         return new ApiStreamResponse(
           200,
-          { "content-type": "image/png" },
+          new ResponseHeaders({ "content-type": "image/png" }),
           new ReadableStream<Uint8Array>({
             start(controller) {
               controller.close();
@@ -350,7 +350,7 @@ describe("PetApi", () => {
         sent.push({ headers: { ...headers }, body });
         return new ApiStreamResponse(
           200,
-          { "content-type": "image/png" },
+          new ResponseHeaders({ "content-type": "image/png" }),
           new ReadableStream<Uint8Array>({
             start(controller) {
               controller.enqueue(new TextEncoder().encode("processed-scan"));

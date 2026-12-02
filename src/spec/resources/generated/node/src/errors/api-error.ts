@@ -407,8 +407,8 @@ export class ApiError<T = unknown> extends OpenAPIError {
         .names()
         .sort()
         .map((name): [string, string | string[]] => {
-          // A header sent once is a string; a repeated header is an array holding
-          // every value, so no value is joined or dropped.
+          /* A header sent once is a string; a repeated header is an array holding
+           * every value, so no value is joined or dropped. */
           const values = headers
             .getAll(name)
             .map((value) => (sensitive(name) ? "***" : value));

@@ -274,11 +274,11 @@ describe('DefaultApiClient unit', () => {
   });
 
   // bhv: transport044
-  it('joins multi value response headers', async () => {
+  it('keeps multi value response headers as separate values', async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest('GET', `${baseUrl}/multi-header`, {}, null);
     expect(response.statusCode).toBe(200);
-    expect(response.headers.get('x-custom-value')).toBe('val1, val2');
+    expect(response.headers.getAll('x-custom-value')).toEqual(['val1', 'val2']);
   });
 
   // bhv: transport041

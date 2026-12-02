@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
 import { ByteStream } from '../src/byte-stream{{importFileExtension}}';
 import { LineReader, SseParser, reconnectWaitMillis } from '../src/event-stream{{importFileExtension}}';
 import type { RawEvent } from '../src/event-stream{{importFileExtension}}';
@@ -28,11 +29,11 @@ function sourceOf(...pieces: Array<string | Uint8Array>): ReadableStream<Uint8Ar
 }
 
 function bytes(text: string): ByteStream {
-  return new ByteStream(200, { 'content-type': 'text/event-stream' }, sourceOf(text));
+  return new ByteStream(200, new ResponseHeaders({ 'content-type': 'text/event-stream' }), sourceOf(text));
 }
 
 function noContent(): ByteStream {
-  return new ByteStream(204, {}, sourceOf());
+  return new ByteStream(204, new ResponseHeaders(), sourceOf());
 }
 
 async function parse(text: string): Promise<RawEvent[]> {
@@ -281,11 +282,11 @@ describe('the server-sent events parser and stream', () => {
     expect(await dataOf(await sse(none, fast))).toEqual([]);
     expect(none.lastIds).toHaveLength(1);
 
-    const refused = new Script('data: a\n\n', new ApiError(404, 'missing', {}, '{}'));
+    const refused = new Script('data: a\n\n', new ApiError(404, 'missing', new ResponseHeaders(), '{}'));
     const failure = await dataOf(await sse(refused, fast)).catch((error: unknown) => error);
     expect((failure as ApiError).statusCode).toBe(404);
 
-    const wrongType = new Script('data: a\n\n', new ByteStream(200, { 'content-type': 'text/html' }, sourceOf()));
+    const wrongType = new Script('data: a\n\n', new ByteStream(200, new ResponseHeaders({ 'content-type': 'text/html' }), sourceOf()));
     await expect(dataOf(await sse(wrongType, fast))).rejects.toBeInstanceOf(SerializationError);
     expect(wrongType.lastIds).toHaveLength(2);
   });

@@ -581,7 +581,7 @@ describe('BaseApi', () => {
       ['application/json'], 'application/json',
       (json) => json as { headers: Record<string, string> }, auth);
     expect(result).toBeDefined();
-    expect((result as { headers: ResponseHeaders }).headers.get('x-custom')).toBe('auth-value');
+    expect((result as { headers: Record<string, string> }).headers['x-custom']).toBe('auth-value');
   });
 
   // bhv: authintegration004
@@ -952,7 +952,7 @@ describe('BaseApi', () => {
       ['application/json'], 'application/json',
       (json) => json as { headers: Record<string, string> }, auth);
     expect(result).toBeDefined();
-    expect((result as { headers: ResponseHeaders }).headers.get('authorization'))
+    expect((result as { headers: Record<string, string> }).headers['authorization'])
       .toBe('Bearer secret-token-123');
   });
 
@@ -967,7 +967,7 @@ describe('BaseApi', () => {
     const result = await configured.call('GET', '/test/echo', {}, {}, null,
       ['application/json'], 'application/json',
       (json) => json as { headers: Record<string, string> });
-    expect((result as { headers: ResponseHeaders }).headers.get('authorization'))
+    expect((result as { headers: Record<string, string> }).headers['authorization'])
       .toBe('Bearer client-token-456');
   });
 
@@ -3091,7 +3091,7 @@ describe('BaseApi binary streams', () => {
       this.streamHeaders.push({ ...headers });
       const probe = { cancelled: false };
       this.opened.push(probe);
-      return new ApiStreamResponse(this.statuses[index]!, { 'content-type': this.contentType }, trackedBody(this.bytes, probe));
+      return new ApiStreamResponse(this.statuses[index]!, new ResponseHeaders({ 'content-type': this.contentType }), trackedBody(this.bytes, probe));
     }
   }
 
@@ -3132,7 +3132,7 @@ describe('BaseApi binary streams', () => {
       async sendStreaming(): Promise<ApiStreamResponse> {
         return new ApiStreamResponse(
           502,
-          { 'content-type': 'text/plain' },
+          new ResponseHeaders({ 'content-type': 'text/plain' }),
           new ReadableStream<Uint8Array>(
             {
               pull(controller): void {
@@ -3273,8 +3273,8 @@ describe('BaseApi event streams', () => {
         },
       });
       return text === ''
-        ? new ApiStreamResponse(204, {}, body)
-        : new ApiStreamResponse(200, { 'content-type': 'text/event-stream' }, body);
+        ? new ApiStreamResponse(204, new ResponseHeaders(), body)
+        : new ApiStreamResponse(200, new ResponseHeaders({ 'content-type': 'text/event-stream' }), body);
     }
   }
 

@@ -917,7 +917,7 @@ describe("BaseApi", () => {
     );
     expect(result).toBeDefined();
     expect(
-      (result as { headers: ResponseHeaders }).headers.get("x-custom"),
+      (result as { headers: Record<string, string> }).headers["x-custom"],
     ).toBe("auth-value");
   });
 
@@ -1630,7 +1630,7 @@ describe("BaseApi", () => {
     );
     expect(result).toBeDefined();
     expect(
-      (result as { headers: ResponseHeaders }).headers.get("authorization"),
+      (result as { headers: Record<string, string> }).headers["authorization"],
     ).toBe("Bearer secret-token-123");
   });
 
@@ -1653,7 +1653,7 @@ describe("BaseApi", () => {
       (json) => json as { headers: Record<string, string> },
     );
     expect(
-      (result as { headers: ResponseHeaders }).headers.get("authorization"),
+      (result as { headers: Record<string, string> }).headers["authorization"],
     ).toBe("Bearer client-token-456");
   });
 
@@ -4879,7 +4879,7 @@ describe("BaseApi binary streams", () => {
       this.opened.push(probe);
       return new ApiStreamResponse(
         this.statuses[index]!,
-        { "content-type": this.contentType },
+        new ResponseHeaders({ "content-type": this.contentType }),
         trackedBody(this.bytes, probe),
       );
     }
@@ -4945,7 +4945,7 @@ describe("BaseApi binary streams", () => {
       async sendStreaming(): Promise<ApiStreamResponse> {
         return new ApiStreamResponse(
           502,
-          { "content-type": "text/plain" },
+          new ResponseHeaders({ "content-type": "text/plain" }),
           new ReadableStream<Uint8Array>(
             {
               pull(controller): void {
@@ -5163,10 +5163,10 @@ describe("BaseApi event streams", () => {
         },
       });
       return text === ""
-        ? new ApiStreamResponse(204, {}, body)
+        ? new ApiStreamResponse(204, new ResponseHeaders(), body)
         : new ApiStreamResponse(
             200,
-            { "content-type": "text/event-stream" },
+            new ResponseHeaders({ "content-type": "text/event-stream" }),
             body,
           );
     }

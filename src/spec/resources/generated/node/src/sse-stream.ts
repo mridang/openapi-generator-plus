@@ -261,7 +261,7 @@ export class SseStream<T>
       throw new ApiError(
         this.current.statusCode,
         "The server sent an error event",
-        { ...this.current.headers },
+        this.current.headers,
         raw.data,
         null,
         {

@@ -216,7 +216,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
 
   private deliver(raw: RawEvent): ServerSentEvent<T> | typeof END {
     if (raw.event === 'error') {
-      throw new ApiError(this.current.statusCode, 'The server sent an error event', { ...this.current.headers }, raw.data, null, {
+      throw new ApiError(this.current.statusCode, 'The server sent an error event', this.current.headers, raw.data, null, {
         requestMethod: this.method,
         requestPath: this.path
       });
