@@ -1477,11 +1477,11 @@ describe("BaseApi", () => {
   });
 
   describe("a 401 with a Digest challenge", () => {
-    const challengeHeaders = {
+    const challengeHeaders = new ResponseHeaders({
       "content-type": "application/json",
       "www-authenticate":
         'Basic realm="other", Digest realm="r", nonce="n", qop="auth"',
-    };
+    });
 
     /* An API that answers 401 with the challenge until a Digest answer arrives. */
     function digestServer(accept: boolean) {
@@ -3143,7 +3143,11 @@ describe("Container response leaves are type-checked", () => {
 describe("TypedErrorBodyTests", () => {
   // bhv: errors029
   test("get Typed Error Body deserializes the raw body into the requested type", () => {
-    const err = new BadRequestError("boom", {}, '{"id":42,"name":"Dogs"}');
+    const err = new BadRequestError(
+      "boom",
+      new ResponseHeaders(),
+      '{"id":42,"name":"Dogs"}',
+    );
     const typed = err.getTypedErrorBody(Category);
     expect(typed).not.toBeNull();
     expect(typed).toBeInstanceOf(Category);
@@ -3153,13 +3157,13 @@ describe("TypedErrorBodyTests", () => {
 
   // bhv: errors015
   test("the typed error body accessor returns null without a response body", () => {
-    const err = new BadRequestError("boom", {}, null);
+    const err = new BadRequestError("boom", new ResponseHeaders(), null);
     expect(err.getTypedErrorBody(Category)).toBeNull();
   });
 
   // bhv: errors028
   test("get typed error body returns null for empty body", () => {
-    const err = new BadRequestError("boom", {}, "");
+    const err = new BadRequestError("boom", new ResponseHeaders(), "");
     expect(err.getTypedErrorBody(Category)).toBeNull();
   });
 });

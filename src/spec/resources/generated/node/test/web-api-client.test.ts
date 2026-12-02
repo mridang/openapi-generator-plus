@@ -73,7 +73,7 @@ describe("Web (portable) transport", () => {
       null,
     );
     expect(response.statusCode).toBe(200);
-    expect(response.headers["x-test-header"]).toBe("test-value");
+    expect(response.headers.get("x-test-header")).toBe("test-value");
   });
 
   // bhv: transport080

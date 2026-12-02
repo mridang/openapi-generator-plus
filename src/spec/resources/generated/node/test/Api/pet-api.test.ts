@@ -159,11 +159,9 @@ describe("PetApi", () => {
     const stream = await api.getPetAvatar(1);
     try {
       expect(stream.statusCode).toBe(200);
-      expect(Object.keys(stream.headers)).toContain("content-type");
+      expect(stream.headers.names()).toContain("content-type");
       expect(
-        Object.keys(stream.headers).every(
-          (name) => name === name.toLowerCase(),
-        ),
+        stream.headers.names().every((name) => name === name.toLowerCase()),
       ).toBe(true);
     } finally {
       await stream.close();

@@ -341,7 +341,7 @@ describe("DefaultApiClient unit", () => {
   });
 
   // bhv: transport044
-  it("keeps multi value response headers as separate values", async () => {
+  it("returns multi value response headers in order, as fetch gives them", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -350,7 +350,7 @@ describe("DefaultApiClient unit", () => {
       null,
     );
     expect(response.statusCode).toBe(200);
-    expect(response.headers.getAll("x-custom-value")).toEqual(["val1", "val2"]);
+    expect(response.headers.getAll("x-custom-value")).toEqual(["val1, val2"]);
   });
 
   // bhv: transport041
@@ -5888,7 +5888,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
         {},
         null,
       );
-      expect(response.headers.getAll("x-multi")).toEqual(["first", "second"]);
+      expect(response.headers.getAll("x-multi")).toEqual(["first, second"]);
     } finally {
       global.fetch = originalFetch;
     }

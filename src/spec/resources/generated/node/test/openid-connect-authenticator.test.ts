@@ -618,13 +618,14 @@ describe("OpenIdConnectAuthenticator", () => {
         authorization_endpoint: authorizationEndpoint,
         token_endpoint: "https://auth.example.com/token",
       }),
-      headers:
+      headers: new ResponseHeaders(
         cacheControl === undefined
           ? { "content-type": "application/json" }
           : {
               "content-type": "application/json",
               "Cache-Control": cacheControl,
             },
+      ),
     });
 
     async function urlsAfter(

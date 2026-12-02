@@ -404,10 +404,13 @@ describe("DefaultApiClient", () => {
       );
 
       expect(response.headers.get("x-custom-header")).toBe("foo");
+      /* fetch joins repeated lines other than Set-Cookie into one value (the Fetch standard), so the
+       * Link entries arrive as one string, still in order. */
       const links = response.headers.getAll("link");
-      expect(links).toHaveLength(2);
-      expect(links[0]).toContain('rel="next"');
-      expect(links[1]).toContain('rel="prev"');
+      expect(links).toHaveLength(1);
+      expect(links[0].indexOf('rel="next"')).toBeLessThan(
+        links[0].indexOf('rel="prev"'),
+      );
     });
 
     // bhv: transport097
