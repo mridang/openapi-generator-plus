@@ -16,7 +16,7 @@ There is no second `Stream` method for a binary operation: the one operation ret
 
 ### 0.3 `<op>Stream` returns a typed iterator of items
 
-For JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`) and server-sent events (`text/event-stream`) the generator adds `<op>Stream`, which returns the language's lazy sequence. A JSON Lines item is the schema type `T`; an SSE item is `ServerSentEvent<T>` with `id`, `event`, `data` and `retry` (the standard envelope, `T` being the type of `data`). There is no buffered method for such an operation, because a buffered call on an endless feed never ends. Carriers per language are in section 6.1; two are fixed by the owner as accepted examples:
+For JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), JSON text sequences (`application/json-seq` and `+json-seq` types, RFC 7464, read as records, D236) and server-sent events (`text/event-stream`) the generator adds `<op>Stream`, which returns the language's lazy sequence. A JSON Lines item is the schema type `T`; an SSE item is `ServerSentEvent<T>` with `id`, `event`, `data` and `retry` (the standard envelope, `T` being the type of `data`). There is no buffered method for such an operation, because a buffered call on an endless feed never ends. Carriers per language are in section 6.1; two are fixed by the owner as accepted examples:
 
 - TypeScript: `SseStream<T> extends AsyncIterable<ServerSentEvent<T>>`, with an idempotent `close()`.
 - Java: `SseStream<T> extends Iterator<ServerSentEvent<T>>, AutoCloseable`, with an idempotent `close()` and `asPublisher()` (a `Flow.Publisher` adapter for reactive callers; the base stays blocking).
@@ -37,7 +37,7 @@ For JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonli
 - An in-band `error` event (a 200 response whose stream carries an event named `error`) raises the SDK's API error with the status of the response and the event data as its body, and is neither reconnected nor retried. An event with any other name is an ordinary item.
 - The stream method is generated from the spec signal alone; there is no rollout flag.
 - `client.close()` cancels the streams that are open. This replaces "close waits for open streams" (O8 of the second proposal), because an endless feed would hold a graceful close open forever. Requests in flight that are not streams still finish, as today ([Closing a client finishes what is running](../decisions.md)).
-- `application/json-seq` (RFC 7464) stays excluded.
+- `application/json-seq` (RFC 7464) streams like JSON Lines, in a record mode of the same reader (decision D236, issue #71).
 
 ### 0.6 Folded in from the check against the 2025 and 2026 releases
 
@@ -115,11 +115,11 @@ Decisions of the first proposal kept: additive second method (`<operation>Stream
 | Where | Signal | Method |
 | --- | --- | --- |
 | 2xx response media type | `text/event-stream` | `<op>Stream` returning `SseStream<T>`, an iterator of `ServerSentEvent<T>`; there is no buffered method (a buffered SSE call never ends) |
-| 2xx response media type | `application/x-ndjson`, `application/jsonl`, `application/jsonlines` (one kind) | `<op>Stream` returning `JsonLinesStream<T>`, `T` the schema of the media type; no buffered method |
+| 2xx response media type | `application/x-ndjson`, `application/jsonl`, `application/jsonlines` (one kind), `application/json-seq` and `+json-seq` types (the same kind, read as records) | `<op>Stream` returning `JsonLinesStream<T>`, `T` the schema of the media type; no buffered method |
 | 2xx response media type | `application/octet-stream`, a schema `type: string, format: binary`, or any other binary media type | the operation itself returns `ByteStream` (0.2); no buffered method and no `Stream` twin |
 | request body | a raw binary body (`requestBodyKind == "binary"`) | the operation itself takes the body as a `BodySource` (0.4 item 6), sent without buffering |
 
-An operation with a binary request body takes a `BodySource` whatever its response kind; the response kind alone decides whether the operation is `<op>Stream` (JSON Lines, SSE), returns `ByteStream` (binary) or stays buffered. Not selected: `application/json-seq`, `multipart/mixed`, WebSocket; multipart bodies stay buffered (decision O5). The `data` of an SSE event is decoded as the schema section 4.1.1 names when one is declared and the type is not a plain string; otherwise it is the raw string. An operation that declares both a streaming and a JSON 2xx media type is handled as section 5 says.
+An operation with a binary request body takes a `BodySource` whatever its response kind; the response kind alone decides whether the operation is `<op>Stream` (JSON Lines, SSE), returns `ByteStream` (binary) or stays buffered. Not selected: `multipart/mixed` (backlog with #69), WebSocket; multipart bodies stay buffered (decision O5). The `data` of an SSE event is decoded as the schema section 4.1.1 names when one is declared and the type is not a plain string; otherwise it is the raw string. An operation that declares both a streaming and a JSON 2xx media type is handled as section 5 says.
 
 ### 4.1.1 Reading `schema` and `itemSchema` (the rule, per OpenAPI version)
 
@@ -171,6 +171,11 @@ streaming030 | A transport that does not implement the streaming method makes a 
 streaming031 | Closing a live endless stream returns promptly and does not wait for the server to finish
 streaming032 | A reset or truncation after the headers raises a StreamError, and a StreamError is a network error
 streaming033 | Stopping a stream early without reading it to the end releases the connection
+streaming034 | A JSON sequence stream yields one decoded item per record
+streaming035 | A JSON sequence record may span several lines
+streaming036 | An empty JSON sequence record is skipped
+streaming037 | A JSON sequence record that does not decode names its 1-based record number and ends the stream
+streaming038 | A JSON sequence body with no record separator is a serialization error naming record 1
 sse001 | An SSE stream yields the id, event, data and retry fields of each event, with message as the default event
 sse002 | An SSE stream joins consecutive data lines with a newline and skips comment lines
 sse003 | An SSE stream drops a leading byte order mark, accepts CR, LF and CRLF line ends (one table row each) and removes one space after the colon

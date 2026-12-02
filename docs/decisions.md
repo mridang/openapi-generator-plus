@@ -859,6 +859,18 @@ The clock is read for the OAuth2 token expiry and refresh, the OpenID Connect di
 
 **Consequences.** A union default can be a scalar union (`measure`) or an array of a referenced union (`readings`) in the petstore `Defaults` schema, and a test per language pins the wrapper. A discriminated default that names a model is rendered in the languages whose model default is rendered (D225), so a language that renders no model default drops it. Where a union is ambiguous the default is dropped rather than guessed, and the warning names the union.
 
+## D236: JSON text sequences stream like JSON Lines
+
+**Context.** A JSON text sequence (`application/json-seq`, RFC 7464, and its structured suffix types such as `application/geo+json-seq`) carries one JSON item per record, as the OpenAPI 3.2 sequential media types do. Until now the generator excluded it from streaming, so such an operation read the whole body as one value. Issue #71 asked for it to stream as JSON Lines does.
+
+**Options considered.** (1) A second stream type per record format. (2) One lazy reader for line-separated and record-separated bodies, switched by the media type.
+
+**What was compared.** The RFC defines the record format (a record starts with the RS byte 0x1E and ends with LF); the sequential types of the OpenAPI 3.2 specification are read the same way, one item per entry, so one reader with a mode covers both.
+
+**Decision.** Option 2. `application/json-seq` and every `+json-seq` type stream exactly as JSON Lines does, in all twelve SDKs: `<op>Stream` returns the same stream type (`JsonLinesStream` or its per-language equivalent) and there is no buffered method. A record starts with the RS byte and runs to the next record, may span several lines and is decoded as JSON. A record with no content is skipped. A record that does not decode, or a body cut off inside a record, ends the stream with a serialization error that names its 1-based record number; a final record without a trailing LF is accepted. A body with no RS byte at all is a serialization error that names record 1.
+
+**Consequences.** The petstore fixture has one JSON text sequence operation, `exportOrdersSequence`, which mirrors the JSON Lines export. `OnlyAllowJsonRule` keeps the json-seq types, and the shared generator marks a record-separated stream so each template reads records. The behaviour is tested by `streaming034` to `streaming038` in all twelve languages. `multipart/mixed` sequential bodies are not streamed; see the deferred list below.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.
@@ -904,6 +916,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Deferred to an issue
 
+* **`multipart/mixed` sequential bodies (#69).** A `multipart/mixed` body of repeated items stays in the backlog with #69 and is not streamed in any SDK.
 * **Positional multipart parts (#69, D172) and typed tuples (#85, D188).** Each changes generated output in all twelve languages and is waiting for its own change.
 * **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
