@@ -813,7 +813,8 @@ class PetApiTest {
       return new com.example.petstore.ApiHttpResponse(
           200,
           "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}",
-          java.util.Map.of("Content-Type", "application/json"));
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+              java.util.Map.of("Content-Type", "application/json")));
     }
   }
 

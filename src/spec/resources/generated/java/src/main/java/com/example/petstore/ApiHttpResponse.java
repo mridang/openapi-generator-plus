@@ -68,6 +68,13 @@ public record ApiHttpResponse(int statusCode, String body, ResponseHeaders heade
       return of(lines);
     }
 
+    /**
+     * Builds the headers from every line of each name, as in {@code Map.of("Set-Cookie",
+     * List.of(...))}.
+     *
+     * @param headers each header name with the lines received for it, in order
+     * @return the read-only response headers
+     */
     public static ResponseHeaders of(Map<String, List<String>> headers) {
       Map<String, List<String>> collected = new HashMap<>();
       headers.forEach(

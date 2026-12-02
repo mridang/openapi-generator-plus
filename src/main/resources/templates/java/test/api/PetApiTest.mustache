@@ -710,7 +710,7 @@ class PetApiTest {
             this.capturedHeaders = headers;
             return new {{invokerPackage}}.ApiHttpResponse(
                     200, "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}",
-                    java.util.Map.of("Content-Type", "application/json"));
+                    {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.ofSingle(java.util.Map.of("Content-Type", "application/json")));
         }
     }
 
