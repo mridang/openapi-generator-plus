@@ -471,6 +471,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       body: requestBody,
       accepts: ['application/json-seq'],
       contentType: 'application/json',
+      recordSeparated: true,
       auth: noAuth,
       timeout: options?.timeout,
       callHeaders: options?.headers,

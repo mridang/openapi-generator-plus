@@ -188,6 +188,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       rawBody: true,
 {{/isBinary}}
 {{/bodyParam}}
+{{#vendorExtensions.op.streamRecordSeparated}}
+      recordSeparated: true,
+{{/vendorExtensions.op.streamRecordSeparated}}
       auth: {{#hasAuthMethods}}auth{{/hasAuthMethods}}{{^hasAuthMethods}}{{#vendorExtensions.op.securityNone}}noAuth{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}null{{/vendorExtensions.op.securityNone}}{{/hasAuthMethods}},
 {{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}

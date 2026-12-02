@@ -798,6 +798,7 @@ class BaseApi {
     T Function(String line)? decoder,
     StreamOptions? streamOptions,
     CancellationToken? cancellationToken,
+    bool recordSeparated = false,
   }) async {
     final options = streamOptions ?? const StreamOptions();
     final result = await invokeApiForStream(
@@ -827,6 +828,7 @@ class BaseApi {
       options.maxEventBytes ?? 1024 * 1024,
       method,
       _requestPathOf(_urlFor(config.baseUrl, path)),
+      recordSeparated,
     );
   }
 
