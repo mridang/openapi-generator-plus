@@ -1017,10 +1017,10 @@ void main() {
       );
 
       final text = err.toString();
-      expect(text, contains('"X-Request-Id":"visible"'));
-      expect(text, contains('"Authorization":"***"'));
-      expect(text, contains('"WWW-Authenticate":"***"'));
-      expect(text, contains('"X-Api-Key":"***"'));
+      expect(text, contains('"x-request-id":"visible"'));
+      expect(text, contains('"authorization":"***"'));
+      expect(text, contains('"www-authenticate":"***"'));
+      expect(text, contains('"x-api-key":"***"'));
       for (final leaked in [
         's1',
         's2',
@@ -1054,10 +1054,10 @@ void main() {
         );
 
         final text = err.toString();
-        expect(text, contains('"Authorization":"***"'));
-        expect(text, contains('"Cookie":"***"'));
-        expect(text, contains('"Proxy-Authorization":"***"'));
-        expect(text, contains('"X-Trace":"visible"'));
+        expect(text, contains('"authorization":"***"'));
+        expect(text, contains('"cookie":"***"'));
+        expect(text, contains('"proxy-authorization":"***"'));
+        expect(text, contains('"x-trace":"visible"'));
         for (final leaked in ['t1', 't2', 't3']) {
           expect(text, isNot(contains(leaked)));
         }
@@ -1079,9 +1079,9 @@ void main() {
         );
 
         final text = err.toString();
-        expect(text, contains('"X-Api-Key":"***"'));
+        expect(text, contains('"x-api-key":"***"'));
         expect(text, contains('"api_key":"***"'));
-        expect(text, contains('"X-Trace":"visible"'));
+        expect(text, contains('"x-trace":"visible"'));
         for (final leaked in ['k1', 'k2']) {
           expect(text, isNot(contains(leaked)));
         }
