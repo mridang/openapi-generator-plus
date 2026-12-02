@@ -366,8 +366,8 @@ public abstract class BaseApi
         string? urlTemplate = null,
         bool text = false,
         StreamOptions? streamOptions = null,
-        CancellationToken cancellationToken = default,
-        bool recordSeparated = false
+        bool recordSeparated = false,
+        CancellationToken cancellationToken = default
     )
     {
         StreamOptions options = streamOptions ?? new StreamOptions();
