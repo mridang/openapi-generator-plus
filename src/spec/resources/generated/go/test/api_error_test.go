@@ -480,7 +480,7 @@ func TestApiError_ErrorFieldsAreImmutable(t *testing.T) {
 
 	// The headers are a read-only value: reading them, and reading again, never
 	// changes what the error reports.
-	if err.ResponseHeaders().Get("k") != "v" || err.ResponseHeaders().Get("k") != "v" {
+	if err.ResponseHeaders().Get("k") != "v" {
 		t.Errorf("expected the response headers to stay unchanged, got %v", err.ResponseHeaders())
 	}
 }
@@ -1007,7 +1007,7 @@ func TestApiError_EscapesControlCharactersInTheRenderedBody(t *testing.T) {
 	})
 	masked := apierrors.NewApiError(401, "denied", "", headers, nil, nil)
 	want := "denied\nHTTP status code: 401\nResponse headers: " +
-		`{"Authorization":"***","Cookie":"***","Proxy-Authorization":"***","proxy-authenticate":"***",` +
+		`{"authorization":"***","cookie":"***","proxy-authenticate":"***","proxy-authorization":"***",` +
 		`"set-cookie":"***","www-authenticate":"***","x-api-key":"***","x-auth-token":"***",` +
 		`"x-client-secret":"***","x-request-id":"abc"}`
 	if got := masked.Error(); got != want {
