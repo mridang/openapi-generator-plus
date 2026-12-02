@@ -96,17 +96,17 @@ defmodule {{moduleName}}.EventStreamTest do
 
   @tag bhv: "streaming034"
   test "a JSON sequence stream yields one decoded item per record" do
-    assert records("\x1e{\"a\":1}\n\x1e{\"b\":2}\n") == ["{\"a\":1}", "{\"b\":2}"]
+    assert records(~s(\x1e{"a":1}\n\x1e{"b":2}\n)) == [~s({"a":1}), ~s({"b":2})]
   end
 
   @tag bhv: "streaming035"
   test "a JSON sequence record may span several lines" do
-    assert records("\x1e{\"a\":\n1}\n\x1e[2,\n3]\n") == ["{\"a\":\n1}", "[2,\n3]"]
+    assert records(~s(\x1e{"a":\n1}\n\x1e[2,\n3]\n)) == [~s({"a":\n1}), "[2,\n3]"]
   end
 
   @tag bhv: "streaming036"
   test "an empty JSON sequence record is skipped" do
-    assert records("\x1e\n\x1e{\"a\":1}\n\x1e  \n") == ["{\"a\":1}"]
+    assert records(~s(\x1e\n\x1e{"a":1}\n\x1e  \n)) == [~s({"a":1})]
   end
 
   @tag bhv: "streaming037"
@@ -134,7 +134,7 @@ defmodule {{moduleName}}.EventStreamTest do
 
   @tag bhv: "streaming038"
   test "a JSON sequence body with no record separator is a serialization error naming record 1" do
-    error = assert_raise SerializationError, fn -> records("{\"a\":1}\n") end
+    error = assert_raise SerializationError, fn -> records(~s({"a":1}\n)) end
     assert error.message =~ "Record 1"
   end
 

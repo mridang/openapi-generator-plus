@@ -146,6 +146,8 @@
 @callback PetstoreClient.Api.StoreApiBehaviour.delete_order!(PetstoreClient.Api.StoreApi.t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: nil
 @callback PetstoreClient.Api.StoreApiBehaviour.delete_order(PetstoreClient.Api.StoreApi.t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.delete_order_with_http_info(PetstoreClient.Api.StoreApi.t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.StoreApiBehaviour.export_orders_sequence_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
+@callback PetstoreClient.Api.StoreApiBehaviour.export_orders_sequence_stream(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_stream(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.get_audit_trail!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.GetAuditTrailOptions.t() | nil, keyword()) :: PetstoreClient.Models.ApiResponse.t()
@@ -267,6 +269,7 @@
 @type PetstoreClient.Api.Options.DeletePetOptions.t() :: %PetstoreClient.Api.Options.DeletePetOptions{api_key: String.t() | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.DownloadPetDocumentOptions.t() :: %PetstoreClient.Api.Options.DownloadPetDocumentOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ExportOrdersOptions.t() :: %PetstoreClient.Api.Options.ExportOrdersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() :: %PetstoreClient.Api.Options.ExportOrdersSequenceOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.FindPetsBornOnOptions.t() :: %PetstoreClient.Api.Options.FindPetsBornOnOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.FindPetsByStatusOptions.t() :: %PetstoreClient.Api.Options.FindPetsByStatusOptions{born_after: Date.t() | nil, filter: map() | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, n2nd_page: integer() | nil, raw_query: String.t() | nil, report_date: Date.t() | nil, status: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.GetAuditTrailOptions.t() :: %PetstoreClient.Api.Options.GetAuditTrailOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
@@ -408,7 +411,7 @@
 @type PetstoreClient.EventStream.lines() :: %{buffer: binary(), skip_lf: boolean(), first: boolean(), max: pos_integer()}
 @type PetstoreClient.EventStream.parser() :: %{lines: lines(), data: [binary()], data_size: non_neg_integer(), name: String.t(), id_buffer: String.t(), last_event_id: String.t(), retry: non_neg_integer() | nil, max: pos_integer()}
 @type PetstoreClient.EventStream.raw_event() :: %{id: String.t() | nil, event: String.t(), data: String.t(), retry: non_neg_integer() | nil}
-@type PetstoreClient.JsonLinesStream.t() :: %PetstoreClient.JsonLinesStream{counters: :atomics.atomics_ref(), decoder: (String.t() -> term()) | nil, headers: %{optional(String.t()) => String.t()}, max_bytes: pos_integer(), source: PetstoreClient.ByteStream.t(), status_code: integer()}
+@type PetstoreClient.JsonLinesStream.t() :: %PetstoreClient.JsonLinesStream{counters: :atomics.atomics_ref(), decoder: (String.t() -> term()) | nil, headers: %{optional(String.t()) => String.t()}, max_bytes: pos_integer(), record_separated: boolean(), source: PetstoreClient.ByteStream.t(), status_code: integer()}
 @type PetstoreClient.Models.Account.t() :: %PetstoreClient.Models.Account{id: integer() | nil, password: String.t() | nil, username: String.t()}
 @type PetstoreClient.Models.Allowance.t() :: %PetstoreClient.Models.Allowance{codes: [String.t()] | nil, count: integer() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, parts: [PetstoreClient.Models.AllowanceTier.t()] | nil, ratio: float() | nil, step: integer() | nil, tier: PetstoreClient.Models.AllowanceTier.t() | nil}
 @type PetstoreClient.Models.AllowanceTier.t() :: %PetstoreClient.Models.AllowanceTier{level: integer() | nil, name: String.t() | nil}
@@ -681,6 +684,8 @@ def PetstoreClient.Api.StoreApi.create_account_with_http_info/4 (t(), PetstoreCl
 def PetstoreClient.Api.StoreApi.delete_order!/4 (t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: nil
 def PetstoreClient.Api.StoreApi.delete_order/4 (t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.delete_order_with_http_info/4 (t(), integer(), PetstoreClient.Api.Options.DeleteOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.StoreApi.export_orders_sequence_stream!/3 (t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
+def PetstoreClient.Api.StoreApi.export_orders_sequence_stream/3 (t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.export_orders_stream!/3 (t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 def PetstoreClient.Api.StoreApi.export_orders_stream/3 (t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.get_audit_trail!/3 (t(), PetstoreClient.Api.Options.GetAuditTrailOptions.t() | nil, keyword()) :: PetstoreClient.Models.ApiResponse.t()
@@ -925,7 +930,7 @@ def PetstoreClient.EventStream.split/2 (lines(), binary()) :: {lines(), [binary(
 def PetstoreClient.HeaderSelector.json_mime?/1 (String.t() | nil) :: boolean()
 def PetstoreClient.HeaderSelector.select_headers/3 ([String.t()] | nil, String.t(), boolean()) :: %{optional(String.t()) => String.t()}
 def PetstoreClient.JsonLinesStream.close/1 (t()) :: :ok
-def PetstoreClient.JsonLinesStream.from_source/3 (PetstoreClient.ByteStream.t(), (String.t() -> term()) | nil, pos_integer()) :: t()
+def PetstoreClient.JsonLinesStream.from_source/4 (PetstoreClient.ByteStream.t(), (String.t() -> term()) | nil, pos_integer(), boolean()) :: t()
 def PetstoreClient.JsonLinesStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
 def PetstoreClient.Models.Account.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Account.json_key_map/0 () :: %{required(String.t()) => atom()}
@@ -1611,6 +1616,7 @@ defmodule PetstoreClient.Api.Options.DeleteOrderOptions
 defmodule PetstoreClient.Api.Options.DeletePetOptions
 defmodule PetstoreClient.Api.Options.DownloadPetDocumentOptions
 defmodule PetstoreClient.Api.Options.ExportOrdersOptions
+defmodule PetstoreClient.Api.Options.ExportOrdersSequenceOptions
 defmodule PetstoreClient.Api.Options.FindPetsBornOnOptions
 defmodule PetstoreClient.Api.Options.FindPetsByStatusOptions
 defmodule PetstoreClient.Api.Options.GetAuditTrailOptions
@@ -1968,7 +1974,7 @@ defstruct PetstoreClient.Errors.UnexpectedFailureError [:__exception__, :cause, 
 defstruct PetstoreClient.Errors.UnprocessableEntityError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.UnsupportedMediaTypeError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.UpstreamFailureError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.JsonLinesStream [:counters, :decoder, :headers, :max_bytes, :source, :status_code]
+defstruct PetstoreClient.JsonLinesStream [:counters, :decoder, :headers, :max_bytes, :record_separated, :source, :status_code]
 defstruct PetstoreClient.Models.Account [:id, :password, :username]
 defstruct PetstoreClient.Models.Allowance [:codes, :count, :label, :limits, :parts, :ratio, :step, :tier]
 defstruct PetstoreClient.Models.AllowanceTier [:level, :name]

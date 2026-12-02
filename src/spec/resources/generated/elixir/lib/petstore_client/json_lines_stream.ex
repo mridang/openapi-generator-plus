@@ -109,6 +109,7 @@ defmodule PetstoreClient.JsonLinesStream do
       line_no: 0,
       queue: [],
       eof: false,
+      record_separated: stream.record_separated,
       record: nil,
       record_no: 0,
       saw_rs: false
@@ -140,7 +141,7 @@ defmodule PetstoreClient.JsonLinesStream do
       _finished ->
         last = EventStream.rest(state.lines)
         state = enqueue(%{state | eof: true}, if(last, do: [last], else: []))
-        next(close_records(state), stream)
+        next(if(stream.record_separated, do: close_records(state), else: state), stream)
     end
   end
 
