@@ -10,6 +10,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 import 'abstract_api_client.dart';
 import 'clock.dart';
@@ -295,12 +296,21 @@ class _CappedSink implements Sink<List<int>> {
 /// Set-Cookie lines run together; this client reads the lines from dart:io
 /// and exposes them as [_SplitLinesStreamedResponse.headersSplitValues].
 final class _SplitLinesClient extends http.BaseClient {
-  _SplitLinesClient(this._inner);
+  _SplitLinesClient(this._inner) : _cancellable = IOClient(_inner);
 
   final HttpClient _inner;
 
+  /* A cancellable request is sent through package:http's IOClient, which drops
+   * the connection of a cancelled request. This client cannot do that on a
+   * shared HttpClient, so such a request keeps the joined header lines of
+   * package:http. */
+  final http.Client _cancellable;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request is http.AbortableRequest && request.abortTrigger != null) {
+      return _cancellable.send(request);
+    }
     try {
       final ioRequest = await _inner.openUrl(request.method, request.url);
       ioRequest.followRedirects = request.followRedirects;
@@ -337,7 +347,10 @@ final class _SplitLinesClient extends http.BaseClient {
   }
 
   @override
-  void close() => _inner.close(force: true);
+  void close() {
+    _cancellable.close();
+    _inner.close(force: true);
+  }
 }
 
 /// A streamed response that also carries each header name's lines, in order.
