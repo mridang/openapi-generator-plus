@@ -29,6 +29,7 @@ from petstore_client.byte_stream import ByteStream
 from petstore_client.json_lines_stream import JsonLinesStream
 from petstore_client.sse_stream import SseStream
 from petstore_client.stream_options import StreamOptions
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.errors import (
     ApiException,
     NetworkException,
@@ -378,7 +379,9 @@ class TestDefaultApiClientUnit:
         )
         assert response.status_code == 200
         assert response.body == '{"ok":true}'
-        assert response.headers.get("x-seen-accept-encoding").endswith(", x-reverse")
+        assert (response.headers.get("x-seen-accept-encoding") or "").endswith(
+            ", x-reverse"
+        )
         assert "content-encoding" not in response.headers
 
     @pytest.mark.bhv("transport052")
@@ -542,10 +545,7 @@ class TestDefaultApiClientUnit:
             t.join()
 
         assert response.status_code == 200
-        # urllib3 joins multi-value response headers with ", "
-        lower_headers = {name: response.headers.get(name) for name in response.headers}
-        assert "x-multi" in lower_headers
-        assert "val1" in lower_headers["x-multi"] and "val2" in lower_headers["x-multi"]
+        assert response.headers.get_all("x-multi") == ("val1", "val2")
 
     @pytest.mark.parametrize(
         ("declared", "expected"),
@@ -1908,8 +1908,12 @@ class TestRedirectRefusals:
         assert excinfo.value.message == (
             "Refusing to follow redirect to non-HTTP(S) URL: ftp://example.com/x"
         )
-        assert excinfo.value.response_headers.get("location") == "ftp://example.com/x"
-        assert excinfo.value.response_headers.get("x-request-id") == "r1"
+        assert (excinfo.value.response_headers or ResponseHeaders({})).get(
+            "location"
+        ) == "ftp://example.com/x"
+        assert (excinfo.value.response_headers or ResponseHeaders({})).get(
+            "x-request-id"
+        ) == "r1"
 
     @pytest.mark.bhv("redirects046")
     def test_a_redirect_chain_past_the_configured_limit_raises_a_too_many_redirects_error_with_the_3xx_status(
@@ -1922,9 +1926,9 @@ class TestRedirectRefusals:
         with pytest.raises(ApiException) as excinfo:
             client.send_request("GET", "https://example.com/start", {}, None)
         assert excinfo.value.message == "Too many redirects (exceeded 2)"
-        assert (
-            excinfo.value.response_headers.get("location") == "https://example.com/next"
-        )
+        assert (excinfo.value.response_headers or ResponseHeaders({})).get(
+            "location"
+        ) == "https://example.com/next"
 
 
 class TestRedirectBudgetAndOptOut:

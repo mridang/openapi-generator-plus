@@ -90,7 +90,7 @@ class TestApiErrorShape:
         assert err.message == 'not found'
         assert err.response_body == '{"id":7,"name":"missing"}'
         assert err.response_headers is not None
-        assert err.response_headers.get('content-type') == 'application/json'
+        assert (err.response_headers or ResponseHeaders({})).get('content-type') == 'application/json'
         assert err.error_body is None
 
     @pytest.mark.bhv("errors021")
@@ -337,7 +337,7 @@ class TestFromResponse:
         assert type(err) is expected
         assert isinstance(err, {{errorPrefix}}Exception)
         assert err.status_code == status
-        assert err.response_headers.get('x-request-id') == 'abc'
+        assert (err.response_headers or ResponseHeaders({})).get('x-request-id') == 'abc'
         assert err.response_body == '{"code":7}'
         assert err.error_body == {'code': 7}
 
@@ -604,7 +604,7 @@ class TestApiErrorRendering:
         err = ApiException.from_response(503, ResponseHeaders({'retry-after': '5'}), '{}')
 
         assert err.response_headers is not None
-        assert err.response_headers.get('retry-after') == '5'
+        assert (err.response_headers or ResponseHeaders({})).get('retry-after') == '5'
 
     @pytest.mark.bhv("misc286")
     def test_an_oauth_server_error_message_names_both_its_http_status_and_its_oauth_error_code(self) -> None:
@@ -697,7 +697,7 @@ class TestApiErrorRendering:
         assert '"x-id":"7"' in rendered
         assert rendered.count('***') == 9
         assert err.response_headers is not None
-        assert err.response_headers.get('Authorization') == 'Bearer abc'
+        assert (err.response_headers or ResponseHeaders({})).get('Authorization') == 'Bearer abc'
 
 
 class TestRequestContext:
@@ -775,7 +775,7 @@ class TestRequestContext:
     def test_a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a_cause(self) -> None:
         from {{packageName}}.errors import {{{className}}}
 
-        err = {{{className}}}.from_error_response({{sampleStatus}}, {}, '[1, 2', 'GET', '/x')
+        err = {{{className}}}.from_error_response({{sampleStatus}}, ResponseHeaders({}), '[1, 2', 'GET', '/x')
 
         assert type(err) is type(ApiException.from_response({{sampleStatus}}, ResponseHeaders({}), '[1, 2'))
         assert not isinstance(err, {{{className}}})

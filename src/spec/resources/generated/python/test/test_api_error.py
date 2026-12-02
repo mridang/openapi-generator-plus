@@ -92,7 +92,9 @@ class TestApiErrorShape:
         assert err.message == "not found"
         assert err.response_body == '{"id":7,"name":"missing"}'
         assert err.response_headers is not None
-        assert err.response_headers.get("content-type") == "application/json"
+        assert (err.response_headers or ResponseHeaders({})).get(
+            "content-type"
+        ) == "application/json"
         assert err.error_body is None
 
     @pytest.mark.bhv("errors021")
@@ -378,7 +380,9 @@ class TestFromResponse:
         assert type(err) is expected
         assert isinstance(err, OpenAPIException)
         assert err.status_code == status
-        assert err.response_headers.get("x-request-id") == "abc"
+        assert (err.response_headers or ResponseHeaders({})).get(
+            "x-request-id"
+        ) == "abc"
         assert err.response_body == '{"code":7}'
         assert err.error_body == {"code": 7}
 
@@ -699,7 +703,7 @@ class TestApiErrorRendering:
         )
 
         assert err.response_headers is not None
-        assert err.response_headers.get("retry-after") == "5"
+        assert (err.response_headers or ResponseHeaders({})).get("retry-after") == "5"
 
     @pytest.mark.bhv("misc286")
     def test_an_oauth_server_error_message_names_both_its_http_status_and_its_oauth_error_code(
@@ -809,7 +813,9 @@ class TestApiErrorRendering:
         assert '"x-id":"7"' in rendered
         assert rendered.count("***") == 9
         assert err.response_headers is not None
-        assert err.response_headers.get("Authorization") == "Bearer abc"
+        assert (err.response_headers or ResponseHeaders({})).get(
+            "Authorization"
+        ) == "Bearer abc"
 
 
 class TestRequestContext:
@@ -964,7 +970,7 @@ class TestRequestContext:
         from petstore_client.errors import UnexpectedFailureException
 
         err = UnexpectedFailureException.from_error_response(
-            400, {}, "[1, 2", "GET", "/x"
+            400, ResponseHeaders({}), "[1, 2", "GET", "/x"
         )
 
         assert type(err) is type(

@@ -43,6 +43,7 @@ import re
 from {{packageName}}.auth.digest_authenticator import DigestAuthenticator
 {{/hasDigestAuth}}
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator
+from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors import ApiException, NetworkException, {{errorPrefix}}Exception
 from {{packageName}}.errors.network_timeout_exception import NetworkTimeoutException
 from {{packageName}}.errors.service_unavailable_exception import ServiceUnavailableException
@@ -283,7 +284,7 @@ class TestErrorHeaders:
         )
         with pytest.raises(BadRequestException) as exc_info:
             BaseApi._throw_api_exception(resp)
-        assert exc_info.value.response_headers.get('content-type') == 'application/json'
+        assert (exc_info.value.response_headers or ResponseHeaders({})).get('content-type') == 'application/json'
 
 
 class _FailingApiClient(ApiClient):
@@ -1802,7 +1803,7 @@ class TestContentTypeDeserialization:
             await stub.call('GET', '/test/echo?page=2', {}, {}, None,
                             ['application/json'], 'application/json', 'object')
         assert excinfo.value.status_code == 200
-        assert excinfo.value.response_headers.get('Content-Type') == 'application/json'
+        assert (excinfo.value.response_headers or ResponseHeaders({})).get('Content-Type') == 'application/json'
         assert excinfo.value.response_body == '{"id": 1, '
         assert excinfo.value.request_method == 'GET'
         assert excinfo.value.request_path == '/test/echo'

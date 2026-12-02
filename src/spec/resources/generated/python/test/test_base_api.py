@@ -53,6 +53,7 @@ from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import (
 import re
 from petstore_client.auth.digest_authenticator import DigestAuthenticator
 from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.errors import ApiException, NetworkException, OpenAPIException
 from petstore_client.errors.network_timeout_exception import NetworkTimeoutException
 from petstore_client.errors.service_unavailable_exception import (
@@ -74,7 +75,7 @@ from petstore_client.errors.unprocessable_entity_exception import (
 from petstore_client.errors.internal_server_error_exception import (
     InternalServerErrorException,
 )
-from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
+from petstore_client.api_http_response import ApiHttpResponse
 from petstore_client.api_result import ApiResult
 from petstore_client.api_stream_response import ApiStreamResponse
 from petstore_client.body_source import BodySource
@@ -489,7 +490,9 @@ class TestErrorHeaders:
         )
         with pytest.raises(BadRequestException) as exc_info:
             BaseApi._throw_api_exception(resp)
-        assert exc_info.value.response_headers.get("content-type") == "application/json"
+        assert (exc_info.value.response_headers or ResponseHeaders({})).get(
+            "content-type"
+        ) == "application/json"
 
 
 class _FailingApiClient(ApiClient):
@@ -3074,7 +3077,9 @@ class TestContentTypeDeserialization:
                 "object",
             )
         assert excinfo.value.status_code == 200
-        assert excinfo.value.response_headers.get("Content-Type") == "application/json"
+        assert (excinfo.value.response_headers or ResponseHeaders({})).get(
+            "Content-Type"
+        ) == "application/json"
         assert excinfo.value.response_body == '{"id": 1, '
         assert excinfo.value.request_method == "GET"
         assert excinfo.value.request_path == "/test/echo"

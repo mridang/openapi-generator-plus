@@ -381,7 +381,9 @@ class TestSseStream:
         assert await _data_of(await _sse(none, _fast())) == []
         assert len(none.last_ids) == 1
 
-        refused = _Script("data: a\n\n", ApiException(404, "missing", {}, "{}"))
+        refused = _Script(
+            "data: a\n\n", ApiException(404, "missing", ResponseHeaders({}), "{}")
+        )
         with pytest.raises(ApiException) as failure:
             await _data_of(await _sse(refused, _fast()))
         assert failure.value.status_code == 404
