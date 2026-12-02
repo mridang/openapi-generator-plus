@@ -35,7 +35,8 @@ module {{moduleName}}
     # @param name [String] the header name, in any case
     # @return [String, nil] the first value, or nil when the response did not carry the header
     def get(name)
-      @lines.fetch(name.to_s.downcase, [] #: Array[String]).first
+      values = @lines.fetch(name.to_s.downcase, []) #: Array[String]
+      values.first
     end
 
     # Every value of a header in the order the server sent them, Set-Cookie
@@ -44,7 +45,8 @@ module {{moduleName}}
     # @param name [String] the header name, in any case
     # @return [Array<String>] the values, empty when the response did not carry the header
     def get_fields(name)
-      @lines.fetch(name.to_s.downcase, [] #: Array[String]).dup
+      values = @lines.fetch(name.to_s.downcase, []) #: Array[String]
+      values.dup
     end
 
     # Every header with each of its values, keyed by its lower-cased name.

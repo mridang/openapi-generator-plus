@@ -17,7 +17,7 @@ module Petstore::Client
     # @param headers [Hash{String => String, Array<String>}, nil] each header
     #   name to one line, or to the list of its lines
     def initialize(headers = nil)
-      lines = {} #: Hash[String, Array[String]]
+      lines = {} # : Hash[String, Array[String]]
       (headers || {}).each do |name, value|
         (lines[name.to_s.downcase] ||= []).concat(Array(value).map { |line| line.to_s })
       end
@@ -40,7 +40,8 @@ module Petstore::Client
     # @param name [String] the header name, in any case
     # @return [String, nil] the first value, or nil when the response did not carry the header
     def get(name)
-      @lines.fetch(name.to_s.downcase, [] #: Array[String]).first
+      values = @lines.fetch(name.to_s.downcase, []) # : Array[String]
+      values.first
     end
 
     # Every value of a header in the order the server sent them, Set-Cookie
@@ -49,7 +50,8 @@ module Petstore::Client
     # @param name [String] the header name, in any case
     # @return [Array<String>] the values, empty when the response did not carry the header
     def get_fields(name)
-      @lines.fetch(name.to_s.downcase, [] #: Array[String]).dup
+      values = @lines.fetch(name.to_s.downcase, []) # : Array[String]
+      values.dup
     end
 
     # Every header with each of its values, keyed by its lower-cased name.
