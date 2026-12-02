@@ -1226,7 +1226,8 @@ defmodule PetstoreClient.Api.StoreApi do
     PetstoreClient.JsonLinesStream.open(
       fn request_opts -> export_orders_sequence_open(api, options, request_opts) end,
       opts,
-      decoder: fn line -> PetstoreClient.ObjectSerializer.deserialize(line, "Order") end
+      decoder: fn line -> PetstoreClient.ObjectSerializer.deserialize(line, "Order") end,
+      record_separated: true
     )
   end
 
