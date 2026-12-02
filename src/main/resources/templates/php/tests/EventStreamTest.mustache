@@ -55,7 +55,11 @@ function lineItems(string ...$chunks): array
     return iterator_to_array(EventStream::jsonLines(eventBytes(...$chunks), null, 1024, 'GET', '/items'), false);
 }
 
-/** The records of a JSON text sequence, with the same numbered-item decoder as JSON Lines. */
+/**
+ * The records of a JSON text sequence, decoded as the JSON Lines reader decodes its lines.
+ *
+ * @return list<mixed>
+ */
 function recordItems(string ...$chunks): array
 {
     return iterator_to_array(EventStream::jsonLines(eventBytes(...$chunks), null, 1024, 'GET', '/items', true), false);
