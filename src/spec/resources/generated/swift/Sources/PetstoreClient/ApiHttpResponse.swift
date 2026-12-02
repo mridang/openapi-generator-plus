@@ -58,10 +58,8 @@ public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiter
         lines[name.lowercased()] = [value]
       }
     }
-    if let setCookie, let url {
-      let cookies = HTTPCookie.cookies(
-        withResponseHeaderFields: ["Set-Cookie": setCookie], for: url)
-      lines["set-cookie"] = cookies.map(ResponseHeaders.headerLine)
+    if let setCookie {
+      lines["set-cookie"] = ResponseHeaders.setCookieLines(setCookie)
     }
     self.init(lines: lines, setCookieValue: setCookie, responseURL: url)
   }
@@ -109,30 +107,19 @@ public struct ResponseHeaders: Sendable, Equatable, ExpressibleByDictionaryLiter
     )
   }
 
-  /// The `Set-Cookie` line of a cookie: `name=value`, then its `Expires`, `Path`,
-  /// `Domain`, `Secure` and `HttpOnly` attributes that it carries.
-  private static func headerLine(_ cookie: HTTPCookie) -> String {
-    var parts = ["\(cookie.name)=\(cookie.value)"]
-    if let expires = cookie.expiresDate {
-      let formatter = DateFormatter()
-      formatter.locale = Locale(identifier: "en_US_POSIX")
-      formatter.timeZone = TimeZone(identifier: "GMT")
-      formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-      parts.append("Expires=" + formatter.string(from: expires))
+  /// The lines of a `Set-Cookie` value that the platform joined with commas. A
+  /// new line starts where a piece begins with `name=`; the comma inside an
+  /// `Expires` date never does, so every line is kept whole and as sent.
+  static func setCookieLines(_ joined: String) -> [String] {
+    var lines: [String] = []
+    for piece in joined.components(separatedBy: ", ") {
+      if lines.isEmpty || piece.range(of: #"^[^=;\s]+="#, options: .regularExpression) != nil {
+        lines.append(piece)
+      } else {
+        lines[lines.count - 1] += ", " + piece
+      }
     }
-    if !cookie.path.isEmpty {
-      parts.append("Path=\(cookie.path)")
-    }
-    if !cookie.domain.isEmpty {
-      parts.append("Domain=\(cookie.domain)")
-    }
-    if cookie.isSecure {
-      parts.append("Secure")
-    }
-    if cookie.isHTTPOnly {
-      parts.append("HttpOnly")
-    }
-    return parts.joined(separator: "; ")
+    return lines
   }
 }
 

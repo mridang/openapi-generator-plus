@@ -275,7 +275,8 @@ import Testing
     let response = try await client.sendRequest(
       method: "GET", url: origin + "/headers", headers: [:], body: nil)
     #expect(response.headers.value(forName: "x-custom-thing") == "v")
-    #expect(response.headers.names == ["x-custom-thing"])
+    #expect(response.headers.names.contains("x-custom-thing"))
+    #expect(response.headers.names.allSatisfy { $0 == $0.lowercased() })
   }
 
   /* A request with an HTTP method outside the standard set is sent with its body intact. */

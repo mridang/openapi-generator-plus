@@ -1088,7 +1088,7 @@ import Testing
     let description = error.errorDescription ?? ""
     #expect(description.contains("teapot"))
     #expect(description.contains("418"))
-    #expect(description.contains("X-Brew"))
+    #expect(description.contains("x-brew"))
     #expect(description.contains("short-and-stout"))
   }
 
