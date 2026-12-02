@@ -1805,7 +1805,7 @@ fn labelled_factory(
             Box::new(ApiError::new(
                 status,
                 "exact".to_string(),
-                Some(petstore::ResponseHeaders::from(headers.clone())),
+                Some(headers.clone()),
                 Some(body.to_string()),
             ))
         },
@@ -1813,7 +1813,7 @@ fn labelled_factory(
             Box::new(ApiError::new(
                 status,
                 "range".to_string(),
-                Some(petstore::ResponseHeaders::from(headers.clone())),
+                Some(headers.clone()),
                 Some(body.to_string()),
             ))
         },
@@ -1821,7 +1821,7 @@ fn labelled_factory(
             Box::new(ApiError::new(
                 status,
                 "default".to_string(),
-                Some(petstore::ResponseHeaders::from(headers.clone())),
+                Some(headers.clone()),
                 Some(body.to_string()),
             ))
         },

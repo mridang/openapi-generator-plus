@@ -4318,7 +4318,9 @@ async fn finish_gets_the_status_and_lower_cased_response_headers_with_no_error_o
         Some("application/json"),
         headers.get("content-type").as_deref()
     );
-    assert!(headers.get("Content-Type").is_none());
+    assert!(headers
+        .iter()
+        .all(|(name, _)| name == name.to_ascii_lowercase()));
 }
 
 #[tokio::test]

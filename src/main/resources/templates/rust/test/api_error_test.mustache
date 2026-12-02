@@ -1386,13 +1386,13 @@ fn an_error_exposes_the_x_request_id_response_header_as_its_request_id() {
 fn labelled_factory(label: &'static str) -> fn(u16, &{{packageName}}::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn std::error::Error + Send + Sync> {
     match label {
         "exact" => |status, headers, body, _, _| {
-            Box::new(ApiError::new(status, "exact".to_string(), Some({{packageName}}::ResponseHeaders::from(headers.clone())), Some(body.to_string())))
+            Box::new(ApiError::new(status, "exact".to_string(), Some(headers.clone()), Some(body.to_string())))
         },
         "range" => |status, headers, body, _, _| {
-            Box::new(ApiError::new(status, "range".to_string(), Some({{packageName}}::ResponseHeaders::from(headers.clone())), Some(body.to_string())))
+            Box::new(ApiError::new(status, "range".to_string(), Some(headers.clone()), Some(body.to_string())))
         },
         _ => |status, headers, body, _, _| {
-            Box::new(ApiError::new(status, "default".to_string(), Some({{packageName}}::ResponseHeaders::from(headers.clone())), Some(body.to_string())))
+            Box::new(ApiError::new(status, "default".to_string(), Some(headers.clone()), Some(body.to_string())))
         },
     }
 }
