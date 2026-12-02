@@ -137,7 +137,9 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
-        Assert.NotNull(response.Headers.GetValues("x-custom-header").FirstOrDefault());
+        Assert.NotNull(
+            (response.Headers.GetValues("x-custom-header") is [var first12, ..] ? first12 : null)
+        );
         IReadOnlyList<string> links = response.Headers.GetValues("link");
         Assert.Equal(2, links.Count);
         Assert.Contains("next", links[0], StringComparison.Ordinal);
@@ -161,7 +163,7 @@ public class DefaultApiClientTest
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(
-            new[]
+            new List<string>
             {
                 "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
                 "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
@@ -170,7 +172,7 @@ public class DefaultApiClientTest
         );
         Assert.Equal(
             "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
-            response.Headers.GetValues("set-cookie").FirstOrDefault()!
+            (response.Headers.GetValues("set-cookie") is [var first13, ..] ? first13 : null)!
         );
     }
 
@@ -1503,8 +1505,12 @@ public class DefaultApiClientTest
             null
         );
 
-        Assert.Null(response.Headers.GetValues("content-encoding").FirstOrDefault());
-        Assert.Null(response.Headers.GetValues("content-length").FirstOrDefault());
+        Assert.Null(
+            (response.Headers.GetValues("content-encoding") is [var first14, ..] ? first14 : null)
+        );
+        Assert.Null(
+            (response.Headers.GetValues("content-length") is [var first15, ..] ? first15 : null)
+        );
     }
 
     [Fact(

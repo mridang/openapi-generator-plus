@@ -81,8 +81,13 @@ public class DefaultApiClientUnitTest
         );
 
         // Gap BE: response header keys are normalised to lowercase.
-        Assert.NotNull(response.Headers.GetValues("x-test-header").FirstOrDefault());
-        Assert.Equal("test-value", response.Headers.GetValues("x-test-header").FirstOrDefault()!);
+        Assert.NotNull(
+            (response.Headers.GetValues("x-test-header") is [var first16, ..] ? first16 : null)
+        );
+        Assert.Equal(
+            "test-value",
+            (response.Headers.GetValues("x-test-header") is [var first17, ..] ? first17 : null)!
+        );
     }
 
     [Fact(
@@ -107,7 +112,10 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(201, response.StatusCode);
         Assert.Equal("raw-body", response.Body);
-        Assert.Equal("yes", response.Headers.GetValues("x-raw").FirstOrDefault()!);
+        Assert.Equal(
+            "yes",
+            (response.Headers.GetValues("x-raw") is [var first18, ..] ? first18 : null)!
+        );
     }
 
     [Fact(DisplayName = "a response body that is not decoded keeps its content length header")]
@@ -128,7 +136,10 @@ public class DefaultApiClientUnitTest
             null
         );
 
-        Assert.Equal("5", response.Headers.GetValues("content-length").FirstOrDefault()!);
+        Assert.Equal(
+            "5",
+            (response.Headers.GetValues("content-length") is [var first19, ..] ? first19 : null)!
+        );
     }
 
     [Fact(DisplayName = "response header names are returned in lower case")]
@@ -149,7 +160,10 @@ public class DefaultApiClientUnitTest
             null
         );
 
-        Assert.Equal("v", response.Headers.GetValues("x-mixed-case").FirstOrDefault()!);
+        Assert.Equal(
+            "v",
+            (response.Headers.GetValues("x-mixed-case") is [var first20, ..] ? first20 : null)!
+        );
         Assert.DoesNotContain(response.Headers.Names, key => key.Any(char.IsUpper));
     }
 
@@ -253,7 +267,9 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(200, response.StatusCode);
         // Gap BE+BF: lowercase key, multi-value joined with ", ".
-        Assert.NotNull(response.Headers.GetValues("x-custom-value").FirstOrDefault());
+        Assert.NotNull(
+            (response.Headers.GetValues("x-custom-value") is [var first21, ..] ? first21 : null)
+        );
         Assert.Equal(new[] { "val1", "val2" }, response.Headers.GetValues("x-custom-value"));
     }
 
@@ -2698,7 +2714,7 @@ public class DefaultApiClientUnitTest
         Assert.NotNull(ex.ResponseHeaders);
         Assert.Equal(
             "http://downgraded.example.com/landed",
-            ex.ResponseHeaders!.GetValues("location").FirstOrDefault()!
+            (ex.ResponseHeaders!.GetValues("location") is [var first22, ..] ? first22 : null)!
         );
     }
 
@@ -2730,7 +2746,9 @@ public class DefaultApiClientUnitTest
         );
         Assert.Equal(302, ex.StatusCode);
         Assert.NotNull(ex.ResponseHeaders);
-        Assert.NotNull(ex.ResponseHeaders!.GetValues("location").FirstOrDefault());
+        Assert.NotNull(
+            (ex.ResponseHeaders!.GetValues("location") is [var first23, ..] ? first23 : null)
+        );
     }
 
     [Fact(
@@ -3631,7 +3649,14 @@ public class DefaultApiClientUnitTest
         Assert.Equal(200, ex.StatusCode);
         // A response arrived, so the headers are kept: null would mean that none did.
         Assert.NotNull(ex.ResponseHeaders);
-        Assert.Equal("gzip", ex.ResponseHeaders!.GetValues("content-encoding").FirstOrDefault()!);
+        Assert.Equal(
+            "gzip",
+            (
+                ex.ResponseHeaders!.GetValues("content-encoding") is [var first24, ..]
+                    ? first24
+                    : null
+            )!
+        );
         Assert.False(
             ex is PetstoreClient.Errors.NetworkException,
             "a corrupt body is not a network failure"
@@ -3754,8 +3779,12 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal("{\"ok\":true}", response.Body);
-        Assert.Null(response.Headers.GetValues("content-encoding").FirstOrDefault());
-        Assert.Null(response.Headers.GetValues("content-length").FirstOrDefault());
+        Assert.Null(
+            (response.Headers.GetValues("content-encoding") is [var first25, ..] ? first25 : null)
+        );
+        Assert.Null(
+            (response.Headers.GetValues("content-length") is [var first26, ..] ? first26 : null)
+        );
     }
 
     [Fact(DisplayName = "raw headerless deflate surfaces api exception with the real status")]
@@ -6383,10 +6412,16 @@ public class DefaultApiClientUnitTest
         Assert.Equal("{\"ok\":true}", response.Body);
         Assert.EndsWith(
             ", x-reverse",
-            response.Headers.GetValues("x-seen-accept-encoding").FirstOrDefault()!,
+            (
+                response.Headers.GetValues("x-seen-accept-encoding") is [var first27, ..]
+                    ? first27
+                    : null
+            )!,
             StringComparison.Ordinal
         );
-        Assert.Null(response.Headers.GetValues("content-encoding").FirstOrDefault());
+        Assert.Null(
+            (response.Headers.GetValues("content-encoding") is [var first28, ..] ? first28 : null)
+        );
     }
 
     [Fact(DisplayName = "a zstd response is decoded with a registered zstd decoder")]
@@ -6822,7 +6857,7 @@ public class DefaultApiClientUnitTest
         Assert.False(ex.IsRetryable);
         Assert.Equal(
             "application/octet-stream",
-            ex.ResponseHeaders!.GetValues("content-type").FirstOrDefault()!
+            (ex.ResponseHeaders!.GetValues("content-type") is [var first29, ..] ? first29 : null)!
         );
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(4096, Convert.FromBase64String(response.Body).Length);

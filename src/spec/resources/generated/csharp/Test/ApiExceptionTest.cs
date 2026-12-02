@@ -33,7 +33,7 @@ public class ApiExceptionTest
         Assert.Equal("{\"id\":7,\"name\":\"missing\"}", ex.ResponseBody);
         Assert.Equal(
             "application/json",
-            ex.ResponseHeaders!.GetValues("content-type").FirstOrDefault()!
+            (ex.ResponseHeaders!.GetValues("content-type") is [var first30, ..] ? first30 : null)!
         );
         Assert.Null(ex.ErrorBody);
     }
@@ -650,7 +650,10 @@ public class ApiExceptionTest
 
         Assert.Equal(expected, ex.GetType());
         Assert.Equal(status, ex.StatusCode);
-        Assert.Equal("abc", ex.ResponseHeaders!.GetValues("x-request-id").FirstOrDefault()!);
+        Assert.Equal(
+            "abc",
+            (ex.ResponseHeaders!.GetValues("x-request-id") is [var first31, ..] ? first31 : null)!
+        );
         Assert.Equal("{\"code\":\"denied\"}", ex.ResponseBody);
         var body = Assert.IsType<System.Text.Json.JsonElement>(ex.ErrorBody);
         Assert.Equal("denied", body.GetProperty("code").GetString());

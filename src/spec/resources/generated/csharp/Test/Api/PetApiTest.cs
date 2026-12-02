@@ -681,7 +681,7 @@ public class PetApiTest
         await using (ByteStream stream = await _api.GetPetAvatarAsync(1L))
         {
             Assert.Equal(200, stream.StatusCode);
-            Assert.NotNull(stream.Headers.Get("content-type"));
+            Assert.NotEmpty(stream.Headers.GetValues("content-type"));
             Assert.All(stream.Headers.Names, name => Assert.False(name.Any(char.IsUpper), name));
         }
 
@@ -2136,7 +2136,7 @@ public class PetApiTest
         Assert.Contains("\"name\"", result.RawBody, StringComparison.Ordinal);
         Assert.Equal(
             "application/json",
-            result.Headers.GetValues("Content-Type").FirstOrDefault()!
+            (result.Headers.GetValues("Content-Type") is [var first32, ..] ? first32 : null)!
         );
     }
 

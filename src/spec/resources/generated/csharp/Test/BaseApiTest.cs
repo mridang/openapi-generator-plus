@@ -754,10 +754,13 @@ public class BaseApiTest
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(200, outcome.StatusCode);
-        Assert.Equal("yes", outcome.Headers!.GetValues("x-reply").FirstOrDefault()!);
+        Assert.Equal(
+            "yes",
+            (outcome.Headers!.GetValues("x-reply") is [var first1, ..] ? first1 : null)!
+        );
         Assert.Equal(
             "application/json",
-            outcome.Headers.GetValues("content-type").FirstOrDefault()!
+            (outcome.Headers.GetValues("content-type") is [var first2, ..] ? first2 : null)!
         );
         Assert.DoesNotContain("X-Reply", outcome.Headers.Names);
         Assert.Null(outcome.Error);
@@ -788,7 +791,10 @@ public class BaseApiTest
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(404, outcome.StatusCode);
-        Assert.Equal("yes", outcome.Headers!.GetValues("x-reply").FirstOrDefault()!);
+        Assert.Equal(
+            "yes",
+            (outcome.Headers!.GetValues("x-reply") is [var first3, ..] ? first3 : null)!
+        );
         Assert.Same(thrown, outcome.Error);
         Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
     }
@@ -2116,7 +2122,8 @@ public class BaseApiTest
         public Dictionary<string, string> GetCookieParams() => [];
     }
 
-    private static string? HeaderOf(ResponseHeaders headers, string name) => headers.Get(name);
+    private static string? HeaderOf(ResponseHeaders headers, string name) =>
+        headers.GetValues(name) is [var first, ..] ? first : null;
 
     private static string? HeaderOf(IReadOnlyDictionary<string, string> headers, string name)
     {
@@ -2956,7 +2963,7 @@ public class BaseApiTest
         );
 
         ResponseHeaders headers = result.Headers;
-        Assert.Equal("application/json", headers.Get("Content-Type")!);
+        Assert.Equal("application/json", headers.GetValues("Content-Type")[0]);
     }
 
     [Fact(DisplayName = "collapses double slash when base url has trailing slash")]
@@ -4267,7 +4274,7 @@ public class BaseApiTest
         Assert.Equal(200, ex.StatusCode);
         Assert.Equal(
             "application/json",
-            ex.ResponseHeaders!.GetValues("Content-Type").FirstOrDefault()!
+            (ex.ResponseHeaders!.GetValues("Content-Type") is [var first4, ..] ? first4 : null)!
         );
         Assert.Equal("[1, 2", ex.ResponseBody);
         Assert.Equal("GET", ex.RequestMethod);

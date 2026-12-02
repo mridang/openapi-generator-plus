@@ -36,9 +36,12 @@ public class ApiResultTest
         Assert.Equal("\"payload\"", result.RawBody);
         Assert.Equal(
             "application/json",
-            result.Headers.GetValues("Content-Type").FirstOrDefault()!
+            (result.Headers.GetValues("Content-Type") is [var first5, ..] ? first5 : null)!
         );
-        Assert.Equal("abc123", result.Headers.GetValues("X-Request-Id").FirstOrDefault()!);
+        Assert.Equal(
+            "abc123",
+            (result.Headers.GetValues("X-Request-Id") is [var first6, ..] ? first6 : null)!
+        );
     }
 
     [Fact(DisplayName = "allows nil data for empty responses")]
@@ -65,8 +68,11 @@ public class ApiResultTest
         source["X-Key"] = "mutated";
         source["X-New"] = "added";
 
-        Assert.Equal("value", result.Headers.GetValues("X-Key").FirstOrDefault()!);
-        Assert.Null(result.Headers.GetValues("X-New").FirstOrDefault());
+        Assert.Equal(
+            "value",
+            (result.Headers.GetValues("X-Key") is [var first7, ..] ? first7 : null)!
+        );
+        Assert.Null((result.Headers.GetValues("X-New") is [var first8, ..] ? first8 : null));
     }
 
     [Fact(DisplayName = "an API result exposes the deserialized data")]
@@ -108,8 +114,11 @@ public class ApiResultTest
         source["x-trace"] = "changed";
         source["x-evil"] = "1";
 
-        Assert.Equal("abc", result.Headers.GetValues("x-trace").FirstOrDefault()!);
-        Assert.Null(result.Headers.GetValues("x-evil").FirstOrDefault());
+        Assert.Equal(
+            "abc",
+            (result.Headers.GetValues("x-trace") is [var first9, ..] ? first9 : null)!
+        );
+        Assert.Null((result.Headers.GetValues("x-evil") is [var first10, ..] ? first10 : null));
     }
 
     [Fact(
@@ -128,6 +137,9 @@ public class ApiResultTest
 
         Assert.Equal("x", result.Data!.Label);
         Assert.Equal("{\"label\":\"x\"}", result.RawBody);
-        Assert.Equal("42", result.Headers.GetValues("X-Request-Id").FirstOrDefault()!);
+        Assert.Equal(
+            "42",
+            (result.Headers.GetValues("X-Request-Id") is [var first11, ..] ? first11 : null)!
+        );
     }
 }
