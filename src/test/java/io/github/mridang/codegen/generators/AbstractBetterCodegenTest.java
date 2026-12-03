@@ -105,6 +105,7 @@ class AbstractBetterCodegenTest {
         rows.add(List.of("csharp", "a\\\"b", "a\\\\\\\"b"));
         rows.add(List.of("csharp", "a\nb", "a\\nb"));
         rows.add(List.of("kotlin", "$eq", "\"\\$eq\""));
+        rows.add(List.of("kotlin", "gold\uFEFF", "\"gold\\uFEFF\""));
         rows.add(List.of("dart", "$eq", "'\\$eq'"));
         rows.add(List.of("java", "$eq", "\"$eq\""));
         rows.add(List.of("elixir", "#{x}", "\"\\#{x}\""));

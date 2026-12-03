@@ -29,8 +29,8 @@ enum class Coverage(
     @SerialName("class")
     CLASS("class"),
 
-    @SerialName("gold")
-    GOLD("gold﻿"),
+    @SerialName("gold\uFEFF")
+    GOLD("gold\uFEFF"),
     ;
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
