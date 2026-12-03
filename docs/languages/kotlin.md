@@ -80,7 +80,7 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 | `clientClassName` | `Client` | name of the client facade |
 | `errorPrefix` | `OpenAPI` | prefix of the root error type |
 | `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | prefix of the credential environment variables, see Authentication |
-| `generateTests` | `true` | emit the full test suite |
+| `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
 | `generateUnitTests` | `false` | emit only the spec-independent unit tests |
 
 ## Idioms

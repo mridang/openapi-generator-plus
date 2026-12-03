@@ -78,7 +78,7 @@ Development tooling is Pest, PHP-CS-Fixer (`@PSR12`), PHP_CodeSniffer, PHPStan a
 | `envVarPrefix` | the API title without a trailing `SDK`, in upper snake case | prefix of the credential environment variables; the same prefix in every language |
 | `clientClassName` | `Client` | name of the client facade |
 | `errorPrefix` | `OpenAPI` | prefix of the root error type; PHP appends `Exception` |
-| `generateTests` | `true` | emit the full test suite |
+| `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
 | `generateUnitTests` | `false` | emit only the spec-independent unit tests |
 
 Only `invokerPackage` and `packageVersion` are declared as options in the generator; the others are read from the same configuration by name.
