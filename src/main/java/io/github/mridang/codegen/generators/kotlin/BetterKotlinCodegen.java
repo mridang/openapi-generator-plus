@@ -247,7 +247,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      */
     @Override
     protected List<String[]> getEnumStringEscapes() {
-        return List.<String[]>of(new String[] {"\\$", "\\\\\\$"});
+        return List.<String[]>of(
+                new String[] {"\\$", "\\\\\\$"},
+                new String[] {"\uFEFF", "\\\\uFEFF"});
     }
 
     /**

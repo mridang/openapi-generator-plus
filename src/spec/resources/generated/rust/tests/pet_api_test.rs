@@ -2891,13 +2891,13 @@ async fn the_default_client_retries_a_503_over_a_real_connection_and_returns_the
     assert_eq!(2, served.load(std::sync::atomic::Ordering::SeqCst));
 }
 
-/// A hand-written fake of the AdoptionsApi group: it implements every operation, records each
+/// A hand-written fake of the PetApi group: it implements every operation, records each
 /// call as "operation(path arguments, options)" and fails with the typed not-found error.
-struct FakeAdoptionsApi {
+struct FakePetApi {
     calls: std::sync::Mutex<Vec<String>>,
 }
 
-impl FakeAdoptionsApi {
+impl FakePetApi {
     fn new() -> Self {
         Self {
             calls: std::sync::Mutex::new(Vec::new()),
@@ -2921,7 +2921,115 @@ impl FakeAdoptionsApi {
 }
 
 #[allow(unused_variables)]
-impl AdoptionsApiTrait for FakeAdoptionsApi {
+impl PetApiTrait for FakePetApi {
+    fn add_pet(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("add_pet( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn add_pet_with_http_info(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn add_pet_photos(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> impl Future<Output = Result<Vec<Photo>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_photos({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn add_pet_photos_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Photo>>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_photos_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn add_pet_treatment(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> impl Future<Output = Result<PetTreatment, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_treatment({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn add_pet_treatment_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetTreatment>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_treatment_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn attach_pet_files(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_pet_files({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn attach_pet_files_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "attach_pet_files_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn create_adoption(
         &self,
         adoption: Adoption,
@@ -2947,57 +3055,996 @@ impl AdoptionsApiTrait for FakeAdoptionsApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
-    fn get_adoption(
+    fn delete_pet(
         &self,
-        adoption_id: uuid::Uuid,
-        options: Option<&GetAdoptionOptions>,
-    ) -> impl Future<Output = Result<AdoptionResult, petstore::Error>> {
-        self.calls.lock().expect("calls lock").push(format!(
-            "get_adoption({:?}, options={})",
-            adoption_id,
-            options.is_some()
-        ));
-        let failure = self.failure();
-        async move { Err(failure) }
-    }
-
-    fn get_adoption_with_http_info(
-        &self,
-        adoption_id: uuid::Uuid,
-        options: Option<&GetAdoptionOptions>,
-    ) -> impl Future<Output = Result<ApiResult<AdoptionResult>, petstore::Error>> {
-        self.calls.lock().expect("calls lock").push(format!(
-            "get_adoption_with_http_info({:?}, options={})",
-            adoption_id,
-            options.is_some()
-        ));
-        let failure = self.failure();
-        async move { Err(failure) }
-    }
-    fn upload_adoption_contract(
-        &self,
-        adoption_id: uuid::Uuid,
-        body: BodySource,
-        options: Option<&UploadAdoptionContractOptions>,
+        pet_id: i64,
+        options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<(), petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
-            "upload_adoption_contract({:?}, options={})",
-            adoption_id,
+            "delete_pet({:?}, options={})",
+            pet_id,
             options.is_some()
         ));
         let failure = self.failure();
         async move { Err(failure) }
     }
 
-    fn upload_adoption_contract_with_http_info(
+    fn delete_pet_with_http_info(
         &self,
-        adoption_id: uuid::Uuid,
-        body: BodySource,
-        options: Option<&UploadAdoptionContractOptions>,
+        pet_id: i64,
+        options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
-            "upload_adoption_contract_with_http_info({:?}, options={})",
-            adoption_id,
+            "delete_pet_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn download_pet_document(
+        &self,
+        pet_id: i64,
+        document_id: i64,
+        options: Option<&DownloadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "download_pet_document({:?},{:?}, options={})",
+            pet_id,
+            document_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn download_pet_document_with_http_info(
+        &self,
+        pet_id: i64,
+        document_id: i64,
+        options: Option<&DownloadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "download_pet_document_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            document_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn find_pets_born_on(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> impl Future<Output = Result<Vec<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_born_on({:?}, options={})",
+            born_on,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn find_pets_born_on_with_http_info(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_born_on_with_http_info({:?}, options={})",
+            born_on,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    #[allow(deprecated)]
+    fn find_pets_by_status(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<Vec<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_by_status( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_with_http_info(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "find_pets_by_status_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_external_pet_info(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_external_pet_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_external_pet_info_with_http_info(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_external_pet_info_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_multi_server_pet_info(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_multi_server_pet_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_multi_server_pet_info_with_http_info(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_multi_server_pet_info_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_avatar(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarOptions>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_avatar({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_avatar_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_avatar_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_avatar_thumbnail(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<Vec<u8>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_avatar_thumbnail({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_avatar_thumbnail_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_avatar_thumbnail_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    #[allow(deprecated)]
+    fn get_pet_by_id(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_by_id({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    #[allow(deprecated)]
+    fn get_pet_by_id_with_http_info(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_by_id_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_by_name(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_by_name({:?}, options={})",
+            name,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_by_name_with_http_info(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_by_name_with_http_info({:?}, options={})",
+            name,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_by_note(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("get_pet_by_note( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_by_note_with_http_info(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_by_note_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_passport(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> impl Future<Output = Result<PetPassport, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_passport({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_passport_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetPassport>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_passport_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_photo(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoOptions>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_photo_with_http_info(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_photo_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            photo_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_summary(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> impl Future<Output = Result<String, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_summary({:?},{:?}, options={})",
+            pet_id,
+            as_of,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_summary_with_http_info(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<String>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_summary_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            as_of,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_pet_tag(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_tag({:?},{:?}, options={})",
+            pet_id,
+            tag_name,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_pet_tag_with_http_info(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_pet_tag_with_http_info({:?},{:?}, options={})",
+            pet_id,
+            tag_name,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_staging_pet_info(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_staging_pet_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_staging_pet_info_with_http_info(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_staging_pet_info_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn list_pet_archive(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> impl Future<Output = Result<PetArchivePage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_archive( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_archive_with_http_info(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetArchivePage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_archive_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn list_pet_catalog(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> impl Future<Output = Result<PetCatalogPage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_catalog( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_catalog_with_http_info(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetCatalogPage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_catalog_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_catalog_pages(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> Paginator<Pet, String, PetCatalogPage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_catalog_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn list_pet_events(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> impl Future<Output = Result<PetEventPage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_events( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_events_with_http_info(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetEventPage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_events_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_events_pages(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> Paginator<String, String, PetEventPage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_events_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn list_pet_feed(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> impl Future<Output = Result<Vec<Pet>, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_feed( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_feed_with_http_info(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_feed_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_feed_pages(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> Paginator<Pet, (), Vec<Pet>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_feed_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn list_pet_matches(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> impl Future<Output = Result<PetMatchPage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_matches( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_matches_with_http_info(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetMatchPage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_matches_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn list_pet_next_url(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> impl Future<Output = Result<PetNextUrlPage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_next_url( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_next_url_with_http_info(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetNextUrlPage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_next_url_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_next_url_pages(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> Paginator<Pet, (), PetNextUrlPage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_next_url_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn list_pet_notes(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> impl Future<Output = Result<PetNotePage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_notes( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_notes_with_http_info(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetNotePage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_notes_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_notes_pages(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> Paginator<String, String, PetNotePage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_notes_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn list_pet_offsets(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> impl Future<Output = Result<PetOffsetPage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pet_offsets( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_offsets_with_http_info(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetOffsetPage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_offsets_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_offsets_pages(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> Paginator<Pet, i32, PetOffsetPage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_offsets_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn list_pet_page_numbers(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> impl Future<Output = Result<PetPageNumberPage, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_page_numbers( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_page_numbers_with_http_info(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetPageNumberPage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_page_numbers_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pet_page_numbers_pages(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> Paginator<Pet, i32, PetPageNumberPage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pet_page_numbers_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn list_pets_after(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> impl Future<Output = Result<PetAfterPage, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("list_pets_after( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pets_after_with_http_info(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetAfterPage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pets_after_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn list_pets_after_pages(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> Paginator<Pet, String, PetAfterPage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "list_pets_after_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
+    fn set_pet_avatar(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn set_pet_avatar_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn set_pet_avatar_thumbnail(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Option<&SetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar_thumbnail({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn set_pet_avatar_thumbnail_with_http_info(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Option<&SetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar_thumbnail_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn set_pet_preferences(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_preferences({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn set_pet_preferences_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_preferences_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn update_pet(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn update_pet_with_http_info(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn upload_pet_certificate(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_certificate({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn upload_pet_certificate_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_certificate_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn upload_pet_document(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_document({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn upload_pet_document_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_document_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_scan({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_scan_with_http_info({:?}, options={})",
+            pet_id,
             options.is_some()
         ));
         let failure = self.failure();

@@ -8392,6 +8392,42 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Puts the operations map of the API group with the given class name under {@code key}, so a
+     * supporting test written against one group renders that group's fake and nothing else. Nothing
+     * is put when the spec has no such group.
+     */
+    @SuppressWarnings("unchecked")
+    protected static void putGroupOperations(
+            final Map<String, Object> objs, final String classname, final String key) {
+        final Object apiInfo = objs.get("apiInfo");
+        if (!(apiInfo instanceof Map)) {
+            return;
+        }
+        final Object apis = ((Map<String, Object>) apiInfo).get("apis");
+        if (!(apis instanceof List)) {
+            return;
+        }
+        for (final Object api : (List<Object>) apis) {
+            final Object operations = ((Map<String, Object>) api).get("operations");
+            if (operations instanceof Map
+                    && classname.equals(((Map<String, Object>) operations).get("classname"))) {
+                objs.put(key, operations);
+                return;
+            }
+        }
+    }
+
+    /**
+     * Lists a require path once. An operation tagged with two groups is generated
+     * into both, so its Options file is visited twice and must not be required twice.
+     */
+    static void addRequirePath(final List<String> reqPaths, @Nullable final String requirePath) {
+        if (requirePath != null && !reqPaths.contains(requirePath)) {
+            reqPaths.add(requirePath);
+        }
+    }
+
+    /**
      * Iterates operations in a tag, generates per-operation Options
      * files for those with query/header/form/cookie params, and
      * injects import metadata into the operations context so the
@@ -8460,10 +8496,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             @SuppressWarnings("unchecked")
             List<String> reqPaths = (List<String>) additionalProperties
                     .computeIfAbsent("optionsRequires", k -> new ArrayList<String>());
-            final String rp = meta.get("requirePath");
-            if (rp != null) {
-                reqPaths.add(rp);
-            }
+            addRequirePath(reqPaths, meta.get("requirePath"));
         }
         if (!optionsImports.isEmpty()) {
             objs.put("optionsImports", optionsImports);

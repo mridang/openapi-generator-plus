@@ -244,4 +244,16 @@ class BetterSwiftCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterSwiftCodegen().formatUnionDefault("ReadingLevel", 0, "Medication", "nil"));
   }
+
+  @Test
+  void thePetTestFakeIsTheOperationsOfThePetGroupWhereverItSitsInTheSpec() {
+    final Map<String, Object> pet = Map.of("classname", "PetApi");
+    final Map<String, Object> store = Map.of("classname", "StoreApi");
+    final HashMap<String, Object> objs = new HashMap<>();
+    objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", store), Map.of("operations", pet))));
+
+    new BetterSwiftCodegen().postProcessSupportingFileData(objs);
+
+    assertEquals(pet, objs.get("petGroup"));
+  }
 }

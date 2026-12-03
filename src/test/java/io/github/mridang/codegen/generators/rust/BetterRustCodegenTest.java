@@ -300,4 +300,26 @@ class BetterRustCodegenTest {
                 .extracting(e -> e.get("modName"))
                 .containsExactly("pet_options", "store_options");
     }
+
+    @Test
+    void thePetTestFakeIsTheOperationsOfThePetGroupWhereverItSitsInTheSpec() {
+        final Map<String, Object> pet = Map.of("classname", "PetApi");
+        final Map<String, Object> store = Map.of("classname", "StoreApi");
+        final java.util.HashMap<String, Object> objs = new java.util.HashMap<>();
+        objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", store), Map.of("operations", pet))));
+
+        codegen.postProcessSupportingFileData(objs);
+
+        assertThat(objs.get("petGroup")).isSameAs(pet);
+    }
+
+    @Test
+    void noPetTestFakeIsPutWhenTheSpecHasNoPetGroup() {
+        final java.util.HashMap<String, Object> objs = new java.util.HashMap<>();
+        objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", Map.of("classname", "StoreApi")))));
+
+        codegen.postProcessSupportingFileData(objs);
+
+        assertThat(objs).doesNotContainKey("petGroup");
+    }
 }

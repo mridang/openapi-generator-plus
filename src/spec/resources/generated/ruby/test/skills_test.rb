@@ -14,8 +14,8 @@ describe 'SKILLS' do
 
   # bhv: langruby080
   it 'the skills document defines the error handling example as a method taking the operation' do
-    _(error_handling_example).must_include 'def add_pet_or_report(client, pet)'
-    _(error_handling_example).must_include '  client.pet.add_pet(pet)'
+    _(error_handling_example).must_include 'def create_adoption_or_report(client'
+    _(error_handling_example).must_include '  client.adoptions.create_adoption('
   end
 
   # bhv: langruby081
