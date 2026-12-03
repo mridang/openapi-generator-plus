@@ -3501,6 +3501,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         "singleLine",
                         (fragment, writer) -> writer.write(singleLineText(fragment.execute())))
                 .put("docComment", (fragment, writer) -> writer.write(docComment(fragment.execute())))
+                .put("slashComment", (fragment, writer) -> writer.write(docComment(fragment.execute(), "// ")))
                 .put(
                         "docCommentLine",
                         (fragment, writer) ->
