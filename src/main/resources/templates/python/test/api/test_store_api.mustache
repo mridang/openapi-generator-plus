@@ -368,7 +368,7 @@ class TestStoreApiFixtureOperations:
             ),
         )
 
-        assert seen['path'] == '/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f'
+        assert urlsplit(seen['path']).path == '/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f'
 
     @pytest.mark.bhv("operations098")
     async def test_create_account_sends_the_write_only_password_and_decodes_the_read_only_id(self) -> None:

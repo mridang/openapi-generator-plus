@@ -732,7 +732,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   @Transform(
     ({ obj }) => {
       const wire = (obj as Record<string, unknown>)['{{baseName}}'];
-      return wire === undefined || wire === null ? wire : ObjectSerializer.deserialize(wire, {{#vendorExtensions.prop.complexTypeUnionSchemas}}{ {{{.}}} } as unknown as new () => never{{/vendorExtensions.prop.complexTypeUnionSchemas}}{{^vendorExtensions.prop.complexTypeUnionSchemas}}{{complexType}}{{/vendorExtensions.prop.complexTypeUnionSchemas}});
+      return wire === undefined || wire === null ? wire : ObjectSerializer.deserialize(wire, {{complexType}});
     },
     { toClassOnly: true }
   )

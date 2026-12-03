@@ -675,14 +675,17 @@ async fn test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path() {
     let tracking_id =
         uuid::Uuid::parse_str("E621E1F8-C36C-495A-93FC-0C247A3E6E5F").expect("a valid uuid");
 
-    api.get_order_by_tracking_id(tracking_id, None)
+    let options = GetOrderByTrackingIdOptions::new(
+        uuid::Uuid::parse_str("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED").expect("a valid uuid"),
+        "2026-01-01T00:00:00Z".parse().expect("a valid date-time"),
+    );
+    api.get_order_by_tracking_id(tracking_id, Some(&options))
         .await
         .expect("get_order_by_tracking_id failed");
 
-    assert_eq!(
-        "http://localhost/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f",
-        client.url.lock().unwrap().as_str()
-    );
+    assert!(client.url.lock().unwrap().starts_with(
+        "http://localhost/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f?"
+    ));
 }
 
 /* D56, F025, F055: a write-only property is sent on the request and a

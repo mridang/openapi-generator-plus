@@ -58,9 +58,7 @@ export class AdoptionOutcome {
       const wire = (obj as Record<string, unknown>)["result"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, {
-            ONE_OF_SCHEMAS: ["ApprovedAdoption", "RejectedAdoption"],
-          } as unknown as new () => never);
+        : ObjectSerializer.deserialize(wire, AdoptionResult);
     },
     { toClassOnly: true },
   )

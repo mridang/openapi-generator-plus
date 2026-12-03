@@ -158,9 +158,7 @@ export class Defaults {
       const wire = (obj as Record<string, unknown>)["measure"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, {
-            ANY_OF_SCHEMAS: ["number", "string"],
-          } as unknown as new () => never);
+        : ObjectSerializer.deserialize(wire, DefaultsMeasure);
     },
     { toClassOnly: true },
   )

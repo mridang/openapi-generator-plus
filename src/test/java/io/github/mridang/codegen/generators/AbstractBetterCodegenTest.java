@@ -161,18 +161,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    @DisplayName("a union without a class names its members so the decoder has a value to pass")
-    void unionWithoutAClassNamesItsMembers() {
-        final org.openapitools.codegen.CodegenModel payment = new org.openapitools.codegen.CodegenModel();
-        payment.classname = "BookingPaymentSource";
-        payment.oneOf = new java.util.TreeSet<>(List.of("BankAccount", "Card"));
-        final List<Object> models = List.of(payment);
-        assertEquals("ONE_OF_SCHEMAS: ['BankAccount', 'Card']",
-                AbstractBetterCodegen.unionSchemasLiteral("BookingPaymentSource", models));
-        assertEquals("", AbstractBetterCodegen.unionSchemasLiteral("Card", models));
-    }
-
-    @Test
     @DisplayName("an inline enum on a reserved-word property drops the escape underscore")
     void inlineEnumNameDropsTheEscapeUnderscore() {
         final AbstractBetterCodegen java = codegen("java");

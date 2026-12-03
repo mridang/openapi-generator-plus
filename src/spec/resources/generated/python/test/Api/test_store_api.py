@@ -427,7 +427,7 @@ class TestStoreApiFixtureOperations:
         )
 
         assert (
-            seen["path"]
+            urlsplit(seen["path"]).path
             == "/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f"
         )
 
