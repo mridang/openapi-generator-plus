@@ -1502,7 +1502,7 @@ auth058 | A request that needs a new token uses the refresh grant first when a r
 config026 | A configuration built through the builder entry point returns the base URL that was set on the builder.
 errors085 | A carriage return, line feed or other control character in an error's response body appears escaped in the rendered message, never as a raw line break.
 errors086 | The rendered message truncates a response body only when it exceeds 1 KiB, a body of exactly that size is shown whole, and the full body stays available on the error.
-errors087 | Authentication, session and challenge headers such as authorization, cookie, and WWW-Authenticate or Proxy-Authenticate are masked in the rendered message.
+errors087 | Authentication, session and challenge headers such as authorization, cookie, and WWW-Authenticate or Proxy-Authenticate are masked in the rendered message. | multi
 errors088 | The rendered message leaves out the status, headers and body sections when they are absent or empty, and still renders the parts that are present.
 errors089 | An error with no message, whether null or empty, renders a default message text.
 errors090 | An error that has no response data keeps its response body and headers as null rather than empty values, including when a request fails before any response arrives.
