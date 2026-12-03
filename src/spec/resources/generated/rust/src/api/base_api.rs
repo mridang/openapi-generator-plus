@@ -1743,10 +1743,10 @@ fn is_valid_cookie_value(value: &str) -> bool {
     })
 }
 
-/* These `serialize_body` unit tests live in-crate (rather than under tests/)
+/* These `serialize_body` unit tests live in-crate (rather than in a separate test directory)
  * because `serialize_body` and `BaseApi` are crate-private (internal transport
  * helpers, not part of the public API). The behavioural integration tests that
- * drive the public API surface remain in `tests/base_api_test.rs`. */
+ * drive the public API surface live with the integration tests. */
 #[cfg(test)]
 mod tests {
     #[test]
@@ -2294,7 +2294,7 @@ mod tests {
         let params = InvokeApiParams {
             operation: "TestApi.test",
             method: "GET",
-            path: "/test/echo",
+            path: "/probe/echo",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
             query_params: Vec::new(),

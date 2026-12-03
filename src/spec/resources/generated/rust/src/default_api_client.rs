@@ -1986,13 +1986,12 @@ fn is_text_content_type(content_type: &str) -> bool {
         || media_type.ends_with("+xml")
 }
 
-/* These unit tests live in-crate (rather than under tests/) because the
+/* These unit tests live in-crate (rather than in a separate test directory) because the
  * `default_api_client` module is crate-private: its free helpers traffic in
  * `reqwest` types and other internal details and are not part of the public
  * API. The behavioural integration tests that drive the public
  * `DefaultApiClient` surface (real-HTTP round-trips, redirect handling,
- * decompression, etc.) remain in `tests/default_api_client_test.rs` and
- * `tests/default_api_client_unit_test.rs`. */
+ * decompression, etc.) live with the integration tests. */
 #[cfg(test)]
 mod tests {
     use super::{
