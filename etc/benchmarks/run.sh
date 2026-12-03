@@ -87,14 +87,23 @@ profile() {
     java)
       IMAGE="maven:3.9-eclipse-temurin-25-alpine"
       BUILD="mvn compile -B"
+      SMOKE_FILE="java.java"
+      SMOKE_RUN='mvn -q -B dependency:build-classpath -Dmdep.outputFile=target/cp.txt && cp /smoke/java.java Smoke.java && java -cp "target/classes:$(cat target/cp.txt)" Smoke.java'
       ;;
     kotlin)
       IMAGE="gradle:9-jdk21@sha256:4a011ed0edfe2feb7dace27d1fedf22caf217918b59932a95605cb7beec142c4"
       BUILD="gradle assemble compileTestKotlinJvm --console=plain"
+      SMOKE_FILE="kotlin.kt"
+      # The examples source set is compiled with the tests; the smoke program takes the place of the
+      # quickstart there, so runQuickstart runs it with the SDK's own test runtime class path.
+      SMOKE_RUN="cp /smoke/kotlin.kt src/examples/kotlin/com/example/petstore/examples/Quickstart.kt && gradle runQuickstart --console=plain"
       ;;
     csharp)
       IMAGE="mcr.microsoft.com/dotnet/sdk:10.0-alpine"
       BUILD="dotnet build src/PetstoreClient/PetstoreClient.csproj"
+      SMOKE_FILE="csharp.cs"
+      # The quickstart project references the SDK; the smoke program takes the place of its Program.cs.
+      SMOKE_RUN="cp /smoke/csharp.cs examples/Quickstart/Program.cs && dotnet run --project examples/Quickstart/Quickstart.csproj"
       ;;
     php)
       IMAGE="composer:2@sha256:1b73755de4f19775ba6087fd5313664493e06fab72b6fc27dc2044e87bb7c4c3"
@@ -102,6 +111,8 @@ profile() {
       # ext-zstd is not installed in the image, so phpstan reports the zstd_* functions as
       # undefined in lib/. Those, and only those, are ignored; any other finding fails.
       BUILD='vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --error-format=raw > phpstan.out 2>&1; rc=$?; cat phpstan.out; if [ $rc -ne 0 ] && grep -v "Function zstd_[a-z_]* not found" phpstan.out | grep -q ":[0-9]*:"; then exit 1; fi; exit 0'
+      SMOKE_FILE="php.php"
+      SMOKE_RUN="cp /smoke/php.php smoke.php && php smoke.php"
       ;;
     python)
       IMAGE="python:3.14-alpine"
@@ -115,6 +126,8 @@ profile() {
       IMAGE="ruby:3.2-alpine"
       SETUP="apk add --no-cache gcc g++ make musl-dev linux-headers > /dev/null 2>&1; bundle install --quiet"
       BUILD="bundle exec steep check"
+      SMOKE_FILE="ruby.rb"
+      SMOKE_RUN="ruby -Ilib /smoke/ruby.rb"
       ;;
     node)
       IMAGE="node:24-alpine"
@@ -130,6 +143,8 @@ profile() {
       IMAGE="dart:stable@sha256:6440c7d5fd8713b0706d0b6190eb2be7ad896101e225fc9d7657034b23ab0592"
       SETUP="dart pub get"
       BUILD="dart analyze --fatal-warnings --fatal-infos"
+      SMOKE_FILE="dart.dart"
+      SMOKE_RUN="cp /smoke/dart.dart smoke.dart && dart run smoke.dart"
       ;;
     go)
       IMAGE="golang:1.26-alpine"
@@ -140,16 +155,23 @@ profile() {
     rust)
       IMAGE="rust:1.96-slim"
       BUILD="CARGO_BUILD_JOBS=2 cargo build"
+      SMOKE_FILE="rust.rs"
+      SMOKE_RUN="mkdir -p examples && cp /smoke/rust.rs examples/smoke.rs && cargo run --quiet --example smoke"
       ;;
     swift)
       IMAGE="swift:6.2@sha256:4e50a9e711e8682a8c42bacfeed204568adfd6985a63b3789a165f28d296a28a"
       SETUP="swift package resolve"
       BUILD="SWIFT_SDK_STRICT_WARNINGS=1 swift build"
+      SMOKE_FILE="swift.swift"
+      # The Quickstart executable target is the smoke program's slot; swift run builds it with the SDK.
+      SMOKE_RUN="cp /smoke/swift.swift examples/quickstart.swift && swift run Quickstart"
       ;;
     elixir)
       IMAGE="elixir:1.19-alpine"
       SETUP="mix local.hex --force && mix local.rebar --force && mix deps.get"
       BUILD="mix compile --warnings-as-errors --force"
+      SMOKE_FILE="elixir.exs"
+      SMOKE_RUN="cp /smoke/elixir.exs smoke.exs && mix run smoke.exs"
       ;;
   esac
 }
@@ -217,6 +239,7 @@ for lang in $LANGUAGES; do
 
   generated=yes
   compiled=skipped
+  build_col=skipped
   compile_s=0
   first_error=""
   if [ "$rc" -ne 0 ]; then
@@ -260,9 +283,11 @@ for lang in $LANGUAGES; do
       first_error="no smoke program in profile()"
       : > "$slog"
     else
+      # The build and the program run are reported separately: a build that the static check
+      # rejects still runs the program, so the table says whether the SDK works at run time too.
       script="cp -a /src /work && cd /work"
       [ -n "$SETUP" ] && script="$script && ($SETUP)"
-      script="$script && ($BUILD) && ($SMOKE_RUN)"
+      script="$script; ($BUILD); echo BUILD_EXIT=\$?; ($SMOKE_RUN); echo SMOKE_EXIT=\$?"
       start=$(date +%s)
       rc=0
       timeout 900 docker run --rm --label com.mridang.openapi.benchmark=1 --network "$mock_net" \
@@ -270,23 +295,31 @@ for lang in $LANGUAGES; do
         -v "$out:/src:ro" -v "$root/etc/benchmarks/$name/smoke:/smoke:ro" \
         "$IMAGE" sh -c "$script" > "$slog" 2>&1 || rc=$?
       compile_s=$(($(date +%s) - start))
-      if [ "$rc" -ne 0 ]; then
+      build_exit="$(sed -n 's/^BUILD_EXIT=//p' "$slog" | tail -1)"
+      smoke_exit="$(sed -n 's/^SMOKE_EXIT=//p' "$slog" | tail -1)"
+      build_state=ok
+      [ "${build_exit:-1}" -eq 0 ] || build_state=FAIL
+      run_state=PASS
+      [ "${smoke_exit:-1}" -eq 0 ] || run_state=FAIL
+      compiled="$run_state"
+      if [ "$rc" -ne 0 ] || [ "$build_state" = FAIL ] || [ "$run_state" = FAIL ]; then
         compiled=FAIL
         failed=$((failed + 1))
-        first_error="$(grep -m1 -E 'FAIL|rror|xception|failed|fatal' "$slog" || true)"
-        [ -n "$first_error" ] || first_error="smoke exit $rc"
+        first_error="$(grep -m1 -E '^FAIL|rror|xception|failed|fatal|\.(rb|ts|go|py|php|java|kt|cs|rs|swift|dart|ex|exs):[0-9]+' "$slog" || true)"
+        [ -n "$first_error" ] || first_error="build=$build_state run=$run_state (exit $rc)"
       fi
+      build_col="$build_state"
     fi
   fi
   first_error="$(printf '%s' "$first_error" | tr '\t' ' ' | cut -c1-160)"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$lang" "$generated" "$compiled" "$gen_s" "$compile_s" "$first_error" >> "$results"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$lang" "$generated" "$compiled" "$gen_s" "$compile_s" "${build_col:-skipped}" "$first_error" >> "$results"
   echo "done  $lang  generated=$generated result=$compiled"
 done
 
 echo
-printf '%-9s %-10s %-9s %7s %9s  %s\n' language generated result "gen s" "run s" "first error line"
-while IFS="$(printf '\t')" read -r lang generated compiled gen_s compile_s first_error; do
-  printf '%-9s %-10s %-9s %7s %9s  %s\n' "$lang" "$generated" "$compiled" "$gen_s" "$compile_s" "$first_error"
+printf '%-9s %-10s %-8s %-8s %7s %9s  %s\n' language generated result build "gen s" "run s" "first error line"
+while IFS="$(printf '\t')" read -r lang generated compiled gen_s compile_s build first_error; do
+  printf '%-9s %-10s %-8s %-8s %7s %9s  %s\n' "$lang" "$generated" "$compiled" "$build" "$gen_s" "$compile_s" "$first_error"
 done < "$results"
 echo
 echo "logs: $work/logs"
