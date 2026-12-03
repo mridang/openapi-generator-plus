@@ -1412,8 +1412,21 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return super.addMustacheLambdas()
                 .put(
                         "pyDocstring",
-                        (fragment, writer) -> writer.write(docComment(fragment.execute(), "")))
-                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())));
+                        (fragment, writer) ->
+                                writer.write(
+                                        docComment(fragment.execute(), "")
+                                                .replace("*", "\\\\*")))
+                .put(
+                        "pyStar",
+                        (fragment, writer) ->
+                                writer.write(fragment.execute().replace("*", "\\\\*")))
+                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())))
+                .put(
+                        "hashComment",
+                        (fragment, writer) ->
+                                writer.write(
+                                        docComment(fragment.execute(), "# ")
+                                                .replace("\\\"\\\"\\\"", "\"\"\"")));
     }
 
     /**

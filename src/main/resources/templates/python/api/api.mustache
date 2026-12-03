@@ -197,18 +197,18 @@ class {{classname}}(BaseApi):
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """{{{summary}}}
+        """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}}
 {{#notes}}
-        {{{.}}}
+        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
-        {{{.}}}
+        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
 {{#bodyParam}}
-        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/bodyParam}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
@@ -299,15 +299,15 @@ class {{classname}}(BaseApi):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.hasMultipleConsumes}}
     ) -> {{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}None{{/returnType}}:
-        """{{{summary}}}
+        """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}}
 {{#notes}}
-        {{{.}}}
+        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
-        {{{.}}}
+        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -315,7 +315,7 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#bodyParam}}
-        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -411,18 +411,18 @@ class {{classname}}(BaseApi):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.hasMultipleConsumes}}
     ) -> 'ApiResult[{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}None{{/returnType}}]':
-        """{{{summary}}} (with HTTP info)
+        """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}} (with HTTP info)
 {{#notes}}
-        {{{.}}}
+        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
-        {{{.}}}
+        {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
 {{/pathParams}}
 {{#bodyParam}}
-        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}
+        :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
 {{/bodyParam}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
 {{#vendorExtensions.hasMultipleConsumes}}
