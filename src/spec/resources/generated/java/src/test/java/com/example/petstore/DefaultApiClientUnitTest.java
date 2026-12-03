@@ -3343,11 +3343,7 @@ class DefaultApiClientUnitTest {
     assertEquals(200, response.statusCode());
     assertEquals("{\"ok\":true}", response.body());
     assertTrue(
-        response
-            .headers()
-            .firstValue("x-seen-accept-encoding")
-            .orElse(null)
-            .endsWith(", x-reverse"));
+        response.headers().firstValue("x-seen-accept-encoding").orElse("").endsWith(", x-reverse"));
     assertFalse(response.headers().firstValue("content-encoding").orElse(null) != null);
   }
 
