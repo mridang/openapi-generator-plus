@@ -34,10 +34,10 @@
      * property, followed only within the origin of the client.
 {{/vendorExtensions.op.pagination.isBody}}
 {{#pathParams}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}
 {{/pathParams}}
 {{#bodyParam}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery

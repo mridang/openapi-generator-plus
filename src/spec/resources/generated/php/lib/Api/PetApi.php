@@ -1361,7 +1361,7 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Find pet by ID
      * Returns a single pet
-     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @example 1 Small breed ID
      * @example 42 Large breed ID
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
@@ -1394,7 +1394,7 @@ class PetApi extends BaseApi implements PetApiInterface
     }
 
     /**
-     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+     * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException

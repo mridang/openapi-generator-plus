@@ -1078,7 +1078,7 @@ class PetApi :
     /**
      * Find pet by ID
      * Returns a single pet
-     * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)
+     * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
      * Example — Small breed ID: `1`
      * Example — Large breed ID: `42`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
