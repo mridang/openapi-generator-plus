@@ -912,10 +912,6 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ) async throws -> ApiResult<Order> {
     try ValueSerializer.requirePathParam(
       "trackingId", trackingId, style: "simple", operation: "StoreApi.getOrderByTrackingId")
-    guard !options.sessionId.isEmpty else {
-      throw ConfigurationError.invalidArgument(
-        "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId")
-    }
 
     var path = "/store/order/by-tracking/{trackingId}"
     path = path.replacingOccurrences(
