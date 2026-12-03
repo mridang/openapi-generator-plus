@@ -61,6 +61,67 @@ AdmittingApiClient::Future<ApiHttpResponse> sendAdmittedRequest(String method, S
 AdmittingApiClient::void Function() beginRequest()
 AdmittingStreamingApiClient::AdmittingStreamingApiClient()
 AdmittingStreamingApiClient::Future<ApiStreamResponse> sendAdmittedStreaming(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, int? idleTimeout, CancellationToken? cancellationToken})
+Adoption::Adoption copyWith({UuidValue? id, int? petId, DateTime? adoptedAt, bool? homeVisit, AdoptionStatusEnum? status, Object? feeUsd = copyUnset, Object? coverage = copyUnset, Object? object = copyUnset, Object? type = copyUnset, Object? class_ = copyUnset})
+Adoption::Adoption({required UuidValue id, required int petId, required DateTime adoptedAt, required bool homeVisit, required AdoptionStatusEnum status, double? feeUsd = 0.5, Coverage? coverage, String? object, String? type, AdoptionClassEnum? class_})
+Adoption::Adoption.fromJson(Map<String, dynamic> json)
+Adoption::Map<String, dynamic> toJson()
+Adoption::String toString()
+Adoption::bool ==(Object other)
+Adoption::final AdoptionClassEnum? class_
+Adoption::final AdoptionStatusEnum status
+Adoption::final Coverage? coverage
+Adoption::final DateTime adoptedAt
+Adoption::final String? object
+Adoption::final String? type
+Adoption::final UuidValue id
+Adoption::final bool homeVisit
+Adoption::final double? feeUsd
+Adoption::final int petId
+Adoption::int get hashCode
+AdoptionAuthAuthorizationCodeAuthenticator::AdoptionAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
+AdoptionClassEnum::AdoptionClassEnum(String value)
+AdoptionClassEnum::String toJson()
+AdoptionClassEnum::String toString()
+AdoptionClassEnum::enum value business
+AdoptionClassEnum::enum value economy
+AdoptionClassEnum::final String value
+AdoptionClassEnum::static AdoptionClassEnum fromJson(String value)
+AdoptionClientAuthClientCredentialsAuthenticator::AdoptionClientAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
+AdoptionResult::AdoptionResult(Object? actualInstance)
+AdoptionResult::AdoptionResult.approvedAdoption(ApprovedAdoption value)
+AdoptionResult::AdoptionResult.fromJson(Map<String, dynamic> json)
+AdoptionResult::AdoptionResult.rejectedAdoption(RejectedAdoption value)
+AdoptionResult::ApprovedAdoption? get asApprovedAdoption
+AdoptionResult::Object? get actualInstance
+AdoptionResult::Object? toJson()
+AdoptionResult::RejectedAdoption? get asRejectedAdoption
+AdoptionResult::String toString()
+AdoptionResult::bool ==(Object other)
+AdoptionResult::bool get isApprovedAdoption
+AdoptionResult::bool get isRejectedAdoption
+AdoptionResult::int get hashCode
+AdoptionStatusEnum::AdoptionStatusEnum(String value)
+AdoptionStatusEnum::String toJson()
+AdoptionStatusEnum::String toString()
+AdoptionStatusEnum::enum value approved
+AdoptionStatusEnum::enum value pending
+AdoptionStatusEnum::enum value rejected
+AdoptionStatusEnum::final String value
+AdoptionStatusEnum::static AdoptionStatusEnum fromJson(String value)
+AdoptionsApi::AdoptionsApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+AdoptionsApi::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApi::Future<AdoptionResult> getAdoption(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApi::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApi::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApi::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApi::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApiInterface::AdoptionsApiInterface()
+AdoptionsApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApiInterface::Future<AdoptionResult> getAdoption(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
+AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset})
 Allowance::Allowance({String? label, int? count, double? ratio, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
@@ -143,6 +204,16 @@ ApiStreamResponse::String toString()
 ApiStreamResponse::final ResponseHeaders headers
 ApiStreamResponse::final Stream<List<int>> body
 ApiStreamResponse::final int statusCode
+ApprovedAdoption::ApprovedAdoption copyWith({String? outcome, UuidValue? adoptionId, DateTime? approvedAt})
+ApprovedAdoption::ApprovedAdoption({String outcome = 'approved', required UuidValue adoptionId, required DateTime approvedAt})
+ApprovedAdoption::ApprovedAdoption.fromJson(Map<String, dynamic> json)
+ApprovedAdoption::Map<String, dynamic> toJson()
+ApprovedAdoption::String toString()
+ApprovedAdoption::bool ==(Object other)
+ApprovedAdoption::final DateTime approvedAt
+ApprovedAdoption::final String outcome
+ApprovedAdoption::final UuidValue adoptionId
+ApprovedAdoption::int get hashCode
 ArchiveDigestAuthenticator::ArchiveDigestAuthenticator({required String host, String? username, String? password, Map<String, String>? environment})
 AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AttachPetFilesOptions::final BodySource file
@@ -297,8 +368,9 @@ Circle::String toString()
 Circle::bool ==(Object other)
 Circle::final double radius
 Circle::int get hashCode
-Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
+Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
+Client::final AdoptionsApi adoptions
 Client::final PetApi pet
 Client::final ProblemsApi problems
 Client::final StoreApi store
@@ -308,6 +380,7 @@ ClientAuthMethod::ClientAuthMethod()
 ClientAuthMethod::enum value basic
 ClientAuthMethod::enum value body
 ClientException::ClientException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ClientInterface::AdoptionsApiInterface get adoptions
 ClientInterface::ClientInterface()
 ClientInterface::PetApiInterface get pet
 ClientInterface::ProblemsApiInterface get problems
@@ -354,12 +427,27 @@ Counters::String toString()
 Counters::bool ==(Object other)
 Counters::final String? label
 Counters::int get hashCode
+Coverage::Coverage(String value)
+Coverage::String toJson()
+Coverage::String toString()
+Coverage::enum value basic
+Coverage::enum value class_
+Coverage::enum value gold
+Coverage::enum value try_
+Coverage::final String value
+Coverage::static Coverage fromJson(String value)
 CreateAccountOptions::CreateAccountOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 CreateAccountOptions::final CancellationToken? cancellationToken
 CreateAccountOptions::final Map<String, String>? headers
 CreateAccountOptions::final String? rawQuery
 CreateAccountOptions::final int? maxRetries
 CreateAccountOptions::final int? timeout
+CreateAdoptionOptions::CreateAdoptionOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+CreateAdoptionOptions::final CancellationToken? cancellationToken
+CreateAdoptionOptions::final Map<String, String>? headers
+CreateAdoptionOptions::final String? rawQuery
+CreateAdoptionOptions::final int? maxRetries
+CreateAdoptionOptions::final int? timeout
 DefaultApiClient::DefaultApiClient({TransportOptions? transportOptions, Clock clock = const SystemClock()})
 DefaultApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
@@ -565,6 +653,14 @@ Freeform::bool ==(Object other)
 Freeform::final String? label
 Freeform::int get hashCode
 GatewayTimeoutException::GatewayTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+GetAdoptionOptions::GetAdoptionOptions({double? maxFee, double? minFee, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetAdoptionOptions::final CancellationToken? cancellationToken
+GetAdoptionOptions::final Map<String, String>? headers
+GetAdoptionOptions::final String? rawQuery
+GetAdoptionOptions::final double? maxFee
+GetAdoptionOptions::final double? minFee
+GetAdoptionOptions::final int? maxRetries
+GetAdoptionOptions::final int? timeout
 GetAuditTrailOptions::GetAuditTrailOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetAuditTrailOptions::final CancellationToken? cancellationToken
 GetAuditTrailOptions::final Map<String, String>? headers
@@ -1253,10 +1349,12 @@ PetAfterPage::final List<Pet>? data
 PetAfterPage::final String? lastId
 PetAfterPage::final bool? hasMore
 PetAfterPage::int get hashCode
+PetApi::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 PetApi::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
 PetApi::Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options)
 PetApi::Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options)
 PetApi::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options, [String? requestContentType])
+PetApi::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 PetApi::Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options)
 PetApi::Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options)
 PetApi::Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options)
@@ -1336,10 +1434,12 @@ PetApi::Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options)
 PetApi::Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options)
 PetApi::Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options)
 PetApi::PetApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+PetApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
 PetApiInterface::Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options)
 PetApiInterface::Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options)
 PetApiInterface::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options, [String? requestContentType])
+PetApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options)
 PetApiInterface::Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options)
 PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options)
@@ -1715,6 +1815,16 @@ ReadingShape::ReadingShape.fromJson(Object? json)
 ReadingShape::String toString()
 ReadingShape::bool ==(Object other)
 ReadingShape::int get hashCode
+RejectedAdoption::Map<String, dynamic> toJson()
+RejectedAdoption::RejectedAdoption copyWith({String? outcome, UuidValue? adoptionId, String? reason})
+RejectedAdoption::RejectedAdoption({String outcome = 'rejected', required UuidValue adoptionId, required String reason})
+RejectedAdoption::RejectedAdoption.fromJson(Map<String, dynamic> json)
+RejectedAdoption::String toString()
+RejectedAdoption::bool ==(Object other)
+RejectedAdoption::final String outcome
+RejectedAdoption::final String reason
+RejectedAdoption::final UuidValue adoptionId
+RejectedAdoption::int get hashCode
 RejectedRequest::Map<String, dynamic> toJson()
 RejectedRequest::RejectedRequest copyWith({Object? code = copyUnset, Object? message = copyUnset})
 RejectedRequest::RejectedRequest({int? code, String? message})
@@ -2299,6 +2409,12 @@ UpdatePetOptions::final Map<String, String>? headers
 UpdatePetOptions::final String? rawQuery
 UpdatePetOptions::final int? maxRetries
 UpdatePetOptions::final int? timeout
+UploadAdoptionContractOptions::UploadAdoptionContractOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadAdoptionContractOptions::final CancellationToken? cancellationToken
+UploadAdoptionContractOptions::final Map<String, String>? headers
+UploadAdoptionContractOptions::final String? rawQuery
+UploadAdoptionContractOptions::final int? maxRetries
+UploadAdoptionContractOptions::final int? timeout
 UploadPetCertificateOptions::UploadPetCertificateOptions({required BodySource file, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 UploadPetCertificateOptions::final BodySource file
 UploadPetCertificateOptions::final CancellationToken? cancellationToken
@@ -2392,6 +2508,7 @@ abstract class RetryingApiClient implements ApiClient
 abstract class Shape
 abstract class StreamingApiClient implements ApiClient
 abstract class Vehicle
+abstract interface class AdoptionsApiInterface
 abstract interface class CallHook
 abstract interface class CallObserver
 abstract interface class ClientInterface
@@ -2404,6 +2521,11 @@ class AddPetOptions
 class AddPetPhotosOptions
 class AddPetTreatmentOptions
 class AdminBasicAuthenticator extends BasicAuthenticator
+class Adoption
+class AdoptionAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
+class AdoptionClientAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
+class AdoptionResult
+class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 class Allowance
 class AllowanceTier
 class ApiException extends OpenAPIException
@@ -2415,6 +2537,7 @@ class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator
 class ApiResponse
 class ApiResult<T>
 class ApiStreamResponse
+class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesOptions
 class AttachPetFilesRequest
@@ -2438,6 +2561,7 @@ class ConfigurationBuilder
 class ConflictException extends ClientException
 class Counters
 class CreateAccountOptions
+class CreateAdoptionOptions
 class DefaultApiClient extends AbstractApiClient
 class Defaults
 class DefaultsMeasure
@@ -2458,6 +2582,7 @@ class FindPetsByStatusOptions
 class ForbiddenException extends ClientException
 class Freeform
 class GatewayTimeoutException extends ServerException
+class GetAdoptionOptions
 class GetAuditTrailOptions
 class GetBySwatchOptions
 class GetDefaultsOptions
@@ -2583,6 +2708,7 @@ class Reading
 class ReadingInlineLevel
 class ReadingLevel
 class ReadingShape
+class RejectedAdoption
 class RejectedRequest
 class RejectedRequestException extends ClientException
 class RequestTimeoutException extends ClientException
@@ -2640,6 +2766,7 @@ class UnexpectedFailureException extends ApiException
 class UnprocessableEntityException extends ClientException
 class UnsupportedMediaTypeException extends ClientException
 class UpdatePetOptions
+class UploadAdoptionContractOptions
 class UploadPetCertificateOptions
 class UploadPetDocumentOptions
 class UploadPetScanOptions
@@ -2654,10 +2781,13 @@ const List<ServerConfiguration> allServers
 const ServerConfiguration server0
 const ServerConfiguration server1
 const ServerConfiguration server2
+enum AdoptionClassEnum
+enum AdoptionStatusEnum
 enum ApiKeyLocation
 enum Availability
 enum ClientAuthMethod
 enum Color
+enum Coverage
 enum DefaultsModeEnum
 enum DefaultsModesEnum
 enum EdgeCasesPhaseEnum

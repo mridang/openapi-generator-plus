@@ -49,6 +49,116 @@ PetstoreClient.AdminBasicAuthenticator: conforms to Swift.Sendable
 PetstoreClient.AdminBasicAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.AdminBasicAuthenticator: inherits from PetstoreClient.BasicAuthenticator
 PetstoreClient.AdminBasicAuthenticator: override convenience init(host: String, username: String? = nil, password: String? = nil) throws
+PetstoreClient.Adoption: conforms to Swift.Decodable
+PetstoreClient.Adoption: conforms to Swift.Encodable
+PetstoreClient.Adoption: conforms to Swift.Equatable
+PetstoreClient.Adoption: conforms to Swift.Hashable
+PetstoreClient.Adoption: conforms to Swift.Sendable
+PetstoreClient.Adoption: conforms to Swift.SendableMetatype
+PetstoreClient.Adoption: func encode(to: any Encoder) throws
+PetstoreClient.Adoption: init(from: any Decoder) throws
+PetstoreClient.Adoption: let adoptedAt: Date
+PetstoreClient.Adoption: let coverage: Coverage?
+PetstoreClient.Adoption: let feeUsd: Double?
+PetstoreClient.Adoption: let homeVisit: Bool
+PetstoreClient.Adoption: let id: UUID
+PetstoreClient.Adoption: let object: String?
+PetstoreClient.Adoption: let petId: Int64
+PetstoreClient.Adoption: let status: AdoptionStatusEnum
+PetstoreClient.Adoption: let type: String?
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.Authenticator
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to Swift.CustomDebugStringConvertible
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to Swift.CustomReflectable
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to Swift.CustomStringConvertible
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to Swift.Sendable
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: conforms to Swift.SendableMetatype
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: convenience init(host: String, clientId: String? = nil, clientSecret: String? = nil, redirectUri: String? = nil) throws
+PetstoreClient.AdoptionAuthAuthorizationCodeAuthenticator: inherits from PetstoreClient.OAuth2AuthorizationCodeAuthenticator
+PetstoreClient.AdoptionClassEnum: case business
+PetstoreClient.AdoptionClassEnum: case economy
+PetstoreClient.AdoptionClassEnum: conforms to Swift.CaseIterable
+PetstoreClient.AdoptionClassEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.AdoptionClassEnum: conforms to Swift.Decodable
+PetstoreClient.AdoptionClassEnum: conforms to Swift.Encodable
+PetstoreClient.AdoptionClassEnum: conforms to Swift.Equatable
+PetstoreClient.AdoptionClassEnum: conforms to Swift.Hashable
+PetstoreClient.AdoptionClassEnum: conforms to Swift.RawRepresentable
+PetstoreClient.AdoptionClassEnum: conforms to Swift.Sendable
+PetstoreClient.AdoptionClassEnum: conforms to Swift.SendableMetatype
+PetstoreClient.AdoptionClassEnum: init?(rawValue: String)
+PetstoreClient.AdoptionClassEnum: var description: String { get }
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to PetstoreClient.Authenticator
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to Swift.CustomDebugStringConvertible
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to Swift.CustomReflectable
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to Swift.CustomStringConvertible
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to Swift.Sendable
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to Swift.SendableMetatype
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: convenience init(host: String, clientId: String? = nil, clientSecret: String? = nil) throws
+PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: inherits from PetstoreClient.OAuth2ClientCredentialsAuthenticator
+PetstoreClient.AdoptionResult: conforms to Swift.Copyable
+PetstoreClient.AdoptionResult: conforms to Swift.Decodable
+PetstoreClient.AdoptionResult: conforms to Swift.Encodable
+PetstoreClient.AdoptionResult: conforms to Swift.Equatable
+PetstoreClient.AdoptionResult: conforms to Swift.Hashable
+PetstoreClient.AdoptionResult: conforms to Swift.Sendable
+PetstoreClient.AdoptionResult: conforms to Swift.SendableMetatype
+PetstoreClient.AdoptionResult: func actualInstance() -> Any
+PetstoreClient.AdoptionResult: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.AdoptionResult: func encode(to: any Encoder) throws
+PetstoreClient.AdoptionResult: func hash(into: inout Hasher)
+PetstoreClient.AdoptionResult: init(_: ApprovedAdoption)
+PetstoreClient.AdoptionResult: init(_: RejectedAdoption)
+PetstoreClient.AdoptionResult: init(from: any Decoder) throws
+PetstoreClient.AdoptionResult: static func == (: AdoptionResult,: AdoptionResult) -> Bool
+PetstoreClient.AdoptionResult: static func fromApprovedAdoption(_: ApprovedAdoption) -> AdoptionResult
+PetstoreClient.AdoptionResult: static func fromRejectedAdoption(_: RejectedAdoption) -> AdoptionResult
+PetstoreClient.AdoptionResult: var asApprovedAdoption: ApprovedAdoption? { get }
+PetstoreClient.AdoptionResult: var asRejectedAdoption: RejectedAdoption? { get }
+PetstoreClient.AdoptionResult: var isApprovedAdoption: Bool { get }
+PetstoreClient.AdoptionResult: var isRejectedAdoption: Bool { get }
+PetstoreClient.AdoptionStatusEnum: case approved
+PetstoreClient.AdoptionStatusEnum: case pending
+PetstoreClient.AdoptionStatusEnum: case rejected
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.CaseIterable
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.Decodable
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.Encodable
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.Equatable
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.Hashable
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.RawRepresentable
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.Sendable
+PetstoreClient.AdoptionStatusEnum: conforms to Swift.SendableMetatype
+PetstoreClient.AdoptionStatusEnum: init?(rawValue: String)
+PetstoreClient.AdoptionStatusEnum: var description: String { get }
+PetstoreClient.AdoptionsApi: conforms to PetstoreClient.AdoptionsApiProtocol
+PetstoreClient.AdoptionsApi: conforms to Swift.Sendable
+PetstoreClient.AdoptionsApi: conforms to Swift.SendableMetatype
+PetstoreClient.AdoptionsApi: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> Adoption
+PetstoreClient.AdoptionsApi: func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> ApiResult<Adoption>
+PetstoreClient.AdoptionsApi: func getAdoption(adoptionId: UUID, options: GetAdoptionOptions? = nil) async throws -> AdoptionResult
+PetstoreClient.AdoptionsApi: func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions? = nil) async throws -> ApiResult<AdoptionResult>
+PetstoreClient.AdoptionsApi: func uploadAdoptionContract(adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil) async throws
+PetstoreClient.AdoptionsApi: func uploadAdoptionContractWithHTTPInfo(adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil) async throws -> ApiResult<Void>
+PetstoreClient.AdoptionsApi: inherits from PetstoreClient.BaseApi
+PetstoreClient.AdoptionsApi: override init(apiClient: (any ApiClient)? = nil, config: Configuration? = nil, authenticator: (any Authenticator)? = nil, schemeAuthenticators: [String: any Authenticator] = [:])
+PetstoreClient.AdoptionsApiProtocol: conforms to Swift.Sendable
+PetstoreClient.AdoptionsApiProtocol: conforms to Swift.SendableMetatype
+PetstoreClient.AdoptionsApiProtocol: func createAdoption(adoption: Adoption) async throws -> Adoption
+PetstoreClient.AdoptionsApiProtocol: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
+PetstoreClient.AdoptionsApiProtocol: func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption>
+PetstoreClient.AdoptionsApiProtocol: func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> ApiResult<Adoption>
+PetstoreClient.AdoptionsApiProtocol: func getAdoption(adoptionId: UUID) async throws -> AdoptionResult
+PetstoreClient.AdoptionsApiProtocol: func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> AdoptionResult
+PetstoreClient.AdoptionsApiProtocol: func getAdoptionWithHTTPInfo(adoptionId: UUID) async throws -> ApiResult<AdoptionResult>
+PetstoreClient.AdoptionsApiProtocol: func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> ApiResult<AdoptionResult>
+PetstoreClient.AdoptionsApiProtocol: func uploadAdoptionContract(adoptionId: UUID, body: BodySource) async throws
+PetstoreClient.AdoptionsApiProtocol: func uploadAdoptionContract(adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?) async throws
+PetstoreClient.AdoptionsApiProtocol: func uploadAdoptionContractWithHTTPInfo(adoptionId: UUID, body: BodySource) async throws -> ApiResult<Void>
+PetstoreClient.AdoptionsApiProtocol: func uploadAdoptionContractWithHTTPInfo(adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?) async throws -> ApiResult<Void>
 PetstoreClient.Allowance: conforms to Swift.Decodable
 PetstoreClient.Allowance: conforms to Swift.Encodable
 PetstoreClient.Allowance: conforms to Swift.Equatable
@@ -208,6 +318,19 @@ PetstoreClient.ApiStreamResponse: let headers: ResponseHeaders
 PetstoreClient.ApiStreamResponse: let statusCode: Int
 PetstoreClient.ApiStreamResponse: var debugDescription: String { get }
 PetstoreClient.ApiStreamResponse: var description: String { get }
+PetstoreClient.ApprovedAdoption: conforms to Swift.Decodable
+PetstoreClient.ApprovedAdoption: conforms to Swift.Encodable
+PetstoreClient.ApprovedAdoption: conforms to Swift.Equatable
+PetstoreClient.ApprovedAdoption: conforms to Swift.Hashable
+PetstoreClient.ApprovedAdoption: conforms to Swift.Sendable
+PetstoreClient.ApprovedAdoption: conforms to Swift.SendableMetatype
+PetstoreClient.ApprovedAdoption: func copy(outcome: String? = nil, adoptionId: UUID? = nil, approvedAt: Date? = nil) -> ApprovedAdoption
+PetstoreClient.ApprovedAdoption: func encode(to: any Encoder) throws
+PetstoreClient.ApprovedAdoption: init(from: any Decoder) throws
+PetstoreClient.ApprovedAdoption: init(outcome: String = "approved", adoptionId: UUID, approvedAt: Date)
+PetstoreClient.ApprovedAdoption: let adoptionId: UUID
+PetstoreClient.ApprovedAdoption: let approvedAt: Date
+PetstoreClient.ApprovedAdoption: let outcome: String
 PetstoreClient.ArchiveDigestAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.ArchiveDigestAuthenticator: conforms to Swift.CustomDebugStringConvertible
 PetstoreClient.ArchiveDigestAuthenticator: conforms to Swift.CustomReflectable
@@ -465,8 +588,9 @@ PetstoreClient.Client: conforms to Swift.Sendable
 PetstoreClient.Client: conforms to Swift.SendableMetatype
 PetstoreClient.Client: convenience init(authenticator: any Authenticator, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
 PetstoreClient.Client: convenience init(host: String, accessToken: String, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
-PetstoreClient.Client: convenience init(host: String, petStoreBasic: (any Authenticator)? = nil, adminBasic: (any Authenticator)? = nil, archiveDigest: (any Authenticator)? = nil, petStoreBearer: (any Authenticator)? = nil, serviceToken: (any Authenticator)? = nil, apiKeyHeader: (any Authenticator)? = nil, internalApiKey: (any Authenticator)? = nil, apiKeyQuery: (any Authenticator)? = nil, sessionCookie: (any Authenticator)? = nil, apiKey: (any Authenticator)? = nil, machineAuth: (any Authenticator)? = nil, legacyAuth: (any Authenticator)? = nil, userAuth: (any Authenticator)? = nil, browserAuth: (any Authenticator)? = nil, deviceAuth: (any Authenticator)? = nil, ssoAuth: (any Authenticator)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
+PetstoreClient.Client: convenience init(host: String, petStoreBasic: (any Authenticator)? = nil, adminBasic: (any Authenticator)? = nil, archiveDigest: (any Authenticator)? = nil, petStoreBearer: (any Authenticator)? = nil, serviceToken: (any Authenticator)? = nil, apiKeyHeader: (any Authenticator)? = nil, internalApiKey: (any Authenticator)? = nil, apiKeyQuery: (any Authenticator)? = nil, sessionCookie: (any Authenticator)? = nil, apiKey: (any Authenticator)? = nil, machineAuth: (any Authenticator)? = nil, legacyAuth: (any Authenticator)? = nil, userAuth: (any Authenticator)? = nil, browserAuth: (any Authenticator)? = nil, deviceAuth: (any Authenticator)? = nil, adoptionAuth: (any Authenticator)? = nil, adoptionClientAuth: (any Authenticator)? = nil, ssoAuth: (any Authenticator)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
 PetstoreClient.Client: func close()
+PetstoreClient.Client: let adoptions: AdoptionsApi
 PetstoreClient.Client: let pet: PetApi
 PetstoreClient.Client: let problems: ProblemsApi
 PetstoreClient.Client: let store: StoreApi
@@ -485,12 +609,14 @@ PetstoreClient.ClientError: conforms to Swift.Error
 PetstoreClient.ClientError: conforms to Swift.Sendable
 PetstoreClient.ClientError: conforms to Swift.SendableMetatype
 PetstoreClient.ClientError: inherits from PetstoreClient.ApiError
+PetstoreClient.ClientProtocol: associatedtype AdoptionsApiType: AdoptionsApiProtocol
 PetstoreClient.ClientProtocol: associatedtype PetApiType: PetApiProtocol
 PetstoreClient.ClientProtocol: associatedtype ProblemsApiType: ProblemsApiProtocol
 PetstoreClient.ClientProtocol: associatedtype StoreApiType: StoreApiProtocol
 PetstoreClient.ClientProtocol: conforms to Swift.Sendable
 PetstoreClient.ClientProtocol: conforms to Swift.SendableMetatype
 PetstoreClient.ClientProtocol: func close()
+PetstoreClient.ClientProtocol: var adoptions: Self.AdoptionsApiType { get }
 PetstoreClient.ClientProtocol: var pet: Self.PetApiType { get }
 PetstoreClient.ClientProtocol: var problems: Self.ProblemsApiType { get }
 PetstoreClient.ClientProtocol: var store: Self.StoreApiType { get }
@@ -565,6 +691,19 @@ PetstoreClient.Counters: init(from: any Decoder) throws
 PetstoreClient.Counters: init(label: String? = nil, additionalProperties: [String: Int] = [:])
 PetstoreClient.Counters: let additionalProperties: [String: Int]
 PetstoreClient.Counters: let label: String?
+PetstoreClient.Coverage: case basic
+PetstoreClient.Coverage: case gold
+PetstoreClient.Coverage: conforms to Swift.CaseIterable
+PetstoreClient.Coverage: conforms to Swift.CustomStringConvertible
+PetstoreClient.Coverage: conforms to Swift.Decodable
+PetstoreClient.Coverage: conforms to Swift.Encodable
+PetstoreClient.Coverage: conforms to Swift.Equatable
+PetstoreClient.Coverage: conforms to Swift.Hashable
+PetstoreClient.Coverage: conforms to Swift.RawRepresentable
+PetstoreClient.Coverage: conforms to Swift.Sendable
+PetstoreClient.Coverage: conforms to Swift.SendableMetatype
+PetstoreClient.Coverage: init?(rawValue: String)
+PetstoreClient.Coverage: var description: String { get }
 PetstoreClient.CreateAccountOptions: conforms to Swift.Sendable
 PetstoreClient.CreateAccountOptions: conforms to Swift.SendableMetatype
 PetstoreClient.CreateAccountOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -572,6 +711,13 @@ PetstoreClient.CreateAccountOptions: let headers: [String: String]?
 PetstoreClient.CreateAccountOptions: let maxRetries: Int?
 PetstoreClient.CreateAccountOptions: let rawQuery: String?
 PetstoreClient.CreateAccountOptions: let timeout: Int?
+PetstoreClient.CreateAdoptionOptions: conforms to Swift.Sendable
+PetstoreClient.CreateAdoptionOptions: conforms to Swift.SendableMetatype
+PetstoreClient.CreateAdoptionOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.CreateAdoptionOptions: let headers: [String: String]?
+PetstoreClient.CreateAdoptionOptions: let maxRetries: Int?
+PetstoreClient.CreateAdoptionOptions: let rawQuery: String?
+PetstoreClient.CreateAdoptionOptions: let timeout: Int?
 PetstoreClient.DefaultApiClient: conforms to PetstoreClient.ApiClient
 PetstoreClient.DefaultApiClient: conforms to Swift.Sendable
 PetstoreClient.DefaultApiClient: conforms to Swift.SendableMetatype
@@ -877,6 +1023,15 @@ PetstoreClient.GatewayTimeoutError: conforms to Swift.Sendable
 PetstoreClient.GatewayTimeoutError: conforms to Swift.SendableMetatype
 PetstoreClient.GatewayTimeoutError: inherits from PetstoreClient.ServerError
 PetstoreClient.GatewayTimeoutError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.GetAdoptionOptions: conforms to Swift.Sendable
+PetstoreClient.GetAdoptionOptions: conforms to Swift.SendableMetatype
+PetstoreClient.GetAdoptionOptions: init(maxFee: Double? = nil, minFee: Double? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetAdoptionOptions: let headers: [String: String]?
+PetstoreClient.GetAdoptionOptions: let maxFee: Double?
+PetstoreClient.GetAdoptionOptions: let maxRetries: Int?
+PetstoreClient.GetAdoptionOptions: let minFee: Double?
+PetstoreClient.GetAdoptionOptions: let rawQuery: String?
+PetstoreClient.GetAdoptionOptions: let timeout: Int?
 PetstoreClient.GetAuditTrailOptions: conforms to Swift.Sendable
 PetstoreClient.GetAuditTrailOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetAuditTrailOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1932,6 +2087,8 @@ PetstoreClient.PetApi: func addPetTreatmentWithHTTPInfo(petId: Int64, petTreatme
 PetstoreClient.PetApi: func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions? = nil) async throws -> ApiResult<Pet>
 PetstoreClient.PetApi: func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResponse
 PetstoreClient.PetApi: func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResult<ApiResponse>
+PetstoreClient.PetApi: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> Adoption
+PetstoreClient.PetApi: func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws -> ApiResult<Adoption>
 PetstoreClient.PetApi: func deletePet(petId: Int64, options: DeletePetOptions? = nil) async throws
 PetstoreClient.PetApi: func deletePetWithHTTPInfo(petId: Int64, options: DeletePetOptions? = nil) async throws -> ApiResult<Void>
 PetstoreClient.PetApi: func downloadPetDocument(petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil) async throws -> ByteStream
@@ -2022,6 +2179,10 @@ PetstoreClient.PetApiProtocol: func addPetWithHTTPInfo(pet: Pet) async throws ->
 PetstoreClient.PetApiProtocol: func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions?) async throws -> ApiResult<Pet>
 PetstoreClient.PetApiProtocol: func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResponse
 PetstoreClient.PetApiProtocol: func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResult<ApiResponse>
+PetstoreClient.PetApiProtocol: func createAdoption(adoption: Adoption) async throws -> Adoption
+PetstoreClient.PetApiProtocol: func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
+PetstoreClient.PetApiProtocol: func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption>
+PetstoreClient.PetApiProtocol: func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> ApiResult<Adoption>
 PetstoreClient.PetApiProtocol: func deletePet(petId: Int64) async throws
 PetstoreClient.PetApiProtocol: func deletePet(petId: Int64, options: DeletePetOptions?) async throws
 PetstoreClient.PetApiProtocol: func deletePetWithHTTPInfo(petId: Int64) async throws -> ApiResult<Void>
@@ -2609,6 +2770,19 @@ PetstoreClient.ReadingShape: var asStringList: [String]? { get }
 PetstoreClient.ReadingShape: var asStringStringMap: [String: String]? { get }
 PetstoreClient.ReadingShape: var isStringList: Bool { get }
 PetstoreClient.ReadingShape: var isStringStringMap: Bool { get }
+PetstoreClient.RejectedAdoption: conforms to Swift.Decodable
+PetstoreClient.RejectedAdoption: conforms to Swift.Encodable
+PetstoreClient.RejectedAdoption: conforms to Swift.Equatable
+PetstoreClient.RejectedAdoption: conforms to Swift.Hashable
+PetstoreClient.RejectedAdoption: conforms to Swift.Sendable
+PetstoreClient.RejectedAdoption: conforms to Swift.SendableMetatype
+PetstoreClient.RejectedAdoption: func copy(outcome: String? = nil, adoptionId: UUID? = nil, reason: String? = nil) -> RejectedAdoption
+PetstoreClient.RejectedAdoption: func encode(to: any Encoder) throws
+PetstoreClient.RejectedAdoption: init(from: any Decoder) throws
+PetstoreClient.RejectedAdoption: init(outcome: String = "rejected", adoptionId: UUID, reason: String)
+PetstoreClient.RejectedAdoption: let adoptionId: UUID
+PetstoreClient.RejectedAdoption: let outcome: String
+PetstoreClient.RejectedAdoption: let reason: String
 PetstoreClient.RejectedRequest: conforms to Swift.Decodable
 PetstoreClient.RejectedRequest: conforms to Swift.Encodable
 PetstoreClient.RejectedRequest: conforms to Swift.Equatable
@@ -3530,6 +3704,13 @@ PetstoreClient.UpdatePetOptions: let headers: [String: String]?
 PetstoreClient.UpdatePetOptions: let maxRetries: Int?
 PetstoreClient.UpdatePetOptions: let rawQuery: String?
 PetstoreClient.UpdatePetOptions: let timeout: Int?
+PetstoreClient.UploadAdoptionContractOptions: conforms to Swift.Sendable
+PetstoreClient.UploadAdoptionContractOptions: conforms to Swift.SendableMetatype
+PetstoreClient.UploadAdoptionContractOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.UploadAdoptionContractOptions: let headers: [String: String]?
+PetstoreClient.UploadAdoptionContractOptions: let maxRetries: Int?
+PetstoreClient.UploadAdoptionContractOptions: let rawQuery: String?
+PetstoreClient.UploadAdoptionContractOptions: let timeout: Int?
 PetstoreClient.UploadPetCertificateOptions: conforms to Swift.Sendable
 PetstoreClient.UploadPetCertificateOptions: conforms to Swift.SendableMetatype
 PetstoreClient.UploadPetCertificateOptions: init(file: BodySource, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -3683,12 +3864,15 @@ PetstoreClient: class UnexpectedFailureError
 PetstoreClient: class UnprocessableEntityError
 PetstoreClient: class UnsupportedMediaTypeError
 PetstoreClient: class UpstreamFailureError
+PetstoreClient: enum AdoptionClassEnum
+PetstoreClient: enum AdoptionStatusEnum
 PetstoreClient: enum ApiKeyLocation
 PetstoreClient: enum Availability
 PetstoreClient: enum CallHooks
 PetstoreClient: enum ClientAuthMethod
 PetstoreClient: enum Color
 PetstoreClient: enum ConfigurationError
+PetstoreClient: enum Coverage
 PetstoreClient: enum DefaultsModeEnum
 PetstoreClient: enum DefaultsModesEnum
 PetstoreClient: enum EdgeCasesPhaseEnum
@@ -3712,6 +3896,9 @@ PetstoreClient: enum Swatch
 PetstoreClient: enum Tier
 PetstoreClient: enum TraceContextUtil
 PetstoreClient: final class AdminBasicAuthenticator
+PetstoreClient: final class AdoptionAuthAuthorizationCodeAuthenticator
+PetstoreClient: final class AdoptionClientAuthClientCredentialsAuthenticator
+PetstoreClient: final class AdoptionsApi
 PetstoreClient: final class ApiKeyHeaderAuthenticator
 PetstoreClient: final class ApiKeyQueryAuthenticator
 PetstoreClient: final class ApiKeySchemeAuthenticator
@@ -3746,6 +3933,7 @@ PetstoreClient: final class UserAuthAuthorizationCodeAuthenticator
 PetstoreClient: func formatProtobufDuration(_: Duration) throws -> String
 PetstoreClient: func parseProtobufDuration(_: String) throws -> Duration
 PetstoreClient: protocol AccessTokenInvalidating: Authenticator
+PetstoreClient: protocol AdoptionsApiProtocol: Sendable
 PetstoreClient: protocol ApiClient: Sendable
 PetstoreClient: protocol Authenticator: Sendable
 PetstoreClient: protocol CallHook: Sendable
@@ -3766,12 +3954,15 @@ PetstoreClient: struct Account
 PetstoreClient: struct AddPetOptions
 PetstoreClient: struct AddPetPhotosOptions
 PetstoreClient: struct AddPetTreatmentOptions
+PetstoreClient: struct Adoption
+PetstoreClient: struct AdoptionResult
 PetstoreClient: struct Allowance
 PetstoreClient: struct AllowanceTier
 PetstoreClient: struct AnyCodable
 PetstoreClient: struct ApiHttpResponse
 PetstoreClient: struct ApiResponse
 PetstoreClient: struct ApiResult<T> where T: Sendable
+PetstoreClient: struct ApprovedAdoption
 PetstoreClient: struct AttachPetFilesOptions
 PetstoreClient: struct AttachPetFilesRequest
 PetstoreClient: struct Audit
@@ -3784,6 +3975,7 @@ PetstoreClient: struct Category
 PetstoreClient: struct Circle
 PetstoreClient: struct Counters
 PetstoreClient: struct CreateAccountOptions
+PetstoreClient: struct CreateAdoptionOptions
 PetstoreClient: struct Defaults
 PetstoreClient: struct DefaultsMeasure
 PetstoreClient: struct DeleteOrderOptions
@@ -3800,6 +3992,7 @@ PetstoreClient: struct ExportOrdersSequenceOptions
 PetstoreClient: struct FindPetsBornOnOptions
 PetstoreClient: struct FindPetsByStatusOptions
 PetstoreClient: struct Freeform
+PetstoreClient: struct GetAdoptionOptions
 PetstoreClient: struct GetAuditTrailOptions
 PetstoreClient: struct GetBySwatchOptions
 PetstoreClient: struct GetDefaultsOptions
@@ -3901,6 +4094,7 @@ PetstoreClient: struct Reading
 PetstoreClient: struct ReadingInlineLevel
 PetstoreClient: struct ReadingLevel
 PetstoreClient: struct ReadingShape
+PetstoreClient: struct RejectedAdoption
 PetstoreClient: struct RejectedRequest
 PetstoreClient: struct RequiredNullable
 PetstoreClient: struct Reservation
@@ -3940,6 +4134,7 @@ PetstoreClient: struct TreeNode
 PetstoreClient: struct Truck
 PetstoreClient: struct UnexpectedFailure
 PetstoreClient: struct UpdatePetOptions
+PetstoreClient: struct UploadAdoptionContractOptions
 PetstoreClient: struct UploadPetCertificateOptions
 PetstoreClient: struct UploadPetDocumentOptions
 PetstoreClient: struct UploadPetScanOptions
