@@ -42,7 +42,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
 
   /// Creates a new authorization code authenticator.
   ///
-  /// If [refreshUrl] is empty, the [tokenUrl] is used for refresh requests.
+  /// If [refreshUrl] is null, the [tokenUrl] is used for refresh requests.
   ///
   /// Each credential not passed is read from its environment variable (default
   /// `{{envVarPrefix}}_CLIENT_ID`, `{{envVarPrefix}}_CLIENT_SECRET` and
@@ -59,7 +59,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
     String? redirectUri,
     String? redirectUriVariable,
     List<String> scopes = const [],
-    String refreshUrl = '',
+    String? refreshUrl,
     Map<String, String>? environment,
   })  : _host = host,
         _clientId = requireCredential(clientId,
@@ -68,7 +68,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
             clientSecretVariable ?? '{{envVarPrefix}}_CLIENT_SECRET', 'clientSecret', environment),
         _authorizationUrl = authorizationUrl,
         _tokenUrl = tokenUrl,
-        _refreshUrl = refreshUrl.isEmpty ? tokenUrl : refreshUrl,
+        _refreshUrl = refreshUrl ?? tokenUrl,
         _redirectUri = requireCredential(redirectUri,
             redirectUriVariable ?? '{{envVarPrefix}}_REDIRECT_URI', 'redirectUri', environment),
         _scopes = scopes,

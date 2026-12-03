@@ -2173,8 +2173,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + scopes
                             + ", environment: environment";
         } else if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+            // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
-                    spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "''";
+                    spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
             imports = List.of("oauth2_authorization_code_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -2187,7 +2188,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + spec.tokenUrl()
                             + "', redirectUri: redirectUri, scopes: "
                             + scopes
-                            + ", refreshUrl: "
                             + refreshArg
                             + ", environment: environment";
         } else if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {

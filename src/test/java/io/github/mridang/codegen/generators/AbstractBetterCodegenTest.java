@@ -390,6 +390,81 @@ class AbstractBetterCodegenTest {
   }
 
   /**
+   * The petstore-coupled test tree is opt-in: a client generated from any other spec must not
+   * carry it, so {@code generateTests} is off unless a caller asks for it.
+   */
+  @Test
+  @DisplayName("generateTests is off by default in every SDK, and the spec-independent tests follow it")
+  void generateTestsIsOffUnlessRequested() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.processOpts();
+      assertFalse(codegen.generateTests, language);
+      assertFalse(codegen.emitUnitTests(), language);
+      assertEquals(false, codegen.additionalProperties().get("generateTests"), language);
+    }
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.additionalProperties().put("generateTests", "true");
+      codegen.processOpts();
+      assertTrue(codegen.generateTests, language);
+      assertTrue(codegen.emitUnitTests(), language);
+    }
+  }
+
+  /**
+   * Generates the probe SDK in every language with {@code generateTests} off and on. Off must
+   * register no test template, so no path in the tree names a test; on must register them.
+   */
+  @Test
+  @DisplayName("with generateTests off no SDK emits a test file, and with it on every SDK does")
+  void testTemplatesFollowTheGenerateTestsOption() throws IOException {
+    final Path work = Path.of("target", "generate-tests-option").toAbsolutePath();
+    if (Files.exists(work)) {
+      try (Stream<Path> old = Files.walk(work)) {
+        for (final Path stale : old.sorted(java.util.Comparator.reverseOrder()).collect(Collectors.toList())) {
+          Files.delete(stale);
+        }
+      }
+    }
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final Path off = work.resolve("off").resolve(generator);
+      ProbeGenerator.generate(generator, Map.of("skipFormatter", "true"), off);
+      assertEquals(0, testPathCount(off), generator + " must emit no test file when generateTests is off");
+
+      final Path on = work.resolve("on").resolve(generator);
+      ProbeGenerator.generate(
+          generator, Map.of("generateTests", "true", "skipFormatter", "true"), on);
+      assertTrue(testPathCount(on) > 0, generator + " must emit its test files when generateTests is on");
+    }
+  }
+
+  /**
+   * The number of files that are tests: a path segment whose stem is {@code test} or
+   * {@code tests}, or ends or starts with one (so {@code BearerAuthenticatorTest.cs},
+   * {@code bearer_authenticator_test.dart} and {@code test/} count, {@code ByteStream.cs} does not).
+   */
+  private static long testPathCount(Path root) throws IOException {
+    try (Stream<Path> files = Files.walk(root)) {
+      return files
+          .filter(Files::isRegularFile)
+          .filter(
+              f -> {
+                for (Path part : root.relativize(f)) {
+                  final String name = part.toString().toLowerCase(Locale.ROOT);
+                  final int dot = name.indexOf('.');
+                  final String stem = dot > 0 ? name.substring(0, dot) : name;
+                  if (stem.startsWith("test") || stem.endsWith("test") || stem.endsWith("tests")) {
+                    return true;
+                  }
+                }
+                return false;
+              })
+          .count();
+    }
+  }
+
+  /**
    * A document without {@code servers} means a single server whose URL is
    * {@code /}, relative to where the document is served. An SDK has no such
    * location, so every SDK falls back to the same default base URL,

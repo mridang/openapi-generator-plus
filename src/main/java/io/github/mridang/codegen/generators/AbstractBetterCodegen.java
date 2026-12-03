@@ -249,9 +249,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         cliOptions.add(CliOption.newBoolean("generateTests",
                 "Whether to generate the full test suite — spec-independent unit "
                         + "tests plus the petstore-coupled API/model tests used to "
-                        + "validate the generator against the golden fixtures "
-                        + "(default: true).")
-                .defaultValue("true"));
+                        + "validate the generator against the golden fixtures. Off by default, "
+                        + "so a client generated from any other spec ships no petstore-coupled "
+                        + "test (default: false).")
+                .defaultValue("false"));
         cliOptions.add(CliOption.newBoolean("generateUnitTests",
                 "Whether to generate only the spec-independent unit tests "
                         + "(serializer, transport, header-selector, configuration, "

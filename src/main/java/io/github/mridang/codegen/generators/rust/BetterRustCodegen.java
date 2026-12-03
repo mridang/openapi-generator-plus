@@ -488,6 +488,9 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
 
         if (emitUnitTests()) {
+            /* The nextest profile only configures the test runner, so it ships with the tests. */
+            supportingFiles.add(new SupportingFile(
+                    "nextest_toml.mustache", Path.of(".config", "nextest").toString(), "default.toml"));
             supportingFiles.add(
                     new SupportingFile(
                             "test/default_api_client_unit_test.mustache",
@@ -597,7 +600,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected List<SupportingFileSpec> getSupportingFileSpecs() {
         final String authDir = Path.of("src", "auth").toString();
-        final String nextestDir = Path.of(".config", "nextest").toString();
         return List.of(
                 new SupportingFileSpec("readme.mustache", "", "README.md"),
                 new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
@@ -749,7 +751,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 new SupportingFileSpec("rustfmt_toml.mustache", "", "rustfmt.toml"),
                 new SupportingFileSpec("clippy_toml.mustache", "", "clippy.toml"),
                 new SupportingFileSpec("deny_toml.mustache", "", "deny.toml"),
-                new SupportingFileSpec("nextest_toml.mustache", nextestDir, "default.toml"),
                 new SupportingFileSpec("makefile.mustache", "", "Makefile"),
                 new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
                 new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),

@@ -41,7 +41,11 @@ public final class ClientGenerator {
     if (specUrl == null) {
       throw new IllegalStateException("Could not find spec resource: " + SPEC_RESOURCE);
     }
-    generateClient(generatorName, properties, outputDir, specUrl.getPath());
+    Map<String, Object> golden = new HashMap<>(properties);
+    // The goldens are the only output that carries the petstore-coupled test tree, so only this
+    // overload turns generateTests on; a spec passed by path (the benchmark) gets the default.
+    golden.put("generateTests", "true");
+    generateClient(generatorName, golden, outputDir, specUrl.getPath());
   }
 
   /**
@@ -69,7 +73,6 @@ public final class ClientGenerator {
     Files.createDirectories(outputDir);
 
     Map<String, Object> props = new HashMap<>(properties);
-    props.put("generateTests", "true");
     props.put("generateExamples", "true");
     // D170: the petstore's getMemo carries x-audience, documented on the operation.
     props.putIfAbsent("exposedExtensions", "x-audience");

@@ -850,12 +850,15 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
             new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
             new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES"),
-            new SupportingFileSpec(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES")
+        ));
+        if (emitUnitTests()) {
+            /* Only the test runner reads it, so it ships with the tests and not without them. */
+            specs.add(new SupportingFileSpec(
                 "junit_platform_properties.mustache",
                 "src/test/resources",
-                "junit-platform.properties")
-        ));
+                "junit-platform.properties"));
+        }
         if (generateExamples) {
             /* The examples are a test source root of their own (the pom adds it with
              * build-helper), so they compile with the tests and never ship in the jar. */
