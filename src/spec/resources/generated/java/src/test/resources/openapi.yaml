@@ -2480,7 +2480,7 @@ paths:
               example: ['<https://example.com/a>; rel="next"', '<https://example.com/b>; rel="prev"']
             Set-Cookie:
               schema: { type: array, items: { type: string } }
-              example: ['a=1', 'b=2']
+              example: ['a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/', 'b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/']
           content:
             application/json:
               schema: { type: object }

@@ -12,7 +12,6 @@ package com.example.petstore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -27,12 +26,16 @@ class ApiResultTest {
   void exposesStatusCodeDataRawBodyAndHeaders() {
     ApiResult<String> result =
         new ApiResult<>(
-            200, "payload", "{\"value\":\"payload\"}", Map.of("content-type", "application/json"));
+            200,
+            "payload",
+            "{\"value\":\"payload\"}",
+            ApiHttpResponse.ResponseHeaders.of(
+                Map.of("content-type", java.util.List.of("application/json"))));
 
     assertEquals(200, result.statusCode());
     assertEquals("payload", result.data());
     assertEquals("{\"value\":\"payload\"}", result.rawBody());
-    assertEquals("application/json", result.headers().get("content-type"));
+    assertEquals("application/json", result.headers().firstValue("content-type").orElse(null));
   }
 
   @Test
@@ -41,12 +44,13 @@ class ApiResultTest {
   void allowsNilDataForEmptyResponses() {
     // data is @Nullable — void responses carry a null payload but still
     // expose status, raw body, and headers.
-    ApiResult<String> result = new ApiResult<>(204, null, "", Map.of());
+    ApiResult<String> result =
+        new ApiResult<>(204, null, "", ApiHttpResponse.ResponseHeaders.empty());
 
     assertEquals(204, result.statusCode());
     assertNull(result.data());
     assertEquals("", result.rawBody());
-    assertEquals(Map.of(), result.headers());
+    assertEquals(ApiHttpResponse.ResponseHeaders.empty(), result.headers());
   }
 
   @Test
@@ -54,9 +58,13 @@ class ApiResultTest {
   @DisplayName("exposes headers")
   void exposesHeaders() {
     ApiResult<String> result =
-        new ApiResult<>(200, "payload", "payload", Map.of("x-request-id", "abc"));
+        new ApiResult<>(
+            200,
+            "payload",
+            "payload",
+            ApiHttpResponse.ResponseHeaders.of(Map.of("x-request-id", java.util.List.of("abc"))));
 
-    assertEquals("abc", result.headers().get("x-request-id"));
+    assertEquals("abc", result.headers().firstValue("x-request-id").orElse(null));
   }
 
   @Test
@@ -64,7 +72,8 @@ class ApiResultTest {
   @DisplayName("an API result exposes the deserialized data")
   void anAPIResultExposesTheDeserializedData() {
     Map<String, Object> data = Map.of("id", 1, "name", "example");
-    ApiResult<Map<String, Object>> result = new ApiResult<>(200, data, "", Map.of());
+    ApiResult<Map<String, Object>> result =
+        new ApiResult<>(200, data, "", ApiHttpResponse.ResponseHeaders.empty());
 
     assertEquals(data, result.data());
   }
@@ -73,7 +82,9 @@ class ApiResultTest {
   @Tag("results005")
   @DisplayName("a result exposes the raw response body")
   void resultExposesTheRawResponseBody() {
-    ApiResult<String> result = new ApiResult<>(200, "payload", "{\"value\":\"payload\"}", Map.of());
+    ApiResult<String> result =
+        new ApiResult<>(
+            200, "payload", "{\"value\":\"payload\"}", ApiHttpResponse.ResponseHeaders.empty());
 
     assertEquals("{\"value\":\"payload\"}", result.rawBody());
   }
@@ -82,11 +93,15 @@ class ApiResultTest {
   @Tag("results006")
   @DisplayName("the headers of an API result are a read only copy taken when the result is built")
   void theHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt() {
-    // The compact constructor wraps the headers in an unmodifiable copy, so
-    // mutation attempts on the exposed map throw.
-    ApiResult<String> result = new ApiResult<>(200, "ok", "ok", Map.of("x-trace", "abc"));
+    // The headers are built from a copy of the lines, so a later change to the
+    // source map does not reach the result.
+    Map<String, java.util.List<String>> source = new java.util.HashMap<>();
+    source.put("x-trace", new java.util.ArrayList<>(java.util.List.of("abc")));
+    ApiResult<String> result =
+        new ApiResult<>(200, "ok", "ok", ApiHttpResponse.ResponseHeaders.of(source));
+    source.put("x-evil", java.util.List.of("1"));
 
-    assertThrows(UnsupportedOperationException.class, () -> result.headers().put("x-evil", "1"));
+    assertNull(result.headers().firstValue("x-evil").orElse(null));
   }
 
   @Test
@@ -96,11 +111,15 @@ class ApiResultTest {
   void resultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied() {
     ApiResult<String> result =
         new ApiResult<>(
-            200, "payload", "{\"a\":1}", java.util.Map.of("content-type", "application/json"));
+            200,
+            "payload",
+            "{\"a\":1}",
+            ApiHttpResponse.ResponseHeaders.of(
+                Map.of("content-type", java.util.List.of("application/json"))));
 
     assertEquals(200, result.statusCode());
     assertEquals("payload", result.data());
     assertEquals("{\"a\":1}", result.rawBody());
-    assertEquals("application/json", result.headers().get("content-type"));
+    assertEquals("application/json", result.headers().firstValue("content-type").orElse(null));
   }
 }

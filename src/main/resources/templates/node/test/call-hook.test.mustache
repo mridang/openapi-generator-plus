@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
 import { chain } from '../src/call-hook{{importFileExtension}}';
 import type { CallHook, CallInfo, CallObserver, CallOutcome } from '../src/call-hook{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -13,7 +14,7 @@ const info: CallInfo = {
   serverAddress: 'api.example.com',
   clock: new FakeClock()
 };
-const outcome: CallOutcome = { statusCode: 200, headers: {}, error: null, duration: Temporal.Duration.from({ milliseconds: 0 }) };
+const outcome: CallOutcome = { statusCode: 200, headers: new ResponseHeaders(), error: null, duration: Temporal.Duration.from({ milliseconds: 0 }) };
 
 describe('chain', () => {
   // bhv: hooks020

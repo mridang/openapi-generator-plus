@@ -2,6 +2,8 @@
 import { SerializationError } from '../../errors/serialization-error.js';
 
 {{/usesParser}}
+import type { ResponseHeaders } from '../../response-headers{{importFileExtension}}';
+
 /**
  * The headers the success response of the {{operationId}} operation declares,
  * read in their declared types. An absent header leaves its field undefined.
@@ -30,45 +32,50 @@ export class {{className}} {
   readonly {{fieldName}}: {{tsType}} | undefined;
 {{/headers}}
 
-  private constructor(headers: Readonly<Record<string, string>>) {
+  private constructor(headers: ResponseHeaders) {
 {{#headers}}
-    this.{{fieldName}} = readHeader(headers, '{{{wireName}}}', (value) =>
 {{#isArray}}
+{{#setCookie}}
+    {
+      /* Each Set-Cookie line is one item: a cookie's Expires holds a comma, so a line is never split. */
+      const lines = headers.getAll('{{{wireName}}}');
+      this.{{fieldName}} = lines.length === 0
+        ? undefined
+        : lines.map((value) => {{#hasParser}}{{parser}}('{{{wireName}}}', '{{kind}}', value){{/hasParser}}{{^hasParser}}value{{/hasParser}});
+    }
+{{/setCookie}}
+{{^setCookie}}
+    this.{{fieldName}} = readHeader(headers, '{{{wireName}}}', (value) =>
       value.split(',').map((item) => {{#hasParser}}{{parser}}('{{{wireName}}}', '{{kind}}', item.trim()){{/hasParser}}{{^hasParser}}item.trim(){{/hasParser}})
+    );
+{{/setCookie}}
 {{/isArray}}
 {{^isArray}}
+    this.{{fieldName}} = readHeader(headers, '{{{wireName}}}', (value) =>
       {{#hasParser}}{{parser}}('{{{wireName}}}', '{{kind}}', value){{/hasParser}}{{^hasParser}}value{{/hasParser}}
-{{/isArray}}
     );
+{{/isArray}}
 {{/headers}}
   }
 
   /**
    * Reads the declared headers from a response's headers, matching each name
-   * without regard to case.
+   * without regard to case. A declared Set-Cookie list takes every line; any
+   * other header is read as its single value.
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types
    * @throws SerializationError when a header value does not parse as its declared type
    */
-  static from(headers: Readonly<Record<string, string>>): {{className}} {
+  static from(headers: ResponseHeaders): {{className}} {
     return new {{className}}(headers);
   }
 }
 
 /** The value of the header with this name in any case, parsed, or undefined when it is absent. */
-function readHeader<T>(
-  headers: Readonly<Record<string, string>>,
-  wireName: string,
-  parse: (value: string) => T
-): T | undefined {
-  const wanted = wireName.toLowerCase();
-  for (const [name, value] of Object.entries(headers)) {
-    if (name.toLowerCase() === wanted) {
-      return parse(value);
-    }
-  }
-  return undefined;
+function readHeader<T>(headers: ResponseHeaders, wireName: string, parse: (value: string) => T): T | undefined {
+  const value = headers.get(wireName);
+  return value === undefined ? undefined : parse(value);
 }
 {{#usesParser}}
 

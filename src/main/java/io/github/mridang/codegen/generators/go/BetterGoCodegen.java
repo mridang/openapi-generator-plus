@@ -2261,6 +2261,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 row.put("goGetterName", getter);
                 row.put("goFieldName", field);
                 row.put("goLookupName", String.valueOf(source.get("wireName")).toLowerCase(Locale.ROOT));
+                // A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma.
+                row.put("goSetCookie", "set-cookie".equals(row.get("goLookupName")));
                 row.put("goBitSize", "float32".equals(itemType) || "int32".equals(itemType) ? "32" : "64");
                 row.put("goItemIsString", "string".equals(itemType));
                 hasParsed |= !"string".equals(itemType);

@@ -12,30 +12,27 @@ package com.example.petstore;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.Duration;
-import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
  * How a call ended, handed to {@link CallObserver#finish(CallOutcome)}.
  *
  * @param statusCode the HTTP status code, or 0 when no response arrived
- * @param headers the lower-cased response headers, or {@code null} when no response arrived
+ * @param headers the response headers, or {@code null} when no response arrived
  * @param error the very error the caller receives, or {@code null} on success
  * @param duration the time from the start of the call to its end, on the client's clock
  */
 public record CallOutcome(
     int statusCode,
-    @Nullable Map<String, String> headers,
+    @Nullable ApiHttpResponse.ResponseHeaders headers,
     @Nullable Throwable error,
     Duration duration) {
 
-  /** Creates an outcome with defensively copied headers. */
+  /** Creates an outcome. */
   @SuppressFBWarnings(
       value = "EI_EXPOSE_REP2",
       justification = "the outcome carries the very error the caller receives")
-  public CallOutcome {
-    headers = headers == null ? null : Map.copyOf(headers);
-  }
+  public CallOutcome {}
 
   /**
    * The error the caller receives.

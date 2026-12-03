@@ -21,7 +21,7 @@ defmodule PetstoreClient.Errors.SerializationError do
           message: String.t(),
           cause: Exception.t() | nil,
           status_code: integer() | nil,
-          response_headers: %{optional(String.t()) => String.t()} | nil,
+          response_headers: PetstoreClient.ResponseHeaders.t() | nil,
           response_body: String.t() | nil,
           request_method: String.t() | nil,
           request_path: String.t() | nil

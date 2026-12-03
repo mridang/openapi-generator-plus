@@ -37,7 +37,7 @@ func (e *ProjectNotFoundError) Unwrap() error {
 // ProjectNotFound. A body that is empty or does not match the schema gives the plain status
 // error with the raw body and the decoding failure as its cause, so the real failure is
 // never masked. The method and path of the request are recorded, the path without its query.
-func NewProjectNotFoundErrorFromResponse(method, path string, statusCode int, headers map[string]string, body string) error {
+func NewProjectNotFoundErrorFromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
 	if body == "" {
 		return statusFallback(method, path, statusCode, headers, body, nil)
 	}

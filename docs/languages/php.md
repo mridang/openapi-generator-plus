@@ -104,7 +104,7 @@ Only `invokerPackage` and `packageVersion` are declared as options in the genera
 - **Unions.** A `oneOf` or `anyOf` model is a wrapper class with `fromX()`, `isX()` and `asX()` for each variant, plus `getActualInstance()`. An operation with several `2xx` responses returns a union decoded by the status that arrived.
 - **Optional arguments.** Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme, and per-call `timeout`, `headers`, `maxRetries`, `rawQuery` and `cancellationToken` go in it (`new OperationOptions(timeout: 2000)`); `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused with `InvalidArgumentException` when the options object is built, before the request is sent (D208); no options object has an `auth` field. `timeout` and `maxRetries` need the bundled transport or a subclass of `AbstractApiClient`. The per-call timeout, like the transport one (default 60 seconds), is one end-to-end deadline that covers connecting, every redirect hop and the whole body read of a buffered call (D137).
 - **Lifecycle.** `$client->close()` is graceful and idempotent: a request already sent finishes, every later request fails with a `\LogicException` whose message is `client closed`, and only a transport the SDK created is released, never a PSR-18 or `ApiClient` you supplied. `close()` cancels no request in flight; cancel one with its `CancellationToken`.
-- **Raw responses.** Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with public `statusCode`, `data`, `rawBody` and `headers`. An operation whose success response declares headers also gets a `final` `<Operation>ResponseHeaders` class next to its Options class in `Api\Options`, whose `from($result->headers)` reads each declared header in its declared type (D168).
+- **Raw responses.** Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with public `statusCode`, `data`, `rawBody` and `headers` (a `ResponseHeaders`). An operation whose success response declares headers also gets a `final` `<Operation>ResponseHeaders` class next to its Options class in `Api\Options`, whose `from($result->headers)` reads each declared header in its declared type (D168).
 - **Response decoders.** `TransportOptions::builder()->contentDecoder(name, decoder)` registers a decoder (`callable(string): string`, the encoded body bytes in, the decoded bytes out) for a `Content-Encoding` name. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding goes through the decoder, which replaces a built-in codec of the same name; a streamed call advertises only the built-in codecs. A name that is not an HTTP token, or is `identity`, is refused (D205).
 - **Media ranges (D216).** An operation may declare its request or response body under a media range such as `image/*` or `*/*`. A range is never sent as the Content-Type: the `$requestContentType` argument takes a concrete type inside the range (`image/webp` for `image/*`), `application/octet-stream` is sent when you choose none and the first declared type is a range, and a type outside the declared types and ranges, or a range itself, is refused before the request with `Unsupported request content-type '<type>' for <operation>; declared types are [...]`. The Accept header is the declared list, and a binary body goes out and comes back as raw bytes.
 - **Response size.** `TransportOptions::builder()->maxResponseBytes(n)` (off by default) caps a buffered response body: a body that passes it, raw or decompressed, fails with `ResponseTooLargeException`, a direct subclass of `ApiException` that carries the status, the headers and `limit` and is never retried (D138). Streamed responses are not capped, and neither is an injected PSR-18 client. gzip, deflate, br and zstd are decoded in small slices and stop at the limit.
@@ -175,12 +175,13 @@ The names come from the specification, so the seam is the normaliser: the `RUN_S
 
 ### Status, headers and the raw body
 
-Every operation has a `...WithHttpInfo` variant that returns the status code, the lower-cased response headers, the raw body and the decoded data. Every failure that carries an HTTP response is an `ApiException` that holds the status code, the response headers and the response body. A live response object is not exposed, because that would need streaming (see [decisions](../decisions.md)); to see or change what goes over the wire, use the call hook above or the transport you supply.
+Every operation has a `...WithHttpInfo` variant that returns the status code, the response headers (a `ResponseHeaders` with lower-cased names, every repeated line kept), the raw body and the decoded data. Every failure that carries an HTTP response is an `ApiException` that holds the status code, the response headers and the response body. A live response object is not exposed, because that would need streaming (see [decisions](../decisions.md)); to see or change what goes over the wire, use the call hook above or the transport you supply.
 
 ```php
 $result = $client->pet->addPetWithHttpInfo($body);
 $status = $result->statusCode;
-$etag = $result->headers['etag'] ?? null;
+$etag = $result->headers->getFirstHeader('etag');
+$cookies = $result->headers->getHeader('set-cookie');
 $raw = $result->rawBody;
 
 try {
@@ -216,7 +217,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - `dependentRequired` and `dependentSchemas` are not enforced.
 - Webhooks and callbacks, XML bodies, Link Objects and `mutualTLS` security schemes are not generated. For mutual TLS, configure the certificate on your own PSR-18 client.
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected.
-- A header repeated by the server is joined into one value with `, `.
+- A header repeated by the server keeps every line as its own value and is never joined: `getFirstHeader()` returns the first value and `getHeader()` returns every value (see Raw responses).
 - The SDK does not log; wrap your own PSR-18 client with a PSR-3 logging decorator.
 - No `LICENSE` file is generated.
 - Operations are blocking only, as a plain method call, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.

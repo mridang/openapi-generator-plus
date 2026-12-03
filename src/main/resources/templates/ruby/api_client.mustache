@@ -48,7 +48,7 @@ module {{moduleName}}
     #   retries), or nil for the transport's setting
     # @param idle_timeout [Numeric, nil] the longest silence in the body in
     #   milliseconds, 0 to disable it, or nil for the transport's setting
-    # @return [ApiStreamResponse] the status, the lower-cased headers and the open body
+    # @return [ApiStreamResponse] the status, the response headers and the open body
     # @raise [NotImplementedError] if this transport cannot stream
     def send_streaming(method, url, headers, body, timeout: nil, max_retries: nil, idle_timeout: nil)
       raise ::NotImplementedError,

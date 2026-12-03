@@ -40,7 +40,7 @@ from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator
 from {{packageName}}.auth.api_key_authenticator import ApiKeyAuthenticator
 from {{packageName}}.auth.api_key_location import ApiKeyLocation
 from {{packageName}}.api_client import ApiClient
-from {{packageName}}.api_http_response import ApiHttpResponse
+from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.body_source import BodySource
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
@@ -76,7 +76,7 @@ class _RecordingApiClient:
         self.headers = headers
         self.body = body
         self.url = url
-        return ApiHttpResponse(status_code=200, body=self.reply, headers={'content-type': 'application/json'})
+        return ApiHttpResponse(status_code=200, body=self.reply, headers=ResponseHeaders({'content-type': 'application/json'}))
 
 
 async def _capture_get(
@@ -433,7 +433,9 @@ class TestPetApi:
         assert info.data is not None
         async with info.data as streamed:
             assert info.status_code == streamed.status_code
-            assert dict(info.headers) == dict(streamed.headers)
+            assert {name: info.headers.get_all(name) for name in info.headers} == {
+                name: streamed.headers.get_all(name) for name in streamed.headers
+            }
             assert info.raw_body == ''
 
     @pytest.mark.bhv("operations046")
@@ -675,7 +677,7 @@ class TestPetApi:
 
             def send_request(self, method: str, url: str, headers: dict, body: Any = None, no_redirect: bool = False) -> ApiHttpResponse:
                 self.captured_url = url
-                return ApiHttpResponse(status_code=200, body='{}', headers={'content-type': 'application/json'})
+                return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 
         client = _Capturing()
         api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
@@ -1299,7 +1301,7 @@ class TestPetApiErrorHandling:
 
             def send_request(self, method: str, url: str, headers: dict, body: Any = None, no_redirect: bool = False) -> ApiHttpResponse:
                 self.captured_url = url
-                return ApiHttpResponse(status_code=200, body='{}', headers={'content-type': 'application/json'})
+                return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 
         client = _Capturing()
         api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))

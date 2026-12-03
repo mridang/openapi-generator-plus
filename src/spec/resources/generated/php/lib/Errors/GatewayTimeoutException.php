@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Errors;
 
+use PetstoreClient\ResponseHeaders;
 use Throwable;
 
 /**
@@ -24,7 +25,7 @@ class GatewayTimeoutException extends ServerException
 {
     public function __construct(
         string $message = "",
-        ?array $responseHeaders = null,
+        ?ResponseHeaders $responseHeaders = null,
         ?string $responseBody = null,
         mixed $errorBody = null,
         ?Throwable $previous = null,

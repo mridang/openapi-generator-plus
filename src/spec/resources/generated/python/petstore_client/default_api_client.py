@@ -39,7 +39,7 @@ import urllib3.connection
 import urllib3.connectionpool
 import urllib3.exceptions
 
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.api_stream_response import ApiStreamResponse
 from petstore_client.body_source import BodySource, OpenedBody
 from petstore_client.clock import Clock, SystemClock
@@ -98,7 +98,7 @@ def _too_large(response: Any, limit: int) -> ResponseTooLargeException:
     return ResponseTooLargeException(
         limit=limit,
         status_code=response.status,
-        response_headers=_lower_headers(response.headers),
+        response_headers=_response_headers(response.headers),
     )
 
 
@@ -373,22 +373,25 @@ def _merge_headers(headers: Dict[str, str], overrides: Mapping[str, str]) -> Non
         headers[name] = value
 
 
-def _lower_headers(headers: Any) -> Dict[str, str]:
-    """Lower-case the keys of a urllib3 header collection (D13).
+def _response_headers(headers: Any, exclude: Tuple[str, ...] = ()) -> ResponseHeaders:
+    """The lines of a urllib3 header collection as a :class:`ResponseHeaders` (D13).
 
-    Repeated lines are joined with ``", "``, the same form
-    ``ApiHttpResponse.headers`` carries.
+    Every value of a repeated name is kept, in the order received, so ``Set-Cookie``
+    lines stay separate. Names listed in ``exclude`` (ASCII case-folded) are left out.
     """
-    lowered: Dict[str, str] = {}
+    dropped = {name.lower() for name in exclude}
+    lines: List[Tuple[str, str]] = []
     if headers:
-        for name in set(headers.keys()):
+        for name in headers.keys():
+            if name.lower() in dropped:
+                continue
             values = (
                 headers.getlist(name)
                 if hasattr(headers, "getlist")
                 else [headers[name]]
             )
-            lowered[name.lower()] = ", ".join(values)
-    return lowered
+            lines.extend((name, value) for value in values)
+    return ResponseHeaders(lines)
 
 
 def _built_in_encodings() -> str:
@@ -693,7 +696,7 @@ class _StreamBody:
                 raise ApiException(
                     status_code=self._response.status,
                     message=f"Failed to decompress {encoding} response body: {error}",
-                    response_headers=_lower_headers(self._response.headers),
+                    response_headers=_response_headers(self._response.headers),
                 ) from error
             if isinstance(error, (urllib3.exceptions.TimeoutError, TimeoutError)):
                 raise NetworkTimeoutException(message=str(error)) from error
@@ -1067,7 +1070,7 @@ class DefaultApiClient:
             deadline: Optional ``time.monotonic()`` instant the header phase must end by.
 
         Returns:
-            :class:`ApiStreamResponse` with the status code, the lower-cased headers and
+            :class:`ApiStreamResponse` with the status code, the response headers and
             the open body, which the caller must close.
 
         Raises:
@@ -1104,12 +1107,14 @@ class DefaultApiClient:
                     self._streams.add(opened)
                 if handle.cancelled:
                     raise RuntimeError("The call was cancelled")
-                response_headers = _lower_headers(response.headers)
-                if content_encoding not in ("", "identity"):
-                    # The body is decoded as it is read, so the headers describe the body the
-                    # caller receives, not the encoded bytes on the wire (D92).
-                    response_headers.pop("content-encoding", None)
-                    response_headers.pop("content-length", None)
+                # The body is decoded as it is read, so the headers describe the body the
+                # caller receives, not the encoded bytes on the wire (D92).
+                response_headers = _response_headers(
+                    response.headers,
+                    exclude=("content-encoding", "content-length")
+                    if content_encoding not in ("", "identity")
+                    else (),
+                )
                 # The body is part of the call: the client-level cancellation stays bound
                 # to the request until the body ends or is closed (D202).
                 opened.bind_cancellation(unbind)
@@ -1167,7 +1172,7 @@ class DefaultApiClient:
             raise ApiException(
                 status_code=response.status,
                 message=f"Unsupported Content-Encoding '{encoding}'",
-                response_headers=_lower_headers(response.headers),
+                response_headers=_response_headers(response.headers),
             )
         if (encoding == "br" and _brotli is None) or (
             encoding == "zstd" and _zstandard is None
@@ -1178,7 +1183,7 @@ class DefaultApiClient:
                     f"Failed to decompress {encoding} response body: "
                     f"Unsupported Content-Encoding '{encoding}'"
                 ),
-                response_headers=_lower_headers(response.headers),
+                response_headers=_response_headers(response.headers),
             )
 
     def _open(
@@ -1520,7 +1525,7 @@ class DefaultApiClient:
                 raise ApiException(
                     status_code=response.status,
                     message=f"Unsupported Content-Encoding '{content_encoding}'",
-                    response_headers=_lower_headers(response.headers),
+                    response_headers=_response_headers(response.headers),
                 )
             try:
                 decompressed = self._decompress_body(
@@ -1539,7 +1544,7 @@ class DefaultApiClient:
                 raise ApiException(
                     status_code=response.status,
                     message=f"Failed to decompress {content_encoding} response body: {e}",
-                    response_headers=_lower_headers(response.headers),
+                    response_headers=_response_headers(response.headers),
                 ) from e
         except urllib3.exceptions.HTTPError as e:
             raise _network_exception(e) from e
@@ -1555,22 +1560,20 @@ class DefaultApiClient:
             if _is_text_content_type(content_type)
             else base64.b64encode(decompressed).decode("ascii")
         )
-        # Gap BE+BF: response header keys are normalised to lowercase so
-        # callers can look them up consistently regardless of the casing the
-        # server used (HTTP header names are case-insensitive per RFC 7230
-        # section 3.2, and HTTP/2 mandates lowercase on the wire). Repeated
-        # header lines (for example multiple Link or Set-Cookie headers) are
-        # joined with ", " to preserve order per RFC 7230 section 3.2.2.
-        # The joined form is not directly parseable for Set-Cookie; callers
-        # needing structured cookie access should use http.cookies.SimpleCookie
-        # or read response.headers.getlist('set-cookie') on the raw urllib3
-        # HTTPHeaderDict.
-        response_headers = _lower_headers(response.headers)
-        if raw_data and content_encoding not in ("", "identity"):
-            # D92: the body above was decoded, so the headers must describe the
-            # body the caller receives, not the encoded bytes on the wire.
-            response_headers.pop("content-encoding", None)
-            response_headers.pop("content-length", None)
+        # Gap BE+BF: response header names are normalised to lowercase so callers
+        # can look them up consistently regardless of the casing the server used
+        # (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
+        # HTTP/2 mandates lowercase on the wire). Every repeated line is kept (see
+        # ResponseHeaders): get returns the first value and get_all every one, in
+        # order; nothing is joined.
+        # D92: the body above was decoded, so the headers must describe the body
+        # the caller receives, not the encoded bytes on the wire.
+        response_headers = _response_headers(
+            response.headers,
+            exclude=("content-encoding", "content-length")
+            if raw_data and content_encoding not in ("", "identity")
+            else (),
+        )
 
         return ApiHttpResponse(
             status_code=response.status, body=response_body, headers=response_headers
@@ -1672,7 +1675,7 @@ class DefaultApiClient:
                 raise ApiException(
                     status_code=response.status,
                     message=f"Refusing to follow redirect to non-HTTP(S) URL: {_redact_url(next_url)}",
-                    response_headers=_lower_headers(response.headers),
+                    response_headers=_response_headers(response.headers),
                 )
 
             same_origin = self._same_origin(current_url, next_url)
@@ -1700,7 +1703,7 @@ class DefaultApiClient:
                         f"Refusing to replay request body across HTTPS->HTTP "
                         f"redirect: {_redact_url(current_url)} -> {_redact_url(next_url)}"
                     ),
-                    response_headers=_lower_headers(response.headers),
+                    response_headers=_response_headers(response.headers),
                 )
 
             # Pick follow-up method/body per RFC 9110 section 15.4: 307 and 308
@@ -1730,7 +1733,7 @@ class DefaultApiClient:
                     raise ApiException(
                         status_code=response.status,
                         message="Refusing to replay a streamed request body",
-                        response_headers=_lower_headers(response.headers),
+                        response_headers=_response_headers(response.headers),
                     )
 
             next_headers: Dict[str, str] = dict(current_headers)
@@ -1803,7 +1806,7 @@ class DefaultApiClient:
             raise ApiException(
                 status_code=response.status,
                 message=f"Too many redirects (exceeded {max_redirects})",
-                response_headers=_lower_headers(response.headers),
+                response_headers=_response_headers(response.headers),
             )
 
         return response

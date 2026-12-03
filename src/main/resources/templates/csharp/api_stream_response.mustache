@@ -1,7 +1,5 @@
 {{>api_info}}
 
-using System.Collections.ObjectModel;
-
 namespace {{packageName}};
 
 /// <summary>
@@ -18,22 +16,22 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
 {
     /// <summary>Creates a response with defensively copied headers.</summary>
     /// <param name="statusCode">The HTTP status code.</param>
-    /// <param name="headers">The response headers, lower-cased.</param>
+    /// <param name="headers">The response headers, lower-cased, with every repeated line kept.</param>
     /// <param name="body">The open response body, decoded when the server compressed it.</param>
-    public ApiStreamResponse(int statusCode, IReadOnlyDictionary<string, string> headers, Stream body)
+    public ApiStreamResponse(int statusCode, ResponseHeaders headers, Stream body)
     {
         ArgumentNullException.ThrowIfNull(headers);
         ArgumentNullException.ThrowIfNull(body);
         StatusCode = statusCode;
-        Headers = new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(headers));
+        Headers = headers;
         Body = body;
     }
 
     /// <summary>The HTTP status code.</summary>
     public int StatusCode { get; }
 
-    /// <summary>The response headers, lower-cased (unmodifiable).</summary>
-    public IReadOnlyDictionary<string, string> Headers { get; }
+    /// <summary>The response headers, lower-cased (unmodifiable), with every repeated line kept.</summary>
+    public ResponseHeaders Headers { get; }
 
     /// <summary>The open response body. The caller owns it and must dispose it.</summary>
     public Stream Body { get; }
@@ -68,7 +66,7 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
                 total += count;
             }
             byte[] body = bytes[..total];
-            _ = Headers.TryGetValue("content-type", out string? contentType);
+            string? contentType = ResponseHeaders.FirstOf(Headers.GetValues("content-type"));
             _ = System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(
                 contentType, out System.Net.Http.Headers.MediaTypeHeaderValue? media);
             string text;

@@ -47,7 +47,7 @@ impl FakeApiClient {
         responses.push(ApiHttpResponse::new(
             status_code,
             body.to_string(),
-            HashMap::new(),
+            petstore::ResponseHeaders::default(),
         ));
     }
 

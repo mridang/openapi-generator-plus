@@ -24,30 +24,35 @@ public struct GetMemoResponseHeaders: Sendable {
   }
 
   /// Reads the declared headers from a raw response header map, matching
-  /// each name whatever its casing. An absent header leaves its property nil.
+  /// each name whatever its casing. An absent header leaves its property nil. A
+  /// `Set-Cookie` row is every line the response carried, never a joined value.
   ///
   /// - Parameter headers: The response headers, as `ApiResult.headers` gives them.
   /// - Returns: The declared headers in their declared types.
   /// - Throws: `SerializationError` when a header value does not parse as its
   ///   declared type.
-  public static func from(_ headers: [String: String]) throws -> GetMemoResponseHeaders {
+  public static func from(_ headers: ResponseHeaders) throws -> GetMemoResponseHeaders {
     return GetMemoResponseHeaders(
-      xRevision: try lookup(headers, "X-Revision").map { raw in
+      xRevision: try headers.value(forName: "X-Revision").map { raw in
         try parse(raw, "X-Revision", "integer") { Int($0) }
       },
-      xLabels: lookup(headers, "X-Labels").map(items),
-      xArchived: try lookup(headers, "X-Archived").map { raw in
+      xLabels: headers.values(forName: "X-Labels").isEmpty
+        ? nil : headers.values(forName: "X-Labels").flatMap(items),
+      xArchived: try headers.value(forName: "X-Archived").map { raw in
         try parse(raw, "X-Archived", "boolean") { Bool($0) }
       },
-      xExpiresAt: try lookup(headers, "X-Expires-At").map { raw in
+      xExpiresAt: try headers.value(forName: "X-Expires-At").map { raw in
         try parse(raw, "X-Expires-At", "date-time") { ObjectSerializer.parseDate($0) }
       }
     )
   }
 
-  /// The value of the header `name`, compared without case, or nil.
-  private static func lookup(_ headers: [String: String], _ name: String) -> String? {
-    return headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
+  /// Every value of a list header, each split on commas, each item converted; nil when the header is absent.
+  private static func typedList<T>(_ lines: [String], _ convert: (String) throws -> T) rethrows
+    -> [T]?
+  {
+    guard !lines.isEmpty else { return nil }
+    return try lines.flatMap(items).map(convert)
   }
 
   /// The comma-separated items of a header value, each one trimmed.

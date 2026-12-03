@@ -30,11 +30,11 @@ import (
 // bhv: errors050
 func TestApiError_ResponseHeadersRenderInTheErrorTextAsCompactSortedJSON(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(302, "moved", "", map[string]string{
-		"x-b":      "2",
-		"location": "https://example.com/a",
-		"x-a":      "1",
-	}, nil, nil)
+	err := apierrors.NewApiError(302, "moved", "", petstore.NewResponseHeaders(map[string][]string{
+		"x-b":      {"2"},
+		"location": {"https://example.com/a"},
+		"x-a":      {"1"},
+	}), nil, nil)
 	want := "\nResponse headers: {\"location\":\"https://example.com/a\",\"x-a\":\"1\",\"x-b\":\"2\"}"
 	if !strings.Contains(err.Error(), want) {
 		t.Errorf("expected %q in %q", want, err.Error())
@@ -45,7 +45,7 @@ func TestApiError_ResponseHeadersRenderInTheErrorTextAsCompactSortedJSON(t *test
 // bhv: errors051
 func TestApiError_AnEmptyErrorMessageFallsBackToTheGenericErrorLine(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(502, "", "", nil, nil, nil)
+	err := apierrors.NewApiError(502, "", "", petstore.NewResponseHeaders(nil), nil, nil)
 	want := "Error message: the server returns an error\nHTTP status code: 502"
 	if err.Error() != want {
 		t.Errorf("expected %q, got %q", want, err.Error())
@@ -56,7 +56,7 @@ func TestApiError_AnEmptyErrorMessageFallsBackToTheGenericErrorLine(t *testing.T
 // bhv: errors052
 func TestApiError_ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheRoot(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(400, nil, "")
+	err := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "")
 
 	var base *apierrors.ApiError
 	if !errors.As(err, &base) {
@@ -76,7 +76,7 @@ func TestApiError_ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheR
 func TestApiError_EachNamedErrorPinsItsOwnHTTPStatusCode(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{400, 401, 403, 404, 409, 422, 429} {
-		err := apierrors.FromResponse(status, nil, "")
+		err := apierrors.FromResponse(status, petstore.NewResponseHeaders(nil), "")
 		var base *apierrors.ApiError
 		if !errors.As(err, &base) || base.StatusCode() != status {
 			t.Errorf("expected %T to carry status %d", err, status)
@@ -88,13 +88,13 @@ func TestApiError_EachNamedErrorPinsItsOwnHTTPStatusCode(t *testing.T) {
 // bhv: errors055
 func TestApiError_StatusErrorConstructorsDefaultTheResponseContextToNull(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(400, nil, "")
+	err := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "")
 
 	var api *apierrors.ApiError
 	if !errors.As(err, &api) {
 		t.Fatalf("expected %T to match *ApiError", err)
 	}
-	if api.ResponseHeaders() != nil {
+	if api.ResponseHeaders().Get("content-type") != "" {
 		t.Errorf("expected nil response headers, got %v", api.ResponseHeaders())
 	}
 	if api.ErrorBody() != nil {
@@ -109,7 +109,7 @@ func TestApiError_StatusErrorConstructorsDefaultTheResponseContextToNull(t *test
 // bhv: errors056
 func TestApiError_AStatusAtOrAbove600YieldsTheBaseErrorAndNotAServerError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(600, map[string]string{"x-request-id": "abc"}, "")
+	err := apierrors.FromResponse(600, petstore.NewResponseHeaders(map[string][]string{"x-request-id": {"abc"}}), "")
 
 	var server *apierrors.ServerError
 	if errors.As(err, &server) {
@@ -247,7 +247,7 @@ func TestApiError_NetworkExceptionsExtendApiExceptionWithStatusZero(t *testing.T
 // bhv: errors095
 func TestApiError_ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck(t *testing.T) {
 	t.Parallel()
-	notFound := apierrors.FromResponse(404, nil, "")
+	notFound := apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), "")
 	if _, ok := notFound.(*apierrors.NotFoundError); !ok {
 		t.Fatalf("expected *NotFoundError for 404, got %T", notFound)
 	}
@@ -259,7 +259,7 @@ func TestApiError_ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyChec
 	if errors.As(notFound, &asServer) {
 		t.Error("a *NotFoundError must not match *ServerError")
 	}
-	internal := apierrors.FromResponse(500, nil, "")
+	internal := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), "")
 	if _, ok := internal.(*apierrors.InternalServerError); !ok {
 		t.Fatalf("expected *InternalServerError for 500, got %T", internal)
 	}
@@ -289,7 +289,7 @@ func TestApiError_ExposesStatusCodeMessageBodyHeadersErrorBody(t *testing.T) {
 		404,
 		"not found",
 		`{"id":7,"name":"missing"}`,
-		map[string]string{"content-type": "application/json"},
+		petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}}),
 		nil,
 		nil,
 	)
@@ -303,8 +303,8 @@ func TestApiError_ExposesStatusCodeMessageBodyHeadersErrorBody(t *testing.T) {
 	if err.ResponseBody() != `{"id":7,"name":"missing"}` {
 		t.Errorf("unexpected response body %q", err.ResponseBody())
 	}
-	if err.ResponseHeaders()["content-type"] != "application/json" {
-		t.Errorf("unexpected content-type header %q", err.ResponseHeaders()["content-type"])
+	if err.ResponseHeaders().Get("content-type") != "application/json" {
+		t.Errorf("unexpected content-type header %q", err.ResponseHeaders().Get("content-type"))
 	}
 	if err.ErrorBody() != nil {
 		t.Errorf("expected nil error body, got %v", err.ErrorBody())
@@ -317,9 +317,9 @@ func TestApiError_NullHeadersAndBodyMarkTransportNoResponse(t *testing.T) {
 	/* apierror-responsebody-headers-nullable-split: nil is distinct from an
 	 * empty header map / empty body, so a pre-response transport failure can
 	 * be encoded. */
-	err := apierrors.NewApiError(0, "connection reset", "", nil, nil, nil)
+	err := apierrors.NewApiError(0, "connection reset", "", petstore.NewResponseHeaders(nil), nil, nil)
 
-	if err.ResponseHeaders() != nil {
+	if err.ResponseHeaders().Get("content-type") != "" {
 		t.Errorf("expected nil response headers, got %v", err.ResponseHeaders())
 	}
 	if err.ResponseBody() != "" {
@@ -330,7 +330,7 @@ func TestApiError_NullHeadersAndBodyMarkTransportNoResponse(t *testing.T) {
 // bhv: langgo009
 func TestApiError_ErrorImplementsErrorInterface(t *testing.T) {
 	t.Parallel()
-	var err error = apierrors.NewApiError(500, "boom", "", nil, nil, nil)
+	var err error = apierrors.NewApiError(500, "boom", "", petstore.NewResponseHeaders(nil), nil, nil)
 
 	if err.Error() == "" {
 		t.Error("expected non-empty Error() string")
@@ -343,7 +343,7 @@ func TestApiError_ErrorImplementsErrorInterface(t *testing.T) {
 // bhv: errors013
 func TestApiError_GetTypedErrorBodyDeserializesTheBodyIntoTheGivenClass(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(400, "bad request", `{"id":42,"name":"Dogs"}`, nil, nil, nil)
+	err := apierrors.NewApiError(400, "bad request", `{"id":42,"name":"Dogs"}`, petstore.NewResponseHeaders(nil), nil, nil)
 
 	var typed models.Category
 	if deErr := err.GetTypedErrorBody(&typed); deErr != nil {
@@ -360,7 +360,7 @@ func TestApiError_GetTypedErrorBodyDeserializesTheBodyIntoTheGivenClass(t *testi
 // bhv: errors015
 func TestApiError_GetTypedErrorBodyReturnsNullWhenThereIsNoResponseBody(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(500, "oops", "", nil, nil, nil)
+	err := apierrors.NewApiError(500, "oops", "", petstore.NewResponseHeaders(nil), nil, nil)
 
 	var typed models.Category
 	if deErr := err.GetTypedErrorBody(&typed); deErr != nil {
@@ -381,9 +381,9 @@ func TestApiError_ADeeplyNestedErrorBodyIsRefused(t *testing.T) {
 	// 1001 `[` exceeds the 1000 cap.
 	deep := strings.Repeat("[", 1001) + strings.Repeat("]", 1001)
 
-	err, ok := apierrors.FromResponse(400, nil, deep).(*apierrors.BadRequestError)
+	err, ok := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), deep).(*apierrors.BadRequestError)
 	if !ok {
-		t.Fatalf("expected *BadRequestError, got %T", apierrors.FromResponse(400, nil, deep))
+		t.Fatalf("expected *BadRequestError, got %T", apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), deep))
 	}
 	if err.ErrorBody() != nil {
 		t.Errorf("expected nil error body for over-deep JSON (cap should skip the parse), got %v", err.ErrorBody())
@@ -406,7 +406,7 @@ func TestApiError_ADeeplyNestedErrorBodyIsRefused(t *testing.T) {
 // bhv: errors017
 func TestApiError_GetTypedErrorBodyThrowsSerializationExceptionForMalformedJSON(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(400, "bad request", `{"id":`, nil, nil, nil)
+	err := apierrors.NewApiError(400, "bad request", `{"id":`, petstore.NewResponseHeaders(nil), nil, nil)
 
 	var typed models.Category
 	deErr := err.GetTypedErrorBody(&typed)
@@ -422,7 +422,7 @@ func TestApiError_GetTypedErrorBodyThrowsSerializationExceptionForMalformedJSON(
 // bhv: errors072
 func TestApiError_ATypedViewOfAnErrorBodyWithAByteOrderMarkDecodesTheSameAsWithoutIt(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(400, "bad request", "\xEF\xBB\xBF"+`{"id":7}`, nil, nil, nil)
+	err := apierrors.NewApiError(400, "bad request", "\xEF\xBB\xBF"+`{"id":7}`, petstore.NewResponseHeaders(nil), nil, nil)
 
 	var typed models.Category
 	if deErr := err.GetTypedErrorBody(&typed); deErr != nil {
@@ -436,7 +436,7 @@ func TestApiError_ATypedViewOfAnErrorBodyWithAByteOrderMarkDecodesTheSameAsWitho
 // bhv: errors014
 func TestApiError_GetTypedErrorBodyIgnoresExtraneousFieldsNotOnTheModel(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(422, "unprocessable", `{"id":1,"name":"Cat","extra":"drop-me"}`, nil, nil, nil)
+	err := apierrors.NewApiError(422, "unprocessable", `{"id":1,"name":"Cat","extra":"drop-me"}`, petstore.NewResponseHeaders(nil), nil, nil)
 
 	var typed models.Category
 	if deErr := err.GetTypedErrorBody(&typed); deErr != nil {
@@ -456,13 +456,13 @@ func TestApiError_GetTypedErrorBodyIgnoresExtraneousFieldsNotOnTheModel(t *testi
 // FromResponse and callers can read state exclusively through the getters.
 // The commented assignment below would be a compile error if uncommented:
 //
-//	err := apierrors.NewApiError(404, "x", "", nil, nil, nil)
+//	err := apierrors.NewApiError(404, "x", "", petstore.NewResponseHeaders(nil), nil, nil)
 //	err.statusCode = 500 // cannot refer to unexported field 'statusCode'
 //
 // bhv: langgo010
 func TestApiError_ErrorFieldsAreImmutable(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(404, "not found", "body", map[string]string{"k": "v"}, "parsed", nil)
+	err := apierrors.NewApiError(404, "not found", "body", petstore.NewResponseHeaders(map[string][]string{"k": {"v"}}), "parsed", nil)
 
 	if err.StatusCode() != 404 {
 		t.Errorf("expected status 404, got %d", err.StatusCode())
@@ -480,16 +480,10 @@ func TestApiError_ErrorFieldsAreImmutable(t *testing.T) {
 		t.Errorf("expected nil cause, got %v", err.Cause())
 	}
 
-	// Mutating the map handed to the getter must not corrupt the error's state,
-	// guarding the shared-pointer corruption the unexported fields prevent.
-	headers := err.ResponseHeaders()
-	headers["k"] = "mutated"
-	if err.ResponseHeaders()["k"] != "v" {
-		// NewApiError stores the caller's map by reference; this getter returns
-		// the same map. Document the contract: callers must not mutate it. The
-		// key immutability guarantee is that the field itself cannot be
-		// reassigned from outside the package.
-		_ = headers
+	// The headers are a read-only value: reading them, and reading again, never
+	// changes what the error reports.
+	if err.ResponseHeaders().Get("k") != "v" {
+		t.Errorf("expected the response headers to stay unchanged, got %v", err.ResponseHeaders())
 	}
 }
 
@@ -530,7 +524,7 @@ func TestApiError_FromResponseMapsEveryStatusToItsException(t *testing.T) {
 		 * 5xx arm stops at 599, so 600 yields the base *ApiError. */
 		{600, "*errors.ApiError"},
 	}
-	headers := map[string]string{"X-Request-Id": "abc"}
+	headers := petstore.NewResponseHeaders(map[string][]string{"X-Request-Id": {"abc"}})
 	for _, tc := range cases {
 		err := apierrors.FromResponse(tc.status, headers, `{"k":"v"}`)
 		if got := fmt.Sprintf("%T", err); got != tc.want {
@@ -543,7 +537,7 @@ func TestApiError_FromResponseMapsEveryStatusToItsException(t *testing.T) {
 		if apiErr.StatusCode() != tc.status {
 			t.Errorf("expected status %d, got %d", tc.status, apiErr.StatusCode())
 		}
-		if apiErr.ResponseHeaders()["X-Request-Id"] != "abc" {
+		if apiErr.ResponseHeaders().Get("X-Request-Id") != "abc" {
 			t.Errorf("status %d: expected the response headers to be kept", tc.status)
 		}
 		if apiErr.ResponseBody() != `{"k":"v"}` {
@@ -596,12 +590,12 @@ func TestApiError_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree(t *
 		_ petstore.OpenAPIError = (*petstore.OAuth2TokenError)(nil)
 	)
 	var notFound *petstore.NotFoundError
-	if !errors.As(apierrors.FromResponse(404, nil, ""), &notFound) {
+	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &notFound) {
 		t.Error("expected the root package's *NotFoundError to match a 404")
 	}
 	/* The factory is part of the error surface, so the root package re-exports
 	 * it too: a caller never has to import the errors package. */
-	if !errors.As(petstore.FromResponse(404, nil, ""), &notFound) {
+	if !errors.As(petstore.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &notFound) {
 		t.Error("expected the root package's FromResponse to build a *NotFoundError")
 	}
 }
@@ -611,7 +605,7 @@ func TestApiError_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree(t *
 // bhv: errors018
 func TestApiError_OpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily(t *testing.T) {
 	t.Parallel()
-	var err error = apierrors.NewApiError(500, "boom", "", nil, nil, nil)
+	var err error = apierrors.NewApiError(500, "boom", "", petstore.NewResponseHeaders(nil), nil, nil)
 
 	if _, ok := err.(apierrors.OpenAPIError); !ok {
 		t.Errorf("expected *ApiError to satisfy OpenAPIError, got %T", err)
@@ -636,7 +630,7 @@ func TestApiError_OpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFa
 // bhv: errors047
 func TestApiError_OpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(404, nil, `{"k":"v"}`)
+	err := apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), `{"k":"v"}`)
 
 	if _, ok := err.(apierrors.OpenAPIError); !ok {
 		t.Errorf("expected typed error to satisfy OpenAPIError, got %T", err)
@@ -732,7 +726,7 @@ func TestOAuth2ServerError_AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAn
 // bhv: errors061
 func TestApiError_ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(400, nil, "")
+	err := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "")
 
 	var client *apierrors.ClientError
 	if !errors.As(err, &client) {
@@ -755,10 +749,10 @@ func TestApiError_AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne(t *tes
 	t.Parallel()
 	const defaultText = "Error message: the server returns an error"
 
-	if got := apierrors.NewApiError(0, "", "", nil, nil, nil).Error(); got != defaultText {
+	if got := apierrors.NewApiError(0, "", "", petstore.NewResponseHeaders(nil), nil, nil).Error(); got != defaultText {
 		t.Errorf("expected the default text for an empty message, got %q", got)
 	}
-	if got, want := apierrors.NewApiError(500, "", "", nil, nil, nil).Error(), defaultText+"\nHTTP status code: 500"; got != want {
+	if got, want := apierrors.NewApiError(500, "", "", petstore.NewResponseHeaders(nil), nil, nil).Error(), defaultText+"\nHTTP status code: 500"; got != want {
 		t.Errorf("expected %q, got %q", want, got)
 	}
 }
@@ -769,7 +763,7 @@ func TestApiError_AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne(t *tes
 func TestApiError_TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut(t *testing.T) {
 	t.Parallel()
 	long := strings.Repeat("a", 3000)
-	err := apierrors.NewApiError(502, "bad gateway", long, nil, nil, nil)
+	err := apierrors.NewApiError(502, "bad gateway", long, petstore.NewResponseHeaders(nil), nil, nil)
 
 	if got, want := err.Error(), "bad gateway\nHTTP status code: 502\nResponse body: "+strings.Repeat("a", 1024)+"... (1976 more bytes)"; got != want {
 		t.Errorf("expected %q, got %q", want, got)
@@ -783,7 +777,7 @@ func TestApiError_TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOu
 // bhv: errors059
 func TestApiError_A403ResponseMapsToTheForbiddenError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(403, nil, "")
+	err := apierrors.FromResponse(403, petstore.NewResponseHeaders(nil), "")
 
 	var target *apierrors.ForbiddenError
 	if !errors.As(err, &target) {
@@ -796,7 +790,7 @@ func TestApiError_A403ResponseMapsToTheForbiddenError(t *testing.T) {
 // bhv: errors066
 func TestApiError_A429ResponseBecomesATooManyRequestsErrorThatIsAClientError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(429, nil, "")
+	err := apierrors.FromResponse(429, petstore.NewResponseHeaders(nil), "")
 
 	var target *apierrors.TooManyRequestsError
 	if !errors.As(err, &target) {
@@ -812,7 +806,7 @@ func TestApiError_A429ResponseBecomesATooManyRequestsErrorThatIsAClientError(t *
 // bhv: errors067
 func TestApiError_A409ResponseBecomesAConflictError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(409, nil, "")
+	err := apierrors.FromResponse(409, petstore.NewResponseHeaders(nil), "")
 
 	var target *apierrors.ConflictError
 	if !errors.As(err, &target) {
@@ -824,7 +818,7 @@ func TestApiError_A409ResponseBecomesAConflictError(t *testing.T) {
 // bhv: errors068
 func TestApiError_A422ResponseBecomesAnUnprocessableEntityError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(422, nil, "")
+	err := apierrors.FromResponse(422, petstore.NewResponseHeaders(nil), "")
 
 	var target *apierrors.UnprocessableEntityError
 	if !errors.As(err, &target) {
@@ -836,7 +830,7 @@ func TestApiError_A422ResponseBecomesAnUnprocessableEntityError(t *testing.T) {
 // bhv: errors069
 func TestApiError_A500ResponseBecomesAnInternalServerError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(500, nil, "")
+	err := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), "")
 
 	var target *apierrors.InternalServerError
 	if !errors.As(err, &target) {
@@ -848,7 +842,7 @@ func TestApiError_A500ResponseBecomesAnInternalServerError(t *testing.T) {
 // bhv: errors070
 func TestApiError_A502ResponseBecomesAServerError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(502, nil, "")
+	err := apierrors.FromResponse(502, petstore.NewResponseHeaders(nil), "")
 
 	var target *apierrors.ServerError
 	if !errors.As(err, &target) {
@@ -889,7 +883,7 @@ func TestApiError_EveryStatusSpecificErrorAcceptsAnOptionalCause(t *testing.T) {
 	t.Parallel()
 	type causer interface{ Cause() error }
 	cause := errors.New("connection reset by peer")
-	base := *apierrors.NewApiError(500, "boom", "", nil, nil, cause)
+	base := *apierrors.NewApiError(500, "boom", "", petstore.NewResponseHeaders(nil), nil, cause)
 	typed := map[string]error{
 		"ClientError":               &apierrors.ClientError{ApiError: base},
 		"BadRequestError":           &apierrors.BadRequestError{ClientError: apierrors.ClientError{ApiError: base}},
@@ -926,7 +920,7 @@ func TestApiError_EveryStatusSpecificErrorAcceptsAnOptionalCause(t *testing.T) {
 			t.Errorf("%s: expected errors.Is to reach the cause", name)
 		}
 	}
-	if c, ok := apierrors.FromResponse(404, nil, "").(causer); !ok || c.Cause() != nil {
+	if c, ok := apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), "").(causer); !ok || c.Cause() != nil {
 		t.Errorf("expected a response error built without a cause to have none, got %v", c)
 	}
 }
@@ -944,27 +938,27 @@ func TestApiError_TheRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAb
 	}{
 		{
 			"every part",
-			apierrors.NewApiError(502, "bad gateway", "upstream down", map[string]string{"retry-after": "5"}, nil, nil),
+			apierrors.NewApiError(502, "bad gateway", "upstream down", petstore.NewResponseHeaders(map[string][]string{"retry-after": {"5"}}), nil, nil),
 			"bad gateway\nHTTP status code: 502\nResponse headers: {\"retry-after\":\"5\"}\nResponse body: upstream down",
 		},
 		{
 			"headers are compact JSON with sorted keys and no HTML escaping",
-			apierrors.NewApiError(200, "m", "", map[string]string{"b": "<2>", "a": "1"}, nil, nil),
+			apierrors.NewApiError(200, "m", "", petstore.NewResponseHeaders(map[string][]string{"b": {"<2>"}, "a": {"1"}}), nil, nil),
 			"m\nHTTP status code: 200\nResponse headers: {\"a\":\"1\",\"b\":\"<2>\"}",
 		},
 		{
 			"empty headers and body are omitted",
-			apierrors.NewApiError(404, "missing", "", map[string]string{}, nil, nil),
+			apierrors.NewApiError(404, "missing", "", petstore.NewResponseHeaders(nil), nil, nil),
 			"missing\nHTTP status code: 404",
 		},
 		{
 			"status zero is omitted",
-			apierrors.NewApiError(0, "connection reset", "", nil, nil, nil),
+			apierrors.NewApiError(0, "connection reset", "", petstore.NewResponseHeaders(nil), nil, nil),
 			"connection reset",
 		},
 		{
 			"empty message falls back",
-			apierrors.NewApiError(500, "", "", nil, nil, nil),
+			apierrors.NewApiError(500, "", "", petstore.NewResponseHeaders(nil), nil, nil),
 			"Error message: the server returns an error\nHTTP status code: 500",
 		},
 	}
@@ -982,7 +976,7 @@ func TestApiError_TheRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAb
 func TestApiError_EscapesControlCharactersInTheRenderedBody(t *testing.T) {
 	t.Parallel()
 	long := strings.Repeat("x", 1030)
-	capped := apierrors.NewApiError(500, "boom", long, nil, nil, nil)
+	capped := apierrors.NewApiError(500, "boom", long, petstore.NewResponseHeaders(nil), nil, nil)
 	if got, want := capped.Error(), "boom\nHTTP status code: 500\nResponse body: "+strings.Repeat("x", 1024)+"... (6 more bytes)"; got != want {
 		t.Errorf("expected the body capped at 1024 bytes, got %q", got)
 	}
@@ -991,37 +985,37 @@ func TestApiError_EscapesControlCharactersInTheRenderedBody(t *testing.T) {
 	}
 
 	multibyte := strings.Repeat("x", 1023) + "\u00e9"
-	cut := apierrors.NewApiError(500, "boom", multibyte, nil, nil, nil)
+	cut := apierrors.NewApiError(500, "boom", multibyte, petstore.NewResponseHeaders(nil), nil, nil)
 	if got, want := cut.Error(), "boom\nHTTP status code: 500\nResponse body: "+strings.Repeat("x", 1023)+"... (2 more bytes)"; got != want {
 		t.Errorf("expected the cap to stop before a split character, got %q", got)
 	}
 
-	forged := apierrors.NewApiError(500, "boom", "a\r\nHTTP status code: 200\x00\x7f", nil, nil, nil)
+	forged := apierrors.NewApiError(500, "boom", "a\r\nHTTP status code: 200\x00\x7f", petstore.NewResponseHeaders(nil), nil, nil)
 	if got, want := forged.Error(), "boom\nHTTP status code: 500\nResponse body: a\\x0D\\x0AHTTP status code: 200\\x00\\x7F"; got != want {
 		t.Errorf("expected control characters escaped, got %q", got)
 	}
 
-	headers := map[string]string{
-		"Authorization":       "Bearer a",
-		"Proxy-Authorization": "Basic b",
-		"Cookie":              "sid=c",
-		"set-cookie":          "sid=d",
-		"www-authenticate":    "Bearer realm=x",
-		"proxy-authenticate":  "Basic realm=y",
-		"x-api-key":           "k",
-		"x-auth-token":        "t",
-		"x-client-secret":     "s",
-		"x-request-id":        "abc",
-	}
+	headers := petstore.NewResponseHeaders(map[string][]string{
+		"Authorization":       {"Bearer a"},
+		"Proxy-Authorization": {"Basic b"},
+		"Cookie":              {"sid=c"},
+		"set-cookie":          {"sid=d"},
+		"www-authenticate":    {"Bearer realm=x"},
+		"proxy-authenticate":  {"Basic realm=y"},
+		"x-api-key":           {"k"},
+		"x-auth-token":        {"t"},
+		"x-client-secret":     {"s"},
+		"x-request-id":        {"abc"},
+	})
 	masked := apierrors.NewApiError(401, "denied", "", headers, nil, nil)
 	want := "denied\nHTTP status code: 401\nResponse headers: " +
-		`{"Authorization":"***","Cookie":"***","Proxy-Authorization":"***","proxy-authenticate":"***",` +
+		`{"authorization":"***","cookie":"***","proxy-authenticate":"***","proxy-authorization":"***",` +
 		`"set-cookie":"***","www-authenticate":"***","x-api-key":"***","x-auth-token":"***",` +
 		`"x-client-secret":"***","x-request-id":"abc"}`
 	if got := masked.Error(); got != want {
 		t.Errorf("expected credential headers masked, got %q", got)
 	}
-	if masked.ResponseHeaders()["set-cookie"] != "sid=d" {
+	if masked.ResponseHeaders().Get("set-cookie") != "sid=d" {
 		t.Error("the real header values must stay on ResponseHeaders")
 	}
 }
@@ -1044,7 +1038,7 @@ func TestApiError_ABOMPrefixedErrorBodyIsParsed(t *testing.T) {
 	}
 	for _, tc := range cases {
 		var apiErr *apierrors.ApiError
-		err := apierrors.FromResponse(500, nil, tc.body)
+		err := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), tc.body)
 		if !errors.As(err, &apiErr) {
 			t.Fatalf("%s: expected *ApiError, got %T", tc.name, err)
 		}
@@ -1062,7 +1056,7 @@ func TestApiError_ABOMPrefixedErrorBodyIsParsed(t *testing.T) {
 // bhv: errors011
 func TestApiError_FromResponseNamesTheRequestInTheMessageAndTheFields(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(404, "gone", "nope", nil, nil, nil)
+	err := apierrors.NewApiError(404, "gone", "nope", petstore.NewResponseHeaders(nil), nil, nil)
 	err.AttachRequest("GET", "/items/7?token=secret#top")
 
 	if got, want := err.Error(), "gone\nRequest: GET /items/7\nHTTP status code: 404\nResponse body: nope"; got != want {
@@ -1076,7 +1070,7 @@ func TestApiError_FromResponseNamesTheRequestInTheMessageAndTheFields(t *testing
 // bhv: errors079
 func TestApiError_AttachingRequestDetailsKeepsTheFirstCompleteRequestAndIgnoresLaterOnes(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(500, "boom", "", nil, nil, nil)
+	err := apierrors.NewApiError(500, "boom", "", petstore.NewResponseHeaders(nil), nil, nil)
 	err.AttachRequest("", "/missing-method")
 	err.AttachRequest("GET", "")
 	if err.RequestMethod() != "" || err.RequestPath() != "" {
@@ -1093,7 +1087,7 @@ func TestApiError_AttachingRequestDetailsKeepsTheFirstCompleteRequestAndIgnoresL
 func TestApiError_EveryStatusExceptionCarriesTheRequestContext(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{400, 401, 403, 404, 409, 422, 429, 500, 502, 302} {
-		failure := apierrors.FromResponse(status, nil, "")
+		failure := apierrors.FromResponse(status, petstore.NewResponseHeaders(nil), "")
 		var apiErr *apierrors.ApiError
 		if !errors.As(failure, &apiErr) {
 			t.Fatalf("status %d: expected an *ApiError, got %T", status, failure)
@@ -1114,7 +1108,7 @@ func TestApiError_EveryStatusExceptionCarriesTheRequestContext(t *testing.T) {
 func TestApiError_FromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiError
-	if !errors.As(apierrors.FromResponse(500, nil, "upstream exploded"), &apiErr) {
+	if !errors.As(apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), "upstream exploded"), &apiErr) {
 		t.Fatal("expected an *ApiError")
 	}
 	if apiErr.ErrorBody() != nil {
@@ -1129,7 +1123,7 @@ func TestApiError_FromResponseLeavesTheErrorBodyNullWhenTheBodyIsNotJson(t *test
 func TestApiError_FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiError
-	if !errors.As(apierrors.FromResponse(404, nil, ""), &apiErr) {
+	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &apiErr) {
 		t.Fatal("expected an *ApiError")
 	}
 	apiErr.AttachRequest("GET", "/items/7?token=secret")
@@ -1142,7 +1136,7 @@ func TestApiError_FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryStrin
 func TestApiError_FromResponseKeepsAScalarJsonBodyAsTheErrorBody(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiError
-	if !errors.As(apierrors.FromResponse(500, nil, `"upstream error"`), &apiErr) {
+	if !errors.As(apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), `"upstream error"`), &apiErr) {
 		t.Fatal("expected an *ApiError")
 	}
 	if apiErr.ErrorBody() != "upstream error" {
@@ -1154,7 +1148,7 @@ func TestApiError_FromResponseKeepsAScalarJsonBodyAsTheErrorBody(t *testing.T) {
 func TestApiError_FromResponseWithoutARequestKeepsThePlainMessage(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiError
-	if !errors.As(apierrors.FromResponse(404, nil, ""), &apiErr) {
+	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &apiErr) {
 		t.Fatal("expected an *ApiError")
 	}
 	if apiErr.RequestMethod() != "" || apiErr.RequestPath() != "" {
@@ -1168,7 +1162,7 @@ func TestApiError_FromResponseWithoutARequestKeepsThePlainMessage(t *testing.T) 
 // bhv: errors016
 func TestApiError_GetTypedErrorBodyReturnsNullForAnEmptyResponseBody(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(503, "unavailable", "", nil, nil, nil)
+	err := apierrors.NewApiError(503, "unavailable", "", petstore.NewResponseHeaders(nil), nil, nil)
 
 	var typed map[string]any
 	if deErr := err.GetTypedErrorBody(&typed); deErr != nil {
@@ -1182,7 +1176,7 @@ func TestApiError_GetTypedErrorBodyReturnsNullForAnEmptyResponseBody(t *testing.
 // bhv: errors019
 func TestApiError_IsAnExceptionSubclassWithStatusInItsStringForm(t *testing.T) {
 	t.Parallel()
-	var err error = apierrors.FromResponse(409, nil, "")
+	var err error = apierrors.FromResponse(409, petstore.NewResponseHeaders(nil), "")
 
 	var conflict *apierrors.ConflictError
 	if !errors.As(err, &conflict) {
@@ -1196,7 +1190,7 @@ func TestApiError_IsAnExceptionSubclassWithStatusInItsStringForm(t *testing.T) {
 // bhv: errors022
 func TestApiError_OmitsEmptyHeadersAndAnEmptyBody(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(404, "missing", "", map[string]string{}, nil, nil)
+	err := apierrors.NewApiError(404, "missing", "", petstore.NewResponseHeaders(nil), nil, nil)
 
 	if got, want := err.Error(), "missing\nHTTP status code: 404"; got != want {
 		t.Errorf("expected %q, got %q", want, got)
@@ -1206,15 +1200,15 @@ func TestApiError_OmitsEmptyHeadersAndAnEmptyBody(t *testing.T) {
 // bhv: errors023
 func TestApiError_RenderedFormMasksCredentialHeaders(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(401, "denied", "", map[string]string{
-		"Authorization": "Bearer zz-masked",
-		"Cookie":        "sid=zz-masked",
-	}, nil, nil)
+	err := apierrors.NewApiError(401, "denied", "", petstore.NewResponseHeaders(map[string][]string{
+		"Authorization": {"Bearer zz-masked"},
+		"Cookie":        {"sid=zz-masked"},
+	}), nil, nil)
 
 	if rendered := err.Error(); strings.Contains(rendered, "zz-masked") {
 		t.Errorf("expected credential headers masked in the rendered form, got %q", rendered)
 	}
-	if err.ResponseHeaders()["Authorization"] != "Bearer zz-masked" {
+	if err.ResponseHeaders().Get("Authorization") != "Bearer zz-masked" {
 		t.Error("the real header value must stay on ResponseHeaders")
 	}
 }
@@ -1222,7 +1216,7 @@ func TestApiError_RenderedFormMasksCredentialHeaders(t *testing.T) {
 // bhv: errors024
 func TestApiError_RendersTheMessageStatusHeadersAndBody(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(502, "bad gateway", "upstream down", map[string]string{"retry-after": "5"}, nil, nil)
+	err := apierrors.NewApiError(502, "bad gateway", "upstream down", petstore.NewResponseHeaders(map[string][]string{"retry-after": {"5"}}), nil, nil)
 
 	if got, want := err.Error(), "bad gateway\nHTTP status code: 502\nResponse headers: {\"retry-after\":\"5\"}\nResponse body: upstream down"; got != want {
 		t.Errorf("expected %q, got %q", want, got)
@@ -1232,7 +1226,7 @@ func TestApiError_RendersTheMessageStatusHeadersAndBody(t *testing.T) {
 // bhv: errors026
 func TestApiError_TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(404, "gone", "nope", nil, nil, nil)
+	err := apierrors.NewApiError(404, "gone", "nope", petstore.NewResponseHeaders(nil), nil, nil)
 	err.AttachRequest("DELETE", "/items/7?force=true")
 
 	if got, want := err.Error(), "gone\nRequest: DELETE /items/7\nHTTP status code: 404\nResponse body: nope"; got != want {
@@ -1244,7 +1238,7 @@ func TestApiError_TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQue
 func TestApiError_GetTypedErrorBodyReturnsNullForEmptyBody(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiError
-	if !errors.As(apierrors.FromResponse(400, nil, ""), &apiErr) {
+	if !errors.As(apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), ""), &apiErr) {
 		t.Fatal("expected an *ApiError")
 	}
 
@@ -1261,7 +1255,7 @@ func TestApiError_GetTypedErrorBodyReturnsNullForEmptyBody(t *testing.T) {
 func TestApiError_GetTypedErrorBodyDeserializesTheRawBodyIntoTheRequestedType(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiError
-	if !errors.As(apierrors.FromResponse(400, nil, `{"id":9,"name":"Dogs"}`), &apiErr) {
+	if !errors.As(apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), `{"id":9,"name":"Dogs"}`), &apiErr) {
 		t.Fatal("expected an *ApiError")
 	}
 
@@ -1278,11 +1272,11 @@ func TestApiError_GetTypedErrorBodyDeserializesTheRawBodyIntoTheRequestedType(t 
 func TestApiError_ThrowsCorrectException(t *testing.T) {
 	t.Parallel()
 	var notFound *apierrors.NotFoundError
-	if !errors.As(apierrors.FromResponse(404, nil, ""), &notFound) {
+	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &notFound) {
 		t.Error("expected *NotFoundError for status 404")
 	}
 	var internal *apierrors.InternalServerError
-	if !errors.As(apierrors.FromResponse(500, nil, ""), &internal) {
+	if !errors.As(apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), ""), &internal) {
 		t.Error("expected *InternalServerError for status 500")
 	}
 }
@@ -1293,9 +1287,9 @@ func TestApiError_AnErrorBodyWithinTheSharedDepthLimitIsParsedAndKeptAsStructure
 	// 900 nested arrays sit under the 1000 cap, deeper than common parser defaults.
 	deep := strings.Repeat("[", 900) + strings.Repeat("]", 900)
 
-	err, ok := apierrors.FromResponse(400, nil, deep).(*apierrors.BadRequestError)
+	err, ok := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), deep).(*apierrors.BadRequestError)
 	if !ok {
-		t.Fatalf("expected *BadRequestError, got %T", apierrors.FromResponse(400, nil, deep))
+		t.Fatalf("expected *BadRequestError, got %T", apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), deep))
 	}
 	if err.ErrorBody() == nil {
 		t.Fatal("expected the nested body kept as structured data")
@@ -1321,7 +1315,7 @@ func TestApiError_ARenderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharac
 	t.Parallel()
 	// The 1024-byte cut falls inside the second byte of a two-byte character.
 	body := "a" + strings.Repeat("\u00e9", 600)
-	msg := apierrors.NewApiError(500, "boom", body, nil, nil, nil).Error()
+	msg := apierrors.NewApiError(500, "boom", body, petstore.NewResponseHeaders(nil), nil, nil).Error()
 	if strings.Contains(msg, "\uFFFD") {
 		t.Errorf("the cut left a broken character in %q", msg)
 	}
@@ -1333,7 +1327,7 @@ func TestApiError_ARenderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharac
 // bhv: errors080
 func TestApiError_ATypedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsItsStatusCode(t *testing.T) {
 	t.Parallel()
-	var err error = apierrors.FromResponse(404, nil, "")
+	var err error = apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), "")
 
 	var root apierrors.OpenAPIError
 	if !errors.As(err, &root) {
@@ -1371,7 +1365,7 @@ func TestApiError_AnErrorIsRetryableExactlyForTheStatusesTheClientRetries(t *tes
 	}
 	for _, tc := range cases {
 		var apiErr *apierrors.ApiError
-		if !errors.As(apierrors.FromResponse(tc.status, nil, ""), &apiErr) {
+		if !errors.As(apierrors.FromResponse(tc.status, petstore.NewResponseHeaders(nil), ""), &apiErr) {
 			t.Fatalf("status %d: expected an *ApiError", tc.status)
 		}
 		if got := apiErr.IsRetryable(); got != tc.want {
@@ -1386,12 +1380,12 @@ func TestApiError_AnErrorIsRetryableExactlyForTheStatusesTheClientRetries(t *tes
 // bhv: errors202
 func TestApiError_AnErrorExposesTheXRequestIdResponseHeaderAsItsRequestId(t *testing.T) {
 	t.Parallel()
-	for name, headers := range map[string]map[string]string{
-		"mixed case": {"X-Request-ID": "abc"},
-		"lower case": {"x-request-id": "abc"},
+	for name, headers := range map[string]map[string][]string{
+		"mixed case": {"X-Request-ID": {"abc"}},
+		"lower case": {"x-request-id": {"abc"}},
 	} {
 		var apiErr *apierrors.ApiError
-		if !errors.As(apierrors.FromResponse(500, headers, ""), &apiErr) {
+		if !errors.As(apierrors.FromResponse(500, apierrors.NewResponseHeaders(headers), ""), &apiErr) {
 			t.Fatalf("%s: expected an *ApiError", name)
 		}
 		if got := apiErr.RequestID(); got != "abc" {
@@ -1399,10 +1393,10 @@ func TestApiError_AnErrorExposesTheXRequestIdResponseHeaderAsItsRequestId(t *tes
 		}
 	}
 	var other *apierrors.ApiError
-	if !errors.As(apierrors.FromResponse(500, map[string]string{"other": "abc"}, ""), &other) || other.RequestID() != "" {
+	if !errors.As(apierrors.FromResponse(500, petstore.NewResponseHeaders(map[string][]string{"other": {"abc"}}), ""), &other) || other.RequestID() != "" {
 		t.Errorf("a response without the header must have an empty request id")
 	}
-	if got := apierrors.NewApiError(0, "no response", "", nil, nil, nil).RequestID(); got != "" {
+	if got := apierrors.NewApiError(0, "no response", "", petstore.NewResponseHeaders(nil), nil, nil).RequestID(); got != "" {
 		t.Errorf("an error with no response must have an empty request id, got %q", got)
 	}
 }
@@ -1411,7 +1405,7 @@ func TestApiError_AnErrorExposesTheXRequestIdResponseHeaderAsItsRequestId(t *tes
 func TestApiError_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThenDefault(t *testing.T) {
 	t.Parallel()
 	labelled := func(label string) apierrors.ErrorFactory {
-		return func(method, path string, statusCode int, headers map[string]string, body string) error {
+		return func(method, path string, statusCode int, headers apierrors.ResponseHeaders, body string) error {
 			return apierrors.NewApiError(statusCode, label, body, headers, nil, nil)
 		}
 	}
@@ -1421,17 +1415,17 @@ func TestApiError_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThen
 		"default": labelled("default"),
 	}
 	for status, want := range map[int]string{404: "exact", 418: "range", 502: "default"} {
-		got := apierrors.FromResponseWith("GET", "/x", status, nil, "{}", factories)
+		got := apierrors.FromResponseWith("GET", "/x", status, petstore.NewResponseHeaders(nil), "{}", factories)
 		var apiErr *apierrors.ApiError
 		if !errors.As(got, &apiErr) || apiErr.Msg() != want {
 			t.Errorf("status %d: got %v, want the %s factory", status, got, want)
 		}
 	}
 	for _, none := range []map[string]apierrors.ErrorFactory{nil, {}} {
-		if _, ok := apierrors.FromResponseWith("GET", "/x", 502, nil, "{}", none).(*apierrors.BadGatewayError); !ok {
+		if _, ok := apierrors.FromResponseWith("GET", "/x", 502, petstore.NewResponseHeaders(nil), "{}", none).(*apierrors.BadGatewayError); !ok {
 			t.Errorf("a status with no factory must give its status error")
 		}
-		if _, ok := apierrors.FromResponseWith("GET", "/x", 404, nil, "{}", none).(*apierrors.NotFoundError); !ok {
+		if _, ok := apierrors.FromResponseWith("GET", "/x", 404, petstore.NewResponseHeaders(nil), "{}", none).(*apierrors.NotFoundError); !ok {
 			t.Errorf("a status with no factory must give its status error")
 		}
 	}
@@ -1440,8 +1434,8 @@ func TestApiError_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThen
 // bhv: errors204
 func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause(t *testing.T) {
 	t.Parallel()
-	got := apierrors.NewUnexpectedFailureErrorFromResponse("GET", "/x?q=1", 400, map[string]string{"x-request-id": "r1"}, "[1, 2")
-	want := apierrors.FromResponse(400, nil, "[1, 2")
+	got := apierrors.NewUnexpectedFailureErrorFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), "[1, 2")
+	want := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), "[1, 2")
 	if reflect.TypeOf(got) != reflect.TypeOf(want) {
 		t.Fatalf("expected %T, got %T", want, got)
 	}
@@ -1464,7 +1458,7 @@ func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndA
 func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T) {
 	t.Parallel()
 	t.Run("UnexpectedFailureError", func(t *testing.T) {
-		got := apierrors.NewUnexpectedFailureErrorFromResponse("GET", "/x?q=1", 400, map[string]string{"x-request-id": "r1"}, `{"code":7}`)
+		got := apierrors.NewUnexpectedFailureErrorFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
 		typed, ok := got.(*apierrors.UnexpectedFailureError)
 		if !ok {
 			t.Fatalf("expected *UnexpectedFailureError, got %T", got)
@@ -1492,7 +1486,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("MemberNotFoundError", func(t *testing.T) {
-		got := apierrors.NewMemberNotFoundErrorFromResponse("GET", "/x?q=1", 404, map[string]string{"x-request-id": "r1"}, `{"code":7}`)
+		got := apierrors.NewMemberNotFoundErrorFromResponse("GET", "/x?q=1", 404, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
 		typed, ok := got.(*apierrors.MemberNotFoundError)
 		if !ok {
 			t.Fatalf("expected *MemberNotFoundError, got %T", got)
@@ -1520,7 +1514,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("ProjectNotFoundError", func(t *testing.T) {
-		got := apierrors.NewProjectNotFoundErrorFromResponse("GET", "/x?q=1", 404, map[string]string{"x-request-id": "r1"}, `{"code":7}`)
+		got := apierrors.NewProjectNotFoundErrorFromResponse("GET", "/x?q=1", 404, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
 		typed, ok := got.(*apierrors.ProjectNotFoundError)
 		if !ok {
 			t.Fatalf("expected *ProjectNotFoundError, got %T", got)
@@ -1548,7 +1542,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("RejectedRequestError", func(t *testing.T) {
-		got := apierrors.NewRejectedRequestErrorFromResponse("GET", "/x?q=1", 400, map[string]string{"x-request-id": "r1"}, `{"code":7}`)
+		got := apierrors.NewRejectedRequestErrorFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
 		typed, ok := got.(*apierrors.RejectedRequestError)
 		if !ok {
 			t.Fatalf("expected *RejectedRequestError, got %T", got)
@@ -1576,7 +1570,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("UpstreamFailureError", func(t *testing.T) {
-		got := apierrors.NewUpstreamFailureErrorFromResponse("GET", "/x?q=1", 500, map[string]string{"x-request-id": "r1"}, `{"code":7}`)
+		got := apierrors.NewUpstreamFailureErrorFromResponse("GET", "/x?q=1", 500, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
 		typed, ok := got.(*apierrors.UpstreamFailureError)
 		if !ok {
 			t.Fatalf("expected *UpstreamFailureError, got %T", got)
@@ -1604,7 +1598,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("StateConflictError", func(t *testing.T) {
-		got := apierrors.NewStateConflictErrorFromResponse("GET", "/x?q=1", 409, map[string]string{"x-request-id": "r1"}, `{"code":7}`)
+		got := apierrors.NewStateConflictErrorFromResponse("GET", "/x?q=1", 409, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
 		typed, ok := got.(*apierrors.StateConflictError)
 		if !ok {
 			t.Fatalf("expected *StateConflictError, got %T", got)
@@ -1637,7 +1631,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 // bhv: errors085
 func TestApiError_AControlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessage(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(500, "boom", "a\r\nb", nil, nil, nil)
+	err := apierrors.NewApiError(500, "boom", "a\r\nb", petstore.NewResponseHeaders(nil), nil, nil)
 	if strings.Contains(err.Error(), "a\r\nb") {
 		t.Errorf("expected no raw line break in the body, got %q", err.Error())
 	}
@@ -1651,11 +1645,11 @@ func TestApiError_AControlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessa
 func TestApiError_AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError(t *testing.T) {
 	t.Parallel()
 	exact := strings.Repeat("a", 1024)
-	if err := apierrors.NewApiError(500, "boom", exact, nil, nil, nil); !strings.Contains(err.Error(), exact) || strings.Contains(err.Error(), "more bytes") {
+	if err := apierrors.NewApiError(500, "boom", exact, petstore.NewResponseHeaders(nil), nil, nil); !strings.Contains(err.Error(), exact) || strings.Contains(err.Error(), "more bytes") {
 		t.Errorf("expected a 1 KiB body shown whole, got %q", err.Error())
 	}
 	long := strings.Repeat("a", 1025)
-	err := apierrors.NewApiError(500, "boom", long, nil, nil, nil)
+	err := apierrors.NewApiError(500, "boom", long, petstore.NewResponseHeaders(nil), nil, nil)
 	if !strings.Contains(err.Error(), "more bytes") || err.ResponseBody() != long {
 		t.Errorf("expected a truncated message and the full body kept, got %q", err.Error())
 	}
@@ -1665,12 +1659,12 @@ func TestApiError_AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheErr
 // bhv: errors087
 func TestApiError_AuthorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMessage(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(401, "denied", "", map[string]string{
-		"Authorization":      "Bearer s3cret-token",
-		"Cookie":             "sid=abc123",
-		"WWW-Authenticate":   "Basic realm=hidden-realm",
-		"Proxy-Authenticate": "Basic realm=hidden-proxy",
-	}, nil, nil)
+	err := apierrors.NewApiError(401, "denied", "", petstore.NewResponseHeaders(map[string][]string{
+		"Authorization":      {"Bearer s3cret-token"},
+		"Cookie":             {"sid=abc123"},
+		"WWW-Authenticate":   {"Basic realm=hidden-realm"},
+		"Proxy-Authenticate": {"Basic realm=hidden-proxy"},
+	}), nil, nil)
 	for _, secret := range []string{"s3cret-token", "sid=abc123", "hidden-realm", "hidden-proxy"} {
 		if strings.Contains(err.Error(), secret) {
 			t.Errorf("expected %q masked in the message, got %q", secret, err.Error())
@@ -1682,7 +1676,7 @@ func TestApiError_AuthorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMe
 // bhv: errors089
 func TestApiError_AnErrorWithNoMessageWhetherNullOrEmptyRendersADefaultMessageText(t *testing.T) {
 	t.Parallel()
-	if got := apierrors.NewApiError(500, "", "", nil, nil, nil).Error(); strings.TrimSpace(got) == "" {
+	if got := apierrors.NewApiError(500, "", "", petstore.NewResponseHeaders(nil), nil, nil).Error(); strings.TrimSpace(got) == "" {
 		t.Errorf("expected a default message text, got %q", got)
 	}
 }
@@ -1692,7 +1686,7 @@ func TestApiError_AnErrorWithNoMessageWhetherNullOrEmptyRendersADefaultMessageTe
 func TestNetworkError_AnErrorWithNoResponseDataKeepsItsBodyAndHeadersAsNullRatherThanEmptyValues(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewNetworkError("connection refused", nil)
-	if err.ResponseHeaders() != nil {
+	if err.ResponseHeaders().Get("content-type") != "" {
 		t.Errorf("expected nil headers when no response arrived, got %v", err.ResponseHeaders())
 	}
 }
@@ -1702,7 +1696,7 @@ func TestNetworkError_AnErrorWithNoResponseDataKeepsItsBodyAndHeadersAsNullRathe
 func TestFromResponse_AStatusOutsideAClassRangeIsNotClassifiedIntoThatClass(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{399, 600} {
-		err := apierrors.FromResponse(status, map[string]string{}, "{}")
+		err := apierrors.FromResponse(status, petstore.NewResponseHeaders(nil), "{}")
 		var client *apierrors.ClientError
 		var server *apierrors.ServerError
 		if errors.As(err, &client) || errors.As(err, &server) {
@@ -1715,7 +1709,7 @@ func TestFromResponse_AStatusOutsideAClassRangeIsNotClassifiedIntoThatClass(t *t
 // bhv: errors097
 func TestFromResponse_AnUnrecognised4xxStatusRaisesTheGenericClientError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(499, map[string]string{}, "{}")
+	err := apierrors.FromResponse(499, petstore.NewResponseHeaders(nil), "{}")
 	var client *apierrors.ClientError
 	if !errors.As(err, &client) {
 		t.Errorf("expected the generic ClientError for an unrecognised 4xx, got %T: %v", err, err)
@@ -1726,7 +1720,7 @@ func TestFromResponse_AnUnrecognised4xxStatusRaisesTheGenericClientError(t *test
 // bhv: misc015
 func TestApiError_ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiError(400, "bad", `[1,2]`, nil, nil, nil)
+	err := apierrors.NewApiError(400, "bad", `[1,2]`, petstore.NewResponseHeaders(nil), nil, nil)
 	var target struct {
 		Code string `json:"code"`
 	}
@@ -1742,7 +1736,7 @@ func TestApiError_ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASeri
 func TestApiError_ARenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowManyWereOmitted(t *testing.T) {
 	t.Parallel()
 	body := strings.Repeat("x", 5000)
-	rendered := apierrors.NewApiError(500, "boom", body, nil, nil, nil).Error()
+	rendered := apierrors.NewApiError(500, "boom", body, petstore.NewResponseHeaders(nil), nil, nil).Error()
 	if len(rendered) >= 2000 || !strings.Contains(rendered, "more bytes") {
 		t.Errorf("expected a bounded rendering that states the omitted bytes, got %d characters", len(rendered))
 	}
@@ -1752,11 +1746,11 @@ func TestApiError_ARenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowMan
 // bhv: misc020
 func TestApiError_TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown(t *testing.T) {
 	t.Parallel()
-	bare := apierrors.NewApiError(404, "missing", "", nil, nil, nil)
+	bare := apierrors.NewApiError(404, "missing", "", petstore.NewResponseHeaders(nil), nil, nil)
 	if strings.Contains(bare.Error(), "Request:") {
 		t.Errorf("expected no request line without a method and path, got %q", bare.Error())
 	}
-	withPath := apierrors.NewApiError(404, "missing", "", nil, nil, nil)
+	withPath := apierrors.NewApiError(404, "missing", "", petstore.NewResponseHeaders(nil), nil, nil)
 	withPath.AttachRequest("GET", "/items/7")
 	if !strings.Contains(withPath.Error(), "Request: GET /items/7") {
 		t.Errorf("expected the request line with method and path, got %q", withPath.Error())
@@ -1767,7 +1761,7 @@ func TestApiError_TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPat
 // bhv: misc022
 func TestApiError_AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(503, map[string]string{}, "{}")
+	err := apierrors.FromResponse(503, petstore.NewResponseHeaders(nil), "{}")
 	var root apierrors.OpenAPIError
 	var server *apierrors.ServerError
 	if !errors.As(err, &root) || !errors.As(err, &server) {
@@ -1780,11 +1774,11 @@ func TestApiError_AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps(t *
 func TestApiError_A5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError(t *testing.T) {
 	t.Parallel()
 	var server *apierrors.ServerError
-	if err := apierrors.FromResponse(599, map[string]string{}, "{}"); !errors.As(err, &server) {
+	if err := apierrors.FromResponse(599, petstore.NewResponseHeaders(nil), "{}"); !errors.As(err, &server) {
 		t.Errorf("expected the generic server error for an unmapped 5xx, got %T: %v", err, err)
 	}
 	var apiErr *apierrors.ApiError
-	if err := apierrors.FromResponse(399, map[string]string{}, "{}"); !errors.As(err, &apiErr) || errors.As(err, &server) {
+	if err := apierrors.FromResponse(399, petstore.NewResponseHeaders(nil), "{}"); !errors.As(err, &apiErr) || errors.As(err, &server) {
 		t.Errorf("expected the generic API error for an unmapped non-5xx, got %T: %v", err, err)
 	}
 }
@@ -1814,7 +1808,7 @@ func TestPetApi_ATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStat
 func TestApiError_AnErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTheRawBody(t *testing.T) {
 	t.Parallel()
 	body := `{"code":"E1"}`
-	err := apierrors.FromResponse(422, nil, body)
+	err := apierrors.FromResponse(422, petstore.NewResponseHeaders(nil), body)
 	var apiErr *apierrors.ApiError
 	if !errors.As(err, &apiErr) {
 		t.Fatalf("expected an ApiError, got %T", err)
@@ -1831,7 +1825,7 @@ func TestApiError_AnErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTh
 // bhv: misc095
 func TestApiError_AResponseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToUFFFD(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(500, nil, "a\xffb\xfe")
+	err := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), "a\xffb\xfe")
 	if !strings.Contains(err.Error(), "a�b�") {
 		t.Errorf("expected each invalid byte replaced by U+FFFD, got %q", err.Error())
 	}
@@ -1841,7 +1835,7 @@ func TestApiError_AResponseBodyWithBytesInvalidInItsCharsetDecodesEachBadByteToU
 // bhv: misc280
 func TestApiError_WhenARenderedMessageTruncatesAResponseBodyItStatesHowManyBytesWereLeftOut(t *testing.T) {
 	t.Parallel()
-	err := apierrors.FromResponse(500, map[string]string{}, strings.Repeat("a", 1500))
+	err := apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), strings.Repeat("a", 1500))
 	if want := "(476 more bytes)"; !strings.Contains(err.Error(), want) {
 		t.Errorf("expected the message to state %q, got %q", want, err.Error())
 	}

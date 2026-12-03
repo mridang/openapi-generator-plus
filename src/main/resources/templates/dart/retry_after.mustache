@@ -1,20 +1,16 @@
 {{>api_info}}
 import 'package:http_parser/http_parser.dart';
 
+import 'api_http_response.dart';
+
 /// The longest wait a `Retry-After` header can ask for.
 const Duration maxRetryAfter = Duration(seconds: 60);
 
 /// The `Retry-After` header of [headers] (seconds or an HTTP date, any letter
 /// case of the name) as a wait capped at 60 s, or null when it is absent or
 /// not understood.
-Duration? retryAfterOf(Map<String, String> headers, DateTime now) {
-  String? raw;
-  for (final entry in headers.entries) {
-    if (entry.key.toLowerCase() == 'retry-after') {
-      raw = entry.value.trim();
-      break;
-    }
-  }
+Duration? retryAfterOf(ResponseHeaders headers, DateTime now) {
+  final raw = headers.value('retry-after')?.trim();
   if (raw == null || raw.isEmpty) {
     return null;
   }

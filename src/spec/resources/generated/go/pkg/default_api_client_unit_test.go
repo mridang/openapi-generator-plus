@@ -395,13 +395,7 @@ func TestDefaultApiClientUnit_ReturnsResponseHeaders(t *testing.T) {
 	if resp.StatusCode != 200 {
 		t.Errorf("expected status 200, got %d", resp.StatusCode)
 	}
-	var found string
-	for k, v := range resp.Headers {
-		if strings.EqualFold(k, "X-Test-Header") {
-			found = v
-			break
-		}
-	}
+	found := resp.Headers.Get("X-Test-Header")
 	if found != "test-value" {
 		t.Errorf("expected X-Test-Header: test-value, got %q", found)
 	}
@@ -517,13 +511,7 @@ func TestDefaultApiClientUnit_JoinsMultiValueResponseHeaders(t *testing.T) {
 	if resp.StatusCode != 200 {
 		t.Errorf("expected status 200, got %d", resp.StatusCode)
 	}
-	var found string
-	for k, v := range resp.Headers {
-		if strings.EqualFold(k, "X-Custom-Value") {
-			found = v
-			break
-		}
-	}
+	found := resp.Headers.Get("X-Custom-Value")
 	if found == "" {
 		t.Errorf("expected X-Custom-Value header to be present")
 	}
@@ -688,7 +676,7 @@ func TestDefaultApiClientUnit_A307IsReturnedVerbatimWhenRedirectsAreTurnedOffFor
 	if resp.StatusCode != 307 {
 		t.Errorf("expected raw 307 to surface, got %d", resp.StatusCode)
 	}
-	if got := resp.Headers["location"]; got != "/followed" {
+	if got := resp.Headers.Get("location"); got != "/followed" {
 		t.Errorf("expected the Location /followed kept, got %q", got)
 	}
 	if resp.Body != "temporary" {
@@ -989,7 +977,7 @@ func TestDefaultApiClientUnit_AContentEncodingOfIdentityPassesTheBodyThroughUnde
 	if resp.Body != "plain body" {
 		t.Errorf("expected the body untouched, got %q", resp.Body)
 	}
-	if got := resp.Headers["content-encoding"]; got != "identity" {
+	if got := resp.Headers.Get("content-encoding"); got != "identity" {
 		t.Errorf("expected Content-Encoding identity to stay, got %q", got)
 	}
 }
@@ -1037,11 +1025,11 @@ func TestDefaultApiClientUnit_ARegisteredDecoderIsAdvertisedInAcceptEncodingAfte
 	if resp.Body != `{"ok":true}` {
 		t.Errorf("expected the decoded body, got %q", resp.Body)
 	}
-	if got := resp.Headers["x-seen-accept-encoding"]; !strings.HasSuffix(got, ", x-reverse") {
+	if got := resp.Headers.Get("x-seen-accept-encoding"); !strings.HasSuffix(got, ", x-reverse") {
 		t.Errorf("expected Accept-Encoding to end with %q, got %q", ", x-reverse", got)
 	}
-	if _, ok := resp.Headers["content-encoding"]; ok {
-		t.Errorf("expected no content-encoding header, got %q", resp.Headers["content-encoding"])
+	if resp.Headers.Values("content-encoding") != nil {
+		t.Errorf("expected no content-encoding header, got %q", resp.Headers.Get("content-encoding"))
 	}
 }
 
@@ -3023,10 +3011,10 @@ func TestDefaultApiClientUnit_DecompressesAZlibWrappedDeflateResponse(t *testing
 	if resp.Body != `{"ok":true}` {
 		t.Errorf("expected the inflated body, got %q", resp.Body)
 	}
-	if got, ok := resp.Headers["content-encoding"]; ok {
+	if got := resp.Headers.Get("content-encoding"); resp.Headers.Values("content-encoding") != nil {
 		t.Errorf("expected the decoded response to drop Content-Encoding, got %q", got)
 	}
-	if got, ok := resp.Headers["content-length"]; ok {
+	if got := resp.Headers.Get("content-length"); resp.Headers.Values("content-length") != nil {
 		t.Errorf("expected the decoded response to drop Content-Length, got %q", got)
 	}
 }
@@ -3414,15 +3402,15 @@ func TestDefaultApiClientUnit_RetryAfterIsCappedAt60Seconds(t *testing.T) {
 		{"empty is ignored", "", 0, false},
 	}
 	for _, tc := range cases {
-		got, ok := retryAfterDelay(map[string]string{"retry-after": tc.header}, now)
+		got, ok := retryAfterDelay(NewResponseHeaders(map[string][]string{"retry-after": {tc.header}}), now)
 		if ok != tc.ok || got != tc.want {
 			t.Errorf("%s: expected %v, %t, got %v, %t", tc.name, tc.want, tc.ok, got, ok)
 		}
 	}
-	if _, ok := retryAfterDelay(map[string]string{"Retry-After": "1"}, now); !ok {
+	if _, ok := retryAfterDelay(NewResponseHeaders(map[string][]string{"Retry-After": {"1"}}), now); !ok {
 		t.Error("expected the header name to be matched case-insensitively")
 	}
-	if _, ok := retryAfterDelay(nil, now); ok {
+	if _, ok := retryAfterDelay(NewResponseHeaders(nil), now); ok {
 		t.Error("expected no delay without headers")
 	}
 }
@@ -3433,7 +3421,7 @@ func TestDefaultApiClientUnit_FallsBackToTheBackoffWhenRetryAfterIsNotUnderstood
 	t.Parallel()
 	now := time.Now()
 	for i := 0; i < 50; i++ {
-		got := retryDelay(0, map[string]string{"Retry-After": "soon"}, now, true)
+		got := retryDelay(0, NewResponseHeaders(map[string][]string{"Retry-After": {"soon"}}), now, true)
 		if got > 500*time.Millisecond || got < 375*time.Millisecond {
 			t.Fatalf("expected the first backoff in [375ms, 500ms], got %v", got)
 		}
@@ -3461,13 +3449,13 @@ func TestDefaultApiClientUnit_BackoffDoublesFromHalfASecondToEightSecondsWithQua
 		4: 8 * time.Second, 5: 8 * time.Second, 40: 8 * time.Second,
 	} {
 		for i := 0; i < 50; i++ {
-			got := retryDelay(retries, nil, now, true)
+			got := retryDelay(retries, NewResponseHeaders(nil), now, true)
 			if got > base || got < base*3/4 {
 				t.Fatalf("retry %d: expected a delay in [%v, %v], got %v", retries, base*3/4, base, got)
 			}
 		}
 	}
-	if got := retryDelay(0, map[string]string{"retry-after": "9"}, now, true); got != 9*time.Second {
+	if got := retryDelay(0, NewResponseHeaders(map[string][]string{"retry-after": {"9"}}), now, true); got != 9*time.Second {
 		t.Errorf("expected Retry-After to replace the backoff, got %v", got)
 	}
 }
@@ -3480,7 +3468,7 @@ func TestDefaultApiClientUnit_TheRetryBackoffJitterTakesAtMostAQuarterOffTheDela
 	now := time.Now()
 	const base = 2 * time.Second
 	for i := 0; i < 200; i++ {
-		got := retryDelay(2, nil, now, true)
+		got := retryDelay(2, NewResponseHeaders(nil), now, true)
 		if got > base || got < base*3/4 {
 			t.Fatalf("expected a delay in [%v, %v], got %v", base*3/4, base, got)
 		}
@@ -3497,7 +3485,7 @@ func TestDefaultApiClientUnit_TheRetryBackoffStartsAtHalfASecondDoublesUpToEight
 		0: 500 * time.Millisecond, 1: time.Second, 2: 2 * time.Second, 3: 4 * time.Second, 4: 8 * time.Second,
 	} {
 		for i := 0; i < 50; i++ {
-			got := retryDelay(retries, nil, now, true)
+			got := retryDelay(retries, NewResponseHeaders(nil), now, true)
 			if got > base || got < base*3/4 {
 				t.Fatalf("retry %d: expected a delay in [%v, %v], got %v", retries, base*3/4, base, got)
 			}
@@ -3544,9 +3532,9 @@ func (c *retryScriptClient) SendRequestWithOptions(method, url string, headers m
 	if reply.err != nil {
 		return nil, reply.err
 	}
-	resp := &ApiHttpResponse{StatusCode: reply.status, Body: "{}", Headers: map[string]string{}}
+	resp := &ApiHttpResponse{StatusCode: reply.status, Body: "{}"}
 	if reply.retryAfter != "" {
-		resp.Headers["Retry-After"] = reply.retryAfter
+		resp.Headers = NewResponseHeaders(map[string][]string{"Retry-After": {reply.retryAfter}})
 	}
 	return resp, nil
 }

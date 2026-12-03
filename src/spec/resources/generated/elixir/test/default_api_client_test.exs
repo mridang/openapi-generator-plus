@@ -525,6 +525,29 @@ defmodule PetstoreClient.DefaultApiClientTest do
     refute "cookie" in sent
   end
 
+  @tag bhv: "transport097"
+  test "every Set-Cookie line is kept apart and in the order received" do
+    chasm_url = System.fetch_env!("CHASM_HTTP_URL")
+    client = PetstoreClient.DefaultApiClient.new()
+
+    response =
+      PetstoreClient.DefaultApiClient.send_request(
+        client,
+        :get,
+        "#{chasm_url}/test/response-headers",
+        %{},
+        nil
+      )
+
+    assert PetstoreClient.ResponseHeaders.get_all(response.headers, "set-cookie") == [
+             "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+             "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/"
+           ]
+
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "set-cookie") ==
+             "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/"
+  end
+
   @tag bhv: "transport067"
   test "a successful response with no body is returned as a success with an empty body" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
@@ -1293,8 +1316,8 @@ defmodule PetstoreClient.DefaultApiClientTest do
 
     assert response.status_code == 200
     assert String.contains?(response.body, "compressed fixture body")
-    refute Map.has_key?(response.headers, "content-encoding")
-    refute Map.has_key?(response.headers, "content-length")
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == nil
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-length") == nil
   end
 
   # :brotli is an optional NIF declared only: :prod, so it is not loaded in
@@ -1336,8 +1359,8 @@ defmodule PetstoreClient.DefaultApiClientTest do
 
     assert response.status_code == 200
     assert String.contains?(response.body, "compressed fixture body")
-    refute Map.has_key?(response.headers, "content-encoding")
-    refute Map.has_key?(response.headers, "content-length")
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == nil
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-length") == nil
   end
 
   # Gap T6 / close-lifecycle: close/1 is idempotent and returns :ok, and

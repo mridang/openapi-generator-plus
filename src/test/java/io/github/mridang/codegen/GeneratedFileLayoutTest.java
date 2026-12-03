@@ -223,12 +223,16 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "ruby", "systemclock", "the default clock (D232); Ruby duck-types the clock, so only the default ships, in a file named after its one constant");
     allow(ALLOWED_EXTRA, "php", "sleeper", "PSR-20 has no sleep, so the wait of the clock (D232) is its own interface");
     allow(ALLOWED_EXTRA, "php", "systemsleeper", "the default sleeper (D232), one class per PHP file");
+    allow(ALLOWED_EXTRA, "php", "responseheaders", "the ResponseHeaders container that results, errors and streams share, one class per PHP file");
     allow(ALLOWED_EXTRA, "dart", "abstractapiclient", "dart base class the io and web clients extend");
     allow(ALLOWED_EXTRA, "node", "abstractapiclient", "TypeScript base class the node and web clients extend");
     allow(ALLOWED_EXTRA, "php", "abstractapiclient", "PHP base class the PSR-18 client extends");
     allow(ALLOWED_EXTRA, "swift", "anycodable", "Swift has no dynamic JSON value type, so one is shipped");
     allow(ALLOWED_EXTRA, "elixir", "apimodule", "the macro every generated API module uses");
     allow(ALLOWED_EXTRA, "node", "brand", "TypeScript nominal-type brand helper");
+    allow(ALLOWED_EXTRA, "elixir", "responseheaders", "the ResponseHeaders struct that results, errors and streams match on, kept in its own module so it compiles first");
+    allow(ALLOWED_EXTRA, "ruby", "responseheaders", "the ResponseHeaders container that results, errors and streams share, kept in its own Ruby file");
+    allow(ALLOWED_EXTRA, "node", "responseheaders", "the ResponseHeaders container that results, errors and streams share, kept in its own TypeScript module");
     allow(ALLOWED_EXTRA, "php", "clientlifecycle", "PHP closes the transport through an explicit lifecycle");
     allow(ALLOWED_EXTRA, "php", "compositeauthenticator", "PHP chains authenticators in one composite");
     allow(ALLOWED_EXTRA, "php", "noauth", "PHP null object for an unauthenticated client");

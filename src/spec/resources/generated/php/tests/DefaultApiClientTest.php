@@ -393,20 +393,30 @@ test('includes transport default headers', function (): void {
     expect($json['headers']['x-custom'])->toBe('custom-value');
 })->group('transport010');
 
-test('repeated response headers are joined in order', function (): void {
+test('repeated response headers are kept as separate values in order', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $response = (new DefaultApiClient())->sendRequest('GET', $chasmUrl . '/test/response-headers', [], null);
 
     expect($response->statusCode)->toBe(200);
-    expect($response->headers['x-custom-header'] ?? null)->toBe('foo');
-    $link = $response->headers['link'] ?? '';
-    expect(strpos($link, 'rel="next"'))->toBeInt();
-    expect(strpos($link, 'rel="next"'))->toBeLessThan((int) strpos($link, 'rel="prev"'));
-    $cookies = $response->headers['set-cookie'] ?? '';
-    expect(strpos($cookies, 'a=1'))->toBeInt();
-    expect(strpos($cookies, 'a=1'))->toBeLessThan((int) strpos($cookies, 'b=2'));
+    expect($response->headers->getFirstHeader('x-custom-header'))->toBe('foo');
+    $links = $response->headers->getHeader('link');
+    expect($links)->toHaveCount(2);
+    expect(strpos($links[0], 'rel="next"'))->toBeInt();
+    expect(strpos($links[1], 'rel="prev"'))->toBeInt();
 })->group('transport022');
+
+test('set-cookie lines stay unjoined in order', function (): void {
+    $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
+
+    $response = (new DefaultApiClient())->sendRequest('GET', $chasmUrl . '/test/response-headers', [], null);
+
+    expect($response->headers->getHeader('set-cookie'))->toBe([
+        'a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/',
+        'b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/',
+    ]);
+    expect($response->headers->getFirstHeader('set-cookie'))->toBe('a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/');
+})->group('transport097');
 
 test('caller headers override transport defaults', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';

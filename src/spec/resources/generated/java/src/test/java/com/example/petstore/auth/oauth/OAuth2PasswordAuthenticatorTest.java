@@ -48,7 +48,9 @@ class OAuth2PasswordAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator auth = createAuthenticator();
@@ -70,7 +72,9 @@ class OAuth2PasswordAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator auth = createAuthenticator();
@@ -93,7 +97,9 @@ class OAuth2PasswordAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator auth = createAuthenticator();
@@ -114,7 +120,9 @@ class OAuth2PasswordAuthenticatorTest {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
-                200, "{\"access_token\":\"tok-pwd\",\"expires_in\":3600}", Map.of());
+                200,
+                "{\"access_token\":\"tok-pwd\",\"expires_in\":3600}",
+                ApiHttpResponse.ResponseHeaders.empty());
 
     OAuth2PasswordAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -141,10 +149,12 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator auth = createAuthenticator();
@@ -170,7 +180,9 @@ class OAuth2PasswordAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2PasswordAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -197,10 +209,12 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":1}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2PasswordAuthenticator auth =
         new OAuth2PasswordAuthenticator(
@@ -239,10 +253,12 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":1}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2PasswordAuthenticator auth =
         new OAuth2PasswordAuthenticator(
@@ -284,13 +300,16 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":1}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           if (urls.size() == 2) {
-            return new ApiHttpResponse(400, "{\"error\":\"invalid_grant\"}", Map.of());
+            return new ApiHttpResponse(
+                400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok3\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok3\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2PasswordAuthenticator auth =
         new OAuth2PasswordAuthenticator(
@@ -340,7 +359,9 @@ class OAuth2PasswordAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedHeaders.set(headers);
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator auth =
@@ -385,10 +406,12 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator auth =
@@ -422,10 +445,12 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator auth = createAuthenticator();
@@ -450,10 +475,12 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     LegacyAuthPasswordAuthenticator auth =
@@ -482,10 +509,12 @@ class OAuth2PasswordAuthenticatorTest {
             return new ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}",
-                Map.of());
+                ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"tok2\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"tok2\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     LegacyAuthPasswordAuthenticator auth =
@@ -516,7 +545,9 @@ class OAuth2PasswordAuthenticatorTest {
           capturedBody.set(body != null ? body.toString() : "");
           capturedHeaders.set(headers);
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
 
     OAuth2PasswordAuthenticator bodyAuth =
@@ -592,7 +623,9 @@ class OAuth2PasswordAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2PasswordAuthenticator auth =
         new OAuth2PasswordAuthenticator(
@@ -621,7 +654,9 @@ class OAuth2PasswordAuthenticatorTest {
         (method, url, headers, body) -> {
           capturedBody.set(body != null ? body.toString() : "");
           return new ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2PasswordAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -659,7 +694,7 @@ class OAuth2PasswordAuthenticatorTest {
               "{\"access_token\":\"at"
                   + bodies.size()
                   + "\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
-              Map.of());
+              ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2PasswordAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -710,7 +745,9 @@ class OAuth2PasswordAuthenticatorTest {
           calledUrl.set(url);
           calledBody.set(body != null ? body.toString() : "");
           return new com.example.petstore.ApiHttpResponse(
-              200, "{\"access_token\":\"at\",\"expires_in\":3600}", Map.of());
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              com.example.petstore.ApiHttpResponse.ResponseHeaders.empty());
         };
     com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator auth =
         new com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator(

@@ -130,7 +130,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, Map.of(), null, Duration.ZERO));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertEquals("echo_operation", onlySpan().getName());
     assertEquals(SpanKind.CLIENT, onlySpan().getKind());
@@ -144,7 +144,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, Map.of(), null, Duration.ZERO));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     SpanData span = onlySpan();
     assertEquals("GET", span.getAttributes().get(AttributeKey.stringKey("http.request.method")));
@@ -164,7 +164,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(503, Map.of(), null, Duration.ZERO));
+        new CallOutcome(503, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     SpanData span = onlySpan();
     assertEquals("503", span.getAttributes().get(AttributeKey.stringKey("error.type")));
@@ -198,7 +198,7 @@ class OpenTelemetryCallHookTest {
         INFO,
         new CallOutcome(
             200,
-            Map.of(),
+            ApiHttpResponse.ResponseHeaders.empty(),
             new com.example.petstore.errors.SerializationException("s"),
             Duration.ZERO));
     run(
@@ -250,7 +250,8 @@ class OpenTelemetryCallHookTest {
     try {
       OpenTelemetryCallHook.create(otel)
           .start(INFO, headers)
-          .finish(new CallOutcome(200, Map.of(), null, Duration.ZERO));
+          .finish(
+              new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
     } finally {
       scope.close();
     }
@@ -275,7 +276,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, Map.of(), null, Duration.ZERO));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertEquals(1, spans.getFinishedSpanItems().size());
     List<LongPointData> points =
@@ -292,7 +293,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(404, Map.of(), null, Duration.ZERO));
+        new CallOutcome(404, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     MetricData count = metric("http.client.request.count");
     assertEquals("{request}", count.getUnit());
@@ -307,7 +308,9 @@ class OpenTelemetryCallHookTest {
   void theDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes() {
     OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
     CallObserver observer = hook.start(INFO, new HashMap<>());
-    observer.finish(new CallOutcome(200, Map.of(), null, Duration.ofMillis(250)));
+    observer.finish(
+        new CallOutcome(
+            200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ofMillis(250)));
 
     MetricData duration = metric("http.client.request.duration");
     assertEquals("s", duration.getUnit());
@@ -328,7 +331,9 @@ class OpenTelemetryCallHookTest {
     OpenTelemetryCallHook hook = OpenTelemetryCallHook.create(otel);
     CallObserver observer = hook.start(timed, new HashMap<>());
     clock.advance(Duration.ofMillis(900));
-    observer.finish(new CallOutcome(503, Map.of(), null, Duration.ofMillis(500)));
+    observer.finish(
+        new CallOutcome(
+            503, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ofMillis(500)));
 
     HistogramPointData point =
         metric("http.client.request.duration").getHistogramData().getPoints().iterator().next();
@@ -344,7 +349,7 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, Map.of(), null, Duration.ZERO));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertEquals("petstore-client", onlySpan().getInstrumentationScopeInfo().getName());
     assertEquals("1.0.0", onlySpan().getInstrumentationScopeInfo().getVersion());
@@ -372,11 +377,14 @@ class OpenTelemetryCallHookTest {
     run(
         OpenTelemetryCallHook.create(otel),
         INFO,
-        new CallOutcome(200, Map.of(), null, Duration.ZERO));
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
     assertEquals(1, spans.getFinishedSpanItems().size());
     assertEquals(0, other.getFinishedSpanItems().size());
 
-    run(OpenTelemetryCallHook.create(), INFO, new CallOutcome(200, Map.of(), null, Duration.ZERO));
+    run(
+        OpenTelemetryCallHook.create(),
+        INFO,
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
     assertEquals(1, other.getFinishedSpanItems().size());
   }
 
@@ -386,7 +394,8 @@ class OpenTelemetryCallHookTest {
   void withNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged() {
     Map<String, String> headers = new HashMap<>();
     CallObserver observer = OpenTelemetryCallHook.create().start(INFO, headers);
-    observer.finish(new CallOutcome(200, Map.of(), null, Duration.ZERO));
+    observer.finish(
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
 
     assertTrue(headers.isEmpty());
     assertTrue(spans.getFinishedSpanItems().isEmpty());
@@ -425,7 +434,13 @@ class OpenTelemetryCallHookTest {
     headers.put("Cookie", "session=secret-cookie");
     OpenTelemetryCallHook.create(otel)
         .start(INFO, headers)
-        .finish(new CallOutcome(200, Map.of("set-cookie", "secret-cookie"), null, Duration.ZERO));
+        .finish(
+            new CallOutcome(
+                200,
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("set-cookie", java.util.List.of("secret-cookie"))),
+                null,
+                Duration.ZERO));
 
     SpanData span = onlySpan();
     Set<String> keys = new java.util.TreeSet<>();

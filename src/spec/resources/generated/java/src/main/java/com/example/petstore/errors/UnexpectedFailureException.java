@@ -10,8 +10,8 @@
 
 package com.example.petstore.errors;
 
+import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.models.UnexpectedFailure;
-import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
@@ -35,7 +35,7 @@ public class UnexpectedFailureException extends ApiException {
   public UnexpectedFailureException(
       int statusCode,
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable UnexpectedFailure errorBody,
       @Nullable Throwable cause,
@@ -79,7 +79,7 @@ public class UnexpectedFailureException extends ApiException {
       String requestMethod,
       String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     ApiException status =
         ApiException.fromResponse(

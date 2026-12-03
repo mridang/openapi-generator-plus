@@ -3,6 +3,7 @@ import pytest
 
 import petstore_client
 import petstore_client.errors
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.errors import (
     ApiException,
     BadRequestException,
@@ -82,7 +83,7 @@ class TestApiErrorShape:
         err = ApiException(
             status_code=404,
             message="not found",
-            response_headers={"content-type": "application/json"},
+            response_headers=ResponseHeaders({"content-type": "application/json"}),
             response_body='{"id":7,"name":"missing"}',
             error_body=None,
         )
@@ -91,7 +92,9 @@ class TestApiErrorShape:
         assert err.message == "not found"
         assert err.response_body == '{"id":7,"name":"missing"}'
         assert err.response_headers is not None
-        assert err.response_headers["content-type"] == "application/json"
+        assert (err.response_headers or ResponseHeaders({})).get(
+            "content-type"
+        ) == "application/json"
         assert err.error_body is None
 
     @pytest.mark.bhv("errors021")
@@ -312,7 +315,7 @@ class TestErrorTreeExports:
         raised = [
             SerializationException(message="bad"),
             NetworkTimeoutException(message="timed out"),
-            ApiException.from_response(404, {}, "{}"),
+            ApiException.from_response(404, ResponseHeaders({}), "{}"),
         ]
         for err in raised:
             assert isinstance(err, OpenAPIException)
@@ -323,7 +326,7 @@ class TestErrorTreeExports:
     ) -> None:
         from petstore_client.errors.server_exception import ServerException
 
-        err = ApiException.from_response(503, {}, "{}")
+        err = ApiException.from_response(503, ResponseHeaders({}), "{}")
         assert isinstance(err, ServerException)
         assert isinstance(err, OpenAPIException)
 
@@ -370,18 +373,22 @@ class TestFromResponse:
     def test_from_response_maps_every_status_to_its_exception(
         self, status: int, expected: type
     ) -> None:
-        err = ApiException.from_response(status, {"x-request-id": "abc"}, '{"code":7}')
+        err = ApiException.from_response(
+            status, ResponseHeaders({"x-request-id": "abc"}), '{"code":7}'
+        )
 
         assert type(err) is expected
         assert isinstance(err, OpenAPIException)
         assert err.status_code == status
-        assert err.response_headers == {"x-request-id": "abc"}
+        assert (err.response_headers or ResponseHeaders({})).get(
+            "x-request-id"
+        ) == "abc"
         assert err.response_body == '{"code":7}'
         assert err.error_body == {"code": 7}
 
     @pytest.mark.bhv("errors097")
     def test_an_unrecognised_4xx_status_raises_the_generic_client_error(self) -> None:
-        err = ApiException.from_response(499, {}, None)
+        err = ApiException.from_response(499, ResponseHeaders({}), None)
 
         assert type(err) is ClientException
 
@@ -463,7 +470,7 @@ class TestFromResponse:
         self,
     ) -> None:
         for status in (399, 600):
-            err = ApiException.from_response(status, {}, None)
+            err = ApiException.from_response(status, ResponseHeaders({}), None)
             assert type(err) is ApiException
             assert not isinstance(err, ClientException)
             assert not isinstance(err, ServerException)
@@ -472,8 +479,14 @@ class TestFromResponse:
     def test_a_5xx_status_with_no_specific_class_is_a_generic_server_error_other_statuses_a_generic_error(
         self,
     ) -> None:
-        assert type(ApiException.from_response(520, {}, None)) is ServerException
-        assert type(ApiException.from_response(399, {}, None)) is ApiException
+        assert (
+            type(ApiException.from_response(520, ResponseHeaders({}), None))
+            is ServerException
+        )
+        assert (
+            type(ApiException.from_response(399, ResponseHeaders({}), None))
+            is ApiException
+        )
 
     @pytest.mark.bhv("errors056")
     def test_a_status_at_or_above_600_yields_the_base_error_and_not_a_server_error(
@@ -481,7 +494,9 @@ class TestFromResponse:
     ) -> None:
         # The 5xx arm is bounded at < 600: a status outside 400-599 yields the
         # base ApiException, never ServerException.
-        err = ApiException.from_response(600, {"x-request-id": "abc"}, None)
+        err = ApiException.from_response(
+            600, ResponseHeaders({"x-request-id": "abc"}), None
+        )
 
         assert type(err) is ApiException
         assert not isinstance(err, ServerException)
@@ -491,10 +506,10 @@ class TestFromResponse:
     def test_from_response_leaves_the_error_body_null_when_the_body_is_not_json(
         self,
     ) -> None:
-        err = ApiException.from_response(500, {}, "<html>oops</html>")
+        err = ApiException.from_response(500, ResponseHeaders({}), "<html>oops</html>")
 
         assert type(err) is InternalServerErrorException
-        assert err.response_headers == {}
+        assert not err.response_headers
         assert err.response_body == "<html>oops</html>"
         assert err.error_body is None
 
@@ -511,7 +526,7 @@ class TestFromResponse:
 
     @pytest.mark.bhv("errors008")
     def test_a_bom_prefixed_error_body_is_parsed(self) -> None:
-        err = ApiException.from_response(400, {}, '\ufeff{"code": 7}')
+        err = ApiException.from_response(400, ResponseHeaders({}), '\ufeff{"code": 7}')
 
         assert type(err) is BadRequestException
         assert err.error_body == {"code": 7}
@@ -523,7 +538,7 @@ class TestFromResponse:
         # the interpreter stack.
         body = "[" * 2000 + "]" * 2000
 
-        err = ApiException.from_response(400, {}, body)
+        err = ApiException.from_response(400, ResponseHeaders({}), body)
 
         assert type(err) is BadRequestException
         assert err.response_body == body
@@ -536,7 +551,7 @@ class TestApiErrorImmutability:
         err = ApiException(
             status_code=404,
             message="not found",
-            response_headers={"content-type": "application/json"},
+            response_headers=ResponseHeaders({"content-type": "application/json"}),
             response_body='{"id":7}',
             error_body=None,
         )
@@ -600,7 +615,7 @@ class TestApiErrorRendering:
         err = ApiException(
             status_code=404,
             message="not found",
-            response_headers={"x-id": "7"},
+            response_headers=ResponseHeaders({"x-id": "7"}),
             response_body='{"a":1}',
         )
 
@@ -616,11 +631,9 @@ class TestApiErrorRendering:
         err = ApiException(
             status_code=302,
             message="moved",
-            response_headers={
-                "x-b": "2",
-                "location": "https://example.com/a",
-                "x-a": "1",
-            },
+            response_headers=ResponseHeaders(
+                {"x-b": "2", "location": "https://example.com/a", "x-a": "1"}
+            ),
         )
 
         assert str(err) == (
@@ -633,7 +646,10 @@ class TestApiErrorRendering:
         self,
     ) -> None:
         err = ApiException(
-            status_code=500, message="down", response_headers={}, response_body=""
+            status_code=500,
+            message="down",
+            response_headers=ResponseHeaders({}),
+            response_body="",
         )
 
         assert str(err) == "down\nHTTP status code: 500"
@@ -643,7 +659,7 @@ class TestApiErrorRendering:
         err = ApiException(
             status_code=502,
             message="bad gateway",
-            response_headers={},
+            response_headers=ResponseHeaders({}),
             response_body="",
         )
 
@@ -682,10 +698,12 @@ class TestApiErrorRendering:
     def test_headers_from_a_received_response_are_copied_onto_the_error_raised_for_that_response(
         self,
     ) -> None:
-        err = ApiException.from_response(503, {"retry-after": "5"}, "{}")
+        err = ApiException.from_response(
+            503, ResponseHeaders({"retry-after": "5"}), "{}"
+        )
 
         assert err.response_headers is not None
-        assert err.response_headers["retry-after"] == "5"
+        assert (err.response_headers or ResponseHeaders({})).get("retry-after") == "5"
 
     @pytest.mark.bhv("misc286")
     def test_an_oauth_server_error_message_names_both_its_http_status_and_its_oauth_error_code(
@@ -747,47 +765,57 @@ class TestApiErrorRendering:
         err = ApiException(
             status_code=401,
             message="denied",
-            response_headers={
-                "Authorization": "Bearer abc",
-                "WWW-Authenticate": "Basic realm=x",
-            },
+            response_headers=ResponseHeaders(
+                [
+                    ("Authorization", "Bearer abc"),
+                    ("WWW-Authenticate", "Basic realm=x"),
+                    ("Set-Cookie", "sid=s1"),
+                    ("Set-Cookie", "sid=s2"),
+                ]
+            ),
             response_body="",
         )
 
         assert "Bearer abc" not in str(err)
         assert "realm=x" not in str(err)
+        assert "sid=s1" not in str(err)
+        assert "sid=s2" not in str(err)
 
     @pytest.mark.bhv("misc020")
     def test_the_rendered_error_text_shows_the_request_line_only_when_the_method_and_path_are_known(
         self,
     ) -> None:
-        err = ApiException.from_response(500, {}, "x", None, "/items")
+        err = ApiException.from_response(500, ResponseHeaders({}), "x", None, "/items")
 
         assert "Request:" not in str(err)
 
     @pytest.mark.bhv("errors023")
     def test_rendered_form_masks_credential_headers(self) -> None:
-        headers = {
-            "Authorization": "Bearer abc",
-            "Proxy-Authorization": "Basic abc",
-            "Cookie": "sid=abc",
-            "Set-Cookie": "sid=abc",
-            "WWW-Authenticate": 'Bearer realm="x"',
-            "Proxy-Authenticate": 'Basic realm="x"',
-            "X-Api-Key": "abc",
-            "X-Session-Token": "abc",
-            "X-Client-Secret": "abc",
-            "X-Id": "7",
-        }
+        headers = ResponseHeaders(
+            {
+                "Authorization": "Bearer abc",
+                "Proxy-Authorization": "Basic abc",
+                "Cookie": "sid=abc",
+                "Set-Cookie": "sid=abc",
+                "WWW-Authenticate": 'Bearer realm="x"',
+                "Proxy-Authenticate": 'Basic realm="x"',
+                "X-Api-Key": "abc",
+                "X-Session-Token": "abc",
+                "X-Client-Secret": "abc",
+                "X-Id": "7",
+            }
+        )
         err = ApiException(status_code=401, message="no", response_headers=headers)
 
         rendered = str(err)
         assert "abc" not in rendered
         assert "realm" not in rendered
-        assert '"X-Id":"7"' in rendered
+        assert '"x-id":"7"' in rendered
         assert rendered.count("***") == 9
         assert err.response_headers is not None
-        assert err.response_headers["Authorization"] == "Bearer abc"
+        assert (err.response_headers or ResponseHeaders({})).get(
+            "Authorization"
+        ) == "Bearer abc"
 
 
 class TestRequestContext:
@@ -824,7 +852,9 @@ class TestRequestContext:
     def test_from_response_records_the_request_method_and_path_without_the_query_string(
         self, status: int, expected: type
     ) -> None:
-        err = ApiException.from_response(status, {}, None, "GET", "/items/7")
+        err = ApiException.from_response(
+            status, ResponseHeaders({}), None, "GET", "/items/7"
+        )
 
         assert type(err) is expected
         assert err.request_method == "GET"
@@ -835,24 +865,35 @@ class TestRequestContext:
         self,
     ) -> None:
         for status in (408, 409, 429, 500, 502, 503, 504, 599):
-            assert ApiException.from_response(status, {}, None).is_retryable, status
+            assert ApiException.from_response(
+                status, ResponseHeaders({}), None
+            ).is_retryable, status
         for status in (400, 401, 403, 404, 422, 501, 302):
-            assert not ApiException.from_response(status, {}, None).is_retryable, status
+            assert not ApiException.from_response(
+                status, ResponseHeaders({}), None
+            ).is_retryable, status
 
     @pytest.mark.bhv("errors202")
     def test_an_error_exposes_the_x_request_id_response_header_as_its_request_id(
         self,
     ) -> None:
         assert (
-            ApiException.from_response(500, {"X-Request-ID": "abc"}, None).request_id
+            ApiException.from_response(
+                500, ResponseHeaders({"X-Request-ID": "abc"}), None
+            ).request_id
             == "abc"
         )
         assert (
-            ApiException.from_response(500, {"x-request-id": "abc"}, None).request_id
+            ApiException.from_response(
+                500, ResponseHeaders({"x-request-id": "abc"}), None
+            ).request_id
             == "abc"
         )
         assert (
-            ApiException.from_response(500, {"other": "abc"}, None).request_id is None
+            ApiException.from_response(
+                500, ResponseHeaders({"other": "abc"}), None
+            ).request_id
+            is None
         )
         assert ApiException(status_code=0, message="no response").request_id is None
 
@@ -875,29 +916,48 @@ class TestRequestContext:
         }
 
         assert (
-            ApiException.from_response(404, {}, "{}", "GET", "/x", factories).message
+            ApiException.from_response(
+                404, ResponseHeaders({}), "{}", "GET", "/x", factories
+            ).message
             == "exact"
         )
         assert (
-            ApiException.from_response(418, {}, "{}", "GET", "/x", factories).message
+            ApiException.from_response(
+                418, ResponseHeaders({}), "{}", "GET", "/x", factories
+            ).message
             == "range"
         )
         assert (
-            ApiException.from_response(502, {}, "{}", "GET", "/x", factories).message
+            ApiException.from_response(
+                502, ResponseHeaders({}), "{}", "GET", "/x", factories
+            ).message
             == "default"
         )
         assert (
-            type(ApiException.from_response(502, {}, "{}", "GET", "/x", {}))
+            type(
+                ApiException.from_response(
+                    502, ResponseHeaders({}), "{}", "GET", "/x", {}
+                )
+            )
             is BadGatewayException
         )
         assert (
-            type(ApiException.from_response(404, {}, "{}", "GET", "/x", None))
+            type(
+                ApiException.from_response(
+                    404, ResponseHeaders({}), "{}", "GET", "/x", None
+                )
+            )
             is NotFoundException
         )
         assert (
             type(
                 ApiException.from_response(
-                    5000, {}, "{}", "GET", "/x", {"5XX": factory("range")}
+                    5000,
+                    ResponseHeaders({}),
+                    "{}",
+                    "GET",
+                    "/x",
+                    {"5XX": factory("range")},
                 )
             )
             is ApiException
@@ -910,10 +970,12 @@ class TestRequestContext:
         from petstore_client.errors import UnexpectedFailureException
 
         err = UnexpectedFailureException.from_error_response(
-            400, {}, "[1, 2", "GET", "/x"
+            400, ResponseHeaders({}), "[1, 2", "GET", "/x"
         )
 
-        assert type(err) is type(ApiException.from_response(400, {}, "[1, 2"))
+        assert type(err) is type(
+            ApiException.from_response(400, ResponseHeaders({}), "[1, 2")
+        )
         assert not isinstance(err, UnexpectedFailureException)
         assert err.response_body == "[1, 2"
         assert err.status_code == 400
@@ -973,7 +1035,7 @@ class TestRequestContext:
 
     @pytest.mark.bhv("errors012")
     def test_from_response_without_a_request_keeps_the_plain_message(self) -> None:
-        err = ApiException.from_response(404, {}, None)
+        err = ApiException.from_response(404, ResponseHeaders({}), None)
 
         assert err.request_method is None
         assert err.request_path is None
@@ -991,7 +1053,9 @@ class TestRequestContext:
     def test_the_rendered_error_message_includes_the_method_and_path_with_path_parameters_substituted(
         self,
     ) -> None:
-        err = ApiException.from_response(404, {}, "missing", "GET", "/items/7")
+        err = ApiException.from_response(
+            404, ResponseHeaders({}), "missing", "GET", "/items/7"
+        )
 
         assert "Request: GET /items/7" in str(err)
 
@@ -999,7 +1063,9 @@ class TestRequestContext:
     def test_from_response_names_the_request_in_the_message_and_the_fields(
         self,
     ) -> None:
-        err = ApiException.from_response(502, {}, "down", "POST", "/items")
+        err = ApiException.from_response(
+            502, ResponseHeaders({}), "down", "POST", "/items"
+        )
 
         assert str(err) == (
             "API returned status code 502\nRequest: POST /items"
@@ -1021,7 +1087,7 @@ class TestRequestContext:
 class TestFromResponseBodyShapes:
     @pytest.mark.bhv("errors010")
     def test_from_response_keeps_a_scalar_json_body_as_the_error_body(self) -> None:
-        err = ApiException.from_response(400, {}, '"just a string"')
+        err = ApiException.from_response(400, ResponseHeaders({}), '"just a string"')
 
         assert type(err) is BadRequestException
         assert err.error_body == "just a string"
@@ -1033,7 +1099,7 @@ class TestFromResponseBodyShapes:
     ) -> None:
         body = '﻿{"a":1}'
 
-        err = ApiException.from_response(400, {}, body)
+        err = ApiException.from_response(400, ResponseHeaders({}), body)
 
         assert type(err) is BadRequestException
         assert err.error_body == {"a": 1}
@@ -1127,8 +1193,12 @@ class TestErrorBehaviours:
     def test_a_typed_view_of_an_error_body_with_a_byte_order_mark_decodes_the_same_as_without_it(
         self,
     ) -> None:
-        plain = ApiException.from_response(400, {}, '{"id": 7, "name": "Dogs"}')
-        marked = ApiException.from_response(400, {}, '﻿{"id": 7, "name": "Dogs"}')
+        plain = ApiException.from_response(
+            400, ResponseHeaders({}), '{"id": 7, "name": "Dogs"}'
+        )
+        marked = ApiException.from_response(
+            400, ResponseHeaders({}), '﻿{"id": 7, "name": "Dogs"}'
+        )
 
         typed = marked.get_typed_error_body(Category)
 
@@ -1141,7 +1211,9 @@ class TestErrorBehaviours:
         self,
     ) -> None:
         depth = 150
-        error = ApiException.from_response(400, {}, "[" * depth + "]" * depth)
+        error = ApiException.from_response(
+            400, ResponseHeaders({}), "[" * depth + "]" * depth
+        )
 
         value: Any = error.error_body
         for _ in range(depth - 1):
@@ -1199,7 +1271,7 @@ class TestErrorBehaviours:
         self,
     ) -> None:
         try:
-            raise ApiException.from_response(404, {}, None)
+            raise ApiException.from_response(404, ResponseHeaders({}), None)
         except OpenAPIException as caught:
             assert isinstance(caught, NotFoundException)
             assert caught.status_code == 404

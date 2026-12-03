@@ -53,26 +53,28 @@ func (h *GetMemoResponseHeaders) XExpiresAt() *models.DateTime {
 }
 
 // NewGetMemoResponseHeadersFrom reads the declared headers from the raw response
-// headers, matching each name without regard to case. A string is kept as
+// headers, matching each name without regard to case. A declared Set-Cookie
+// array takes each line as one item, and every other array is split on commas
+// after each line is read in full. A string is kept as
 // sent, an integer is base 10 with an optional sign, a number is a decimal
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func NewGetMemoResponseHeadersFrom(headers map[string]string) (*GetMemoResponseHeaders, error) {
-	byName := make(map[string]string, len(headers))
-	for name, value := range headers {
-		byName[strings.ToLower(name)] = value
-	}
+func NewGetMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*GetMemoResponseHeaders, error) {
 	result := &GetMemoResponseHeaders{}
-	if raw, ok := byName["x-revision"]; ok {
+	if lines := headers.Values("x-revision"); lines != nil {
+		raw := headers.Get("x-revision")
 		value, err := parseGetMemoResponseHeadersXRevision(raw)
 		if err != nil {
 			return nil, err
 		}
 		result.xRevision = &value
 	}
-	if raw, ok := byName["x-labels"]; ok {
-		parts := strings.Split(raw, ",")
+	if lines := headers.Values("x-labels"); lines != nil {
+		var parts []string
+		for _, line := range lines {
+			parts = append(parts, strings.Split(line, ",")...)
+		}
 		values := make([]string, 0, len(parts))
 		for _, part := range parts {
 			item := strings.TrimSpace(part)
@@ -80,14 +82,16 @@ func NewGetMemoResponseHeadersFrom(headers map[string]string) (*GetMemoResponseH
 		}
 		result.xLabels = values
 	}
-	if raw, ok := byName["x-archived"]; ok {
+	if lines := headers.Values("x-archived"); lines != nil {
+		raw := headers.Get("x-archived")
 		value, err := parseGetMemoResponseHeadersXArchived(raw)
 		if err != nil {
 			return nil, err
 		}
 		result.xArchived = &value
 	}
-	if raw, ok := byName["x-expires-at"]; ok {
+	if lines := headers.Values("x-expires-at"); lines != nil {
+		raw := headers.Get("x-expires-at")
 		value, err := parseGetMemoResponseHeadersXExpiresAt(raw)
 		if err != nil {
 			return nil, err

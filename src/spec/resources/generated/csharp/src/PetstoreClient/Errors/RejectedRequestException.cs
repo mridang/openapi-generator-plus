@@ -48,7 +48,7 @@ public class RejectedRequestException : ClientException
     public RejectedRequestException(
         int statusCode,
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         RejectedRequest? errorBody = null
     )
@@ -74,7 +74,7 @@ public class RejectedRequestException : ClientException
         string requestMethod,
         string requestPath,
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody
     )
     {

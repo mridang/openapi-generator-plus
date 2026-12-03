@@ -10,7 +10,7 @@
 
 package com.example.petstore.errors;
 
-import java.util.Map;
+import com.example.petstore.ApiHttpResponse;
 import javax.annotation.Nullable;
 
 /** Exception for HTTP 403 Forbidden. */
@@ -41,7 +41,7 @@ public class ForbiddenException extends ClientException {
    */
   public ForbiddenException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody) {
     super(403, message, responseHeaders, responseBody, errorBody);
@@ -58,7 +58,7 @@ public class ForbiddenException extends ClientException {
    */
   public ForbiddenException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause) {
@@ -78,7 +78,7 @@ public class ForbiddenException extends ClientException {
    */
   public ForbiddenException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause,

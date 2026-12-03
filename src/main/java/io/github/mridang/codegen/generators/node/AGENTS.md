@@ -164,7 +164,7 @@ Where: `models/model.mustache`, `BetterNodeCodegen.getTypeDeclaration`.
 Test: `test/composed-schema.test.mustache`.
 
 ### Response headers on failure carry the real map (D13, D92)
-Rule: an `ApiError` for a response that arrived but was unusable carries the lower-cased header record, never `null`; the default of `responseHeaders` is `null` in the error leaves. When fetch has already decoded a Content-Encoding, `Content-Encoding` and `Content-Length` are removed from the returned headers.
+Rule: an `ApiError` for a response that arrived but was unusable carries its `ResponseHeaders` (lower-cased names, every Set-Cookie line kept), never `null`; the default of `responseHeaders` is `null` in the error leaves. When fetch has already decoded a Content-Encoding, `Content-Encoding` and `Content-Length` are removed from the returned headers.
 Why: `null` means "no HTTP response arrived", an empty map means "no headers".
 Where: `abstract_api_client.mustache`, `errors/client-error.mustache` and the leaf errors.
 Test: `test/api-error.test.mustache`.

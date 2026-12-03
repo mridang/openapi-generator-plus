@@ -599,8 +599,8 @@ class PetApiTest {
         fun aStreamExposesTheStatusAndTheLowerCasedResponseHeaders() {
             runBlocking { api.getPetAvatar(1L) }.use { stream ->
                 assertEquals(200, stream.statusCode)
-                assertTrue(stream.headers.containsKey("content-type"))
-                assertTrue(stream.headers.keys.all { it == it.lowercase() })
+                assertTrue(stream.headers.names().contains("content-type"))
+                assertTrue(stream.headers.names().all { it == it.lowercase() })
             }
             val result = runBlocking { api.getPetAvatarWithHttpInfo(1L) }
             result.data!!.use { stream ->

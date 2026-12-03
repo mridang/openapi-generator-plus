@@ -1,7 +1,7 @@
 package com.example.petstore.api.options;
 
+import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.errors.SerializationException;
-import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -9,8 +9,8 @@ import javax.annotation.Nullable;
 /**
  * The response headers the headMemo operation declares, read in their declared types.
  *
- * <p>Build it from the headers of a raw response with {@link #from(Map)}. A header the response
- * does not carry is {@code null}.
+ * <p>Build it from the headers of a raw response with {@link
+ * #from(ApiHttpResponse.ResponseHeaders)}. A header the response does not carry is {@code null}.
  */
 public final class HeadMemoResponseHeaders {
 
@@ -20,19 +20,19 @@ public final class HeadMemoResponseHeaders {
   /** The {@code X-Revision} header. */
   @Nullable private final Integer xRevision;
 
-  private HeadMemoResponseHeaders(Map<String, String> headers) {
+  private HeadMemoResponseHeaders(ApiHttpResponse.ResponseHeaders headers) {
     this.xRevision = read(headers, "X-Revision", HeadMemoResponseHeaders::parseInteger);
   }
 
   /**
    * Reads the declared headers from the headers of a raw response, matching the names without
-   * regard to case.
+   * regard to case. A {@code Set-Cookie} row takes every line; every other row takes the value.
    *
    * @param headers the response headers, as {@code ApiResult.headers()} returns them
    * @return the typed headers; a header the response does not carry is {@code null}
    * @throws SerializationException if a header value does not parse as its declared type
    */
-  public static HeadMemoResponseHeaders from(Map<String, String> headers) {
+  public static HeadMemoResponseHeaders from(ApiHttpResponse.ResponseHeaders headers) {
     return new HeadMemoResponseHeaders(headers);
   }
 
@@ -50,19 +50,9 @@ public final class HeadMemoResponseHeaders {
   }
 
   @Nullable
-  private static String find(Map<String, String> headers, String name) {
-    for (Map.Entry<String, String> header : headers.entrySet()) {
-      if (header.getKey().equalsIgnoreCase(name)) {
-        return header.getValue();
-      }
-    }
-    return null;
-  }
-
-  @Nullable
   private static <T> T read(
-      Map<String, String> headers, String name, BiFunction<String, String, T> parser) {
-    String value = find(headers, name);
+      ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
+    String value = headers.firstValue(name).orElse(null);
     return value == null ? null : parser.apply(name, value);
   }
 

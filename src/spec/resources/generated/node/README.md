@@ -79,7 +79,7 @@ constructs every API group.
 ### Raw responses
 
 Every operation has a `...WithHttpInfo` variant returning an `ApiResult<T>` with
-`statusCode`, `data`, `rawBody` and the lower-cased `headers` (a frozen copy). It
+`statusCode`, `data`, `rawBody` and the lower-cased `headers` (a read-only `ResponseHeaders`). It
 is the way to read a response header. An operation whose success response
 declares headers also has a `<Operation>ResponseHeaders` type;
 `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared types.
@@ -566,9 +566,7 @@ so a server that adds a value is noticed instead of silently mishandled.
 
 ### Repeated response headers
 
-`ApiResult.headers` is a map of lower-cased names to one string each. A header the server
-repeats (`Set-Cookie`, `Link`, `Vary`) is joined into one value with `", "`; the SDK does not keep
-a list of the separate values.
+`ApiResult.headers` is a `ResponseHeaders` keyed by lower-cased name. Every line of a header the server repeats (`Link`, `Set-Cookie`) is kept as its own value, in the order received, and nothing is joined. `get(name)` returns the first value, or `undefined` when the response carried none. `getAll(name)` returns every value as a new array, empty when the response carried none. Names match without regard to case, and `names()` lists the headers the response carried. A `Set-Cookie` whose `Expires` contains a comma comes back intact through `getAll`.
 
 ### Configuration and TransportOptions are separate
 

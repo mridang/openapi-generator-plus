@@ -356,11 +356,13 @@ public class BaseApiTest
                 return new ApiHttpResponse(
                     status,
                     "{}",
-                    new Dictionary<string, string>
-                    {
-                        { "Content-Type", "application/json" },
-                        { "X-Reply", "yes" },
-                    }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string>
+                        {
+                            { "Content-Type", "application/json" },
+                            { "X-Reply", "yes" },
+                        }
+                    )
                 );
             }
         }
@@ -410,7 +412,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     status,
                     body,
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -517,7 +521,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     responseBody,
-                    new Dictionary<string, string> { { "Content-Type", responseType } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", responseType } }
+                    )
                 )
             );
         }
@@ -750,9 +756,15 @@ public class BaseApiTest
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(200, outcome.StatusCode);
-        Assert.Equal("yes", outcome.Headers!["x-reply"]);
-        Assert.Equal("application/json", outcome.Headers["content-type"]);
-        Assert.DoesNotContain("X-Reply", outcome.Headers.Keys);
+        Assert.Equal(
+            "yes",
+            (outcome.Headers!.GetValues("x-reply") is [var first1, ..] ? first1 : null)!
+        );
+        Assert.Equal(
+            "application/json",
+            (outcome.Headers.GetValues("content-type") is [var first2, ..] ? first2 : null)!
+        );
+        Assert.DoesNotContain("X-Reply", outcome.Headers.Names);
         Assert.Null(outcome.Error);
         Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
     }
@@ -781,7 +793,10 @@ public class BaseApiTest
 
         CallOutcome outcome = Assert.Single(hook.Outcomes);
         Assert.Equal(404, outcome.StatusCode);
-        Assert.Equal("yes", outcome.Headers!["x-reply"]);
+        Assert.Equal(
+            "yes",
+            (outcome.Headers!.GetValues("x-reply") is [var first3, ..] ? first3 : null)!
+        );
         Assert.Same(thrown, outcome.Error);
         Assert.Equal(TimeSpan.FromMilliseconds(250), outcome.Duration);
     }
@@ -1560,7 +1575,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     payload,
-                    new Dictionary<string, string> { { "Content-Type", contentType } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", contentType } }
+                    )
                 )
             );
         }
@@ -1660,7 +1677,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     "{}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -1723,7 +1742,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     "hello",
-                    new Dictionary<string, string> { { "Content-Type", "text/plain" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "text/plain" } }
+                    )
                 )
             );
         }
@@ -1742,10 +1763,12 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     "{\"title\":\"Not Found\"}",
-                    new Dictionary<string, string>
-                    {
-                        { "Content-Type", "application/problem+json" },
-                    }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string>
+                        {
+                            { "Content-Type", "application/problem+json" },
+                        }
+                    )
                 )
             );
         }
@@ -1791,7 +1814,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     "{}",
-                    new Dictionary<string, string> { { "content-type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "content-type", "application/json" } }
+                    )
                 )
             );
         }
@@ -1815,7 +1840,9 @@ public class BaseApiTest
             return Task.FromResult(
                 new ApiStreamResponse(
                     statuses[index],
-                    new Dictionary<string, string> { { "content-type", contentType } },
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "content-type", contentType } }
+                    ),
                     opening
                 )
             );
@@ -1851,7 +1878,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     "{}",
-                    new Dictionary<string, string> { { "content-type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "content-type", "application/json" } }
+                    )
                 )
             );
         }
@@ -2066,13 +2095,15 @@ public class BaseApiTest
             if (text.Length == 0)
             {
                 return Task.FromResult(
-                    new ApiStreamResponse(204, new Dictionary<string, string>(), new MemoryStream())
+                    new ApiStreamResponse(204, ResponseHeaders.Empty, new MemoryStream())
                 );
             }
             return Task.FromResult(
                 new ApiStreamResponse(
                     200,
-                    new Dictionary<string, string> { { "content-type", "text/event-stream" } },
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "content-type", "text/event-stream" } }
+                    ),
                     new MemoryStream(Encoding.UTF8.GetBytes(text))
                 )
             );
@@ -2092,6 +2123,9 @@ public class BaseApiTest
 
         public Dictionary<string, string> GetCookieParams() => [];
     }
+
+    private static string? HeaderOf(ResponseHeaders headers, string name) =>
+        headers.GetValues(name) is [var first, ..] ? first : null;
 
     private static string? HeaderOf(IReadOnlyDictionary<string, string> headers, string name)
     {
@@ -2259,7 +2293,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     status,
                     "{}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -2351,7 +2387,9 @@ public class BaseApiTest
                 new ApiHttpResponse(
                     200,
                     Body,
-                    new Dictionary<string, string> { { "Content-Type", ContentType } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", ContentType } }
+                    )
                 )
             );
         }
@@ -2688,7 +2726,7 @@ public class BaseApiTest
     {
         var ex = new BadRequestException(
             "boom",
-            new Dictionary<string, string>(),
+            ResponseHeaders.From(new Dictionary<string, string>()),
             "{\"id\":42,\"name\":\"Dogs\"}",
             null
         );
@@ -2702,7 +2740,12 @@ public class BaseApiTest
     [Trait("bhv", "errors015")]
     public void TheTypedErrorBodyAccessorReturnsNullWithoutAResponseBody()
     {
-        var ex = new BadRequestException("boom", new Dictionary<string, string>(), "", null);
+        var ex = new BadRequestException(
+            "boom",
+            ResponseHeaders.From(new Dictionary<string, string>()),
+            "",
+            null
+        );
         Assert.Null(ex.GetTypedErrorBody<PetstoreClient.Models.Category>());
     }
 
@@ -2921,8 +2964,8 @@ public class BaseApiTest
             "application/json"
         );
 
-        IReadOnlyDictionary<string, string> headers = result.Headers;
-        Assert.Equal("application/json", headers["Content-Type"]);
+        ResponseHeaders headers = result.Headers;
+        Assert.Equal("application/json", headers.GetValues("Content-Type")[0]);
     }
 
     [Fact(DisplayName = "collapses double slash when base url has trailing slash")]
@@ -3272,7 +3315,9 @@ public class BaseApiTest
                 responseHeaders["WWW-Authenticate"] =
                     "Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\"";
             }
-            return Task.FromResult(new ApiHttpResponse(status, "{}", responseHeaders));
+            return Task.FromResult(
+                new ApiHttpResponse(status, "{}", ResponseHeaders.From(responseHeaders))
+            );
         }
     }
 
@@ -4229,7 +4274,10 @@ public class BaseApiTest
         );
 
         Assert.Equal(200, ex.StatusCode);
-        Assert.Equal("application/json", ex.ResponseHeaders!["Content-Type"]);
+        Assert.Equal(
+            "application/json",
+            (ex.ResponseHeaders!.GetValues("Content-Type") is [var first4, ..] ? first4 : null)!
+        );
         Assert.Equal("[1, 2", ex.ResponseBody);
         Assert.Equal("GET", ex.RequestMethod);
         Assert.Equal("/items/7", ex.RequestPath);
@@ -4566,7 +4614,7 @@ public class BaseApiTest
         );
 
         Assert.NotNull(ex.ResponseHeaders);
-        Assert.Contains("content-type", ex.ResponseHeaders!.Keys);
+        Assert.Contains("content-type", ex.ResponseHeaders!.Names);
     }
 
     [Theory(

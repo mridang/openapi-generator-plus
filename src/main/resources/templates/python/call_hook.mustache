@@ -2,8 +2,9 @@
 
 from dataclasses import dataclass
 from datetime import timedelta
-from types import MappingProxyType
-from typing import Dict, List, Mapping, Optional, Protocol, runtime_checkable
+from typing import Dict, List, Optional, Protocol, runtime_checkable
+
+from {{packageName}}.api_http_response import ResponseHeaders
 
 from .clock import Clock
 
@@ -34,24 +35,16 @@ class CallOutcome:
     """How a call ended, handed to :meth:`CallObserver.finish`.
 
     ``status_code`` is ``0`` and ``headers`` is ``None`` when no response
-    arrived. ``headers`` is otherwise the read-only map of the response headers
-    with lower-cased names. ``error`` is the very error the caller receives, or
-    ``None`` when the call succeeded. ``duration`` is the time from the start of
-    the call to its end, on the client's clock, and is set on every outcome.
+    arrived. ``headers`` is otherwise the :class:`ResponseHeaders` of the
+    response. ``error`` is the very error the caller receives, or ``None`` when
+    the call succeeded. ``duration`` is the time from the start of the call to
+    its end, on the client's clock, and is set on every outcome.
     """
 
     status_code: int
-    headers: Optional[Mapping[str, str]]
+    headers: Optional[ResponseHeaders]
     error: Optional[BaseException]
     duration: timedelta
-
-    def __post_init__(self) -> None:
-        if self.headers is not None and not isinstance(self.headers, MappingProxyType):
-            object.__setattr__(
-                self,
-                'headers',
-                MappingProxyType({name.lower(): value for name, value in self.headers.items()}),
-            )
 
 
 @runtime_checkable

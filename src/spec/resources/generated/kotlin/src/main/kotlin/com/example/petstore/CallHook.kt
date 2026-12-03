@@ -85,7 +85,7 @@ data class CallInfo(
  * How a call ended.
  *
  * @property statusCode the HTTP status code, or 0 when no response arrived
- * @property headers the lower-cased read-only response headers, or `null` when no response arrived
+ * @property headers the read-only response headers (see [ResponseHeaders]), or `null` when no response arrived
  * @property error the very error the caller receives, or `null` on success
  * @property duration the time from the clock reading taken right after [CallHook.start] returns to
  *   the reading taken before [CallObserver.finish] runs, on the client's clock; the time the hook
@@ -93,7 +93,7 @@ data class CallInfo(
  */
 data class CallOutcome(
     val statusCode: Int,
-    val headers: Map<String, String>?,
+    val headers: ResponseHeaders?,
     val error: Throwable?,
     val duration: java.time.Duration,
 )
@@ -154,15 +154,15 @@ internal class CallTracker(
     /** Finishes with the response that arrived and no error. */
     fun finishOk(
         statusCode: Int,
-        headers: Map<String, String>,
+        headers: ResponseHeaders,
     ) {
-        finish(statusCode, lowerCased(headers), null)
+        finish(statusCode, headers, null)
     }
 
     /** Finishes with [error], taking the status and headers from it when a response arrived. */
     fun finishError(error: Throwable) {
         val status: Int
-        val headers: Map<String, String>?
+        val headers: ResponseHeaders?
         when (error) {
             is ApiException -> {
                 status = error.statusCode
@@ -178,7 +178,7 @@ internal class CallTracker(
             }
         }
         if (status > 0) {
-            finish(status, headers?.let { lowerCased(it) }, error)
+            finish(status, headers, error)
         } else {
             finish(0, null, error)
         }
@@ -186,7 +186,7 @@ internal class CallTracker(
 
     private fun finish(
         statusCode: Int,
-        headers: Map<String, String>?,
+        headers: ResponseHeaders?,
         error: Throwable?,
     ) {
         val active = observer ?: return
@@ -197,13 +197,5 @@ internal class CallTracker(
         } catch (_: Exception) {
             // An error thrown by finish never replaces the result or the error of the call.
         }
-    }
-
-    private fun lowerCased(headers: Map<String, String>): Map<String, String> {
-        val copy = LinkedHashMap<String, String>()
-        for ((name, value) in headers) {
-            copy[name.lowercase()] = value
-        }
-        return java.util.Collections.unmodifiableMap(copy)
     }
 }

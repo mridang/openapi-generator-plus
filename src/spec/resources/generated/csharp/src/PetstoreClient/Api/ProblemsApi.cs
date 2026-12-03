@@ -94,7 +94,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetFallback but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -206,7 +206,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetMember but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -318,7 +318,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetProject but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -430,7 +430,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetRange but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -542,7 +542,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetUpstream but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -655,7 +655,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for TakeLock but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }

@@ -85,14 +85,14 @@ const petstore/pkg/otelhook.ScopeName untyped string = "petstore"
 const petstore/pkg/otelhook.ScopeVersion untyped string = "1.0.0"
 embeds petstore/pkg/errors.OpenAPIError error
 field petstore/pkg.ApiHttpResponse.Body string
-field petstore/pkg.ApiHttpResponse.Headers map[string]string
+field petstore/pkg.ApiHttpResponse.Headers petstore/pkg.ResponseHeaders
 field petstore/pkg.ApiHttpResponse.StatusCode int
 field petstore/pkg.ApiResult.Data *T
-field petstore/pkg.ApiResult.Headers map[string]string
+field petstore/pkg.ApiResult.Headers petstore/pkg.ResponseHeaders
 field petstore/pkg.ApiResult.RawBody string
 field petstore/pkg.ApiResult.StatusCode int
 field petstore/pkg.ApiStreamResponse.Body io.ReadCloser
-field petstore/pkg.ApiStreamResponse.Headers map[string]string
+field petstore/pkg.ApiStreamResponse.Headers petstore/pkg.ResponseHeaders
 field petstore/pkg.ApiStreamResponse.StatusCode int
 field petstore/pkg.CallInfo.Clock petstore/pkg.Clock
 field petstore/pkg.CallInfo.Method string
@@ -102,7 +102,7 @@ field petstore/pkg.CallInfo.URL string
 field petstore/pkg.CallInfo.URLTemplate string
 field petstore/pkg.CallOutcome.Duration time.Duration
 field petstore/pkg.CallOutcome.Error error
-field petstore/pkg.CallOutcome.Headers map[string]string
+field petstore/pkg.CallOutcome.Headers petstore/pkg.ResponseHeaders
 field petstore/pkg.CallOutcome.StatusCode int
 field petstore/pkg.Client.Adoptions petstore/pkg.AdoptionsApiInterface
 field petstore/pkg.Client.Pet petstore/pkg.PetApiInterface
@@ -146,7 +146,7 @@ field petstore/pkg.ServerSentEvent.Raw string
 field petstore/pkg.ServerSentEvent.Retry *int64
 field petstore/pkg/auth.AdminBasicAuthenticator.BasicAuthenticator *petstore/pkg/auth.BasicAuthenticator embedded
 field petstore/pkg/auth.ApiHttpResponse.Body string
-field petstore/pkg/auth.ApiHttpResponse.Headers map[string]string
+field petstore/pkg/auth.ApiHttpResponse.Headers petstore/pkg/errors.ResponseHeaders
 field petstore/pkg/auth.ApiHttpResponse.StatusCode int
 field petstore/pkg/auth.ApiKeyAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth.ApiKeyHeaderAuthenticator.ApiKeyAuthenticator *petstore/pkg/auth.ApiKeyAuthenticator embedded
@@ -592,9 +592,9 @@ func petstore/pkg.FormatTimeOfDay(time.Time) string
 func petstore/pkg.InjectTraceContext(context.Context, map[string]string)
 func petstore/pkg.MarshalDurationProtoJSON(time.Duration) string
 func petstore/pkg.NewAdoptionsApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.AdoptionsApi
-func petstore/pkg.NewApiResult[T any](int, *T, string, map[string]string) *petstore/pkg.ApiResult[T]
-func petstore/pkg.NewApiStreamResponse(int, map[string]string, io.ReadCloser) *petstore/pkg.ApiStreamResponse
-func petstore/pkg.NewByteStream(int, map[string]string, io.ReadCloser) *petstore/pkg.ByteStream
+func petstore/pkg.NewApiResult[T any](int, *T, string, petstore/pkg.ResponseHeaders) *petstore/pkg.ApiResult[T]
+func petstore/pkg.NewApiStreamResponse(int, petstore/pkg.ResponseHeaders, io.ReadCloser) *petstore/pkg.ApiStreamResponse
+func petstore/pkg.NewByteStream(int, petstore/pkg.ResponseHeaders, io.ReadCloser) *petstore/pkg.ByteStream
 func petstore/pkg.NewClient(petstore/pkg.Authenticator, *petstore/pkg.TransportOptions, ...petstore/pkg.ClientOption) *petstore/pkg.Client
 func petstore/pkg.NewClientWithAuthenticator(petstore/pkg.Authenticator, *petstore/pkg.TransportOptions, ...petstore/pkg.ClientOption) *petstore/pkg.Client
 func petstore/pkg.NewClientWithCredentials(string, petstore/pkg.Credentials, *petstore/pkg.TransportOptions, ...petstore/pkg.ClientOption) (*petstore/pkg.Client, error)
@@ -659,24 +659,25 @@ func petstore/pkg/auth/oauth.NewOAuth2TokenManager() *petstore/pkg/auth/oauth.OA
 func petstore/pkg/auth/oauth.NewOpenIdConnectAuthenticator(string, string, string, string, string, []string) *petstore/pkg/auth/oauth.OpenIdConnectAuthenticator
 func petstore/pkg/auth/oauth.NewSsoAuthAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.SsoAuthAuthenticator, error)
 func petstore/pkg/auth/oauth.NewUserAuthAuthorizationCodeAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator, error)
-func petstore/pkg/errors.FromResponse(int, map[string]string, string) error
-func petstore/pkg/errors.FromResponseWith(string, string, int, map[string]string, string, map[string]petstore/pkg/errors.ErrorFactory) error
+func petstore/pkg/errors.FromResponse(int, petstore/pkg/errors.ResponseHeaders, string) error
+func petstore/pkg/errors.FromResponseWith(string, string, int, petstore/pkg/errors.ResponseHeaders, string, map[string]petstore/pkg/errors.ErrorFactory) error
 func petstore/pkg/errors.IsRetryableStatus(int) bool
-func petstore/pkg/errors.NewApiError(int, string, string, map[string]string, any, error) *petstore/pkg/errors.ApiError
-func petstore/pkg/errors.NewMemberNotFoundErrorFromResponse(string, string, int, map[string]string, string) error
+func petstore/pkg/errors.NewApiError(int, string, string, petstore/pkg/errors.ResponseHeaders, any, error) *petstore/pkg/errors.ApiError
+func petstore/pkg/errors.NewMemberNotFoundErrorFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.NewNetworkError(string, error) *petstore/pkg/errors.NetworkError
 func petstore/pkg/errors.NewNetworkTimeoutError(string, error) *petstore/pkg/errors.NetworkTimeoutError
 func petstore/pkg/errors.NewOAuth2ServerError(int, string, string, string, string) *petstore/pkg/errors.OAuth2ServerError
 func petstore/pkg/errors.NewOAuth2TokenError(string) *petstore/pkg/errors.OAuth2TokenError
 func petstore/pkg/errors.NewPaginationError(string, string) *petstore/pkg/errors.PaginationError
-func petstore/pkg/errors.NewProjectNotFoundErrorFromResponse(string, string, int, map[string]string, string) error
-func petstore/pkg/errors.NewRejectedRequestErrorFromResponse(string, string, int, map[string]string, string) error
-func petstore/pkg/errors.NewResponseTooLargeError(int, map[string]string, int64) *petstore/pkg/errors.ResponseTooLargeError
+func petstore/pkg/errors.NewProjectNotFoundErrorFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
+func petstore/pkg/errors.NewRejectedRequestErrorFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
+func petstore/pkg/errors.NewResponseHeaders(map[string][]string) petstore/pkg/errors.ResponseHeaders
+func petstore/pkg/errors.NewResponseTooLargeError(int, petstore/pkg/errors.ResponseHeaders, int64) *petstore/pkg/errors.ResponseTooLargeError
 func petstore/pkg/errors.NewSerializationError(string, error) *petstore/pkg/errors.SerializationError
-func petstore/pkg/errors.NewStateConflictErrorFromResponse(string, string, int, map[string]string, string) error
+func petstore/pkg/errors.NewStateConflictErrorFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.NewStreamError(string, error) *petstore/pkg/errors.StreamError
-func petstore/pkg/errors.NewUnexpectedFailureErrorFromResponse(string, string, int, map[string]string, string) error
-func petstore/pkg/errors.NewUpstreamFailureErrorFromResponse(string, string, int, map[string]string, string) error
+func petstore/pkg/errors.NewUnexpectedFailureErrorFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
+func petstore/pkg/errors.NewUpstreamFailureErrorFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/models.AllAdoptionClassEnumValues() []petstore/pkg/models.AdoptionClassEnum
 func petstore/pkg/models.AllAdoptionStatusEnumValues() []petstore/pkg/models.AdoptionStatusEnum
 func petstore/pkg/models.AllAvailabilityValues() []petstore/pkg/models.Availability
@@ -806,11 +807,11 @@ func petstore/pkg/models.NewUpstreamFailure() *petstore/pkg/models.UpstreamFailu
 func petstore/pkg/models.NewVehicle(any) petstore/pkg/models.Vehicle
 func petstore/pkg/models.NewWetFood(int32) *petstore/pkg/models.WetFood
 func petstore/pkg/models.NewWetFoodPetFood(petstore/pkg/models.WetFood) petstore/pkg/models.PetFood
-func petstore/pkg/options.NewGetMemoResponseHeadersFrom(map[string]string) (*petstore/pkg/options.GetMemoResponseHeaders, error)
-func petstore/pkg/options.NewHeadMemoResponseHeadersFrom(map[string]string) (*petstore/pkg/options.HeadMemoResponseHeaders, error)
-func petstore/pkg/options.NewListPetFeedResponseHeadersFrom(map[string]string) (*petstore/pkg/options.ListPetFeedResponseHeaders, error)
-func petstore/pkg/options.NewOptionsMemoResponseHeadersFrom(map[string]string) (*petstore/pkg/options.OptionsMemoResponseHeaders, error)
-func petstore/pkg/options.NewPatchMemoResponseHeadersFrom(map[string]string) (*petstore/pkg/options.PatchMemoResponseHeaders, error)
+func petstore/pkg/options.NewGetMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.GetMemoResponseHeaders, error)
+func petstore/pkg/options.NewHeadMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.HeadMemoResponseHeaders, error)
+func petstore/pkg/options.NewListPetFeedResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.ListPetFeedResponseHeaders, error)
+func petstore/pkg/options.NewOptionsMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.OptionsMemoResponseHeaders, error)
+func petstore/pkg/options.NewPatchMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.PatchMemoResponseHeaders, error)
 func petstore/pkg/otelhook.New(...petstore/pkg/otelhook.Option) *petstore/pkg/otelhook.Hook
 func petstore/pkg/otelhook.WithMeterProvider(go.opentelemetry.io/otel/metric.MeterProvider) petstore/pkg/otelhook.Option
 func petstore/pkg/otelhook.WithPropagator(go.opentelemetry.io/otel/propagation.TextMapPropagator) petstore/pkg/otelhook.Option
@@ -824,7 +825,7 @@ method (*petstore/pkg.AdoptionsApi).UploadAdoptionContractWithHTTPInfo(context.C
 method (*petstore/pkg.ApiStreamResponse).ReadBounded(int64) *petstore/pkg.ApiHttpResponse
 method (*petstore/pkg.ByteStream).Close() error
 method (*petstore/pkg.ByteStream).GoString() string
-method (*petstore/pkg.ByteStream).Headers() map[string]string
+method (*petstore/pkg.ByteStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.ByteStream).Read([]byte) (int, error)
 method (*petstore/pkg.ByteStream).ReadAll() ([]byte, error)
 method (*petstore/pkg.ByteStream).StatusCode() int
@@ -852,7 +853,7 @@ method (*petstore/pkg.DefaultApiClient).SendStreaming(string, string, map[string
 method (*petstore/pkg.JsonLinesStream).All() iter.Seq2[T, error]
 method (*petstore/pkg.JsonLinesStream).Close() error
 method (*petstore/pkg.JsonLinesStream).GoString() string
-method (*petstore/pkg.JsonLinesStream).Headers() map[string]string
+method (*petstore/pkg.JsonLinesStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.JsonLinesStream).StatusCode() int
 method (*petstore/pkg.JsonLinesStream).String() string
 method (*petstore/pkg.Paginator).Items() iter.Seq2[T, error]
@@ -961,7 +962,7 @@ method (*petstore/pkg.ServerConfiguration).Variables() map[string]petstore/pkg.S
 method (*petstore/pkg.SseStream).All() iter.Seq2[petstore/pkg.ServerSentEvent[T], error]
 method (*petstore/pkg.SseStream).Close() error
 method (*petstore/pkg.SseStream).GoString() string
-method (*petstore/pkg.SseStream).Headers() map[string]string
+method (*petstore/pkg.SseStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.SseStream).StatusCode() int
 method (*petstore/pkg.SseStream).String() string
 method (*petstore/pkg.StoreApi).CreateAccount(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Account, error)
@@ -1153,7 +1154,7 @@ method (*petstore/pkg/errors.ApiError).RequestID() string
 method (*petstore/pkg/errors.ApiError).RequestMethod() string
 method (*petstore/pkg/errors.ApiError).RequestPath() string
 method (*petstore/pkg/errors.ApiError).ResponseBody() string
-method (*petstore/pkg/errors.ApiError).ResponseHeaders() map[string]string
+method (*petstore/pkg/errors.ApiError).ResponseHeaders() petstore/pkg/errors.ResponseHeaders
 method (*petstore/pkg/errors.ApiError).StatusCode() int
 method (*petstore/pkg/errors.ApiError).Unwrap() error
 method (*petstore/pkg/errors.ClientError).As(any) bool
@@ -1178,14 +1179,14 @@ method (*petstore/pkg/errors.RejectedRequestError).Unwrap() error
 method (*petstore/pkg/errors.ResponseTooLargeError).As(any) bool
 method (*petstore/pkg/errors.ResponseTooLargeError).IsRetryable() bool
 method (*petstore/pkg/errors.ResponseTooLargeError).Limit() int64
-method (*petstore/pkg/errors.SerializationError).AttachResponse(int, map[string]string, string, string, string)
+method (*petstore/pkg/errors.SerializationError).AttachResponse(int, petstore/pkg/errors.ResponseHeaders, string, string, string)
 method (*petstore/pkg/errors.SerializationError).Cause() error
 method (*petstore/pkg/errors.SerializationError).Error() string
 method (*petstore/pkg/errors.SerializationError).Message() string
 method (*petstore/pkg/errors.SerializationError).RequestMethod() string
 method (*petstore/pkg/errors.SerializationError).RequestPath() string
 method (*petstore/pkg/errors.SerializationError).ResponseBody() string
-method (*petstore/pkg/errors.SerializationError).ResponseHeaders() map[string]string
+method (*petstore/pkg/errors.SerializationError).ResponseHeaders() petstore/pkg/errors.ResponseHeaders
 method (*petstore/pkg/errors.SerializationError).StatusCode() int
 method (*petstore/pkg/errors.SerializationError).Unwrap() error
 method (*petstore/pkg/errors.ServerError).As(any) bool
@@ -1473,6 +1474,9 @@ method (petstore/pkg/auth/oauth.SsoAuthAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.SsoAuthAuthenticator).String() string
 method (petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator).String() string
+method (petstore/pkg/errors.ResponseHeaders).Get(string) string
+method (petstore/pkg/errors.ResponseHeaders).Names() []string
+method (petstore/pkg/errors.ResponseHeaders).Values(string) []string
 method (petstore/pkg/models.Account).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Account).String() string
 method (petstore/pkg/models.Account).WithId(int64) petstore/pkg/models.Account
@@ -2508,6 +2512,7 @@ type petstore/pkg.RejectedRequestError = petstore/pkg/errors.RejectedRequestErro
 type petstore/pkg.RequestOption func(*petstore/pkg.callSettings)
 type petstore/pkg.RequestOptions struct
 type petstore/pkg.RequestTimeoutError = petstore/pkg/errors.RequestTimeoutError
+type petstore/pkg.ResponseHeaders = petstore/pkg/errors.ResponseHeaders
 type petstore/pkg.ResponseTooLargeError = petstore/pkg/errors.ResponseTooLargeError
 type petstore/pkg.SerializationError = petstore/pkg/errors.SerializationError
 type petstore/pkg.ServerConfiguration struct
@@ -2577,7 +2582,7 @@ type petstore/pkg/errors.BadGatewayError struct
 type petstore/pkg/errors.BadRequestError struct
 type petstore/pkg/errors.ClientError struct
 type petstore/pkg/errors.ConflictError struct
-type petstore/pkg/errors.ErrorFactory func(method string, path string, statusCode int, headers map[string]string, body string) error
+type petstore/pkg/errors.ErrorFactory func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 type petstore/pkg/errors.ForbiddenError struct
 type petstore/pkg/errors.GatewayTimeoutError struct
 type petstore/pkg/errors.GoneError struct
@@ -2599,6 +2604,7 @@ type petstore/pkg/errors.PaymentRequiredError struct
 type petstore/pkg/errors.ProjectNotFoundError struct
 type petstore/pkg/errors.RejectedRequestError struct
 type petstore/pkg/errors.RequestTimeoutError struct
+type petstore/pkg/errors.ResponseHeaders struct
 type petstore/pkg/errors.ResponseTooLargeError struct
 type petstore/pkg/errors.SerializationError struct
 type petstore/pkg/errors.ServerError struct
@@ -2787,14 +2793,15 @@ var petstore/pkg.ErrMissingRequiredParameter error
 var petstore/pkg.ErrStreamingUnsupported error
 var petstore/pkg.ErrTransportConflict error
 var petstore/pkg.ErrUnknownServer error
-var petstore/pkg.FromResponse func(statusCode int, headers map[string]string, body string) error
-var petstore/pkg.FromResponseWith func(method string, path string, statusCode int, headers map[string]string, body string, factories map[string]petstore/pkg/errors.ErrorFactory) error
-var petstore/pkg.NewMemberNotFoundErrorFromResponse func(method string, path string, statusCode int, headers map[string]string, body string) error
-var petstore/pkg.NewProjectNotFoundErrorFromResponse func(method string, path string, statusCode int, headers map[string]string, body string) error
-var petstore/pkg.NewRejectedRequestErrorFromResponse func(method string, path string, statusCode int, headers map[string]string, body string) error
-var petstore/pkg.NewStateConflictErrorFromResponse func(method string, path string, statusCode int, headers map[string]string, body string) error
-var petstore/pkg.NewUnexpectedFailureErrorFromResponse func(method string, path string, statusCode int, headers map[string]string, body string) error
-var petstore/pkg.NewUpstreamFailureErrorFromResponse func(method string, path string, statusCode int, headers map[string]string, body string) error
+var petstore/pkg.FromResponse func(statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
+var petstore/pkg.FromResponseWith func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string, factories map[string]petstore/pkg/errors.ErrorFactory) error
+var petstore/pkg.NewMemberNotFoundErrorFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
+var petstore/pkg.NewProjectNotFoundErrorFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
+var petstore/pkg.NewRejectedRequestErrorFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
+var petstore/pkg.NewResponseHeaders func(header map[string][]string) petstore/pkg/errors.ResponseHeaders
+var petstore/pkg.NewStateConflictErrorFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
+var petstore/pkg.NewUnexpectedFailureErrorFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
+var petstore/pkg.NewUpstreamFailureErrorFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.Server0 *petstore/pkg.ServerConfiguration
 var petstore/pkg.Server1 *petstore/pkg.ServerConfiguration
 var petstore/pkg.Server2 *petstore/pkg.ServerConfiguration

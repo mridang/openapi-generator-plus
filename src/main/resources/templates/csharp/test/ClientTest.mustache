@@ -1213,7 +1213,7 @@ public sealed class ClientTest : IDisposable
         {
             Requests.Add((method, url, body?.ToString() ?? string.Empty));
             return Task.FromResult(
-                new ApiHttpResponse(200, _bodies.Dequeue(), new Dictionary<string, string>()));
+                new ApiHttpResponse(200, _bodies.Dequeue(), ResponseHeaders.Empty));
         }
     }
 

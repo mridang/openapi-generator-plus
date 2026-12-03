@@ -17,7 +17,7 @@ public class UnexpectedFailureError: ApiError, @unchecked Sendable {
     statusCode: Int,
     message: String = "",
     responseBody: String? = nil,
-    responseHeaders: [String: String]? = nil,
+    responseHeaders: ResponseHeaders? = nil,
     errorBody: UnexpectedFailure? = nil,
     underlyingError: Error? = nil,
     requestMethod: String? = nil,
@@ -46,7 +46,7 @@ public class UnexpectedFailureError: ApiError, @unchecked Sendable {
   /// the decoding failure as its ``ApiError/underlyingError``.
   public static func fromErrorResponse(
     statusCode: Int,
-    headers: [String: String]?,
+    headers: ResponseHeaders?,
     body: String,
     requestMethod: String?,
     requestPath: String?

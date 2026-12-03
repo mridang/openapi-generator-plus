@@ -15,6 +15,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"unicode/utf8"
 )
@@ -81,6 +82,57 @@ func errorBodyJSONDepth(data []byte) int {
 	return max
 }
 
+// ResponseHeaders are the headers of a response. Every line of a repeated header
+// is kept as its own value, in the order received, under its lower-cased name:
+// nothing is joined, because a Set-Cookie line holds a comma in its Expires
+// attribute. Get returns the first value of a header, the way http.Header.Get
+// does, and Values returns every value. Names match without regard to case. The
+// zero value holds no headers. A ResponseHeaders is read-only.
+type ResponseHeaders struct {
+	values map[string][]string
+}
+
+// NewResponseHeaders copies the headers of a response, lower-casing every name.
+func NewResponseHeaders(header map[string][]string) ResponseHeaders {
+	values := make(map[string][]string, len(header))
+	for name, lines := range header {
+		key := strings.ToLower(name)
+		values[key] = append(values[key], lines...)
+	}
+	return ResponseHeaders{values: values}
+}
+
+// Get returns the first value of a header, matched without regard to case, or an
+// empty string when the response carried no such header.
+func (h ResponseHeaders) Get(name string) string {
+	lines := h.values[strings.ToLower(name)]
+	if len(lines) == 0 {
+		return ""
+	}
+	return lines[0]
+}
+
+// Names returns the lower-cased names of the headers the response carried, sorted,
+// so every header can be read with Values.
+func (h ResponseHeaders) Names() []string {
+	names := make([]string, 0, len(h.values))
+	for name := range h.values {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// Values returns a copy of every line of a header, in the order received, or nil
+// when the response carried no such header.
+func (h ResponseHeaders) Values(name string) []string {
+	lines := h.values[strings.ToLower(name)]
+	if len(lines) == 0 {
+		return nil
+	}
+	return append([]string(nil), lines...)
+}
+
 // ApiError is the base error for all API (transport-level) errors, including
 // the HTTP status code, response headers, and response body. It satisfies the
 // branded OpenAPIError root, so every error this SDK returns shares a
@@ -94,7 +146,7 @@ type ApiError struct {
 	statusCode      int
 	msg             string
 	responseBody    string
-	responseHeaders map[string]string
+	responseHeaders ResponseHeaders
 	errorBody       any
 	cause           error
 	requestMethod   string
@@ -103,7 +155,7 @@ type ApiError struct {
 
 // NewApiError creates an ApiError. The state is fixed at construction and
 // thereafter read-only via the getter methods.
-func NewApiError(statusCode int, msg, responseBody string, responseHeaders map[string]string, errorBody any, cause error) *ApiError {
+func NewApiError(statusCode int, msg, responseBody string, responseHeaders ResponseHeaders, errorBody any, cause error) *ApiError {
 	return &ApiError{
 		statusCode:      statusCode,
 		msg:             msg,
@@ -170,10 +222,10 @@ func (e *ApiError) ResponseBody() string {
 	return e.responseBody
 }
 
-// ResponseHeaders returns the response headers, or nil when the transport
-// produced no headers (e.g. a send-phase failure before any response was
-// received). nil is distinct from an empty (but present) header set.
-func (e *ApiError) ResponseHeaders() map[string]string {
+// ResponseHeaders returns the response headers, or the zero value when the
+// transport produced no headers (e.g. a send-phase failure before any response
+// was received). Get reads one value and Values reads every line of a header.
+func (e *ApiError) ResponseHeaders() ResponseHeaders {
 	return e.responseHeaders
 }
 
@@ -215,12 +267,7 @@ func IsRetryableStatus(status int) bool {
 // without regard to case, or an empty string when the response carried none or
 // the failure produced no response.
 func (e *ApiError) RequestID() string {
-	for name, value := range e.responseHeaders {
-		if strings.EqualFold(name, "x-request-id") {
-			return value
-		}
-	}
-	return ""
+	return e.responseHeaders.Get("x-request-id")
 }
 
 // apiError gives the shared ApiError of any error in the tree, so a helper can
@@ -285,20 +332,29 @@ func isSecretResponseHeader(name string) bool {
 // HTML escaping, the form every SDK uses on the "Response headers:" line. The
 // value of every credential-bearing header is shown as ***; ResponseHeaders
 // keeps the real values.
-func compactHeadersJSON(headers map[string]string) string {
-	shown := make(map[string]string, len(headers))
-	for name, value := range headers {
-		if isSecretResponseHeader(name) {
-			value = "***"
+func compactHeadersJSON(headers ResponseHeaders) string {
+	shown := make(map[string]any, len(headers.values))
+	for name, lines := range headers.values {
+		masked := make([]string, len(lines))
+		for i, line := range lines {
+			masked[i] = line
+			if isSecretResponseHeader(name) {
+				masked[i] = "***"
+			}
 		}
-		shown[name] = value
+		// A header sent once is a string; a repeated header is an array holding
+		// every value, so no value is joined or dropped.
+		if len(masked) == 1 {
+			shown[name] = masked[0]
+		} else {
+			shown[name] = masked
+		}
 	}
-	headers = shown
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(headers); err != nil {
-		return fmt.Sprintf("%v", headers)
+	if err := enc.Encode(shown); err != nil {
+		return fmt.Sprintf("%v", shown)
 	}
 	return strings.TrimSuffix(buf.String(), "\n")
 }
@@ -317,7 +373,7 @@ func (e *ApiError) Error() string {
 	if e.statusCode != 0 {
 		msg += fmt.Sprintf("\nHTTP status code: %d", e.statusCode)
 	}
-	if len(e.responseHeaders) > 0 {
+	if len(e.responseHeaders.values) > 0 {
 		msg += "\nResponse headers: " + compactHeadersJSON(e.responseHeaders)
 	}
 	if e.responseBody != "" {
@@ -371,7 +427,7 @@ func NewStreamError(msg string, cause error) *StreamError {
 // any other 5xx, and the bare *ApiError for everything else. The statusCode is
 // the HTTP status code of the response, headers the response headers, and body
 // the raw response body; a JSON body is also parsed into the error body.
-func FromResponse(statusCode int, headers map[string]string, body string) error {
+func FromResponse(statusCode int, headers ResponseHeaders, body string) error {
 	var errorBody any
 	if body != "" {
 		// Depth-capped parse: a deeply-nested error body must not be able to
@@ -442,7 +498,7 @@ func FromResponse(statusCode int, headers map[string]string, body string) error 
 
 // newApiErrorBase builds the ApiError state every error of a response shares,
 // with the default message and no parsed body.
-func newApiErrorBase(statusCode int, headers map[string]string, body string) ApiError {
+func newApiErrorBase(statusCode int, headers ResponseHeaders, body string) ApiError {
 	return ApiError{
 		statusCode:      statusCode,
 		msg:             fmt.Sprintf("API returned status code %d", statusCode),
@@ -468,7 +524,7 @@ func newServerErrorFromBase(base ApiError) ServerError {
 // ErrorFactory builds the error of one declared error schema for a response.
 // An operation hands the factories of its own declared error responses to
 // FromResponseWith, which picks the one for the status that arrived.
-type ErrorFactory func(method, path string, statusCode int, headers map[string]string, body string) error
+type ErrorFactory func(method, path string, statusCode int, headers ResponseHeaders, body string) error
 
 // FromResponseWith is FromResponse for an operation that declares error
 // responses: factories maps a declared status ("404"), range ("4XX", "5XX") or
@@ -476,7 +532,7 @@ type ErrorFactory func(method, path string, statusCode int, headers map[string]s
 // order. A status with no factory, or a nil map, gives the plain status error.
 // The method and path of the request are recorded on the result, the path
 // without its query string.
-func FromResponseWith(method, path string, statusCode int, headers map[string]string, body string, factories map[string]ErrorFactory) error {
+func FromResponseWith(method, path string, statusCode int, headers ResponseHeaders, body string, factories map[string]ErrorFactory) error {
 	if len(factories) > 0 {
 		keys := []string{fmt.Sprintf("%d", statusCode), fmt.Sprintf("%dXX", statusCode/100), "default"}
 		for _, key := range keys {
@@ -491,7 +547,7 @@ func FromResponseWith(method, path string, statusCode int, headers map[string]st
 // statusFallback is the plain status error of a response with the request
 // recorded and, when the body did not match its declared schema, the decoding
 // failure as its cause. The raw body stays on the error.
-func statusFallback(method, path string, statusCode int, headers map[string]string, body string, cause error) error {
+func statusFallback(method, path string, statusCode int, headers ResponseHeaders, body string, cause error) error {
 	failure := FromResponse(statusCode, headers, body)
 	if holder, ok := failure.(interface{ apiError() *ApiError }); ok {
 		apiErr := holder.apiError()

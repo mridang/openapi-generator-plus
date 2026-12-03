@@ -264,5 +264,5 @@ export function retryAfterOf(failure: unknown, now: number): number | null {
   if (status !== 429 && status !== 502 && status !== 503 && status !== 504) {
     return null;
   }
-  return AbstractApiClient.retryAfterMillis(failure.responseHeaders?.['retry-after'], now);
+  return AbstractApiClient.retryAfterMillis(failure.responseHeaders?.get('retry-after'), now);
 }

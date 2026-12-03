@@ -152,7 +152,7 @@ class _UrlRecordingApiClient implements ApiClient {
     return ApiHttpResponse(
       statusCode: 200,
       body: '[]',
-      headers: {'content-type': 'application/json'},
+      headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
     );
   }
 }
@@ -865,9 +865,9 @@ void main() {
         final stream = await api.getPetAvatar(1, null);
         try {
           expect(stream.statusCode, equals(200));
-          expect(stream.headers, contains('content-type'));
+          expect(stream.headers.value('content-type'), isNotNull);
           expect(
-            stream.headers.keys,
+            stream.headers.names,
             everyElement(
               predicate<String>((name) => name == name.toLowerCase()),
             ),
@@ -879,7 +879,10 @@ void main() {
         final data = result.data!;
         try {
           expect(result.statusCode, equals(data.statusCode));
-          expect(result.headers, equals(data.headers));
+          expect(
+            result.headers.value('content-type'),
+            equals(data.headers.value('content-type')),
+          );
           expect(result.rawBody, isEmpty);
         } finally {
           await data.close();

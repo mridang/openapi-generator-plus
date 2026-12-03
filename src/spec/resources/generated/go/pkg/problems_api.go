@@ -144,11 +144,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -297,11 +293,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -450,11 +442,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -603,11 +591,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -756,11 +740,7 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -911,11 +891,7 @@ func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, c
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding

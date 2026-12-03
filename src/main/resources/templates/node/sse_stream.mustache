@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
 import type { ByteStream } from './byte-stream{{importFileExtension}}';
 import { ApiError } from './errors/api-error{{importFileExtension}}';
 import { NetworkError } from './errors/network-error{{importFileExtension}}';
@@ -111,7 +112,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
   }
 
   /** The lower-cased headers of the current connection. */
-  get headers(): Readonly<Record<string, string>> {
+  get headers(): ResponseHeaders {
     return this.current.headers;
   }
 
@@ -126,7 +127,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
     if (stream.statusCode === 204) {
       return stream;
     }
-    const type = stream.headers['content-type'] ?? '';
+    const type = stream.headers.get('content-type') ?? '';
     if (!type.toLowerCase().startsWith('text/event-stream')) {
       await stream.close();
       throw new SerializationError(
@@ -134,7 +135,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
         undefined,
         {
           statusCode: stream.statusCode,
-          responseHeaders: { ...stream.headers },
+          responseHeaders: stream.headers,
           responseBody: null,
           requestMethod: method,
           requestPath: path
@@ -144,10 +145,10 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
     return stream;
   }
 
-  private response(): { statusCode: number; responseHeaders: Record<string, string>; responseBody: null; requestMethod: string; requestPath: string } {
+  private response(): { statusCode: number; responseHeaders: ResponseHeaders; responseBody: null; requestMethod: string; requestPath: string } {
     return {
       statusCode: this.current.statusCode,
-      responseHeaders: { ...this.current.headers },
+      responseHeaders: this.current.headers,
       responseBody: null,
       requestMethod: this.method,
       requestPath: this.path
@@ -215,7 +216,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
 
   private deliver(raw: RawEvent): ServerSentEvent<T> | typeof END {
     if (raw.event === 'error') {
-      throw new ApiError(this.current.statusCode, 'The server sent an error event', { ...this.current.headers }, raw.data, null, {
+      throw new ApiError(this.current.statusCode, 'The server sent an error event', this.current.headers, raw.data, null, {
         requestMethod: this.method,
         requestPath: this.path
       });

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import '../../api_client.dart';
+import '../../api_http_response.dart';
 import '../../cancellation_token.dart';
 import '../../clock.dart';
 import '../../environment.dart';
@@ -386,24 +387,21 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   ///
   /// Returns 86400 (RFC 8414 default) if the header is absent or does not
   /// contain a `max-age` directive, and clamps a parsed value to one year.
-  static int _parseMaxAge(Map<String, String> headers) {
-    for (final entry in headers.entries) {
-      if (entry.key.toLowerCase() == 'cache-control') {
-        final match = _maxAgePattern.firstMatch(entry.value);
-        if (match != null) {
-          /* The pattern admits only digits, so a null parse means the run
-           * overflowed an int: a well-formed lifetime that saturates to the
-           * ceiling, like any value above it. */
-          final seconds = int.tryParse(match.group(1)!);
-          if (seconds == null || seconds > _maxDiscoveryMaxAgeSeconds) {
-            return _maxDiscoveryMaxAgeSeconds;
-          }
-          return seconds;
-        }
-        return _defaultDiscoveryMaxAgeSeconds;
-      }
+  static int _parseMaxAge(ResponseHeaders headers) {
+    final cacheControl = headers.value('cache-control');
+    final match =
+        cacheControl == null ? null : _maxAgePattern.firstMatch(cacheControl);
+    if (match == null) {
+      return _defaultDiscoveryMaxAgeSeconds;
     }
-    return _defaultDiscoveryMaxAgeSeconds;
+    /* The pattern admits only digits, so a null parse means the run
+     * overflowed an int: a well-formed lifetime that saturates to the
+     * ceiling, like any value above it. */
+    final seconds = int.tryParse(match.group(1)!);
+    if (seconds == null || seconds > _maxDiscoveryMaxAgeSeconds) {
+      return _maxDiscoveryMaxAgeSeconds;
+    }
+    return seconds;
   }
 
   /// Redacts the client secret so it never leaks through logging, string

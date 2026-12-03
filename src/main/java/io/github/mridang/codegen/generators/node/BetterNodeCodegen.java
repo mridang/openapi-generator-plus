@@ -369,6 +369,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             new SupportingFileSpec("clock.mustache", "src", "clock.ts"),
             new SupportingFileSpec("api_client.mustache", "src", "api-client.ts"),
             new SupportingFileSpec("abstract_api_client.mustache", "src", "abstract-api-client.ts"),
+            new SupportingFileSpec("response_headers.mustache", "src", "response-headers.ts"),
             new SupportingFileSpec("default_api_client.mustache", "src", "default-api-client.ts"),
             new SupportingFileSpec("web_api_client.mustache", "src", "default-api-client.web.ts"),
             new SupportingFileSpec("api_response.mustache", "src", "api-http-response.ts"),
@@ -2432,6 +2433,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final boolean isArray = Boolean.TRUE.equals(header.get("isArray"));
             header.put("tsType", isArray ? "Array<" + itemType + ">" : itemType);
             header.put("fieldName", toParamName(String.valueOf(header.get("wireName"))));
+            /* A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma. */
+            header.put("setCookie", isSetCookie(String.valueOf(header.get("wireName"))));
             header.put("parser", parser);
             header.put("hasParser", parser != null);
             headers.add(header);
@@ -2928,4 +2931,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return "'" + mappingName + "'";
     }
 
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+    }
 }

@@ -325,7 +325,7 @@ void main() {
     });
 
     test(
-      'repeated response headers are joined in order',
+      'repeated response headers are kept as separate values in order',
       tags: ['transport022'],
       () async {
         final resp = await DefaultApiClient().sendRequest(
@@ -334,16 +334,35 @@ void main() {
           {},
           null,
         );
-        expect(resp.headers['x-custom-header'], equals('foo'));
-        final link = resp.headers['link']!;
-        expect(link.indexOf('rel="next"'), greaterThanOrEqualTo(0));
-        expect(
-          link.indexOf('rel="next"'),
-          lessThan(link.indexOf('rel="prev"')),
+        expect(resp.headers.value('x-custom-header'), equals('foo'));
+        final links = resp.headers.values('link');
+        expect(links, hasLength(2));
+        expect(links[0], contains('rel="next"'));
+        expect(links[1], contains('rel="prev"'));
+      },
+    );
+
+    test(
+      'every Set-Cookie line is kept apart, in order',
+      tags: ['transport097'],
+      () async {
+        final resp = await DefaultApiClient().sendRequest(
+          'GET',
+          '$chasmHttpUrl/test/response-headers',
+          {},
+          null,
         );
-        final cookies = resp.headers['set-cookie']!;
-        expect(cookies.indexOf('a=1'), greaterThanOrEqualTo(0));
-        expect(cookies.indexOf('a=1'), lessThan(cookies.indexOf('b=2')));
+        expect(
+          resp.headers.values('set-cookie'),
+          equals(<String>[
+            'a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/',
+            'b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/',
+          ]),
+        );
+        expect(
+          resp.headers.value('set-cookie'),
+          equals('a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/'),
+        );
       },
     );
 

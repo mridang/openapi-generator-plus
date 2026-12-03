@@ -273,8 +273,8 @@ test('pages yield one page per response with its items status headers body and n
     expect($pages[0])->toBeInstanceOf(Page::class);
     expect(petNames($pages[0]->items))->toBe(['p0-0', 'p0-1']);
     expect($pages[0]->result->statusCode)->toBe(200);
-    expect($pages[0]->result->headers['x-page'] ?? null)->toBe('0');
-    expect($pages[1]->result->headers['x-page'] ?? null)->toBe('1');
+    expect($pages[0]->result->headers->getFirstHeader('x-page'))->toBe('0');
+    expect($pages[1]->result->headers->getFirstHeader('x-page'))->toBe('1');
     expect($pages[0]->result->data)->toBeInstanceOf(PetCatalogPage::class);
     expect($pages[0]->nextCursor)->toBe('c1');
     expect($pages[1]->nextCursor)->toBeNull();

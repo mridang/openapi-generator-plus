@@ -56,14 +56,14 @@ final class ByteStream implements StreamInterface
 
     /**
      * @param int                   $statusCode HTTP status code
-     * @param array<string, string> $headers    response headers, lower-cased names (repeated headers joined with `, `)
+     * @param ResponseHeaders       $headers    response headers, lower-cased names, every repeated line kept
      * @param \Closure(): ?string   $pull       returns the next chunk of the decoded body, an empty string when
      *                                          there is nothing yet, or null at the end of the body
      * @param \Closure(): void      $abort      aborts the connection without draining the body
      */
     public function __construct(
         public readonly int $statusCode,
-        public readonly array $headers,
+        public readonly ResponseHeaders $headers,
         private readonly \Closure $pull,
         private readonly \Closure $abort,
     ) {

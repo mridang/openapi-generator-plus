@@ -58,6 +58,7 @@ export { SseStream } from "./sse-stream.js";
 export type { ServerSentEvent } from "./server-sent-event.js";
 export type { StreamOptions } from "./stream-options.js";
 export type { ApiResult } from "./api-result.js";
+export { ResponseHeaders } from "./response-headers.js";
 export { DefaultApiClient } from "#transport";
 
 /* The call hook around every operation call. The OpenTelemetry adapter built

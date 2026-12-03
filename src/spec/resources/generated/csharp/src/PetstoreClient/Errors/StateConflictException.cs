@@ -48,7 +48,7 @@ public class StateConflictException : ClientException
     public StateConflictException(
         int statusCode,
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         StateConflict? errorBody = null
     )
@@ -74,7 +74,7 @@ public class StateConflictException : ClientException
         string requestMethod,
         string requestPath,
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody
     )
     {

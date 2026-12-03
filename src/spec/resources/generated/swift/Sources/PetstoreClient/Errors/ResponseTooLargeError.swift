@@ -22,7 +22,7 @@ public class ResponseTooLargeError: ApiError, @unchecked Sendable {
   public init(
     statusCode: Int,
     limit: Int,
-    responseHeaders: [String: String]? = nil,
+    responseHeaders: ResponseHeaders? = nil,
     requestMethod: String? = nil,
     requestPath: String? = nil
   ) {

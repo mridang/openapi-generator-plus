@@ -13,9 +13,6 @@ package com.example.petstore;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -25,7 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <p>It is an {@link InputStream}: read it, copy it with {@link #transferTo}, or take every byte
  * with {@link #readAllBytes()}. It also carries the {@linkplain #getStatusCode() status code} and
- * the {@linkplain #getHeaders() lower-cased response headers}.
+ * the {@linkplain #getHeaders() response headers}.
  *
  * <p>{@link #close()} is idempotent and aborts the connection instead of draining the rest of the
  * body, so close the stream (try-with-resources) when you stop early. A failure after the headers
@@ -40,7 +37,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class ByteStream extends InputStream {
 
   private final int statusCode;
-  private final Map<String, String> headers;
+  private final ApiHttpResponse.ResponseHeaders headers;
   private final InputStream source;
   private final AtomicLong delivered = new AtomicLong();
   private final AtomicBoolean closed = new AtomicBoolean();
@@ -49,12 +46,12 @@ public final class ByteStream extends InputStream {
    * Wraps an open response body.
    *
    * @param statusCode the HTTP status code
-   * @param headers the response headers, lower-cased
+   * @param headers the response headers
    * @param source the open body; this stream closes it
    */
-  public ByteStream(int statusCode, Map<String, String> headers, InputStream source) {
+  public ByteStream(int statusCode, ApiHttpResponse.ResponseHeaders headers, InputStream source) {
     this.statusCode = statusCode;
-    this.headers = Collections.unmodifiableMap(new HashMap<>(headers));
+    this.headers = headers;
     this.source = source;
   }
 
@@ -68,11 +65,12 @@ public final class ByteStream extends InputStream {
   }
 
   /**
-   * The response headers, with lower-cased names and repeated values joined by {@code ", "}.
+   * The response headers: {@code get} joins the repeated lines of a name, {@code all} returns every
+   * line, and {@code Set-Cookie} is read line by line.
    *
-   * @return the headers (unmodifiable)
+   * @return the headers
    */
-  public Map<String, String> getHeaders() {
+  public ApiHttpResponse.ResponseHeaders getHeaders() {
     return headers;
   }
 

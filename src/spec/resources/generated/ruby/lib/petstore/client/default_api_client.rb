@@ -106,15 +106,22 @@ module Petstore::Client
     # headers are read, so the call returns at the headers even when the first
     # body byte is still to come.
     module HeadSignal
+      # The thread-local slot that holds the status and the raw header lines of
+      # the last response read on this thread, for a buffered call to keep the
+      # lines Faraday would join.
+      RAW_HEAD_KEY = :raw_response_head
+
       def request(uri, req = nil, &block)
         # A streamed request body has been read once: the library must not send
         # it again of its own accord after a dropped connection.
         send(:max_retries=, 0) if req&.body_stream
-        sink = Thread.current[StreamBody::SINK_KEY]
-        return super unless sink && block
+        return super unless block
 
+        sink = Thread.current[StreamBody::SINK_KEY]
         reporting = proc do |response|
-          sink.push_head(response.code.to_i, response.each_header.to_h)
+          lines = response.to_hash
+          Thread.current[RAW_HEAD_KEY] = [response.code.to_i, lines]
+          sink&.push_head(response.code.to_i, lines)
           block.call(response)
         end
         super(uri, req, &reporting)
@@ -278,7 +285,7 @@ module Petstore::Client
     # @param max_retries [Integer, nil] the retry count of this call alone
     # @param idle_timeout [Numeric, nil] the longest silence in the body in
     #   milliseconds, 0 to disable it, or nil for the transport's setting
-    # @return [ApiStreamResponse] the status, the lower-cased headers and the open body
+    # @return [ApiStreamResponse] the status, the response headers and the open body
     # @raise [Errors::NetworkError] if the request fails before the headers
     def send_streaming(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
                        timeout: nil, max_retries: nil, idle_timeout: nil)
@@ -374,8 +381,12 @@ module Petstore::Client
       seconds = ms ? ms.to_f / 1000.0 : nil
       deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
+      Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
                                        timeout_ms, max_retries || @transport_options.max_retries)
+      raw_head = Thread.current[HeadSignal::RAW_HEAD_KEY]
+      Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
+      raw_lines = raw_head && raw_head[0] == response.status.to_i ? raw_head[1] : nil
       content_type = response.headers['content-type'].to_s
       # A malformed Content-Encoding body (a truncated/garbage
       # gzip/deflate/br/zstd payload) arrived with a real response, so it
@@ -403,35 +414,23 @@ module Petstore::Client
                         Base64.strict_encode64(decoded_body.to_s)
                       end
 
-      # Gap BE+BF: response header keys are normalised to lowercase so
-      # callers can look them up consistently regardless of the casing the
-      # server used (HTTP header names are case-insensitive per RFC 7230
-      # section 3.2, and HTTP/2 mandates lowercase on the wire). Repeated
-      # header lines (for example multiple Link or Set-Cookie headers) are
-      # joined with ", " to preserve order per RFC 7230 section 3.2.2.
-      # Faraday already collapses repeated headers into either a comma-
-      # joined string or an array depending on the header; here we
-      # normalise both shapes. The joined form is not directly parseable
-      # for Set-Cookie; callers needing structured cookie access should
-      # use HTTP::Cookie.parse or read the raw Faraday::Utils::Headers.
-      normalized_headers = {} # : Hash[String, String]
-      response.headers.each do |name, value|
-        joined = value.is_a?(Array) ? value.join(', ') : value.to_s
-        normalized_headers[name.to_s.downcase] = joined
-      end
+      # Gap BE+BF: header names are matched without case (ResponseHeaders
+      # lower-cases them), since HTTP header names are case-insensitive per RFC
+      # 7230 section 3.2 and HTTP/2 mandates lowercase on the wire. Every
+      # repeated line is kept, unjoined, so Set-Cookie lines stay whole.
+      # ResponseHeaders#get returns the first value and #get_fields every one;
+      # nothing is joined.
+      response_headers = ResponseHeaders.new(raw_lines || response.headers)
       # D92: once the body has been decoded, Content-Encoding and Content-Length
       # describe bytes the caller no longer holds, so they are not returned. An
       # identity or empty body keeps both.
-      content_encoding = normalized_headers['content-encoding'].to_s.strip.downcase
-      unless response.body.to_s.empty? || ['', 'identity'].include?(content_encoding)
-        normalized_headers.delete('content-encoding')
-        normalized_headers.delete('content-length')
-      end
+      content_encoding = response_headers.get('content-encoding').to_s.strip.downcase
+      response_headers = response_headers.without('content-encoding', 'content-length') unless response.body.to_s.empty? || ['', 'identity'].include?(content_encoding)
 
       ApiHttpResponse.new(
         status_code: response.status,
         body: response_body,
-        headers: normalized_headers
+        headers: response_headers
       )
     end
 
@@ -451,15 +450,15 @@ module Petstore::Client
     # Turns the response head of the last hop into the stream the caller gets.
     # The client keeps track of it, so {#close} can cancel it.
     def open_stream(hop)
-      response_headers = hop.headers || {} # : Hash[String, String]
-      encoding = response_headers['content-encoding'].to_s.strip.downcase
+      response_headers = hop.headers || ResponseHeaders.new
+      encoding = response_headers.get('content-encoding').to_s.strip.downcase
       unless ['', 'identity'].include?(encoding)
         raise unusable_response(hop, "Failed to decompress #{encoding} response body: Unsupported Content-Encoding '#{encoding}'") unless %w[gzip x-gzip deflate].include?(encoding)
 
         # D92: once the body is decoded, Content-Encoding and Content-Length
         # describe bytes the caller no longer holds, so they are not returned.
         hop.decode_with(encoding)
-        response_headers = response_headers.except('content-encoding', 'content-length')
+        response_headers = response_headers.without('content-encoding', 'content-length')
       end
       register_stream(hop)
       ApiStreamResponse.new(status_code: hop.status.to_i, headers: response_headers, body: hop)
@@ -599,7 +598,7 @@ module Petstore::Client
           current_body = serialized_body
           current_headers = merged.dup
           while hops < max_redirects && redirect_status?(response.status)
-            location = response.headers['location']
+            location = (ResponseHeaders.wrap(response.headers) || ResponseHeaders.new).get('location')
             break if location.nil? || location.empty?
 
             next_url = resolve_url(url, location)
@@ -701,7 +700,7 @@ module Petstore::Client
           # matching the other SDKs. A 3xx with no usable Location breaks out of
           # the loop early and is a legitimate terminal response, so the budget
           # check is gated on the hop count.
-          raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})") if hops >= max_redirects && redirect_status?(response.status) && !response.headers['location'].to_s.empty?
+          raise unusable_response(response, "Too many redirects (exceeded #{max_redirects})") if hops >= max_redirects && redirect_status?(response.status) && !(ResponseHeaders.wrap(response.headers) || ResponseHeaders.new).get('location').to_s.empty?
         end
       rescue Faraday::TimeoutError, Faraday::ConnectionFailed, Faraday::SSLError => e
         raise network_error_class(e).new(message: redact_url_text(e.message))
@@ -805,7 +804,7 @@ module Petstore::Client
     # header of +response+ when it carries a usable one, else an exponential
     # backoff with jitter.
     def retry_delay(attempt, response)
-      asked = response && retry_after(response.headers)
+      asked = response && retry_after(ResponseHeaders.wrap(response.headers))
       return asked if asked
 
       backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f
@@ -821,10 +820,10 @@ module Petstore::Client
     # The wait a +Retry-After+ header asks for (delta-seconds or an HTTP date),
     # capped, or +nil+ when there is none or it cannot be read.
     def retry_after(headers)
-      pair = headers.find { |name, _value| name.to_s.casecmp?('retry-after') }
-      return nil unless pair
+      value = headers.get('retry-after')
+      return nil if value.nil?
 
-      text = pair.last.to_s.strip
+      text = value.to_s.strip
       seconds = if text.match?(/\A\d+(?:\.\d+)?\z/)
                   text.to_f
                 else
@@ -909,13 +908,9 @@ module Petstore::Client
     end
 
     # The error for a buffered body that passed +limit+: the real status and
-    # the lower-cased response headers, with an empty body.
+    # the response headers, with an empty body.
     def response_too_large(status, headers, limit)
-      lowered = {} # : Hash[String, String]
-      (headers || {}).each do |name, value|
-        lowered[name.to_s.downcase] = value.is_a?(Array) ? value.join(', ') : value.to_s
-      end
-      Errors::ResponseTooLargeError.new(limit: limit, status_code: status.to_i, response_headers: lowered)
+      Errors::ResponseTooLargeError.new(limit: limit, status_code: status.to_i, response_headers: ResponseHeaders.new(headers))
     end
 
     # Raises {Errors::ResponseTooLargeError} when the decoded body of +response+
@@ -1185,7 +1180,7 @@ module Petstore::Client
       Errors::ApiError.new(
         status_code: response.status.to_i,
         message: message,
-        response_headers: response.headers.to_h
+        response_headers: ResponseHeaders.wrap(response.headers)
       )
     end
 

@@ -17,7 +17,7 @@ public class MethodNotAllowedError: ClientError, @unchecked Sendable {
   public init(
     message: String = "",
     responseBody: String? = nil,
-    responseHeaders: [String: String]? = nil,
+    responseHeaders: ResponseHeaders? = nil,
     errorBody: Any? = nil,
     underlyingError: Error? = nil,
     requestMethod: String? = nil,

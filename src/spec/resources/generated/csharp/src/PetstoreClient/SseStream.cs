@@ -152,8 +152,8 @@ public sealed class SseStream<T>
     /// <summary>The HTTP status code of the current connection.</summary>
     public int StatusCode => _current.StatusCode;
 
-    /// <summary>The headers of the current connection, with lower-cased names.</summary>
-    public IReadOnlyDictionary<string, string> Headers => _current.Headers;
+    /// <summary>The headers of the current connection, with lower-cased names and every repeated line kept.</summary>
+    public ResponseHeaders Headers => _current.Headers;
 
     private Task<ByteStream> ConnectAsync(CancellationToken cancellationToken)
     {
@@ -173,8 +173,8 @@ public sealed class SseStream<T>
         {
             return stream;
         }
-        stream.Headers.TryGetValue("content-type", out string? type);
-        type ??= string.Empty;
+        string type =
+            ResponseHeaders.FirstOf(stream.Headers.GetValues("content-type")) ?? string.Empty;
         if (!type.StartsWith("text/event-stream", StringComparison.OrdinalIgnoreCase))
         {
             await stream.DisposeAsync().ConfigureAwait(false);
@@ -282,7 +282,7 @@ public sealed class SseStream<T>
             throw new ApiException(
                 _current.StatusCode,
                 "The server sent an error event",
-                new Dictionary<string, string>(_current.Headers),
+                _current.Headers,
                 raw.Data
             );
         }
@@ -385,13 +385,10 @@ public sealed class SseStream<T>
             && failure.ResponseHeaders is { } headers
         )
         {
-            foreach (KeyValuePair<string, string> header in headers)
+            if (ResponseHeaders.FirstOf(headers.GetValues("retry-after")) is { } retryAfter)
             {
-                if (string.Equals(header.Key, "retry-after", StringComparison.OrdinalIgnoreCase))
-                {
-                    TimeSpan? parsed = DefaultApiClient.ParseRetryAfter(header.Value, now);
-                    return parsed is { } delay ? (long)delay.TotalMilliseconds : null;
-                }
+                TimeSpan? parsed = DefaultApiClient.ParseRetryAfter(retryAfter, now);
+                return parsed is { } delay ? (long)delay.TotalMilliseconds : null;
             }
         }
         return null;

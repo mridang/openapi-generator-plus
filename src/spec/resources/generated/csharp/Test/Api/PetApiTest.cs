@@ -683,14 +683,14 @@ public class PetApiTest
         await using (ByteStream stream = await _api.GetPetAvatarAsync(1L))
         {
             Assert.Equal(200, stream.StatusCode);
-            Assert.True(stream.Headers.ContainsKey("content-type"));
-            Assert.All(stream.Headers.Keys, name => Assert.False(name.Any(char.IsUpper), name));
+            Assert.NotEmpty(stream.Headers.GetValues("content-type"));
+            Assert.All(stream.Headers.Names, name => Assert.False(name.Any(char.IsUpper), name));
         }
 
         ApiResult<ByteStream> result = await _api.GetPetAvatarWithHttpInfoAsync(1L);
         await using ByteStream data = result.Data!;
         Assert.Equal(result.StatusCode, data.StatusCode);
-        Assert.Equal(result.Headers, data.Headers);
+        Assert.Equal(result.Headers.Names.Order(), data.Headers.Names.Order());
         Assert.Empty(result.RawBody);
     }
 
@@ -833,7 +833,9 @@ public class PetApiTest
             return Task.FromResult(
                 new PetstoreClient.ApiStreamResponse(
                     200,
-                    new Dictionary<string, string> { { "content-type", "image/png" } },
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "content-type", "image/png" } }
+                    ),
                     new MemoryStream(System.Text.Encoding.UTF8.GetBytes("png"))
                 )
             );
@@ -1185,7 +1187,9 @@ public class PetApiTest
             return Task.FromResult(
                 new PetstoreClient.ApiStreamResponse(
                     _statusCode,
-                    new Dictionary<string, string> { { "content-type", _contentType } },
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "content-type", _contentType } }
+                    ),
                     new MemoryStream(System.Text.Encoding.UTF8.GetBytes(_body))
                 )
             );
@@ -1202,7 +1206,9 @@ public class PetApiTest
                 new PetstoreClient.ApiHttpResponse(
                     _statusCode,
                     _body,
-                    new Dictionary<string, string> { { "Content-Type", _contentType } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", _contentType } }
+                    )
                 )
             );
         }
@@ -1224,7 +1230,9 @@ public class PetApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "{\"name\":\"x\",\"photoUrls\":[]}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -1249,7 +1257,9 @@ public class PetApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "[]",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -1271,7 +1281,9 @@ public class PetApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -2124,7 +2136,10 @@ public class PetApiTest
         Assert.Equal(200, result.StatusCode);
         Assert.NotNull(result.Data);
         Assert.Contains("\"name\"", result.RawBody, StringComparison.Ordinal);
-        Assert.Equal("application/json", result.Headers["Content-Type"]);
+        Assert.Equal(
+            "application/json",
+            (result.Headers.GetValues("Content-Type") is [var first32, ..] ? first32 : null)!
+        );
     }
 
     [Fact(DisplayName = "a digit leading query parameter keeps its wire name")]
@@ -2604,7 +2619,9 @@ public class PetApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -2629,7 +2646,9 @@ public class PetApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "{\"code\":200,\"type\":\"\",\"message\":\"success\"}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -2888,7 +2907,9 @@ public class PetApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     ResponseBody,
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }

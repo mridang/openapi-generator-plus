@@ -369,11 +369,7 @@ func (a *PetApi) AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -533,11 +529,7 @@ func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, opti
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]Photo
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -681,11 +673,7 @@ func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, p
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetTreatment
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -843,11 +831,7 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *ApiResponse
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -977,11 +961,7 @@ func (a *PetApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adopti
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Adoption
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1337,11 +1317,7 @@ func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Da
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1532,11 +1508,7 @@ func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1685,11 +1657,7 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -1838,11 +1806,7 @@ func (a *PetApi) GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId in
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2084,11 +2048,7 @@ func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]byte
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2249,11 +2209,7 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2423,11 +2379,7 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2591,11 +2543,7 @@ func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.Get
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -2742,11 +2690,7 @@ func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, ca
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetPassport
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3059,11 +3003,7 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *string
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3316,11 +3256,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3469,11 +3405,7 @@ func (a *PetApi) GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64,
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3612,11 +3544,7 @@ func (a *PetApi) ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.L
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetArchivePage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3764,11 +3692,7 @@ func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.L
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetCatalogPage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -3940,11 +3864,7 @@ func (a *PetApi) ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.Li
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetEventPage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -4129,11 +4049,7 @@ func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPet
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *[]Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -4294,11 +4210,7 @@ func (a *PetApi) ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.L
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetMatchPage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -4449,11 +4361,7 @@ func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.List
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetNextUrlPage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -4622,11 +4530,7 @@ func (a *PetApi) ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.Lis
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetNotePage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -4807,11 +4711,7 @@ func (a *PetApi) ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.L
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetOffsetPage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -4990,11 +4890,7 @@ func (a *PetApi) ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *op
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetPageNumberPage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -5174,11 +5070,7 @@ func (a *PetApi) ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.Li
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *PetAfterPage
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -5611,11 +5503,7 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *ApiResponse
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -5764,11 +5652,7 @@ func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *Pet
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -5926,11 +5810,7 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *ApiResponse
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding
@@ -6148,11 +6028,7 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *ApiResponse
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding

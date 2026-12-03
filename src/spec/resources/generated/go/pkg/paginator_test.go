@@ -478,7 +478,7 @@ func TestPaginator_PagesYieldOnePagePerResponseWithItsItemsStatusHeadersBodyAndN
 	if len(pages[0].Items) != 2 || pages[0].Items[0].Name != "p0-0" || pages[0].Items[1].Name != "p0-1" {
 		t.Errorf("expected the items of the first page, got %v", pages[0].Items)
 	}
-	if pages[0].Result.StatusCode != 200 || pages[0].Result.Headers["x-page"] != "0" || pages[1].Result.Headers["x-page"] != "1" {
+	if pages[0].Result.StatusCode != 200 || pages[0].Result.Headers.Get("x-page") != "0" || pages[1].Result.Headers.Get("x-page") != "1" {
 		t.Errorf("expected the status and the headers of each page, got %+v and %+v", pages[0].Result, pages[1].Result)
 	}
 	if body, ok := (*pages[0].Result.Data).(models.PetCatalogPage); !ok || body.NextCursor == nil || *body.NextCursor != "c1" {

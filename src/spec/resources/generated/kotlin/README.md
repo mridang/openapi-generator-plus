@@ -238,7 +238,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 Every operation has a `*WithHttpInfo` variant that returns an `ApiResult`
 holding the status code, the response headers (lower-cased names) and the
-decoded body; use it when you need to read a header. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared types.
+decoded body; use it when you need to read a header. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared types. A declared `Set-Cookie` header is a list of every cookie line.
 
 `TransportOptions.timeout` is in milliseconds (default 60000) and is one
 end-to-end budget for the whole call: connection, every redirect hop and the
@@ -463,8 +463,11 @@ rather than falling back to a default or dropping the field.
 
 ### Repeated response headers
 
-`ApiResult.headers` and `ApiException.responseHeaders` hold one string per header
-name (lower-cased). A header the server sent more than once is joined with `, `.
+`ApiResult.headers` and `ApiException.responseHeaders` keep every repeated line of a header, in
+the order received, under its lower-cased name, and nothing is joined. `get(name)` (or `headers[name]`)
+returns the first value, and `getAll(name)` returns every value as a list, empty when the response does
+not carry the header. A `Set-Cookie` whose `Expires` contains a comma comes back intact. Error text
+still masks the cookie values.
 
 ### Configuration and transport options
 

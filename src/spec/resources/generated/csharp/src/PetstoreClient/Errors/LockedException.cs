@@ -26,7 +26,7 @@ public class LockedException : ClientException
 
     public LockedException(
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         object? errorBody = null
     )

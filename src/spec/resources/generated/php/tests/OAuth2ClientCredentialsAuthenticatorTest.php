@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\ClientAuthMethod;
 use PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator;
@@ -25,7 +26,7 @@ test('sends client credentials grant type', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -49,7 +50,7 @@ test('sends client id and secret', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -72,7 +73,7 @@ test('sends scopes', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -106,7 +107,7 @@ test('returns authorization bearer header', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -125,7 +126,7 @@ test('caches token across calls', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cached-cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -152,7 +153,7 @@ test('basic auth url encodes client id and secret', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -181,7 +182,7 @@ test('sends request to token url', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -206,7 +207,7 @@ test('token fetch error is surfaced not swallowed', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(401, (string) json_encode([
         'error' => 'invalid_client',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -248,7 +249,7 @@ test('basic auth keeps the unreserved tilde literal and percent encodes reserved
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -273,7 +274,7 @@ test('the client credentials token request body uses a fixed parameter order', f
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -296,7 +297,7 @@ test('the token request body keeps tilde literal and percent encodes reserved pu
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -339,11 +340,11 @@ test('invalidate Access Token drops the cached token so the next call fetches a 
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token-1',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token-2',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -372,7 +373,7 @@ test('scheme wrapper sends the spec scopes to the spec token url', function (): 
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new MachineAuthClientCredentialsAuthenticator('https://api.example.com', 'my-client-id', 'my-client-secret');
     $authenticator->setApiClient($client);
@@ -423,7 +424,7 @@ test('the client credentials grant posts the declared scopes joined by a plus to
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -447,7 +448,7 @@ test('a per scheme wrapper sends its token request to the token URL its security
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
@@ -467,10 +468,10 @@ test('a new client credentials grant without expires in clears the expiry of the
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'expiring-cc-token',
         'expires_in' => 0,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'open-cc-token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',

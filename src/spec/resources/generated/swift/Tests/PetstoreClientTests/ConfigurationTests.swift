@@ -361,7 +361,7 @@ import Testing
       .defaultHeader(name: "Accept", value: "text/plain")
       .build()
     #expect(config.debugDescription.contains("https://api.example.com"))
-    #expect(config.debugDescription.contains("Accept"))
+    #expect(config.debugDescription.contains("accept"))
     #expect(config.debugDescription.contains("text/plain"))
   }
 

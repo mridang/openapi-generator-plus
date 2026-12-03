@@ -127,8 +127,8 @@ defmodule {{moduleName}}.Api.PetApiTest do
   test "a stream exposes the status and the lower cased response headers", %{api: api} do
     assert {:ok, %{{moduleName}}.ByteStream{} = stream} = {{moduleName}}.Api.PetApi.get_pet_avatar(api, 1)
     assert stream.status_code == 200
-    assert Map.has_key?(stream.headers, "content-type")
-    assert Enum.all?(Map.keys(stream.headers), &(&1 == String.downcase(&1)))
+    assert {{moduleName}}.ResponseHeaders.get(stream.headers, "content-type")
+    assert Enum.all?(Map.keys({{moduleName}}.ResponseHeaders.to_map(stream.headers)), &(&1 == String.downcase(&1)))
     assert {{moduleName}}.ByteStream.close(stream) == :ok
 
     assert {:ok, result} = {{moduleName}}.Api.PetApi.get_pet_avatar_with_http_info(api, 1)

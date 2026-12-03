@@ -39,7 +39,15 @@ class CallHookTest {
 
         val chained = CallHook.chain(recording("a", log), silent, recording("b", log))
         val observer = chained.start(info, mutableMapOf())
-        observer!!.finish(CallOutcome(200, emptyMap(), null, java.time.Duration.ZERO))
+        observer!!.finish(
+            CallOutcome(
+                200,
+                com.example.petstore.ResponseHeaders
+                    .of(emptyMap()),
+                null,
+                java.time.Duration.ZERO,
+            ),
+        )
 
         assertEquals(listOf("start a", "start silent", "start b", "finish b", "finish a"), log)
         assertNull(CallHook.chain(silent).start(info, mutableMapOf()))

@@ -1,6 +1,6 @@
 alias petstore_client.GeoPoint = tuple[float, float, str]
 alias petstore_client.LetterRoute = tuple[str, int]
-alias petstore_client.errors.ErrorFactory = Callable[[int, collections.abc.Mapping[str, str] | None, str | None, str | None, str | None], ApiException]
+alias petstore_client.errors.ErrorFactory = Callable[[int, petstore_client.api_http_response.ResponseHeaders | None, str | None, str | None, str | None], ApiException]
 class petstore_client.api.adoptions_api.AdoptionsApi(petstore_client.api.base_api.BaseApi)
 class petstore_client.api.options.add_pet_options.AddPetOptions
 class petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions
@@ -929,7 +929,7 @@ petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.__e
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.__init__(self, x_revision: int | None = None, x_labels: list[str] | None = None, x_archived: bool | None = None, x_expires_at: datetime.datetime | None = None) -> None
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.__repr__(self)
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.__setattr__(self, name, value)
-petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.classmethod from_headers(cls, headers: collections.abc.Mapping[str, str]) -> petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders
+petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.classmethod from_headers(cls, headers: petstore_client.api_http_response.ResponseHeaders) -> petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_archived: bool | None
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_expires_at: datetime.datetime | None
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_labels: list[str] | None
@@ -1200,7 +1200,7 @@ petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders._
 petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.__init__(self, x_revision: int | None = None) -> None
 petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.__repr__(self)
 petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.__setattr__(self, name, value)
-petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.classmethod from_headers(cls, headers: collections.abc.Mapping[str, str]) -> petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders
+petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.classmethod from_headers(cls, headers: petstore_client.api_http_response.ResponseHeaders) -> petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders
 petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.x_revision: int | None
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__delattr__(self, name)
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__eq__(self, other)
@@ -1262,7 +1262,7 @@ petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHe
 petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.__init__(self, link: str | None = None) -> None
 petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.__repr__(self)
 petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.__setattr__(self, name, value)
-petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.classmethod from_headers(cls, headers: collections.abc.Mapping[str, str]) -> petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders
+petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.classmethod from_headers(cls, headers: petstore_client.api_http_response.ResponseHeaders) -> petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders
 petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.link: str | None
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__eq__(self, other)
@@ -1349,7 +1349,7 @@ petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHea
 petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.__repr__(self)
 petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.__setattr__(self, name, value)
 petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.allow: str | None
-petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.classmethod from_headers(cls, headers: collections.abc.Mapping[str, str]) -> petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders
+petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.classmethod from_headers(cls, headers: petstore_client.api_http_response.ResponseHeaders) -> petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__delattr__(self, name)
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__eq__(self, other)
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1365,7 +1365,7 @@ petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.__init__(self, x_revision: int | None = None, x_labels: list[str] | None = None, x_archived: bool | None = None, x_expires_at: datetime.datetime | None = None) -> None
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.__repr__(self)
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.__setattr__(self, name, value)
-petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.classmethod from_headers(cls, headers: collections.abc.Mapping[str, str]) -> petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders
+petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.classmethod from_headers(cls, headers: petstore_client.api_http_response.ResponseHeaders) -> petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.x_archived: bool | None
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.x_expires_at: datetime.datetime | None
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.x_labels: list[str] | None
@@ -2032,10 +2032,10 @@ petstore_client.byte_stream.ByteStream.__aenter__(self) -> petstore_client.byte_
 petstore_client.byte_stream.ByteStream.__aexit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: traceback | None) -> None
 petstore_client.byte_stream.ByteStream.__aiter__(self) -> petstore_client.byte_stream.ByteStream
 petstore_client.byte_stream.ByteStream.__anext__(self) -> bytes
-petstore_client.byte_stream.ByteStream.__init__(self, status_code: int, headers: collections.abc.Mapping[str, str], source: petstore_client.api_stream_response.StreamBody) -> None
+petstore_client.byte_stream.ByteStream.__init__(self, status_code: int, headers: petstore_client.api_http_response.ResponseHeaders, source: petstore_client.api_stream_response.StreamBody) -> None
 petstore_client.byte_stream.ByteStream.__repr__(self) -> str
 petstore_client.byte_stream.ByteStream.close(self) -> None
-petstore_client.byte_stream.ByteStream.property headers: collections.abc.Mapping[str, str]
+petstore_client.byte_stream.ByteStream.property headers: petstore_client.api_http_response.ResponseHeaders
 petstore_client.byte_stream.ByteStream.property status_code: int
 petstore_client.byte_stream.ByteStream.read(self, size: int = -1) -> bytes
 petstore_client.byte_stream.ByteStream.read_all(self) -> bytes
@@ -2056,13 +2056,12 @@ petstore_client.call_hook.CallObserver.__init__(self, *args, **kwargs)
 petstore_client.call_hook.CallObserver.finish(self, outcome: petstore_client.call_hook.CallOutcome) -> None
 petstore_client.call_hook.CallOutcome.__delattr__(self, name)
 petstore_client.call_hook.CallOutcome.__eq__(self, other)
-petstore_client.call_hook.CallOutcome.__init__(self, status_code: int, headers: collections.abc.Mapping[str, str] | None, error: BaseException | None, duration: datetime.timedelta) -> None
-petstore_client.call_hook.CallOutcome.__post_init__(self) -> None
+petstore_client.call_hook.CallOutcome.__init__(self, status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, error: BaseException | None, duration: datetime.timedelta) -> None
 petstore_client.call_hook.CallOutcome.__repr__(self)
 petstore_client.call_hook.CallOutcome.__setattr__(self, name, value)
 petstore_client.call_hook.CallOutcome.duration: datetime.timedelta
 petstore_client.call_hook.CallOutcome.error: BaseException | None
-petstore_client.call_hook.CallOutcome.headers: collections.abc.Mapping[str, str] | None
+petstore_client.call_hook.CallOutcome.headers: petstore_client.api_http_response.ResponseHeaders | None
 petstore_client.call_hook.CallOutcome.status_code: int
 petstore_client.client.Client.__enter__(self) -> petstore_client.client.Client
 petstore_client.client.Client.__exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None
@@ -2090,7 +2089,7 @@ petstore_client.configuration.Configuration.classmethod builder(cls) -> petstore
 petstore_client.configuration.Configuration.classmethod default_configuration(cls) -> petstore_client.configuration.Configuration
 petstore_client.configuration.Configuration.default_headers: collections.abc.Mapping[str, str]
 petstore_client.configuration.Configuration.validate_constraints: bool
-petstore_client.errors.ApiException.__init__(self, status_code: int = 0, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.ApiException.__init__(self, status_code: int = 0, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.ApiException.__str__(self) -> str
 petstore_client.errors.ApiException.get_typed_error_body(self, clazz: type[~T]) -> ~T | None
 petstore_client.errors.ApiException.property error_body: Any | None
@@ -2100,24 +2099,24 @@ petstore_client.errors.ApiException.property request_id: str | None
 petstore_client.errors.ApiException.property request_method: str | None
 petstore_client.errors.ApiException.property request_path: str | None
 petstore_client.errors.ApiException.property response_body: str | None
-petstore_client.errors.ApiException.property response_headers: Any | None
+petstore_client.errors.ApiException.property response_headers: petstore_client.api_http_response.ResponseHeaders | None
 petstore_client.errors.ApiException.property status_code: int
-petstore_client.errors.ApiException.static from_response(status_code: int, headers: collections.abc.Mapping[str, str] | None, body: str | None, request_method: str | None = None, request_path: str | None = None, error_schemas: collections.abc.Mapping[str, Callable[[int, collections.abc.Mapping[str, str] | None, str | None, str | None, str | None], petstore_client.errors.ApiException]] | None = None) -> petstore_client.errors.ApiException
-petstore_client.errors.bad_gateway_exception.BadGatewayException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.bad_request_exception.BadRequestException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.conflict_exception.ConflictException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.forbidden_exception.ForbiddenException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.gateway_timeout_exception.GatewayTimeoutException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.gone_exception.GoneException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.internal_server_error_exception.InternalServerErrorException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.locked_exception.LockedException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.member_not_found_exception.MemberNotFoundException.__init__(self, message: str | None = None, response_headers: collections.abc.Mapping[str, str] | None = None, response_body: str | None = None, error_body: petstore_client.models.member_not_found.MemberNotFound | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.ApiException.static from_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None, error_schemas: collections.abc.Mapping[str, Callable[[int, petstore_client.api_http_response.ResponseHeaders | None, str | None, str | None, str | None], petstore_client.errors.ApiException]] | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.bad_gateway_exception.BadGatewayException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.bad_request_exception.BadRequestException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.conflict_exception.ConflictException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.forbidden_exception.ForbiddenException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.gateway_timeout_exception.GatewayTimeoutException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.gone_exception.GoneException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.internal_server_error_exception.InternalServerErrorException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.locked_exception.LockedException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.member_not_found_exception.MemberNotFoundException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: petstore_client.models.member_not_found.MemberNotFound | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.member_not_found_exception.MemberNotFoundException.property error_body: petstore_client.models.member_not_found.MemberNotFound | None
-petstore_client.errors.member_not_found_exception.MemberNotFoundException.static from_error_response(status_code: int, headers: collections.abc.Mapping[str, str] | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
-petstore_client.errors.method_not_allowed_exception.MethodNotAllowedException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.member_not_found_exception.MemberNotFoundException.static from_error_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.method_not_allowed_exception.MethodNotAllowedException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.network_exception.NetworkException.__init__(self, message: str | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.not_found_exception.NotFoundException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.not_implemented_exception.NotImplementedException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.not_found_exception.NotFoundException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.not_implemented_exception.NotImplementedException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.oauth2_server_exception.OAuth2ServerException.__init__(self, status_code: int, code: str | None, description: str | None, uri: str | None, raw_body: str) -> None
 petstore_client.errors.oauth2_server_exception.OAuth2ServerException.property code: str | None
 petstore_client.errors.oauth2_server_exception.OAuth2ServerException.property description: str | None
@@ -2127,16 +2126,16 @@ petstore_client.errors.oauth2_server_exception.OAuth2ServerException.property ur
 petstore_client.errors.pagination_exception.PaginationException.__init__(self, message: str, request_path: str | None = None) -> None
 petstore_client.errors.pagination_exception.PaginationException.property message: str
 petstore_client.errors.pagination_exception.PaginationException.property request_path: str | None
-petstore_client.errors.payload_too_large_exception.PayloadTooLargeException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.payment_required_exception.PaymentRequiredException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.project_not_found_exception.ProjectNotFoundException.__init__(self, message: str | None = None, response_headers: collections.abc.Mapping[str, str] | None = None, response_body: str | None = None, error_body: petstore_client.models.project_not_found.ProjectNotFound | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.payload_too_large_exception.PayloadTooLargeException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.payment_required_exception.PaymentRequiredException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.project_not_found_exception.ProjectNotFoundException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: petstore_client.models.project_not_found.ProjectNotFound | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.project_not_found_exception.ProjectNotFoundException.property error_body: petstore_client.models.project_not_found.ProjectNotFound | None
-petstore_client.errors.project_not_found_exception.ProjectNotFoundException.static from_error_response(status_code: int, headers: collections.abc.Mapping[str, str] | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
-petstore_client.errors.rejected_request_exception.RejectedRequestException.__init__(self, status_code: int, message: str | None = None, response_headers: collections.abc.Mapping[str, str] | None = None, response_body: str | None = None, error_body: petstore_client.models.rejected_request.RejectedRequest | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.project_not_found_exception.ProjectNotFoundException.static from_error_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.rejected_request_exception.RejectedRequestException.__init__(self, status_code: int, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: petstore_client.models.rejected_request.RejectedRequest | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.rejected_request_exception.RejectedRequestException.property error_body: petstore_client.models.rejected_request.RejectedRequest | None
-petstore_client.errors.rejected_request_exception.RejectedRequestException.static from_error_response(status_code: int, headers: collections.abc.Mapping[str, str] | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
-petstore_client.errors.request_timeout_exception.RequestTimeoutException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.response_too_large_exception.ResponseTooLargeException.__init__(self, limit: int, status_code: int = 0, response_headers: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.rejected_request_exception.RejectedRequestException.static from_error_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.request_timeout_exception.RequestTimeoutException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.response_too_large_exception.ResponseTooLargeException.__init__(self, limit: int, status_code: int = 0, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.response_too_large_exception.ResponseTooLargeException.property is_retryable: bool
 petstore_client.errors.response_too_large_exception.ResponseTooLargeException.property limit: int
 petstore_client.errors.serialization_exception.SerializationException.__init__(self, message: str, cause: Exception | None = None)
@@ -2145,23 +2144,23 @@ petstore_client.errors.serialization_exception.SerializationException.property m
 petstore_client.errors.serialization_exception.SerializationException.property request_method: str | None
 petstore_client.errors.serialization_exception.SerializationException.property request_path: str | None
 petstore_client.errors.serialization_exception.SerializationException.property response_body: str | None
-petstore_client.errors.serialization_exception.SerializationException.property response_headers: collections.abc.Mapping[str, str] | None
+petstore_client.errors.serialization_exception.SerializationException.property response_headers: petstore_client.api_http_response.ResponseHeaders | None
 petstore_client.errors.serialization_exception.SerializationException.property status_code: int | None
-petstore_client.errors.service_unavailable_exception.ServiceUnavailableException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.state_conflict_exception.StateConflictException.__init__(self, status_code: int, message: str | None = None, response_headers: collections.abc.Mapping[str, str] | None = None, response_body: str | None = None, error_body: petstore_client.models.state_conflict.StateConflict | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.service_unavailable_exception.ServiceUnavailableException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.state_conflict_exception.StateConflictException.__init__(self, status_code: int, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: petstore_client.models.state_conflict.StateConflict | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.state_conflict_exception.StateConflictException.property error_body: petstore_client.models.state_conflict.StateConflict | None
-petstore_client.errors.state_conflict_exception.StateConflictException.static from_error_response(status_code: int, headers: collections.abc.Mapping[str, str] | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.state_conflict_exception.StateConflictException.static from_error_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
 petstore_client.errors.stream_exception.StreamException.__init__(self, message: str | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.too_many_requests_exception.TooManyRequestsException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.unauthorized_exception.UnauthorizedException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.unexpected_failure_exception.UnexpectedFailureException.__init__(self, status_code: int, message: str | None = None, response_headers: collections.abc.Mapping[str, str] | None = None, response_body: str | None = None, error_body: petstore_client.models.unexpected_failure.UnexpectedFailure | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.too_many_requests_exception.TooManyRequestsException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.unauthorized_exception.UnauthorizedException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.unexpected_failure_exception.UnexpectedFailureException.__init__(self, status_code: int, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: petstore_client.models.unexpected_failure.UnexpectedFailure | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.unexpected_failure_exception.UnexpectedFailureException.property error_body: petstore_client.models.unexpected_failure.UnexpectedFailure | None
-petstore_client.errors.unexpected_failure_exception.UnexpectedFailureException.static from_error_response(status_code: int, headers: collections.abc.Mapping[str, str] | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
-petstore_client.errors.unprocessable_entity_exception.UnprocessableEntityException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTypeException.__init__(self, message: str | None = None, response_headers: Any | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
-petstore_client.errors.upstream_failure_exception.UpstreamFailureException.__init__(self, status_code: int, message: str | None = None, response_headers: collections.abc.Mapping[str, str] | None = None, response_body: str | None = None, error_body: petstore_client.models.upstream_failure.UpstreamFailure | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.unexpected_failure_exception.UnexpectedFailureException.static from_error_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.unprocessable_entity_exception.UnprocessableEntityException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTypeException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.upstream_failure_exception.UpstreamFailureException.__init__(self, status_code: int, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: petstore_client.models.upstream_failure.UpstreamFailure | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.upstream_failure_exception.UpstreamFailureException.property error_body: petstore_client.models.upstream_failure.UpstreamFailure | None
-petstore_client.errors.upstream_failure_exception.UpstreamFailureException.static from_error_response(status_code: int, headers: collections.abc.Mapping[str, str] | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.upstream_failure_exception.UpstreamFailureException.static from_error_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
 petstore_client.json_lines_stream.JsonLinesStream.__aenter__(self) -> petstore_client.json_lines_stream.JsonLinesStream[~T]
 petstore_client.json_lines_stream.JsonLinesStream.__aexit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: traceback | None) -> None
 petstore_client.json_lines_stream.JsonLinesStream.__aiter__(self) -> petstore_client.json_lines_stream.JsonLinesStream[~T]
@@ -2169,7 +2168,7 @@ petstore_client.json_lines_stream.JsonLinesStream.__anext__(self) -> ~T
 petstore_client.json_lines_stream.JsonLinesStream.__init__(self, source: petstore_client.byte_stream.ByteStream, decoder: Callable[[str], ~T], max_line_bytes: int, method: str, path: str, record_separated: bool = False) -> None
 petstore_client.json_lines_stream.JsonLinesStream.__repr__(self) -> str
 petstore_client.json_lines_stream.JsonLinesStream.close(self) -> None
-petstore_client.json_lines_stream.JsonLinesStream.property headers: collections.abc.Mapping[str, str]
+petstore_client.json_lines_stream.JsonLinesStream.property headers: petstore_client.api_http_response.ResponseHeaders
 petstore_client.json_lines_stream.JsonLinesStream.property status_code: int
 petstore_client.models.account.Account.__init__(self, /, **data: Any) -> None
 petstore_client.models.account.Account.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -2909,7 +2908,7 @@ petstore_client.sse_stream.SseStream.__init__(self, opener: Callable[[str], coll
 petstore_client.sse_stream.SseStream.__repr__(self) -> str
 petstore_client.sse_stream.SseStream.classmethod open(cls, opener: Callable[[str], collections.abc.Awaitable[petstore_client.byte_stream.ByteStream]], decoder: Callable[[str], ~T] | None, terminator: str | None, options: petstore_client.stream_options.StreamOptions | None, has_body: bool, method: str, path: str, single_use_body: bool = False, clock: petstore_client.clock.Clock | None = None, jitter: bool = True) -> petstore_client.sse_stream.SseStream[~T]
 petstore_client.sse_stream.SseStream.close(self) -> None
-petstore_client.sse_stream.SseStream.property headers: collections.abc.Mapping[str, str]
+petstore_client.sse_stream.SseStream.property headers: petstore_client.api_http_response.ResponseHeaders
 petstore_client.sse_stream.SseStream.property status_code: int
 petstore_client.stream_options.StreamOptions.__delattr__(self, name)
 petstore_client.stream_options.StreamOptions.__eq__(self, other)

@@ -13,7 +13,6 @@ package com.example.petstore;
 import com.example.petstore.errors.SerializationException;
 import java.io.IOException;
 import java.util.Iterator;
-import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -123,7 +122,7 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
    *
    * @return the headers (unmodifiable)
    */
-  public Map<String, String> getHeaders() {
+  public ApiHttpResponse.ResponseHeaders getHeaders() {
     return source.getHeaders();
   }
 

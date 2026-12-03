@@ -15,18 +15,18 @@ module {{moduleName}}
     # @return [String]
     attr_reader :raw_body
 
-    # @return [Hash{String => String}]
+    # @return [ResponseHeaders] the response headers, every line of each kept
     attr_reader :headers
 
     # @param status_code [Integer]
     # @param data [Object, nil]
     # @param raw_body [String]
-    # @param headers [Hash{String => String}]
+    # @param headers [ResponseHeaders, Hash{String => String}]
     def initialize(status_code:, data:, raw_body:, headers:)
       @status_code = status_code
       @data = data
       @raw_body = raw_body
-      @headers = headers.dup.freeze
+      @headers = ResponseHeaders.wrap(headers)
     end
   end
 end

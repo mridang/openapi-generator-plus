@@ -75,7 +75,7 @@ func (c *otelStubClient) SendRequestWithOptions(method, url string, headers map[
 	return &petstore.ApiHttpResponse{
 		StatusCode: reply.status,
 		Body:       reply.body,
-		Headers:    map[string]string{"content-type": "application/json"},
+		Headers:    petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}}),
 	}, nil
 }
 

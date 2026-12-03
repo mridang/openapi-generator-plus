@@ -1,4 +1,6 @@
 {{>api_info}}
+import 'api_http_response.dart';
+
 /// Represents a typed API response with deserialized data, status code, raw
 /// body, and headers. Returned by `WithHttpInfo` methods.
 class ApiResult<T> {
@@ -11,16 +13,14 @@ class ApiResult<T> {
   /// The raw response body string (never null; empty for no body).
   final String rawBody;
 
-  /// The response headers (an unmodifiable copy).
-  final Map<String, String> headers;
+  /// The response headers (see [ResponseHeaders]).
+  final ResponseHeaders headers;
 
-  /// Creates a typed API response. The headers are copied into an
-  /// unmodifiable map, so mutating the argument afterwards, or the result's
-  /// headers, never touches the other.
+  /// Creates a typed API response.
   ApiResult({
     required this.statusCode,
     required this.data,
     required this.rawBody,
-    required Map<String, String> headers,
-  }) : headers = Map.unmodifiable(headers);
+    required this.headers,
+  });
 }

@@ -37,7 +37,7 @@ fn exposes_status_code_message_body_headers_error_body() {
     let err = ApiError::new(
         404,
         "not found".to_string(),
-        Some(headers),
+        Some(petstore::ResponseHeaders::from(headers)),
         Some(r#"{"id":7,"name":"missing"}"#.to_string()),
     );
 
@@ -89,7 +89,7 @@ fn renders_the_message_status_headers_and_body() {
     let err = ApiError::new(
         502,
         "bad gateway".to_string(),
-        Some(headers),
+        Some(petstore::ResponseHeaders::from(headers)),
         Some("upstream down".to_string()),
     );
 
@@ -105,7 +105,12 @@ fn response_headers_render_in_the_error_text_as_compact_sorted_json() {
     let mut headers = HashMap::new();
     headers.insert("x-b".to_string(), "2".to_string());
     headers.insert("a-first".to_string(), "https://example.com/a/b".to_string());
-    let err = ApiError::new(500, "boom".to_string(), Some(headers), None);
+    let err = ApiError::new(
+        500,
+        "boom".to_string(),
+        Some(petstore::ResponseHeaders::from(headers)),
+        None,
+    );
 
     assert_eq!(
         "boom\nHTTP status code: 500\nResponse headers: {\"a-first\":\"https://example.com/a/b\",\"x-b\":\"2\"}",
@@ -125,7 +130,7 @@ fn status_error_constructors_default_the_response_context_to_null() {
 #[test]
 /* bhv: errors056 */
 fn a_status_at_or_above_600_yields_the_base_error_and_not_a_server_error() {
-    let err = ApiError::from_response(600, &HashMap::new(), "", None, None);
+    let err = ApiError::from_response(600, &petstore::ResponseHeaders::default(), "", None, None);
 
     assert!(is_a::<ApiError>(&*err));
     assert!(!is_a::<ServerError>(&*err));
@@ -185,14 +190,19 @@ fn rendered_form_masks_credential_headers() {
     headers.insert("www-authenticate".to_string(), "Bearer realm=x".to_string());
     headers.insert("x-api-key".to_string(), "k".to_string());
     headers.insert("x-trace".to_string(), "abc".to_string());
-    let err = ApiError::new(401, "boom".to_string(), Some(headers.clone()), None);
+    let err = ApiError::new(
+        401,
+        "boom".to_string(),
+        Some(petstore::ResponseHeaders::from(headers.clone())),
+        None,
+    );
     assert_eq!(
         "boom\nHTTP status code: 401\nResponse headers: \
          {\"set-cookie\":\"***\",\"www-authenticate\":\"***\",\"x-api-key\":\"***\",\"x-trace\":\"abc\"}",
         err.to_string()
     );
     assert_eq!(
-        Some(&headers),
+        Some(&petstore::ResponseHeaders::from(headers.clone())),
         err.response_headers(),
         "the real values stay on the error"
     );
@@ -206,7 +216,7 @@ fn omits_empty_headers_and_an_empty_body() {
     let empty = ApiError::new(
         500,
         "boom".to_string(),
-        Some(HashMap::new()),
+        Some(petstore::ResponseHeaders::default()),
         Some(String::new()),
     );
     assert_eq!("boom\nHTTP status code: 500", empty.to_string());
@@ -451,7 +461,7 @@ fn every_status_specific_error_accepts_an_optional_cause() {
 fn from_response_names_the_request_in_the_message_and_the_fields() {
     let err = ApiError::from_response(
         409,
-        &HashMap::new(),
+        &petstore::ResponseHeaders::default(),
         "",
         Some("DELETE"),
         Some("/pets/9?force=1"),
@@ -978,7 +988,13 @@ fn from_response_maps_every_status_to_its_exception() {
         (600, |e| e.is::<ApiError>()),
     ];
     for (status, is_expected_type) in cases {
-        let err = ApiError::from_response(status, &headers, r#"{"k":"v"}"#, None, None);
+        let err = ApiError::from_response(
+            status,
+            &petstore::ResponseHeaders::from(headers.clone()),
+            r#"{"k":"v"}"#,
+            None,
+            None,
+        );
         assert!(
             is_expected_type(&*err),
             "status {status}: unexpected type {err:?}"
@@ -1002,7 +1018,7 @@ fn from_response_maps_every_status_to_its_exception() {
             api_error
                 .response_headers()
                 .and_then(|h| h.get("x-request-id"))
-                .map(String::as_str),
+                .as_deref(),
             Some("abc")
         );
     }
@@ -1048,7 +1064,7 @@ fn a_rendered_error_body_shows_a_fixed_number_of_characters_and_states_how_many_
 fn a_request_target_shown_in_an_error_is_reduced_to_its_path_without_query_or_fragment() {
     let err = ApiError::from_response(
         404,
-        &HashMap::new(),
+        &petstore::ResponseHeaders::default(),
         "",
         Some("GET"),
         Some("https://api.example.test/items/7?token=secret#fragment"),
@@ -1080,15 +1096,27 @@ fn a_request_target_shown_in_an_error_is_reduced_to_its_path_without_query_or_fr
 #[test]
 /* bhv: misc020 */
 fn the_rendered_error_text_shows_the_request_line_only_when_the_method_and_path_are_known() {
-    let method_only =
-        ApiError::from_response(404, &HashMap::new(), "", Some("GET"), None).to_string();
+    let method_only = ApiError::from_response(
+        404,
+        &petstore::ResponseHeaders::default(),
+        "",
+        Some("GET"),
+        None,
+    )
+    .to_string();
     assert!(
         !method_only.contains("GET"),
         "a method without a path must not be shown: {}",
         method_only
     );
-    let path_only =
-        ApiError::from_response(404, &HashMap::new(), "", None, Some("/items/7")).to_string();
+    let path_only = ApiError::from_response(
+        404,
+        &petstore::ResponseHeaders::default(),
+        "",
+        None,
+        Some("/items/7"),
+    )
+    .to_string();
     assert!(
         !path_only.contains("/items/7"),
         "a path without a method must not be shown: {}",
@@ -1118,12 +1146,13 @@ fn a_server_error_is_an_sdk_root_error_whose_cause_is_the_api_error_it_wraps() {
 #[test]
 /* bhv: misc023 */
 fn a_5xx_status_with_no_specific_class_is_a_generic_server_error_other_statuses_a_generic_error() {
-    let server = ApiError::from_response(599, &HashMap::new(), "", None, None);
+    let server =
+        ApiError::from_response(599, &petstore::ResponseHeaders::default(), "", None, None);
     assert!(
         server.is::<ServerError>(),
         "an unmapped 5xx is the generic server error"
     );
-    let other = ApiError::from_response(302, &HashMap::new(), "", None, None);
+    let other = ApiError::from_response(302, &petstore::ResponseHeaders::default(), "", None, None);
     assert!(
         other.is::<ApiError>(),
         "an unmapped non-error status is the generic ApiError"
@@ -1154,7 +1183,7 @@ fn a_transport_failure_keeps_the_underlying_transport_error_reachable_as_its_cau
 #[test]
 /* bhv: errors007 */
 fn from_response_records_the_request_method_and_path_without_the_query_string() {
-    let headers = HashMap::new();
+    let headers = petstore::ResponseHeaders::default();
     for status in [400u16, 401, 403, 404, 409, 418, 422, 429, 500, 503, 302] {
         let err = ApiError::from_response(
             status,
@@ -1192,7 +1221,7 @@ fn from_response_records_the_request_method_and_path_without_the_query_string() 
 #[test]
 /* bhv: errors012 */
 fn from_response_without_a_request_keeps_the_plain_message() {
-    let err = ApiError::from_response(404, &HashMap::new(), "", None, None);
+    let err = ApiError::from_response(404, &petstore::ResponseHeaders::default(), "", None, None);
     let api_error = std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
         e.source()
     })
@@ -1264,11 +1293,17 @@ fn status_error_wrappers_display_the_wrapped_api_error() {
     let mut headers = HashMap::new();
     headers.insert("x-trace".to_string(), "abc".to_string());
     for status in [400u16, 401, 403, 404, 409, 418, 422, 500, 503] {
-        let boxed = ApiError::from_response(status, &headers, "detail-body", None, None);
+        let boxed = ApiError::from_response(
+            status,
+            &petstore::ResponseHeaders::from(headers.clone()),
+            "detail-body",
+            None,
+            None,
+        );
         let expected = ApiError::new(
             status,
             format!("API returned status code {}", status),
-            Some(headers.clone()),
+            Some(petstore::ResponseHeaders::from(headers.clone())),
             Some("detail-body".to_string()),
         );
         assert_eq!(expected.to_string(), boxed.to_string(), "status {}", status);
@@ -1692,7 +1727,7 @@ fn an_error_is_retryable_exactly_for_the_statuses_the_client_retries() {
     for status in [408u16, 409, 429, 500, 502, 503, 504, 599] {
         let err = Error::from(ApiError::from_response(
             status,
-            &HashMap::new(),
+            &petstore::ResponseHeaders::default(),
             "",
             None,
             None,
@@ -1705,7 +1740,7 @@ fn an_error_is_retryable_exactly_for_the_statuses_the_client_retries() {
     for status in [400u16, 401, 403, 404, 422, 501, 302] {
         let err = Error::from(ApiError::from_response(
             status,
-            &HashMap::new(),
+            &petstore::ResponseHeaders::default(),
             "",
             None,
             None,
@@ -1723,28 +1758,46 @@ fn an_error_exposes_the_x_request_id_response_header_as_its_request_id() {
     let with_header = |name: &str| {
         let mut headers = HashMap::new();
         headers.insert(name.to_string(), "abc".to_string());
-        ApiError::new(500, "boom".to_string(), Some(headers), None)
+        ApiError::new(
+            500,
+            "boom".to_string(),
+            Some(petstore::ResponseHeaders::from(headers)),
+            None,
+        )
     };
 
-    assert_eq!(with_header("X-Request-ID").request_id(), Some("abc"));
-    assert_eq!(with_header("x-request-id").request_id(), Some("abc"));
-    assert_eq!(with_header("other").request_id(), None);
     assert_eq!(
-        ApiError::new(0, "no response".to_string(), None, None).request_id(),
+        with_header("X-Request-ID").request_id().as_deref(),
+        Some("abc")
+    );
+    assert_eq!(
+        with_header("x-request-id").request_id().as_deref(),
+        Some("abc")
+    );
+    assert_eq!(with_header("other").request_id().as_deref(), None);
+    assert_eq!(
+        ApiError::new(0, "no response".to_string(), None, None)
+            .request_id()
+            .as_deref(),
         None
     );
     let mut headers = HashMap::new();
     headers.insert("X-Request-Id".to_string(), "def".to_string());
-    let missing = ApiError::new(404, "gone".to_string(), Some(headers), None);
+    let missing = ApiError::new(
+        404,
+        "gone".to_string(),
+        Some(petstore::ResponseHeaders::from(headers)),
+        None,
+    );
     let named = NotFoundError::try_from(ClientError::try_from(missing).expect("4xx")).expect("404");
-    assert_eq!(ApiErrorInfo::request_id(&named), Some("def"));
+    assert_eq!(ApiErrorInfo::request_id(&named).as_deref(), Some("def"));
 }
 
 fn labelled_factory(
     label: &'static str,
 ) -> fn(
     u16,
-    &HashMap<String, String>,
+    &petstore::ResponseHeaders,
     &str,
     Option<&str>,
     Option<&str>,
@@ -1788,7 +1841,7 @@ fn the_error_factory_of_an_operation_is_chosen_by_exact_status_then_range_then_d
     let message_of = |status: u16| {
         let err = Error::from(ApiError::from_response_with(
             status,
-            &HashMap::new(),
+            &petstore::ResponseHeaders::default(),
             "{}",
             Some("GET"),
             Some("/x"),
@@ -1801,12 +1854,18 @@ fn the_error_factory_of_an_operation_is_chosen_by_exact_status_then_range_then_d
     assert_eq!(message_of(418), "range");
     assert_eq!(message_of(502), "default");
 
-    let none =
-        ApiError::from_response_with(502, &HashMap::new(), "{}", Some("GET"), Some("/x"), &[]);
+    let none = ApiError::from_response_with(
+        502,
+        &petstore::ResponseHeaders::default(),
+        "{}",
+        Some("GET"),
+        Some("/x"),
+        &[],
+    );
     assert!(none.is::<BadGatewayError>());
     let unmatched = ApiError::from_response_with(
         404,
-        &HashMap::new(),
+        &petstore::ResponseHeaders::default(),
         "{}",
         Some("GET"),
         Some("/x"),
@@ -1851,7 +1910,13 @@ fn authorization_cookie_and_challenge_headers_are_masked_in_the_rendered_message
         "proxy-authenticate".to_string(),
         "Basic realm=y".to_string(),
     );
-    let text = ApiError::new(401, "denied".to_string(), Some(headers), None).to_string();
+    let text = ApiError::new(
+        401,
+        "denied".to_string(),
+        Some(petstore::ResponseHeaders::from(headers)),
+        None,
+    )
+    .to_string();
     assert!(!text.contains("Bearer abc"), "{text}");
     assert!(!text.contains("sid=abc"), "{text}");
     assert!(!text.contains("realm=x"), "{text}");
@@ -1864,7 +1929,7 @@ fn the_rendered_message_omits_the_status_header_and_body_sections_that_are_absen
     let empty = ApiError::new(
         500,
         "down".to_string(),
-        Some(HashMap::new()),
+        Some(petstore::ResponseHeaders::default()),
         Some(String::new()),
     );
     assert_eq!("down\nHTTP status code: 500", empty.to_string());
@@ -1903,7 +1968,13 @@ fn an_error_with_no_response_data_keeps_its_body_and_headers_as_null_rather_than
 #[test]
 /* bhv: errors091 */
 fn the_rendered_error_message_includes_the_method_and_path_with_path_parameters_substituted() {
-    let err = ApiError::from_response(0, &HashMap::new(), "", Some("GET"), Some("/items/7"));
+    let err = ApiError::from_response(
+        0,
+        &petstore::ResponseHeaders::default(),
+        "",
+        Some("GET"),
+        Some("/items/7"),
+    );
     assert!(err.to_string().contains("GET /items/7"), "{}", err);
 }
 
@@ -1994,14 +2065,14 @@ fn a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a
 
     let err = Error::from(UnexpectedFailureError::from_error_response(
         400,
-        &HashMap::new(),
+        &petstore::ResponseHeaders::default(),
         "[1, 2",
         Some("GET"),
         Some("/x"),
     ));
     let status_only = Error::from(ApiError::from_response(
         400,
-        &HashMap::new(),
+        &petstore::ResponseHeaders::default(),
         "[1, 2",
         Some("GET"),
         Some("/x"),
@@ -2033,7 +2104,7 @@ fn a_declared_error_schema_decodes_into_its_own_error_below_the_status_error() {
     let body = serde_json::to_string(&UnexpectedFailure::default()).expect("the model serializes");
     let err = Error::from(UnexpectedFailureError::from_error_response(
         400,
-        &HashMap::new(),
+        &petstore::ResponseHeaders::default(),
         &body,
         Some("GET"),
         Some("/x?q=1"),
@@ -2067,7 +2138,13 @@ fn when_a_rendered_message_truncates_a_response_body_it_states_how_many_bytes_we
 /* bhv: misc281 */
 fn headers_from_a_received_response_are_copied_onto_the_error_raised_for_that_response() {
     let headers = HashMap::from([("retry-after".to_string(), "5".to_string())]);
-    let err = ApiError::from_response(503, &headers, "{}", None, None);
+    let err = ApiError::from_response(
+        503,
+        &petstore::ResponseHeaders::from(headers.clone()),
+        "{}",
+        None,
+        None,
+    );
     let unavailable = err
         .downcast_ref::<ServiceUnavailableError>()
         .expect("a 503 is a ServiceUnavailableError");
@@ -2076,7 +2153,7 @@ fn headers_from_a_received_response_are_copied_onto_the_error_raised_for_that_re
         .api_error()
         .response_headers()
         .expect("the headers must be copied");
-    assert_eq!(Some(&"5".to_string()), copied.get("retry-after"));
+    assert_eq!(Some("5".to_string()), copied.get("retry-after"));
 }
 
 #[test]

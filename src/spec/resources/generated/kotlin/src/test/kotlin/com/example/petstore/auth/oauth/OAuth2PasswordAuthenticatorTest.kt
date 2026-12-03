@@ -11,6 +11,7 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
+import com.example.petstore.ResponseHeaders
 import com.example.petstore.auth.CredentialEnvironment
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
@@ -33,7 +34,7 @@ class OAuth2PasswordAuthenticatorTest {
             body: String,
             statusCode: Int = 200,
         ) {
-            responses.add(ApiHttpResponse(statusCode, body, emptyMap()))
+            responses.add(ApiHttpResponse(statusCode, body, ResponseHeaders.of(emptyMap())))
         }
 
         override suspend fun sendRequest(

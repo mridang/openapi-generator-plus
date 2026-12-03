@@ -10,6 +10,7 @@
 
 package com.example.petstore.errors;
 
+import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.ObjectSerializer;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -24,7 +25,7 @@ public class ApiException extends OpenAPIException {
   /** The HTTP status code. */
   private final int statusCode;
 
-  @Nullable private final transient Map<String, String> responseHeaders;
+  @Nullable private final transient ApiHttpResponse.ResponseHeaders responseHeaders;
 
   /** The raw HTTP response body, if available. */
   @Nullable private final String responseBody;
@@ -104,7 +105,7 @@ public class ApiException extends OpenAPIException {
   public ApiException(
       int statusCode,
       @Nullable String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     this(statusCode, message, responseHeaders, responseBody, null);
   }
@@ -121,7 +122,7 @@ public class ApiException extends OpenAPIException {
   public ApiException(
       int statusCode,
       @Nullable String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody) {
     this(statusCode, message, responseHeaders, responseBody, errorBody, null);
@@ -140,7 +141,7 @@ public class ApiException extends OpenAPIException {
   public ApiException(
       int statusCode,
       @Nullable String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause) {
@@ -163,7 +164,7 @@ public class ApiException extends OpenAPIException {
   public ApiException(
       int statusCode,
       @Nullable String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause,
@@ -174,9 +175,8 @@ public class ApiException extends OpenAPIException {
       initCause(cause);
     }
     this.statusCode = statusCode;
-    /* Defensive immutable copy so the stored headers cannot be mutated by
-     * the caller after construction (SpotBugs EI_EXPOSE_REP2-clean). */
-    this.responseHeaders = responseHeaders == null ? null : Map.copyOf(responseHeaders);
+    /* The headers are immutable, so the stored copy cannot change after construction. */
+    this.responseHeaders = responseHeaders;
     this.responseBody = responseBody;
     this.errorBody = errorBody;
     this.requestMethod = requestMethod;
@@ -200,7 +200,7 @@ public class ApiException extends OpenAPIException {
    */
   public static ApiException fromResponse(
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     return build(null, null, statusCode, responseHeaders, responseBody);
   }
@@ -209,9 +209,10 @@ public class ApiException extends OpenAPIException {
    * Map an HTTP response that was not a success to the exception for its status, and record the
    * request that drew it.
    *
-   * <p>The mapping is the one of {@link #fromResponse(int, Map, String)}. The exception also
-   * carries the request method and the request path with the query string stripped, which {@link
-   * #toString()} renders and {@link #getRequestMethod()} and {@link #getRequestPath()} return.
+   * <p>The mapping is the one of {@link #fromResponse(int, ApiHttpResponse.ResponseHeaders,
+   * String)}. The exception also carries the request method and the request path with the query
+   * string stripped, which {@link #toString()} renders and {@link #getRequestMethod()} and {@link
+   * #getRequestPath()} return.
    *
    * @param requestMethod the HTTP method of the request
    * @param requestPath the path or URL of the request; a query string is stripped
@@ -224,7 +225,7 @@ public class ApiException extends OpenAPIException {
       String requestMethod,
       String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     return build(requestMethod, requestPath, statusCode, responseHeaders, responseBody);
   }
@@ -236,9 +237,9 @@ public class ApiException extends OpenAPIException {
    * <p>When {@code errorSchemas} has a factory for the status (an exact status first, then a {@code
    * 4XX} or {@code 5XX} range, then {@code default}), the factory builds the exception of that
    * error schema. A body that does not match the schema never hides the real error: the factory
-   * then returns the status exception of {@link #fromResponse(String, String, int, Map, String)}
-   * with the raw body and the decoding failure as its cause. Without a factory the result is the
-   * one of that method.
+   * then returns the status exception of {@link #fromResponse(String, String, int,
+   * ApiHttpResponse.ResponseHeaders, String)} with the raw body and the decoding failure as its
+   * cause. Without a factory the result is the one of that method.
    *
    * @param requestMethod the HTTP method of the request
    * @param requestPath the path or URL of the request; a query string is stripped
@@ -252,7 +253,7 @@ public class ApiException extends OpenAPIException {
       String requestMethod,
       String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Map<String, ErrorFactory> errorSchemas) {
     if (errorSchemas != null) {
@@ -293,8 +294,8 @@ public class ApiException extends OpenAPIException {
 
   /**
    * The status exception for a response whose body did not match its declared schema: the same
-   * exception {@link #fromResponse(String, String, int, Map, String)} gives, with the decoding
-   * failure as its cause.
+   * exception {@link #fromResponse(String, String, int, ApiHttpResponse.ResponseHeaders, String)}
+   * gives, with the decoding failure as its cause.
    *
    * @param requestMethod the HTTP method of the request
    * @param requestPath the path or URL of the request
@@ -308,7 +309,7 @@ public class ApiException extends OpenAPIException {
       String requestMethod,
       String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       Throwable cause) {
     ApiException fallback =
@@ -339,15 +340,7 @@ public class ApiException extends OpenAPIException {
    */
   @Nullable
   public String getRequestId() {
-    if (responseHeaders == null) {
-      return null;
-    }
-    for (Map.Entry<String, String> header : responseHeaders.entrySet()) {
-      if ("x-request-id".equalsIgnoreCase(header.getKey())) {
-        return header.getValue();
-      }
-    }
-    return null;
+    return responseHeaders == null ? null : responseHeaders.firstValue("x-request-id").orElse(null);
   }
 
   /** The path of a request path or URL, without its scheme, host, query string or fragment. */
@@ -374,7 +367,7 @@ public class ApiException extends OpenAPIException {
       @Nullable String requestMethod,
       @Nullable String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     String message = "API returned status code " + statusCode;
     Object errorBody = null;
@@ -633,7 +626,7 @@ public class ApiException extends OpenAPIException {
    * @return HTTP response headers
    */
   @Nullable
-  public Map<String, String> getResponseHeaders() {
+  public ApiHttpResponse.ResponseHeaders getResponseHeaders() {
     return responseHeaders;
   }
 
@@ -703,11 +696,18 @@ public class ApiException extends OpenAPIException {
     if (requestMethod != null && requestPath != null) {
       buf.append("\nRequest: ").append(requestMethod).append(' ').append(requestPath);
     }
-    if (responseHeaders != null && !responseHeaders.isEmpty()) {
-      /* D17: compact JSON with the keys sorted, the same text as the other SDKs. */
-      java.util.Map<String, String> shown = new java.util.TreeMap<>();
-      for (java.util.Map.Entry<String, String> header : responseHeaders.entrySet()) {
-        shown.put(header.getKey(), isSensitiveHeader(header.getKey()) ? "***" : header.getValue());
+    if (responseHeaders != null && !responseHeaders.names().isEmpty()) {
+      /* D17: compact JSON with the keys sorted, the same text as the other SDKs. A
+       * sensitive header, Set-Cookie included, shows as *** whatever its lines are. */
+      /* A header sent once is a string; a repeated header is an array of every value,
+       * so no value is joined or dropped. */
+      java.util.Map<String, Object> shown = new java.util.TreeMap<>();
+      for (String name : responseHeaders.names()) {
+        java.util.List<String> values =
+            responseHeaders.allValues(name).stream()
+                .map(value -> isSensitiveHeader(name) ? "***" : value)
+                .toList();
+        shown.put(name, values.size() == 1 ? values.get(0) : values);
       }
       buf.append("\nResponse headers: ").append(ERROR_BODY_SERIALIZER.serialize(shown));
     }

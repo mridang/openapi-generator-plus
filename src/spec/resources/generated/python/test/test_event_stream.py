@@ -11,6 +11,7 @@ from typing import Any, Awaitable, Callable, Optional
 
 import pytest
 
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.byte_stream import ByteStream
 from petstore_client.errors import (
     ApiException,
@@ -41,12 +42,14 @@ class _Source:
 
 def _bytes(text: str, chunk: int = 65536) -> ByteStream:
     return ByteStream(
-        200, {"content-type": "text/event-stream"}, _Source(text.encode("utf-8"), chunk)
+        200,
+        ResponseHeaders({"content-type": "text/event-stream"}),
+        _Source(text.encode("utf-8"), chunk),
     )
 
 
 def _no_content() -> ByteStream:
-    return ByteStream(204, {}, _Source(b""))
+    return ByteStream(204, ResponseHeaders(), _Source(b""))
 
 
 async def _parse(text: str, chunk: int = 65536) -> list[RawEvent]:
@@ -380,13 +383,18 @@ class TestSseStream:
         assert await _data_of(await _sse(none, _fast())) == []
         assert len(none.last_ids) == 1
 
-        refused = _Script("data: a\n\n", ApiException(404, "missing", {}, "{}"))
+        refused = _Script(
+            "data: a\n\n", ApiException(404, "missing", ResponseHeaders({}), "{}")
+        )
         with pytest.raises(ApiException) as failure:
             await _data_of(await _sse(refused, _fast()))
         assert failure.value.status_code == 404
 
         wrong_type = _Script(
-            "data: a\n\n", ByteStream(200, {"content-type": "text/html"}, _Source(b""))
+            "data: a\n\n",
+            ByteStream(
+                200, ResponseHeaders({"content-type": "text/html"}), _Source(b"")
+            ),
         )
         with pytest.raises(SerializationException):
             await _data_of(await _sse(wrong_type, _fast()))

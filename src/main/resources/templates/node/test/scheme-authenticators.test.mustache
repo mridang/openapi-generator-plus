@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
 import { {{#perSchemeAuthImports}}{{name}}{{^-last}}, {{/-last}}{{/perSchemeAuthImports}} } from '../src/index{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
@@ -144,7 +145,7 @@ describe('SchemeAuthenticators', () => {
       return {
         statusCode: 200,
         body: JSON.stringify({ access_token: 'access-token', refresh_token: 'refresh-token', expires_in: 0 }),
-        headers: { 'content-type': 'application/json' }
+        headers: new ResponseHeaders({ 'content-type': 'application/json' })
       };
     }
   });

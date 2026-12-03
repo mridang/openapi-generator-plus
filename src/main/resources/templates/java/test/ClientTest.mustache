@@ -189,7 +189,7 @@ class ClientTest {
         // F1123: close is on the ApiClient contract with a no-op default, so a
         // transport that implements only the send method is still closable.
         ApiClient transport = (method, url, headers, body) ->
-                new ApiHttpResponse(200, "", java.util.Map.of());
+                new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
 
         transport.close();
         transport.close();

@@ -265,11 +265,11 @@ impl {{packageName}}::api_client::ApiClient for PlainTextApiClient {
         _body: Option<&{{packageName}}::api_client::RequestBody>,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         Box::pin(async {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "hello plain text".to_string(), {
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "hello plain text".to_string(), {{packageName}}::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "text/plain".to_string());
                     h
-                }))
+                })))
         })
     }
 }
@@ -288,11 +288,11 @@ impl {{packageName}}::api_client::ApiClient for VendorJsonApiClient {
         _body: Option<&{{packageName}}::api_client::RequestBody>,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         Box::pin(async {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, r#"{"title":"Not Found"}"#.to_string(), {
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, r#"{"title":"Not Found"}"#.to_string(), {{packageName}}::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/problem+json".to_string());
                     h
-                }))
+                })))
         })
     }
 }
@@ -388,11 +388,11 @@ impl {{packageName}}::api_client::ApiClient for CapturingApiClient {
                 }
                 *self.captured_body.lock().unwrap() = Some(all);
             }
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {{packageName}}::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h
-                }))
+                })))
         })
     }
 }
@@ -1064,11 +1064,11 @@ impl {{packageName}}::api_client::ApiClient for QueryCapturingApiClient {
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         *self.captured_url.lock().unwrap() = url.to_string();
         Box::pin(async {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {{packageName}}::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h
-                }))
+                })))
         })
     }
 }
@@ -1308,11 +1308,11 @@ impl {{packageName}}::api_client::ApiClient for BinaryResponseApiClient {
         let body = self.body.clone();
         let ct = self.content_type.clone();
         Box::pin(async move {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, body, {
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, body, {{packageName}}::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), ct);
                     h
-                }))
+                })))
         })
     }
 }
@@ -1346,7 +1346,7 @@ impl {{packageName}}::api_client::ApiClient for BinaryStreamApiClient {
             vec![Ok(bytes::Bytes::copy_from_slice(first)), Ok(bytes::Bytes::copy_from_slice(second))];
         let mut headers = HashMap::new();
         headers.insert("content-type".to_string(), "application/octet-stream".to_string());
-        let response = {{packageName}}::ApiStreamResponse::new(200, headers, futures_util::stream::iter(chunks));
+        let response = {{packageName}}::ApiStreamResponse::new(200, {{packageName}}::ResponseHeaders::from(headers), futures_util::stream::iter(chunks));
         Box::pin(async move { Ok(response) })
     }
 }
@@ -1539,11 +1539,11 @@ impl {{packageName}}::api_client::ApiClient for HeaderCapturingApiClient {
             _ => None,
         };
         Box::pin(async {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {{packageName}}::ResponseHeaders::from({
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h
-                }))
+                })))
         })
     }
 }
@@ -1671,7 +1671,7 @@ fn make_api_error(code: u16) -> {{packageName}}::ApiError {
     {{packageName}}::ApiError::new(
         code,
         format!("status {}", code),
-        Some(HashMap::new()),
+        Some({{packageName}}::ResponseHeaders::default()),
         Some(format!("{{\"code\":{}}}", code)),
     )
 }
@@ -1782,7 +1782,7 @@ fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
     let err = {{packageName}}::ApiError::new(
         400,
         "bad request".to_string(),
-        Some(headers),
+        Some({{packageName}}::ResponseHeaders::from(headers)),
         Some(r#"{"title":"Bad Input","status":400}"#.to_string()),
     );
     let parsed: Option<Problem> = err.typed_error_body().expect("should deserialize");
@@ -1836,22 +1836,22 @@ fn the_raw_body_is_a_non_nil_string_even_for_an_empty_body() {
             201,
             Some(42),
             "{\"v\":42}".to_string(),
-            headers.clone(),
+            {{packageName}}::ResponseHeaders::from(headers.clone()),
         );
     assert_eq!(result.status_code(), 201);
     assert_eq!(result.data(), Some(&42));
     assert_eq!(result.raw_body(), "{\"v\":42}");
-    assert_eq!(result.headers().get("content-type").map(String::as_str), Some("application/json"));
+    assert_eq!(result.headers().get("content-type").as_deref(), Some("application/json"));
     assert_eq!(result.into_data(), Some(42));
 
     let response = {{packageName}}::api_http_response::ApiHttpResponse::new(
         204,
         "no content".to_string(),
-        headers,
+        {{packageName}}::ResponseHeaders::from(headers),
     );
     assert_eq!(response.status_code(), 204);
     assert_eq!(response.body(), "no content");
-    assert_eq!(response.headers().get("content-type").map(String::as_str), Some("application/json"));
+    assert_eq!(response.headers().get("content-type").as_deref(), Some("application/json"));
 }
 
 // immutability regression: the typed error wrappers expose their wrapped error
@@ -2145,11 +2145,11 @@ impl {{packageName}}::api_client::ApiClient for StatusSequenceApiClient {
         self.authorizations.lock().unwrap().push(headers.get("Authorization").cloned());
         let status = self.statuses.lock().unwrap().remove(0);
         Box::pin(async move {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), {
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), {{packageName}}::ResponseHeaders::from({
                 let mut h = HashMap::new();
                 h.insert("Content-Type".to_string(), "application/json".to_string());
                 h
-            }))
+            })))
         })
     }
 }
@@ -2225,7 +2225,7 @@ impl {{packageName}}::api_client::ApiClient for DigestChallengeApiClient {
             if status == 401 {
                 h.insert("www-authenticate".to_string(), DIGEST_CHALLENGE.to_string());
             }
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), h))
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), {{packageName}}::ResponseHeaders::from(h)))
         })
     }
 }
@@ -2398,7 +2398,7 @@ impl {{packageName}}::api_client::ApiClient for ScriptedApiClient {
                     if let Some(value) = retry_after {
                         h.insert("retry-after".to_string(), value.to_string());
                     }
-                    Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), h))
+                    Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), {{packageName}}::ResponseHeaders::from(h)))
                 }
                 Scripted::Network => {
                     let failed = ApiError::new(0, "connection refused".to_string(), None, None);
@@ -3162,7 +3162,7 @@ struct HookLog {
 
 struct Finished {
     status: u16,
-    headers: Option<HashMap<String, String>>,
+    headers: Option<{{packageName}}::ResponseHeaders>,
     kind: &'static str,
     text: String,
     address: usize,
@@ -3303,7 +3303,7 @@ impl {{packageName}}::api_client::ApiClient for HookClient {
                     let mut h = HashMap::new();
                     h.insert("Content-Type".to_string(), "application/json".to_string());
                     h.insert("Retry-After".to_string(), "0".to_string());
-                    Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, body.to_string(), h))
+                    Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, body.to_string(), {{packageName}}::ResponseHeaders::from(h)))
                 }
                 HookStep::Network => {
                     let failed = ApiError::new(0, "connection refused".to_string(), None, None);
@@ -3478,8 +3478,8 @@ async fn finish_gets_the_status_and_lower_cased_response_headers_with_no_error_o
     assert_eq!(200, finishes[0].status);
     assert_eq!("none", finishes[0].kind);
     let headers = finishes[0].headers.as_ref().expect("a response arrived");
-    assert_eq!(Some("application/json"), headers.get("content-type").map(String::as_str));
-    assert!(!headers.contains_key("Content-Type"));
+    assert_eq!(Some("application/json"), headers.get("content-type").as_deref());
+    assert!(headers.iter().all(|(name, _)| name == name.to_ascii_lowercase()));
 }
 
 #[tokio::test]
@@ -3884,7 +3884,7 @@ impl {{packageName}}::api_client::ApiClient for StatusApiClient {
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         let status = self.status;
         Box::pin(async move {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), HashMap::new()))
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, "{}".to_string(), {{packageName}}::ResponseHeaders::default()))
         })
     }
 }
@@ -3925,7 +3925,7 @@ impl {{packageName}}::api_client::ApiClient for EmptyBodyApiClient {
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         let status = self.status;
         Box::pin(async move {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, String::new(), HashMap::new()))
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(status, String::new(), {{packageName}}::ResponseHeaders::default()))
         })
     }
 }
@@ -4140,7 +4140,7 @@ impl {{packageName}}::api_client::ApiClient for ScriptedStreamingClient {
         _body: Option<&{{packageName}}::api_client::RequestBody>,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         Box::pin(async {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), HashMap::new()))
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {{packageName}}::ResponseHeaders::default()))
         })
     }
 
@@ -4160,7 +4160,7 @@ impl {{packageName}}::api_client::ApiClient for ScriptedStreamingClient {
         response_headers.insert("content-type".to_string(), self.content_type.clone());
         let response = {{packageName}}::ApiStreamResponse::new(
             self.statuses[index],
-            response_headers,
+            {{packageName}}::ResponseHeaders::from(response_headers),
             DropTrackingBody { chunk: Some(bytes::Bytes::from(self.body.clone())), dropped: flag },
         );
         Box::pin(async move { Ok(response) })
@@ -4345,7 +4345,7 @@ impl {{packageName}}::api_client::ApiClient for BufferedOnlyApiClient {
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         self.sent.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         Box::pin(async {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), HashMap::new()))
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {{packageName}}::ResponseHeaders::default()))
         })
     }
 }
@@ -4405,7 +4405,7 @@ impl {{packageName}}::api_client::ApiClient for EventsClient {
         _body: Option<&{{packageName}}::api_client::RequestBody>,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<{{packageName}}::api_http_response::ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
         Box::pin(async {
-            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), HashMap::new()))
+            Ok({{packageName}}::api_http_response::ApiHttpResponse::new(200, "{}".to_string(), {{packageName}}::ResponseHeaders::default()))
         })
     }
 
@@ -4421,13 +4421,13 @@ impl {{packageName}}::api_client::ApiClient for EventsClient {
         self.sent.lock().unwrap().push(headers.clone());
         let text = self.bodies[index];
         let response = if text.is_empty() {
-            {{packageName}}::ApiStreamResponse::new(204, HashMap::new(), futures_util::stream::iter(Vec::new()))
+            {{packageName}}::ApiStreamResponse::new(204, {{packageName}}::ResponseHeaders::default(), futures_util::stream::iter(Vec::new()))
         } else {
             let mut response_headers = HashMap::new();
             response_headers.insert("content-type".to_string(), "text/event-stream".to_string());
             {{packageName}}::ApiStreamResponse::new(
                 200,
-                response_headers,
+                {{packageName}}::ResponseHeaders::from(response_headers),
                 futures_util::stream::iter(vec![Ok(bytes::Bytes::from(text))]),
             )
         };
@@ -5131,8 +5131,8 @@ async fn pages_yield_one_page_per_response_with_its_items_status_headers_body_an
     assert_eq!(2, pages[0].items().len());
     assert_eq!("p0-0", pages[0].items()[0].name);
     assert_eq!(200, pages[0].result().status_code());
-    assert_eq!(Some("0"), pages[0].result().headers().get("x-page").map(String::as_str));
-    assert_eq!(Some("1"), pages[1].result().headers().get("x-page").map(String::as_str));
+    assert_eq!(Some("0"), pages[0].result().headers().get("x-page").as_deref());
+    assert_eq!(Some("1"), pages[1].result().headers().get("x-page").as_deref());
     let decoded: &PetCatalogPage = pages[0].result().data().expect("the decoded body");
     assert_eq!(2, decoded.items.as_ref().expect("items").len());
     assert_eq!(Some(&"c1".to_string()), pages[0].next_cursor());

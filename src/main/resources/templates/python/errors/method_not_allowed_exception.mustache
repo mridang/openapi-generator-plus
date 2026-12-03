@@ -2,6 +2,7 @@
 
 from typing import Any, Optional
 
+from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors.client_exception import ClientException
 
 
@@ -11,7 +12,7 @@ class MethodNotAllowedException(ClientException):
     def __init__(
         self,
         message: Optional[str] = None,
-        response_headers: Optional[Any] = None,
+        response_headers: Optional[ResponseHeaders] = None,
         response_body: Optional[str] = None,
         error_body: Optional[Any] = None,
         cause: Optional[BaseException] = None,

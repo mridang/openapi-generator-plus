@@ -216,7 +216,7 @@ field petstore::CallInfo::url: String
 field petstore::CallInfo::url_template: String
 field petstore::CallOutcome::duration: chrono::TimeDelta
 field petstore::CallOutcome::error: Option<&'a dyn Error + 'static>
-field petstore::CallOutcome::headers: Option<&'a HashMap<String, String>>
+field petstore::CallOutcome::headers: Option<&'a petstore::ResponseHeaders>
 field petstore::CallOutcome::status_code: u16
 field petstore::Client::adoptions: petstore::api::AdoptionsApi
 field petstore::Client::pet: petstore::api::PetApi
@@ -908,18 +908,18 @@ fn petstore::ApiClient::send_request(&self, &str, &str, &HashMap<String, String>
 fn petstore::ApiClient::send_request_with_options(&self, &str, &str, &HashMap<String, String>, Option<&petstore::api_client::RequestBody>, &petstore::api_client::RequestOptions) -> Pin<Box<dyn Future<Output = Result<petstore::ApiHttpResponse, Box<dyn Error + Send + Sync>>> + Send + '_>> (provided)
 fn petstore::ApiClient::send_streaming(&self, &str, &str, &HashMap<String, String>, Option<&petstore::api_client::RequestBody>, &petstore::api_client::RequestOptions) -> Pin<Box<dyn Future<Output = Result<petstore::ApiStreamResponse, Box<dyn Error + Send + Sync>>> + Send + '_>> (provided)
 fn petstore::ApiHttpResponse::body(&self) -> &str
-fn petstore::ApiHttpResponse::headers(&self) -> &HashMap<String, String>
-fn petstore::ApiHttpResponse::new(u16, String, HashMap<String, String>) -> Self
+fn petstore::ApiHttpResponse::headers(&self) -> &petstore::ResponseHeaders
+fn petstore::ApiHttpResponse::new(u16, String, petstore::ResponseHeaders) -> Self
 fn petstore::ApiHttpResponse::status_code(&self) -> u16
 fn petstore::ApiResult<T>::data(&self) -> Option<&T>
-fn petstore::ApiResult<T>::headers(&self) -> &HashMap<String, String>
+fn petstore::ApiResult<T>::headers(&self) -> &petstore::ResponseHeaders
 fn petstore::ApiResult<T>::into_data(self) -> Option<T>
-fn petstore::ApiResult<T>::new(u16, Option<T>, String, HashMap<String, String>) -> Self
+fn petstore::ApiResult<T>::new(u16, Option<T>, String, petstore::ResponseHeaders) -> Self
 fn petstore::ApiResult<T>::raw_body(&self) -> &str
 fn petstore::ApiResult<T>::status_code(&self) -> u16
-fn petstore::ApiStreamResponse::headers(&self) -> &HashMap<String, String>
-fn petstore::ApiStreamResponse::into_parts(self) -> (u16, HashMap<String, String>, petstore::BodyStream)
-fn petstore::ApiStreamResponse::new(u16, HashMap<String, String>, impl futures_core::Stream<Item = Result<bytes::Bytes, Box<dyn Error + Send + Sync>>> + Send + 'static) -> Self
+fn petstore::ApiStreamResponse::headers(&self) -> &petstore::ResponseHeaders
+fn petstore::ApiStreamResponse::into_parts(self) -> (u16, petstore::ResponseHeaders, petstore::BodyStream)
+fn petstore::ApiStreamResponse::new(u16, petstore::ResponseHeaders, impl futures_core::Stream<Item = Result<bytes::Bytes, Box<dyn Error + Send + Sync>>> + Send + 'static) -> Self
 fn petstore::ApiStreamResponse::status_code(&self) -> u16
 fn petstore::Authenticator::accept_challenge(&self, &str) -> bool (provided)
 fn petstore::Authenticator::as_http_aware_mut(&mut self) -> Option<&mut dyn petstore::auth::HttpAwareAuthenticator> (provided)
@@ -940,9 +940,9 @@ fn petstore::BodySource::once<S>(S) -> Self where S: futures_core::Stream<Item =
 fn petstore::BodySource::with_length(self, u64) -> Self
 fn petstore::ByteStream::bytes_delivered(&self) -> u64
 fn petstore::ByteStream::close(&mut self)
-fn petstore::ByteStream::headers(&self) -> &HashMap<String, String>
+fn petstore::ByteStream::headers(&self) -> &petstore::ResponseHeaders
 fn petstore::ByteStream::is_closed(&self) -> bool
-fn petstore::ByteStream::new(u16, HashMap<String, String>, petstore::BodyStream) -> Self
+fn petstore::ByteStream::new(u16, petstore::ResponseHeaders, petstore::BodyStream) -> Self
 fn petstore::ByteStream::status_code(&self) -> u16
 fn petstore::CallHook::start(&self, &petstore::CallInfo, &mut HashMap<String, String>) -> Option<Box<dyn petstore::CallObserver>>
 fn petstore::CallObserver::finish(self: Box<Self>, &petstore::CallOutcome<'_>)
@@ -1001,7 +1001,7 @@ fn petstore::DefaultApiClient::is_closed(&self) -> bool
 fn petstore::DefaultApiClient::new(Option<petstore::TransportOptions>) -> Self
 fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::JsonLinesStream<T>::close(&mut self)
-fn petstore::JsonLinesStream<T>::headers(&self) -> &HashMap<String, String>
+fn petstore::JsonLinesStream<T>::headers(&self) -> &petstore::ResponseHeaders
 fn petstore::JsonLinesStream<T>::lines_read(&self) -> u64
 fn petstore::JsonLinesStream<T>::status_code(&self) -> u16
 fn petstore::JsonValue::as_bool(&self) -> Option<bool>
@@ -1027,6 +1027,10 @@ fn petstore::Paginator<T, C, B>::from_pages<F, S>(F) -> Self where F: Fn() -> S 
 fn petstore::Paginator<T, C, B>::items(&self) -> impl futures_core::Stream<Item = Result<T, petstore::errors::Error>> + Send + Unpin + 'static
 fn petstore::Paginator<T, C, B>::of_cursor<F, I, N, M>(Option<C>, F, I, N, M, String) -> Self where F: Fn(Option<C>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, N: Fn(&B, Option<&C>, usize) -> Option<C> + Send + Sync + 'static, M: Fn(&B) -> bool + Send + Sync + 'static
 fn petstore::Paginator<T, C, B>::pages(&self) -> impl futures_core::Stream<Item = Result<petstore::Page<T, C, B>, petstore::errors::Error>> + Send + Unpin + 'static
+fn petstore::ResponseHeaders::get(&self, &str) -> Option<String>
+fn petstore::ResponseHeaders::get_all(&self, &str) -> Vec<String>
+fn petstore::ResponseHeaders::is_empty(&self) -> bool
+fn petstore::ResponseHeaders::iter(&self) -> impl Iterator<Item = (&str, &[String])>
 fn petstore::ServerConfiguration::description(&self) -> &str
 fn petstore::ServerConfiguration::name(&self) -> &str
 fn petstore::ServerConfiguration::new(String, String, HashMap<String, petstore::ServerVariable>) -> Self
@@ -1040,7 +1044,7 @@ fn petstore::ServerVariable::description(&self) -> &str
 fn petstore::ServerVariable::enum_values(&self) -> &[String]
 fn petstore::ServerVariable::new(String, String, Vec<String>) -> Self
 fn petstore::SseStream<T>::close(&mut self)
-fn petstore::SseStream<T>::headers(&self) -> HashMap<String, String>
+fn petstore::SseStream<T>::headers(&self) -> petstore::ResponseHeaders
 fn petstore::SseStream<T>::last_event_id(&self) -> String
 fn petstore::SseStream<T>::status_code(&self) -> u16
 fn petstore::StreamOptions::get_idle_timeout(&self) -> Option<Duration>
@@ -1411,7 +1415,7 @@ fn petstore::api::options::GetMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMemoOptions::new() -> Self
 fn petstore::api::options::GetMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMemoOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::GetMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::GetMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::GetMemoResponseHeaders::x_archived(&self) -> Option<bool>
 fn petstore::api::options::GetMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::GetMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
@@ -1552,7 +1556,7 @@ fn petstore::api::options::HeadMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::HeadMemoOptions::new() -> Self
 fn petstore::api::options::HeadMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::HeadMemoOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::HeadMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::HeadMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::HeadMemoResponseHeaders::x_revision(&self) -> Option<i32>
 fn petstore::api::options::ListNativeAmountsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListNativeAmountsOptions::max_retries(self, u32) -> Self
@@ -1584,7 +1588,7 @@ fn petstore::api::options::ListPetFeedOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetFeedOptions::new() -> Self
 fn petstore::api::options::ListPetFeedOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetFeedOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::ListPetFeedResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::ListPetFeedResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::ListPetFeedResponseHeaders::link(&self) -> Option<&str>
 fn petstore::api::options::ListPetMatchesOptions::cursor(self, String) -> Self
 fn petstore::api::options::ListPetMatchesOptions::header(self, &str, &str) -> Self
@@ -1631,13 +1635,13 @@ fn petstore::api::options::OptionsMemoOptions::new() -> Self
 fn petstore::api::options::OptionsMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::OptionsMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::OptionsMemoResponseHeaders::allow(&self) -> Option<&str>
-fn petstore::api::options::OptionsMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::OptionsMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::PatchMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::PatchMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::PatchMemoOptions::new() -> Self
 fn petstore::api::options::PatchMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::PatchMemoOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::PatchMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::PatchMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::PatchMemoResponseHeaders::x_archived(&self) -> Option<bool>
 fn petstore::api::options::PatchMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::PatchMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
@@ -1796,37 +1800,37 @@ fn petstore::call_hook::chain(Vec<Arc<dyn petstore::CallHook>>) -> Arc<dyn petst
 fn petstore::date_time::DateTime::into_inner(self) -> chrono::DateTime<chrono::FixedOffset>
 fn petstore::date_time::DateTime::new(chrono::DateTime<chrono::FixedOffset>) -> Self
 fn petstore::errors::ApiError::error_body(&self) -> Option<petstore::JsonValue>
-fn petstore::errors::ApiError::from_response(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::ApiError::from_response_with(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>, &[(&str, petstore::errors::ErrorFactory)]) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::ApiError::from_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::ApiError::from_response_with(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>, &[(&str, petstore::errors::ErrorFactory)]) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::ApiError::is_retryable(&self) -> bool
 fn petstore::errors::ApiError::message(&self) -> &str
-fn petstore::errors::ApiError::new(u16, String, Option<HashMap<String, String>>, Option<String>) -> Self
-fn petstore::errors::ApiError::request_id(&self) -> Option<&str>
+fn petstore::errors::ApiError::new(u16, String, Option<petstore::ResponseHeaders>, Option<String>) -> Self
+fn petstore::errors::ApiError::request_id(&self) -> Option<String>
 fn petstore::errors::ApiError::request_method(&self) -> Option<&str>
 fn petstore::errors::ApiError::request_path(&self) -> Option<&str>
 fn petstore::errors::ApiError::response_body(&self) -> Option<&str>
-fn petstore::errors::ApiError::response_headers(&self) -> Option<&HashMap<String, String>>
+fn petstore::errors::ApiError::response_headers(&self) -> Option<&petstore::ResponseHeaders>
 fn petstore::errors::ApiError::status_code(&self) -> u16
 fn petstore::errors::ApiError::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationError>
 fn petstore::errors::ApiError::with_request(self, &str, &str) -> Self
-fn petstore::errors::ApiError::with_source(u16, String, Option<String>, Option<HashMap<String, String>>, Arc<dyn Error + Send + Sync>) -> Self
+fn petstore::errors::ApiError::with_source(u16, String, Option<String>, Option<petstore::ResponseHeaders>, Arc<dyn Error + Send + Sync>) -> Self
 fn petstore::errors::ApiErrorFields::error_body(&self) -> Option<petstore::JsonValue>
 fn petstore::errors::ApiErrorFields::is_retryable(&self) -> bool
 fn petstore::errors::ApiErrorFields::message(&self) -> &str
-fn petstore::errors::ApiErrorFields::request_id(&self) -> Option<&str>
+fn petstore::errors::ApiErrorFields::request_id(&self) -> Option<String>
 fn petstore::errors::ApiErrorFields::request_method(&self) -> Option<&str>
 fn petstore::errors::ApiErrorFields::request_path(&self) -> Option<&str>
 fn petstore::errors::ApiErrorFields::response_body(&self) -> Option<&str>
-fn petstore::errors::ApiErrorFields::response_headers(&self) -> Option<&HashMap<String, String>>
+fn petstore::errors::ApiErrorFields::response_headers(&self) -> Option<&petstore::ResponseHeaders>
 fn petstore::errors::ApiErrorFields::status_code(&self) -> u16
 fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationError>
 fn petstore::errors::ApiErrorInfo::api_error(&self) -> &petstore::errors::ApiError
 fn petstore::errors::ApiErrorInfo::is_retryable(&self) -> bool (provided)
-fn petstore::errors::ApiErrorInfo::request_id(&self) -> Option<&str> (provided)
+fn petstore::errors::ApiErrorInfo::request_id(&self) -> Option<String> (provided)
 fn petstore::errors::ApiErrorInfo::request_method(&self) -> Option<&str> (provided)
 fn petstore::errors::ApiErrorInfo::request_path(&self) -> Option<&str> (provided)
 fn petstore::errors::ApiErrorInfo::response_body(&self) -> Option<&str> (provided)
-fn petstore::errors::ApiErrorInfo::response_headers(&self) -> Option<&HashMap<String, String>> (provided)
+fn petstore::errors::ApiErrorInfo::response_headers(&self) -> Option<&petstore::ResponseHeaders> (provided)
 fn petstore::errors::ApiErrorInfo::status_code(&self) -> u16 (provided)
 fn petstore::errors::ApiErrorKind::fields(&self) -> Option<&petstore::errors::ApiErrorFields>
 fn petstore::errors::ApiErrorKind::status_code(&self) -> u16
@@ -1845,7 +1849,7 @@ fn petstore::errors::GoneError::client_error(&self) -> &petstore::errors::Client
 fn petstore::errors::InternalServerError::server_error(&self) -> &petstore::errors::ServerError
 fn petstore::errors::LockedError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::MemberNotFoundError::error_body(&self) -> &petstore::models::MemberNotFound
-fn petstore::errors::MemberNotFoundError::from_error_response(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::MemberNotFoundError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::MemberNotFoundError::status_error(&self) -> &petstore::errors::NotFoundError
 fn petstore::errors::MethodNotAllowedError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::NetworkError::api_error(&self) -> &petstore::errors::ApiError
@@ -1866,39 +1870,39 @@ fn petstore::errors::PaginationError::request_path(&self) -> Option<&str>
 fn petstore::errors::PayloadTooLargeError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::PaymentRequiredError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::ProjectNotFoundError::error_body(&self) -> &petstore::models::ProjectNotFound
-fn petstore::errors::ProjectNotFoundError::from_error_response(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::ProjectNotFoundError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::ProjectNotFoundError::status_error(&self) -> &petstore::errors::NotFoundError
 fn petstore::errors::RejectedRequestError::error_body(&self) -> &petstore::models::RejectedRequest
-fn petstore::errors::RejectedRequestError::from_error_response(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::RejectedRequestError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::RejectedRequestError::status_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::RequestTimeoutError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::ResponseTooLargeError::api_error(&self) -> &petstore::errors::ApiError
 fn petstore::errors::ResponseTooLargeError::is_retryable(&self) -> bool
 fn petstore::errors::ResponseTooLargeError::limit(&self) -> u64
-fn petstore::errors::ResponseTooLargeError::new(u16, HashMap<String, String>, u64) -> Self
+fn petstore::errors::ResponseTooLargeError::new(u16, petstore::ResponseHeaders, u64) -> Self
 fn petstore::errors::SerializationError::cause(&self) -> Option<&dyn Error + Send + Sync>
 fn petstore::errors::SerializationError::message(&self) -> &str
 fn petstore::errors::SerializationError::new(String, Option<Box<dyn Error + Send + Sync>>) -> Self
 fn petstore::errors::SerializationError::request_method(&self) -> Option<&str>
 fn petstore::errors::SerializationError::request_path(&self) -> Option<&str>
 fn petstore::errors::SerializationError::response_body(&self) -> Option<&str>
-fn petstore::errors::SerializationError::response_headers(&self) -> Option<&HashMap<String, String>>
+fn petstore::errors::SerializationError::response_headers(&self) -> Option<&petstore::ResponseHeaders>
 fn petstore::errors::SerializationError::status_code(&self) -> Option<u16>
 fn petstore::errors::ServerError::api_error(&self) -> &petstore::errors::ApiError
 fn petstore::errors::ServiceUnavailableError::server_error(&self) -> &petstore::errors::ServerError
 fn petstore::errors::StateConflictError::error_body(&self) -> &petstore::models::StateConflict
-fn petstore::errors::StateConflictError::from_error_response(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::StateConflictError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::StateConflictError::status_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::StreamError::network_error(&self) -> &petstore::errors::NetworkError
 fn petstore::errors::TooManyRequestsError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::UnauthorizedError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::UnexpectedFailureError::error_body(&self) -> &petstore::models::UnexpectedFailure
-fn petstore::errors::UnexpectedFailureError::from_error_response(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::UnexpectedFailureError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::UnexpectedFailureError::status_error(&self) -> &petstore::errors::ApiError
 fn petstore::errors::UnprocessableEntityError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::UnsupportedMediaTypeError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::UpstreamFailureError::error_body(&self) -> &petstore::models::UpstreamFailure
-fn petstore::errors::UpstreamFailureError::from_error_response(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::UpstreamFailureError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::UpstreamFailureError::status_error(&self) -> &petstore::errors::ServerError
 fn petstore::models::Account::new(String) -> Self
 fn petstore::models::Account::with_id(self, i64) -> Self
@@ -2273,6 +2277,7 @@ impl Clone for petstore::CallInfo
 impl Clone for petstore::Configuration
 impl Clone for petstore::Credentials
 impl Clone for petstore::JsonValue
+impl Clone for petstore::ResponseHeaders
 impl Clone for petstore::ServerConfiguration
 impl Clone for petstore::ServerVariable
 impl Clone for petstore::StreamOptions
@@ -2540,6 +2545,7 @@ impl Debug for petstore::CallCancelled
 impl Debug for petstore::CallInfo
 impl Debug for petstore::Configuration
 impl Debug for petstore::JsonValue
+impl Debug for petstore::ResponseHeaders
 impl Debug for petstore::ServerConfiguration
 impl Debug for petstore::ServerVariable
 impl Debug for petstore::StreamOptions
@@ -2825,6 +2831,7 @@ impl Default for petstore::Configuration
 impl Default for petstore::ConfigurationBuilder
 impl Default for petstore::Credentials
 impl Default for petstore::OpenTelemetryCallHook
+impl Default for petstore::ResponseHeaders
 impl Default for petstore::StreamOptions
 impl Default for petstore::SystemClock
 impl Default for petstore::TransportOptions
@@ -3090,6 +3097,7 @@ impl Display for petstore::models::Tier
 impl Drop for petstore::DefaultApiClient
 impl Eq for petstore::CallCancelled
 impl Eq for petstore::CallInfo
+impl Eq for petstore::ResponseHeaders
 impl Eq for petstore::StreamOptions
 impl Eq for petstore::auth::ApiKeyLocation
 impl Eq for petstore::auth::oauth::ClientAuthMethod
@@ -3160,6 +3168,7 @@ impl Error for petstore::errors::UnprocessableEntityError
 impl Error for petstore::errors::UnsupportedMediaTypeError
 impl Error for petstore::errors::UpstreamFailureError
 impl From<Box<dyn Error + Sync + Send>> for petstore::errors::Error
+impl From<HashMap<String, String>> for petstore::ResponseHeaders
 impl From<Vec<u8>> for petstore::BodySource
 impl From<bytes::Bytes> for petstore::BodySource
 impl From<chrono::DateTime<chrono::FixedOffset>> for petstore::date_time::DateTime
@@ -3216,6 +3225,7 @@ impl Ord for petstore::date_time::DateTime
 impl PartialEq for petstore::CallCancelled
 impl PartialEq for petstore::CallInfo
 impl PartialEq for petstore::JsonValue
+impl PartialEq for petstore::ResponseHeaders
 impl PartialEq for petstore::ServerVariable
 impl PartialEq for petstore::StreamOptions
 impl PartialEq for petstore::api::options::GetMemoResponseHeaders
@@ -3337,6 +3347,7 @@ impl PartialEq for petstore::models::WetFood
 impl PartialOrd for petstore::date_time::DateTime
 impl StructuralPartialEq for petstore::CallCancelled
 impl StructuralPartialEq for petstore::JsonValue
+impl StructuralPartialEq for petstore::ResponseHeaders
 impl StructuralPartialEq for petstore::ServerVariable
 impl StructuralPartialEq for petstore::StreamOptions
 impl StructuralPartialEq for petstore::api::options::GetMemoResponseHeaders
@@ -3963,6 +3974,7 @@ struct petstore::JsonValue(_)
 struct petstore::OpenTelemetryCallHook
 struct petstore::Page<T, C, B>
 struct petstore::Paginator<T, C, B>
+struct petstore::ResponseHeaders
 struct petstore::ServerConfiguration
 struct petstore::ServerSentEvent<T>
 struct petstore::ServerVariable
@@ -4244,7 +4256,7 @@ type petstore::ClientTrait::Store: petstore::api::StoreApiTrait
 type petstore::ContentDecoder = Arc<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync>
 type petstore::auth::TokenProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>
-type petstore::errors::ErrorFactory = fn(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+type petstore::errors::ErrorFactory = fn(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 type petstore::models::GeoPoint = (f64, f64, String)
 type petstore::models::LetterRoute = (String, i32)
 type petstore::paginator::PageFuture<B> = Pin<Box<dyn Future<Output = Result<petstore::ApiResult<B>, petstore::errors::Error>> + Send>>

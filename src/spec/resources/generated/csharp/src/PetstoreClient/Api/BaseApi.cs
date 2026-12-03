@@ -579,23 +579,14 @@ public abstract class BaseApi
     /// Whether the authenticator answers Digest challenges and accepts the one the
     /// <c>WWW-Authenticate</c> header of a 401 carries (D192).
     /// </summary>
-    private static bool AcceptsChallenge(
-        IAuthenticator? auth,
-        IReadOnlyDictionary<string, string> headers
-    )
+    private static bool AcceptsChallenge(IAuthenticator? auth, ResponseHeaders headers)
     {
         if (auth is not IChallengeAuthenticator challenged)
         {
             return false;
         }
-        foreach (KeyValuePair<string, string> header in headers)
-        {
-            if (string.Equals(header.Key, "WWW-Authenticate", StringComparison.OrdinalIgnoreCase))
-            {
-                return challenged.AcceptChallenge(header.Value);
-            }
-        }
-        return false;
+        string? challenge = ResponseHeaders.FirstOf(headers.GetValues("WWW-Authenticate"));
+        return challenge is not null && challenged.AcceptChallenge(challenge);
     }
 
     /// <summary>The most of an error body a stream call reads before it raises the error.</summary>
@@ -880,7 +871,7 @@ public abstract class BaseApi
             hookDelta = DiffHeaders(before, headers);
         }
         int callStatus = 0;
-        IReadOnlyDictionary<string, string>? callHeaders = null;
+        ResponseHeaders? callHeaders = null;
         Exception? callError = null;
         ApiStreamResponse? openStream = null;
         try
@@ -1101,7 +1092,7 @@ public abstract class BaseApi
             if (observer is not null)
             {
                 callStatus = response.StatusCode;
-                callHeaders = LowerCaseHeaders(response.Headers);
+                callHeaders = response.Headers;
             }
 
             /* A 401 on an OAuth2 or OpenID Connect call means the cached access
@@ -1180,7 +1171,7 @@ public abstract class BaseApi
                     if (observer is not null)
                     {
                         callStatus = response.StatusCode;
-                        callHeaders = LowerCaseHeaders(response.Headers);
+                        callHeaders = response.Headers;
                     }
                 }
             }
@@ -1225,12 +1216,9 @@ public abstract class BaseApi
             {
                 try
                 {
-                    string? responseContentType = response
-                        .Headers.Where(h =>
-                            string.Equals(h.Key, "Content-Type", StringComparison.OrdinalIgnoreCase)
-                        )
-                        .Select(h => h.Value)
-                        .FirstOrDefault();
+                    string? responseContentType = ResponseHeaders.FirstOf(
+                        response.Headers.GetValues("Content-Type")
+                    );
 
                     bool binaryTarget =
                         typeof(T) == typeof(System.IO.Stream) || typeof(T) == typeof(byte[]);
@@ -1352,7 +1340,7 @@ public abstract class BaseApi
     private static void FinishCall(
         ICallObserver? observer,
         int status,
-        IReadOnlyDictionary<string, string>? headers,
+        ResponseHeaders? headers,
         Exception? error,
         TimeSpan duration
     )
@@ -1396,20 +1384,6 @@ public abstract class BaseApi
             }
         }
         return new string(chars);
-    }
-
-    /// <summary>A read-only copy of the response headers with lower-cased names.</summary>
-    private static System.Collections.ObjectModel.ReadOnlyDictionary<
-        string,
-        string
-    > LowerCaseHeaders(IReadOnlyDictionary<string, string> headers)
-    {
-        Dictionary<string, string> lowered = new(StringComparer.Ordinal);
-        foreach (KeyValuePair<string, string> header in headers)
-        {
-            lowered[AsciiLower(header.Key)] = header.Value;
-        }
-        return new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(lowered);
     }
 
     /// <summary>

@@ -162,7 +162,7 @@ class BaseApiTest {
             capturedUrl = url
             capturedHeaders = headers
             capturedBody = body
-            return ApiHttpResponse(200, "{}", mapOf("Content-Type" to "application/json"))
+            return ApiHttpResponse(200, "{}", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
         }
     }
 
@@ -187,7 +187,7 @@ class BaseApiTest {
             headers: Map<String, String>,
             body: Any?,
             noRedirect: Boolean,
-        ): ApiHttpResponse = ApiHttpResponse(401, "{}", mapOf("Content-Type" to "application/json"))
+        ): ApiHttpResponse = ApiHttpResponse(401, "{}", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
     }
 
     class CountingOAuthAuthenticator : com.example.petstore.auth.HttpAwareAuthenticator {
@@ -239,7 +239,7 @@ class BaseApiTest {
             sentHeaders.add(headers.toMap())
             sentBodies.add(body)
             val status = statuses[minOf(sentHeaders.size - 1, statuses.size - 1)]
-            return ApiHttpResponse(status, "{}", mapOf("Content-Type" to "application/json"))
+            return ApiHttpResponse(status, "{}", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
         }
     }
 
@@ -377,7 +377,7 @@ class BaseApiTest {
             if (status == 401) {
                 responseHeaders["WWW-Authenticate"] = "Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\""
             }
-            return ApiHttpResponse(status, "{}", responseHeaders)
+            return ApiHttpResponse(status, "{}", ResponseHeaders.of(responseHeaders.mapValues { listOf(it.value) }))
         }
     }
 
@@ -2174,7 +2174,7 @@ class BaseApiTest {
                     ): ApiHttpResponse {
                         capturedHeaders = headers
                         capturedBody = body
-                        return ApiHttpResponse(200, "hello", mapOf("Content-Type" to "text/plain"))
+                        return ApiHttpResponse(200, "hello", ResponseHeaders.of(mapOf("Content-Type" to listOf("text/plain"))))
                     }
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2203,7 +2203,7 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "hello", transportHeaders)
+                    ): ApiHttpResponse = ApiHttpResponse(200, "hello", ResponseHeaders.of(transportHeaders.mapValues { listOf(it.value) }))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result =
@@ -2211,10 +2211,6 @@ class BaseApiTest {
                     testApi.callForResult<String>("GET", "/test/echo", accepts = arrayOf("text/plain"))
                 }
             transportHeaders["x-a"] = "changed"
-            assertEquals("1", result.headers["x-a"])
-            @Suppress("UNCHECKED_CAST")
-            val mutable = result.headers as MutableMap<String, String>
-            assertThrows(UnsupportedOperationException::class.java) { mutable["x-a"] = "again" }
             assertEquals("1", result.headers["x-a"])
         }
 
@@ -2230,7 +2226,16 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "<html></html>", mapOf("Content-Type" to "text/html; charset=utf-8"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(
+                            200,
+                            "<html></html>",
+                            ResponseHeaders.of(
+                                mapOf(
+                                    "Content-Type" to listOf("text/html; charset=utf-8"),
+                                ),
+                            ),
+                        )
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val ex =
@@ -2261,7 +2266,7 @@ class BaseApiTest {
                         ApiHttpResponse(
                             201,
                             "{\"id\":",
-                            mapOf("Content-Type" to "application/json", "x-request-id" to "abc"),
+                            ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"), "x-request-id" to listOf("abc"))),
                         )
                 }
             val testApi = TestableApiWithClient(client, "http://localhost/v2")
@@ -2291,7 +2296,15 @@ class BaseApiTest {
                     ): ApiHttpResponse {
                         capturedHeaders = headers
                         capturedBody = body
-                        return ApiHttpResponse(200, "{\"title\":\"Not Found\"}", mapOf("Content-Type" to "application/problem+json"))
+                        return ApiHttpResponse(
+                            200,
+                            "{\"title\":\"Not Found\"}",
+                            ResponseHeaders.of(
+                                mapOf(
+                                    "Content-Type" to listOf("application/problem+json"),
+                                ),
+                            ),
+                        )
                     }
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2328,10 +2341,14 @@ class BaseApiTest {
                     ): ApiHttpResponse {
                         urls.add(url)
                         if (url.startsWith("https://auth.example.com/")) {
-                            return ApiHttpResponse(200, "{\"access_token\":\"per-call-token\",\"expires_in\":3600}", emptyMap())
+                            return ApiHttpResponse(
+                                200,
+                                "{\"access_token\":\"per-call-token\",\"expires_in\":3600}",
+                                ResponseHeaders.of(emptyMap()),
+                            )
                         }
                         apiAuthorization = headers["Authorization"]
-                        return ApiHttpResponse(200, "{}", mapOf("Content-Type" to "application/json"))
+                        return ApiHttpResponse(200, "{}", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
                     }
                 }
             val authenticator =
@@ -2988,7 +3005,8 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, encoded, mapOf("Content-Type" to "application/octet-stream"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(200, encoded, ResponseHeaders.of(mapOf("Content-Type" to listOf("application/octet-stream"))))
                 }
             val response = runBlocking { client.sendRequest("GET", "/api/binary", emptyMap(), null) }
             val decoded =
@@ -3010,7 +3028,8 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "iVBORw0KGgo=", mapOf("Content-Type" to "image/png"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(200, "iVBORw0KGgo=", ResponseHeaders.of(mapOf("Content-Type" to listOf("image/png"))))
                 }
             val response = runBlocking { client.sendRequest("GET", "/api/image", emptyMap(), null) }
             val decoded =
@@ -3038,7 +3057,16 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, encoded, mapOf("Content-Type" to "application/octet-stream"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(
+                            200,
+                            encoded,
+                            ResponseHeaders.of(
+                                mapOf(
+                                    "Content-Type" to listOf("application/octet-stream"),
+                                ),
+                            ),
+                        )
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result = runBlocking { testApi.callForResult<ByteArray>("GET", "/test/echo") }
@@ -3058,7 +3086,7 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, json, mapOf("Content-Type" to "application/json"))
+                    ): ApiHttpResponse = ApiHttpResponse(200, json, ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result = runBlocking { testApi.callForResult<ByteArray>("GET", "/test/echo") }
@@ -3077,7 +3105,8 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "", mapOf("Content-Type" to "application/octet-stream"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(200, "", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/octet-stream"))))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result = runBlocking { testApi.callForResult<ByteArray>("GET", "/test/echo") }
@@ -3096,7 +3125,8 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "{\"key\":\"value\"}", mapOf("Content-Type" to "application/json"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(200, "{\"key\":\"value\"}", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result =
@@ -3119,7 +3149,7 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "Deleted", mapOf("Content-Type" to "text/plain"))
+                    ): ApiHttpResponse = ApiHttpResponse(200, "Deleted", ResponseHeaders.of(mapOf("Content-Type" to listOf("text/plain"))))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result = runBlocking { testApi.callForResult<Unit>("DELETE", "/test/echo") }
@@ -3140,7 +3170,8 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "true", mapOf("Content-Type" to "application/json"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(200, "true", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result = runBlocking { testApi.callForResult<Unit>("DELETE", "/test/echo") }
@@ -3165,7 +3196,7 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "hello", mapOf("Content-Type" to "text/plain"))
+                    ): ApiHttpResponse = ApiHttpResponse(200, "hello", ResponseHeaders.of(mapOf("Content-Type" to listOf("text/plain"))))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result =
@@ -3188,7 +3219,8 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "hello", mapOf("Content-Type" to "text/plain; charset=utf-8"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(200, "hello", ResponseHeaders.of(mapOf("Content-Type" to listOf("text/plain; charset=utf-8"))))
                 }
             val testApi = TestableApiWithClient(client, "http://localhost")
             val ex =
@@ -3221,7 +3253,8 @@ class BaseApiTest {
                         headers: Map<String, String>,
                         body: Any?,
                         noRedirect: Boolean,
-                    ): ApiHttpResponse = ApiHttpResponse(200, "", mapOf("Content-Type" to "application/octet-stream"))
+                    ): ApiHttpResponse =
+                        ApiHttpResponse(200, "", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/octet-stream"))))
                 }
             val response = runBlocking { client.sendRequest("GET", "/api/binary/empty", emptyMap(), null) }
             assertTrue(response.body.isEmpty(), "Empty octet-stream body should be empty string")
@@ -3353,7 +3386,14 @@ class BaseApiTest {
         @Tag("errors029")
         @DisplayName("get Typed Error Body deserializes the raw body into the requested type")
         fun deserializesRawBody() {
-            val ex = BadRequestException("boom", emptyMap(), "{\"id\":42,\"name\":\"Dogs\"}", null)
+            val ex =
+                BadRequestException(
+                    "boom",
+                    com.example.petstore.ResponseHeaders
+                        .of(emptyMap()),
+                    "{\"id\":42,\"name\":\"Dogs\"}",
+                    null,
+                )
             val typed = ex.getTypedErrorBody<com.example.petstore.models.Category>()
             assertNotNull(typed)
             assertEquals(42L, typed!!.id)
@@ -3364,7 +3404,14 @@ class BaseApiTest {
         @Tag("errors015")
         @DisplayName("get Typed Error Body returns null when there is no response body")
         fun returnsNullWhenThereIsNoResponseBody() {
-            val ex = BadRequestException("boom", emptyMap(), "", null)
+            val ex =
+                BadRequestException(
+                    "boom",
+                    com.example.petstore.ResponseHeaders
+                        .of(emptyMap()),
+                    "",
+                    null,
+                )
             assertNull(ex.getTypedErrorBody<com.example.petstore.models.Category>())
         }
     }
@@ -3588,7 +3635,16 @@ class BaseApiTest {
             clock.advance(elapsed)
             failure?.let { throw it }
             super.sendRequest(method, url, headers, body, noRedirect)
-            return ApiHttpResponse(200, "{}", mapOf("Content-Type" to "application/json", "X-Reply" to "yes"))
+            return ApiHttpResponse(
+                200,
+                "{}",
+                com.example.petstore.ResponseHeaders.of(
+                    mapOf(
+                        "Content-Type" to listOf("application/json"),
+                        "X-Reply" to listOf("yes"),
+                    ),
+                ),
+            )
         }
     }
 
@@ -3604,7 +3660,16 @@ class BaseApiTest {
             noRedirect: Boolean,
         ): ApiHttpResponse {
             super.sendRequest(method, url, headers, body, noRedirect)
-            return ApiHttpResponse(status, replyBody, mapOf("Content-Type" to "application/json", "X-Reply" to "yes"))
+            return ApiHttpResponse(
+                status,
+                replyBody,
+                ResponseHeaders.of(
+                    mapOf(
+                        "Content-Type" to listOf("application/json"),
+                        "X-Reply" to listOf("yes"),
+                    ),
+                ),
+            )
         }
     }
 
@@ -3867,7 +3932,10 @@ class BaseApiTest {
             runBlocking { HookedApi(TimedApiClient(clock, 250.milliseconds), slowStart).call() }
             val outcome = recorder.outcomes.single()
             assertEquals(200, outcome.statusCode)
-            assertEquals(mapOf("content-type" to "application/json", "x-reply" to "yes"), outcome.headers)
+            assertEquals(
+                ResponseHeaders.of(mapOf("content-type" to listOf("application/json"), "x-reply" to listOf("yes"))),
+                outcome.headers,
+            )
             assertNull(outcome.error)
             assertEquals(java.time.Duration.ofMillis(250), outcome.duration)
         }
@@ -4069,7 +4137,7 @@ class BaseApiTest {
         runBlocking<Unit> {
             val client =
                 FixedAnswerApiClient(
-                    ApiHttpResponse(200, "AQID", mapOf("Content-Type" to "application/octet-stream")),
+                    ApiHttpResponse(200, "AQID", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/octet-stream")))),
                 )
             val result =
                 TestableApiWithClient(client, "http://localhost")
@@ -4090,7 +4158,7 @@ class BaseApiTest {
                         java.util.Base64
                             .getEncoder()
                             .encodeToString("hello".toByteArray()),
-                        mapOf("Content-Type" to "application/pdf"),
+                        ResponseHeaders.of(mapOf("Content-Type" to listOf("application/pdf"))),
                     ),
                 )
             val result =
@@ -4193,7 +4261,19 @@ class BaseApiTest {
         val ex =
             assertThrows(ApiException::class.java) {
                 runBlocking {
-                    PerCallApi(FixedAnswerApiClient(ApiHttpResponse(302, "", mapOf("Location" to "ftp://example.com/x")))).call()
+                    PerCallApi(
+                        FixedAnswerApiClient(
+                            ApiHttpResponse(
+                                302,
+                                "",
+                                ResponseHeaders.of(
+                                    mapOf(
+                                        "Location" to listOf("ftp://example.com/x"),
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ).call()
                 }
             }
         assertEquals(302, ex.statusCode)
@@ -4236,7 +4316,7 @@ class BaseApiTest {
             headers: Map<String, String>,
             body: Any?,
             noRedirect: Boolean,
-        ): ApiHttpResponse = ApiHttpResponse(200, "{}", mapOf("content-type" to "application/json"))
+        ): ApiHttpResponse = ApiHttpResponse(200, "{}", ResponseHeaders.of(mapOf("content-type" to listOf("application/json"))))
 
         override suspend fun sendStreaming(
             method: String,
@@ -4248,7 +4328,7 @@ class BaseApiTest {
             streamHeaders.add(headers.toMap())
             val opening = CloseTrackingBody(payload)
             opened.add(opening)
-            return ApiStreamResponse(statuses[index], mapOf("content-type" to contentType), opening)
+            return ApiStreamResponse(statuses[index], ResponseHeaders.of(mapOf("content-type" to listOf(contentType))), opening)
         }
     }
 
@@ -4264,7 +4344,7 @@ class BaseApiTest {
             noRedirect: Boolean,
         ): ApiHttpResponse {
             sentUrl = url
-            return ApiHttpResponse(200, "{}", mapOf("content-type" to "application/json"))
+            return ApiHttpResponse(200, "{}", ResponseHeaders.of(mapOf("content-type" to listOf("application/json"))))
         }
     }
 
@@ -4456,11 +4536,11 @@ class BaseApiTest {
             sentHeaders.add(headers.toMap())
             val text = bodies[index]
             if (text.isEmpty()) {
-                return ApiStreamResponse(204, emptyMap(), CloseTrackingBody(ByteArray(0)))
+                return ApiStreamResponse(204, ResponseHeaders.of(emptyMap()), CloseTrackingBody(ByteArray(0)))
             }
             return ApiStreamResponse(
                 200,
-                mapOf("content-type" to "text/event-stream"),
+                ResponseHeaders.of(mapOf("content-type" to listOf("text/event-stream"))),
                 CloseTrackingBody(text.toByteArray(Charsets.UTF_8)),
             )
         }

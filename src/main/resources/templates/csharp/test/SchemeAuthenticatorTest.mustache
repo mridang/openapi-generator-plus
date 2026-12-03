@@ -1,5 +1,6 @@
 {{>api_info}}
 
+using {{packageName}};
 using Xunit;
 
 /* These tests exercise the SDK without a test-runner cancellation token on purpose. */
@@ -91,7 +92,7 @@ public sealed class SchemeAuthenticatorTest
             return Task.FromResult(new {{packageName}}.ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"expires_in\":3600}",
-                new Dictionary<string, string>()));
+                ResponseHeaders.Empty));
         }
     }
     [Fact(DisplayName = "an empty variable counts as unset")]

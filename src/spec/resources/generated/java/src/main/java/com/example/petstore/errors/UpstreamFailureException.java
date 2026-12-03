@@ -10,8 +10,8 @@
 
 package com.example.petstore.errors;
 
+import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.models.UpstreamFailure;
-import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Exception for a response whose body is a {@link UpstreamFailure}, declared under HTTP 5XX. */
@@ -33,7 +33,7 @@ public class UpstreamFailureException extends ServerException {
   public UpstreamFailureException(
       int statusCode,
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable UpstreamFailure errorBody,
       @Nullable Throwable cause,
@@ -77,7 +77,7 @@ public class UpstreamFailureException extends ServerException {
       String requestMethod,
       String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     ApiException status =
         ApiException.fromResponse(

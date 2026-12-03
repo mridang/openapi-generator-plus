@@ -12,7 +12,7 @@ module Petstore::Client
   module Errors
     # Exception for a buffered response body that passed
     # {TransportOptions#max_response_bytes}. A response came back, so it carries
-    # the real status code and the lower-cased response headers; the body is
+    # the real status code and the response headers; the body is
     # empty because the client stopped reading as soon as the limit was passed,
     # counting both the bytes on the wire and the decompressed bytes. Only the
     # default client raises it, and it is never retried: the same request
@@ -24,7 +24,7 @@ module Petstore::Client
 
       # @param limit [Integer] the limit the body passed
       # @param status_code [Integer] the status of the response
-      # @param response_headers [Hash{String => String}, nil] the lower-cased response headers
+      # @param response_headers [ResponseHeaders, Hash{String => String}, nil] the response headers
       # @param request_method [String, nil] the method of the request
       # @param request_path [String, nil] the path of the request
       def initialize(limit:, status_code: 0, response_headers: nil, request_method: nil, request_path: nil)

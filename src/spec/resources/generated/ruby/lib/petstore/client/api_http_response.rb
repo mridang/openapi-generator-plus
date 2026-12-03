@@ -17,9 +17,9 @@ module Petstore::Client
     def initialize(status_code:, body:, headers:)
       @status_code = status_code
       @body = body
-      # Frozen so a caller's hash cannot mutate the response headers after
-      # construction, matching ApiResult.
-      @headers = headers.freeze
+      # The container is frozen, so a caller cannot change the response headers
+      # after construction, matching ApiResult.
+      @headers = ResponseHeaders.wrap(headers)
     end
   end
 end

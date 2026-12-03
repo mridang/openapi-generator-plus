@@ -25,14 +25,16 @@ public class EventStreamTest
     {
         return new ByteStream(
             200,
-            new Dictionary<string, string> { ["content-type"] = "text/event-stream" },
+            ResponseHeaders.From(
+                new Dictionary<string, string> { ["content-type"] = "text/event-stream" }
+            ),
             new MemoryStream(Encoding.UTF8.GetBytes(text))
         );
     }
 
     private static ByteStream NoContent()
     {
-        return new ByteStream(204, new Dictionary<string, string>(), new MemoryStream());
+        return new ByteStream(204, ResponseHeaders.Empty, new MemoryStream());
     }
 
     private static async Task<List<EventStream.RawEvent>> ParseAsync(string text)
@@ -485,7 +487,7 @@ public class EventStreamTest
 
         Script refused = new(
             "data: a\n\n",
-            new ApiException(404, "missing", new Dictionary<string, string>(), "{}")
+            new ApiException(404, "missing", ResponseHeaders.Empty, "{}")
         );
         await using (SseStream<string> stream = await SseAsync(refused, Fast()))
         {
@@ -499,7 +501,9 @@ public class EventStreamTest
             "data: a\n\n",
             new ByteStream(
                 200,
-                new Dictionary<string, string> { ["content-type"] = "text/html" },
+                ResponseHeaders.From(
+                    new Dictionary<string, string> { ["content-type"] = "text/html" }
+                ),
                 new MemoryStream()
             )
         );

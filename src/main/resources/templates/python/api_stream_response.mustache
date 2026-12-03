@@ -1,7 +1,9 @@
 {{>api_info}}
 
 from dataclasses import dataclass, field
-from typing import Dict, Protocol
+from typing import Protocol
+
+from {{packageName}}.api_http_response import ResponseHeaders
 
 
 class StreamBody(Protocol):
@@ -21,7 +23,7 @@ class StreamBody(Protocol):
 @dataclass(frozen=True)
 class ApiStreamResponse:
     """An HTTP response whose body has not been read yet: the status code, the
-    lower-cased headers and the open body. It is what
+    response headers and the open body. It is what
     :meth:`StreamingApiClient.send_streaming` returns.
 
     The caller owns the body and must close it; closing aborts the connection
@@ -31,7 +33,7 @@ class ApiStreamResponse:
     """
 
     status_code: int
-    headers: Dict[str, str]
+    headers: ResponseHeaders
     body: StreamBody = field(repr=False)
 
     def __repr__(self) -> str:

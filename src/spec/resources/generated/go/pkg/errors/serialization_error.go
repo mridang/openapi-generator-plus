@@ -33,7 +33,7 @@ type SerializationError struct {
 	message         string
 	cause           error
 	statusCode      int
-	responseHeaders map[string]string
+	responseHeaders ResponseHeaders
 	responseBody    string
 	requestMethod   string
 	requestPath     string
@@ -59,7 +59,7 @@ func (e *SerializationError) Cause() error {
 // request it answers; the query string and any fragment are cut off the path.
 // The SDK calls it once, where it decodes the response; a value that is already
 // set is kept.
-func (e *SerializationError) AttachResponse(statusCode int, headers map[string]string, body, method, path string) {
+func (e *SerializationError) AttachResponse(statusCode int, headers ResponseHeaders, body, method, path string) {
 	if e.statusCode != 0 || e.requestMethod != "" {
 		return
 	}
@@ -80,8 +80,8 @@ func (e *SerializationError) StatusCode() int {
 }
 
 // ResponseHeaders returns the headers of the response that could not be
-// decoded, or nil when the failure did not come from a response.
-func (e *SerializationError) ResponseHeaders() map[string]string {
+// decoded, or the zero value when the failure did not come from a response.
+func (e *SerializationError) ResponseHeaders() ResponseHeaders {
 	return e.responseHeaders
 }
 

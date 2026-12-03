@@ -26,7 +26,7 @@ from petstore_client.errors.internal_server_error_exception import (
 from petstore_client.errors.not_found_exception import NotFoundException
 from petstore_client.errors import ApiException, SerializationException
 from petstore_client.errors.oauth2_token_exception import OAuth2TokenException
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.clock import Clock
 from petstore_client.default_api_client import DefaultApiClient, RequestHandle
 
@@ -114,7 +114,7 @@ def _create_authenticator_with_discovery() -> tuple[
                 "issuer": "https://auth.example.com",
             }
         ),
-        headers={"content-type": "application/json"},
+        headers=ResponseHeaders({"content-type": "application/json"}),
     )
     api_client.replies = [discovery_response]
     auth.set_api_client(api_client)
@@ -175,7 +175,7 @@ class TestOpenIdConnectAuthenticator:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         ]
 
@@ -205,7 +205,7 @@ class TestOpenIdConnectAuthenticator:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         ]
 
@@ -252,7 +252,7 @@ class TestOpenIdConnectAuthenticator:
             ApiHttpResponse(
                 status_code=status,
                 body="<html>Error</html>",
-                headers={"content-type": "text/html"},
+                headers=ResponseHeaders({"content-type": "text/html"}),
             )
         )
         auth.set_api_client(api_client)
@@ -268,7 +268,7 @@ class TestOpenIdConnectAuthenticator:
             ApiHttpResponse(
                 status_code=200,
                 body="<html>not json</html>",
-                headers={"content-type": "text/html"},
+                headers=ResponseHeaders({"content-type": "text/html"}),
             )
         )
         auth.set_api_client(api_client)
@@ -283,7 +283,7 @@ class TestOpenIdConnectAuthenticator:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"token_endpoint": "https://auth.example.com/token"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -300,7 +300,7 @@ class TestOpenIdConnectAuthenticator:
             ApiHttpResponse(
                 status_code=404,
                 body="<html>Not found</html>",
-                headers={"content-type": "text/html"},
+                headers=ResponseHeaders({"content-type": "text/html"}),
             )
         )
         auth.set_api_client(api_client)
@@ -318,7 +318,7 @@ class TestOpenIdConnectAuthenticator:
                 body=json.dumps(
                     {"authorization_endpoint": "https://auth.example.com/authorize"}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -356,7 +356,7 @@ class TestOpenIdConnectAuthenticator:
                     "issuer": "https://auth.example.com",
                 }
             ),
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
         gate = threading.Event()
         entered = threading.Event()
@@ -396,7 +396,7 @@ class TestOpenIdConnectAuthenticator:
                         "token_endpoint": "",
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -420,7 +420,7 @@ def _discovery_client(
                     "token_endpoint": "https://auth.example.com/token",
                 }
             ),
-            headers=headers,
+            headers=ResponseHeaders(headers),
         )
     ]
     return api_client
@@ -431,7 +431,7 @@ def _client_serving(document: dict[str, str]) -> _ScriptedApiClient:
         ApiHttpResponse(
             status_code=200,
             body=json.dumps(document),
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
     )
     return api_client
@@ -467,7 +467,7 @@ class TestDiscoveryDocumentIsChecked:
             ApiHttpResponse(
                 status_code=200,
                 body='["leaked-body"]',
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth = _create_authenticator()
@@ -529,7 +529,7 @@ class TestDiscoveryDocumentIsChecked:
                         "token_endpoint": "https://auth.example.com/token",
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -544,14 +544,14 @@ class TestDiscoveryCacheLifetime:
     @pytest.mark.parametrize(
         ("headers", "expected"),
         [
-            ({"Cache-Control": "max-age=120"}, 120),
-            ({"cache-control": "public, MAX-AGE=45"}, 45),
-            ({"Cache-Control": "max-age=0"}, 0),
-            ({"Cache-Control": "max-age=9999999999"}, 31536000),
-            ({"Cache-Control": "no-store"}, 86400),
-            ({"Cache-Control": "max-age=abc"}, 86400),
-            ({"content-type": "application/json"}, 86400),
-            ({}, 86400),
+            (ResponseHeaders({"Cache-Control": "max-age=120"}), 120),
+            (ResponseHeaders({"cache-control": "public, MAX-AGE=45"}), 45),
+            (ResponseHeaders({"Cache-Control": "max-age=0"}), 0),
+            (ResponseHeaders({"Cache-Control": "max-age=9999999999"}), 31536000),
+            (ResponseHeaders({"Cache-Control": "no-store"}), 86400),
+            (ResponseHeaders({"Cache-Control": "max-age=abc"}), 86400),
+            (ResponseHeaders({"content-type": "application/json"}), 86400),
+            (ResponseHeaders({}), 86400),
             (None, 86400),
         ],
     )
@@ -592,7 +592,7 @@ class TestDiscoveryCacheLifetime:
         failing = ApiHttpResponse(
             status_code=500,
             body="<html>Error</html>",
-            headers={"content-type": "text/html"},
+            headers=ResponseHeaders({"content-type": "text/html"}),
         )
         answers = {"discovery_up": True}
         api_client = _ScriptedApiClient(clock=fake_clock)
@@ -607,7 +607,7 @@ class TestDiscoveryCacheLifetime:
                 body=json.dumps(
                     {"access_token": "at-1", "token_type": "Bearer", "expires_in": 3600}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
 
         api_client.replies = [respond]
@@ -640,7 +640,7 @@ class TestDiscoveryCacheLifetime:
                 body=json.dumps(
                     {"access_token": "at-1", "token_type": "Bearer", "expires_in": 3600}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
 
         api_client.replies = [respond]
@@ -723,17 +723,19 @@ class TestDiscoveryCacheLifetime:
                 return ApiHttpResponse(
                     status_code=200,
                     body=json.dumps(documents.pop(0)),
-                    headers={
-                        "cache-control": "max-age=100",
-                        "content-type": "application/json",
-                    },
+                    headers=ResponseHeaders(
+                        {
+                            "cache-control": "max-age=100",
+                            "content-type": "application/json",
+                        }
+                    ),
                 )
             return ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
                     {"access_token": "at-1", "token_type": "Bearer", "expires_in": 3600}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
 
         api_client.replies = [respond]
@@ -770,7 +772,7 @@ class TestDiscoveryTransportFailure:
             ApiHttpResponse(
                 status_code=503,
                 body="down",
-                headers={"content-type": "text/plain"},
+                headers=ResponseHeaders({"content-type": "text/plain"}),
             )
         )
         auth.set_api_client(api_client)
@@ -809,7 +811,7 @@ class TestDiscoveryTransportFailure:
             ApiHttpResponse(
                 status_code=503,
                 body="down",
-                headers={"content-type": "text/plain"},
+                headers=ResponseHeaders({"content-type": "text/plain"}),
             )
         )
         auth.set_api_client(api_client)
@@ -889,12 +891,12 @@ class TestOidcPkceAndInvalidation:
                     "issuer": "https://auth.example.com",
                 }
             ),
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
         token_response = ApiHttpResponse(
             status_code=200,
             body=json.dumps({"access_token": "oidc-tok", "expires_in": 3600}),
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
         def gated_send(method: str, *args: Any, **kwargs: Any) -> ApiHttpResponse:
@@ -950,15 +952,17 @@ class TestOidcPkceAndInvalidation:
                             "token_endpoint": endpoints["token_endpoint"],
                         }
                     ),
-                    headers={
-                        "content-type": "application/json",
-                        "cache-control": "max-age=100",
-                    },
+                    headers=ResponseHeaders(
+                        {
+                            "content-type": "application/json",
+                            "cache-control": "max-age=100",
+                        }
+                    ),
                 )
             return ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "at", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
 
         api_client.replies = [respond]
@@ -999,12 +1003,12 @@ class TestOidcPkceAndInvalidation:
                 body=json.dumps(
                     {"access_token": "t1", "refresh_token": "r1", "expires_in": 3600}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "t2", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         ]
         auth.exchange_code("c")
@@ -1055,7 +1059,7 @@ def _authenticator_returning(id_token_for_nonce: Any) -> OpenIdConnectAuthentica
                     "id_token": id_token_for_nonce(nonce),
                 }
             ),
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
     ]
     return auth

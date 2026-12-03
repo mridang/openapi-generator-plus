@@ -17,6 +17,7 @@ from typing import Dict, Mapping, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 
 from ...api_client import ApiClient
+from ...api_http_response import ResponseHeaders
 from ...clock import Clock, SystemClock, clock_of
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .oauth2_authorization_code_authenticator import (
@@ -35,7 +36,7 @@ _MAX_AGE_PATTERN = re.compile(r"max-age=([0-9]+)", re.IGNORECASE)
 _ID_TOKEN_CLOCK_SKEW_SECONDS = 60
 
 
-def _parse_max_age(headers: Optional[Mapping[str, str]]) -> int:
+def _parse_max_age(headers: Optional[ResponseHeaders]) -> int:
     """Parse ``Cache-Control: max-age=<seconds>`` from response headers.
 
     Returns 86400 (RFC 8414 default) if the header is absent or does not
@@ -43,14 +44,14 @@ def _parse_max_age(headers: Optional[Mapping[str, str]]) -> int:
     """
     if not headers:
         return _DEFAULT_DISCOVERY_MAX_AGE_SECONDS
-    for key, value in headers.items():
-        if key.lower() == "cache-control":
-            match = _MAX_AGE_PATTERN.search(value)
-            if match:
-                try:
-                    return min(int(match.group(1)), _MAX_DISCOVERY_MAX_AGE_SECONDS)
-                except ValueError:
-                    return _DEFAULT_DISCOVERY_MAX_AGE_SECONDS
+    value = headers.get("cache-control")
+    if value is None:
+        return _DEFAULT_DISCOVERY_MAX_AGE_SECONDS
+    match = _MAX_AGE_PATTERN.search(value)
+    if match:
+        try:
+            return min(int(match.group(1)), _MAX_DISCOVERY_MAX_AGE_SECONDS)
+        except ValueError:
             return _DEFAULT_DISCOVERY_MAX_AGE_SECONDS
     return _DEFAULT_DISCOVERY_MAX_AGE_SECONDS
 

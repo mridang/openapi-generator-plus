@@ -17,7 +17,7 @@ defmodule PetstoreClient.CallOutcome do
 
   @typedoc """
   * `status_code` - The status of the response, or 0 when no response arrived.
-  * `headers` - The response headers with lower-cased names, or `nil` when no
+  * `headers` - The response headers (`#{inspect(PetstoreClient.ResponseHeaders)}`), or `nil` when no
     response arrived.
   * `error` - The very error the caller receives, or `nil` on success. A call
     that ends with an exit or a throw carries `{:exit, reason}` or
@@ -28,7 +28,7 @@ defmodule PetstoreClient.CallOutcome do
   """
   @type t :: %__MODULE__{
           status_code: non_neg_integer(),
-          headers: %{optional(String.t()) => String.t()} | nil,
+          headers: PetstoreClient.ResponseHeaders.t() | nil,
           error: Exception.t() | {:exit, term()} | {:throw, term()} | nil,
           duration: Duration.t()
         }

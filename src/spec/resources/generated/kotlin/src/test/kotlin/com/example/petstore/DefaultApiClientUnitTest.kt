@@ -1095,11 +1095,7 @@ class DefaultApiClientUnitTest {
             runBlocking {
                 response = apiClient.sendRequest("GET", "http://localhost/echo", emptyMap(), null)
             }
-            val value =
-                response!!
-                    .headers.entries
-                    .firstOrNull { it.key.equals("X-Test-Header", ignoreCase = true) }
-                    ?.value
+            val value = response!!.headers["X-Test-Header"]
             assertEquals("test-value", value)
         }
 
@@ -1330,8 +1326,8 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("transport044")
-        @DisplayName("joins multi value response headers")
-        fun joinsMultiValueResponseHeaders() {
+        @DisplayName("keeps multi value response headers as separate values")
+        fun keepsMultiValueResponseHeadersAsSeparateValues() {
             val engine =
                 FakeEngine { _ ->
                     respond(
@@ -1351,12 +1347,7 @@ class DefaultApiClientUnitTest {
                 response = apiClient.sendRequest("GET", "http://localhost/multi-header", emptyMap(), null)
             }
             assertEquals(200, response!!.statusCode)
-            val value =
-                response!!
-                    .headers.entries
-                    .firstOrNull { it.key.equals("X-Custom-Value", ignoreCase = true) }
-                    ?.value
-            assertEquals("val1, val2", value)
+            assertEquals(listOf("val1", "val2"), response!!.headers.getAll("X-Custom-Value"))
         }
     }
 
@@ -2428,8 +2419,8 @@ class DefaultApiClientUnitTest {
                         HttpClient(engine) { followRedirects = false },
                     ).sendRequest("GET", "http://localhost/echo", emptyMap(), null)
                 }
-            assertTrue(response.headers.isNotEmpty(), "the response must carry headers")
-            assertTrue(response.headers.keys.all { it == it.lowercase() }, response.headers.keys.toString())
+            assertTrue(response.headers.names().isNotEmpty(), "the response must carry headers")
+            assertTrue(response.headers.names().all { it == it.lowercase() }, response.headers.names().toString())
         }
 
         @Test
@@ -2827,7 +2818,7 @@ class DefaultApiClientUnitTest {
                 assertEquals(200, response.statusCode)
                 assertEquals("{\"ok\":true}", response.body)
                 assertTrue(response.headers["x-seen-accept-encoding"]!!.endsWith(", x-reverse"))
-                assertFalse(response.headers.containsKey("content-encoding"))
+                assertFalse(response.headers.names().contains("content-encoding"))
             }
         }
     }
@@ -5422,8 +5413,8 @@ class DefaultApiClientUnitTest {
             val response =
                 DefaultApiClient(HttpClient(engine) { followRedirects = false })
                     .sendRequest("GET", "http://localhost/cookies", emptyMap(), null)
-            val cookies = response.headers["set-cookie"].orEmpty()
-            assertTrue(cookies.contains("a=1") && cookies.contains("b=2"), cookies)
+            assertEquals(listOf("a=1", "b=2"), response.headers.getAll("set-cookie"))
+            assertEquals("a=1", response.headers["set-cookie"])
         }
 
     @Test

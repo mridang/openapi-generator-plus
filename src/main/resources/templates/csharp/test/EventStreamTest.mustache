@@ -17,13 +17,13 @@ public class EventStreamTest
     {
         return new ByteStream(
             200,
-            new Dictionary<string, string> { ["content-type"] = "text/event-stream" },
+            ResponseHeaders.From(new Dictionary<string, string> { ["content-type"] = "text/event-stream" }),
             new MemoryStream(Encoding.UTF8.GetBytes(text)));
     }
 
     private static ByteStream NoContent()
     {
-        return new ByteStream(204, new Dictionary<string, string>(), new MemoryStream());
+        return new ByteStream(204, ResponseHeaders.Empty, new MemoryStream());
     }
 
     private static async Task<List<EventStream.RawEvent>> ParseAsync(string text)
@@ -359,7 +359,7 @@ public class EventStreamTest
         }
         Assert.Single(none.LastIds);
 
-        Script refused = new("data: a\n\n", new ApiException(404, "missing", new Dictionary<string, string>(), "{}"));
+        Script refused = new("data: a\n\n", new ApiException(404, "missing", ResponseHeaders.Empty, "{}"));
         await using (SseStream<string> stream = await SseAsync(refused, Fast()))
         {
             ApiException failure = await Assert.ThrowsAsync<ApiException>(() => DataOfAsync(stream));
@@ -369,7 +369,7 @@ public class EventStreamTest
         Script wrongType = new(
             "data: a\n\n",
             new ByteStream(
-                200, new Dictionary<string, string> { ["content-type"] = "text/html" }, new MemoryStream()));
+                200, ResponseHeaders.From(new Dictionary<string, string> { ["content-type"] = "text/html" }), new MemoryStream()));
         await using (SseStream<string> stream = await SseAsync(wrongType, Fast()))
         {
             _ = await Assert.ThrowsAsync<SerializationException>(() => DataOfAsync(stream));

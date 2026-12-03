@@ -77,7 +77,7 @@ pub mod utils;
 pub(crate) mod value_serializer;
 
 pub use api_client::ApiClient;
-pub use api_http_response::ApiHttpResponse;
+pub use api_http_response::{ApiHttpResponse, ResponseHeaders};
 pub use api_result::ApiResult;
 pub use api_stream_response::{ApiStreamResponse, BodyStream};
 pub use auth::Authenticator;

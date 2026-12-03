@@ -28,13 +28,13 @@ defmodule PetstoreClient.ApiStreamResponse do
 
   @type t :: %__MODULE__{
           status_code: integer(),
-          headers: %{optional(String.t()) => String.t()},
+          headers: PetstoreClient.ResponseHeaders.t(),
           body: Enumerable.t(),
           close: (-> :ok)
         }
 
   defstruct status_code: nil,
-            headers: %{},
+            headers: %PetstoreClient.ResponseHeaders{},
             body: [],
             close: &__MODULE__.no_close/0
 
@@ -69,7 +69,7 @@ defmodule PetstoreClient.ApiStreamResponse do
     %PetstoreClient.ApiHttpResponse{
       status_code: response.status_code,
       body: PetstoreClient.DefaultApiClient.response_text(bytes, response.headers),
-      headers: response.headers
+      headers: PetstoreClient.ResponseHeaders.new(response.headers)
     }
   end
 

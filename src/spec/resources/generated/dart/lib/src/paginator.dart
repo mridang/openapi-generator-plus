@@ -127,9 +127,10 @@ final class Paginator<T, C> {
     required String requestPath,
   }) => Paginator<T, void>._(
     () => _linkPages<T, B>(baseUrl, fetch, items, (result) {
-      for (final header in result.headers.entries) {
-        if (header.key.toLowerCase() == 'link') {
-          return LinkHeader.next(header.value);
+      for (final line in result.headers.values('link')) {
+        final next = LinkHeader.next(line);
+        if (next != null) {
+          return next;
         }
       }
       return null;

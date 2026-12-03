@@ -184,7 +184,7 @@ Petstore::Client::Api::Options::GetMemoResponseHeaders#x_archived() [doc return:
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_expires_at() [doc return: Time, nil]
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_labels() [doc return: Array<String>, nil]
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_revision() [doc return: Integer, nil]
-Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: GetMemoResponseHeaders]
+Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: GetMemoResponseHeaders]
 Petstore::Client::Api::Options::GetMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?, x_expires_at: ?) [doc return: GetMemoResponseHeaders]
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#headers()
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#max_retries()
@@ -328,7 +328,7 @@ Petstore::Client::Api::Options::HeadMemoOptions#raw_query()
 Petstore::Client::Api::Options::HeadMemoOptions#timeout()
 Petstore::Client::Api::Options::HeadMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: HeadMemoOptions]
 Petstore::Client::Api::Options::HeadMemoResponseHeaders#x_revision() [doc return: Integer, nil]
-Petstore::Client::Api::Options::HeadMemoResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: HeadMemoResponseHeaders]
+Petstore::Client::Api::Options::HeadMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: HeadMemoResponseHeaders]
 Petstore::Client::Api::Options::HeadMemoResponseHeaders.new(x_revision: ?) [doc return: HeadMemoResponseHeaders]
 Petstore::Client::Api::Options::ListNativeAmountsOptions#headers()
 Petstore::Client::Api::Options::ListNativeAmountsOptions#max_retries()
@@ -364,7 +364,7 @@ Petstore::Client::Api::Options::ListPetFeedOptions#raw_query()
 Petstore::Client::Api::Options::ListPetFeedOptions#timeout()
 Petstore::Client::Api::Options::ListPetFeedOptions.new(limit: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetFeedOptions]
 Petstore::Client::Api::Options::ListPetFeedResponseHeaders#link() [doc return: String, nil]
-Petstore::Client::Api::Options::ListPetFeedResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: ListPetFeedResponseHeaders]
+Petstore::Client::Api::Options::ListPetFeedResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: ListPetFeedResponseHeaders]
 Petstore::Client::Api::Options::ListPetFeedResponseHeaders.new(link: ?) [doc return: ListPetFeedResponseHeaders]
 Petstore::Client::Api::Options::ListPetMatchesOptions#cursor()
 Petstore::Client::Api::Options::ListPetMatchesOptions#headers()
@@ -416,7 +416,7 @@ Petstore::Client::Api::Options::OptionsMemoOptions#raw_query()
 Petstore::Client::Api::Options::OptionsMemoOptions#timeout()
 Petstore::Client::Api::Options::OptionsMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: OptionsMemoOptions]
 Petstore::Client::Api::Options::OptionsMemoResponseHeaders#allow() [doc return: String, nil]
-Petstore::Client::Api::Options::OptionsMemoResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: OptionsMemoResponseHeaders]
+Petstore::Client::Api::Options::OptionsMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: OptionsMemoResponseHeaders]
 Petstore::Client::Api::Options::OptionsMemoResponseHeaders.new(allow: ?) [doc return: OptionsMemoResponseHeaders]
 Petstore::Client::Api::Options::PatchMemoOptions#headers()
 Petstore::Client::Api::Options::PatchMemoOptions#max_retries()
@@ -427,7 +427,7 @@ Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_archived() [doc retur
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_expires_at() [doc return: Time, nil]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_labels() [doc return: Array<String>, nil]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_revision() [doc return: Integer, nil]
-Petstore::Client::Api::Options::PatchMemoResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: PatchMemoResponseHeaders]
+Petstore::Client::Api::Options::PatchMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: PatchMemoResponseHeaders]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?, x_expires_at: ?) [doc return: PatchMemoResponseHeaders]
 Petstore::Client::Api::Options::PlaceOrderOptions#headers()
 Petstore::Client::Api::Options::PlaceOrderOptions#max_retries()
@@ -700,18 +700,18 @@ Petstore::Client::ApiHttpResponse#headers()
 Petstore::Client::ApiHttpResponse#status_code()
 Petstore::Client::ApiHttpResponse.new(status_code:, body:, headers:) [doc return: ApiHttpResponse]
 Petstore::Client::ApiResult#data() [doc return: Object, nil]
-Petstore::Client::ApiResult#headers() [doc return: Hash{String => String}]
+Petstore::Client::ApiResult#headers() [doc return: ResponseHeaders]
 Petstore::Client::ApiResult#raw_body() [doc return: String]
 Petstore::Client::ApiResult#status_code() [doc return: Integer]
-Petstore::Client::ApiResult.new(status_code:, data:, raw_body:, headers:) [doc param status_code: Integer; param data: Object, nil; param raw_body: String; param headers: Hash{String => String}; return: ApiResult]
+Petstore::Client::ApiResult.new(status_code:, data:, raw_body:, headers:) [doc param status_code: Integer; param data: Object, nil; param raw_body: String; param headers: ResponseHeaders, Hash{String => String}; return: ApiResult]
 Petstore::Client::ApiStreamResponse#body() [doc return: #read, #close]
 Petstore::Client::ApiStreamResponse#close() [doc return: void]
-Petstore::Client::ApiStreamResponse#headers() [doc return: Hash{String => String}]
+Petstore::Client::ApiStreamResponse#headers() [doc return: ResponseHeaders]
 Petstore::Client::ApiStreamResponse#inspect() [doc return: String]
 Petstore::Client::ApiStreamResponse#read_bounded(max_bytes) [doc param max_bytes: Integer; return: ApiHttpResponse]
 Petstore::Client::ApiStreamResponse#status_code() [doc return: Integer]
 Petstore::Client::ApiStreamResponse#to_s() [doc return: String]
-Petstore::Client::ApiStreamResponse.new(status_code:, headers:, body:) [doc param status_code: Integer; param headers: Hash{String => String}; param body: #read, #close; return: ApiStreamResponse]
+Petstore::Client::ApiStreamResponse.new(status_code:, headers:, body:) [doc param status_code: Integer; param headers: ResponseHeaders; param body: #read, #close; return: ApiStreamResponse]
 Petstore::Client::Auth::AllOfAuthenticator#auth_headers() [doc return: Hash{String => String}]
 Petstore::Client::Auth::AllOfAuthenticator#cookie_params() [doc return: Hash{String => String}]
 Petstore::Client::Auth::AllOfAuthenticator#host() [doc return: String]
@@ -843,14 +843,14 @@ Petstore::Client::ByteStream#bytes_delivered() [doc return: Integer]
 Petstore::Client::ByteStream#close() [doc return: void]
 Petstore::Client::ByteStream#closed?() [doc return: Boolean]
 Petstore::Client::ByteStream#each(chunk_size = ?) [doc param chunk_size: Integer; return: Enumerator, self; yieldparam chunk: String]
-Petstore::Client::ByteStream#headers() [doc return: Hash{String => String}]
+Petstore::Client::ByteStream#headers() [doc return: ResponseHeaders]
 Petstore::Client::ByteStream#inspect() [doc return: String]
 Petstore::Client::ByteStream#read(length = ?, outbuf = ?) [doc param length: Integer, nil; param outbuf: String, nil; raise: IOError; raise: Errors::StreamError; raise: Errors::NetworkTimeoutError; return: String, nil]
 Petstore::Client::ByteStream#read_all() [doc raise: IOError; return: String]
 Petstore::Client::ByteStream#read_partial(max = ?) [doc param max: Integer; raise: IOError; return: String, nil]
 Petstore::Client::ByteStream#status_code() [doc return: Integer]
 Petstore::Client::ByteStream#to_s() [doc return: String]
-Petstore::Client::ByteStream.new(status_code:, headers:, source:) [doc param status_code: Integer; param headers: Hash{String => String}; param source: #read, #close; return: ByteStream]
+Petstore::Client::ByteStream.new(status_code:, headers:, source:) [doc param status_code: Integer; param headers: ResponseHeaders; param source: #read, #close; return: ByteStream]
 Petstore::Client::ByteStream::CHUNK_SIZE = 16384
 Petstore::Client::CallHook.chain(*hooks) [doc param hooks: Array<#start>; return: #start]
 Petstore::Client::CallInfo#clock() [doc return: #now, #monotonic, #sleep]
@@ -865,7 +865,7 @@ Petstore::Client::CallInfo.members()
 Petstore::Client::CallInfo.new(*)
 Petstore::Client::CallOutcome#duration() [doc return: ISO8601::Duration]
 Petstore::Client::CallOutcome#error() [doc return: Exception, nil]
-Petstore::Client::CallOutcome#headers() [doc return: Hash{String => String}, nil]
+Petstore::Client::CallOutcome#headers() [doc return: ResponseHeaders, nil]
 Petstore::Client::CallOutcome#status_code() [doc return: Integer]
 Petstore::Client::CallOutcome.[](*)
 Petstore::Client::CallOutcome.inspect()
@@ -915,9 +915,9 @@ Petstore::Client::Errors::ApiError#retryable?() [doc return: Boolean]
 Petstore::Client::Errors::ApiError#status_code()
 Petstore::Client::Errors::ApiError#to_s()
 Petstore::Client::Errors::ApiError#typed_error_body(klass) [doc param klass: String; return: Object, nil]
-Petstore::Client::Errors::ApiError.from_response(status_code, headers, body, request_method: ?, request_path: ?, error_schemas: ?) [doc param status_code: Integer; param headers: Hash{String => String}; param body: String, nil; param request_method: String, nil; param request_path: String, nil; param error_schemas: Hash{String => Class}, nil; return: ApiError]
+Petstore::Client::Errors::ApiError.from_response(status_code, headers, body, request_method: ?, request_path: ?, error_schemas: ?) [doc param status_code: Integer; param headers: ResponseHeaders, Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; param error_schemas: Hash{String => Class}, nil; return: ApiError]
 Petstore::Client::Errors::ApiError.new(arg = ?) [doc return: ApiError]
-Petstore::Client::Errors::ApiError.status_fallback(status_code, headers, body, cause, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param cause: Exception; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::ApiError.status_fallback(status_code, headers, body, cause, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param cause: Exception; param request_method: String, nil; param request_path: String, nil; return: ApiError]
 Petstore::Client::Errors::BadGatewayError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadGatewayError]
 Petstore::Client::Errors::BadRequestError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadRequestError]
 Petstore::Client::Errors::CancelledError.new(message = ?) [doc return: CancelledError]
@@ -927,7 +927,7 @@ Petstore::Client::Errors::GatewayTimeoutError.new(message: ?, response_body: ?, 
 Petstore::Client::Errors::GoneError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: GoneError]
 Petstore::Client::Errors::InternalServerError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: InternalServerError]
 Petstore::Client::Errors::LockedError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: LockedError]
-Petstore::Client::Errors::MemberNotFoundError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::MemberNotFoundError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
 Petstore::Client::Errors::MethodNotAllowedError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: MethodNotAllowedError]
 Petstore::Client::Errors::NetworkError.new(message: ?, request_method: ?, request_path: ?) [doc return: NetworkError]
 Petstore::Client::Errors::NotFoundError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: NotFoundError]
@@ -942,31 +942,31 @@ Petstore::Client::Errors::PaginationError#request_path() [doc return: String, ni
 Petstore::Client::Errors::PaginationError.new(message, request_path = ?) [doc param message: String; param request_path: String, nil; return: PaginationError]
 Petstore::Client::Errors::PayloadTooLargeError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: PayloadTooLargeError]
 Petstore::Client::Errors::PaymentRequiredError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: PaymentRequiredError]
-Petstore::Client::Errors::ProjectNotFoundError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
-Petstore::Client::Errors::RejectedRequestError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::ProjectNotFoundError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::RejectedRequestError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
 Petstore::Client::Errors::RequestTimeoutError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: RequestTimeoutError]
 Petstore::Client::Errors::ResponseTooLargeError#limit() [doc return: Integer]
 Petstore::Client::Errors::ResponseTooLargeError#retryable?() [doc return: Boolean]
-Petstore::Client::Errors::ResponseTooLargeError.new(limit:, status_code: ?, response_headers: ?, request_method: ?, request_path: ?) [doc param limit: Integer; param status_code: Integer; param response_headers: Hash{String => String}, nil; param request_method: String, nil; param request_path: String, nil; return: ResponseTooLargeError]
+Petstore::Client::Errors::ResponseTooLargeError.new(limit:, status_code: ?, response_headers: ?, request_method: ?, request_path: ?) [doc param limit: Integer; param status_code: Integer; param response_headers: ResponseHeaders, Hash{String => String}, nil; param request_method: String, nil; param request_path: String, nil; return: ResponseTooLargeError]
 Petstore::Client::Errors::SerializationError#cause()
 Petstore::Client::Errors::SerializationError#request_method()
 Petstore::Client::Errors::SerializationError#request_path()
 Petstore::Client::Errors::SerializationError#response_body()
 Petstore::Client::Errors::SerializationError#response_headers()
 Petstore::Client::Errors::SerializationError#status_code()
-Petstore::Client::Errors::SerializationError#with_response(status_code:, headers:, body:, request_method:, request_path:) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: SerializationError]
+Petstore::Client::Errors::SerializationError#with_response(status_code:, headers:, body:, request_method:, request_path:) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: SerializationError]
 Petstore::Client::Errors::SerializationError.new(message, cause = ?) [doc return: SerializationError]
 Petstore::Client::Errors::ServiceUnavailableError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ServiceUnavailableError]
-Petstore::Client::Errors::StateConflictError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::StateConflictError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
 Petstore::Client::Errors::TooManyRequestsError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: TooManyRequestsError]
 Petstore::Client::Errors::UnauthorizedError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnauthorizedError]
-Petstore::Client::Errors::UnexpectedFailureError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::UnexpectedFailureError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
 Petstore::Client::Errors::UnprocessableEntityError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnprocessableEntityError]
 Petstore::Client::Errors::UnsupportedMediaTypeError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnsupportedMediaTypeError]
-Petstore::Client::Errors::UpstreamFailureError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::UpstreamFailureError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
 Petstore::Client::JsonLinesStream#close() [doc return: void]
 Petstore::Client::JsonLinesStream#each() [doc raise: Errors::SerializationError; raise: Errors::StreamError; raise: Errors::NetworkTimeoutError; return: Enumerator, self; yieldparam item: Object]
-Petstore::Client::JsonLinesStream#headers() [doc return: Hash{String => String}]
+Petstore::Client::JsonLinesStream#headers() [doc return: ResponseHeaders]
 Petstore::Client::JsonLinesStream#inspect() [doc return: String]
 Petstore::Client::JsonLinesStream#status_code() [doc return: Integer]
 Petstore::Client::JsonLinesStream#to_s() [doc return: String]
@@ -2116,6 +2116,13 @@ Petstore::Client::Petstore#store() [doc return: ::Petstore::Client::Api::StoreAp
 Petstore::Client::Petstore.new(authenticator = ?, transport_options = ?, pet_store_basic: ?, admin_basic: ?, archive_digest: ?, pet_store_bearer: ?, service_token: ?, api_key_header: ?, internal_api_key: ?, api_key_query: ?, session_cookie: ?, api_key: ?, machine_auth: ?, legacy_auth: ?, user_auth: ?, browser_auth: ?, device_auth: ?, adoption_auth: ?, adoption_client_auth: ?, sso_auth: ?, call_hook: ?, clock: ?) [doc param authenticator: Auth::Authenticator, nil; param transport_options: TransportOptions, nil; param pet_store_basic: Auth::Authenticator, nil; param admin_basic: Auth::Authenticator, nil; param archive_digest: Auth::Authenticator, nil; param pet_store_bearer: Auth::Authenticator, nil; param service_token: Auth::Authenticator, nil; param api_key_header: Auth::Authenticator, nil; param internal_api_key: Auth::Authenticator, nil; param api_key_query: Auth::Authenticator, nil; param session_cookie: Auth::Authenticator, nil; param api_key: Auth::Authenticator, nil; param machine_auth: Auth::Authenticator, nil; param legacy_auth: Auth::Authenticator, nil; param user_auth: Auth::Authenticator, nil; param browser_auth: Auth::Authenticator, nil; param device_auth: Auth::Authenticator, nil; param adoption_auth: Auth::Authenticator, nil; param adoption_client_auth: Auth::Authenticator, nil; param sso_auth: Auth::Authenticator, nil; param call_hook: #start, nil; param clock: #now, #monotonic, #sleep, nil; raise: ArgumentError; return: Petstore]
 Petstore::Client::Petstore.with_authenticator(authenticator, transport_options = ?, call_hook: ?, clock: ?) [doc param authenticator: Auth::Authenticator; param transport_options: TransportOptions, nil; param call_hook: #start, nil; return: Petstore]
 Petstore::Client::Petstore.with_token(host, access_token = ?, transport_options = ?, token_provider: ?, call_hook: ?, clock: ?) [doc param host: String; param access_token: String, nil; param transport_options: TransportOptions, nil; param token_provider: #call, nil; param call_hook: #start, nil; return: Petstore]
+Petstore::Client::ResponseHeaders#empty?() [doc return: Boolean]
+Petstore::Client::ResponseHeaders#get(name) [doc param name: String; return: String, nil]
+Petstore::Client::ResponseHeaders#get_fields(name) [doc param name: String; return: Array<String>]
+Petstore::Client::ResponseHeaders#to_h() [doc return: Hash{String => Array<String>}]
+Petstore::Client::ResponseHeaders#without(*names) [doc param names: Array<String>; return: ResponseHeaders]
+Petstore::Client::ResponseHeaders.new(headers = ?) [doc param headers: Hash{String => String, Array<String>}, nil; return: ResponseHeaders]
+Petstore::Client::ResponseHeaders.wrap(headers) [doc param headers: ResponseHeaders, Hash, nil; return: ResponseHeaders, nil]
 Petstore::Client::ServerConfiguration#description() [doc return: String, nil]
 Petstore::Client::ServerConfiguration#name() [doc return: String, nil]
 Petstore::Client::ServerConfiguration#url(overrides = ?) [doc param overrides: Hash{String => String}; raise: ArgumentError; return: String]
@@ -2147,7 +2154,7 @@ Petstore::Client::Servers::SERVER_1 = Petstore::Client::ServerConfiguration
 Petstore::Client::Servers::SERVER_2 = Petstore::Client::ServerConfiguration
 Petstore::Client::SseStream#close() [doc return: void]
 Petstore::Client::SseStream#each() [doc raise: Errors::SerializationError; raise: Errors::ApiError; raise: Errors::NetworkError; return: Enumerator, self; yieldparam event: ServerSentEvent]
-Petstore::Client::SseStream#headers() [doc return: Hash{String => String}]
+Petstore::Client::SseStream#headers() [doc return: ResponseHeaders]
 Petstore::Client::SseStream#inspect() [doc return: String]
 Petstore::Client::SseStream#status_code() [doc return: Integer]
 Petstore::Client::SseStream#to_s() [doc return: String]
@@ -2479,6 +2486,7 @@ class Petstore::Client::Models::WetFood < Dry::Struct
 class Petstore::Client::Page
 class Petstore::Client::Paginator include Enumerable
 class Petstore::Client::Petstore
+class Petstore::Client::ResponseHeaders
 class Petstore::Client::ServerConfiguration
 class Petstore::Client::ServerSentEvent < Data
 class Petstore::Client::ServerVariable

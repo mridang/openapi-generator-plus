@@ -275,8 +275,8 @@ class PetApiTest {
   void streamExposesTheStatusAndTheLowerCasedResponseHeaders() throws Exception {
     try (ByteStream stream = api.getPetAvatar(1L)) {
       assertThat(stream.getStatusCode()).isEqualTo(200);
-      assertThat(stream.getHeaders()).containsKey("content-type");
-      assertThat(stream.getHeaders().keySet())
+      assertThat(stream.getHeaders().names()).contains("content-type");
+      assertThat(stream.getHeaders().names())
           .allMatch(name -> name.equals(name.toLowerCase(java.util.Locale.ROOT)));
     }
     com.example.petstore.ApiResult<ByteStream> result = api.getPetAvatarWithHttpInfo(1L);
@@ -294,7 +294,10 @@ class PetApiTest {
     ApiClient malformed =
         (method, url, headers, body) ->
             new ApiHttpResponse(
-                200, "\"!!not*base64??\"", Map.of("Content-Type", "application/json"));
+                200,
+                "\"!!not*base64??\"",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/json"))));
     PetApi malformedApi =
         new PetApi(malformed, Configuration.builder().baseUrl("http://localhost").build());
 
@@ -812,7 +815,8 @@ class PetApiTest {
       return new com.example.petstore.ApiHttpResponse(
           200,
           "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}",
-          java.util.Map.of("Content-Type", "application/json"));
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+              java.util.Map.of("Content-Type", "application/json")));
     }
   }
 
@@ -970,7 +974,9 @@ class PetApiTest {
       assertThat(capturing.capturedUrl).endsWith("?note=a%20b&rank=3");
     }
     {
-      ApiClient empty = (method, url, headers, body) -> new ApiHttpResponse(200, "", Map.of());
+      ApiClient empty =
+          (method, url, headers, body) ->
+              new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
       PetApi petApi =
           new PetApi(empty, Configuration.builder().baseUrl("http://localhost").build());
       assertThatThrownBy(() -> petApi.findPetsByStatus())
@@ -1789,7 +1795,11 @@ class PetApiTest {
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
           capturedHeaders.putAll(headers);
-          return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "[]",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     PetApi mockedApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -1822,7 +1832,11 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           capturedBody[0] = body;
-          return new ApiHttpResponse(200, "{}", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "{}",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     PetApi mockedApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -1847,7 +1861,10 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) ->
             new ApiHttpResponse(
-                200, "\"dGVzdC1pbWFnZQ==\"", Map.of("Content-Type", "application/json"));
+                200,
+                "\"dGVzdC1pbWFnZQ==\"",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/json"))));
     PetApi mockedApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
 
@@ -1940,7 +1957,11 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
-          return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "[]",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2079,7 +2100,10 @@ class PetApiTest {
       this.capturedUrl = url;
       this.capturedHeaders = headers;
       return new com.example.petstore.ApiHttpResponse(
-          200, "plain summary", java.util.Map.of("Content-Type", "text/plain"));
+          200,
+          "plain summary",
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+              java.util.Map.of("Content-Type", "text/plain")));
     }
   }
 
@@ -2179,7 +2203,10 @@ class PetApiTest {
       this.capturedBody = body == null ? null : String.valueOf(body);
       this.capturedHeaders = headers;
       return new com.example.petstore.ApiHttpResponse(
-          200, responseBody, java.util.Map.of("Content-Type", "application/json"));
+          200,
+          responseBody,
+          com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+              java.util.Map.of("Content-Type", "application/json")));
     }
   }
 
@@ -2408,7 +2435,11 @@ class PetApiTest {
       sentHeaders.add(new HashMap<>(headers));
       sentTimeouts.add(timeoutMillis);
       sentRetries.add(maxRetries);
-      return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+      return new ApiHttpResponse(
+          200,
+          "[]",
+          ApiHttpResponse.ResponseHeaders.of(
+              Map.of("Content-Type", java.util.List.of("application/json"))));
     }
   }
 
@@ -2548,7 +2579,7 @@ class PetApiTest {
 
     assertThat(through.statusCode()).isEqualTo(direct.statusCode());
     assertThat(through.data()).isEqualTo(direct.data());
-    assertThat(through.headers().keySet()).isEqualTo(direct.headers().keySet());
+    assertThat(through.headers().names()).isEqualTo(direct.headers().names());
   }
 
   @Test
@@ -2575,7 +2606,7 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "", Map.of());
+          return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     AdminBasicAuthenticator basic =
         new AdminBasicAuthenticator("http://localhost", "admin", "password");
@@ -2602,7 +2633,7 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "{}", Map.of());
+          return new ApiHttpResponse(200, "{}", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetStoreBearerAuthenticator bearer =
         new PetStoreBearerAuthenticator("http://localhost", "test-token");
@@ -2623,7 +2654,7 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "", Map.of());
+          return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     AdminBasicAuthenticator basic =
         new AdminBasicAuthenticator("http://localhost", "admin", "password");
@@ -2653,7 +2684,7 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "", Map.of());
+          return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetApi mockedApi =
         new PetApi(
@@ -2684,7 +2715,11 @@ class PetApiTest {
   void textPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64() {
     ApiClient textual =
         (method, url, headers, body) ->
-            new ApiHttpResponse(200, "aGVsbG8=", Map.of("Content-Type", "text/plain"));
+            new ApiHttpResponse(
+                200,
+                "aGVsbG8=",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("text/plain"))));
     PetApi petApi =
         new PetApi(textual, Configuration.builder().baseUrl("http://localhost").build());
     String summary =
@@ -2723,7 +2758,7 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "", Map.of());
+          return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetApi petApi =
         new PetApi(
@@ -2745,7 +2780,7 @@ class PetApiTest {
     ApiClient counting =
         (method, url, headers, body) -> {
           sends[0]++;
-          return new ApiHttpResponse(200, "", Map.of());
+          return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetApi petApi =
         new PetApi(counting, Configuration.builder().baseUrl("http://localhost").build());
@@ -2775,7 +2810,8 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "{\"name\":\"x\",\"photoUrls\":[]}", Map.of());
+          return new ApiHttpResponse(
+              200, "{\"name\":\"x\",\"photoUrls\":[]}", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetStoreBearerAuthenticator bearer =
         new PetStoreBearerAuthenticator("http://localhost", "client-token");
@@ -2805,7 +2841,9 @@ class PetApiTest {
       "calling an operation with required fields and no options object names the first missing"
           + " field")
   void callingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField() {
-    ApiClient unused = (method, url, headers, body) -> new ApiHttpResponse(200, "", Map.of());
+    ApiClient unused =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
     PetApi petApi = new PetApi(unused, Configuration.builder().baseUrl("http://localhost").build());
     assertThatThrownBy(
             () ->
@@ -2821,7 +2859,9 @@ class PetApiTest {
   @Tag("misc005")
   @DisplayName("a list operation that receives a bare JSON null body raises an API error")
   void listOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() {
-    ApiClient nullBody = (method, url, headers, body) -> new ApiHttpResponse(200, "null", Map.of());
+    ApiClient nullBody =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "null", ApiHttpResponse.ResponseHeaders.empty());
     PetApi petApi =
         new PetApi(nullBody, Configuration.builder().baseUrl("http://localhost").build());
     assertThatThrownBy(() -> petApi.findPetsByStatus())
@@ -2833,7 +2873,9 @@ class PetApiTest {
   @DisplayName(
       "a bare JSON null response gives no data through the variant that also returns headers")
   void bareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders() {
-    ApiClient nullBody = (method, url, headers, body) -> new ApiHttpResponse(200, "null", Map.of());
+    ApiClient nullBody =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "null", ApiHttpResponse.ResponseHeaders.empty());
     PetApi petApi =
         new PetApi(nullBody, Configuration.builder().baseUrl("http://localhost").build());
     var result = petApi.getPetByIdWithHttpInfo(7L);
@@ -2849,7 +2891,7 @@ class PetApiTest {
     ApiClient counting =
         (method, url, headers, body) -> {
           sends[0]++;
-          return new ApiHttpResponse(200, "", Map.of());
+          return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetApi petApi =
         new PetApi(counting, Configuration.builder().baseUrl("http://localhost").build());
@@ -2867,7 +2909,7 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "\"ok\"", Map.of());
+          return new ApiHttpResponse(200, "\"ok\"", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2886,7 +2928,8 @@ class PetApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           sent.putAll(headers);
-          return new ApiHttpResponse(200, "{\"name\":\"x\",\"photoUrls\":[]}", Map.of());
+          return new ApiHttpResponse(
+              200, "{\"name\":\"x\",\"photoUrls\":[]}", ApiHttpResponse.ResponseHeaders.empty());
         };
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2899,7 +2942,9 @@ class PetApiTest {
   @DisplayName(
       "an operation whose options have required fields refuses a call that omits the options")
   void anOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions() {
-    ApiClient unused = (method, url, headers, body) -> new ApiHttpResponse(200, "", Map.of());
+    ApiClient unused =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
     PetApi petApi = new PetApi(unused, Configuration.builder().baseUrl("http://localhost").build());
     assertThatThrownBy(() -> petApi.getPetSummary(7L, LocalDate.of(2024, 1, 15), null))
         .isInstanceOf(IllegalArgumentException.class);
@@ -2910,7 +2955,9 @@ class PetApiTest {
   @DisplayName(
       "the rendered error message includes the method and path with path parameters substituted")
   void theRenderedErrorMessageIncludesTheMethodAndPathWithPathParametersSubstituted() {
-    ApiClient failing = (method, url, headers, body) -> new ApiHttpResponse(500, "", Map.of());
+    ApiClient failing =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(500, "", ApiHttpResponse.ResponseHeaders.empty());
     PetApi petApi =
         new PetApi(failing, Configuration.builder().baseUrl("http://localhost").build());
     assertThatThrownBy(() -> petApi.getPetById(7L))
@@ -2976,7 +3023,11 @@ class PetApiTest {
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
           capturedHeaders.putAll(headers);
-          return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "[]",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     PetApi mockedApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());

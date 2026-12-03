@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test\Api;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Api\Options\AddPetOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
@@ -140,7 +141,7 @@ test('add pet with http info', function (): void {
 
     expect($result->statusCode)->toBe(200);
     expect($result->data)->toBeInstanceOf(Pet::class);
-    expect($result->headers)->not->toBeEmpty();
+    expect($result->headers->lines())->not->toBeEmpty();
 })->group('operations025');
 
 test('the with http info variant returns a result with status data headers and raw body', function (): void {
@@ -151,7 +152,7 @@ test('the with http info variant returns a result with status data headers and r
     expect($result)->toBeInstanceOf(ApiResult::class);
     expect($result->statusCode)->toBe(201);
     expect($result->data)->toBeInstanceOf(Pet::class);
-    expect($result->headers)->toBeArray();
+    expect($result->headers)->toBeInstanceOf(ResponseHeaders::class);
     expect($result->rawBody)->toBe('{"name":"Dog","photoUrls":[]}');
 })->group('operations018');
 
@@ -277,8 +278,8 @@ test('a stream exposes the status and the lower cased response headers', functio
     $stream = $this->api->getPetAvatar(1);
 
     expect($stream->statusCode)->toBe(200);
-    expect($stream->headers)->toHaveKey('content-type');
-    foreach (array_keys($stream->headers) as $name) {
+    expect($stream->headers->lines())->toHaveKey('content-type');
+    foreach (array_keys($stream->headers->lines()) as $name) {
         expect($name)->toBe(strtolower((string) $name));
     }
     $stream->close();
@@ -294,7 +295,7 @@ test('a binary response is returned as decoded bytes and not as a base64 string'
     $stream = $result->data;
     assert($stream instanceof ByteStream);
     expect($result->statusCode)->toBe($stream->statusCode);
-    expect($result->headers)->toBe($stream->headers);
+    expect($result->headers->lines())->toBe($stream->headers->lines());
     expect($stream->readAll())->toBeString()->not->toBe('');
 })->group('langphp028');
 
@@ -401,7 +402,7 @@ test('getting a pet photo returns the photo bytes', function (): void {
 
 test('a per call Accept header replaces the declared response media types on the wire', function (): void {
     $client = new \PetstoreClient\Test\ScriptedApiClient([
-        new \PetstoreClient\ApiHttpResponse(200, 'png', ['Content-Type' => 'image/png']),
+        new \PetstoreClient\ApiHttpResponse(200, 'png', new ResponseHeaders(['Content-Type' => 'image/png'])),
     ]);
     $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
     $api = new PetApi(apiClient: $client, config: $config);
@@ -787,7 +788,7 @@ function newBodyCapturingPetApi(): array
             return new \PetstoreClient\ApiHttpResponse(
                 200,
                 '{"code":200,"type":"ok","message":"saved"}',
-                ['Content-Type' => 'application/json']
+                new ResponseHeaders(['Content-Type' => 'application/json'])
             );
         }
     };
@@ -1013,7 +1014,7 @@ test('uploadPetScan sends the chosen type inside the declared media range', func
 
         public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
-            return new \PetstoreClient\ApiHttpResponse(200, '', []);
+            return new \PetstoreClient\ApiHttpResponse(200, '', new ResponseHeaders([]));
         }
 
         public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = null, ?int $maxRetries = null, ?int $idleTimeoutMs = null): \PetstoreClient\ByteStream
@@ -1026,7 +1027,7 @@ test('uploadPetScan sends the chosen type inside the declared media range', func
 
             return new \PetstoreClient\ByteStream(
                 200,
-                ['content-type' => 'image/png'],
+                new ResponseHeaders(['content-type' => 'image/png']),
                 static function () use (&$chunks): ?string {
                     return array_shift($chunks);
                 },
@@ -1157,7 +1158,7 @@ function newRawBodyCapturingPetApi(): array
             return new \PetstoreClient\ApiHttpResponse(
                 200,
                 '{"code":200,"type":"ok","message":"uploaded"}',
-                ['Content-Type' => 'application/json']
+                new ResponseHeaders(['Content-Type' => 'application/json'])
             );
         }
     };
@@ -1508,7 +1509,7 @@ function newHeaderCapturingPetApi(): array
             return new \PetstoreClient\ApiHttpResponse(
                 200,
                 '{"id":1,"name":"x","photoUrls":[]}',
-                ['Content-Type' => 'application/json']
+                new ResponseHeaders(['Content-Type' => 'application/json'])
             );
         }
     };
@@ -1548,7 +1549,7 @@ function newSchemeCapturingPetApi(array $schemes): array
             return new \PetstoreClient\ApiHttpResponse(
                 200,
                 '{"id":1,"name":"x","photoUrls":[]}',
-                ['Content-Type' => 'application/json']
+                new ResponseHeaders(['Content-Type' => 'application/json'])
             );
         }
     };
@@ -1579,7 +1580,7 @@ test('test add pet uses the credential of the scheme the spec requires', functio
             return new \PetstoreClient\ApiHttpResponse(
                 200,
                 '{"id":1,"name":"x","photoUrls":[]}',
-                ['Content-Type' => 'application/json']
+                new ResponseHeaders(['Content-Type' => 'application/json'])
             );
         }
     };

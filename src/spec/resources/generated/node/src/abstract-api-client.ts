@@ -21,6 +21,7 @@ import { ResponseTooLargeError } from "./errors/response-too-large-error.js";
 import { StreamError } from "./errors/stream-error.js";
 import type { ApiHttpResponse } from "./api-http-response.js";
 import { ApiStreamResponse } from "./api-stream-response.js";
+import { ResponseHeaders } from "./response-headers.js";
 import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
 import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
@@ -559,7 +560,7 @@ export abstract class AbstractApiClient implements ApiClient {
   private async withRetries<
     R extends {
       readonly statusCode: number;
-      readonly headers: Readonly<Record<string, string>>;
+      readonly headers: ResponseHeaders;
     },
   >(
     method: string,
@@ -774,11 +775,11 @@ export abstract class AbstractApiClient implements ApiClient {
       true,
     );
     const responseHeaders = AbstractApiClient.collectHeaders(response);
-    const contentEncoding = (responseHeaders["content-encoding"] ?? "")
+    const contentEncoding = (responseHeaders.get("content-encoding") ?? "")
       .trim()
       .toLowerCase();
     const encoded = contentEncoding !== "" && contentEncoding !== "identity";
-    const length = Number(responseHeaders["content-length"]);
+    const length = Number(responseHeaders.get("content-length"));
     /* A body that ends short of its declared length is a truncation, whatever
      * the transport reports; the length only describes the body as sent, so an
      * encoded body, which fetch decodes, and one without a body are skipped. */
@@ -791,14 +792,13 @@ export abstract class AbstractApiClient implements ApiClient {
       response.status !== 304
         ? length
         : null;
-    if (encoded) {
-      /* The body is decoded as it is read, so these no longer describe it. */
-      delete responseHeaders["content-encoding"];
-      delete responseHeaders["content-length"];
-    }
+    /* The body is decoded as it is read, so these no longer describe it. */
+    const visibleHeaders = encoded
+      ? responseHeaders.without(["content-encoding", "content-length"])
+      : responseHeaders;
     return new ApiStreamResponse(
       response.status,
-      responseHeaders,
+      visibleHeaders,
       this.streamBody(response, {
         method,
         url,
@@ -1053,10 +1053,10 @@ export abstract class AbstractApiClient implements ApiClient {
    */
   private retryDelayMs(
     attempt: number,
-    headers: Readonly<Record<string, string>> | undefined,
+    headers: ResponseHeaders | undefined,
   ): number {
     const asked = AbstractApiClient.retryAfterMillis(
-      headers?.["retry-after"],
+      headers?.get("retry-after"),
       this.clock.now(),
     );
     if (asked !== null) {
@@ -1265,27 +1265,24 @@ export abstract class AbstractApiClient implements ApiClient {
      * Gap BE+BF: response header keys are normalised to lowercase so callers
      * can look them up consistently regardless of the casing the server used
      * (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
-     * HTTP/2 mandates lowercase on the wire). Repeated header lines (for
-     * example multiple Link or Set-Cookie headers) are joined with ", " to
-     * preserve order per RFC 7230 section 3.2.2. The fetch Headers object
-     * already lowercases keys and joins comma-separable fields. Set-Cookie
-     * is exposed via `getSetCookie()`; the joined form is not directly
-     * parseable, so callers that need structured cookie access should
-     * either parse `set-cookie` themselves or use `response.headers.getSetCookie()`.
+     * HTTP/2 mandates lowercase on the wire). The ResponseHeaders keeps each
+     * repeated line as its own value, in the order received (see
+     * collectHeaders); its get returns the first value and its getAll
+     * returns every value.
      */
     const responseHeaders = AbstractApiClient.collectHeaders(response);
-    if (contentEncoding !== "" && contentEncoding !== "identity") {
-      /* The body returned above is decoded, so the encoding and the length
-       * of the encoded bytes no longer describe it; the caller never sees
-       * the encoded form, so neither header is returned. */
-      delete responseHeaders["content-encoding"];
-      delete responseHeaders["content-length"];
-    }
+    /* The body returned above is decoded, so the encoding and the length
+     * of the encoded bytes no longer describe it; the caller never sees
+     * the encoded form, so neither header is returned. */
+    const visibleHeaders =
+      contentEncoding !== "" && contentEncoding !== "identity"
+        ? responseHeaders.without(["content-encoding", "content-length"])
+        : responseHeaders;
 
     return {
       statusCode: response.status,
       body: responseBody,
-      headers: responseHeaders,
+      headers: visibleHeaders,
     };
   }
 
@@ -1814,23 +1811,30 @@ export abstract class AbstractApiClient implements ApiClient {
     return concatBytes(chunks);
   }
 
-  /** The response headers as a lower-cased map, with Set-Cookie joined from getSetCookie(). */
-  static collectHeaders(response: Response): Record<string, string> {
-    const responseHeaders: Record<string, string> = {};
+  /**
+   * The response headers as a {@link ResponseHeaders}. Set-Cookie keeps each
+   * line from getSetCookie(), since fetch would otherwise join them; every
+   * other header is the one value fetch reports for it.
+   */
+  static collectHeaders(response: Response): ResponseHeaders {
+    const lines: Record<string, string | string[]> = {};
     const headersWithCookies = response.headers as Headers & {
       getSetCookie?: () => string[];
     };
     response.headers.forEach((value, key) => {
-      responseHeaders[key.toLowerCase()] = value;
+      if (key.toLowerCase() !== "set-cookie") {
+        lines[key.toLowerCase()] = value;
+      }
     });
     if (typeof headersWithCookies.getSetCookie === "function") {
       const cookies = headersWithCookies.getSetCookie();
       if (cookies.length > 0) {
-        responseHeaders["set-cookie"] = cookies.join(", ");
+        lines["set-cookie"] = cookies;
       }
+    } else if (response.headers.has("set-cookie")) {
+      lines["set-cookie"] = response.headers.get("set-cookie") ?? "";
     }
-
-    return responseHeaders;
+    return new ResponseHeaders(lines);
   }
 
   /**
@@ -1872,7 +1876,7 @@ export abstract class AbstractApiClient implements ApiClient {
     buf: Uint8Array,
     contentEncoding: string,
     statusCode = 0,
-    responseHeaders: Record<string, string> | null = null,
+    responseHeaders: ResponseHeaders | null = null,
     cap?: { readonly limit: number; readonly tooLarge: () => ApiError },
     decoders: ReadonlyMap<string, ContentDecoder> = new Map(),
   ): Promise<Uint8Array> {

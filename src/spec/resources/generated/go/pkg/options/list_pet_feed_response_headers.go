@@ -3,7 +3,7 @@
 package options
 
 import (
-	"strings"
+	pkgerrors "petstore/pkg/errors"
 )
 
 // ListPetFeedResponseHeaders holds the headers a successful ListPetFeed response
@@ -22,18 +22,17 @@ func (h *ListPetFeedResponseHeaders) Link() *string {
 }
 
 // NewListPetFeedResponseHeadersFrom reads the declared headers from the raw response
-// headers, matching each name without regard to case. A string is kept as
+// headers, matching each name without regard to case. A declared Set-Cookie
+// array takes each line as one item, and every other array is split on commas
+// after each line is read in full. A string is kept as
 // sent, an integer is base 10 with an optional sign, a number is a decimal
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
-func NewListPetFeedResponseHeadersFrom(headers map[string]string) (*ListPetFeedResponseHeaders, error) {
-	byName := make(map[string]string, len(headers))
-	for name, value := range headers {
-		byName[strings.ToLower(name)] = value
-	}
+func NewListPetFeedResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*ListPetFeedResponseHeaders, error) {
 	result := &ListPetFeedResponseHeaders{}
-	if raw, ok := byName["link"]; ok {
+	if lines := headers.Values("link"); lines != nil {
+		raw := headers.Get("link")
 		value := raw
 		result.link = &value
 	}

@@ -149,23 +149,23 @@ AllowanceTier::int get hashCode
 ApiClient::ApiClient()
 ApiClient::Future<ApiHttpResponse> sendRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
 ApiException::ApiException withRequest(String method, String path)
-ApiException::ApiException({required int statusCode, required String message, String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ApiException::ApiException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 ApiException::String toString()
 ApiException::String? get requestId
 ApiException::T? getTypedErrorBody<T>(T Function(Map<String, dynamic>) fromJson)
 ApiException::bool get isRetryable
-ApiException::final Map<String, String>? responseHeaders
 ApiException::final Object? cause
 ApiException::final Object? errorBody
+ApiException::final ResponseHeaders? responseHeaders
 ApiException::final String message
 ApiException::final String? requestMethod
 ApiException::final String? requestPath
 ApiException::final String? responseBody
 ApiException::final int statusCode
-ApiException::static ApiException fromResponse(int statusCode, Map<String, String>? responseHeaders, String? responseBody, {String? requestMethod, String? requestPath, Map<String, ApiException Function({String? requestMethod, String? requestPath, String? responseBody, Map<String, String>? responseHeaders, required int statusCode})>? errorSchemas, Object? cause})
+ApiException::static ApiException fromResponse(int statusCode, ResponseHeaders? responseHeaders, String? responseBody, {String? requestMethod, String? requestPath, Map<String, ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})>? errorSchemas, Object? cause})
 ApiException::static String stripQuery(String path)
-ApiHttpResponse::ApiHttpResponse({required int statusCode, required String body, required Map<String, String> headers})
-ApiHttpResponse::final Map<String, String> headers
+ApiHttpResponse::ApiHttpResponse({required int statusCode, required String body, required ResponseHeaders headers})
+ApiHttpResponse::final ResponseHeaders headers
 ApiHttpResponse::final String body
 ApiHttpResponse::final int statusCode
 ApiKeyAuthenticator::ApiKeyAuthenticator({required String host, required String keyParamName, String? apiKey, String Function()? apiKeyProvider, required ApiKeyLocation location, String? environmentVariable, Map<String, String>? environment})
@@ -192,16 +192,16 @@ ApiResponse::final String? message
 ApiResponse::final String? type
 ApiResponse::final int? code
 ApiResponse::int get hashCode
-ApiResult::ApiResult<T>({required int statusCode, required T? data, required String rawBody, required Map<String, String> headers})
-ApiResult::final Map<String, String> headers
+ApiResult::ApiResult<T>({required int statusCode, required T? data, required String rawBody, required ResponseHeaders headers})
+ApiResult::final ResponseHeaders headers
 ApiResult::final String rawBody
 ApiResult::final T? data
 ApiResult::final int statusCode
-ApiStreamResponse::ApiStreamResponse({required int statusCode, required Map<String, String> headers, required Stream<List<int>> body})
+ApiStreamResponse::ApiStreamResponse({required int statusCode, required ResponseHeaders headers, required Stream<List<int>> body})
 ApiStreamResponse::Future<Uint8List> readBounded(int maxBytes)
 ApiStreamResponse::Future<void> close()
 ApiStreamResponse::String toString()
-ApiStreamResponse::final Map<String, String> headers
+ApiStreamResponse::final ResponseHeaders headers
 ApiStreamResponse::final Stream<List<int>> body
 ApiStreamResponse::final int statusCode
 ApprovedAdoption::ApprovedAdoption copyWith({String? outcome, UuidValue? adoptionId, DateTime? approvedAt})
@@ -260,8 +260,8 @@ Availability::enum value sold
 Availability::enum value x
 Availability::final String value
 Availability::static Availability fromJson(String value)
-BadGatewayException::BadGatewayException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-BadRequestException::BadRequestException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+BadGatewayException::BadGatewayException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+BadRequestException::BadRequestException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 BaseAuthenticator::BaseAuthenticator()
 BaseAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 BaseAuthenticator::Map<String, String> cookieParams()
@@ -307,13 +307,13 @@ BodySource::String toString()
 BodySource::bool get isReplayable
 BodySource::int? get length
 BrowserAuthImplicitAuthenticator::BrowserAuthImplicitAuthenticator({required String host, String? clientId, Map<String, String>? environment})
-ByteStream::ByteStream({required int statusCode, required Map<String, String> headers, required Stream<List<int>> source})
+ByteStream::ByteStream({required int statusCode, required ResponseHeaders headers, required Stream<List<int>> source})
 ByteStream::Future<Uint8List> readAll()
 ByteStream::Future<void> close()
 ByteStream::StreamSubscription<List<int>> listen(void Function(List<int>)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 ByteStream::String toString()
 ByteStream::bool get isClosed
-ByteStream::final Map<String, String> headers
+ByteStream::final ResponseHeaders headers
 ByteStream::final int statusCode
 ByteStream::int get bytesDelivered
 CallHook chainCallHooks(List<CallHook> hooks)
@@ -329,10 +329,10 @@ CallInfo::final String url
 CallInfo::final String urlTemplate
 CallObserver::CallObserver()
 CallObserver::void finish(CallOutcome outcome)
-CallOutcome::CallOutcome({required int statusCode, required Map<String, String>? headers, required Object? error, Duration duration = Duration.zero})
+CallOutcome::CallOutcome({required int statusCode, required ResponseHeaders? headers, required Object? error, Duration duration = Duration.zero})
 CallOutcome::final Duration duration
-CallOutcome::final Map<String, String>? headers
 CallOutcome::final Object? error
+CallOutcome::final ResponseHeaders? headers
 CallOutcome::final int statusCode
 CancellationToken::CancellationToken()
 CancellationToken::Future<void> get whenCancelled
@@ -379,7 +379,7 @@ Client::void close()
 ClientAuthMethod::ClientAuthMethod()
 ClientAuthMethod::enum value basic
 ClientAuthMethod::enum value body
-ClientException::ClientException({required int statusCode, required String message, String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ClientException::ClientException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 ClientInterface::AdoptionsApiInterface get adoptions
 ClientInterface::ClientInterface()
 ClientInterface::PetApiInterface get pet
@@ -417,7 +417,7 @@ ConfigurationBuilder::ConfigurationBuilder defaultHeaders(Map<String, String> he
 ConfigurationBuilder::ConfigurationBuilder server(ServerConfiguration server, [Map<String, String>? variables])
 ConfigurationBuilder::ConfigurationBuilder validateConstraints(bool val)
 ConfigurationBuilder::ConfigurationBuilder()
-ConflictException::ConflictException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ConflictException::ConflictException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 Counters::Counters copyWith({Object? label = copyUnset, Map<String, int>? additionalProperties})
 Counters::Counters({String? label, Map<String, int> additionalProperties = const {}})
 Counters::Counters.fromJson(Map<String, dynamic> json)
@@ -642,7 +642,7 @@ FindPetsByStatusOptions::final String? status
 FindPetsByStatusOptions::final int? maxRetries
 FindPetsByStatusOptions::final int? n2ndPage
 FindPetsByStatusOptions::final int? timeout
-ForbiddenException::ForbiddenException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ForbiddenException::ForbiddenException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 Freeform::Freeform copyWith({Object? label = copyUnset, Map<String, dynamic>? additionalProperties})
 Freeform::Freeform({String? label, Map<String, dynamic> additionalProperties = const {}})
 Freeform::Freeform.fromJson(Map<String, dynamic> json)
@@ -652,7 +652,7 @@ Freeform::String toString()
 Freeform::bool ==(Object other)
 Freeform::final String? label
 Freeform::int get hashCode
-GatewayTimeoutException::GatewayTimeoutException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+GatewayTimeoutException::GatewayTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 GetAdoptionOptions::GetAdoptionOptions({double? maxFee, double? minFee, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetAdoptionOptions::final CancellationToken? cancellationToken
 GetAdoptionOptions::final Map<String, String>? headers
@@ -734,7 +734,7 @@ GetMemoOptions::final String? rawQuery
 GetMemoOptions::final int? maxRetries
 GetMemoOptions::final int? timeout
 GetMemoResponseHeaders::GetMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived, DateTime? xExpiresAt})
-GetMemoResponseHeaders::GetMemoResponseHeaders.from(Map<String, String> headers)
+GetMemoResponseHeaders::GetMemoResponseHeaders.from(ResponseHeaders headers)
 GetMemoResponseHeaders::final DateTime? xExpiresAt
 GetMemoResponseHeaders::final List<String>? xLabels
 GetMemoResponseHeaders::final bool? xArchived
@@ -944,7 +944,7 @@ GetUpstreamOptions::final Map<String, String>? headers
 GetUpstreamOptions::final String? rawQuery
 GetUpstreamOptions::final int? maxRetries
 GetUpstreamOptions::final int? timeout
-GoneException::GoneException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+GoneException::GoneException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 HeadMemoOptions::HeadMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 HeadMemoOptions::final CancellationToken? cancellationToken
 HeadMemoOptions::final Map<String, String>? headers
@@ -952,15 +952,15 @@ HeadMemoOptions::final String? rawQuery
 HeadMemoOptions::final int? maxRetries
 HeadMemoOptions::final int? timeout
 HeadMemoResponseHeaders::HeadMemoResponseHeaders({int? xRevision})
-HeadMemoResponseHeaders::HeadMemoResponseHeaders.from(Map<String, String> headers)
+HeadMemoResponseHeaders::HeadMemoResponseHeaders.from(ResponseHeaders headers)
 HeadMemoResponseHeaders::final int? xRevision
 HttpAwareAuthenticator::HttpAwareAuthenticator()
 HttpAwareAuthenticator::void setApiClient(ApiClient client)
 InternalApiKeyAuthenticator::InternalApiKeyAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
-InternalServerErrorException::InternalServerErrorException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+InternalServerErrorException::InternalServerErrorException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 JsonLinesStream::Future<void> close()
 JsonLinesStream::JsonLinesStream<T>(ByteStream _source, T Function(String) _decoder, int maxLineBytes, String _method, String _path, [bool recordSeparated = false])
-JsonLinesStream::Map<String, String> get headers
+JsonLinesStream::ResponseHeaders get headers
 JsonLinesStream::StreamSubscription<T> listen(void Function(T)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 JsonLinesStream::String toString()
 JsonLinesStream::int get statusCode
@@ -1022,7 +1022,7 @@ ListPetFeedOptions::final int? limit
 ListPetFeedOptions::final int? maxRetries
 ListPetFeedOptions::final int? timeout
 ListPetFeedResponseHeaders::ListPetFeedResponseHeaders({String? link})
-ListPetFeedResponseHeaders::ListPetFeedResponseHeaders.from(Map<String, String> headers)
+ListPetFeedResponseHeaders::ListPetFeedResponseHeaders.from(ResponseHeaders headers)
 ListPetFeedResponseHeaders::final String? link
 ListPetMatchesOptions::ListPetMatchesOptions({String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ListPetMatchesOptions::final CancellationToken? cancellationToken
@@ -1073,7 +1073,7 @@ ListPetsAfterOptions::final String? startingAfter
 ListPetsAfterOptions::final int? limit
 ListPetsAfterOptions::final int? maxRetries
 ListPetsAfterOptions::final int? timeout
-LockedException::LockedException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 MachineAuthClientCredentialsAuthenticator::MachineAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
 MachineAuthClientCredentialsAuthenticator::static const String metadataUrl
 Medication::Map<String, dynamic> toJson()
@@ -1096,8 +1096,8 @@ MemberNotFound::final String? detail
 MemberNotFound::final int? code
 MemberNotFound::int get hashCode
 MemberNotFoundException::MemberNotFound? get errorBody
-MemberNotFoundException::MemberNotFoundException({String message = '', String? responseBody, Map<String, String>? responseHeaders, MemberNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
-MemberNotFoundException::static ApiException fromErrorResponse({required int statusCode, Map<String, String>? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+MemberNotFoundException::MemberNotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, MemberNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
+MemberNotFoundException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Memo::Map<String, dynamic> toJson()
 Memo::Memo copyWith({String? memoId, Object? text = copyUnset})
 Memo::Memo({required String memoId, String? text})
@@ -1116,7 +1116,7 @@ Metadata::String toString()
 Metadata::bool ==(Object other)
 Metadata::final DateTime? createdAt
 Metadata::int get hashCode
-MethodNotAllowedException::MethodNotAllowedException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+MethodNotAllowedException::MethodNotAllowedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 ModelError::Map<String, dynamic> toJson()
 ModelError::ModelError copyWith({Object? code = copyUnset, Object? message = copyUnset})
 ModelError::ModelError({int? code, String? message})
@@ -1155,8 +1155,8 @@ NativeValues::final String? host
 NativeValues::int get hashCode
 NetworkException::NetworkException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NetworkTimeoutException::NetworkTimeoutException({required String message, Object? cause, String? requestMethod, String? requestPath})
-NotFoundException::NotFoundException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-NotImplementedException::NotImplementedException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+NotFoundException::NotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+NotImplementedException::NotImplementedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 OAuth2AuthorizationCodeAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2AuthorizationCodeAuthenticator::Future<void> exchangeCode(String code, {void Function(String?)? idTokenCheck})
 OAuth2AuthorizationCodeAuthenticator::Map<String, String> authHeaders()
@@ -1243,7 +1243,7 @@ OptionsMemoOptions::final String? rawQuery
 OptionsMemoOptions::final int? maxRetries
 OptionsMemoOptions::final int? timeout
 OptionsMemoResponseHeaders::OptionsMemoResponseHeaders({String? allow})
-OptionsMemoResponseHeaders::OptionsMemoResponseHeaders.from(Map<String, String> headers)
+OptionsMemoResponseHeaders::OptionsMemoResponseHeaders.from(ResponseHeaders headers)
 OptionsMemoResponseHeaders::final String? allow
 Order::Map<String, dynamic> toJson()
 Order::Order copyWith({Object? id = copyUnset, Object? petId = copyUnset, Object? quantity = copyUnset, Object? trackingId = copyUnset, Object? shipDate = copyUnset, Object? status = copyUnset, Object? complete = copyUnset})
@@ -1312,13 +1312,13 @@ PatchMemoOptions::final String? rawQuery
 PatchMemoOptions::final int? maxRetries
 PatchMemoOptions::final int? timeout
 PatchMemoResponseHeaders::PatchMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived, DateTime? xExpiresAt})
-PatchMemoResponseHeaders::PatchMemoResponseHeaders.from(Map<String, String> headers)
+PatchMemoResponseHeaders::PatchMemoResponseHeaders.from(ResponseHeaders headers)
 PatchMemoResponseHeaders::final DateTime? xExpiresAt
 PatchMemoResponseHeaders::final List<String>? xLabels
 PatchMemoResponseHeaders::final bool? xArchived
 PatchMemoResponseHeaders::final int? xRevision
-PayloadTooLargeException::PayloadTooLargeException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-PaymentRequiredException::PaymentRequiredException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+PayloadTooLargeException::PayloadTooLargeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+PaymentRequiredException::PaymentRequiredException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 Pet::Map<String, dynamic> toJson()
 Pet::Pet copyWith({Object? id = copyUnset, String? name, Object? category = copyUnset, Set<String>? photoUrls, Object? tags = copyUnset, Object? status = copyUnset, Object? location = copyUnset, Object? homepageUrl = copyUnset, Object? thumbnailRef = copyUnset, Object? linkTemplate = copyUnset, Object? ownerEmail = copyUnset, Object? weightKg = copyUnset, Object? nickname = copyUnset})
 Pet::Pet({int? id, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetStatusEnum? status, (double, double, String)? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname})
@@ -1761,8 +1761,8 @@ ProjectNotFound::final String? message
 ProjectNotFound::final int? code
 ProjectNotFound::int get hashCode
 ProjectNotFoundException::ProjectNotFound? get errorBody
-ProjectNotFoundException::ProjectNotFoundException({String message = '', String? responseBody, Map<String, String>? responseHeaders, ProjectNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
-ProjectNotFoundException::static ApiException fromErrorResponse({required int statusCode, Map<String, String>? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+ProjectNotFoundException::ProjectNotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, ProjectNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ProjectNotFoundException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Rank::Rank(int value)
 Rank::String toString()
 Rank::enum value high
@@ -1835,9 +1835,9 @@ RejectedRequest::final String? message
 RejectedRequest::final int? code
 RejectedRequest::int get hashCode
 RejectedRequestException::RejectedRequest? get errorBody
-RejectedRequestException::RejectedRequestException({required int statusCode, required String message, String? responseBody, Map<String, String>? responseHeaders, RejectedRequest? errorBody, Object? cause, String? requestMethod, String? requestPath})
-RejectedRequestException::static ApiException fromErrorResponse({required int statusCode, Map<String, String>? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
-RequestTimeoutException::RequestTimeoutException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+RejectedRequestException::RejectedRequestException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, RejectedRequest? errorBody, Object? cause, String? requestMethod, String? requestPath})
+RejectedRequestException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+RequestTimeoutException::RequestTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 RequiredNullable::Map<String, dynamic> toJson()
 RequiredNullable::RequiredNullable copyWith({Object? note = copyUnset})
 RequiredNullable::RequiredNullable({required String? note})
@@ -1883,7 +1883,13 @@ ReserveStockResponse::bool ==(Object other)
 ReserveStockResponse::bool get isReservation
 ReserveStockResponse::bool get isReservationReceipt
 ReserveStockResponse::int get hashCode
-ResponseTooLargeException::ResponseTooLargeException({required int limit, required int statusCode, Map<String, String>? responseHeaders, Object? cause, String? requestMethod, String? requestPath})
+ResponseHeaders::Iterable<String> get names
+ResponseHeaders::List<String> values(String name)
+ResponseHeaders::ResponseHeaders(Map<String, List<String>> lines)
+ResponseHeaders::ResponseHeaders.fromMap(Map<String, String> headers)
+ResponseHeaders::String? value(String name)
+ResponseHeaders::static final ResponseHeaders empty
+ResponseTooLargeException::ResponseTooLargeException({required int limit, required int statusCode, ResponseHeaders? responseHeaders, Object? cause, String? requestMethod, String? requestPath})
 ResponseTooLargeException::bool get isRetryable
 ResponseTooLargeException::final int limit
 Result::Map<String, dynamic> toJson()
@@ -1934,11 +1940,11 @@ Separator::enum value space1
 Separator::enum value value00400040
 Separator::final String value
 Separator::static Separator fromJson(String value)
-SerializationException::SerializationException withResponse({required int statusCode, required Map<String, String> responseHeaders, required String responseBody, required String requestMethod, required String requestPath})
+SerializationException::SerializationException withResponse({required int statusCode, required ResponseHeaders responseHeaders, required String responseBody, required String requestMethod, required String requestPath})
 SerializationException::SerializationException(String message, [Object? cause])
 SerializationException::String toString()
-SerializationException::final Map<String, String>? responseHeaders
 SerializationException::final Object? cause
+SerializationException::final ResponseHeaders? responseHeaders
 SerializationException::final String message
 SerializationException::final String? requestMethod
 SerializationException::final String? requestPath
@@ -1951,7 +1957,7 @@ ServerConfiguration::final Map<String, ServerVariable> variables
 ServerConfiguration::final String description
 ServerConfiguration::final String name
 ServerConfiguration::final String urlTemplate
-ServerException::ServerException({required int statusCode, required String message, String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ServerException::ServerException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 ServerSentEvent::ServerSentEvent<T>({String? id, String event = 'message', required T data, int? retry, required String raw})
 ServerSentEvent::String toString()
 ServerSentEvent::final String event
@@ -1966,7 +1972,7 @@ ServerVariable::final String defaultValue
 ServerVariable::final String description
 ServerVariable::int get hashCode
 ServiceTokenAuthenticator::ServiceTokenAuthenticator({required String host, String? token, FutureOr<String> Function()? tokenProvider, Map<String, String>? environment})
-ServiceUnavailableException::ServiceUnavailableException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ServiceUnavailableException::ServiceUnavailableException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 SessionCookieAuthenticator::SessionCookieAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
 SetPetAvatarOptions::SetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SetPetAvatarOptions::final CancellationToken? cancellationToken
@@ -2049,7 +2055,7 @@ Square::bool ==(Object other)
 Square::final double side
 Square::int get hashCode
 SseStream::Future<void> close()
-SseStream::Map<String, String> get headers
+SseStream::ResponseHeaders get headers
 SseStream::StreamSubscription<ServerSentEvent<T>> listen(void Function(ServerSentEvent<T>)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 SseStream::String get lastEventId
 SseStream::String toString()
@@ -2075,8 +2081,8 @@ StateConflict::final String? message
 StateConflict::final int? code
 StateConflict::int get hashCode
 StateConflictException::StateConflict? get errorBody
-StateConflictException::StateConflictException({required int statusCode, required String message, String? responseBody, Map<String, String>? responseHeaders, StateConflict? errorBody, Object? cause, String? requestMethod, String? requestPath})
-StateConflictException::static ApiException fromErrorResponse({required int statusCode, Map<String, String>? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+StateConflictException::StateConflictException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, StateConflict? errorBody, Object? cause, String? requestMethod, String? requestPath})
+StateConflictException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 StockItem::Map<String, dynamic> toJson()
 StockItem::StockItem copyWith({Priority? priority, Object? availability = copyUnset, Object? matrix = copyUnset})
 StockItem::StockItem({required Priority priority, Availability? availability = Availability.onHold, List<List<int>>? matrix})
@@ -2303,7 +2309,7 @@ Tier::enum value medium
 Tier::enum value small
 Tier::final String value
 Tier::static Tier fromJson(String value)
-TooManyRequestsException::TooManyRequestsException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+TooManyRequestsException::TooManyRequestsException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 TraceContextUtil::TraceContextUtil()
 TraceContextUtil::static void Function(Map<String, String>)? propagator
 TraceContextUtil::static void injectTraceContext(Map<String, String> headers)
@@ -2382,7 +2388,7 @@ Truck::Truck.fromJson(Map<String, dynamic> json)
 Truck::bool ==(Object other)
 Truck::final int? payloadKg
 Truck::int get hashCode
-UnauthorizedException::UnauthorizedException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+UnauthorizedException::UnauthorizedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UnexpectedFailure::Map<String, dynamic> toJson()
 UnexpectedFailure::String toString()
 UnexpectedFailure::UnexpectedFailure copyWith({Object? code = copyUnset, Object? message = copyUnset})
@@ -2393,10 +2399,10 @@ UnexpectedFailure::final String? message
 UnexpectedFailure::final int? code
 UnexpectedFailure::int get hashCode
 UnexpectedFailureException::UnexpectedFailure? get errorBody
-UnexpectedFailureException::UnexpectedFailureException({required int statusCode, required String message, String? responseBody, Map<String, String>? responseHeaders, UnexpectedFailure? errorBody, Object? cause, String? requestMethod, String? requestPath})
-UnexpectedFailureException::static ApiException fromErrorResponse({required int statusCode, Map<String, String>? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
-UnprocessableEntityException::UnprocessableEntityException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
-UnsupportedMediaTypeException::UnsupportedMediaTypeException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+UnexpectedFailureException::UnexpectedFailureException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, UnexpectedFailure? errorBody, Object? cause, String? requestMethod, String? requestPath})
+UnexpectedFailureException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+UnprocessableEntityException::UnprocessableEntityException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+UnsupportedMediaTypeException::UnsupportedMediaTypeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UpdatePetOptions::UpdatePetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 UpdatePetOptions::final CancellationToken? cancellationToken
 UpdatePetOptions::final Map<String, String>? headers
@@ -2445,8 +2451,8 @@ UpstreamFailure::final String? message
 UpstreamFailure::final int? code
 UpstreamFailure::int get hashCode
 UpstreamFailureException::UpstreamFailure? get errorBody
-UpstreamFailureException::UpstreamFailureException({required int statusCode, required String message, String? responseBody, Map<String, String>? responseHeaders, UpstreamFailure? errorBody, Object? cause, String? requestMethod, String? requestPath})
-UpstreamFailureException::static ApiException fromErrorResponse({required int statusCode, Map<String, String>? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+UpstreamFailureException::UpstreamFailureException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, UpstreamFailure? errorBody, Object? cause, String? requestMethod, String? requestPath})
+UpstreamFailureException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 UserAuthAuthorizationCodeAuthenticator::UserAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
 UuidValue::String toString()
 UuidValue::UuidValue.fromString(String source)
@@ -2808,9 +2814,10 @@ final class CancelledException implements Exception
 final class JsonLinesStream<T> extends Stream<T>
 final class Page<T, C>
 final class Paginator<T, C>
+final class ResponseHeaders
 final class SseStream<T> extends Stream<ServerSentEvent<T>>
 typedef ContentDecoder = List<int> Function(List<int>)
-typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, Map<String, String>? responseHeaders, required int statusCode})
+typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})
 typedef GeoPoint = (double, double, String)
 typedef LetterRoute = (String, int)
 void validateMultipartFieldName(String? name)

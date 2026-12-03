@@ -403,11 +403,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 	 * the typed empty-body ApiError (convenience-empty-body-handling). */
 	var dataPtr *{{{.}}}
 	if response.Body != "" {
-		respContentType := ""
-		// Response header keys are normalised to lowercase by the transport.
-		if ct, ok := response.Headers["content-type"]; ok {
-			respContentType = ct
-		}
+		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
 			/* A bare JSON null is an absent body, not a value to decode: decoding

@@ -1,3 +1,4 @@
+import '../../api_http_response.dart';
 import '../../errors/serialization_exception.dart';
 import '../../object_serializer.dart' show parseDateTime;
 
@@ -31,15 +32,16 @@ class GetMemoResponseHeaders {
 
   /// Reads each declared header from [headers] by name, in any case. An absent
   /// header leaves its field null; a value that does not parse as the declared
-  /// type raises [SerializationException].
-  factory GetMemoResponseHeaders.from(Map<String, String> headers) =>
+  /// type raises [SerializationException]. A `Set-Cookie` field is the list of
+  /// every line the response carried, never a joined string.
+  factory GetMemoResponseHeaders.from(ResponseHeaders headers) =>
       GetMemoResponseHeaders(
         xRevision: _read(
           headers,
           'X-Revision',
           (value) => _integer('X-Revision', value),
         ),
-        xLabels: _read(headers, 'X-Labels', _split),
+        xLabels: _readItems(headers, 'X-Labels', (item) => item),
         xArchived: _read(
           headers,
           'X-Archived',
@@ -52,25 +54,34 @@ class GetMemoResponseHeaders {
         ),
       );
 
-  /// The value of the header [name] in [headers], compared without case, run
-  /// through [parse]; null when the header is absent.
+  /// The value of the header [name] in [headers] (see [ResponseHeaders.get]),
+  /// run through [parse]; null when the header is absent.
   static T? _read<T>(
-    Map<String, String> headers,
+    ResponseHeaders headers,
     String name,
     T Function(String value) parse,
   ) {
-    final wanted = name.toLowerCase();
-    for (final entry in headers.entries) {
-      if (entry.key.toLowerCase() == wanted) {
-        return parse(entry.value);
-      }
-    }
-    return null;
+    final value = headers.value(name);
+    return value == null ? null : parse(value);
   }
 
-  /// The items of a list header: the value split on commas, each item trimmed.
-  static List<String> _split(String value) =>
-      value.split(',').map((item) => item.trim()).toList();
+  /// The items of a list header: every value of the header split on commas, each
+  /// item trimmed, or null when the response did not carry it. A value is never
+  /// joined with another before it is split.
+  static List<T>? _readItems<T>(
+    ResponseHeaders headers,
+    String name,
+    T Function(String item) parse,
+  ) {
+    final lines = headers.values(name);
+    if (lines.isEmpty) {
+      return null;
+    }
+    return [
+      for (final line in lines)
+        for (final item in line.split(',')) parse(item.trim()),
+    ];
+  }
 
   /// [value] read as a base-10 integer with an optional sign; [kind] names the
   /// declared type in the error.
