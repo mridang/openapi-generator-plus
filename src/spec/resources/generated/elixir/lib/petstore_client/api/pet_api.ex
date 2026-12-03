@@ -1,6 +1,7 @@
 # Swagger Petstore - OpenAPI 3.0
 # A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and
-# #{x}.
+# #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one
+# that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -1198,7 +1199,7 @@ defmodule PetstoreClient.Api.PetApi do
   @moduledoc ~S"""
   PetApi provides functions for the Pet API group.
 
-  Everything about your Pets (globs like /pets/* and /pets/**/ and an id of #{petId})
+  Everything about your Pets (globs like /pets/* and /pets/**/ and an id of #{petId}) # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \""" triple quotes.
 
   See [Find out more about pets (it's */ here) on two lines](https://example.com/docs/pets)
   """
@@ -3389,7 +3390,7 @@ defmodule PetstoreClient.Api.PetApi do
   **Deprecated**: This operation is deprecated.
 
   ## Parameters
-    * `pet_id` - integer() - ID of pet to return
+    * `pet_id` - integer() - ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
 
   ### `pet_id` example — Small breed ID
 
@@ -6788,7 +6789,7 @@ defmodule PetstoreClient.Api.PetApi do
   @doc """
   Set the pet's profile photo
 
-  Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+  Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
 
   ## Parameters
     * `pet_id` - integer()

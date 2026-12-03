@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Swagger Petstore - OpenAPI 3.0
-# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt>
+# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt> # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -18,7 +18,7 @@ Gem::Specification.new do |s|
   s.authors     = ['Petstore API support']
   s.email       = 'support@example.com'
   s.summary     = 'Swagger Petstore - OpenAPI 3.0 Ruby Gem'
-  s.description = 'A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it\'s $USD and #{x}.'
+  s.description = 'A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it\\\'s $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.'
   s.license     = 'Apache-2.0'
   s.required_ruby_version = '>= 3.2'
   s.metadata['rubygems_mfa_required'] = 'true'

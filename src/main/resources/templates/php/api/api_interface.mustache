@@ -41,7 +41,7 @@ interface {{classname}}Interface
 {{>api/operation_doc_examples}}
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -54,7 +54,7 @@ interface {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -108,7 +108,7 @@ interface {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
+     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -118,7 +118,7 @@ interface {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
+     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -160,7 +160,7 @@ interface {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
+     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -170,7 +170,7 @@ interface {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
+     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}

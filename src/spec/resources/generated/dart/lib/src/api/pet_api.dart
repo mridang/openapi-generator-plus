@@ -1,5 +1,5 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -249,6 +249,8 @@ class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer {
 /// PetApi provides methods for the Pet API group.
 /// Everything about your Pets
 /// (globs like /pets/* and /pets/**/ and an id of #{petId})
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.
 ///
 /// See <https://example.com/docs/pets> Find out more about pets (it's */ here)
 /// on two lines
@@ -1889,7 +1891,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Find pet by ID
   /// Returns a single pet
-  /// `petId` ID of pet to return
+  /// `petId` ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// ### `petId` — Small breed ID
   /// A common small-breed pet identifier
@@ -3905,7 +3907,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Set the pet's profile photo
-  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override

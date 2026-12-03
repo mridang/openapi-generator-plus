@@ -57,7 +57,7 @@ import {{modelPackage}}.{{{returnType}}}
  * It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
 {{/tagParent}}
 {{#tagExternalDocs}}
- * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
 {{/tagExternalDocs}}
  */
 class {{classname}} : BaseApi, {{classname}}Interface {
@@ -132,10 +132,10 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.op.responseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
 {{#bodyParam}}
-     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
@@ -213,13 +213,13 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.op.responseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#bodyParam}}
-     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
@@ -248,7 +248,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/isDeprecated}}
 {{#externalDocs}}
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-     * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
+     * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
 {{/externalDocs}}
      */
 {{! request-content-type selector: an operation that declares MORE THAN ONE

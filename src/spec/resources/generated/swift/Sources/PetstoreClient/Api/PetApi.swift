@@ -1,5 +1,5 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -151,7 +151,7 @@ public struct GetStagingPetInfoServerStagingServer: GetStagingPetInfoServer {
 }
 
 /// PetApi provides methods for the Pet API group.
-/// Everything about your Pets (globs like /pets/* and /pets/**/ and an id of #{petId})
+/// Everything about your Pets (globs like /pets/* and /pets/**/ and an id of #{petId}) # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 /// See https://example.com/docs/pets Find out more about pets (it's */ here) on two lines
 public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Creates a new `PetApi`.
@@ -1070,7 +1070,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Returns a single pet
   ///
   /// - Parameters:
-  ///   - petId: ID of pet to return
+  ///   - petId: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   ///   - server: Optional per-operation server override.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
@@ -2518,7 +2518,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Set the pet's profile photo
-  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.

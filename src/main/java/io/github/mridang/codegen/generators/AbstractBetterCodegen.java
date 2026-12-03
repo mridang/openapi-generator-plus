@@ -3502,6 +3502,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         (fragment, writer) -> writer.write(singleLineText(fragment.execute())))
                 .put("docComment", (fragment, writer) -> writer.write(docComment(fragment.execute())))
                 .put(
+                        "docCommentLine",
+                        (fragment, writer) ->
+                                writer.write(escapeDocCommentLine(singleLineText(fragment.execute()))))
+                .put(
                         "doubleQuotedBody",
                         (fragment, writer) -> {
                             final String literal = toDoubleQuotedLiteral(fragment.execute());

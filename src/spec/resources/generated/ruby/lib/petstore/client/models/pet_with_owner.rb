@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Swagger Petstore - OpenAPI 3.0
-# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt>
+# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt> # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -160,6 +160,7 @@ module Petstore::Client
 
       # @example 10
       attribute :id, Types::Any.optional.meta(omittable: true)
+      # The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @example doggie
       attribute :name, Types::Required
       attribute :category, Types::Any.optional.meta(omittable: true)

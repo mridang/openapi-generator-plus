@@ -1,6 +1,6 @@
 /*
  * Swagger Petstore - OpenAPI 3.0
- * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+ * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
  *
  * The version of the OpenAPI document: 1.0.0
  *
@@ -223,8 +223,9 @@ impl GetStagingPetInfoServer for GetStagingPetInfoServerStagingServer {
 /// PetApi provides methods for the Pet API group.
 /// Everything about your Pets
 /// (globs like /pets/* and /pets/**/ and an id of #{petId})
-/// See <https://example.com/docs/pets> Find out more about pets (it's */ here)
-/// on two lines
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.
+/// See <https://example.com/docs/pets> Find out more about pets (it's */ here) on two lines
 #[derive(Clone)]
 pub struct PetApi {
     base: BaseApi,
@@ -1947,7 +1948,7 @@ impl PetApi {
     /// Find pet by ID
     /// Returns a single pet
     #[deprecated]
-    /// * `pet_id`: ID of pet to return
+    /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors
     ///
@@ -5127,7 +5128,7 @@ impl PetApi {
     }
 
     /// Set the pet's profile photo
-    /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+    /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/jpeg`, `image/png`, `application/json`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.

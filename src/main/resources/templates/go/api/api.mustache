@@ -98,7 +98,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 // {{#goLineComment}}It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.{{/goLineComment}}
 {{/tagParent}}
 {{#tagExternalDocs}}
-// See {{url}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+// See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/tagExternalDocs}}
 type {{classname}} struct {
 	*baseApi
@@ -147,18 +147,18 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 // {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#externalDocs}}
-// See {{url}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+// See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 {{#pathParams}}
 {{#description}}
-// param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+// param {{paramName}}: {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-// param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+// param {{paramName}}: {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/description}}
 {{/bodyParam}}
 {{#vendorExtensions.op.signatureArgs}}

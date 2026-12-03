@@ -14,7 +14,7 @@ public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLon
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
     case {{name}} = {{{value}}}
 {{/enumVars}}
@@ -40,7 +40,7 @@ public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLon
 @available(*, deprecated, message: "This schema is deprecated.")
 {{/isDeprecated}}
 {{#externalDocumentation}}
-/// See {{{url}}} {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+/// See {{{url}}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
 {{#vars}}
 {{#vendorExtensions.enumClass}}
@@ -49,7 +49,7 @@ public enum {{classname}}{{enumName}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
     case {{name}} = {{{value}}}
 {{/enumVars}}
@@ -82,8 +82,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     /// Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
-    /// ## {{#lambda.singleLine}}{{{summary}}}{{/lambda.singleLine}}
-    /// {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+    /// ## {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
+    /// {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     /// ```json
     /// {{{value}}}
     /// ```

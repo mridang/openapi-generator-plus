@@ -31,7 +31,7 @@ pub enum {{classname}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
     /// Represents the value {{{value}}}.
@@ -90,7 +90,7 @@ pub enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
     /// Represents the value {{{value}}}.
@@ -157,7 +157,7 @@ impl {{classname}} {
 /// {{classname}} is a model class generated from the OpenAPI schema.
 {{/description}}
 {{#externalDocumentation}}
-/// See <{{url}}> {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+/// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
 {{#isDeprecated}}
 #[deprecated(note = "This schema is deprecated.")]
@@ -170,7 +170,7 @@ pub enum {{classname}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
     /// Represents the value {{{value}}}.

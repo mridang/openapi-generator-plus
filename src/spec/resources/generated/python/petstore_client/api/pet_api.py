@@ -1,5 +1,5 @@
 # Swagger Petstore - OpenAPI 3.0
-# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -905,7 +905,7 @@ class PetApiProtocol(Protocol):
 
 class PetApi(BaseApi):
     r"""PetApi provides methods for the pet API group.
-    Everything about your Pets (globs like /pets/\* and /pets/\*\*/ and an id of #{petId})
+    Everything about your Pets (globs like /pets/\* and /pets/\*\*/ and an id of #{petId}) # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \*/ early, and one that holds \\"\\"\\" triple quotes.
 
     .. seealso::
         `Find out more about pets (it's \*/ here) on two lines <https://example.com/docs/pets>`_
@@ -2034,7 +2034,7 @@ class PetApi(BaseApi):
     ) -> Pet:
         """Find pet by ID
         Returns a single pet
-        :param pet_id: ID of pet to return (required)
+        :param pet_id: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes. (required)
         # Small breed ID
         # A common small-breed pet identifier
         # >>> 1
@@ -2077,7 +2077,7 @@ class PetApi(BaseApi):
     ) -> "ApiResult[Pet]":
         """Find pet by ID (with HTTP info)
         Returns a single pet
-        :param pet_id: ID of pet to return (required)
+        :param pet_id: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes. (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -4073,7 +4073,7 @@ class PetApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> None:
         """Set the pet's profile photo
-        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
@@ -4098,7 +4098,7 @@ class PetApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
         """Set the pet's profile photo (with HTTP info)
-        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call

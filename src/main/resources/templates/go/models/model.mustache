@@ -106,7 +106,7 @@ const (
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-	// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
 	/* {{classname}}{{name}} represents the value {{{value}}}. */
@@ -192,7 +192,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 // Deprecated: This schema is deprecated.
 {{/isDeprecated}}
 {{#externalDocumentation}}
-// See {{url}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+// See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
 {{#vars}}
 {{#vendorExtensions.enumClass}}
@@ -203,7 +203,7 @@ const (
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-	// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 	{{classname}}{{enumName}}{{name}} {{classname}}{{enumName}} = {{{value}}}
 {{/enumVars}}

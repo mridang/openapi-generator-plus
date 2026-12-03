@@ -2016,6 +2016,7 @@ class AbstractBetterCodegenTest {
     assertEquals("a *_/ b", codegen("php").docComment("a */ b"));
     assertEquals("a *\\/ b", codegen("node").docComment("a */ b"));
     assertEquals("a */ b", codegen("rust").docComment("a */ b"));
+    assertEquals("a *{@literal /} b", codegen("java").escapeDocCommentLine(codegen("java").singleLineText("a */\nb")));
   }
 
   /** A python docstring ends at a triple quote, and an elixir heredoc at its closing delimiter. */
@@ -2061,7 +2062,7 @@ class AbstractBetterCodegenTest {
                     "phpdocDescription", "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
                     "javaString", "stringLiteral", "tsString", "dartString", "rustString",
                     "swiftString", "phpSingleQuoted", "elixirString", "goStringLiteral",
-                    "rubyDocComment", "blockComment");
+                    "rubyDocComment", "blockComment", "docCommentLine");
     final java.util.regex.Pattern tag = java.util.regex.Pattern.compile("\\{\\{\\{?([#^/!]?)([^{}]*)\\}?\\}\\}");
     final java.util.regex.Pattern description = java.util.regex.Pattern.compile("\\w*[dD]escription");
     final java.util.regex.Pattern commentLine = java.util.regex.Pattern.compile("\\s*(\\*|/\\/|#|/\\*\\*).*");

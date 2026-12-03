@@ -17,7 +17,7 @@ pub enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
     /// Represents the value {{{value}}}.

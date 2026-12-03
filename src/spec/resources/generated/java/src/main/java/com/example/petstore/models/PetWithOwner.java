@@ -1,6 +1,8 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted"
-// text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets {@literal &} owners, {@literal
+// <}admin{@literal >} notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash
+// mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """
+// triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -85,7 +87,8 @@ public class PetWithOwner {
   public final Long id;
 
   /**
-   * The {@code name} property.
+   * The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A
+   * line that closes *_/ early, and one that holds """ triple quotes.
    *
    * <p>Example: {@code doggie}
    */

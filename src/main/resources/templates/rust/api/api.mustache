@@ -117,7 +117,7 @@ impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
 /// It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
 {{/tagParent}}
 {{#tagExternalDocs}}
-/// See <{{url}}> {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+/// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/tagExternalDocs}}
 #[derive(Clone)]
 pub struct {{classname}} {
@@ -180,7 +180,7 @@ impl {{classname}} {
     #[deprecated]
 {{/isDeprecated}}
 {{#externalDocs}}
-    /// See <{{url}}> {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+    /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
 {{#allParams}}
 {{#description}}
@@ -257,7 +257,7 @@ impl {{classname}} {
     #[deprecated]
 {{/isDeprecated}}
 {{#externalDocs}}
-    /// See <{{url}}> {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+    /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
 {{#allParams}}
 {{#description}}

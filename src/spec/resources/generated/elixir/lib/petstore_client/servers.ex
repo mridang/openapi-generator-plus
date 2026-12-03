@@ -1,6 +1,7 @@
 # Swagger Petstore - OpenAPI 3.0
 # A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and
-# #{x}.
+# #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one
+# that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -41,16 +42,20 @@ defmodule PetstoreClient.Servers do
   Server 1: https://{environment}.example.com/api/{version}
 
   Main API server with variables
+  # A line that starts with a hash mark, which a comment reads as a marker.
+  A line that closes */ early, and one that holds \"\"\" triple quotes.
   """
   @spec server_1() :: PetstoreClient.ServerConfiguration.t()
   def server_1 do
     %PetstoreClient.ServerConfiguration{
       url_template: "https://{environment}.example.com/api/{version}",
-      description: "Main API server with variables",
+      description:
+        "Main API server with variables\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds \"\"\" triple quotes.",
       variables: %{
         "environment" => %PetstoreClient.ServerVariable{
           default_value: "api",
-          description: "API environment",
+          description:
+            "API environment\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds \"\"\" triple quotes.",
           enum_values: ["api", "staging", "sandbox"]
         },
         "version" => %PetstoreClient.ServerVariable{
@@ -66,7 +71,7 @@ defmodule PetstoreClient.Servers do
   @doc ~S"""
   Server 2: https://{tenant}.example.com/api
 
-  Bob's "sandbox" & co: $5 #{x} a*/b
+  Bob's "sandbox" & co: $5 \#{x} a*/b
   """
   @spec server_2() :: PetstoreClient.ServerConfiguration.t()
   def server_2 do

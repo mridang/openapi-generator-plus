@@ -1,5 +1,5 @@
 # Swagger Petstore - OpenAPI 3.0
-# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -33,6 +33,8 @@ class PatchMemoResponseHeaders:
     """
 
     #: The revision of the memo
+    # # A line that starts with a hash mark, which a comment reads as a marker.
+    # A line that closes */ early, and one that holds \"\"\" triple quotes.
     x_revision: Optional[int] = None
     #: The labels of the memo
     x_labels: Optional[List[str]] = None

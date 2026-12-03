@@ -12,7 +12,7 @@ public struct {{className}}: Sendable {
     /// The `{{{wireName}}}` response header.
 {{/hasDescription}}
 {{#hasExample}}
-    /// Example: {{#lambda.singleLine}}{{{example}}}{{/lambda.singleLine}}
+    /// Example: {{#lambda.docCommentLine}}{{{example}}}{{/lambda.docCommentLine}}
 {{/hasExample}}
     public let {{varName}}: {{{fieldType}}}?
 {{/rows}}

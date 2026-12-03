@@ -21,7 +21,7 @@ public enum {{classname}}
     {{#enumVars}}
     {{#enumDescription}}
     /// <summary>
-    /// {{#lambda.singleLine}}{{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}{{/lambda.docCommentLine}}
     /// </summary>
     {{/enumDescription}}
     {{name}},
@@ -497,7 +497,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
         {{#enumVars}}
         {{#enumDescription}}
         /// <summary>
-        /// {{#lambda.singleLine}}{{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}{{/lambda.singleLine}}
+        /// {{#lambda.docCommentLine}}{{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}{{/lambda.docCommentLine}}
         /// </summary>
         {{/enumDescription}}
         {{name}},
@@ -835,7 +835,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
         {{#enumVars}}
         {{#enumDescription}}
         /// <summary>
-        /// {{#lambda.singleLine}}{{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}{{/lambda.singleLine}}
+        /// {{#lambda.docCommentLine}}{{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}{{/lambda.docCommentLine}}
         /// </summary>
         {{/enumDescription}}
         {{name}},

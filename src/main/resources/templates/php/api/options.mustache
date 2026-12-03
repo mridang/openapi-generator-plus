@@ -20,7 +20,7 @@ class {{className}}
     /**
 {{#params}}
 {{#hasDocType}}
-     * @param {{phpDocType}}{{^required}}|null{{/required}}{{#requiredNullable}}|null{{/requiredNullable}} ${{paramName}}{{#description}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}
+     * @param {{phpDocType}}{{^required}}|null{{/required}}{{#requiredNullable}}|null{{/requiredNullable}} ${{paramName}}{{#description}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{/description}}
 {{#exampleLines}}
      * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/exampleLines}}

@@ -1,5 +1,5 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -25,6 +25,7 @@ public enum PetWithOwnerStatusEnum: String, Codable, Sendable, CaseIterable, Cus
 public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   /// Example: 10
   public let id: Int64?
+  /// The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// Example: doggie
   public let name: String
   public let category: Category?

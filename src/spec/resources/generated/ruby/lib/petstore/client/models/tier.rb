@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Swagger Petstore - OpenAPI 3.0
-# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt>
+# A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt> # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -23,7 +23,7 @@ module Petstore::Client
       SMALL = 's'
       # The medium tier.
       MEDIUM = 'm'
-      # The largest tier. Ends with */ and <tt>#{x}</tt> and $x.
+      # The largest tier. Ends with */ and <tt>#{x}</tt> and $x. # # A line that starts with a hash mark, which a comment reads as a marker. # A line that closes */ early, and one that holds """ triple quotes.
       LARGE = 'l'
 
       # Frozen set of all allowed values, used for validation.
