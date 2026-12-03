@@ -127,7 +127,11 @@ func TestStoreApi_TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath(t *testi
 	api := newStoreApiForMock(t, server)
 
 	id := uuid.MustParse("E621E1F8-C36C-495A-93FC-0C247A3E6E5F")
-	if _, err := api.GetOrderByTrackingId(context.Background(), id); err != nil {
+	trackingOptions := &options.GetOrderByTrackingIdOptions{
+		SessionId: uuid.MustParse("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+		Since:     models.DateTime(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+	}
+	if _, err := api.GetOrderByTrackingId(context.Background(), id, trackingOptions); err != nil {
 		t.Fatalf("GetOrderByTrackingId failed: %v", err)
 	}
 	if !strings.HasSuffix(gotPath, "/e621e1f8-c36c-495a-93fc-0c247a3e6e5f") {

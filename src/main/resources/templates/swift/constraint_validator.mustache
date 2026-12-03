@@ -142,6 +142,12 @@ extension Float: ConstraintReadable {
     var constraintView: ConstraintView? { .number(Double(self)) }
 }
 
+/// A `format: decimal` value is read as its number, the same `Double` the bounds
+/// are stored as, so a decimal bound and a decimal value compare on one scale.
+extension ExactDecimal: ConstraintReadable {
+    var constraintView: ConstraintView? { .number(NSDecimalNumber(decimal: decimalValue).doubleValue) }
+}
+
 extension Array: ConstraintReadable {
     var constraintView: ConstraintView? { .size(count) }
 }

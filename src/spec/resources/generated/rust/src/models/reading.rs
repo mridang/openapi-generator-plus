@@ -12,7 +12,7 @@
 use super::*;
 
 /// Reading is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Reading {
     #[serde(rename = "level")]
     pub level: ReadingLevel,

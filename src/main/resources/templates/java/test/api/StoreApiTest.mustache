@@ -19,6 +19,7 @@ import {{modelPackage}}.TreeNode;
 import {{modelPackage}}.Swatch;
 import {{apiPackage}}.options.GetBySwatchOptions;
 import {{apiPackage}}.options.GetMemoResponseHeaders;
+import {{apiPackage}}.options.GetOrderByTrackingIdOptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -430,10 +431,13 @@ class StoreApiTest {
                 Configuration.builder().baseUrl("http://localhost").build());
 
         mockedApi.getOrderByTrackingId(
-                java.util.UUID.fromString("0F8FAD5B-D9CB-469F-A165-70867728950E"));
+                java.util.UUID.fromString("0F8FAD5B-D9CB-469F-A165-70867728950E"),
+                new GetOrderByTrackingIdOptions(
+                        java.util.UUID.fromString("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+                        OffsetDateTime.parse("2026-01-01T00:00:00Z")));
 
-        assertThat(capturedUrl[0]).isEqualTo(
-                "http://localhost/store/order/by-tracking/0f8fad5b-d9cb-469f-a165-70867728950e");
+        assertThat(capturedUrl[0]).startsWith(
+                "http://localhost/store/order/by-tracking/0f8fad5b-d9cb-469f-a165-70867728950e?");
     }
 
     @Test

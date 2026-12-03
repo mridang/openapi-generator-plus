@@ -22,6 +22,7 @@ import com.example.petstore.Configuration;
 import com.example.petstore.DefaultApiClient;
 import com.example.petstore.api.options.GetBySwatchOptions;
 import com.example.petstore.api.options.GetMemoResponseHeaders;
+import com.example.petstore.api.options.GetOrderByTrackingIdOptions;
 import com.example.petstore.models.Availability;
 import com.example.petstore.models.Category;
 import com.example.petstore.models.Defaults;
@@ -492,10 +493,14 @@ class StoreApiTest {
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
 
     mockedApi.getOrderByTrackingId(
-        java.util.UUID.fromString("0F8FAD5B-D9CB-469F-A165-70867728950E"));
+        java.util.UUID.fromString("0F8FAD5B-D9CB-469F-A165-70867728950E"),
+        new GetOrderByTrackingIdOptions(
+            java.util.UUID.fromString("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+            OffsetDateTime.parse("2026-01-01T00:00:00Z")));
 
     assertThat(capturedUrl[0])
-        .isEqualTo("http://localhost/store/order/by-tracking/0f8fad5b-d9cb-469f-a165-70867728950e");
+        .startsWith(
+            "http://localhost/store/order/by-tracking/0f8fad5b-d9cb-469f-a165-70867728950e?");
   }
 
   @Test

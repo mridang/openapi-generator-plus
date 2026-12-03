@@ -544,7 +544,12 @@ void main() {
 
           await api.getOrderByTrackingId(
             UuidValue.fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'),
-            null,
+            GetOrderByTrackingIdOptions(
+              sessionId: UuidValue.fromString(
+                '1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED',
+              ),
+              since: DateTime.parse('2026-01-01T00:00:00Z'),
+            ),
           );
 
           expect(

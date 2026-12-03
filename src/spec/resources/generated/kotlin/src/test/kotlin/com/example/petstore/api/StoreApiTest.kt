@@ -16,6 +16,7 @@ import com.example.petstore.FakeEngine
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetInventoryOptions
 import com.example.petstore.api.options.GetMemoResponseHeaders
+import com.example.petstore.api.options.GetOrderByTrackingIdOptions
 import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.SerializationException
@@ -557,7 +558,13 @@ class StoreApiTest {
 
             val order =
                 runBlocking {
-                    api.getOrderByTrackingId(kotlin.uuid.Uuid.parse("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"))
+                    api.getOrderByTrackingId(
+                        kotlin.uuid.Uuid.parse("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"),
+                        GetOrderByTrackingIdOptions(
+                            sessionId = kotlin.uuid.Uuid.parse("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+                            since = OffsetDateTime.parse("2026-01-01T00:00:00Z"),
+                        ),
+                    )
                 }
 
             assertEquals(1L, order.id)

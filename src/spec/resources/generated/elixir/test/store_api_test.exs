@@ -836,14 +836,22 @@ defmodule PetstoreClient.Api.StoreApiTest do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
 
+    options = %PetstoreClient.Api.Options.GetOrderByTrackingIdOptions{
+      session_id: "1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED",
+      since: ~U[2026-01-01 00:00:00Z]
+    }
+
     assert {:ok, %PetstoreClient.Models.Order{id: 1}} =
              PetstoreClient.Api.StoreApi.get_order_by_tracking_id(
                api,
-               "E621E1F8-C36C-495A-93FC-0C247A3E6E5F"
+               "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+               options
              )
 
-    assert StubApiClient.captured(name).url ==
-             "http://localhost/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f"
+    assert String.starts_with?(
+             StubApiClient.captured(name).url,
+             "http://localhost/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f?"
+           )
 
     Agent.stop(name)
   end
@@ -855,7 +863,14 @@ defmodule PetstoreClient.Api.StoreApiTest do
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
 
     assert_raise PetstoreClient.Errors.SerializationError, fn ->
-      PetstoreClient.Api.StoreApi.get_order_by_tracking_id(api, "not-a-uuid")
+      PetstoreClient.Api.StoreApi.get_order_by_tracking_id(
+        api,
+        "not-a-uuid",
+        %PetstoreClient.Api.Options.GetOrderByTrackingIdOptions{
+          session_id: "1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED",
+          since: ~U[2026-01-01 00:00:00Z]
+        }
+      )
     end
 
     assert StubApiClient.captured(name) == nil

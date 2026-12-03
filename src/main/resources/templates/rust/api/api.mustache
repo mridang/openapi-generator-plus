@@ -1214,7 +1214,7 @@ impl {{classname}} {
             query_params,
             header_params,
             body: request_body,
-            source: {{#vendorExtensions.op.uploadsBodySource}}request_source{{/vendorExtensions.op.uploadsBodySource}}{{^vendorExtensions.op.uploadsBodySource}}None{{/vendorExtensions.op.uploadsBodySource}},
+            source: {{#vendorExtensions.op.uploadsBodySource}}request_source{{/vendorExtensions.op.uploadsBodySource}}{{^vendorExtensions.op.uploadsBodySource}}{{#isMultipart}}{{#vendorExtensions.op.hasMultipleConsumes}}request_source{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}None{{/vendorExtensions.op.hasMultipleConsumes}}{{/isMultipart}}{{^isMultipart}}None{{/isMultipart}}{{/vendorExtensions.op.uploadsBodySource}},
             multipart,
             accepts: vec![{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
             content_type: request_content_type,

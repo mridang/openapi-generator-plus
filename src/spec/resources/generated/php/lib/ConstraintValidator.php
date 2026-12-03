@@ -533,7 +533,7 @@ final class ConstraintValidator
     {
         $property = $value->amount;
         $path = self::join($prefix, 'amount');
-        if ($property <= 0) {
+        if ($property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('0'))) {
             self::refuse($path, 'must be greater than 0');
         }
     }

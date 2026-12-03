@@ -812,10 +812,13 @@ describe("StoreApi content-encoded query parameters", () => {
   // bhv: operations124
   test("test get order by tracking id puts the lowercase uuid in the path", async () => {
     const url = await captureRequest((s) =>
-      s.getOrderByTrackingId(uuid("E621E1F8-C36C-495A-93FC-0C247A3E6E5F")),
+      s.getOrderByTrackingId(uuid("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"), {
+        sessionId: uuid("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+        since: new Date("2026-01-01T00:00:00Z"),
+      }),
     );
 
-    expect(url).toBe(
+    expect(url.split("?")[0]).toBe(
       "/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f",
     );
   });
@@ -824,7 +827,10 @@ describe("StoreApi content-encoded query parameters", () => {
   test("get Order By Tracking Id rejects a malformed uuid before sending a request", async () => {
     hits = 0;
     const call = captureRequest((s) =>
-      s.getOrderByTrackingId("not-a-uuid" as UUID),
+      s.getOrderByTrackingId("not-a-uuid" as UUID, {
+        sessionId: uuid("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+        since: new Date("2026-01-01T00:00:00Z"),
+      }),
     );
 
     await expect(call).rejects.toThrow(

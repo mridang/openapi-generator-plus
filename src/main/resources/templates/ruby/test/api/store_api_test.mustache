@@ -205,9 +205,12 @@ describe {{moduleName}}::Api::StoreApi do
     it 'test get order by tracking id puts the lowercase uuid in the path' do
       api, server, thread, captured = capture_wire_request('{"id":1}')
       begin
-        api.get_order_by_tracking_id('E621E1F8-C36C-495A-93FC-0C247A3E6E5F')
+        options = {{moduleName}}::Api::Options::GetOrderByTrackingIdOptions.new(
+          session_id: '1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED', since: Time.utc(2026, 1, 1)
+        )
+        api.get_order_by_tracking_id('E621E1F8-C36C-495A-93FC-0C247A3E6E5F', options)
         request_line = captured.pop[:request_line]
-        _(request_line).must_equal('GET /store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f HTTP/1.1')
+        _(request_line).must_match(%r{\AGET /store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f\?})
       ensure
         server.close
         thread.join(2)
@@ -218,7 +221,10 @@ describe {{moduleName}}::Api::StoreApi do
     it 'get Order By Tracking Id rejects a malformed uuid before sending a request' do
       api, server, thread, captured = capture_wire_request('{"id":1}')
       begin
-        err = _ { api.get_order_by_tracking_id('not-a-uuid') }.must_raise({{moduleName}}::Errors::SerializationError)
+        options = {{moduleName}}::Api::Options::GetOrderByTrackingIdOptions.new(
+          session_id: '1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED', since: Time.utc(2026, 1, 1)
+        )
+        err = _ { api.get_order_by_tracking_id('not-a-uuid', options) }.must_raise({{moduleName}}::Errors::SerializationError)
         _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
         _(captured.empty?).must_equal(true)
       ensure

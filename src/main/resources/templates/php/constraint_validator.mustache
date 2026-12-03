@@ -134,22 +134,22 @@ final class ConstraintValidator
             }
 {{/isPattern}}
 {{#isMinimum}}
-            if ($property < {{{limit}}}) {
+            if ({{{phpCondition}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isMinimum}}
 {{#isMaximum}}
-            if ($property > {{{limit}}}) {
+            if ({{{phpCondition}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-            if ($property <= {{{limit}}}) {
+            if ({{{phpCondition}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-            if ($property >= {{{limit}}}) {
+            if ({{{phpCondition}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isExclusiveMaximum}}

@@ -322,4 +322,36 @@ class BetterRustCodegenTest {
 
         assertThat(objs).doesNotContainKey("petGroup");
     }
+
+  @Test
+  void aStructHoldingAUnionAsARequiredValueLosesItsDefaultDerive() {
+    final org.openapitools.codegen.CodegenProperty required =
+        new org.openapitools.codegen.CodegenProperty();
+    required.complexType = "AdoptionResult";
+    required.isNullable = false;
+    required.isContainer = false;
+    final org.openapitools.codegen.CodegenModel union = new org.openapitools.codegen.CodegenModel();
+    union.classname = "AdoptionResult";
+    union.oneOf = new java.util.TreeSet<>(List.of("ApprovedAdoption", "RejectedAdoption"));
+    final org.openapitools.codegen.CodegenModel outcome = new org.openapitools.codegen.CodegenModel();
+    outcome.classname = "AdoptionOutcome";
+    outcome.requiredVars = new java.util.ArrayList<>(List.of(required));
+    final org.openapitools.codegen.CodegenModel plain = new org.openapitools.codegen.CodegenModel();
+    plain.classname = "Plain";
+    plain.requiredVars = new java.util.ArrayList<>();
+    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+    models.setModels(
+        List.of(modelMap(union), modelMap(outcome), modelMap(plain)));
+
+    org.junit.jupiter.api.Assertions.assertEquals(
+        java.util.Set.of("AdoptionResult", "AdoptionOutcome"),
+        BetterRustCodegen.modelsWithoutDefault(Map.of("models", models)));
+  }
+
+  private static org.openapitools.codegen.model.ModelMap modelMap(
+      final org.openapitools.codegen.CodegenModel model) {
+    final org.openapitools.codegen.model.ModelMap map = new org.openapitools.codegen.model.ModelMap();
+    map.setModel(model);
+    return map;
+  }
 }

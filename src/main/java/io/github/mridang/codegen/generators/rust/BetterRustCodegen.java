@@ -1236,7 +1236,64 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
              * decision is taken again here, once they are known. */
             modelsMap.put("hasModelImports", hasSiblingModelReference(modelsMap));
         }
+        final Set<String> withoutDefault = modelsWithoutDefault(result);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                modelMap.put(
+                        "noDefaultDerive", withoutDefault.contains(modelMap.getModel().classname));
+            }
+        }
         return result;
+    }
+
+    /**
+     * The names of the models whose Rust type cannot derive {@code Default}. A union (a oneOf or
+     * anyOf, rendered as an untagged enum) has no natural default. A struct that holds one of
+     * them, or another such struct, as a required value (not optional, not a container) cannot
+     * derive it either, because the derive needs every field to have a default. Typed enums are
+     * left out: they derive {@code Default} themselves.
+     *
+     * @param objs the models of the spec, after the classic bases are made unions
+     * @return the names of the models without a derived {@code Default}
+     */
+    static Set<String> modelsWithoutDefault(final Map<String, ModelsMap> objs) {
+        final List<org.openapitools.codegen.CodegenModel> all = new ArrayList<>();
+        for (final ModelsMap modelsMap : objs.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                all.add(modelMap.getModel());
+            }
+        }
+        final Set<String> without = new HashSet<>();
+        for (final org.openapitools.codegen.CodegenModel model : all) {
+            if (!model.isEnum
+                    && (!isEmptySet(model.oneOf) || !isEmptySet(model.anyOf))) {
+                without.add(model.classname);
+            }
+        }
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (final org.openapitools.codegen.CodegenModel model : all) {
+                if (model.isEnum || without.contains(model.classname) || model.requiredVars == null) {
+                    continue;
+                }
+                for (final org.openapitools.codegen.CodegenProperty prop : model.requiredVars) {
+                    if (!prop.isNullable
+                            && !prop.isContainer
+                            && prop.complexType != null
+                            && without.contains(prop.complexType)) {
+                        without.add(model.classname);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return without;
+    }
+
+    private static boolean isEmptySet(@Nullable final Set<String> names) {
+        return names == null || names.isEmpty();
     }
 
     /**

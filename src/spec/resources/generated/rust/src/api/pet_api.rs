@@ -6105,7 +6105,7 @@ impl PetApi {
             query_params,
             header_params,
             body: request_body,
-            source: None,
+            source: request_source,
             multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
