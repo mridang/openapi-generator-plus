@@ -121,6 +121,10 @@ profile() {
       SETUP="npm install"
       # tsconfig.jest.json belongs to the generated tests; type-check it only when it exists.
       BUILD="npx tsc --noEmit && if [ -f tsconfig.jest.json ]; then npx tsc -p tsconfig.jest.json; fi"
+      SMOKE_FILE="node.ts"
+      # The package's exports point at dist/, so the SDK is built first; the program runs from the
+      # SDK root so that it can import the package by name.
+      SMOKE_RUN="npm run build > build.log 2>&1 && cp /smoke/node.ts smoke.mts && node smoke.mts"
       ;;
     dart)
       IMAGE="dart:stable@sha256:6440c7d5fd8713b0706d0b6190eb2be7ad896101e225fc9d7657034b23ab0592"
@@ -130,6 +134,8 @@ profile() {
     go)
       IMAGE="golang:1.26-alpine"
       BUILD="go build ./..."
+      SMOKE_FILE="go.go"
+      SMOKE_RUN="mkdir -p cmd/smoke && cp /smoke/go.go cmd/smoke/main.go && go run ./cmd/smoke"
       ;;
     rust)
       IMAGE="rust:1.96-slim"
