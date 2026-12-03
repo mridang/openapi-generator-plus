@@ -21,7 +21,7 @@ export interface {{className}} {
 {{#hasPluralExamples}}
   /**
 {{#description}}
-   * {{{description}}}
+   * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{#pluralExamples}}
    * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
@@ -35,7 +35,7 @@ export interface {{className}} {
 {{#deprecated}}
 {{#description}}
   /**
-   * {{{description}}}
+   * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
    *
    * @deprecated This parameter is deprecated.
    */
@@ -46,7 +46,7 @@ export interface {{className}} {
 {{/deprecated}}
 {{^deprecated}}
 {{#description}}
-  /** {{{description}}} */
+  /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/description}}
 {{/deprecated}}
 {{/hasPluralExamples}}

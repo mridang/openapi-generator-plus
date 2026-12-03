@@ -1632,6 +1632,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "rustdoc",
                         (fragment, writer) -> writer.write(escapeRustdoc(fragment.execute())))
                 .put(
+                        "docCommentInner",
+                        (fragment, writer) ->
+                                writer.write(docComment(fragment.execute(), "//! ")))
+                .put(
                         "blockComment",
                         (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
                 .put(
@@ -1681,6 +1685,18 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .replace("/*", "/\\*")
                 .replaceAll("[ \\t]*\\r?\\n", "\n * ")
                 .replace("\n * \n", "\n *\n");
+    }
+
+    /** The rustdoc continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "/// ";
+    }
+
+    /** Escapes the markup rustdoc reads in one line of spec prose. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return escapeRustdoc(line);
     }
 
     /** {@inheritDoc} */
@@ -2064,11 +2080,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             // is left untouched (e.g. an allowEmptyValue string stays a string).
             param.put("deprecated", p.isDeprecated);
             if (p.description != null && !p.description.isEmpty()) {
-                // The options template renders without HTML escaping, so the
-                // raw spec prose only needs the rustdoc markdown escape.
+                // The options template renders the prose through docComment, which
+                // applies the rustdoc escape once, so the raw spec prose is passed on.
                 final String prose =
                         p.unescapedDescription != null ? p.unescapedDescription : p.description;
-                param.put("description", escapeRustdoc(prose));
+                param.put("description", prose);
             }
             params.add(param);
         }

@@ -24,7 +24,7 @@ type GetMemoResponseHeaders struct {
 
 // XRevision returns the X-Revision response header, or nil when the response did not carry it.
 //
-// The revision of the memo
+// The revision of the memo # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 func (h *GetMemoResponseHeaders) XRevision() *int32 {
 	return h.xRevision
 }

@@ -12,7 +12,7 @@ public enum {{classname}}
     {{#enumVars}}
     {{#enumDescription}}
     /// <summary>
-    /// {{#lambda.singleLine}}{{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}{{/lambda.singleLine}}
+    /// {{#lambda.escapeXml}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.escapeXml}}
     /// </summary>
     {{/enumDescription}}
     {{name}} = {{{value}}},

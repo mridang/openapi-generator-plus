@@ -20,7 +20,7 @@ class {{className}}(
 {{#deprecated}}
 {{#description}}
     /**
-     * {{{description}}}
+     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/pluralExamples}}
@@ -37,7 +37,7 @@ class {{className}}(
 {{#hasPluralExamples}}
     /**
 {{#description}}
-     * {{{description}}}
+     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
@@ -46,7 +46,7 @@ class {{className}}(
 {{/hasPluralExamples}}
 {{^hasPluralExamples}}
 {{#description}}
-    /** {{{description}}} */
+    /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/description}}
 {{/hasPluralExamples}}
 {{/deprecated}}
@@ -56,7 +56,7 @@ class {{className}}(
 {{#deprecated}}
 {{#description}}
     /**
-     * {{{description}}}
+     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/pluralExamples}}
@@ -73,7 +73,7 @@ class {{className}}(
 {{#hasPluralExamples}}
     /**
 {{#description}}
-     * {{{description}}}
+     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
@@ -82,7 +82,7 @@ class {{className}}(
 {{/hasPluralExamples}}
 {{^hasPluralExamples}}
 {{#description}}
-    /** {{{description}}} */
+    /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/description}}
 {{/hasPluralExamples}}
 {{/deprecated}}

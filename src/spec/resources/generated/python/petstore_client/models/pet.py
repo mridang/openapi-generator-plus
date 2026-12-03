@@ -1,5 +1,7 @@
 # Swagger Petstore - OpenAPI 3.0
 # A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+# # A line that starts with a hash mark, which a comment reads as a marker.
+# A line that closes */ early, and one that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -28,7 +30,7 @@ class PetStatusEnum(str, Enum):
 
 class Pet(ApiModel):
     """
-    Pet
+    A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
 
     .. seealso::
         `Learn more about the Pet model <https://example.com/docs/pet>`_
@@ -37,7 +39,10 @@ class Pet(ApiModel):
     # Example: 10
     id: Optional[StrictInt] = Field(default=None, alias="id")
     # Example: 'doggie'
-    name: StrictStr = Field(alias="name")
+    name: StrictStr = Field(
+        alias="name",
+        description='The pet\'s name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.',
+    )
     category: Optional[Category] = Field(default=None, alias="category")
     photo_urls: Set[StrictStr] = Field(alias="photoUrls")
     tags: Optional[List[Tag]] = Field(default=None, alias="tags")

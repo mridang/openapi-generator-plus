@@ -166,7 +166,7 @@ The `clock` argument of the client's constructor injects the clock the SDK reads
 
 ### Security schemes
 
-- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.
 
 ### OAuth2 and OpenID Connect
 

@@ -1,5 +1,7 @@
 // Swagger Petstore - OpenAPI 3.0
 // A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes * / early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -78,10 +80,10 @@ import kotlin.collections.List
 /**
  * PetApi provides methods for the Pet API group.
  * Everything about your Pets
-(globs like /pets/* and /pets/**/ and an id of #{petId})
-
- * @see <a href="https://example.com/docs/pets">Find out more about pets (it's */ here)
-on two lines</a>
+ * (globs like /pets/ * and /pets/ ** / and an id of #{petId})
+ * # A line that starts with a hash mark, which a comment reads as a marker.
+ * A line that closes * / early, and one that holds """ triple quotes.
+ * @see <a href="https://example.com/docs/pets">Find out more about pets (it's * / here) on two lines</a>
  */
 class PetApi :
     BaseApi,
@@ -1076,7 +1078,7 @@ class PetApi :
     /**
      * Find pet by ID
      * Returns a single pet
-     * @param petId ID of pet to return (required)
+     * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
      * Example — Small breed ID: `1`
      * Example — Large breed ID: `42`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
@@ -1440,7 +1442,7 @@ class PetApi :
 
     /**
      * Get a <plain> \"text\" summary & it's short
-     * Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done
+     * Returns '''plain''' text for /pets/#{id} and <b> & "c" it's done
      *
      * Response 200 example: Example
      * `hello`
@@ -2520,7 +2522,7 @@ class PetApi :
 
     /**
      * Set the pet's profile photo
-     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param body  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery

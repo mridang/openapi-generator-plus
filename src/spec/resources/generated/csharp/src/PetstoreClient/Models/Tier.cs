@@ -1,5 +1,7 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// <![CDATA[A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.]]>
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes */ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -25,7 +27,7 @@ public enum Tier
     Medium,
 
     /// <summary>
-    /// The largest tier. Ends with */ and #{x} and $x.
+    /// The largest tier. Ends with */ and #{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
     /// </summary>
     Large,
 }

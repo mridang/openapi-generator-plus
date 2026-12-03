@@ -4,7 +4,7 @@
 {{#vendorExtensions.op.operationExamples}}
         {{{heading}}} example: {{{summary}}}
 {{#hasDescription}}
-        {{{description}}}
+        {{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}
 {{/hasDescription}}
         # >>> {{{value}}}
 {{/vendorExtensions.op.operationExamples}}

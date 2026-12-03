@@ -8,7 +8,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @moduledoc deprecated: "This schema is deprecated."
   {{/isDeprecated}}
   @moduledoc """
-  {{#description}}{{{description}}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
+  {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
 
   Values are exposed as atoms (e.g. `:{{#allowableValues}}{{#enumVars}}{{#-first}}{{nameLowercase}}{{/-first}}{{/enumVars}}{{/allowableValues}}`) and as the canonical
   {{#isInteger}}integer{{/isInteger}}{{#isLong}}integer{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}} form via `value/1` when wire interop is needed.
@@ -409,7 +409,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @moduledoc deprecated: "This schema is deprecated."
   {{/isDeprecated}}
   @moduledoc """
-  {{#description}}{{{description}}}{{/description}}{{^description}}Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.tupleArity}} elements, held as an Elixir tuple of the same arity.{{/description}}
+  {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.tupleArity}} elements, held as an Elixir tuple of the same arity.{{/description}}
   """
 
   @typedoc "A JSON array of exactly {{vendorExtensions.tupleArity}} elements, held as a tuple."

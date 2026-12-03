@@ -7,7 +7,7 @@ import '{{filename}}.dart';
 {{/hasDartImports}}
 
 {{#description}}
-/// {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// A tuple of {{vendorExtensions.tupleArity}} items, sent and received as a JSON array of exactly that length.

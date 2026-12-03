@@ -3,6 +3,8 @@
 /**
  * Swagger Petstore - OpenAPI 3.0
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+ * # A line that starts with a hash mark, which a comment reads as a marker.
+ * A line that closes *_/ early, and one that holds """ triple quotes.
  *
  * The version of the OpenAPI document: 1.0.0
  *
@@ -16,6 +18,11 @@ namespace PetstoreClient\Models;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
+ * class ExternalDocumentation {
+ *     description: Learn more about the Pet model
+ *     url: https://example.com/docs/pet
+ * }
+ *
  * @see https://example.com/docs/pet Learn more about the Pet model
  */
 class Pet implements \Ds\Hashable, \Stringable
@@ -24,7 +31,10 @@ class Pet implements \Ds\Hashable, \Stringable
     #[SerializedName('id')]
     public readonly ?int $id;
 
-    /** @example doggie */
+    /**
+     * The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @example doggie
+     */
     #[SerializedName('name')]
     public readonly string $name;
 

@@ -35,7 +35,7 @@ SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
 )
 """Server {{serverIndex}}: {{{serverUrl}}}{{#serverDescription}}
 
-{{{serverDescription}}}{{/serverDescription}}
+{{#lambda.pyDocstring}}{{{serverDescription}}}{{/lambda.pyDocstring}}{{/serverDescription}}
 """
 
 {{/serverConfigs}}

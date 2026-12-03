@@ -2268,7 +2268,7 @@ class ObjectSerializerTest {
         void descriptionWithCommentTerminatorsOrInterpolationSigilsStillCompiles() {
             String source = modelSource("Tier");
             assertTrue(source.contains("The largest tier. Ends with"));
-            assertTrue(source.contains("#{x} and $x. */\n  LARGE("));
+            assertTrue(source.contains("triple quotes.\n   */\n  LARGE("));
         }
     }
 

@@ -21,7 +21,7 @@ import '{{filename}}.dart';
 {{#isEnum}}
 {{#isInteger}}
 {{#description}}
-/// {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed integer values.
@@ -30,7 +30,7 @@ enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-  /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
   /// Represents the value {{{value}}}.
@@ -60,7 +60,7 @@ enum {{classname}} {
 {{^isInteger}}
 {{#isLong}}
 {{#description}}
-/// {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed integer values.
@@ -69,7 +69,7 @@ enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-  /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
   /// Represents the value {{{value}}}.
@@ -98,7 +98,7 @@ enum {{classname}} {
 {{/isLong}}
 {{^isLong}}
 {{#description}}
-/// {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed values.
@@ -107,7 +107,7 @@ enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-  /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
   /// Represents the value {{{value}}}.
@@ -142,7 +142,7 @@ enum {{classname}} {
 {{^isPrimitiveOneOf}}
 {{^isPrimitiveAnyOf}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a model class generated from the OpenAPI schema.
@@ -162,7 +162,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-  /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
   /// Represents the value {{{value}}}.
@@ -197,7 +197,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-  /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
   /// Represents the value {{{value}}}.
@@ -231,7 +231,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-  /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
   /// Represents the value {{{value}}}.
@@ -267,10 +267,10 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#vars}}
 {{^vendorExtensions.dartInherited}}
 {{#description}}
-  /// {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+  /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{#example}}
-  /// Example: `{{{.}}}`
+  /// Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
   /// ## {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
@@ -1148,7 +1148,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isPrimitiveOneOf}}
 {{#isPrimitiveOneOf}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (oneOf) of primitive/array variants.
@@ -1276,7 +1276,7 @@ class {{classname}} {
 {{/isPrimitiveOneOf}}
 {{#isPrimitiveAnyOf}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (anyOf) of primitive/array variants.
@@ -1407,7 +1407,7 @@ class {{classname}} {
 {{#oneOf}}
 {{#-first}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (oneOf).
@@ -1519,7 +1519,7 @@ class {{classname}} {
 {{#anyOf}}
 {{#-first}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (anyOf).

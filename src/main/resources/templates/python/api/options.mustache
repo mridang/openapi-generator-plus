@@ -28,7 +28,7 @@ class {{className}}:
 {{#requiredParams}}
 {{#vendorExtensions.pluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
-    # {{{description}}}
+    # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
 {{#deprecated}}
@@ -39,7 +39,7 @@ class {{className}}:
 {{#optionalParams}}
 {{#vendorExtensions.pluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
-    # {{{description}}}
+    # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
 {{#deprecated}}

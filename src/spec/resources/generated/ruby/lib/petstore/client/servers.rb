@@ -2,6 +2,8 @@
 
 # Swagger Petstore - OpenAPI 3.0
 # A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt>
+# # A line that starts with a hash mark, which a comment reads as a marker.
+# A line that closes */ early, and one that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -34,14 +36,18 @@ module Petstore::Client
 
     # Server 1: +https://{environment}.example.com/api/{version}+
     #
-    # Main API server with variables
+    # Main API server with variables # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
     SERVER_1 = ServerConfiguration.new(
       url_template: 'https://{environment}.example.com/api/{version}',
-      description: 'Main API server with variables',
+      description: 'Main API server with variables
+# A line that starts with a hash mark, which a comment reads as a marker.
+A line that closes */ early, and one that holds """ triple quotes.',
       variables: {
         'environment' => ServerVariable.new(
           default_value: 'api',
-          description: 'API environment',
+          description: 'API environment
+# A line that starts with a hash mark, which a comment reads as a marker.
+A line that closes */ early, and one that holds """ triple quotes.',
           enum_values: %w[api staging sandbox]
         ),
         'version' => ServerVariable.new(
