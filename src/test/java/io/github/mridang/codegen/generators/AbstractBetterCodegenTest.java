@@ -153,6 +153,14 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a constructor parameter named after a reserved word is escaped and an ordinary one is kept")
+    void constructorParameterNamedAfterAReservedWordIsEscaped() {
+        assertEquals("_type", codegen("go").constructorParameterName("type"));
+        assertEquals("_event", codegen("csharp").constructorParameterName("event"));
+        assertEquals("tripId", codegen("go").constructorParameterName("tripId"));
+    }
+
+    @Test
     @DisplayName("an inline enum on a reserved-word property drops the escape underscore")
     void inlineEnumNameDropsTheEscapeUnderscore() {
         final AbstractBetterCodegen java = codegen("java");

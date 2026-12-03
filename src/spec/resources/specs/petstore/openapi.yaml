@@ -4058,6 +4058,17 @@ components:
 
     # readOnly / writeOnly have no wire effect in any SDK: a readOnly property
     # is still decoded from a response, a writeOnly one is still sent.
+    ReservedWordRequired:
+      type: object
+      description: A required property named after a keyword in Go and C#.
+      required:
+        - type
+        - event
+      properties:
+        type:
+          type: string
+        event:
+          type: string
     Account:
       type: object
       externalDocs:
