@@ -80,6 +80,7 @@
         <type fullname="PetstoreClient.Models.Reservation" preserve="all" />
         <type fullname="PetstoreClient.Models.ReservationReceipt" preserve="all" />
         <type fullname="PetstoreClient.Models.ReserveStockResponse" preserve="all" />
+        <type fullname="PetstoreClient.Models.ReservedWordRequired" preserve="all" />
         <type fullname="PetstoreClient.Models.Result" preserve="all" />
         <type fullname="PetstoreClient.Models.Roster" preserve="all" />
         <type fullname="PetstoreClient.Models.Sensors" preserve="all" />

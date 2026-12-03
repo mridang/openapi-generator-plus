@@ -63,6 +63,12 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
        {"client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET"},
        {"redirect_uri", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI"}
      ]},
+    {PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator,
+     [
+       {"client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID"},
+       {"client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET"},
+       {"redirect_uri", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI"}
+     ]},
     {PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator,
      [
        {"client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID"},
@@ -305,6 +311,7 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
           PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator,
           PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator,
           PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator,
+          PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator,
           PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator,
           PetstoreClient.Auth.OAuth.SsoAuthAuthenticator
         ] do

@@ -686,6 +686,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.ReservedWordRequired",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.Result",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,

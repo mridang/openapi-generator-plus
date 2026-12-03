@@ -442,6 +442,22 @@ class BetterJavaCodegenTest {
         assertTrue(source.contains("resolveCredential(clientSecret,"), source);
     }
 
+    @Test
+    void authorizationCodeWrapperCastsAMissingRefreshUrl() {
+        io.swagger.v3.oas.models.security.OAuthFlow flow =
+                new io.swagger.v3.oas.models.security.OAuthFlow()
+                        .authorizationUrl("https://auth.example.com/authorize")
+                        .tokenUrl("https://auth.example.com/t");
+        String source =
+                renderedScheme(
+                        "pkce",
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.OAUTH2)
+                                .flows(new io.swagger.v3.oas.models.security.OAuthFlows().authorizationCode(flow)));
+
+        assertTrue(source.contains("(String) null"), source);
+    }
+
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterJavaCodegen codegen = new BetterJavaCodegen();

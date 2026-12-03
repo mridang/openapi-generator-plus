@@ -94,6 +94,9 @@ from petstore_client.models.reservation_receipt import (
 from petstore_client.models.reserve_stock_response import (
     ReserveStockResponse as ReserveStockResponse,
 )
+from petstore_client.models.reserved_word_required import (
+    ReservedWordRequired as ReservedWordRequired,
+)
 from petstore_client.models.result import Result as Result
 from petstore_client.models.roster import Roster as Roster
 from petstore_client.models.sensors import Sensors as Sensors

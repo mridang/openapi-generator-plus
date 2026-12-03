@@ -464,6 +464,9 @@ import Testing
     "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",
     "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD",
     "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN",
+    "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID",
+    "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET",
+    "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI",
     "SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN",
     "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",
     "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID",
@@ -628,11 +631,11 @@ import Testing
       "PetTreatment", "PetWithOwner", "Photo", "PhotoMetadata", "PhotoMetadataLocation", "Priority",
       "ProjectNotFound", "Rank", "Reading", "ReadingInlineLevel", "ReadingLevel", "ReadingShape",
       "RejectedAdoption", "RejectedRequest", "RequiredNullable", "Reservation",
-      "ReservationReceipt", "ReserveStockResponse", "Roster", "Sensors", "Separator",
-      "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest", "Shape", "Shipment", "Sparse",
-      "Square", "Stage", "StateConflict", "StockItem", "StrictTag", "Subscription", "Surgery",
-      "Swatch", "Tag", "Tier", "TreatmentRecord", "TreeNode", "Truck", "UnexpectedFailure",
-      "UpstreamFailure", "Vehicle", "WetFood",
+      "ReservationReceipt", "ReserveStockResponse", "ReservedWordRequired", "Roster", "Sensors",
+      "Separator", "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest", "Shape", "Shipment",
+      "Sparse", "Square", "Stage", "StateConflict", "StockItem", "StrictTag", "Subscription",
+      "Surgery", "Swatch", "Tag", "Tier", "TreatmentRecord", "TreeNode", "Truck",
+      "UnexpectedFailure", "UpstreamFailure", "Vehicle", "WetFood",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {

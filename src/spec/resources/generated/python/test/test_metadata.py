@@ -456,6 +456,7 @@ class TestReadmeAndSkillsText:
             "browser_auth",
             "device_auth",
             "adoption_auth",
+            "pkce_auth",
             "adoption_client_auth",
             "sso_auth",
         ]:

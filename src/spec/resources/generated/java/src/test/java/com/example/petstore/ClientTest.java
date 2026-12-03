@@ -157,6 +157,7 @@ class ClientTest {
                 "browserAuth",
                 "deviceAuth",
                 "adoptionAuth",
+                "pkceAuth",
                 "adoptionClientAuth",
                 "ssoAuth",
                 "build",
@@ -1045,6 +1046,7 @@ class ClientTest {
             com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator.class,
             com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator.class,
             com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator.class,
+            com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator.class,
             com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator.class,
             com.example.petstore.auth.oauth.SsoAuthAuthenticator.class,
             Authenticator.class)

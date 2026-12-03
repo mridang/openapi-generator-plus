@@ -38,6 +38,7 @@ pub struct Credentials {
     scheme_browser_auth: Option<Arc<dyn Authenticator>>,
     scheme_device_auth: Option<Arc<dyn Authenticator>>,
     scheme_adoption_auth: Option<Arc<dyn Authenticator>>,
+    scheme_pkce_auth: Option<Arc<dyn Authenticator>>,
     scheme_adoption_client_auth: Option<Arc<dyn Authenticator>>,
     scheme_sso_auth: Option<Arc<dyn Authenticator>>,
 }
@@ -144,6 +145,12 @@ impl Credentials {
         self
     }
 
+    /// Sets the credential of the `pkceAuth` security scheme.
+    pub fn with_pkce_auth(mut self, authenticator: impl Authenticator + 'static) -> Self {
+        self.scheme_pkce_auth = Some(Arc::new(authenticator));
+        self
+    }
+
     /// Sets the credential of the `adoptionClientAuth` security scheme.
     pub fn with_adoption_client_auth(
         mut self,
@@ -209,6 +216,9 @@ impl Credentials {
         }
         if let Some(authenticator) = &self.scheme_adoption_auth {
             credentials.insert("adoptionAuth".to_string(), authenticator.clone());
+        }
+        if let Some(authenticator) = &self.scheme_pkce_auth {
+            credentials.insert("pkceAuth".to_string(), authenticator.clone());
         }
         if let Some(authenticator) = &self.scheme_adoption_client_auth {
             credentials.insert("adoptionClientAuth".to_string(), authenticator.clone());

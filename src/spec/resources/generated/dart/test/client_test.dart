@@ -519,6 +519,7 @@ void main() {
         expect(() => Client(browserAuth: null), throwsArgumentError);
         expect(() => Client(deviceAuth: null), throwsArgumentError);
         expect(() => Client(adoptionAuth: null), throwsArgumentError);
+        expect(() => Client(pkceAuth: null), throwsArgumentError);
         expect(() => Client(adoptionClientAuth: null), throwsArgumentError);
         expect(() => Client(ssoAuth: null), throwsArgumentError);
       },
@@ -556,6 +557,7 @@ void main() {
         expect(MachineAuthClientCredentialsAuthenticator, isNotNull);
         expect(PetStoreBasicAuthenticator, isNotNull);
         expect(PetStoreBearerAuthenticator, isNotNull);
+        expect(PkceAuthAuthorizationCodeAuthenticator, isNotNull);
         expect(ServiceTokenAuthenticator, isNotNull);
         expect(SessionCookieAuthenticator, isNotNull);
         expect(SsoAuthAuthenticator, isNotNull);

@@ -478,10 +478,10 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    {{#vendorExtensions.x-allof-base}}protected {{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}public {{/vendorExtensions.x-allof-base}}{{classname}}({{#requiredVars}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}} {{nameInCamelCase}}{{^-last}}, {{/-last}}{{/requiredVars}})
+    {{#vendorExtensions.x-allof-base}}protected {{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}public {{/vendorExtensions.x-allof-base}}{{classname}}({{#requiredVars}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}} {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}}{{^-last}}, {{/-last}}{{/requiredVars}})
     {
         {{#requiredVars}}
-        this.{{name}} = {{nameInCamelCase}};
+        this.{{name}} = {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}};
         {{/requiredVars}}
 {{#vendorExtensions.x-allof-child}}{{#vars}}{{#vendorExtensions.x-inherited}}{{#defaultValue}}
         this.{{name}} = {{{.}}};

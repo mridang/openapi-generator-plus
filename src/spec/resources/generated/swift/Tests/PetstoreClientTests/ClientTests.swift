@@ -690,6 +690,13 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET": "env-value",
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI": "env-value",
       ])
+    _ = try PkceAuthAuthorizationCodeAuthenticator(
+      host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
+      environment: [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI": "env-value",
+      ])
     _ = try AdoptionClientAuthClientCredentialsAuthenticator(
       host: "https://api.example.com", clientId: nil, clientSecret: nil,
       environment: [
@@ -746,6 +753,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try DeviceAuthDeviceAuthorizationAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", environment: [:])
     _ = try AdoptionAuthAuthorizationCodeAuthenticator(
+      host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
+      redirectUri: "explicit-value", environment: [:])
+    _ = try PkceAuthAuthorizationCodeAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
       redirectUri: "explicit-value", environment: [:])
     _ = try AdoptionClientAuthClientCredentialsAuthenticator(
@@ -861,6 +871,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     do {
       let hostAlone: (String) throws -> AdoptionAuthAuthorizationCodeAuthenticator = {
         try AdoptionAuthAuthorizationCodeAuthenticator(host: $0)
+      }
+      _ = hostAlone
+    }
+    do {
+      let hostAlone: (String) throws -> PkceAuthAuthorizationCodeAuthenticator = {
+        try PkceAuthAuthorizationCodeAuthenticator(host: $0)
       }
       _ = hostAlone
     }
@@ -1039,6 +1055,16 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       )
       #expect(throws: missing) {
         _ = try AdoptionAuthAuthorizationCodeAuthenticator(
+          host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
+          environment: [:])
+      }
+    }
+    do {
+      let missing = ConfigurationError.invalidArgument(
+        "Missing the credential 'clientId': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID environment variable"
+      )
+      #expect(throws: missing) {
+        _ = try PkceAuthAuthorizationCodeAuthenticator(
           host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
           environment: [:])
       }
@@ -1510,6 +1536,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       BrowserAuthImplicitAuthenticator.self,
       DeviceAuthDeviceAuthorizationAuthenticator.self,
       AdoptionAuthAuthorizationCodeAuthenticator.self,
+      PkceAuthAuthorizationCodeAuthenticator.self,
       AdoptionClientAuthClientCredentialsAuthenticator.self,
       SsoAuthAuthenticator.self,
     ]
@@ -1569,6 +1596,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(
       declared.contains {
         ObjectIdentifier($0) == ObjectIdentifier(AdoptionAuthAuthorizationCodeAuthenticator.self)
+      })
+    #expect(
+      declared.contains {
+        ObjectIdentifier($0) == ObjectIdentifier(PkceAuthAuthorizationCodeAuthenticator.self)
       })
     #expect(
       declared.contains {

@@ -178,6 +178,7 @@ import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator;
 import com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator;
 import com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator;
+import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
 
@@ -199,6 +200,7 @@ class Credentials {
             BrowserAuthImplicitAuthenticator browserAuth,
             DeviceAuthDeviceAuthorizationAuthenticator deviceAuth,
             AdoptionAuthAuthorizationCodeAuthenticator adoptionAuth,
+            PkceAuthAuthorizationCodeAuthenticator pkceAuth,
             AdoptionClientAuthClientCredentialsAuthenticator adoptionClientAuth,
             SsoAuthAuthenticator ssoAuth,
             TransportOptions transportOptions) {
@@ -219,6 +221,7 @@ class Credentials {
             .browserAuth(browserAuth)
             .deviceAuth(deviceAuth)
             .adoptionAuth(adoptionAuth)
+            .pkceAuth(pkceAuth)
             .adoptionClientAuth(adoptionClientAuth)
             .ssoAuth(ssoAuth)
             .transportOptions(transportOptions)
@@ -257,6 +260,9 @@ The authenticator generated for a security scheme (in the `auth` package, named 
 | `petStoreBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` |
 | `petStoreBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` |
 | `petStoreBearer` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` |
+| `pkceAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID` |
+| `pkceAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET` |
+| `pkceAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI` |
 | `serviceToken` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN` |
 | `sessionCookie` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY` |
 | `ssoAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID` |

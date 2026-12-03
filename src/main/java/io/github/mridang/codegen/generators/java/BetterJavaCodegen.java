@@ -1904,14 +1904,14 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
         if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
             final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "null";
+                    ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"", "username", "password",
                     formatJavaScopes(spec.scopes()), refreshArg);
         }
         if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
             final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "null";
+                    ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     "redirectUri", formatJavaScopes(spec.scopes()), refreshArg);
@@ -1922,7 +1922,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
         if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
             final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "null";
+                    ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatJavaScopes(spec.scopes()), refreshArg);

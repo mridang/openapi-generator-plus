@@ -45,7 +45,7 @@ module Petstore::Client
     # Creates a new client from its credentials and transport options.
     #
     # Each security scheme of the API has one optional credential, named after
-    # the scheme (+pet_store_basic+, +admin_basic+, +archive_digest+, +pet_store_bearer+, +service_token+, +api_key_header+, +internal_api_key+, +api_key_query+, +session_cookie+, +api_key+, +machine_auth+, +legacy_auth+, +user_auth+, +browser_auth+, +device_auth+, +adoption_auth+, +adoption_client_auth+, +sso_auth+). An operation
+    # the scheme (+pet_store_basic+, +admin_basic+, +archive_digest+, +pet_store_bearer+, +service_token+, +api_key_header+, +internal_api_key+, +api_key_query+, +session_cookie+, +api_key+, +machine_auth+, +legacy_auth+, +user_auth+, +browser_auth+, +device_auth+, +adoption_auth+, +pkce_auth+, +adoption_client_auth+, +sso_auth+). An operation
     # uses the credential of the first scheme in its own security requirement
     # that you configured, and there is no per-call override. When none of its
     # schemes matches, the operation uses +authenticator+ if one is given and
@@ -74,13 +74,14 @@ module Petstore::Client
     # @param browser_auth [Auth::Authenticator, nil] credential of the +browserAuth+ security scheme
     # @param device_auth [Auth::Authenticator, nil] credential of the +deviceAuth+ security scheme
     # @param adoption_auth [Auth::Authenticator, nil] credential of the +adoptionAuth+ security scheme
+    # @param pkce_auth [Auth::Authenticator, nil] credential of the +pkceAuth+ security scheme
     # @param adoption_client_auth [Auth::Authenticator, nil] credential of the +adoptionClientAuth+ security scheme
     # @param sso_auth [Auth::Authenticator, nil] credential of the +ssoAuth+ security scheme
     # @param call_hook [#start, nil] the hook that runs around every call, see {CallHook}
     # @param clock [#now, #monotonic, #sleep, nil] the clock for token expiry, deadlines, retry backoff
     #   and polling; +nil+ uses {SystemClock}
     # @raise [ArgumentError] when no credential is given
-    def initialize(authenticator = nil, transport_options = nil, pet_store_basic: nil, admin_basic: nil, archive_digest: nil, pet_store_bearer: nil, service_token: nil, api_key_header: nil, internal_api_key: nil, api_key_query: nil, session_cookie: nil, api_key: nil, machine_auth: nil, legacy_auth: nil, user_auth: nil, browser_auth: nil, device_auth: nil, adoption_auth: nil, adoption_client_auth: nil, sso_auth: nil, call_hook: nil,
+    def initialize(authenticator = nil, transport_options = nil, pet_store_basic: nil, admin_basic: nil, archive_digest: nil, pet_store_bearer: nil, service_token: nil, api_key_header: nil, internal_api_key: nil, api_key_query: nil, session_cookie: nil, api_key: nil, machine_auth: nil, legacy_auth: nil, user_auth: nil, browser_auth: nil, device_auth: nil, adoption_auth: nil, pkce_auth: nil, adoption_client_auth: nil, sso_auth: nil, call_hook: nil,
                    clock: nil)
       # @type var schemes: Hash[String, Auth::Authenticator]
       schemes = {}
@@ -100,6 +101,7 @@ module Petstore::Client
       schemes['browserAuth'] = browser_auth unless browser_auth.nil?
       schemes['deviceAuth'] = device_auth unless device_auth.nil?
       schemes['adoptionAuth'] = adoption_auth unless adoption_auth.nil?
+      schemes['pkceAuth'] = pkce_auth unless pkce_auth.nil?
       schemes['adoptionClientAuth'] = adoption_client_auth unless adoption_client_auth.nil?
       schemes['ssoAuth'] = sso_auth unless sso_auth.nil?
       first_credential = authenticator || schemes.values.first

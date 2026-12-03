@@ -2766,6 +2766,14 @@ components:
           scopes:
             adoptions:read: Read adoptions
             adoptions:write: Write adoptions
+    pkceAuth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/authorize
+          tokenUrl: https://auth.example.com/oauth/token
+          scopes:
+            pets:read: Read pets
     # No refreshUrl on this flow: the generator must accept a flow that omits it.
     adoptionClientAuth:
       type: oauth2

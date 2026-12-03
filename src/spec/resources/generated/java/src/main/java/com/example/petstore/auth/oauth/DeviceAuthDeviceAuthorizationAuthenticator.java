@@ -53,7 +53,7 @@ public final class DeviceAuthDeviceAuthorizationAuthenticator
         "https://auth.example.com/oauth/device",
         "https://auth.example.com/oauth/token",
         List.of("pets:read", "pets:write"),
-        null);
+        (String) null);
   }
 
   /* A credential comes from the caller first, then from its environment variable (empty counts as

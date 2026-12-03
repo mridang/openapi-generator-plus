@@ -707,6 +707,18 @@ void main() {
           reason: 'PetStoreBearerAuthenticator',
         );
         expect(
+          () => PkceAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI': 'value',
+            },
+          ),
+          returnsNormally,
+          reason: 'PkceAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
           () => ServiceTokenAuthenticator(
             host: '/api/v3',
             environment: {
@@ -944,6 +956,20 @@ void main() {
             ),
           ),
           reason: 'PetStoreBearerAuthenticator',
+        );
+        expect(
+          () => PkceAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: const {'UNRELATED_CREDENTIAL': 'x'},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'PkceAuthAuthorizationCodeAuthenticator',
         );
         expect(
           () => ServiceTokenAuthenticator(
@@ -1186,6 +1212,20 @@ void main() {
             ),
           ),
           reason: 'PetStoreBearerAuthenticator',
+        );
+        expect(
+          () => PkceAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: const {},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'PkceAuthAuthorizationCodeAuthenticator',
         );
         expect(
           () =>
@@ -1459,6 +1499,22 @@ void main() {
           reason: 'PetStoreBearerAuthenticator',
         );
         expect(
+          () => PkceAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID': '',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'PkceAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
           () => ServiceTokenAuthenticator(
             host: '/api/v3',
             environment: {
@@ -1675,6 +1731,18 @@ void main() {
           reason: 'PetStoreBearerAuthenticator',
         );
         expect(
+          PkceAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI': 'value',
+            },
+          ).toString(),
+          startsWith('PkceAuthAuthorizationCodeAuthenticator('),
+          reason: 'PkceAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
           ServiceTokenAuthenticator(
             host: '/api/v3',
             environment: {
@@ -1837,6 +1905,29 @@ void main() {
               contains(
                 'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET',
               ),
+            ),
+          ),
+        );
+      },
+    );
+    test(
+      'an empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme015'],
+      () {
+        expect(
+          () => PkceAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID': '',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI': 'value',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID'),
             ),
           ),
         );

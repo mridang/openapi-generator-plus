@@ -76,6 +76,7 @@ export * from "./required-nullable.js";
 export * from "./reservation.js";
 export * from "./reservation-receipt.js";
 export * from "./reserve-stock-response.js";
+export * from "./reserved-word-required.js";
 export * from "./roster.js";
 export * from "./sensors.js";
 export * from "./separator.js";

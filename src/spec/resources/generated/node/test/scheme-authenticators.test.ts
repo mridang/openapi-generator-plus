@@ -31,6 +31,7 @@ import {
   DeviceAuthDeviceAuthorizationAuthenticator,
   OAuth2DeviceAuthorizationAuthenticator,
   AdoptionAuthAuthorizationCodeAuthenticator,
+  PkceAuthAuthorizationCodeAuthenticator,
   AdoptionClientAuthClientCredentialsAuthenticator,
   SsoAuthAuthenticator,
   OpenIdConnectAuthenticator,
@@ -122,6 +123,11 @@ describe("SchemeAuthenticators", () => {
         OAuth2AuthorizationCodeAuthenticator,
       ],
       [
+        "PkceAuthAuthorizationCodeAuthenticator",
+        PkceAuthAuthorizationCodeAuthenticator,
+        OAuth2AuthorizationCodeAuthenticator,
+      ],
+      [
         "AdoptionClientAuthClientCredentialsAuthenticator",
         AdoptionClientAuthClientCredentialsAuthenticator,
         OAuth2ClientCredentialsAuthenticator,
@@ -163,6 +169,7 @@ describe("SchemeAuthenticators", () => {
       BrowserAuthImplicitAuthenticator,
       DeviceAuthDeviceAuthorizationAuthenticator,
       AdoptionAuthAuthorizationCodeAuthenticator,
+      PkceAuthAuthorizationCodeAuthenticator,
       AdoptionClientAuthClientCredentialsAuthenticator,
       SsoAuthAuthenticator,
     ];
@@ -277,6 +284,15 @@ describe("SchemeAuthenticators", () => {
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID",
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+      ],
+    ],
+    [
+      "PkceAuthAuthorizationCodeAuthenticator",
+      PkceAuthAuthorizationCodeAuthenticator,
+      [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI",
       ],
     ],
     [
@@ -482,6 +498,11 @@ describe("SchemeAuthenticators", () => {
     [
       "AdoptionAuthAuthorizationCodeAuthenticator",
       AdoptionAuthAuthorizationCodeAuthenticator,
+      OAuth2AuthorizationCodeAuthenticator,
+    ],
+    [
+      "PkceAuthAuthorizationCodeAuthenticator",
+      PkceAuthAuthorizationCodeAuthenticator,
       OAuth2AuthorizationCodeAuthenticator,
     ],
     [

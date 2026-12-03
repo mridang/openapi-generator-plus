@@ -2074,6 +2074,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Names a constructor parameter after its property, escaping it when the property name is a
+     * reserved word: a required {@code type} or {@code event} property is a parameter the Go and
+     * C# constructors cannot declare under its own name.
+     *
+     * @param name the property's camel-case name
+     * @return the parameter name, escaped when it is reserved
+     */
+    public String constructorParameterName(String name) {
+        return isReservedWord(name) ? escapeReservedWord(name) : name;
+    }
+
+    /**
      * Names an inline enum after its property, without the escape that {@link #escapeReservedWord}
      * puts on a reserved-word property: the {@code _} prefix (the {@code object} property becomes
      * {@code _object}, and its enum is {@code ObjectEnum}, not {@code _objectEnum}), the {@code r#}
@@ -3497,6 +3509,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         "doubleQuoted",
                         (fragment, writer) ->
                                 writer.write(toDoubleQuotedLiteral(fragment.execute())))
+                .put(
+                        "ctorParam",
+                        (fragment, writer) ->
+                                writer.write(constructorParameterName(fragment.execute().trim())))
                 .put(
                         "singleLine",
                         (fragment, writer) ->

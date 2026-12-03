@@ -152,6 +152,10 @@ class Client implements \PetstoreClient\ClientInterface
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
      *                                              requirement none of them meets sends no credential.
+     * @param Authenticator|null  $pkceAuth        The credential of the `pkceAuth` security scheme. Each
+     *                                              operation uses the scheme its security requirement names;
+     *                                              once any scheme credential is given, an operation whose
+     *                                              requirement none of them meets sends no credential.
      * @param Authenticator|null  $adoptionClientAuth        The credential of the `adoptionClientAuth` security scheme. Each
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
@@ -185,6 +189,7 @@ class Client implements \PetstoreClient\ClientInterface
         ?Authenticator $browserAuth = null,
         ?Authenticator $deviceAuth = null,
         ?Authenticator $adoptionAuth = null,
+        ?Authenticator $pkceAuth = null,
         ?Authenticator $adoptionClientAuth = null,
         ?Authenticator $ssoAuth = null,
         ?CallHook $callHook = null
@@ -237,6 +242,9 @@ class Client implements \PetstoreClient\ClientInterface
         }
         if ($adoptionAuth instanceof \PetstoreClient\Auth\Authenticator) {
             $schemeAuthenticators['adoptionAuth'] = $adoptionAuth;
+        }
+        if ($pkceAuth instanceof \PetstoreClient\Auth\Authenticator) {
+            $schemeAuthenticators['pkceAuth'] = $pkceAuth;
         }
         if ($adoptionClientAuth instanceof \PetstoreClient\Auth\Authenticator) {
             $schemeAuthenticators['adoptionClientAuth'] = $adoptionClientAuth;
@@ -370,6 +378,7 @@ class Client implements \PetstoreClient\ClientInterface
             null,
             null,
             null,
+            null,
             $callHook
         );
     }
@@ -400,6 +409,7 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             $apiClient,
+            null,
             null,
             null,
             null,
@@ -467,6 +477,7 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             new Psr18ApiClient($httpClient, $requestFactory, $streamFactory, $transportOptions),
+            null,
             null,
             null,
             null,

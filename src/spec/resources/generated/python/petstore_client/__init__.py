@@ -139,6 +139,7 @@ __all__ = [
     "Reservation",
     "ReservationReceipt",
     "ReserveStockResponse",
+    "ReservedWordRequired",
     "Result",
     "Roster",
     "Sensors",
@@ -458,6 +459,9 @@ from petstore_client.models.reservation_receipt import (
 )
 from petstore_client.models.reserve_stock_response import (
     ReserveStockResponse as ReserveStockResponse,
+)
+from petstore_client.models.reserved_word_required import (
+    ReservedWordRequired as ReservedWordRequired,
 )
 from petstore_client.models.result import (
     Result as Result,

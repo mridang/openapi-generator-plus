@@ -42,6 +42,8 @@ pub mod device_auth_device_authorization_authenticator;
 pub use device_auth_device_authorization_authenticator::*;
 pub mod adoption_auth_authorization_code_authenticator;
 pub use adoption_auth_authorization_code_authenticator::*;
+pub mod pkce_auth_authorization_code_authenticator;
+pub use pkce_auth_authorization_code_authenticator::*;
 pub mod adoption_client_auth_client_credentials_authenticator;
 pub use adoption_client_auth_client_credentials_authenticator::*;
 pub mod sso_auth_authenticator;

@@ -445,6 +445,8 @@ fn the_client_provides_a_generated_wrapper_class_for_every_security_scheme_the_s
     let _ = petstore::Credentials::new()
         .with_adoption_auth(BearerAuthenticator::new(host, "test-token").unwrap());
     let _ = petstore::Credentials::new()
+        .with_pkce_auth(BearerAuthenticator::new(host, "test-token").unwrap());
+    let _ = petstore::Credentials::new()
         .with_adoption_client_auth(BearerAuthenticator::new(host, "test-token").unwrap());
     let _ = petstore::Credentials::new()
         .with_sso_auth(BearerAuthenticator::new(host, "test-token").unwrap());

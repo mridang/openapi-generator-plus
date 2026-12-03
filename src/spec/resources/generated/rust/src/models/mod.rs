@@ -142,6 +142,8 @@ mod reservation_receipt;
 pub use reservation_receipt::*;
 mod reserve_stock_response;
 pub use reserve_stock_response::*;
+mod reserved_word_required;
+pub use reserved_word_required::*;
 mod roster;
 pub use roster::*;
 mod sensors;

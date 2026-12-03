@@ -90,6 +90,8 @@ export interface ClientCredentials {
   readonly deviceAuth?: Authenticator;
   /** Credential for the `adoptionAuth` security scheme, for example a `AdoptionAuthAuthorizationCodeAuthenticator`. */
   readonly adoptionAuth?: Authenticator;
+  /** Credential for the `pkceAuth` security scheme, for example a `PkceAuthAuthorizationCodeAuthenticator`. */
+  readonly pkceAuth?: Authenticator;
   /** Credential for the `adoptionClientAuth` security scheme, for example a `AdoptionClientAuthClientCredentialsAuthenticator`. */
   readonly adoptionClientAuth?: Authenticator;
   /** Credential for the `ssoAuth` security scheme, for example a `SsoAuthAuthenticator`. */
@@ -119,6 +121,7 @@ const SCHEMES: ReadonlyArray<
   ["browserAuth", "browserAuth"],
   ["deviceAuth", "deviceAuth"],
   ["adoptionAuth", "adoptionAuth"],
+  ["pkceAuth", "pkceAuth"],
   ["adoptionClientAuth", "adoptionClientAuth"],
   ["ssoAuth", "ssoAuth"],
 ];

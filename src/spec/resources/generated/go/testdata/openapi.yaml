@@ -2766,6 +2766,14 @@ components:
           scopes:
             adoptions:read: Read adoptions
             adoptions:write: Write adoptions
+    pkceAuth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/authorize
+          tokenUrl: https://auth.example.com/oauth/token
+          scopes:
+            pets:read: Read pets
     # No refreshUrl on this flow: the generator must accept a flow that omits it.
     adoptionClientAuth:
       type: oauth2
@@ -4058,6 +4066,17 @@ components:
 
     # readOnly / writeOnly have no wire effect in any SDK: a readOnly property
     # is still decoded from a response, a writeOnly one is still sent.
+    ReservedWordRequired:
+      type: object
+      description: A required property named after a keyword in Go and C#.
+      required:
+        - type
+        - event
+      properties:
+        type:
+          type: string
+        event:
+          type: string
     Account:
       type: object
       externalDocs:
