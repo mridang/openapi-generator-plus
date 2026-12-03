@@ -105,6 +105,7 @@ class AbstractBetterCodegenTest {
         rows.add(List.of("csharp", "a\\\"b", "a\\\\\\\"b"));
         rows.add(List.of("csharp", "a\nb", "a\\nb"));
         rows.add(List.of("kotlin", "$eq", "\"\\$eq\""));
+        rows.add(List.of("kotlin", "gold\uFEFF", "\"gold\\uFEFF\""));
         rows.add(List.of("dart", "$eq", "'\\$eq'"));
         rows.add(List.of("java", "$eq", "\"$eq\""));
         rows.add(List.of("elixir", "#{x}", "\"\\#{x}\""));
@@ -149,6 +150,23 @@ class AbstractBetterCodegenTest {
         assertEquals("VALUE_0040_0040", java.toEnumVarName("@@", "String"));
         assertEquals("N1ST", java.toEnumVarName("1st", "String"));
         assertEquals("n1st", codegen("dart").toEnumVarName("1st", "String"));
+    }
+
+    @Test
+    @DisplayName("an inline enum on a reserved-word property drops the escape underscore")
+    void inlineEnumNameDropsTheEscapeUnderscore() {
+        final AbstractBetterCodegen java = codegen("java");
+        final org.openapitools.codegen.CodegenProperty escaped =
+                new org.openapitools.codegen.CodegenProperty();
+        escaped.name = "_class";
+        assertEquals("ClassEnum", java.toEnumName(escaped));
+        final org.openapitools.codegen.CodegenProperty plain =
+                new org.openapitools.codegen.CodegenProperty();
+        plain.name = "status";
+        assertEquals("StatusEnum", java.toEnumName(plain));
+        final org.openapitools.codegen.CodegenProperty dart = new org.openapitools.codegen.CodegenProperty();
+        dart.name = "class_";
+        assertEquals("ClassEnum", codegen("dart").toEnumName(dart));
     }
 
     @Test
@@ -1964,4 +1982,40 @@ class AbstractBetterCodegenTest {
 
     assertEquals(true, property.vendorExtensions.get("unionDefault"));
   }
+
+    @Test
+    @DisplayName("a require path shared by two groups is listed once")
+    void aRequirePathIsListedOnceWhenAnOperationIsInTwoGroups() {
+        final List<String> reqPaths = new ArrayList<>();
+
+        AbstractBetterCodegen.addRequirePath(reqPaths, "petstore/client/api/options/create_options");
+        AbstractBetterCodegen.addRequirePath(reqPaths, "petstore/client/api/options/create_options");
+        AbstractBetterCodegen.addRequirePath(reqPaths, null);
+
+        assertEquals(List.of("petstore/client/api/options/create_options"), reqPaths);
+    }
+
+    @Test
+    @DisplayName("the fake of a named group is the operations map of that group")
+    void theNamedGroupOperationsAreThePutUnderTheKey() {
+        final Map<String, Object> pet = Map.of("classname", "PetApi");
+        final Map<String, Object> store = Map.of("classname", "StoreApi");
+        final HashMap<String, Object> objs = new HashMap<>();
+        objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", store), Map.of("operations", pet))));
+
+        AbstractBetterCodegen.putGroupOperations(objs, "PetApi", "petGroup");
+
+        assertEquals(pet, objs.get("petGroup"));
+    }
+
+    @Test
+    @DisplayName("no group is put when the spec has no group of that name")
+    void noGroupIsPutWhenTheSpecHasNoGroupOfThatName() {
+        final HashMap<String, Object> objs = new HashMap<>();
+        objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", Map.of("classname", "StoreApi")))));
+
+        AbstractBetterCodegen.putGroupOperations(objs, "PetApi", "petGroup");
+
+        assertFalse(objs.containsKey("petGroup"));
+    }
 }

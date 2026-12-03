@@ -8,6 +8,7 @@
 
 package com.example.petstore;
 
+import com.example.petstore.api.AdoptionsApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
 import com.example.petstore.api.StoreApiInterface;
@@ -19,6 +20,13 @@ import com.example.petstore.api.StoreApiInterface;
  * nothing.
  */
 public interface ClientInterface extends AutoCloseable {
+
+  /**
+   * Returns the API operations of the AdoptionsApi group.
+   *
+   * @return the group
+   */
+  AdoptionsApiInterface getAdoptions();
 
   /**
    * Returns the API operations of the PetApi group.

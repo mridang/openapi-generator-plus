@@ -326,4 +326,9 @@ class BetterRubyCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         "7", codegen.formatUnionDefault("ReadingLevel", 1, "Integer", "7"));
   }
+
+  @Test
+  void keywordEnumConstantsAreNotUnderscorePrefixed() {
+    assertEquals("CLASS", new BetterRubyCodegen().toEnumVarName("class", "String"));
+  }
 }

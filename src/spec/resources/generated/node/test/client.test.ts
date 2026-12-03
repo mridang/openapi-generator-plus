@@ -30,6 +30,10 @@ import type { ApiClient } from "../src/api-client.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import * as entryPoint from "../src/index.js";
+import {
+  AdoptionsApi,
+  type AdoptionsApiInterface,
+} from "../src/api/adoptions-api.js";
 import { PetApi, type PetApiInterface } from "../src/api/pet-api.js";
 import {
   ProblemsApi,
@@ -849,6 +853,7 @@ describe("Client", () => {
   test("api groups are accessible", () => {
     const client = new Client(authenticator);
 
+    expect(client.adoptions).toBeDefined();
     expect(client.pet).toBeDefined();
     expect(client.problems).toBeDefined();
     expect(client.store).toBeDefined();
@@ -1196,8 +1201,8 @@ describe("generated documentation", () => {
     const call = /const result = await client\.(\w+)\.(\w+)\((.*)\);/.exec(
       errorHandling,
     );
-    expect(call?.[1]).toBe("pet");
-    expect(call?.[2]).toBe("addPet");
+    expect(call?.[1]).toBe("adoptions");
+    expect(call?.[2]).toBe("createAdoption");
     expect(call?.[3]).not.toBe("");
     expect(call?.[3]).not.toContain("/*");
     expect(skills).toContain("} else if (error instanceof ApiError) {");
@@ -1420,6 +1425,20 @@ describe("mockable client", () => {
   // bhv: mocking001
   test("every API group has an interface listing its operations and the with http info variants", () => {
     const client = new Client(authenticator);
+    const adoptionsGroup: AdoptionsApiInterface = client.adoptions;
+    const adoptionsListed = [
+      "createAdoption",
+      "createAdoptionWithHttpInfo",
+      "getAdoption",
+      "getAdoptionWithHttpInfo",
+      "uploadAdoptionContract",
+      "uploadAdoptionContractWithHttpInfo",
+    ];
+    for (const name of adoptionsListed) {
+      expect(
+        typeof (adoptionsGroup as unknown as Record<string, unknown>)[name],
+      ).toBe("function");
+    }
     const petGroup: PetApiInterface = client.pet;
     const petListed = [
       "addPet",
@@ -1430,6 +1449,8 @@ describe("mockable client", () => {
       "addPetTreatmentWithHttpInfo",
       "attachPetFiles",
       "attachPetFilesWithHttpInfo",
+      "createAdoption",
+      "createAdoptionWithHttpInfo",
       "deletePet",
       "deletePetWithHttpInfo",
       "downloadPetDocument",
@@ -1602,6 +1623,19 @@ describe("mockable client", () => {
 
   // bhv: mocking002
   test("the group interface lists exactly the public operations of the group class", () => {
+    const adoptionsClass = Object.getOwnPropertyNames(AdoptionsApi.prototype)
+      .filter((name) => name !== "constructor")
+      .sort();
+    expect(adoptionsClass).toEqual(
+      [
+        "createAdoption",
+        "createAdoptionWithHttpInfo",
+        "getAdoption",
+        "getAdoptionWithHttpInfo",
+        "uploadAdoptionContract",
+        "uploadAdoptionContractWithHttpInfo",
+      ].sort(),
+    );
     const petClass = Object.getOwnPropertyNames(PetApi.prototype)
       .filter((name) => name !== "constructor")
       .sort();
@@ -1615,6 +1649,8 @@ describe("mockable client", () => {
         "addPetTreatmentWithHttpInfo",
         "attachPetFiles",
         "attachPetFilesWithHttpInfo",
+        "createAdoption",
+        "createAdoptionWithHttpInfo",
         "deletePet",
         "deletePetWithHttpInfo",
         "downloadPetDocument",
@@ -1786,6 +1822,8 @@ describe("mockable client", () => {
     const client = new Client(authenticator);
     const viaInterface: ClientInterface = client;
 
+    const adoptionsGroup: AdoptionsApiInterface = viaInterface.adoptions;
+    expect(adoptionsGroup).toBe(client.adoptions);
     const petGroup: PetApiInterface = viaInterface.pet;
     expect(petGroup).toBe(client.pet);
     const problemsGroup: ProblemsApiInterface = viaInterface.problems;
@@ -1806,6 +1844,7 @@ describe("mockable client", () => {
   test("a fake client built from fake groups never opens a connection and closing it does not fail", async () => {
     let closed = 0;
     const fake: ClientInterface = {
+      adoptions: {} as AdoptionsApiInterface,
       pet: {} as PetApiInterface,
       problems: {} as ProblemsApiInterface,
       store: {} as StoreApiInterface,

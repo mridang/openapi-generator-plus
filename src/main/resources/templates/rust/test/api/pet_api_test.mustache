@@ -2468,15 +2468,9 @@ async fn the_default_client_retries_a_503_over_a_real_connection_and_returns_the
     assert_eq!(2, served.load(std::sync::atomic::Ordering::SeqCst));
 }
 
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#petGroup}}
 {{>test/fake_group}}
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/petGroup}}
 
 /// Code under test: it takes the group trait, never the generated struct.
 async fn look_up<A: PetApiTrait>(group: &A, pet_id: i64) -> Result<Pet, {{packageName}}::Error> {

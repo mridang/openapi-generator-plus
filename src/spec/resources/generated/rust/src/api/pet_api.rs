@@ -786,6 +786,104 @@ impl PetApi {
         self.base.invoke_api_for_result::<ApiResponse>(params).await
     }
 
+    /// Create an adoption request
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn create_adoption(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> Result<Adoption, crate::Error> {
+        let result = self
+            .create_adoption_with_http_info(adoption, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for create_adoption but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the create_adoption operation and returns the full API result.
+    pub async fn create_adoption_with_http_info(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> Result<ApiResult<Adoption>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.create_adoption_invoke(adoption, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the create_adoption operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn create_adoption_invoke(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<Adoption>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["adoptionAuth"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
+
+        let mut path = "/adoptions".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        self.base.validate_request_body(&adoption)?;
+        let request_body = Some(object_serializer::serialize(&adoption)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.create_adoption",
+            method: "POST",
+            path: &path,
+            operation_id: "createAdoption",
+            url_template: "/adoptions",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "Adoption",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
+
+        self.base.invoke_api_for_result::<Adoption>(params).await
+    }
+
     /// Deletes a pet
     /// * `pet_id`: Pet id to delete
     /// * `api_key`: Session cookie used for authentication
@@ -6120,6 +6218,16 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    fn create_adoption(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<Adoption, crate::Error>>;
+    fn create_adoption_with_http_info(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
     fn delete_pet(
         &self,
         pet_id: i64,
@@ -6562,6 +6670,21 @@ impl PetApiTrait for PetApi {
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::attach_pet_files_with_http_info(self, pet_id, options)
+    }
+    fn create_adoption(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<Adoption, crate::Error>> {
+        PetApi::create_adoption(self, adoption, options)
+    }
+
+    fn create_adoption_with_http_info(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>> {
+        PetApi::create_adoption_with_http_info(self, adoption, options)
     }
     fn delete_pet(
         &self,

@@ -14,8 +14,8 @@ describe 'SKILLS' do
 
   # bhv: langruby080
   it 'the skills document defines the error handling example as a method taking the operation' do
-    _(error_handling_example).must_include 'def add_pet_or_report(client, pet)'
-    _(error_handling_example).must_include '  client.pet.add_pet(pet)'
+    _(error_handling_example).must_include 'def create_adoption_or_report(client'
+    _(error_handling_example).must_include '  client.adoptions.create_adoption('
   end
 
   # bhv: langruby081
@@ -67,6 +67,11 @@ describe 'SKILLS' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
     _(skills).must_include '| `adminBasic` | `USERNAME` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |'
     _(skills).must_include '| `adminBasic` | `PASSWORD` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |'
+    _(skills).must_include '| `adoptionAuth` | `CLIENT_ID` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |'
+    _(skills).must_include '| `adoptionAuth` | `CLIENT_SECRET` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |'
+    _(skills).must_include '| `adoptionAuth` | `REDIRECT_URI` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |'
+    _(skills).must_include '| `adoptionClientAuth` | `CLIENT_ID` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |'
+    _(skills).must_include '| `adoptionClientAuth` | `CLIENT_SECRET` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |'
     _(skills).must_include '| `apiKeyHeader` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |'
     _(skills).must_include '| `apiKeyQuery` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |'
     _(skills).must_include '| `api_key` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |'
@@ -115,6 +120,8 @@ describe 'SKILLS' do
     _(skills).must_include '`user_auth:`'
     _(skills).must_include '`browser_auth:`'
     _(skills).must_include '`device_auth:`'
+    _(skills).must_include '`adoption_auth:`'
+    _(skills).must_include '`adoption_client_auth:`'
     _(skills).must_include '`sso_auth:`'
     _(skills).must_include 'there is no per-call override'
     _(skills).must_include '### Closing the client'

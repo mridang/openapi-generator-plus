@@ -43,7 +43,7 @@ client = Petstore::Client::Petstore.new(authenticator)
 
 ### Credentials per security scheme
 
-`Petstore.new` takes one optional credential for each security scheme of the API, named after the scheme: `pet_store_basic:`, `admin_basic:`, `archive_digest:`, `pet_store_bearer:`, `service_token:`, `api_key_header:`, `internal_api_key:`, `api_key_query:`, `session_cookie:`, `api_key:`, `machine_auth:`, `legacy_auth:`, `user_auth:`, `browser_auth:`, `device_auth:`, `sso_auth:`. Each operation uses the credential of the first scheme in its own security requirement that you configured; there is no per-call override. An optional `authenticator` (the first argument) serves any operation no scheme credential matches, and an operation that declares no security sends no credential of its own. The client is refused, with an `ArgumentError`, when it gets no credential at all.
+`Petstore.new` takes one optional credential for each security scheme of the API, named after the scheme: `pet_store_basic:`, `admin_basic:`, `archive_digest:`, `pet_store_bearer:`, `service_token:`, `api_key_header:`, `internal_api_key:`, `api_key_query:`, `session_cookie:`, `api_key:`, `machine_auth:`, `legacy_auth:`, `user_auth:`, `browser_auth:`, `device_auth:`, `adoption_auth:`, `adoption_client_auth:`, `sso_auth:`. Each operation uses the credential of the first scheme in its own security requirement that you configured; there is no per-call override. An optional `authenticator` (the first argument) serves any operation no scheme credential matches, and an operation that declares no security sends no credential of its own. The client is refused, with an `ArgumentError`, when it gets no credential at all.
 
 ```ruby file
 require 'petstore_client'
@@ -62,6 +62,11 @@ A credential you leave out is read, once, when the authenticator is built, from 
 |---|---|---|
 | `adminBasic` | `USERNAME` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `PASSWORD` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `CLIENT_ID` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `CLIENT_SECRET` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `REDIRECT_URI` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `CLIENT_ID` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `CLIENT_SECRET` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
@@ -273,8 +278,8 @@ Every error the SDK raises derives from `::Petstore::Client::Errors::OpenAPIErro
 ```ruby file
 require 'petstore_client'
 
-def add_pet_or_report(client, pet)
-  client.pet.add_pet(pet)
+def create_adoption_or_report(client, adoption)
+  client.adoptions.create_adoption(adoption)
 rescue Petstore::Client::Errors::NotFoundError => e
   puts "Not found: #{e.message}"
 rescue Petstore::Client::Errors::ClientError => e
@@ -464,7 +469,7 @@ With `inject_request_id(true)` (off by default) every request carries an `X-Requ
 
 ## API Methods
 
-Each API group is exposed as a typed attribute on the client (e.g., `client.pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models. Every operation also has a `<operation>_with_http_info` variant that returns an `ApiResult` carrying `status_code`, `headers` (frozen, lower-cased names) and the typed `data`.
+Each API group is exposed as a typed attribute on the client (e.g., `client.adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models. Every operation also has a `<operation>_with_http_info` variant that returns an `ApiResult` carrying `status_code`, `headers` (frozen, lower-cased names) and the typed `data`.
 
 ## Models
 

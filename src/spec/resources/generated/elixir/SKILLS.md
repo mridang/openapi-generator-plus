@@ -270,8 +270,8 @@ Every failure the SDK raises or returns is one of the exceptions listed by `Pets
 
 ```elixir file
 defmodule ErrorHandling do
-  def add_pet_or_report(client, pet, options \\ nil) do
-    case PetstoreClient.Api.PetApi.add_pet(client.pet, pet, options) do
+  def create_adoption_or_report(client, adoption, options \\ nil) do
+    case PetstoreClient.Api.AdoptionsApi.create_adoption(client.adoptions, adoption, options) do
       {:ok, result} ->
         IO.inspect(result)
 
@@ -459,7 +459,7 @@ end
 
 ### Credentials
 
-The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
+The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `adoption_client_auth`, `sso_auth`. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
 
 ```elixir file
 defmodule SchemeCredential do
@@ -477,6 +477,11 @@ Each security scheme reads its own variables, named `SWAGGER_PETSTORE_OPEN_API_3
 |---|---|---|
 | `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `client_id` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `client_secret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirect_uri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `client_id` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `client_secret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `api_key` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `api_key` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `api_key` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
@@ -573,7 +578,7 @@ Each operation has a `_with_http_info` variant returning an `ApiResult` (`status
 
 ## API Methods
 
-Each API group is exposed as a typed field on the client (e.g., `client.pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed field on the client (e.g., `client.adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 ## Models
 

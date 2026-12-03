@@ -14,6 +14,63 @@ Account.with(patch: Partial<Account>): Account
 AddPetPhotosOptions.readonly files: BodySource[]
 AddPetPhotosOptions.readonly metadata: PhotoMetadata
 AdminBasicAuthenticator.constructor(host: string, username?: string, password?: string)
+Adoption.__validate(): void
+Adoption.constructor(data?: Partial<Adoption>)
+Adoption.equals(other: unknown): boolean
+Adoption.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Adoption.readonly adoptedAt: Date
+Adoption.readonly class?: AdoptionClassEnum | undefined
+Adoption.readonly coverage?: Coverage | undefined
+Adoption.readonly feeUsd?: Decimal | undefined [uses decimal.js:Decimal]
+Adoption.readonly homeVisit: boolean
+Adoption.readonly id: UUID
+Adoption.readonly object?: string | undefined
+Adoption.readonly petId: number
+Adoption.readonly status: AdoptionStatusEnum
+Adoption.readonly type?: string | undefined
+Adoption.static readonly __decimalFields: ReadonlySet<string>
+Adoption.static readonly __propertyNames: ReadonlySet<string>
+Adoption.static readonly __requiredNullableFields: ReadonlySet<string>
+Adoption.static readonly __stringDecimalFields: ReadonlySet<string>
+Adoption.static readonly __uuidFields: ReadonlySet<string>
+Adoption.with(patch: Partial<Adoption>): Adoption
+AdoptionAuthAuthorizationCodeAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
+AdoptionClientAuthClientCredentialsAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string)
+AdoptionResult.asApprovedAdoption(): ApprovedAdoption | null
+AdoptionResult.asRejectedAdoption(): RejectedAdoption | null
+AdoptionResult.constructor(instance: AdoptionResultType)
+AdoptionResult.equals(other: unknown): boolean
+AdoptionResult.getActualInstance(): AdoptionResultType
+AdoptionResult.isApprovedAdoption(): boolean
+AdoptionResult.isRejectedAdoption(): boolean
+AdoptionResult.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
+AdoptionResult.static readonly DISCRIMINATOR_PROPERTY: "outcome"
+AdoptionResult.static readonly ONE_OF_SCHEMAS: string[]
+AdoptionsApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
+AdoptionsApi.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+AdoptionsApi.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
+AdoptionsApi.getAdoption(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<AdoptionResult>
+AdoptionsApi.getAdoptionWithHttpInfo(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<ApiResult<AdoptionResult>>
+AdoptionsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+AdoptionsApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
+AdoptionsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+AdoptionsApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
+AdoptionsApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
+AdoptionsApi.protected readonly apiClient: ApiClient
+AdoptionsApi.protected readonly authenticator: Authenticator | null
+AdoptionsApi.protected readonly config: Configuration
+AdoptionsApi.protected readonly headerSelector: HeaderSelector
+AdoptionsApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
+AdoptionsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
+AdoptionsApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+AdoptionsApi.uploadAdoptionContract(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+AdoptionsApi.uploadAdoptionContractWithHttpInfo(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+AdoptionsApiInterface.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+AdoptionsApiInterface.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
+AdoptionsApiInterface.getAdoption(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<AdoptionResult>
+AdoptionsApiInterface.getAdoptionWithHttpInfo(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<ApiResult<AdoptionResult>>
+AdoptionsApiInterface.uploadAdoptionContract(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+AdoptionsApiInterface.uploadAdoptionContractWithHttpInfo(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 Allowance.__validate(): void
 Allowance.constructor(data?: Partial<Allowance>)
 Allowance.equals(other: unknown): boolean
@@ -100,6 +157,19 @@ ApiStreamResponse.readonly headers: Readonly<Record<string, string>>
 ApiStreamResponse.readonly statusCode: number
 ApiStreamResponse.toJSON(): Record<string, unknown>
 ApiStreamResponse.toString(): string
+ApprovedAdoption.__validate(): void
+ApprovedAdoption.constructor(data?: Partial<ApprovedAdoption>)
+ApprovedAdoption.equals(other: unknown): boolean
+ApprovedAdoption.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ApprovedAdoption.readonly adoptionId: UUID
+ApprovedAdoption.readonly approvedAt: Date
+ApprovedAdoption.readonly outcome: string
+ApprovedAdoption.static readonly __decimalFields: ReadonlySet<string>
+ApprovedAdoption.static readonly __propertyNames: ReadonlySet<string>
+ApprovedAdoption.static readonly __requiredNullableFields: ReadonlySet<string>
+ApprovedAdoption.static readonly __stringDecimalFields: ReadonlySet<string>
+ApprovedAdoption.static readonly __uuidFields: ReadonlySet<string>
+ApprovedAdoption.with(patch: Partial<ApprovedAdoption>): ApprovedAdoption
 ArchiveDigestAuthenticator.constructor(host: string, username?: string, password?: string)
 AttachPetFilesOptions.readonly caption?: string | undefined
 AttachPetFilesOptions.readonly file: BodySource
@@ -252,6 +322,7 @@ Client.constructor(authenticator: Authenticator, transportOptions: TransportOpti
 Client.constructor(credentials: Authenticator | ClientCredentials, transportOptions: TransportOptions | undefined, clientOptions: ClientOptions)
 Client.constructor(credentials: ClientCredentials)
 Client.constructor(credentials: ClientCredentials, transportOptions: TransportOptions)
+Client.readonly adoptions: AdoptionsApi
 Client.readonly pet: PetApi
 Client.readonly problems: ProblemsApi
 Client.readonly store: StoreApi
@@ -261,6 +332,7 @@ ClientAuthMethod.Basic = "basic"
 ClientAuthMethod.Body = "body"
 ClientError.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ClientInterface.close(): Promise<void>
+ClientInterface.readonly adoptions: AdoptionsApiInterface
 ClientInterface.readonly pet: PetApiInterface
 ClientInterface.readonly problems: ProblemsApiInterface
 ClientInterface.readonly store: StoreApiInterface
@@ -479,6 +551,8 @@ Freeform.static readonly __stringDecimalFields: ReadonlySet<string>
 Freeform.static readonly __uuidFields: ReadonlySet<string>
 Freeform.with(patch: Partial<Freeform>): Freeform
 GatewayTimeoutError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+GetAdoptionOptions.readonly maxFee?: number | undefined
+GetAdoptionOptions.readonly minFee?: number | undefined
 GetBySwatchOptions.readonly preferredSwatch?: Swatch | undefined
 GetBySwatchOptions.readonly querySwatch?: Swatch | undefined
 GetExternalPetInfoServer.abstract getUrl(): string
@@ -892,6 +966,8 @@ PetApi.addPetWithHttpInfo(pet: DeepInput<Pet>, requestOptions?: RequestOptions):
 PetApi.attachPetFiles(petId: number, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.attachPetFilesWithHttpInfo(petId: number, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
+PetApi.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+PetApi.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
 PetApi.deletePet(petId: number, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<void>
 PetApi.deletePetWithHttpInfo(petId: number, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.downloadPetDocument(petId: number, documentId: number, requestOptions?: RequestOptions): Promise<ByteStream>
@@ -986,6 +1062,8 @@ PetApiInterface.addPetTreatmentWithHttpInfo(petId: number, petTreatment: DeepInp
 PetApiInterface.addPetWithHttpInfo(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApiInterface.attachPetFiles(petId: number, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.attachPetFilesWithHttpInfo(petId: number, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+PetApiInterface.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
 PetApiInterface.deletePet(petId: number, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.deletePetWithHttpInfo(petId: number, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.downloadPetDocument(petId: number, documentId: number, requestOptions?: RequestOptions): Promise<ByteStream>
@@ -1357,6 +1435,19 @@ ReadingShape.getMatchedInstances(): ReadingShapeType[]
 ReadingShape.readonly __isAnyOfComposite: true
 ReadingShape.static readonly ANY_OF_SCHEMAS: string[]
 ReadingShape.toJSON(): unknown
+RejectedAdoption.__validate(): void
+RejectedAdoption.constructor(data?: Partial<RejectedAdoption>)
+RejectedAdoption.equals(other: unknown): boolean
+RejectedAdoption.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+RejectedAdoption.readonly adoptionId: UUID
+RejectedAdoption.readonly outcome: string
+RejectedAdoption.readonly reason: string
+RejectedAdoption.static readonly __decimalFields: ReadonlySet<string>
+RejectedAdoption.static readonly __propertyNames: ReadonlySet<string>
+RejectedAdoption.static readonly __requiredNullableFields: ReadonlySet<string>
+RejectedAdoption.static readonly __stringDecimalFields: ReadonlySet<string>
+RejectedAdoption.static readonly __uuidFields: ReadonlySet<string>
+RejectedAdoption.with(patch: Partial<RejectedAdoption>): RejectedAdoption
 RejectedRequest.__validate(): void
 RejectedRequest.constructor(data?: Partial<RejectedRequest>)
 RejectedRequest.equals(other: unknown): boolean
@@ -1955,6 +2046,11 @@ abstract class GetPetByIdServer
 abstract class GetStagingPetInfoServer
 class Account
 class AdminBasicAuthenticator extends BasicAuthenticator
+class Adoption
+class AdoptionAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
+class AdoptionClientAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
+class AdoptionResult
+class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 class Allowance
 class AllowanceTier
 class ApiError<T = unknown> extends OpenAPIError
@@ -1964,6 +2060,7 @@ class ApiKeyQueryAuthenticator extends ApiKeyAuthenticator
 class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator
 class ApiResponse
 class ApiStreamResponse
+class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesRequest
 class Audit
@@ -2076,6 +2173,7 @@ class Reading
 class ReadingInlineLevel
 class ReadingLevel
 class ReadingShape
+class RejectedAdoption
 class RejectedRequest
 class RejectedRequestError extends ClientError<RejectedRequest>
 class RequestTimeoutError<T = unknown> extends ClientError<T>
@@ -2125,8 +2223,11 @@ class UpstreamFailureError extends ServerError<UpstreamFailure>
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class Vehicle
 class WetFood
+const AdoptionClassEnum: { readonly Economy: "economy"; readonly Business: "business"; }
+const AdoptionStatusEnum: { readonly Pending: "pending"; readonly Approved: "approved"; readonly Rejected: "rejected"; }
 const Availability: { readonly Available: "Available"; readonly Sold: "Sold"; readonly OnHold: "on-hold"; readonly Oclock: "o'clock"; readonly AB: "a\\b"; readonly Eq: "$eq"; readonly X: "#{x}"; }
 const Color: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
+const Coverage: { readonly Basic: "basic"; readonly _Try: "try"; readonly _Class: "class"; readonly Gold: "gold "; }
 const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
 const DefaultsModesEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
 const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
@@ -2157,6 +2258,7 @@ function isUuid(value: unknown): value is UUID
 function opentelemetry/createOpenTelemetryCallHook(options?: OpenTelemetryCallHookOptions): CallHook
 function uuid(value: string): UUID
 interface AddPetPhotosOptions
+interface AdoptionsApiInterface
 interface ApiClient
 interface ApiErrorOptions
 interface ApiResult<T>
@@ -2173,6 +2275,7 @@ interface Clock
 interface DeletePetOptions
 interface DeviceAuthorization
 interface FindPetsByStatusOptions
+interface GetAdoptionOptions
 interface GetBySwatchOptions
 interface GetNativeValuesOptions
 interface GetPetByNameOptions
@@ -2211,11 +2314,15 @@ interface opentelemetry/OpenTelemetryCallHookOptions
 opentelemetry/OpenTelemetryCallHookOptions.readonly meterProvider?: MeterProvider | undefined [uses @opentelemetry/api:MeterProvider]
 opentelemetry/OpenTelemetryCallHookOptions.readonly propagator?: TextMapPropagator<any> | undefined [uses @opentelemetry/api:TextMapPropagator]
 opentelemetry/OpenTelemetryCallHookOptions.readonly tracerProvider?: TracerProvider | undefined [uses @opentelemetry/api:TracerProvider]
+type AdoptionClassEnum = (typeof AdoptionClassEnum)[keyof typeof AdoptionClassEnum]
+type AdoptionResultType = ApprovedAdoption | RejectedAdoption
+type AdoptionStatusEnum = (typeof AdoptionStatusEnum)[keyof typeof AdoptionStatusEnum]
 type Availability = (typeof Availability)[keyof typeof Availability]
 type BodyStream = ReadableStream<Uint8Array> | AsyncIterable<Uint8Array | string>
 type BodyStreamFactory = () => BodyStream | Promise<BodyStream>
 type Color = (typeof Color)[keyof typeof Color]
 type ContentDecoder = (encoded: Uint8Array) => Uint8Array
+type Coverage = (typeof Coverage)[keyof typeof Coverage]
 type CredentialProvider = () => string | Promise<string>
 type DefaultsMeasureType = number | string
 type DefaultsModeEnum = (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum]

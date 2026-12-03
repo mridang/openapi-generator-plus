@@ -33,6 +33,8 @@ public final class Client: ClientProtocol, Sendable {
   /* The transport this client built; kept so ``close()`` can release it. */
   private let ownedClient: DefaultApiClient
 
+  /// API operations for the AdoptionsApi group.
+  public let adoptions: AdoptionsApi
   /// API operations for the PetApi group.
   public let pet: PetApi
   /// API operations for the ProblemsApi group.
@@ -89,6 +91,8 @@ public final class Client: ClientProtocol, Sendable {
   ///   - userAuth: Credential for the `userAuth` security scheme (typically ``UserAuthAuthorizationCodeAuthenticator``), or nil for none.
   ///   - browserAuth: Credential for the `browserAuth` security scheme (typically ``BrowserAuthImplicitAuthenticator``), or nil for none.
   ///   - deviceAuth: Credential for the `deviceAuth` security scheme (typically ``DeviceAuthDeviceAuthorizationAuthenticator``), or nil for none.
+  ///   - adoptionAuth: Credential for the `adoptionAuth` security scheme (typically ``AdoptionAuthAuthorizationCodeAuthenticator``), or nil for none.
+  ///   - adoptionClientAuth: Credential for the `adoptionClientAuth` security scheme (typically ``AdoptionClientAuthClientCredentialsAuthenticator``), or nil for none.
   ///   - ssoAuth: Credential for the `ssoAuth` security scheme (typically ``SsoAuthAuthenticator``), or nil for none.
   ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
   ///     default transport settings when omitted.
@@ -112,6 +116,8 @@ public final class Client: ClientProtocol, Sendable {
     userAuth: Authenticator? = nil,
     browserAuth: Authenticator? = nil,
     deviceAuth: Authenticator? = nil,
+    adoptionAuth: Authenticator? = nil,
+    adoptionClientAuth: Authenticator? = nil,
     ssoAuth: Authenticator? = nil,
     transportOptions: TransportOptions? = nil,
     callHook: (any CallHook)? = nil
@@ -162,6 +168,12 @@ public final class Client: ClientProtocol, Sendable {
     if let credential = deviceAuth {
       schemes["deviceAuth"] = credential
     }
+    if let credential = adoptionAuth {
+      schemes["adoptionAuth"] = credential
+    }
+    if let credential = adoptionClientAuth {
+      schemes["adoptionClientAuth"] = credential
+    }
     if let credential = ssoAuth {
       schemes["ssoAuth"] = credential
     }
@@ -195,6 +207,9 @@ public final class Client: ClientProtocol, Sendable {
       .callHook(callHook)
       .build()
 
+    self.adoptions = AdoptionsApi(
+      apiClient: apiClient, config: config, authenticator: authenticator,
+      schemeAuthenticators: schemes)
     self.pet = PetApi(
       apiClient: apiClient, config: config, authenticator: authenticator,
       schemeAuthenticators: schemes)

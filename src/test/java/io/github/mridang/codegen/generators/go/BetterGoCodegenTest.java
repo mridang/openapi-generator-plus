@@ -33,6 +33,12 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  void byteOrderMarkInAnEnumValueIsWrittenAsAnEscape() {
+    assertThat(new BetterGoCodegen().toEnumValue("gold\uFEFF", "string"))
+        .isEqualTo("\"gold\\ufeff\"");
+  }
+
+  @Test
   void movesTheServerInFrontOfTheOptionsObject() {
     final List<Map<String, Object>> args = new ArrayList<>();
     args.add(arg("path"));

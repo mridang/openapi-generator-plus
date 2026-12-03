@@ -37,6 +37,8 @@ pub struct Credentials {
     scheme_user_auth: Option<Arc<dyn Authenticator>>,
     scheme_browser_auth: Option<Arc<dyn Authenticator>>,
     scheme_device_auth: Option<Arc<dyn Authenticator>>,
+    scheme_adoption_auth: Option<Arc<dyn Authenticator>>,
+    scheme_adoption_client_auth: Option<Arc<dyn Authenticator>>,
     scheme_sso_auth: Option<Arc<dyn Authenticator>>,
 }
 
@@ -136,6 +138,21 @@ impl Credentials {
         self
     }
 
+    /// Sets the credential of the `adoptionAuth` security scheme.
+    pub fn with_adoption_auth(mut self, authenticator: impl Authenticator + 'static) -> Self {
+        self.scheme_adoption_auth = Some(Arc::new(authenticator));
+        self
+    }
+
+    /// Sets the credential of the `adoptionClientAuth` security scheme.
+    pub fn with_adoption_client_auth(
+        mut self,
+        authenticator: impl Authenticator + 'static,
+    ) -> Self {
+        self.scheme_adoption_client_auth = Some(Arc::new(authenticator));
+        self
+    }
+
     /// Sets the credential of the `ssoAuth` security scheme.
     pub fn with_sso_auth(mut self, authenticator: impl Authenticator + 'static) -> Self {
         self.scheme_sso_auth = Some(Arc::new(authenticator));
@@ -189,6 +206,12 @@ impl Credentials {
         }
         if let Some(authenticator) = &self.scheme_device_auth {
             credentials.insert("deviceAuth".to_string(), authenticator.clone());
+        }
+        if let Some(authenticator) = &self.scheme_adoption_auth {
+            credentials.insert("adoptionAuth".to_string(), authenticator.clone());
+        }
+        if let Some(authenticator) = &self.scheme_adoption_client_auth {
+            credentials.insert("adoptionClientAuth".to_string(), authenticator.clone());
         }
         if let Some(authenticator) = &self.scheme_sso_auth {
             credentials.insert("ssoAuth".to_string(), authenticator.clone());

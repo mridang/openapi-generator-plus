@@ -219,11 +219,11 @@ using PetstoreClient.Api.Options;
 
 public static class ErrorHandling
 {
-    public static async Task AddPetOrReportAsync(global::PetstoreClient.Client client, Pet pet, AddPetOptions? options)
+    public static async Task CreateAdoptionOrReportAsync(global::PetstoreClient.Client client, Adoption adoption, CreateAdoptionOptions? options)
     {
         try
         {
-            await client.Pet.AddPetAsync(pet, options);
+            await client.Adoptions.CreateAdoptionAsync(adoption, options);
         }
         catch (NotFoundException e)
         {
@@ -299,6 +299,11 @@ Each per-scheme authenticator takes optional credential arguments. A value you p
 |---|---|---|
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` | `adminBasic` | `username` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` | `adminBasic` | `password` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` | `adoptionAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` | `adoptionAuth` | `clientSecret` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` | `adoptionAuth` | `redirectUri` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` | `adoptionClientAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` | `adoptionClientAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` | `apiKeyHeader` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` | `apiKeyQuery` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` | `api_key` | `apiKey` |
@@ -436,7 +441,7 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ## API Methods
 
-Each API group is exposed as a typed property on the client (e.g., `client.Pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed property on the client (e.g., `client.Adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 All API methods are asynchronous; call them with `await`.
 

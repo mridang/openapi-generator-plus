@@ -430,6 +430,60 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: ApiResponse.self)
   }
 
+  /// Create an adoption request
+  ///
+  /// - Parameters:
+  ///   - adoption: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
+    -> Adoption
+  {
+    let result = try await createAdoptionWithHTTPInfo(adoption: adoption, options: options)
+    guard let data = result.data else {
+      throw ApiError(
+        statusCode: result.statusCode,
+        message: "Expected a response body for createAdoption but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the createAdoption operation and returns the full API result.
+  public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil)
+    async throws -> ApiResult<Adoption>
+  {
+
+    let path = "/adoptions"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = adoption
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Adoption",
+      auth: schemeAuthenticator(["adoptionAuth"]),
+      operation: "PetApi.createAdoption",
+      operationId: "createAdoption",
+      urlTemplate: "/adoptions",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: Adoption.self)
+  }
+
   /// Deletes a pet
   ///
   /// - Parameters:

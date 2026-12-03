@@ -687,7 +687,7 @@ class MetadataTest {
         assertTrue(start >= 0, "the README must have the heading ## Testing your code")
         val end = readme.indexOf("\n## ", start + 4)
         val section = if (end < 0) readme.substring(start) else readme.substring(start, end)
-        assertTrue(section.contains("PetApiInterface"), "the section must name the group interface")
+        assertTrue(section.contains("AdoptionsApiInterface"), "the section must name the group interface")
         assertTrue(section.contains("ClientInterface"), "the section must name the client interface")
         assertTrue(section.contains("fun <reified T : Any> fake("), "the section must show a fake")
     }

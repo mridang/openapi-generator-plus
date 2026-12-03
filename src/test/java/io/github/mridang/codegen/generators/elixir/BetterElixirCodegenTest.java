@@ -187,4 +187,16 @@ class BetterElixirCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         "7", codegen.formatUnionDefault("ReadingLevel", 1, "integer", "7"));
   }
+
+  @Test
+  void thePetTestFakeIsTheOperationsOfThePetGroupWhereverItSitsInTheSpec() {
+    final Map<String, Object> pet = Map.of("classname", "PetApi");
+    final Map<String, Object> store = Map.of("classname", "StoreApi");
+    final HashMap<String, Object> objs = new HashMap<>();
+    objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", store), Map.of("operations", pet))));
+
+    new BetterElixirCodegen().postProcessSupportingFileData(objs);
+
+    assertThat(objs.get("petGroup")).isSameAs(pet);
+  }
 }

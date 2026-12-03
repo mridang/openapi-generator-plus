@@ -120,6 +120,7 @@ fn api_groups_are_accessible() {
 
     let client = Client::new(Box::new(authenticator), None);
 
+    let _ = &client.adoptions;
     let _ = &client.pet;
     let _ = &client.problems;
     let _ = &client.store;
@@ -442,6 +443,10 @@ fn the_client_provides_a_generated_wrapper_class_for_every_security_scheme_the_s
     let _ = petstore::Credentials::new()
         .with_device_auth(BearerAuthenticator::new(host, "test-token").unwrap());
     let _ = petstore::Credentials::new()
+        .with_adoption_auth(BearerAuthenticator::new(host, "test-token").unwrap());
+    let _ = petstore::Credentials::new()
+        .with_adoption_client_auth(BearerAuthenticator::new(host, "test-token").unwrap());
+    let _ = petstore::Credentials::new()
         .with_sso_auth(BearerAuthenticator::new(host, "test-token").unwrap());
 }
 #[test]
@@ -518,6 +523,120 @@ fn an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_impl
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(text.contains("PETSTORE_ACCESS_TOKEN"), "{}", text);
     });
+}
+
+/// A hand-written fake of the AdoptionsApi group: it implements every operation, records each
+/// call as "operation(path arguments, options)" and fails with the typed not-found error.
+struct FakeAdoptionsApi {
+    calls: std::sync::Mutex<Vec<String>>,
+}
+
+impl FakeAdoptionsApi {
+    fn new() -> Self {
+        Self {
+            calls: std::sync::Mutex::new(Vec::new()),
+        }
+    }
+
+    fn failure(&self) -> petstore::Error {
+        Self::fresh_failure()
+    }
+
+    fn fresh_failure() -> petstore::Error {
+        let api_error =
+            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
+        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+            .expect("a 404 is a client error");
+        petstore::Error::from(
+            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+                .expect("a 404 is not found"),
+        )
+    }
+}
+
+#[allow(unused_variables)]
+impl AdoptionsApiTrait for FakeAdoptionsApi {
+    fn create_adoption(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<Adoption, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("create_adoption( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn create_adoption_with_http_info(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Adoption>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "create_adoption_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn get_adoption(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> impl Future<Output = Result<AdoptionResult, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_adoption({:?}, options={})",
+            adoption_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_adoption_with_http_info(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> impl Future<Output = Result<ApiResult<AdoptionResult>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_adoption_with_http_info({:?}, options={})",
+            adoption_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn upload_adoption_contract(
+        &self,
+        adoption_id: uuid::Uuid,
+        body: BodySource,
+        options: Option<&UploadAdoptionContractOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_adoption_contract({:?}, options={})",
+            adoption_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn upload_adoption_contract_with_http_info(
+        &self,
+        adoption_id: uuid::Uuid,
+        body: BodySource,
+        options: Option<&UploadAdoptionContractOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_adoption_contract_with_http_info({:?}, options={})",
+            adoption_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
 }
 
 /// A hand-written fake of the PetApi group: it implements every operation, records each
@@ -654,6 +773,31 @@ impl PetApiTrait for FakePetApi {
         self.calls.lock().expect("calls lock").push(format!(
             "attach_pet_files_with_http_info({:?}, options={})",
             pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn create_adoption(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<Adoption, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("create_adoption( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn create_adoption_with_http_info(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Adoption>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "create_adoption_with_http_info( options={})",
             options.is_some()
         ));
         let failure = self.failure();
@@ -2684,6 +2828,15 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
     let client = Client::new(Box::new(authenticator), None);
 
+    fn is_adoptions_group<T: AdoptionsApiTrait>(_: &T) {}
+    is_adoptions_group(&client.adoptions);
+    let (adoptions_listed, _) = read_group("src/api/adoptions_api.rs", "AdoptionsApiTrait");
+    assert!(adoptions_listed.contains(&"create_adoption".to_string()));
+    assert!(adoptions_listed.contains(&"create_adoption_with_http_info".to_string()));
+    assert!(adoptions_listed.contains(&"get_adoption".to_string()));
+    assert!(adoptions_listed.contains(&"get_adoption_with_http_info".to_string()));
+    assert!(adoptions_listed.contains(&"upload_adoption_contract".to_string()));
+    assert!(adoptions_listed.contains(&"upload_adoption_contract_with_http_info".to_string()));
     fn is_pet_group<T: PetApiTrait>(_: &T) {}
     is_pet_group(&client.pet);
     let (pet_listed, _) = read_group("src/api/pet_api.rs", "PetApiTrait");
@@ -2695,6 +2848,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"add_pet_treatment_with_http_info".to_string()));
     assert!(pet_listed.contains(&"attach_pet_files".to_string()));
     assert!(pet_listed.contains(&"attach_pet_files_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"create_adoption".to_string()));
+    assert!(pet_listed.contains(&"create_adoption_with_http_info".to_string()));
     assert!(pet_listed.contains(&"delete_pet".to_string()));
     assert!(pet_listed.contains(&"delete_pet_with_http_info".to_string()));
     assert!(pet_listed.contains(&"download_pet_document".to_string()));
@@ -2854,7 +3009,7 @@ fn the_readme_has_a_testing_your_code_section_that_names_the_interfaces_and_show
         None => rest,
     };
     assert!(
-        section.contains("PetApiTrait"),
+        section.contains("AdoptionsApiTrait"),
         "the section names the group interface"
     );
     assert!(
@@ -2866,6 +3021,12 @@ fn the_readme_has_a_testing_your_code_section_that_names_the_interfaces_and_show
 #[test]
 /* bhv: mocking002 */
 fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() {
+    let (listed, declared) = read_group("src/api/adoptions_api.rs", "AdoptionsApiTrait");
+    let mut listed = listed;
+    let mut declared = declared;
+    listed.sort();
+    declared.sort();
+    assert_eq!(listed, declared);
     let (listed, declared) = read_group("src/api/pet_api.rs", "PetApiTrait");
     let mut listed = listed;
     let mut declared = declared;
@@ -2887,6 +3048,7 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
 }
 
 fn exposes_every_group_and_closes<C: ClientTrait>(client: &C) -> bool {
+    let _ = client.adoptions();
     let _ = client.pet();
     let _ = client.problems();
     let _ = client.store();
@@ -2905,15 +3067,21 @@ fn the_top_level_client_interface_exposes_every_group_as_its_group_interface_plu
 
 struct FakeClient {
     closed: std::sync::atomic::AtomicUsize,
+    adoptions: FakeAdoptionsApi,
     pet: FakePetApi,
     problems: FakeProblemsApi,
     store: FakeStoreApi,
 }
 
 impl ClientTrait for FakeClient {
+    type Adoptions = FakeAdoptionsApi;
     type Pet = FakePetApi;
     type Problems = FakeProblemsApi;
     type Store = FakeStoreApi;
+
+    fn adoptions(&self) -> &Self::Adoptions {
+        &self.adoptions
+    }
 
     fn pet(&self) -> &Self::Pet {
         &self.pet
@@ -2942,6 +3110,7 @@ impl ClientTrait for FakeClient {
 fn a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_does_not_fail() {
     let fake = FakeClient {
         closed: std::sync::atomic::AtomicUsize::new(0),
+        adoptions: FakeAdoptionsApi::new(),
         pet: FakePetApi::new(),
         problems: FakeProblemsApi::new(),
         store: FakeStoreApi::new(),

@@ -24,7 +24,7 @@ void main() {
         final section = end < 0
             ? readme.substring(start)
             : readme.substring(start, end);
-        expect(section, contains('PetApiInterface'));
+        expect(section, contains('AdoptionsApiInterface'));
         expect(section, contains('ClientInterface'));
       },
     );

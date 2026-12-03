@@ -7,6 +7,7 @@
 
 package com.example.petstore
 
+import com.example.petstore.api.AdoptionsApi
 import com.example.petstore.api.PetApi
 import com.example.petstore.api.ProblemsApi
 import com.example.petstore.api.StoreApi
@@ -41,6 +42,9 @@ import com.example.petstore.auth.HttpAwareAuthenticator
  */
 class Client : ClientInterface {
     private val apiClient: ApiClient
+
+    /** API operations for the AdoptionsApi group. */
+    override val adoptions: AdoptionsApi
 
     /** API operations for the PetApi group. */
     override val pet: PetApi
@@ -97,6 +101,8 @@ class Client : ClientInterface {
      * @param userAuth credential for the `userAuth` security scheme, or null for none
      * @param browserAuth credential for the `browserAuth` security scheme, or null for none
      * @param deviceAuth credential for the `deviceAuth` security scheme, or null for none
+     * @param adoptionAuth credential for the `adoptionAuth` security scheme, or null for none
+     * @param adoptionClientAuth credential for the `adoptionClientAuth` security scheme, or null for none
      * @param ssoAuth credential for the `ssoAuth` security scheme, or null for none
      * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
      * @param callHook the hook that runs around every operation call, or null for none
@@ -119,6 +125,8 @@ class Client : ClientInterface {
         userAuth: com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator? = null,
         browserAuth: com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator? = null,
         deviceAuth: com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator? = null,
+        adoptionAuth: com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator? = null,
+        adoptionClientAuth: com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator? = null,
         ssoAuth: com.example.petstore.auth.oauth.SsoAuthAuthenticator? = null,
         transportOptions: TransportOptions? = null,
         callHook: CallHook? = null,
@@ -139,6 +147,8 @@ class Client : ClientInterface {
             "userAuth" to userAuth,
             "browserAuth" to browserAuth,
             "deviceAuth" to deviceAuth,
+            "adoptionAuth" to adoptionAuth,
+            "adoptionClientAuth" to adoptionClientAuth,
             "ssoAuth" to ssoAuth,
         ),
         null,
@@ -173,6 +183,7 @@ class Client : ClientInterface {
                 .callHook(callHook)
                 .build()
 
+        this.adoptions = AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators)
         this.pet = PetApi(apiClient, config, authenticator, schemeAuthenticators)
         this.problems = ProblemsApi(apiClient, config, authenticator, schemeAuthenticators)
         this.store = StoreApi(apiClient, config, authenticator, schemeAuthenticators)

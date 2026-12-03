@@ -1689,6 +1689,204 @@ func schemeDeviceAuthDeviceAuthorizationAuthenticatorFailsByMode(t *testing.T) {
 	}
 }
 
+var schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables = []string{"SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI"}
+
+var schemeAdoptionAuthAuthorizationCodeAuthenticatorFields = []string{"clientId", "clientSecret", "redirectUri"}
+
+func requireSchemeAdoptionAuthAuthorizationCodeAuthenticatorCredentials(t *testing.T, a *oauth.AdoptionAuthAuthorizationCodeAuthenticator, valueOf func(string) string) {
+	t.Helper()
+	if !strings.Contains(a.String(), schemeQuoted(valueOf("clientId"))) {
+		t.Errorf("expected the client id %q in %s", valueOf("clientId"), a.String())
+	}
+}
+
+func schemeAdoptionAuthAuthorizationCodeAuthenticatorReadsEveryCredential(t *testing.T) {
+	setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, "", "")
+
+	a, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, "", "", "")
+	if err != nil {
+		t.Fatalf("expected the environment to supply every credential, got %v", err)
+	}
+
+	requireSchemeAdoptionAuthAuthorizationCodeAuthenticatorCredentials(t, a, schemeEnvValue)
+}
+
+func schemeAdoptionAuthAuthorizationCodeAuthenticatorPrefersTheArguments(t *testing.T) {
+	setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, "", "")
+
+	a, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, schemeArgValue("clientId"), schemeArgValue("clientSecret"), schemeArgValue("redirectUri"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	requireSchemeAdoptionAuthAuthorizationCodeAuthenticatorCredentials(t, a, schemeArgValue)
+}
+
+func schemeAdoptionAuthAuthorizationCodeAuthenticatorEmptyVariableIsUnset(t *testing.T) {
+	for _, variable := range schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables {
+		t.Run(variable, func(t *testing.T) {
+			setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, variable, "empty")
+
+			a, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, schemeArgValue("clientId"), schemeArgValue("clientSecret"), schemeArgValue("redirectUri"))
+			if err != nil {
+				t.Fatalf("expected the arguments to be used when the variable is empty, got %v", err)
+			}
+
+			requireSchemeAdoptionAuthAuthorizationCodeAuthenticatorCredentials(t, a, schemeArgValue)
+		})
+	}
+}
+
+func schemeAdoptionAuthAuthorizationCodeAuthenticatorFailsNamingVariable(t *testing.T) {
+	for i, variable := range schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables {
+		for _, mode := range []string{"empty", "unset"} {
+			t.Run(schemeAdoptionAuthAuthorizationCodeAuthenticatorFields[i]+"/"+mode, func(t *testing.T) {
+				setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, variable, mode)
+
+				a, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, "", "", "")
+
+				requireMissingCredential(t, err, variable)
+				if a != nil {
+					t.Error("expected no authenticator")
+				}
+			})
+		}
+	}
+}
+
+func schemeAdoptionAuthAuthorizationCodeAuthenticatorFailsByIdentifier(t *testing.T) {
+	for i, variable := range schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables {
+		for _, mode := range []string{"empty", "unset"} {
+			t.Run(schemeAdoptionAuthAuthorizationCodeAuthenticatorFields[i]+"/"+mode, func(t *testing.T) {
+				setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, variable, mode)
+
+				a, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, "", "", "")
+
+				requireMissingCredential(t, err, variable)
+				if a != nil {
+					t.Error("expected no authenticator")
+				}
+			})
+		}
+	}
+}
+
+func schemeAdoptionAuthAuthorizationCodeAuthenticatorFailsByMode(t *testing.T) {
+	for i, variable := range schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables {
+		for _, mode := range []string{"empty", "unset"} {
+			t.Run(schemeAdoptionAuthAuthorizationCodeAuthenticatorFields[i]+"/"+mode, func(t *testing.T) {
+				setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, variable, mode)
+
+				a, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, "", "", "")
+
+				requireMissingCredential(t, err, variable)
+				if a != nil {
+					t.Error("expected no authenticator")
+				}
+			})
+		}
+	}
+}
+
+var schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables = []string{"SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET"}
+
+var schemeAdoptionClientAuthClientCredentialsAuthenticatorFields = []string{"clientId", "clientSecret"}
+
+func requireSchemeAdoptionClientAuthClientCredentialsAuthenticatorCredentials(t *testing.T, a *oauth.AdoptionClientAuthClientCredentialsAuthenticator, valueOf func(string) string) {
+	t.Helper()
+	if !strings.Contains(a.String(), schemeQuoted(valueOf("clientId"))) {
+		t.Errorf("expected the client id %q in %s", valueOf("clientId"), a.String())
+	}
+}
+
+func schemeAdoptionClientAuthClientCredentialsAuthenticatorReadsEveryCredential(t *testing.T) {
+	setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, "", "")
+
+	a, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, "", "")
+	if err != nil {
+		t.Fatalf("expected the environment to supply every credential, got %v", err)
+	}
+
+	requireSchemeAdoptionClientAuthClientCredentialsAuthenticatorCredentials(t, a, schemeEnvValue)
+}
+
+func schemeAdoptionClientAuthClientCredentialsAuthenticatorPrefersTheArguments(t *testing.T) {
+	setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, "", "")
+
+	a, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, schemeArgValue("clientId"), schemeArgValue("clientSecret"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	requireSchemeAdoptionClientAuthClientCredentialsAuthenticatorCredentials(t, a, schemeArgValue)
+}
+
+func schemeAdoptionClientAuthClientCredentialsAuthenticatorEmptyVariableIsUnset(t *testing.T) {
+	for _, variable := range schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables {
+		t.Run(variable, func(t *testing.T) {
+			setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, variable, "empty")
+
+			a, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, schemeArgValue("clientId"), schemeArgValue("clientSecret"))
+			if err != nil {
+				t.Fatalf("expected the arguments to be used when the variable is empty, got %v", err)
+			}
+
+			requireSchemeAdoptionClientAuthClientCredentialsAuthenticatorCredentials(t, a, schemeArgValue)
+		})
+	}
+}
+
+func schemeAdoptionClientAuthClientCredentialsAuthenticatorFailsNamingVariable(t *testing.T) {
+	for i, variable := range schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables {
+		for _, mode := range []string{"empty", "unset"} {
+			t.Run(schemeAdoptionClientAuthClientCredentialsAuthenticatorFields[i]+"/"+mode, func(t *testing.T) {
+				setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, variable, mode)
+
+				a, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, "", "")
+
+				requireMissingCredential(t, err, variable)
+				if a != nil {
+					t.Error("expected no authenticator")
+				}
+			})
+		}
+	}
+}
+
+func schemeAdoptionClientAuthClientCredentialsAuthenticatorFailsByIdentifier(t *testing.T) {
+	for i, variable := range schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables {
+		for _, mode := range []string{"empty", "unset"} {
+			t.Run(schemeAdoptionClientAuthClientCredentialsAuthenticatorFields[i]+"/"+mode, func(t *testing.T) {
+				setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, variable, mode)
+
+				a, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, "", "")
+
+				requireMissingCredential(t, err, variable)
+				if a != nil {
+					t.Error("expected no authenticator")
+				}
+			})
+		}
+	}
+}
+
+func schemeAdoptionClientAuthClientCredentialsAuthenticatorFailsByMode(t *testing.T) {
+	for i, variable := range schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables {
+		for _, mode := range []string{"empty", "unset"} {
+			t.Run(schemeAdoptionClientAuthClientCredentialsAuthenticatorFields[i]+"/"+mode, func(t *testing.T) {
+				setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, variable, mode)
+
+				a, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, "", "")
+
+				requireMissingCredential(t, err, variable)
+				if a != nil {
+					t.Error("expected no authenticator")
+				}
+			})
+		}
+	}
+}
+
 var schemeSsoAuthAuthenticatorVariables = []string{"SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI"}
 
 var schemeSsoAuthAuthenticatorFields = []string{"clientId", "clientSecret", "redirectUri"}
@@ -1827,6 +2025,10 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorReadsEveryCredentialFromI
 
 	t.Run("DeviceAuthDeviceAuthorizationAuthenticator", schemeDeviceAuthDeviceAuthorizationAuthenticatorReadsEveryCredential)
 
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", schemeAdoptionAuthAuthorizationCodeAuthenticatorReadsEveryCredential)
+
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", schemeAdoptionClientAuthClientCredentialsAuthenticatorReadsEveryCredential)
+
 	t.Run("SsoAuthAuthenticator", schemeSsoAuthAuthenticatorReadsEveryCredential)
 
 }
@@ -1873,6 +2075,10 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstOfItsKindPre
 
 	t.Run("DeviceAuthDeviceAuthorizationAuthenticator", schemeDeviceAuthDeviceAuthorizationAuthenticatorPrefersTheArguments)
 
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", schemeAdoptionAuthAuthorizationCodeAuthenticatorPrefersTheArguments)
+
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", schemeAdoptionClientAuthClientCredentialsAuthenticatorPrefersTheArguments)
+
 	t.Run("SsoAuthAuthenticator", schemeSsoAuthAuthenticatorPrefersTheArguments)
 
 }
@@ -1912,6 +2118,10 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstEnvironmentS
 	t.Run("BrowserAuthImplicitAuthenticator", schemeBrowserAuthImplicitAuthenticatorPrefersTheArguments)
 
 	t.Run("DeviceAuthDeviceAuthorizationAuthenticator", schemeDeviceAuthDeviceAuthorizationAuthenticatorPrefersTheArguments)
+
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", schemeAdoptionAuthAuthorizationCodeAuthenticatorPrefersTheArguments)
+
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", schemeAdoptionClientAuthClientCredentialsAuthenticatorPrefersTheArguments)
 
 	t.Run("SsoAuthAuthenticator", schemeSsoAuthAuthenticatorPrefersTheArguments)
 
@@ -1955,6 +2165,10 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorTreatsAnEmptyVariableAsUn
 	t.Run("BrowserAuthImplicitAuthenticator", schemeBrowserAuthImplicitAuthenticatorEmptyVariableIsUnset)
 
 	t.Run("DeviceAuthDeviceAuthorizationAuthenticator", schemeDeviceAuthDeviceAuthorizationAuthenticatorEmptyVariableIsUnset)
+
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", schemeAdoptionAuthAuthorizationCodeAuthenticatorEmptyVariableIsUnset)
+
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", schemeAdoptionClientAuthClientCredentialsAuthenticatorEmptyVariableIsUnset)
 
 	t.Run("SsoAuthAuthenticator", schemeSsoAuthAuthenticatorEmptyVariableIsUnset)
 
@@ -2067,6 +2281,10 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingAVariableThatI
 
 	t.Run("DeviceAuthDeviceAuthorizationAuthenticator", schemeDeviceAuthDeviceAuthorizationAuthenticatorFailsNamingVariable)
 
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", schemeAdoptionAuthAuthorizationCodeAuthenticatorFailsNamingVariable)
+
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", schemeAdoptionClientAuthClientCredentialsAuthenticatorFailsNamingVariable)
+
 }
 
 // bhv: authscheme011
@@ -2097,6 +2315,16 @@ func TestSchemeAuthenticator_UserAuthAuthorizationCodeAuthenticator_FailsNamingA
 // bhv: authscheme016
 func TestSchemeAuthenticator_BrowserAuthImplicitAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
 	schemeBrowserAuthImplicitAuthenticatorFailsByIdentifier(t)
+}
+
+// bhv: authscheme015
+func TestSchemeAuthenticator_AdoptionAuthAuthorizationCodeAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+	schemeAdoptionAuthAuthorizationCodeAuthenticatorFailsByIdentifier(t)
+}
+
+// bhv: authscheme013
+func TestSchemeAuthenticator_AdoptionClientAuthClientCredentialsAuthenticator_FailsNamingAVariableThatIsEmptyOrUnsetByIdentifier(t *testing.T) {
+	schemeAdoptionClientAuthClientCredentialsAuthenticatorFailsByIdentifier(t)
 }
 
 // bhv: langgo116
@@ -2159,6 +2387,10 @@ func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingTheVariableOfI
 	t.Run("BrowserAuthImplicitAuthenticator", schemeBrowserAuthImplicitAuthenticatorFailsByMode)
 
 	t.Run("DeviceAuthDeviceAuthorizationAuthenticator", schemeDeviceAuthDeviceAuthorizationAuthenticatorFailsByMode)
+
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", schemeAdoptionAuthAuthorizationCodeAuthenticatorFailsByMode)
+
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", schemeAdoptionClientAuthClientCredentialsAuthenticatorFailsByMode)
 
 	t.Run("SsoAuthAuthenticator", schemeSsoAuthAuthenticatorFailsByMode)
 
@@ -2378,6 +2610,20 @@ func TestSchemeAuthenticator_ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironme
 			t.Error("expected an error when no token is passed or set in the environment")
 		}
 	})
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", func(t *testing.T) {
+		setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, "*", "")
+
+		if _, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, "", "", ""); err == nil {
+			t.Error("expected an error when no token is passed or set in the environment")
+		}
+	})
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", func(t *testing.T) {
+		setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, "*", "")
+
+		if _, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, "", ""); err == nil {
+			t.Error("expected an error when no token is passed or set in the environment")
+		}
+	})
 	t.Run("SsoAuthAuthenticator", func(t *testing.T) {
 		setSchemeEnvironment(t, schemeSsoAuthAuthenticatorVariables, schemeSsoAuthAuthenticatorFields, "*", "")
 
@@ -2478,6 +2724,18 @@ func TestSchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNamesTheVariab
 
 		_, err := oauth.NewDeviceAuthDeviceAuthorizationAuthenticator(schemeHost, "")
 		requireMissingCredential(t, err, schemeDeviceAuthDeviceAuthorizationAuthenticatorVariables[0])
+	})
+	t.Run("AdoptionAuthAuthorizationCodeAuthenticator", func(t *testing.T) {
+		setSchemeEnvironment(t, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables, schemeAdoptionAuthAuthorizationCodeAuthenticatorFields, "*", "")
+
+		_, err := oauth.NewAdoptionAuthAuthorizationCodeAuthenticator(schemeHost, "", "", "")
+		requireMissingCredential(t, err, schemeAdoptionAuthAuthorizationCodeAuthenticatorVariables[0])
+	})
+	t.Run("AdoptionClientAuthClientCredentialsAuthenticator", func(t *testing.T) {
+		setSchemeEnvironment(t, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables, schemeAdoptionClientAuthClientCredentialsAuthenticatorFields, "*", "")
+
+		_, err := oauth.NewAdoptionClientAuthClientCredentialsAuthenticator(schemeHost, "", "")
+		requireMissingCredential(t, err, schemeAdoptionClientAuthClientCredentialsAuthenticatorVariables[0])
 	})
 	t.Run("SsoAuthAuthenticator", func(t *testing.T) {
 		setSchemeEnvironment(t, schemeSsoAuthAuthenticatorVariables, schemeSsoAuthAuthenticatorFields, "*", "")

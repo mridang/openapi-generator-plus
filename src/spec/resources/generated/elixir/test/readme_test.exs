@@ -7,7 +7,7 @@ defmodule PetstoreClient.ReadmeTest do
     [_, rest] = String.split(readme, "### Testing your code", parts: 2)
     [section | _] = String.split(rest, "\n### ", parts: 2)
 
-    assert section =~ "PetstoreClient.Api.PetApiBehaviour"
+    assert section =~ "PetstoreClient.Api.AdoptionsApiBehaviour"
     assert section =~ "PetstoreClient.ClientBehaviour"
     assert section =~ "@behaviour"
   end

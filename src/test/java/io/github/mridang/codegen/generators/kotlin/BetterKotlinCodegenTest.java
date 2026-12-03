@@ -34,6 +34,13 @@ class BetterKotlinCodegenTest {
     }
 
     @Test
+    void keywordEnumEntriesDropTheEscapeUnderscore() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertEquals("TRY", codegen.toEnumVarName("try", "String"));
+        assertEquals("CLASS", codegen.toEnumVarName("class", "String"));
+    }
+
+    @Test
     void modelsWithOrdinaryNamesKeepTheirName() {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();
         assertEquals("Category", codegen.toModelName("Category"));

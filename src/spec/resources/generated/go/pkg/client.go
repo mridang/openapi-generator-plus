@@ -59,6 +59,9 @@ var ErrMissingCredential = auth.ErrMissingCredential
 //		HttpClient(myHTTPClient).
 //		Build()
 type Client struct {
+	/* Adoptions holds the API operations for the AdoptionsApi group, typed as
+	 * AdoptionsApiInterface so that a fake can stand in for the real group. */
+	Adoptions AdoptionsApiInterface
 	/* Pet holds the API operations for the PetApi group, typed as
 	 * PetApiInterface so that a fake can stand in for the real group. */
 	Pet PetApiInterface
@@ -121,6 +124,8 @@ func (c *Client) Close() error {
 // typed as the group's interface, plus Close. *Client implements it,
 // so code that depends on it can be handed a fake.
 type ClientInterface interface {
+	// AdoptionsApi returns the API operations for the AdoptionsApi group.
+	AdoptionsApi() AdoptionsApiInterface
 	// PetApi returns the API operations for the PetApi group.
 	PetApi() PetApiInterface
 	// ProblemsApi returns the API operations for the ProblemsApi group.
@@ -132,6 +137,12 @@ type ClientInterface interface {
 }
 
 var _ ClientInterface = (*Client)(nil)
+
+// AdoptionsApi returns the API operations for the AdoptionsApi group, the
+// Adoptions field.
+func (c *Client) AdoptionsApi() AdoptionsApiInterface {
+	return c.Adoptions
+}
 
 // PetApi returns the API operations for the PetApi group, the
 // Pet field.
@@ -211,6 +222,8 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 		CallHook(settings.callHook).
 		Build()
 
+	apiAdoptions := NewAdoptionsApi(apiClient, config, authenticator, Credentials{})
+	apiAdoptions.credentials = credentials
 	apiPet := NewPetApi(apiClient, config, authenticator, Credentials{})
 	apiPet.credentials = credentials
 	apiProblems := NewProblemsApi(apiClient, config, authenticator, Credentials{})
@@ -221,6 +234,7 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 		apiClient:     apiClient,
 		config:        config,
 		authenticator: authenticator,
+		Adoptions:     apiAdoptions,
 		Pet:           apiPet,
 		Problems:      apiProblems,
 		Store:         apiStore,

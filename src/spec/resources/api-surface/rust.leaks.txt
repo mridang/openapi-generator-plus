@@ -97,3 +97,20 @@ fn petstore::models::Defaults::with_dates(self, Vec<chrono::NaiveDate>) -> Self 
 fn petstore::models::Defaults::with_since(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
 field petstore::models::Defaults::amounts: Option<Vec<rust_decimal::Decimal>> | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::Defaults::with_amounts(self, Vec<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
+async fn petstore::api::AdoptionsApi::get_adoption(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> Result<petstore::models::AdoptionResult, petstore::errors::Error> | format: uuid maps to uuid::Uuid
+async fn petstore::api::AdoptionsApi::get_adoption_with_http_info(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> Result<petstore::ApiResult<petstore::models::AdoptionResult>, petstore::errors::Error> | format: uuid maps to uuid::Uuid
+async fn petstore::api::AdoptionsApi::upload_adoption_contract(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> Result<(), petstore::errors::Error> | format: uuid maps to uuid::Uuid
+async fn petstore::api::AdoptionsApi::upload_adoption_contract_with_http_info(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error> | format: uuid maps to uuid::Uuid
+field petstore::models::Adoption::id: uuid::Uuid | format: uuid maps to uuid::Uuid
+field petstore::models::ApprovedAdoption::adoption_id: uuid::Uuid | format: uuid maps to uuid::Uuid
+field petstore::models::RejectedAdoption::adoption_id: uuid::Uuid | format: uuid maps to uuid::Uuid
+fn petstore::api::AdoptionsApiTrait::get_adoption(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> impl Future<Output = Result<petstore::models::AdoptionResult, petstore::errors::Error>> | format: uuid maps to uuid::Uuid
+fn petstore::api::AdoptionsApiTrait::get_adoption_with_http_info(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::AdoptionResult>, petstore::errors::Error>> | format: uuid maps to uuid::Uuid
+fn petstore::api::AdoptionsApiTrait::upload_adoption_contract(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>> | format: uuid maps to uuid::Uuid
+fn petstore::api::AdoptionsApiTrait::upload_adoption_contract_with_http_info(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>> | format: uuid maps to uuid::Uuid
+fn petstore::models::Adoption::new(uuid::Uuid, i64, petstore::date_time::DateTime, bool, petstore::models::AdoptionStatusEnum) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::Adoption::with_id(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::ApprovedAdoption::new(uuid::Uuid, petstore::date_time::DateTime) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::ApprovedAdoption::with_adoption_id(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::RejectedAdoption::new(uuid::Uuid, String) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::RejectedAdoption::with_adoption_id(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid

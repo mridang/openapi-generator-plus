@@ -30,6 +30,8 @@ import {
   OAuth2ImplicitAuthenticator,
   DeviceAuthDeviceAuthorizationAuthenticator,
   OAuth2DeviceAuthorizationAuthenticator,
+  AdoptionAuthAuthorizationCodeAuthenticator,
+  AdoptionClientAuthClientCredentialsAuthenticator,
   SsoAuthAuthenticator,
   OpenIdConnectAuthenticator,
 } from "../src/index.js";
@@ -115,6 +117,16 @@ describe("SchemeAuthenticators", () => {
         OAuth2DeviceAuthorizationAuthenticator,
       ],
       [
+        "AdoptionAuthAuthorizationCodeAuthenticator",
+        AdoptionAuthAuthorizationCodeAuthenticator,
+        OAuth2AuthorizationCodeAuthenticator,
+      ],
+      [
+        "AdoptionClientAuthClientCredentialsAuthenticator",
+        AdoptionClientAuthClientCredentialsAuthenticator,
+        OAuth2ClientCredentialsAuthenticator,
+      ],
+      [
         "SsoAuthAuthenticator",
         SsoAuthAuthenticator,
         OpenIdConnectAuthenticator,
@@ -150,6 +162,8 @@ describe("SchemeAuthenticators", () => {
       UserAuthAuthorizationCodeAuthenticator,
       BrowserAuthImplicitAuthenticator,
       DeviceAuthDeviceAuthorizationAuthenticator,
+      AdoptionAuthAuthorizationCodeAuthenticator,
+      AdoptionClientAuthClientCredentialsAuthenticator,
       SsoAuthAuthenticator,
     ];
     for (const wrapper of wrappers) {
@@ -255,6 +269,23 @@ describe("SchemeAuthenticators", () => {
       "DeviceAuthDeviceAuthorizationAuthenticator",
       DeviceAuthDeviceAuthorizationAuthenticator,
       ["SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID"],
+    ],
+    [
+      "AdoptionAuthAuthorizationCodeAuthenticator",
+      AdoptionAuthAuthorizationCodeAuthenticator,
+      [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+      ],
+    ],
+    [
+      "AdoptionClientAuthClientCredentialsAuthenticator",
+      AdoptionClientAuthClientCredentialsAuthenticator,
+      [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET",
+      ],
     ],
     [
       "SsoAuthAuthenticator",
@@ -447,6 +478,16 @@ describe("SchemeAuthenticators", () => {
       "DeviceAuthDeviceAuthorizationAuthenticator",
       DeviceAuthDeviceAuthorizationAuthenticator,
       OAuth2DeviceAuthorizationAuthenticator,
+    ],
+    [
+      "AdoptionAuthAuthorizationCodeAuthenticator",
+      AdoptionAuthAuthorizationCodeAuthenticator,
+      OAuth2AuthorizationCodeAuthenticator,
+    ],
+    [
+      "AdoptionClientAuthClientCredentialsAuthenticator",
+      AdoptionClientAuthClientCredentialsAuthenticator,
+      OAuth2ClientCredentialsAuthenticator,
     ],
     ["SsoAuthAuthenticator", SsoAuthAuthenticator, OpenIdConnectAuthenticator],
   ];

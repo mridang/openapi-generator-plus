@@ -20,6 +20,7 @@ import com.example.petstore.api.options.AddPetOptions
 import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
 import com.example.petstore.api.options.AttachPetFilesOptions
+import com.example.petstore.api.options.CreateAdoptionOptions
 import com.example.petstore.api.options.DeletePetOptions
 import com.example.petstore.api.options.DownloadPetDocumentOptions
 import com.example.petstore.api.options.FindPetsBornOnOptions
@@ -55,6 +56,7 @@ import com.example.petstore.api.options.UploadPetDocumentOptions
 import com.example.petstore.api.options.UploadPetScanOptions
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.errors.ApiException
+import com.example.petstore.models.Adoption
 import com.example.petstore.models.ApiResponse
 import com.example.petstore.models.Pet
 import com.example.petstore.models.PetAfterPage
@@ -479,6 +481,60 @@ class PetApi :
             callRawQuery = callRawQuery,
             operationId = "attachPetFiles",
             urlTemplate = "/pet/{petId}/attachments",
+        )
+    }
+
+    /**
+     * Create an adoption request
+     * @param adoption  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return Adoption
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun createAdoption(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): Adoption =
+        createAdoptionWithHttpInfo(adoption, options).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for createAdoption but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [createAdoption] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun createAdoptionWithHttpInfo(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): ApiResult<Adoption> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(adoption) {
+            "Missing the required parameter 'adoption' when calling PetApi.createAdoption"
+        }
+        var path = "/adoptions"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Adoption>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            adoption,
+            arrayOf("application/json"),
+            "application/json",
+            schemeAuthenticator("adoptionAuth"),
+            "PetApi.createAdoption",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "createAdoption",
+            urlTemplate = "/adoptions",
         )
     }
 

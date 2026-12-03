@@ -231,13 +231,13 @@ session itself; `build()` throws a `ConfigurationError` naming the conflict.
 
 ## Testing your code
 
-Every API group has an interface (`PetApiProtocol`) and the client has one (`ClientProtocol`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`AdoptionsApiProtocol`) and the client has one (`ClientProtocol`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```swift file
 import PetstoreClient
 
 // Code under test takes the group interface, never the generated class.
-func use<A: PetApiProtocol>(_ api: A) {}
+func use<A: AdoptionsApiProtocol>(_ api: A) {}
 
 // A fake conforms to the interface; the compiler lists the operations it still has to implement.
 // use(MyFake())
@@ -325,6 +325,8 @@ func clientWithSchemeCredential(authenticator: any Authenticator) throws -> Clie
 | `userAuth` | `userAuth` | `UserAuthAuthorizationCodeAuthenticator` |
 | `browserAuth` | `browserAuth` | `BrowserAuthImplicitAuthenticator` |
 | `deviceAuth` | `deviceAuth` | `DeviceAuthDeviceAuthorizationAuthenticator` |
+| `adoptionAuth` | `adoptionAuth` | `AdoptionAuthAuthorizationCodeAuthenticator` |
+| `adoptionClientAuth` | `adoptionClientAuth` | `AdoptionClientAuthClientCredentialsAuthenticator` |
 | `ssoAuth` | `ssoAuth` | `SsoAuthAuthenticator` |
 
 Each operation uses the credential of the first scheme its own spec lists that you
@@ -577,6 +579,11 @@ variable names start with `SWAGGER_PETSTORE_OPEN_API_3_0`; the `envVarPrefix` ge
 |---|---|---|
 | `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |

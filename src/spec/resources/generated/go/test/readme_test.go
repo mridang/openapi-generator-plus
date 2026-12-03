@@ -164,7 +164,7 @@ func TestReadme_TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShow
 	if end := strings.Index(section[4:], "\n### "); end >= 0 {
 		section = section[:end+4]
 	}
-	for _, name := range []string{"PetApiInterface", "Client"} {
+	for _, name := range []string{"AdoptionsApiInterface", "Client"} {
 		if !strings.Contains(section, name) {
 			t.Errorf("expected the section to name %s", name)
 		}

@@ -46,6 +46,10 @@ type Credentials struct {
 	BrowserAuth Authenticator
 	/* DeviceAuth authenticates the deviceAuth security scheme. */
 	DeviceAuth Authenticator
+	/* AdoptionAuth authenticates the adoptionAuth security scheme. */
+	AdoptionAuth Authenticator
+	/* AdoptionClientAuth authenticates the adoptionClientAuth security scheme. */
+	AdoptionClientAuth Authenticator
 	/* SsoAuth authenticates the ssoAuth security scheme. */
 	SsoAuth Authenticator
 }
@@ -97,6 +101,12 @@ func (c Credentials) bySchemeId() map[string]Authenticator {
 	}
 	if c.DeviceAuth != nil {
 		set["deviceAuth"] = c.DeviceAuth
+	}
+	if c.AdoptionAuth != nil {
+		set["adoptionAuth"] = c.AdoptionAuth
+	}
+	if c.AdoptionClientAuth != nil {
+		set["adoptionClientAuth"] = c.AdoptionClientAuth
 	}
 	if c.SsoAuth != nil {
 		set["ssoAuth"] = c.SsoAuth

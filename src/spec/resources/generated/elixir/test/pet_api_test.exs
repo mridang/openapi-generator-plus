@@ -2651,6 +2651,24 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
+    def create_adoption(_api, _adoption, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :create_adoption, []})
+      {:error, failure()}
+    end
+
+    @impl true
+    def create_adoption!(_api, _adoption, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :create_adoption!, []})
+      raise failure()
+    end
+
+    @impl true
+    def create_adoption_with_http_info(_api, _adoption, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :create_adoption_with_http_info, []})
+      {:error, failure()}
+    end
+
+    @impl true
     def delete_pet(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :delete_pet, [pet_id]})
       {:error, failure()}

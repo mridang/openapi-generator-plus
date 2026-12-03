@@ -2962,6 +2962,26 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
+  public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws
+    -> Adoption
+  {
+    let parts: [String] = []
+    var call = "createAdoption(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?)
+    async throws -> ApiResult<Adoption>
+  {
+    let parts: [String] = []
+    var call = "createAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func deletePet(petId: Int64, options: DeletePetOptions?) async throws {
     let parts: [String] = [
       String(describing: petId)

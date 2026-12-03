@@ -12,6 +12,7 @@ from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional, Protocol
 from pydantic import StrictInt, StrictStr
 
+from petstore_client.models.adoption import Adoption
 from petstore_client.models.api_response import ApiResponse
 from petstore_client.models.pet import Pet
 from petstore_client.models.pet_after_page import PetAfterPage
@@ -46,6 +47,7 @@ from .options.add_pet_options import AddPetOptions
 from .options.add_pet_photos_options import AddPetPhotosOptions
 from .options.add_pet_treatment_options import AddPetTreatmentOptions
 from .options.attach_pet_files_options import AttachPetFilesOptions
+from .options.create_adoption_options import CreateAdoptionOptions
 from .options.delete_pet_options import DeletePetOptions
 from .options.download_pet_document_options import DownloadPetDocumentOptions
 from .options.find_pets_born_on_options import FindPetsBornOnOptions
@@ -292,6 +294,22 @@ class PetApiProtocol(Protocol):
         options: AttachPetFilesOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``attach_pet_files`` operation with its status code, headers and body."""
+        ...
+
+    async def create_adoption(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> Adoption:
+        """The ``create_adoption`` operation."""
+        ...
+
+    async def create_adoption_with_http_info(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> "ApiResult[Adoption]":
+        """The ``create_adoption`` operation with its status code, headers and body."""
         ...
 
     async def delete_pet(
@@ -1228,6 +1246,71 @@ class PetApi(BaseApi):
             operation_name="attach_pet_files",
             operation_id="attachPetFiles",
             url_template="/pet/{petId}/attachments",
+            request_options=options,
+        )
+
+    async def create_adoption(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> Adoption:
+        """Create an adoption request
+        :param adoption:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: Adoption
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.create_adoption_with_http_info(
+            adoption,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for create_adoption but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def create_adoption_with_http_info(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> "ApiResult[Adoption]":
+        """Create an adoption request (with HTTP info)
+        :param adoption:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if adoption is None:
+            raise ValueError(
+                "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
+            )
+
+        path = "/adoptions"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = adoption
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "Adoption",
+            self._scheme_authenticator("adoptionAuth"),
+            operation_name="create_adoption",
+            operation_id="createAdoption",
+            url_template="/adoptions",
             request_options=options,
         )
 

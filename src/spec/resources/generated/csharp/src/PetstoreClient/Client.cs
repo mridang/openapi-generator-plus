@@ -38,6 +38,12 @@ public sealed class Client : IClient
 {
     private readonly DefaultApiClient _apiClient;
 
+    /// <summary>API operations for the AdoptionsApi group.</summary>
+    public AdoptionsApi Adoptions { get; }
+
+    /// <inheritdoc/>
+    IAdoptionsApi IClient.Adoptions => Adoptions;
+
     /// <summary>API operations for the PetApi group.</summary>
     public PetApi Pet { get; }
 
@@ -109,6 +115,8 @@ public sealed class Client : IClient
     /// <param name="userAuth">Credential for the <c>userAuth</c> security scheme, or null for none.</param>
     /// <param name="browserAuth">Credential for the <c>browserAuth</c> security scheme, or null for none.</param>
     /// <param name="deviceAuth">Credential for the <c>deviceAuth</c> security scheme, or null for none.</param>
+    /// <param name="adoptionAuth">Credential for the <c>adoptionAuth</c> security scheme, or null for none.</param>
+    /// <param name="adoptionClientAuth">Credential for the <c>adoptionClientAuth</c> security scheme, or null for none.</param>
     /// <param name="ssoAuth">Credential for the <c>ssoAuth</c> security scheme, or null for none.</param>
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
@@ -129,6 +137,9 @@ public sealed class Client : IClient
         PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator? userAuth = null,
         PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator? browserAuth = null,
         PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null,
+        PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator? adoptionAuth = null,
+        PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator? adoptionClientAuth =
+            null,
         PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null,
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null
@@ -152,6 +163,8 @@ public sealed class Client : IClient
                 ("userAuth", userAuth),
                 ("browserAuth", browserAuth),
                 ("deviceAuth", deviceAuth),
+                ("adoptionAuth", adoptionAuth),
+                ("adoptionClientAuth", adoptionClientAuth),
                 ("ssoAuth", ssoAuth)
             ),
             transportOptions,
@@ -184,6 +197,7 @@ public sealed class Client : IClient
         }
 
         Configuration config = Configuration.Builder().BaseUrl(host).CallHook(callHook).Build();
+        Adoptions = new AdoptionsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Pet = new PetApi(_apiClient, config, authenticator, schemeAuthenticators);
         Problems = new ProblemsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Store = new StoreApi(_apiClient, config, authenticator, schemeAuthenticators);

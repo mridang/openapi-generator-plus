@@ -7,6 +7,7 @@
 
 package com.example.petstore
 
+import com.example.petstore.api.AdoptionsApiInterface
 import com.example.petstore.api.PetApiInterface
 import com.example.petstore.api.ProblemsApiInterface
 import com.example.petstore.api.StoreApiInterface
@@ -18,6 +19,9 @@ import com.example.petstore.api.StoreApiInterface
  * connection, and closing it does nothing.
  */
 interface ClientInterface : AutoCloseable {
+    /** API operations for the AdoptionsApi group. */
+    val adoptions: AdoptionsApiInterface
+
     /** API operations for the PetApi group. */
     val pet: PetApiInterface
 
