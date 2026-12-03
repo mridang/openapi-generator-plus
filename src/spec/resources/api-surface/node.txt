@@ -36,6 +36,17 @@ Adoption.static readonly __uuidFields: ReadonlySet<string>
 Adoption.with(patch: Partial<Adoption>): Adoption
 AdoptionAuthAuthorizationCodeAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
 AdoptionClientAuthClientCredentialsAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string)
+AdoptionOutcome.__validate(): void
+AdoptionOutcome.constructor(data?: Partial<AdoptionOutcome>)
+AdoptionOutcome.equals(other: unknown): boolean
+AdoptionOutcome.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AdoptionOutcome.readonly result: AdoptionResult
+AdoptionOutcome.static readonly __decimalFields: ReadonlySet<string>
+AdoptionOutcome.static readonly __propertyNames: ReadonlySet<string>
+AdoptionOutcome.static readonly __requiredNullableFields: ReadonlySet<string>
+AdoptionOutcome.static readonly __stringDecimalFields: ReadonlySet<string>
+AdoptionOutcome.static readonly __uuidFields: ReadonlySet<string>
+AdoptionOutcome.with(patch: Partial<AdoptionOutcome>): AdoptionOutcome
 AdoptionResult.asApprovedAdoption(): ApprovedAdoption | null
 AdoptionResult.asRejectedAdoption(): RejectedAdoption | null
 AdoptionResult.constructor(instance: AdoptionResultType)
@@ -580,6 +591,8 @@ GetNativeValuesOptions.readonly address4?: string | undefined
 GetNativeValuesOptions.readonly amount?: Decimal | undefined [uses decimal.js:Decimal]
 GetNativeValuesOptions.readonly delay?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration]
 GetNativeValuesOptions.readonly xAddress6?: string | undefined
+GetOrderByTrackingIdOptions.readonly sessionId: UUID
+GetOrderByTrackingIdOptions.readonly since: Date
 GetPetByIdServer.abstract getUrl(): string
 GetPetByIdServerCDNBackedReadEndpointForPetDetails.constructor()
 GetPetByIdServerCDNBackedReadEndpointForPetDetails.getUrl(): string
@@ -1028,6 +1041,8 @@ PetApi.listPetPageNumbersWithHttpInfo(options?: ListPetPageNumbersOptions, reque
 PetApi.listPetsAfter(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<PetAfterPage>
 PetApi.listPetsAfterPages(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApi.listPetsAfterWithHttpInfo(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetAfterPage>>
+PetApi.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<void>
+PetApi.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 PetApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 PetApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -1124,6 +1139,8 @@ PetApiInterface.listPetPageNumbersWithHttpInfo(options?: ListPetPageNumbersOptio
 PetApiInterface.listPetsAfter(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<PetAfterPage>
 PetApiInterface.listPetsAfterPages(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApiInterface.listPetsAfterWithHttpInfo(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetAfterPage>>
+PetApiInterface.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetAvatar(petId: number, body: BodySource, requestContentType?: "image/jpeg" | "image/png" | "application/json", requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarThumbnail(petId: number, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarThumbnailWithHttpInfo(petId: number, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<ApiResult<void>>
@@ -1349,6 +1366,29 @@ PhotoMetadataLocation.static readonly __requiredNullableFields: ReadonlySet<stri
 PhotoMetadataLocation.static readonly __stringDecimalFields: ReadonlySet<string>
 PhotoMetadataLocation.static readonly __uuidFields: ReadonlySet<string>
 PhotoMetadataLocation.with(patch: Partial<PhotoMetadataLocation>): PhotoMetadataLocation
+PkceAuthAuthorizationCodeAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
+PostNoteRequest.__validate(): void
+PostNoteRequest.constructor(data?: Partial<PostNoteRequest>)
+PostNoteRequest.equals(other: unknown): boolean
+PostNoteRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PostNoteRequest.readonly text: string
+PostNoteRequest.static readonly __decimalFields: ReadonlySet<string>
+PostNoteRequest.static readonly __propertyNames: ReadonlySet<string>
+PostNoteRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+PostNoteRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+PostNoteRequest.static readonly __uuidFields: ReadonlySet<string>
+PostNoteRequest.with(patch: Partial<PostNoteRequest>): PostNoteRequest
+PriceBounds.__validate(): void
+PriceBounds.constructor(data?: Partial<PriceBounds>)
+PriceBounds.equals(other: unknown): boolean
+PriceBounds.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PriceBounds.readonly amount: Decimal [uses decimal.js:Decimal]
+PriceBounds.static readonly __decimalFields: ReadonlySet<string>
+PriceBounds.static readonly __propertyNames: ReadonlySet<string>
+PriceBounds.static readonly __requiredNullableFields: ReadonlySet<string>
+PriceBounds.static readonly __stringDecimalFields: ReadonlySet<string>
+PriceBounds.static readonly __uuidFields: ReadonlySet<string>
+PriceBounds.with(patch: Partial<PriceBounds>): PriceBounds
 ProblemsApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 ProblemsApi.getFallback(fallbackId: string, requestOptions?: RequestOptions): Promise<ModelResult>
 ProblemsApi.getFallbackWithHttpInfo(fallbackId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
@@ -1503,6 +1543,18 @@ ReservationReceipt.static readonly __requiredNullableFields: ReadonlySet<string>
 ReservationReceipt.static readonly __stringDecimalFields: ReadonlySet<string>
 ReservationReceipt.static readonly __uuidFields: ReadonlySet<string>
 ReservationReceipt.with(patch: Partial<ReservationReceipt>): ReservationReceipt
+ReservedWordRequired.__validate(): void
+ReservedWordRequired.constructor(data?: Partial<ReservedWordRequired>)
+ReservedWordRequired.equals(other: unknown): boolean
+ReservedWordRequired.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ReservedWordRequired.readonly event: string
+ReservedWordRequired.readonly type: string
+ReservedWordRequired.static readonly __decimalFields: ReadonlySet<string>
+ReservedWordRequired.static readonly __propertyNames: ReadonlySet<string>
+ReservedWordRequired.static readonly __requiredNullableFields: ReadonlySet<string>
+ReservedWordRequired.static readonly __stringDecimalFields: ReadonlySet<string>
+ReservedWordRequired.static readonly __uuidFields: ReadonlySet<string>
+ReservedWordRequired.with(patch: Partial<ReservedWordRequired>): ReservedWordRequired
 ResponseTooLargeError.constructor(limit: number, statusCode: number, responseHeaders?: Record<string, string> | null, options?: ApiErrorOptions)
 ResponseTooLargeError.get isRetryable: boolean
 ResponseTooLargeError.readonly limit: number
@@ -1733,8 +1785,8 @@ StoreApi.getNativeValues(options?: GetNativeValuesOptions, requestOptions?: Requ
 StoreApi.getNativeValuesWithHttpInfo(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<ApiResult<NativeValues>>
 StoreApi.getOrderById(orderId: number, requestOptions?: RequestOptions): Promise<Order>
 StoreApi.getOrderByIdWithHttpInfo(orderId: number, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
-StoreApi.getOrderByTrackingId(trackingId: UUID, requestOptions?: RequestOptions): Promise<Order>
-StoreApi.getOrderByTrackingIdWithHttpInfo(trackingId: UUID, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApi.getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<Order>
+StoreApi.getOrderByTrackingIdWithHttpInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
 StoreApi.getStockItem(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<StockItem>
 StoreApi.getStockItemWithHttpInfo(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<ApiResult<StockItem>>
 StoreApi.getSwatch(requestOptions?: RequestOptions): Promise<Swatch>
@@ -1805,8 +1857,8 @@ StoreApiInterface.getNativeValues(options?: GetNativeValuesOptions, requestOptio
 StoreApiInterface.getNativeValuesWithHttpInfo(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<ApiResult<NativeValues>>
 StoreApiInterface.getOrderById(orderId: number, requestOptions?: RequestOptions): Promise<Order>
 StoreApiInterface.getOrderByIdWithHttpInfo(orderId: number, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
-StoreApiInterface.getOrderByTrackingId(trackingId: UUID, requestOptions?: RequestOptions): Promise<Order>
-StoreApiInterface.getOrderByTrackingIdWithHttpInfo(trackingId: UUID, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApiInterface.getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<Order>
+StoreApiInterface.getOrderByTrackingIdWithHttpInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
 StoreApiInterface.getStockItem(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<StockItem>
 StoreApiInterface.getStockItemWithHttpInfo(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<ApiResult<StockItem>>
 StoreApiInterface.getSwatch(requestOptions?: RequestOptions): Promise<Swatch>
@@ -2049,6 +2101,7 @@ class AdminBasicAuthenticator extends BasicAuthenticator
 class Adoption
 class AdoptionAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class AdoptionClientAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
+class AdoptionOutcome
 class AdoptionResult
 class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 class Allowance
@@ -2166,6 +2219,9 @@ class PetWithOwner
 class Photo
 class PhotoMetadata
 class PhotoMetadataLocation
+class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
+class PostNoteRequest
+class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundError extends NotFoundError<ProjectNotFound>
@@ -2180,6 +2236,7 @@ class RequestTimeoutError<T = unknown> extends ClientError<T>
 class RequiredNullable
 class Reservation
 class ReservationReceipt
+class ReservedWordRequired
 class ResponseTooLargeError extends ApiError
 class Roster
 class Sensors
@@ -2278,6 +2335,7 @@ interface FindPetsByStatusOptions
 interface GetAdoptionOptions
 interface GetBySwatchOptions
 interface GetNativeValuesOptions
+interface GetOrderByTrackingIdOptions
 interface GetPetByNameOptions
 interface GetPetByNoteOptions
 interface GetPetSummaryOptions

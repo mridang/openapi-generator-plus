@@ -213,8 +213,10 @@ Petstore::Client::Api::Options::GetOrderByIdOptions.new(timeout: ?, headers: ?, 
 Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#headers()
 Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#max_retries()
 Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#raw_query()
+Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#session_id()
+Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#since()
 Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#timeout()
-Petstore::Client::Api::Options::GetOrderByTrackingIdOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetOrderByTrackingIdOptions]
+Petstore::Client::Api::Options::GetOrderByTrackingIdOptions.new(session_id:, since:, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetOrderByTrackingIdOptions]
 Petstore::Client::Api::Options::GetPetAvatarOptions#headers()
 Petstore::Client::Api::Options::GetPetAvatarOptions#max_retries()
 Petstore::Client::Api::Options::GetPetAvatarOptions#raw_query()
@@ -434,6 +436,11 @@ Petstore::Client::Api::Options::PlaceOrderOptions#max_retries()
 Petstore::Client::Api::Options::PlaceOrderOptions#raw_query()
 Petstore::Client::Api::Options::PlaceOrderOptions#timeout()
 Petstore::Client::Api::Options::PlaceOrderOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PlaceOrderOptions]
+Petstore::Client::Api::Options::PostNoteOptions#headers()
+Petstore::Client::Api::Options::PostNoteOptions#max_retries()
+Petstore::Client::Api::Options::PostNoteOptions#raw_query()
+Petstore::Client::Api::Options::PostNoteOptions#timeout()
+Petstore::Client::Api::Options::PostNoteOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PostNoteOptions]
 Petstore::Client::Api::Options::ReserveStockOptions#headers()
 Petstore::Client::Api::Options::ReserveStockOptions#max_retries()
 Petstore::Client::Api::Options::ReserveStockOptions#raw_query()
@@ -603,6 +610,8 @@ Petstore::Client::Api::PetApi#list_pet_page_numbers_with_http_info(options = ?) 
 Petstore::Client::Api::PetApi#list_pets_after(options = ?) [doc param options: ListPetsAfterOptions; raise: ApiError; return: PetAfterPage]
 Petstore::Client::Api::PetApi#list_pets_after_pages(options = ?) [doc param options: ListPetsAfterOptions; return: Paginator]
 Petstore::Client::Api::PetApi#list_pets_after_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::PetApi#post_note(post_note_request, options = ?, request_content_type: ?) [doc param post_note_request: PostNoteRequest; param options: PostNoteOptions; param request_content_type: String, nil; raise: ApiError; return: nil]
+Petstore::Client::Api::PetApi#post_note_with_http_info(post_note_request, options = ?, request_content_type: ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::PetApi#set_pet_avatar(pet_id, body, options = ?, request_content_type: ?) [doc param pet_id: Integer; param body: BodySource; param options: SetPetAvatarOptions; param request_content_type: String, nil; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
 Petstore::Client::Api::PetApi#set_pet_avatar_thumbnail(pet_id, set_pet_avatar_thumbnail_request, options = ?) [doc param pet_id: Integer; param set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest; param options: SetPetAvatarThumbnailOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
 Petstore::Client::Api::PetApi#set_pet_avatar_thumbnail_with_http_info(pet_id, set_pet_avatar_thumbnail_request, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
@@ -659,8 +668,8 @@ Petstore::Client::Api::StoreApi#get_native_values(options = ?) [doc param option
 Petstore::Client::Api::StoreApi#get_native_values_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_order_by_id(order_id, options = ?) [doc param order_id: Integer; param options: GetOrderByIdOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: Order]
 Petstore::Client::Api::StoreApi#get_order_by_id_with_http_info(order_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_order_by_tracking_id(tracking_id, options = ?) [doc param tracking_id: String; param options: GetOrderByTrackingIdOptions; raise: ApiError; return: Order]
-Petstore::Client::Api::StoreApi#get_order_by_tracking_id_with_http_info(tracking_id, options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_order_by_tracking_id(tracking_id, options) [doc param tracking_id: String; param options: GetOrderByTrackingIdOptions; raise: ApiError; return: Order]
+Petstore::Client::Api::StoreApi#get_order_by_tracking_id_with_http_info(tracking_id, options) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_stock_item(options = ?) [doc param options: GetStockItemOptions; raise: ApiError; return: StockItem]
 Petstore::Client::Api::StoreApi#get_stock_item_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::StoreApi#get_swatch(options = ?) [doc param options: GetSwatchOptions; raise: ApiError; return: Swatch]
@@ -1012,6 +1021,15 @@ Petstore::Client::Models::Adoption::StatusEnum::APPROVED = "approved"
 Petstore::Client::Models::Adoption::StatusEnum::PENDING = "pending"
 Petstore::Client::Models::Adoption::StatusEnum::REJECTED = "rejected"
 Petstore::Client::Models::Adoption::StatusEnum::VALUES = ["pending", "approved", "rejected"]
+Petstore::Client::Models::AdoptionOutcome#attribute result: AdoptionResult
+Petstore::Client::Models::AdoptionOutcome#inspect() [doc return: String]
+Petstore::Client::Models::AdoptionOutcome#to_s()
+Petstore::Client::Models::AdoptionOutcome#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AdoptionOutcome]
+Petstore::Client::Models::AdoptionOutcome::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AdoptionOutcome::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AdoptionOutcome::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AdoptionOutcome::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AdoptionOutcome::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::AdoptionResult.approved_adoption_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::AdoptionResult.as_approved_adoption(value) [doc param value: Object; return: ApprovedAdoption, nil]
 Petstore::Client::Models::AdoptionResult.as_rejected_adoption(value) [doc param value: Object; return: RejectedAdoption, nil]
@@ -1705,6 +1723,24 @@ Petstore::Client::Models::PhotoMetadataLocation::JSON_KEY_MAP = Hash
 Petstore::Client::Models::PhotoMetadataLocation::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::PhotoMetadataLocation::OPENAPI_TYPES = Hash
 Petstore::Client::Models::PhotoMetadataLocation::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::PostNoteRequest#attribute text: String
+Petstore::Client::Models::PostNoteRequest#inspect() [doc return: String]
+Petstore::Client::Models::PostNoteRequest#to_s()
+Petstore::Client::Models::PostNoteRequest#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PostNoteRequest]
+Petstore::Client::Models::PostNoteRequest::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PostNoteRequest::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PostNoteRequest::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PostNoteRequest::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PostNoteRequest::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::PriceBounds#attribute amount: BigDecimal
+Petstore::Client::Models::PriceBounds#inspect() [doc return: String]
+Petstore::Client::Models::PriceBounds#to_s()
+Petstore::Client::Models::PriceBounds#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PriceBounds]
+Petstore::Client::Models::PriceBounds::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PriceBounds::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PriceBounds::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PriceBounds::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PriceBounds::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Priority.all_vars()
 Petstore::Client::Models::Priority.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Priority::NUMBER_1 = 1
@@ -1828,6 +1864,16 @@ Petstore::Client::Models::ReserveStockResponse.openapi_one_of()
 Petstore::Client::Models::ReserveStockResponse.reservation_receipt_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::ReserveStockResponse.reservation_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::ReserveStockResponse.serialize_oneof(value)
+Petstore::Client::Models::ReservedWordRequired#attribute event: String
+Petstore::Client::Models::ReservedWordRequired#attribute type: String
+Petstore::Client::Models::ReservedWordRequired#inspect() [doc return: String]
+Petstore::Client::Models::ReservedWordRequired#to_s()
+Petstore::Client::Models::ReservedWordRequired#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ReservedWordRequired]
+Petstore::Client::Models::ReservedWordRequired::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ReservedWordRequired::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ReservedWordRequired::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ReservedWordRequired::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ReservedWordRequired::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Result#attribute ok?: Boolean
 Petstore::Client::Models::Result#inspect() [doc return: String]
 Petstore::Client::Models::Result#to_s()
@@ -2113,7 +2159,7 @@ Petstore::Client::Petstore#close() [doc return: void]
 Petstore::Client::Petstore#pet() [doc return: ::Petstore::Client::Api::PetApi]
 Petstore::Client::Petstore#problems() [doc return: ::Petstore::Client::Api::ProblemsApi]
 Petstore::Client::Petstore#store() [doc return: ::Petstore::Client::Api::StoreApi]
-Petstore::Client::Petstore.new(authenticator = ?, transport_options = ?, pet_store_basic: ?, admin_basic: ?, archive_digest: ?, pet_store_bearer: ?, service_token: ?, api_key_header: ?, internal_api_key: ?, api_key_query: ?, session_cookie: ?, api_key: ?, machine_auth: ?, legacy_auth: ?, user_auth: ?, browser_auth: ?, device_auth: ?, adoption_auth: ?, adoption_client_auth: ?, sso_auth: ?, call_hook: ?, clock: ?) [doc param authenticator: Auth::Authenticator, nil; param transport_options: TransportOptions, nil; param pet_store_basic: Auth::Authenticator, nil; param admin_basic: Auth::Authenticator, nil; param archive_digest: Auth::Authenticator, nil; param pet_store_bearer: Auth::Authenticator, nil; param service_token: Auth::Authenticator, nil; param api_key_header: Auth::Authenticator, nil; param internal_api_key: Auth::Authenticator, nil; param api_key_query: Auth::Authenticator, nil; param session_cookie: Auth::Authenticator, nil; param api_key: Auth::Authenticator, nil; param machine_auth: Auth::Authenticator, nil; param legacy_auth: Auth::Authenticator, nil; param user_auth: Auth::Authenticator, nil; param browser_auth: Auth::Authenticator, nil; param device_auth: Auth::Authenticator, nil; param adoption_auth: Auth::Authenticator, nil; param adoption_client_auth: Auth::Authenticator, nil; param sso_auth: Auth::Authenticator, nil; param call_hook: #start, nil; param clock: #now, #monotonic, #sleep, nil; raise: ArgumentError; return: Petstore]
+Petstore::Client::Petstore.new(authenticator = ?, transport_options = ?, pet_store_basic: ?, admin_basic: ?, archive_digest: ?, pet_store_bearer: ?, service_token: ?, api_key_header: ?, internal_api_key: ?, api_key_query: ?, session_cookie: ?, api_key: ?, machine_auth: ?, legacy_auth: ?, user_auth: ?, browser_auth: ?, device_auth: ?, adoption_auth: ?, pkce_auth: ?, adoption_client_auth: ?, sso_auth: ?, call_hook: ?, clock: ?) [doc param authenticator: Auth::Authenticator, nil; param transport_options: TransportOptions, nil; param pet_store_basic: Auth::Authenticator, nil; param admin_basic: Auth::Authenticator, nil; param archive_digest: Auth::Authenticator, nil; param pet_store_bearer: Auth::Authenticator, nil; param service_token: Auth::Authenticator, nil; param api_key_header: Auth::Authenticator, nil; param internal_api_key: Auth::Authenticator, nil; param api_key_query: Auth::Authenticator, nil; param session_cookie: Auth::Authenticator, nil; param api_key: Auth::Authenticator, nil; param machine_auth: Auth::Authenticator, nil; param legacy_auth: Auth::Authenticator, nil; param user_auth: Auth::Authenticator, nil; param browser_auth: Auth::Authenticator, nil; param device_auth: Auth::Authenticator, nil; param adoption_auth: Auth::Authenticator, nil; param pkce_auth: Auth::Authenticator, nil; param adoption_client_auth: Auth::Authenticator, nil; param sso_auth: Auth::Authenticator, nil; param call_hook: #start, nil; param clock: #now, #monotonic, #sleep, nil; raise: ArgumentError; return: Petstore]
 Petstore::Client::Petstore.with_authenticator(authenticator, transport_options = ?, call_hook: ?, clock: ?) [doc param authenticator: Auth::Authenticator; param transport_options: TransportOptions, nil; param call_hook: #start, nil; return: Petstore]
 Petstore::Client::Petstore.with_token(host, access_token = ?, transport_options = ?, token_provider: ?, call_hook: ?, clock: ?) [doc param host: String; param access_token: String, nil; param transport_options: TransportOptions, nil; param token_provider: #call, nil; param call_hook: #start, nil; return: Petstore]
 Petstore::Client::ServerConfiguration#description() [doc return: String, nil]
@@ -2291,6 +2337,7 @@ class Petstore::Client::Api::Options::OptionsMemoResponseHeaders
 class Petstore::Client::Api::Options::PatchMemoOptions
 class Petstore::Client::Api::Options::PatchMemoResponseHeaders
 class Petstore::Client::Api::Options::PlaceOrderOptions
+class Petstore::Client::Api::Options::PostNoteOptions
 class Petstore::Client::Api::Options::ReserveStockOptions
 class Petstore::Client::Api::Options::SearchStoreOptions
 class Petstore::Client::Api::Options::SetPetAvatarOptions
@@ -2380,6 +2427,7 @@ class Petstore::Client::Models::Account < Dry::Struct
 class Petstore::Client::Models::Adoption < Dry::Struct
 class Petstore::Client::Models::Adoption::ClassEnum
 class Petstore::Client::Models::Adoption::StatusEnum
+class Petstore::Client::Models::AdoptionOutcome < Dry::Struct
 class Petstore::Client::Models::Allowance < Dry::Struct
 class Petstore::Client::Models::AllowanceTier < Dry::Struct
 class Petstore::Client::Models::ApiResponse < Dry::Struct
@@ -2438,6 +2486,8 @@ class Petstore::Client::Models::PetWithOwner::StatusEnum
 class Petstore::Client::Models::Photo < Dry::Struct
 class Petstore::Client::Models::PhotoMetadata < Dry::Struct
 class Petstore::Client::Models::PhotoMetadataLocation < Dry::Struct
+class Petstore::Client::Models::PostNoteRequest < Dry::Struct
+class Petstore::Client::Models::PriceBounds < Dry::Struct
 class Petstore::Client::Models::Priority
 class Petstore::Client::Models::ProjectNotFound < Dry::Struct
 class Petstore::Client::Models::Rank
@@ -2450,6 +2500,7 @@ class Petstore::Client::Models::RejectedRequest < Dry::Struct
 class Petstore::Client::Models::RequiredNullable < Dry::Struct
 class Petstore::Client::Models::Reservation < Dry::Struct
 class Petstore::Client::Models::ReservationReceipt < Dry::Struct
+class Petstore::Client::Models::ReservedWordRequired < Dry::Struct
 class Petstore::Client::Models::Result < Dry::Struct
 class Petstore::Client::Models::Roster < Dry::Struct
 class Petstore::Client::Models::Sensors < Dry::Struct

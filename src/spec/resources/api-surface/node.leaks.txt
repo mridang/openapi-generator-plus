@@ -30,3 +30,4 @@ StoreApiInterface.listNativeAmounts(requestOptions?: RequestOptions): Promise<Ar
 StoreApiInterface.listNativeAmountsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Decimal>>> [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 Defaults.readonly amounts?: Decimal[] | undefined [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
 Adoption.readonly feeUsd?: Decimal | undefined [uses decimal.js:Decimal] | a bare type: number is decimal.js's Decimal (D83, D135), which the barrel re-exports so callers need no direct dependency
+PriceBounds.readonly amount: Decimal [uses decimal.js:Decimal] | format: decimal maps to decimal.js's Decimal, which the barrel re-exports so callers need no direct dependency
