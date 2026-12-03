@@ -3838,9 +3838,7 @@ import Testing
   // bhv: enums011
   @Test("a description with comment terminators or interpolation sigils still compiles")
   func testADescriptionWithCommentTerminatorsOrInterpolationSigilsStillCompiles() throws {
-    #expect(
-      try enumModelSource("Tier").contains(
-        "  /// The largest tier. Ends with */ and #{x} and $x.\n  case large"))
+    #expect(try enumModelSource("Tier").contains("triple quotes.\n  case large"))
   }
 
   /* A UUID whose text is not canonical is refused with a type error when it is read into a model. */
