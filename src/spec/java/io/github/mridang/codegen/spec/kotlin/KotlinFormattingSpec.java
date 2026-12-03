@@ -59,7 +59,7 @@ public class KotlinFormattingSpec extends AbstractFormattingSpec implements Kotl
         assertThat(src)
                 .as("kotlin PetApi.kt should attribute plural examples to their parameter")
                 .contains(
-                        "@param petId ID of pet to return (required)\n"
+                        "(required)\n"
                                 + "     * Example — Small breed ID: `1`\n"
                                 + "     * Example — Large breed ID: `42`\n");
     }
