@@ -87,9 +87,17 @@ AdoptionClassEnum::enum value economy
 AdoptionClassEnum::final String value
 AdoptionClassEnum::static AdoptionClassEnum fromJson(String value)
 AdoptionClientAuthClientCredentialsAuthenticator::AdoptionClientAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
+AdoptionOutcome::AdoptionOutcome copyWith({AdoptionResult? result})
+AdoptionOutcome::AdoptionOutcome({required AdoptionResult result})
+AdoptionOutcome::AdoptionOutcome.fromJson(Map<String, dynamic> json)
+AdoptionOutcome::Map<String, dynamic> toJson()
+AdoptionOutcome::String toString()
+AdoptionOutcome::bool ==(Object other)
+AdoptionOutcome::final AdoptionResult result
+AdoptionOutcome::int get hashCode
 AdoptionResult::AdoptionResult(Object? actualInstance)
 AdoptionResult::AdoptionResult.approvedAdoption(ApprovedAdoption value)
-AdoptionResult::AdoptionResult.fromJson(Map<String, dynamic> json)
+AdoptionResult::AdoptionResult.fromJson(Object? json)
 AdoptionResult::AdoptionResult.rejectedAdoption(RejectedAdoption value)
 AdoptionResult::ApprovedAdoption? get asApprovedAdoption
 AdoptionResult::Object? get actualInstance
@@ -368,7 +376,7 @@ Circle::String toString()
 Circle::bool ==(Object other)
 Circle::final double radius
 Circle::int get hashCode
-Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
+Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? pkceAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::final AdoptionsApi adoptions
 Client::final PetApi pet
@@ -795,10 +803,12 @@ GetOrderByIdOptions::final Map<String, String>? headers
 GetOrderByIdOptions::final String? rawQuery
 GetOrderByIdOptions::final int? maxRetries
 GetOrderByIdOptions::final int? timeout
-GetOrderByTrackingIdOptions::GetOrderByTrackingIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetOrderByTrackingIdOptions::GetOrderByTrackingIdOptions({required UuidValue sessionId, required DateTime since, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetOrderByTrackingIdOptions::final CancellationToken? cancellationToken
+GetOrderByTrackingIdOptions::final DateTime since
 GetOrderByTrackingIdOptions::final Map<String, String>? headers
 GetOrderByTrackingIdOptions::final String? rawQuery
+GetOrderByTrackingIdOptions::final UuidValue sessionId
 GetOrderByTrackingIdOptions::final int? maxRetries
 GetOrderByTrackingIdOptions::final int? timeout
 GetPetAvatarOptions::GetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
@@ -1160,7 +1170,7 @@ NotImplementedException::NotImplementedException({String message = '', String? r
 OAuth2AuthorizationCodeAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2AuthorizationCodeAuthenticator::Future<void> exchangeCode(String code, {void Function(String?)? idTokenCheck})
 OAuth2AuthorizationCodeAuthenticator::Map<String, String> authHeaders()
-OAuth2AuthorizationCodeAuthenticator::OAuth2AuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String authorizationUrl, required String tokenUrl, String? redirectUri, String? redirectUriVariable, List<String> scopes = const [], String refreshUrl = '', Map<String, String>? environment})
+OAuth2AuthorizationCodeAuthenticator::OAuth2AuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String authorizationUrl, required String tokenUrl, String? redirectUri, String? redirectUriVariable, List<String> scopes = const [], String? refreshUrl, Map<String, String>? environment})
 OAuth2AuthorizationCodeAuthenticator::String buildAuthorizationUrl([String state = ''])
 OAuth2AuthorizationCodeAuthenticator::String host()
 OAuth2AuthorizationCodeAuthenticator::String toString()
@@ -1297,7 +1307,7 @@ Parcel::Object? get actualInstance
 Parcel::Object? toJson()
 Parcel::Packet? get asPacket
 Parcel::Parcel(Object? actualInstance)
-Parcel::Parcel.fromJson(Map<String, dynamic> json)
+Parcel::Parcel.fromJson(Object? json)
 Parcel::Parcel.letter(Letter value)
 Parcel::Parcel.packet(Packet value)
 Parcel::String toString()
@@ -1390,6 +1400,7 @@ PetApi::Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(int petId, P
 PetApi::Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApi::Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options)
 PetApi::Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options)
+PetApi::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
 PetApi::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
 PetApi::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
@@ -1423,6 +1434,7 @@ PetApi::Future<PetTreatment> addPetTreatment(int petId, PetTreatment petTreatmen
 PetApi::Future<String> getPetSummary(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApi::Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options)
 PetApi::Future<void> deletePet(int petId, DeletePetOptions? options)
+PetApi::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
 PetApi::Future<void> setPetAvatar(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
 PetApi::Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApi::Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options)
@@ -1475,6 +1487,7 @@ PetApiInterface::Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(int
 PetApiInterface::Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApiInterface::Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options)
 PetApiInterface::Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options)
+PetApiInterface::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
 PetApiInterface::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
 PetApiInterface::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
@@ -1508,6 +1521,7 @@ PetApiInterface::Future<PetTreatment> addPetTreatment(int petId, PetTreatment pe
 PetApiInterface::Future<String> getPetSummary(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApiInterface::Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options)
 PetApiInterface::Future<void> deletePet(int petId, DeletePetOptions? options)
+PetApiInterface::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
 PetApiInterface::Future<void> setPetAvatar(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
 PetApiInterface::Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApiInterface::Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options)
@@ -1560,7 +1574,7 @@ PetFood::Object? get actualInstance
 PetFood::Object? toJson()
 PetFood::PetFood(Object? actualInstance)
 PetFood::PetFood.dryFood(DryFood value)
-PetFood::PetFood.fromJson(Map<String, dynamic> json)
+PetFood::PetFood.fromJson(Object? json)
 PetFood::PetFood.wetFood(WetFood value)
 PetFood::String toString()
 PetFood::WetFood? get asWetFood
@@ -1640,7 +1654,7 @@ PetTreatment::List<Object?> get matchedInstances
 PetTreatment::Medication? get asMedication
 PetTreatment::Object? get actualInstance
 PetTreatment::Object? toJson()
-PetTreatment::PetTreatment.fromJson(Map<String, dynamic> json)
+PetTreatment::PetTreatment.fromJson(Object? json)
 PetTreatment::PetTreatment.medication(Medication value)
 PetTreatment::PetTreatment.ofValues(List<Object?> values)
 PetTreatment::PetTreatment.surgery(Surgery value)
@@ -1711,12 +1725,35 @@ PhotoMetadataLocation::bool ==(Object other)
 PhotoMetadataLocation::final double? lat
 PhotoMetadataLocation::final double? lng
 PhotoMetadataLocation::int get hashCode
+PkceAuthAuthorizationCodeAuthenticator::PkceAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
 PlaceOrderOptions::PlaceOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 PlaceOrderOptions::final CancellationToken? cancellationToken
 PlaceOrderOptions::final Map<String, String>? headers
 PlaceOrderOptions::final String? rawQuery
 PlaceOrderOptions::final int? maxRetries
 PlaceOrderOptions::final int? timeout
+PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PostNoteOptions::final CancellationToken? cancellationToken
+PostNoteOptions::final Map<String, String>? headers
+PostNoteOptions::final String? rawQuery
+PostNoteOptions::final int? maxRetries
+PostNoteOptions::final int? timeout
+PostNoteRequest::Map<String, dynamic> toJson()
+PostNoteRequest::PostNoteRequest copyWith({String? text})
+PostNoteRequest::PostNoteRequest({required String text})
+PostNoteRequest::PostNoteRequest.fromJson(Map<String, dynamic> json)
+PostNoteRequest::String toString()
+PostNoteRequest::bool ==(Object other)
+PostNoteRequest::final String text
+PostNoteRequest::int get hashCode
+PriceBounds::Map<String, dynamic> toJson()
+PriceBounds::PriceBounds copyWith({Decimal? amount}) [uses decimal:Decimal]
+PriceBounds::PriceBounds({required Decimal amount}) [uses decimal:Decimal]
+PriceBounds::PriceBounds.fromJson(Map<String, dynamic> json)
+PriceBounds::String toString()
+PriceBounds::bool ==(Object other)
+PriceBounds::final Decimal amount [uses decimal:Decimal]
+PriceBounds::int get hashCode
 Priority::Priority(int value)
 Priority::String toString()
 Priority::enum value number1
@@ -1875,7 +1912,7 @@ ReserveStockResponse::Object? toJson()
 ReserveStockResponse::Reservation? get asReservation
 ReserveStockResponse::ReservationReceipt? get asReservationReceipt
 ReserveStockResponse::ReserveStockResponse(Object? actualInstance)
-ReserveStockResponse::ReserveStockResponse.fromJson(Map<String, dynamic> json)
+ReserveStockResponse::ReserveStockResponse.fromJson(Object? json)
 ReserveStockResponse::ReserveStockResponse.reservation(Reservation value)
 ReserveStockResponse::ReserveStockResponse.reservationReceipt(ReservationReceipt value)
 ReserveStockResponse::String toString()
@@ -1883,6 +1920,15 @@ ReserveStockResponse::bool ==(Object other)
 ReserveStockResponse::bool get isReservation
 ReserveStockResponse::bool get isReservationReceipt
 ReserveStockResponse::int get hashCode
+ReservedWordRequired::Map<String, dynamic> toJson()
+ReservedWordRequired::ReservedWordRequired copyWith({String? type, String? event})
+ReservedWordRequired::ReservedWordRequired({required String type, required String event})
+ReservedWordRequired::ReservedWordRequired.fromJson(Map<String, dynamic> json)
+ReservedWordRequired::String toString()
+ReservedWordRequired::bool ==(Object other)
+ReservedWordRequired::final String event
+ReservedWordRequired::final String type
+ReservedWordRequired::int get hashCode
 ResponseHeaders::Iterable<String> get names
 ResponseHeaders::List<String> values(String name)
 ResponseHeaders::ResponseHeaders(Map<String, List<String>> lines)
@@ -2112,7 +2158,7 @@ StoreApi::Future<ApiResult<Memo>> getMemoWithHttpInfo(String memoId, GetMemoServ
 StoreApi::Future<ApiResult<Memo>> patchMemoWithHttpInfo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApi::Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(GetNativeValuesOptions? options)
 StoreApi::Future<ApiResult<Order>> getOrderByIdWithHttpInfo(int orderId, GetOrderByIdOptions? options)
-StoreApi::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(UuidValue trackingId, GetOrderByTrackingIdOptions? options)
+StoreApi::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApi::Future<ApiResult<Order>> placeOrderWithHttpInfo(Order? order, PlaceOrderOptions? options)
 StoreApi::Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(ReserveStockOptions? options)
 StoreApi::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStockItemOptions? options)
@@ -2140,7 +2186,7 @@ StoreApi::Future<Memo> getMemo(String memoId, GetMemoServer? server, GetMemoOpti
 StoreApi::Future<Memo> patchMemo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApi::Future<NativeValues> getNativeValues(GetNativeValuesOptions? options)
 StoreApi::Future<Order> getOrderById(int orderId, GetOrderByIdOptions? options)
-StoreApi::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions? options)
+StoreApi::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApi::Future<Order> placeOrder(Order? order, PlaceOrderOptions? options)
 StoreApi::Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options)
 StoreApi::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
@@ -2173,7 +2219,7 @@ StoreApiInterface::Future<ApiResult<Memo>> getMemoWithHttpInfo(String memoId, Ge
 StoreApiInterface::Future<ApiResult<Memo>> patchMemoWithHttpInfo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApiInterface::Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(GetNativeValuesOptions? options)
 StoreApiInterface::Future<ApiResult<Order>> getOrderByIdWithHttpInfo(int orderId, GetOrderByIdOptions? options)
-StoreApiInterface::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(UuidValue trackingId, GetOrderByTrackingIdOptions? options)
+StoreApiInterface::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApiInterface::Future<ApiResult<Order>> placeOrderWithHttpInfo(Order? order, PlaceOrderOptions? options)
 StoreApiInterface::Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(ReserveStockOptions? options)
 StoreApiInterface::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStockItemOptions? options)
@@ -2201,7 +2247,7 @@ StoreApiInterface::Future<Memo> getMemo(String memoId, GetMemoServer? server, Ge
 StoreApiInterface::Future<Memo> patchMemo(String memoId, Memo memo, PatchMemoOptions? options)
 StoreApiInterface::Future<NativeValues> getNativeValues(GetNativeValuesOptions? options)
 StoreApiInterface::Future<Order> getOrderById(int orderId, GetOrderByIdOptions? options)
-StoreApiInterface::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions? options)
+StoreApiInterface::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApiInterface::Future<Order> placeOrder(Order? order, PlaceOrderOptions? options)
 StoreApiInterface::Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options)
 StoreApiInterface::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
@@ -2363,7 +2409,7 @@ TreatmentRecord::Object? toJson()
 TreatmentRecord::String toString()
 TreatmentRecord::Surgery? get asSurgery
 TreatmentRecord::T? valueOf<T>()
-TreatmentRecord::TreatmentRecord.fromJson(Map<String, dynamic> json)
+TreatmentRecord::TreatmentRecord.fromJson(Object? json)
 TreatmentRecord::TreatmentRecord.medication(Medication value)
 TreatmentRecord::TreatmentRecord.ofValues(List<Object?> values)
 TreatmentRecord::TreatmentRecord.surgery(Surgery value)
@@ -2524,6 +2570,7 @@ class AdminBasicAuthenticator extends BasicAuthenticator
 class Adoption
 class AdoptionAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class AdoptionClientAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
+class AdoptionOutcome
 class AdoptionResult
 class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 class Allowance
@@ -2700,7 +2747,11 @@ class PetWithOwner
 class Photo
 class PhotoMetadata
 class PhotoMetadataLocation
+class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class PlaceOrderOptions
+class PostNoteOptions
+class PostNoteRequest
+class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundException extends NotFoundException
@@ -2717,6 +2768,7 @@ class Reservation
 class ReservationReceipt
 class ReserveStockOptions
 class ReserveStockResponse
+class ReservedWordRequired
 class ResponseTooLargeException extends ApiException
 class Result
 class Roster
