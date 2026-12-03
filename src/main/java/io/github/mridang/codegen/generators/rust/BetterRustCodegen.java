@@ -2145,6 +2145,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         putFirstStreamOperation(objs, "hasPagesMethod", "paged");
         putFirstStreamOperation(objs, "streamsSse", "sseStream");
         putFirstStreamOperation(objs, "streamsJsonLines", "jsonLinesStream");
+        putGroupOperations(objs, "PetApi", "petGroup");
         objs.put(
                 "hasEventStreamOperation",
                 Boolean.TRUE.equals(objs.get("hasSseStreamOperation"))
