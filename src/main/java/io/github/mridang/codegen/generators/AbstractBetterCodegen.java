@@ -7764,6 +7764,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && additionalProperties.get("appDescription") == null) {
             additionalProperties.put("appDescription", htmlUnescape(summary));
         }
+        final String description = info == null ? null : nonBlank(info.getDescription());
+        final String prose = description != null ? description : summary;
+        putOrRemove("appDescriptionProse", prose == null ? null : htmlUnescape(prose));
         putOrRemove("infoContactName", contactName == null ? null : htmlUnescape(contactName));
         putOrRemove("infoContactEmail", contactEmail);
         putOrRemove("infoContactUrl", contactUrl);

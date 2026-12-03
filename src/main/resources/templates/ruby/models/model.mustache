@@ -33,7 +33,7 @@ module {{moduleName}}
     # {{#description}}{{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
     class {{classname}}{{#allowableValues}}{{#enumVars}}
 {{#enumDescription}}
-      # {{#lambda.docCommentLine}}{{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}{{/lambda.docCommentLine}}
+      # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
 {{/enumDescription}}
       {{{name}}} = {{{value}}}{{/enumVars}}
 
@@ -502,7 +502,7 @@ module {{moduleName}}
       # Allowed values of the {{name}} property.
       class {{enumName}}{{#enumVars}}
 {{#enumDescription}}
-        # {{#lambda.docCommentLine}}{{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}{{/lambda.docCommentLine}}
+        # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
 {{/enumDescription}}
         {{{name}}} = {{{value}}}{{/enumVars}}
 

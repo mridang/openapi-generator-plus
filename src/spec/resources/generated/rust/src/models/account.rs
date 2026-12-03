@@ -1,6 +1,8 @@
 /*
  * Swagger Petstore - OpenAPI 3.0
- * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+ * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+ * # A line that starts with a hash mark, which a comment reads as a marker.
+ * A line that closes *\/ early, and one that holds """ triple quotes.
  *
  * The version of the OpenAPI document: 1.0.0
  *
@@ -8,7 +10,7 @@
  */
 
 /// Account is a model class generated from the OpenAPI schema.
-/// See <https://example.com/docs/account> Account <docs> & "notes" it's here
+/// See <https://example.com/docs/account> Account \<docs\> & "notes" it's here
 #[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Account {
     ///

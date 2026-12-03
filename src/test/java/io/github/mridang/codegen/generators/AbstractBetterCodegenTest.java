@@ -2062,7 +2062,7 @@ class AbstractBetterCodegenTest {
                     "phpdocDescription", "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
                     "javaString", "stringLiteral", "tsString", "dartString", "rustString",
                     "swiftString", "phpSingleQuoted", "elixirString", "goStringLiteral",
-                    "rubyDocComment", "blockComment", "docCommentLine");
+                    "rubyDocComment", "blockComment", "docCommentLine", "docCommentInner");
     final java.util.regex.Pattern tag = java.util.regex.Pattern.compile("\\{\\{\\{?([#^/!]?)([^{}]*)\\}?\\}\\}");
     final java.util.regex.Pattern description = java.util.regex.Pattern.compile("\\w*[dD]escription");
     final java.util.regex.Pattern commentLine = java.util.regex.Pattern.compile("\\s*(\\*|/\\/|#|/\\*\\*).*");

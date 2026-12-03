@@ -1632,6 +1632,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "rustdoc",
                         (fragment, writer) -> writer.write(escapeRustdoc(fragment.execute())))
                 .put(
+                        "docCommentInner",
+                        (fragment, writer) ->
+                                writer.write(docComment(fragment.execute(), "//! ")))
+                .put(
                         "blockComment",
                         (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
                 .put(
