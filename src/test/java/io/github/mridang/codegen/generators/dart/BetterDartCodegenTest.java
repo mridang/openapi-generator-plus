@@ -603,4 +603,43 @@ class BetterDartCodegenTest {
     final String source = codegen.render("pkce", scheme);
     assertThat(source).contains("refreshUrl: 'https://auth.example.com/refresh'");
   }
+
+  private static SecurityScheme passwordScheme(String refreshUrl) {
+    final OAuthFlow flow =
+        new OAuthFlow().tokenUrl("https://auth.example.com/token");
+    if (!refreshUrl.isEmpty()) {
+      flow.refreshUrl(refreshUrl);
+    }
+    return new SecurityScheme()
+        .type(SecurityScheme.Type.OAUTH2)
+        .flows(new OAuthFlows().password(flow));
+  }
+
+  @Test
+  void passwordWrapperWithoutRefreshUrlOmitsTheArgument(@TempDir Path dir) {
+    final SecurityScheme scheme = passwordScheme("");
+    final SchemeProbe codegen = new SchemeProbe();
+    codegen.setOutputDir(dir.toString());
+    codegen.processOpts();
+    codegen.processOpenAPI(
+        new OpenAPI()
+            .info(new io.swagger.v3.oas.models.info.Info().title("Acme").version("1"))
+            .components(new Components().addSecuritySchemes("owner", scheme)));
+    final String source = codegen.render("owner", scheme);
+    assertThat(source).doesNotContain("refreshUrl");
+  }
+
+  @Test
+  void passwordWrapperWithARefreshUrlPassesItsLiteral(@TempDir Path dir) {
+    final SecurityScheme scheme = passwordScheme("https://auth.example.com/refresh");
+    final SchemeProbe codegen = new SchemeProbe();
+    codegen.setOutputDir(dir.toString());
+    codegen.processOpts();
+    codegen.processOpenAPI(
+        new OpenAPI()
+            .info(new io.swagger.v3.oas.models.info.Info().title("Acme").version("1"))
+            .components(new Components().addSecuritySchemes("owner", scheme)));
+    final String source = codegen.render("owner", scheme);
+    assertThat(source).contains("refreshUrl: 'https://auth.example.com/refresh'");
+  }
 }

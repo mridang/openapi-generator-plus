@@ -39,7 +39,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
 
   /// Creates a new password authenticator.
   ///
-  /// If [refreshUrl] is empty, the [tokenUrl] is used for refresh requests.
+  /// If [refreshUrl] is null, the [tokenUrl] is used for refresh requests.
   ///
   /// Each credential not passed is read from its environment variable: the
   /// client id and secret from [clientIdVariable] and [clientSecretVariable],
@@ -59,7 +59,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
     String? usernameVariable,
     String? passwordVariable,
     List<String> scopes = const [],
-    String refreshUrl = '',
+    String? refreshUrl,
     ClientAuthMethod clientAuthMethod = ClientAuthMethod.body,
     Map<String, String>? environment,
   }) : _host = host,
@@ -76,7 +76,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
          environment,
        ),
        _tokenUrl = tokenUrl,
-       _refreshUrl = refreshUrl.isEmpty ? tokenUrl : refreshUrl,
+       _refreshUrl = refreshUrl ?? tokenUrl,
        _username = requireCredential(
          username,
          usernameVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME',

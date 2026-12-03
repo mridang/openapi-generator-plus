@@ -2157,8 +2157,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + scopes
                             + ", environment: environment";
         } else if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+            // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
-                    spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "''";
+                    spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
             imports = List.of("oauth2_password_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -2167,7 +2168,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, clientId: clientId, clientSecret: clientSecret, tokenUrl: '"
                             + spec.tokenUrl()
-                            + "', refreshUrl: "
+                            + "'"
                             + refreshArg
                             + ", username: username, password: password, scopes: "
                             + scopes
