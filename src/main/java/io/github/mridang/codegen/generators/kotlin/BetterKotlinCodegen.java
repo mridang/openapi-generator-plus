@@ -231,6 +231,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * An enum entry named after a Kotlin keyword ({@code try} is {@code TRY}) takes the shared
+     * leading underscore, which ktlint rejects; {@code TRY} is a legal Kotlin identifier.
+     */
+    @Override
+    public String toEnumVarName(String value, String datatype) {
+        final String name = super.toEnumVarName(value, datatype);
+        return name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
+    }
+
+    /**
      * Escapes the {@code $} template sigil of a Kotlin string literal; the
      * backslash, the quote and the control characters are escaped by the
      * shared enum literal escape.

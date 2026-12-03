@@ -152,6 +152,23 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("an inline enum on a reserved-word property drops the escape underscore")
+    void inlineEnumNameDropsTheEscapeUnderscore() {
+        final AbstractBetterCodegen java = codegen("java");
+        final org.openapitools.codegen.CodegenProperty escaped =
+                new org.openapitools.codegen.CodegenProperty();
+        escaped.name = "_class";
+        assertEquals("ClassEnum", java.toEnumName(escaped));
+        final org.openapitools.codegen.CodegenProperty plain =
+                new org.openapitools.codegen.CodegenProperty();
+        plain.name = "status";
+        assertEquals("StatusEnum", java.toEnumName(plain));
+        final org.openapitools.codegen.CodegenProperty dart = new org.openapitools.codegen.CodegenProperty();
+        dart.name = "class_";
+        assertEquals("ClassEnum", codegen("dart").toEnumName(dart));
+    }
+
+    @Test
     @DisplayName("a later enum constant that repeats a name gets a numeric suffix")
     void duplicateEnumNamesAreSuffixedInOrder() {
         final List<Map<String, Object>> vars = new ArrayList<>();

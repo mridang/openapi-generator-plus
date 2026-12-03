@@ -1690,7 +1690,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public String toEnumVarName(String value, String datatype) {
         final String name = super.toEnumVarName(value, datatype);
-        return name.isEmpty() ? getEmptyEnumVarName() : name;
+        // A constant cannot start with an underscore in Ruby or in RBS: a keyword value
+        // (class) takes the shared escape, and that is dropped here (CLASS).
+        final String constant = name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
+        return constant.isEmpty() ? getEmptyEnumVarName() : constant;
     }
 
     /*

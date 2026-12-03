@@ -281,4 +281,12 @@ class BetterCSharpCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterCSharpCodegen().formatUnionDefault("ReadingLevel", 0, "string?", "\"x\""));
   }
+
+  @Test
+  void requiredValueTypeScalarsAreRecognised() {
+    assertThat(BetterCSharpCodegen.isValueTypeScalar("Guid")).isTrue();
+    assertThat(BetterCSharpCodegen.isValueTypeScalar("DateTimeOffset")).isTrue();
+    assertThat(BetterCSharpCodegen.isValueTypeScalar("string")).isFalse();
+    assertThat(BetterCSharpCodegen.isValueTypeScalar(null)).isFalse();
+  }
 }

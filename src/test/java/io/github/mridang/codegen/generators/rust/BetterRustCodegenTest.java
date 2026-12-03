@@ -293,4 +293,11 @@ class BetterRustCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterRustCodegen().formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]"));
   }
+
+    @Test
+    void duplicateModuleNamesAreDeclaredOnce() {
+        assertThat(BetterRustCodegen.distinctModules(List.of("pet_options", "pet_options", "store_options")))
+                .extracting(e -> e.get("modName"))
+                .containsExactly("pet_options", "store_options");
+    }
 }

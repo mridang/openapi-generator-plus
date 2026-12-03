@@ -2074,6 +2074,32 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Names an inline enum after its property, without the escape that {@link #escapeReservedWord}
+     * puts on a reserved-word property: the {@code _} prefix (the {@code object} property becomes
+     * {@code _object}, and its enum is {@code ObjectEnum}, not {@code _objectEnum}), the {@code r#}
+     * raw prefix, or the {@code _} suffix that Dart uses ({@code class_} gives {@code ClassEnum}).
+     */
+    @Override
+    public String toEnumName(CodegenProperty property) {
+        return unescapedReservedWord(property.name) + "Enum";
+    }
+
+    /** The property name with the reserved-word escape taken off; other names are returned as they are. */
+    String unescapedReservedWord(final String name) {
+        final String unescaped;
+        if (name.startsWith("_") || name.startsWith("r#")) {
+            final String bare = name.replaceFirst("^(_|r#)", "");
+            unescaped = isReservedWord(bare) ? bare : name;
+        } else if (name.endsWith("_")) {
+            final String bare = name.substring(0, name.length() - 1);
+            unescaped = isReservedWord(bare) ? bare : name;
+        } else {
+            unescaped = name;
+        }
+        return unescaped.isEmpty() ? unescaped : Character.toUpperCase(unescaped.charAt(0)) + unescaped.substring(1);
+    }
+
+    /**
      * Resolves an OpenAPI schema to its language-specific type
      * name by first checking the type mapping table, then
      * falling back to the raw schema type. This ensures that
