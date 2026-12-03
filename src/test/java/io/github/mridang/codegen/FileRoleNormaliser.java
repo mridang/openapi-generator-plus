@@ -61,6 +61,8 @@ final class FileRoleNormaliser {
   /** The names in the fixture spec that per-spec files are matched against. */
   static final class SpecNames {
     final Set<String> schemas = new HashSet<>();
+    /** The API groups: the top-level tags, each of which gets one API file per language. */
+    final Set<String> groups = new HashSet<>();
     final Set<String> tags = new HashSet<>();
     final Set<String> operations = new HashSet<>();
 
@@ -82,6 +84,7 @@ final class FileRoleNormaliser {
         }
       }
       for (JsonNode tag : root.path("tags")) {
+        names.groups.add(roleName(tag.path("name").asText()));
         names.tags.add(roleName(tag.path("name").asText()));
       }
       for (JsonNode declared : root.path("paths")) {

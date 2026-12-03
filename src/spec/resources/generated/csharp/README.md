@@ -181,6 +181,11 @@ empty value counts as unset. A credential that is neither passed nor set fails t
 |---|---|---|
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` | `adminBasic` | `username` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` | `adminBasic` | `password` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` | `adoptionAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` | `adoptionAuth` | `clientSecret` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` | `adoptionAuth` | `redirectUri` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` | `adoptionClientAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` | `adoptionClientAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` | `apiKeyHeader` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` | `apiKeyQuery` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` | `api_key` | `apiKey` |
@@ -399,7 +404,7 @@ a stock handler with `AllowAutoRedirect` turned on.
 
 ### Testing your code
 
-Every API group has an interface (`IPetApi`) and the client has one (`IClient`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`IAdoptionsApi`) and the client has one (`IClient`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```csharp file
 using System.Reflection;
@@ -421,11 +426,11 @@ public class Fake : DispatchProxy
 public static class FakeExample
 {
     // Code under test takes the group interface, never the generated class.
-    public static void Use(IPetApi api) { }
+    public static void Use(IAdoptionsApi api) { }
 
     public static void Main()
     {
-        var group = DispatchProxy.Create<IPetApi, Fake>();
+        var group = DispatchProxy.Create<IAdoptionsApi, Fake>();
         Use(group);
     }
 }

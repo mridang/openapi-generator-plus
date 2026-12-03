@@ -2542,26 +2542,36 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         responseHeadersClasses.add(className);
     }
 
+    /**
+     * The barrel exports, one per file name in first-seen order: an operation with two tags is
+     * registered once per tag, and a duplicate export is an analyzer warning.
+     */
+    static List<Map<String, String>> distinctExports(List<String> fileNames) {
+        final List<Map<String, String>> exports = new ArrayList<>();
+        for (final String fileName : new java.util.LinkedHashSet<>(fileNames)) {
+            final Map<String, String> e = new HashMap<>();
+            e.put("fileName", fileName);
+            exports.add(e);
+        }
+        return exports;
+    }
+
     /** {@inheritDoc} */
     @Override
     public void emitBarrelFiles(List<Map<String, String>> optionsFiles) {
         if (optionsFiles.isEmpty()) {
             return;
         }
-        final List<Map<String, String>> exports = new ArrayList<>();
+        final List<String> fileNames = new ArrayList<>();
         for (final Map<String, String> meta : optionsFiles) {
             final String className = Objects.requireNonNull(meta.get("optionsClassName"));
-            final Map<String, String> e = new HashMap<>();
-            e.put("fileName", NamingConvention.SNAKE_CASE.apply(className));
-            exports.add(e);
+            fileNames.add(NamingConvention.SNAKE_CASE.apply(className));
         }
         for (final String className : responseHeadersClasses) {
-            final Map<String, String> e = new HashMap<>();
-            e.put("fileName", NamingConvention.SNAKE_CASE.apply(className));
-            exports.add(e);
+            fileNames.add(NamingConvention.SNAKE_CASE.apply(className));
         }
         final Map<String, Object> ctx = new HashMap<>();
-        ctx.put("exports", exports);
+        ctx.put("exports", distinctExports(fileNames));
         final String content = renderOptionsTemplate("api/options_barrel.mustache", ctx);
         final Path barrelPath = Path.of(getOutputDir(), "lib", packageName + ".dart");
         try {

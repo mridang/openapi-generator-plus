@@ -14,6 +14,8 @@ import { Configuration } from "./configuration.js";
 import { DefaultApiClient } from "#transport";
 import { TransportOptions } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
+import { AdoptionsApi } from "./api/adoptions-api.js";
+import type { AdoptionsApiInterface } from "./api/adoptions-api.js";
 import { PetApi } from "./api/pet-api.js";
 import type { PetApiInterface } from "./api/pet-api.js";
 import { ProblemsApi } from "./api/problems-api.js";
@@ -86,6 +88,10 @@ export interface ClientCredentials {
   readonly browserAuth?: Authenticator;
   /** Credential for the `deviceAuth` security scheme, for example a `DeviceAuthDeviceAuthorizationAuthenticator`. */
   readonly deviceAuth?: Authenticator;
+  /** Credential for the `adoptionAuth` security scheme, for example a `AdoptionAuthAuthorizationCodeAuthenticator`. */
+  readonly adoptionAuth?: Authenticator;
+  /** Credential for the `adoptionClientAuth` security scheme, for example a `AdoptionClientAuthClientCredentialsAuthenticator`. */
+  readonly adoptionClientAuth?: Authenticator;
   /** Credential for the `ssoAuth` security scheme, for example a `SsoAuthAuthenticator`. */
   readonly ssoAuth?: Authenticator;
 }
@@ -112,6 +118,8 @@ const SCHEMES: ReadonlyArray<
   ["userAuth", "userAuth"],
   ["browserAuth", "browserAuth"],
   ["deviceAuth", "deviceAuth"],
+  ["adoptionAuth", "adoptionAuth"],
+  ["adoptionClientAuth", "adoptionClientAuth"],
   ["ssoAuth", "ssoAuth"],
 ];
 
@@ -129,6 +137,8 @@ function isAuthenticator(
  * nothing.
  */
 export interface ClientInterface {
+  /** API operations for the AdoptionsApi group. */
+  readonly adoptions: AdoptionsApiInterface;
   /** API operations for the PetApi group. */
   readonly pet: PetApiInterface;
   /** API operations for the ProblemsApi group. */
@@ -179,6 +189,8 @@ export interface ClientInterface {
 export class Client implements ClientInterface {
   private readonly ownedClient: DefaultApiClient;
 
+  /** API operations for the AdoptionsApi group. */
+  public readonly adoptions: AdoptionsApi;
   /** API operations for the PetApi group. */
   public readonly pet: PetApi;
   /** API operations for the ProblemsApi group. */
@@ -308,6 +320,12 @@ export class Client implements ClientInterface {
       .baseUrl(host.getHost())
       .callHook(clientOptions?.callHook)
       .build();
+    this.adoptions = new AdoptionsApi(
+      apiClient,
+      config,
+      authenticator,
+      schemes,
+    );
     this.pet = new PetApi(apiClient, config, authenticator, schemes);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemes);
     this.store = new StoreApi(apiClient, config, authenticator, schemes);

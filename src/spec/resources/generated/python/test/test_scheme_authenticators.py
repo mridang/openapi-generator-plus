@@ -162,6 +162,41 @@ SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
         False,
     ),
     (
+        "petstore_client.auth.oauth.adoption_auth_authorization_code_authenticator",
+        "AdoptionAuthAuthorizationCodeAuthenticator",
+        [
+            ("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID"),
+            (
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
+            ),
+            (
+                "redirect_uri",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+            ),
+        ],
+        False,
+        False,
+        False,
+    ),
+    (
+        "petstore_client.auth.oauth.adoption_client_auth_client_credentials_authenticator",
+        "AdoptionClientAuthClientCredentialsAuthenticator",
+        [
+            (
+                "client_id",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",
+            ),
+            (
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET",
+            ),
+        ],
+        False,
+        False,
+        False,
+    ),
+    (
         "petstore_client.auth.oauth.sso_auth_authenticator",
         "SsoAuthAuthenticator",
         [
@@ -751,6 +786,37 @@ FLOW_SCHEMES: List[Tuple[str, str, str, List[Tuple[str, str]]]] = [
         "petstore_client.auth.oauth.device_auth_device_authorization_authenticator",
         "DeviceAuthDeviceAuthorizationAuthenticator",
         [("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID")],
+    ),
+    (
+        "authorization_code",
+        "petstore_client.auth.oauth.adoption_auth_authorization_code_authenticator",
+        "AdoptionAuthAuthorizationCodeAuthenticator",
+        [
+            ("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID"),
+            (
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
+            ),
+            (
+                "redirect_uri",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+            ),
+        ],
+    ),
+    (
+        "client_credentials",
+        "petstore_client.auth.oauth.adoption_client_auth_client_credentials_authenticator",
+        "AdoptionClientAuthClientCredentialsAuthenticator",
+        [
+            (
+                "client_id",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",
+            ),
+            (
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET",
+            ),
+        ],
     ),
     (
         "none",

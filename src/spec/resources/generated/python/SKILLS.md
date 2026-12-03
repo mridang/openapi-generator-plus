@@ -30,7 +30,7 @@ All authentication is handled via `Authenticator` implementations passed to the 
 
 ### Credentials per security scheme
 
-`Client` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The client is refused (`ValueError`) when it gets no credential at all.
+`Client` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `adoption_client_auth`, `sso_auth`. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The client is refused (`ValueError`) when it gets no credential at all.
 
 ### Bearer Token
 
@@ -174,6 +174,11 @@ The authenticator written for each security scheme takes every credential as an 
 |---|---|---|
 | `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
@@ -273,7 +278,7 @@ Every error the SDK raises derives from `OpenAPIException`; catching it handles 
 from typing import Optional
 
 from petstore_client.client import Client
-from petstore_client.api.options import AddPetOptions
+from petstore_client.api.options import CreateAdoptionOptions
 from petstore_client.errors import (
     NotFoundException,
     ClientException,
@@ -281,11 +286,11 @@ from petstore_client.errors import (
     ApiException,
     OpenAPIException,
 )
-from petstore_client.models import Pet
+from petstore_client.models import Adoption
 
-async def add_pet_or_report(client: Client, pet: Pet, options: Optional[AddPetOptions] = None) -> None:
+async def create_adoption_or_report(client: Client, adoption: Adoption, options: Optional[CreateAdoptionOptions] = None) -> None:
     try:
-        result = await client.pet.add_pet(pet, options=options)
+        result = await client.adoptions.create_adoption(adoption, options=options)
         print(result)
     except NotFoundException as e:
         print(f"Not found: {e}")
@@ -463,7 +468,7 @@ One optional hook runs around every call: `Client(authenticator, call_hook=hook)
 
 ## API Methods
 
-Each API group is exposed as a typed attribute on the client (e.g., `client.pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed attribute on the client (e.g., `client.adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 All API methods are asynchronous; call them with `await`.
 

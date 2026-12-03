@@ -64,6 +64,11 @@ describe 'README' do
   it 'the README names the environment variable of every credential' do
     _(readme).must_include '| `adminBasic` | `USERNAME` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |'
     _(readme).must_include '| `adminBasic` | `PASSWORD` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |'
+    _(readme).must_include '| `adoptionAuth` | `CLIENT_ID` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |'
+    _(readme).must_include '| `adoptionAuth` | `CLIENT_SECRET` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |'
+    _(readme).must_include '| `adoptionAuth` | `REDIRECT_URI` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |'
+    _(readme).must_include '| `adoptionClientAuth` | `CLIENT_ID` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |'
+    _(readme).must_include '| `adoptionClientAuth` | `CLIENT_SECRET` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |'
     _(readme).must_include '| `apiKeyHeader` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |'
     _(readme).must_include '| `apiKeyQuery` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |'
     _(readme).must_include '| `api_key` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |'
@@ -111,6 +116,8 @@ describe 'README' do
     _(readme).must_include '`user_auth:`'
     _(readme).must_include '`browser_auth:`'
     _(readme).must_include '`device_auth:`'
+    _(readme).must_include '`adoption_auth:`'
+    _(readme).must_include '`adoption_client_auth:`'
     _(readme).must_include '`sso_auth:`'
     _(readme).must_include 'there is no per-call override'
     _(readme).must_include '### Closing the client'
@@ -125,7 +132,7 @@ describe 'README' do
     _(start).wont_be_nil
     finish = readme.index("\n### ", start.to_i + 4)
     section = readme[start.to_i...(finish || readme.length)].to_s
-    _(section).must_include '_PetApiInterface'
+    _(section).must_include '_AdoptionsApiInterface'
     _(section).must_include '_PetstoreInterface'
   end
 

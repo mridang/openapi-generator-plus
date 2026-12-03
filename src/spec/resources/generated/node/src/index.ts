@@ -124,5 +124,7 @@ export { LegacyAuthPasswordAuthenticator } from "./auth/oauth/legacy-auth-passwo
 export { UserAuthAuthorizationCodeAuthenticator } from "./auth/oauth/user-auth-authorization-code-authenticator.js";
 export { BrowserAuthImplicitAuthenticator } from "./auth/oauth/browser-auth-implicit-authenticator.js";
 export { DeviceAuthDeviceAuthorizationAuthenticator } from "./auth/oauth/device-auth-device-authorization-authenticator.js";
+export { AdoptionAuthAuthorizationCodeAuthenticator } from "./auth/oauth/adoption-auth-authorization-code-authenticator.js";
+export { AdoptionClientAuthClientCredentialsAuthenticator } from "./auth/oauth/adoption-client-auth-client-credentials-authenticator.js";
 export { SsoAuthAuthenticator } from "./auth/oauth/sso-auth-authenticator.js";
 export { ClientAuthMethod } from "./auth/oauth/client-auth-method.js";

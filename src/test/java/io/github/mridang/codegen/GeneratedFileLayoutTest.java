@@ -298,7 +298,7 @@ class GeneratedFileLayoutTest {
           language,
           "clientinterface",
           "the mock seam: ClientInterface is the top-level client a test fakes, beside Client");
-      for (String group : Arrays.asList("pet", "problems", "store")) {
+      for (String group : apiTags()) {
         allow(
             ALLOWED_EXTRA,
             language,
@@ -311,7 +311,7 @@ class GeneratedFileLayoutTest {
         "swift",
         "clientprotocol",
         "the mock seam: ClientProtocol is the top-level client a test fakes, beside Client");
-    for (String group : Arrays.asList("pet", "problems", "store")) {
+    for (String group : apiTags()) {
       allow(
           ALLOWED_EXTRA,
           "swift",
@@ -342,6 +342,18 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_FILE, "go", "pkg/models/json_marshal.go", "go JSON marshalling helper of the models");
     allow(ALLOWED_FILE, "go", "pkg/models/set.go", "go set type used by the models");
     allow(ALLOWED_FILE, "rust", "src/models/base64_serde.rs", "rust serde helper for base64 fields");
+  }
+
+  /**
+   * The role names of the spec's API groups, sorted. Each group gets one API file per language (an
+   * interface or protocol the tests fake), so the mock-seam allowances follow the spec, not a list.
+   */
+  private static List<String> apiTags() {
+    try {
+      return new ArrayList<>(new TreeSet<>(FileRoleNormaliser.SpecNames.read(SPEC).groups));
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   private static final class Layout {

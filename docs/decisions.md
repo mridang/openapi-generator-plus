@@ -835,6 +835,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 * **Multipart names that cannot be written are rejected.** A field name or filename with a carriage return, line feed or NUL fails before any request is sent; a double quote is escaped with a backslash.
 * **A string result under a binary content type is decoded.** The internal base64 carrier the transport uses for binary bodies never reaches your code.
 * **Blank credentials fail; blank variables are unset.** A credential you pass as an empty string is refused, never swapped for the environment. An environment variable that is set but empty counts as unset. A proxy is cleared by passing no value, never an empty string.
+* **An enum value keeps its exact characters.** A byte order mark inside an enum value is kept. Go writes it as the `\ufeff` escape because its source cannot hold that character; the other languages write the character itself, so the value on the wire is the same.
 
 ## Under review
 

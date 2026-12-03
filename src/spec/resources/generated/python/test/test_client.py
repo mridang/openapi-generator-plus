@@ -12,6 +12,7 @@ from petstore_client.auth.api_key_authenticator import ApiKeyAuthenticator
 from petstore_client.auth.api_key_location import ApiKeyLocation
 from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
+from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
@@ -99,24 +100,25 @@ class TestClient:
 
         client = Client(authenticator)
 
+        assert client.adoptions is not None
         assert client.pet is not None
         assert client.problems is not None
         assert client.store is not None
 
 
 def _authorization(client: Client) -> str:
-    api = client.pet
+    api = client.adoptions
     assert api._authenticator is not None
     return api._authenticator.get_auth_headers()["Authorization"]
 
 
 def _schemes(client: Client) -> dict[str, Any]:
-    api = client.pet
+    api = client.adoptions
     return dict(api._scheme_authenticators)
 
 
 def _host(client: Client) -> str:
-    api = client.pet
+    api = client.adoptions
     return api._config.base_url
 
 
@@ -315,6 +317,8 @@ class TestClientSchemeCredentials:
             "user_auth",
             "browser_auth",
             "device_auth",
+            "adoption_auth",
+            "adoption_client_auth",
             "sso_auth",
         ]
 
@@ -338,6 +342,8 @@ class TestClientSchemeCredentials:
             "user_auth",
             "browser_auth",
             "device_auth",
+            "adoption_auth",
+            "adoption_client_auth",
             "sso_auth",
         ]:
             assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
@@ -420,6 +426,16 @@ class TestClientSchemeCredentials:
         client = Client(device_auth=held)
 
         assert _schemes(client) == {"deviceAuth": held}
+        held = BearerAuthenticator("https://adoption_auth.example.com", "tok")
+
+        client = Client(adoption_auth=held)
+
+        assert _schemes(client) == {"adoptionAuth": held}
+        held = BearerAuthenticator("https://adoption_client_auth.example.com", "tok")
+
+        client = Client(adoption_client_auth=held)
+
+        assert _schemes(client) == {"adoptionClientAuth": held}
         held = BearerAuthenticator("https://sso_auth.example.com", "tok")
 
         client = Client(sso_auth=held)
@@ -448,6 +464,8 @@ class TestClientSchemeCredentials:
 
         client = Client(default, pet_store_basic=held)
 
+        assert client.adoptions._authenticator is default
+        assert list(client.adoptions._scheme_authenticators.values()) == [held]
         assert client.pet._authenticator is default
         assert list(client.pet._scheme_authenticators.values()) == [held]
         assert client.problems._authenticator is default
@@ -496,6 +514,7 @@ class TestClientSchemeCredentials:
             BearerAuthenticator("https://default.example.com", "tok"), call_hook=hook
         )
 
+        assert client.adoptions._config.call_hook is hook
         assert client.pet._config.call_hook is hook
         assert client.problems._config.call_hook is hook
         assert client.store._config.call_hook is hook
@@ -798,9 +817,14 @@ class _FakeClient:
 
     def __init__(self) -> None:
         self.closed = 0
+        self._adoptions = cast(AdoptionsApiProtocol, _FakeGroup())
         self._pet = cast(PetApiProtocol, _FakeGroup())
         self._problems = cast(ProblemsApiProtocol, _FakeGroup())
         self._store = cast(StoreApiProtocol, _FakeGroup())
+
+    @property
+    def adoptions(self) -> AdoptionsApiProtocol:
+        return self._adoptions
 
     @property
     def pet(self) -> PetApiProtocol:
@@ -833,6 +857,15 @@ class TestMocking:
     ) -> None:
         client = Client(BearerAuthenticator("/api/v3", "test-token"))
 
+        adoptions_group: AdoptionsApiProtocol = client.adoptions
+        adoptions_listed = _public_names(AdoptionsApiProtocol)
+        assert adoptions_group is client.adoptions
+        assert "create_adoption" in adoptions_listed
+        assert "create_adoption_with_http_info" in adoptions_listed
+        assert "get_adoption" in adoptions_listed
+        assert "get_adoption_with_http_info" in adoptions_listed
+        assert "upload_adoption_contract" in adoptions_listed
+        assert "upload_adoption_contract_with_http_info" in adoptions_listed
         pet_group: PetApiProtocol = client.pet
         pet_listed = _public_names(PetApiProtocol)
         assert pet_group is client.pet
@@ -844,6 +877,8 @@ class TestMocking:
         assert "add_pet_treatment_with_http_info" in pet_listed
         assert "attach_pet_files" in pet_listed
         assert "attach_pet_files_with_http_info" in pet_listed
+        assert "create_adoption" in pet_listed
+        assert "create_adoption_with_http_info" in pet_listed
         assert "delete_pet" in pet_listed
         assert "delete_pet_with_http_info" in pet_listed
         assert "download_pet_document" in pet_listed
@@ -994,6 +1029,7 @@ class TestMocking:
     def test_the_group_interface_lists_exactly_the_public_operations_of_the_group_class(
         self,
     ) -> None:
+        assert _public_names(AdoptionsApiProtocol) == _public_names(AdoptionsApi)
         assert _public_names(PetApiProtocol) == _public_names(PetApi)
         assert _public_names(ProblemsApiProtocol) == _public_names(ProblemsApi)
         assert _public_names(StoreApiProtocol) == _public_names(StoreApi)
@@ -1005,6 +1041,7 @@ class TestMocking:
         client = Client(BearerAuthenticator("/api/v3", "test-token"))
         via_protocol: ClientProtocol = client
 
+        assert via_protocol.adoptions is client.adoptions
         assert via_protocol.pet is client.pet
         assert via_protocol.problems is client.problems
         assert via_protocol.store is client.store
@@ -1020,6 +1057,7 @@ class TestMocking:
         fake = _FakeClient()
         via_protocol = cast(ClientProtocol, fake)
 
+        assert via_protocol.adoptions is not None
         assert via_protocol.pet is not None
         assert via_protocol.problems is not None
         assert via_protocol.store is not None

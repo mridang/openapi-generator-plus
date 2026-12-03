@@ -424,6 +424,62 @@ module Petstore::Client
         )
       end
 
+      # Create an adoption request
+      # @param adoption [Adoption]
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [Adoption]
+      # @raise [ApiError] if fails to make API call
+      def create_adoption(adoption, options = nil)
+        result = create_adoption_with_http_info(adoption, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiError instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiError.new(
+            message: 'Expected a response body for create_adoption but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def create_adoption_with_http_info(adoption, options = nil)
+        if adoption.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
+        end
+
+        path = '/adoptions'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(adoption, 'Adoption')
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Adoption',
+          scheme_authenticator('adoptionAuth'),
+          operation_id: 'PetApi.create_adoption',
+          spec_operation_id: 'createAdoption',
+          url_template: '/adoptions',
+          request_options: options
+        )
+      end
+
       # Deletes a pet
       # @param pet_id [Integer] Pet id to delete
       # @param options [DeletePetOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters

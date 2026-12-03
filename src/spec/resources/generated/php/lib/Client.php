@@ -19,6 +19,7 @@ use PetstoreClient\Auth\HttpAwareAuthenticator;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use PetstoreClient\Api\AdoptionsApi;
 use PetstoreClient\Api\PetApi;
 use PetstoreClient\Api\ProblemsApi;
 use PetstoreClient\Api\StoreApi;
@@ -57,6 +58,9 @@ class Client implements \PetstoreClient\ClientInterface
 
     /** @var bool Whether the SDK built the transport itself and so releases it on close(). */
     private readonly bool $sdkOwnsTransport;
+
+    /** @var AdoptionsApi API operations for the AdoptionsApi group. */
+    public readonly AdoptionsApi $adoptions;
 
     /** @var PetApi API operations for the PetApi group. */
     public readonly PetApi $pet;
@@ -144,6 +148,14 @@ class Client implements \PetstoreClient\ClientInterface
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
      *                                              requirement none of them meets sends no credential.
+     * @param Authenticator|null  $adoptionAuth        The credential of the `adoptionAuth` security scheme. Each
+     *                                              operation uses the scheme its security requirement names;
+     *                                              once any scheme credential is given, an operation whose
+     *                                              requirement none of them meets sends no credential.
+     * @param Authenticator|null  $adoptionClientAuth        The credential of the `adoptionClientAuth` security scheme. Each
+     *                                              operation uses the scheme its security requirement names;
+     *                                              once any scheme credential is given, an operation whose
+     *                                              requirement none of them meets sends no credential.
      * @param Authenticator|null  $ssoAuth        The credential of the `ssoAuth` security scheme. Each
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
@@ -172,6 +184,8 @@ class Client implements \PetstoreClient\ClientInterface
         ?Authenticator $userAuth = null,
         ?Authenticator $browserAuth = null,
         ?Authenticator $deviceAuth = null,
+        ?Authenticator $adoptionAuth = null,
+        ?Authenticator $adoptionClientAuth = null,
         ?Authenticator $ssoAuth = null,
         ?CallHook $callHook = null
     ) {
@@ -221,6 +235,12 @@ class Client implements \PetstoreClient\ClientInterface
         if ($deviceAuth instanceof \PetstoreClient\Auth\Authenticator) {
             $schemeAuthenticators['deviceAuth'] = $deviceAuth;
         }
+        if ($adoptionAuth instanceof \PetstoreClient\Auth\Authenticator) {
+            $schemeAuthenticators['adoptionAuth'] = $adoptionAuth;
+        }
+        if ($adoptionClientAuth instanceof \PetstoreClient\Auth\Authenticator) {
+            $schemeAuthenticators['adoptionClientAuth'] = $adoptionClientAuth;
+        }
         if ($ssoAuth instanceof \PetstoreClient\Auth\Authenticator) {
             $schemeAuthenticators['ssoAuth'] = $ssoAuth;
         }
@@ -252,9 +272,16 @@ class Client implements \PetstoreClient\ClientInterface
             ->baseUrl($hostAuthenticator->getHost())
             ->callHook($callHook)
             ->build();
+        $this->adoptions = new AdoptionsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->pet = new PetApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->problems = new ProblemsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->store = new StoreApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+    }
+
+    /** The API operations of the AdoptionsApi group, the interface form of `$adoptions`. */
+    public function getAdoptions(): AdoptionsApi
+    {
+        return $this->adoptions;
     }
 
     /** The API operations of the PetApi group, the interface form of `$pet`. */
@@ -341,6 +368,8 @@ class Client implements \PetstoreClient\ClientInterface
             null,
             null,
             null,
+            null,
+            null,
             $callHook
         );
     }
@@ -371,6 +400,8 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             $apiClient,
+            null,
+            null,
             null,
             null,
             null,
@@ -436,6 +467,8 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             new Psr18ApiClient($httpClient, $requestFactory, $streamFactory, $transportOptions),
+            null,
+            null,
             null,
             null,
             null,

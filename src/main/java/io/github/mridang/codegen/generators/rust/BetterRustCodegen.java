@@ -2145,6 +2145,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         putFirstStreamOperation(objs, "hasPagesMethod", "paged");
         putFirstStreamOperation(objs, "streamsSse", "sseStream");
         putFirstStreamOperation(objs, "streamsJsonLines", "jsonLinesStream");
+        putGroupOperations(objs, "PetApi", "petGroup");
         objs.put(
                 "hasEventStreamOperation",
                 Boolean.TRUE.equals(objs.get("hasSseStreamOperation"))
@@ -2465,24 +2466,32 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         responseHeadersModules.add(modName);
     }
 
+    /**
+     * The module declarations, one per module name in first-seen order: an operation with two
+     * tags is registered once per tag, and a repeated {@code pub mod} is a compile error.
+     */
+    static List<Map<String, String>> distinctModules(List<String> modNames) {
+        final List<Map<String, String>> exports = new ArrayList<>();
+        for (final String modName : new java.util.LinkedHashSet<>(modNames)) {
+            exports.add(Map.of("modName", modName));
+        }
+        return exports;
+    }
+
     /** {@inheritDoc} */
     @Override
     public void emitBarrelFiles(List<Map<String, String>> optionsFiles) {
         if (optionsFiles.isEmpty() && responseHeadersModules.isEmpty()) {
             return;
         }
-        final List<Map<String, String>> exports = new ArrayList<>();
+        final List<String> modNames = new ArrayList<>();
         for (final Map<String, String> meta : optionsFiles) {
             final String className = Objects.requireNonNull(meta.get("optionsClassName"));
-            final Map<String, String> e = new HashMap<>();
-            e.put("modName", NamingConvention.SNAKE_CASE.apply(className));
-            exports.add(e);
+            modNames.add(NamingConvention.SNAKE_CASE.apply(className));
         }
-        for (final String modName : responseHeadersModules) {
-            exports.add(Map.of("modName", modName));
-        }
+        modNames.addAll(responseHeadersModules);
         final Map<String, Object> ctx = new HashMap<>();
-        ctx.put("exports", exports);
+        ctx.put("exports", distinctModules(modNames));
         final String content = renderOptionsTemplate("api/options_mod.mustache", ctx);
         final String modPath =
                 Path.of(getOutputDir(), "src", "api", "options", "mod.rs").toString();

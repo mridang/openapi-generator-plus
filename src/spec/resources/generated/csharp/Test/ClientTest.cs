@@ -293,6 +293,10 @@ public sealed class ClientTest : IDisposable
         Assert.Null(parameters["browserAuth"].DefaultValue);
         Assert.True(parameters["deviceAuth"].IsOptional);
         Assert.Null(parameters["deviceAuth"].DefaultValue);
+        Assert.True(parameters["adoptionAuth"].IsOptional);
+        Assert.Null(parameters["adoptionAuth"].DefaultValue);
+        Assert.True(parameters["adoptionClientAuth"].IsOptional);
+        Assert.Null(parameters["adoptionClientAuth"].DefaultValue);
         Assert.True(parameters["ssoAuth"].IsOptional);
         Assert.Null(parameters["ssoAuth"].DefaultValue);
         var expected = new List<string>
@@ -312,6 +316,8 @@ public sealed class ClientTest : IDisposable
             "userAuth",
             "browserAuth",
             "deviceAuth",
+            "adoptionAuth",
+            "adoptionClientAuth",
             "ssoAuth",
             "transportOptions",
             "callHook",
@@ -711,6 +717,14 @@ public sealed class ClientTest : IDisposable
     [Trait("bhv", "mocking001")]
     public void EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants()
     {
+        Assert.True(typeof(IAdoptionsApi).IsAssignableFrom(typeof(AdoptionsApi)));
+        var AdoptionsListed = typeof(IAdoptionsApi).GetMethods().Select(m => m.Name).ToHashSet();
+        Assert.Contains("CreateAdoptionAsync", AdoptionsListed);
+        Assert.Contains("CreateAdoptionWithHttpInfoAsync", AdoptionsListed);
+        Assert.Contains("GetAdoptionAsync", AdoptionsListed);
+        Assert.Contains("GetAdoptionWithHttpInfoAsync", AdoptionsListed);
+        Assert.Contains("UploadAdoptionContractAsync", AdoptionsListed);
+        Assert.Contains("UploadAdoptionContractWithHttpInfoAsync", AdoptionsListed);
         Assert.True(typeof(IPetApi).IsAssignableFrom(typeof(PetApi)));
         var PetListed = typeof(IPetApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("AddPetAsync", PetListed);
@@ -721,6 +735,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("AddPetTreatmentWithHttpInfoAsync", PetListed);
         Assert.Contains("AttachPetFilesAsync", PetListed);
         Assert.Contains("AttachPetFilesWithHttpInfoAsync", PetListed);
+        Assert.Contains("CreateAdoptionAsync", PetListed);
+        Assert.Contains("CreateAdoptionWithHttpInfoAsync", PetListed);
         Assert.Contains("DeletePetAsync", PetListed);
         Assert.Contains("DeletePetWithHttpInfoAsync", PetListed);
         Assert.Contains("DownloadPetDocumentAsync", PetListed);
@@ -877,6 +893,16 @@ public sealed class ClientTest : IDisposable
     {
         Assert.Equal(
             PublicMethodNames(
+                typeof(AdoptionsApi).GetMethods(
+                    System.Reflection.BindingFlags.Public
+                        | System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.DeclaredOnly
+                )
+            ),
+            PublicMethodNames(typeof(IAdoptionsApi).GetMethods())
+        );
+        Assert.Equal(
+            PublicMethodNames(
                 typeof(PetApi).GetMethods(
                     System.Reflection.BindingFlags.Public
                         | System.Reflection.BindingFlags.Instance
@@ -916,6 +942,8 @@ public sealed class ClientTest : IDisposable
         var client = new Client(_authenticator);
         IClient viaInterface = client;
 
+        Assert.Equal(typeof(IAdoptionsApi), typeof(IClient).GetProperty("Adoptions")!.PropertyType);
+        Assert.Same(client.Adoptions, viaInterface.Adoptions);
         Assert.Equal(typeof(IPetApi), typeof(IClient).GetProperty("Pet")!.PropertyType);
         Assert.Same(client.Pet, viaInterface.Pet);
         Assert.Equal(typeof(IProblemsApi), typeof(IClient).GetProperty("Problems")!.PropertyType);
@@ -930,6 +958,9 @@ public sealed class ClientTest : IDisposable
     private sealed class FakeClient : IClient
     {
         public int Disposed { get; private set; }
+
+        public IAdoptionsApi Adoptions { get; } =
+            System.Reflection.DispatchProxy.Create<IAdoptionsApi, NullProxy>();
 
         public IPetApi Pet { get; } = System.Reflection.DispatchProxy.Create<IPetApi, NullProxy>();
 
@@ -959,6 +990,7 @@ public sealed class ClientTest : IDisposable
         var fake = new FakeClient();
         IClient viaInterface = fake;
 
+        Assert.NotNull(viaInterface.Adoptions);
         Assert.NotNull(viaInterface.Pet);
         Assert.NotNull(viaInterface.Problems);
         Assert.NotNull(viaInterface.Store);
@@ -1198,6 +1230,7 @@ public sealed class ClientTest : IDisposable
     {
         using var client = new Client(_authenticator);
 
+        Assert.NotNull(client.Adoptions);
         Assert.NotNull(client.Pet);
         Assert.NotNull(client.Problems);
         Assert.NotNull(client.Store);
@@ -1828,6 +1861,12 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator));
         Assert.NotNull(
             typeof(PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator)
+        );
+        Assert.NotNull(
+            typeof(PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator)
+        );
+        Assert.NotNull(
+            typeof(PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator)
         );
         Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.SsoAuthAuthenticator));
     }

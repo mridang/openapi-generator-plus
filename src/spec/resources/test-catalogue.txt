@@ -93,7 +93,7 @@ authoauthtwoclientcred003 | Caches token across calls
 authoauthtwoclientcred005 | InvalidateAccessToken drops the cached token so the next call fetches a new one
 authoauthtwoclientcred006 | Keeps ~ literal and percent-encodes * ! \' ( ) in the token request body | multi
 authoauthtwoclientcred008 | Returns authorization bearer header | multi
-authoauthtwoclientcred009 | Scheme wrapper sends the spec scopes to the spec token url
+authoauthtwoclientcred009 | Scheme wrapper sends the spec scopes to the spec token url | multi
 authoauthtwoclientcred010 | Sends client credentials grant type
 authoauthtwoclientcred011 | Sends client id and secret | multi
 authoauthtwoclientcred012 | Sends request to token url
@@ -1064,9 +1064,9 @@ authscheme009 | A credential passed explicitly wins over its environment variabl
 authscheme010 | An empty environment variable for the bearer scheme credential is treated as unset and fails naming the variable
 authscheme011 | An empty environment variable for a bearer scheme credential is treated as unset and fails naming the variable
 authscheme012 | An empty environment variable for the api key scheme credential is treated as unset and fails naming the variable
-authscheme013 | An empty environment variable for the client credentials scheme credential is treated as unset and fails naming the variable
+authscheme013 | An empty environment variable for the client credentials scheme credential is treated as unset and fails naming the variable | multi
 authscheme014 | An empty environment variable for the password scheme credential is treated as unset and fails naming the variable
-authscheme015 | An empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable
+authscheme015 | An empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable | multi
 authscheme016 | An empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable
 authscheme700 | A scheme that declares oauth2MetadataUrl exposes that URL as a constant on its generated per-scheme authenticator
 config018 | A default constructed or built configuration uses the base URL from the spec

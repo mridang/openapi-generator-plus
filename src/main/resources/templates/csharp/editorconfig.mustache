@@ -27,6 +27,8 @@ csharp_style_namespace_declarations = file_scoped:warning
 # are named by the OpenAPI document and the cross-SDK contract and carry no
 # prose of their own, so the missing-comment warning is named here.
 dotnet_diagnostic.CS1591.severity = none
+# A wire property named object takes the name of its type (CA1720); the wire name stays in JsonPropertyName.
+dotnet_diagnostic.CA1720.severity = none
 
 # Models are transport records: the serializer materialises their collections,
 # so those properties are concrete lists and they are settable.

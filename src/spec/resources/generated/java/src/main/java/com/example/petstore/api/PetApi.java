@@ -18,6 +18,7 @@ import com.example.petstore.api.options.AddPetOptions;
 import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.api.options.AddPetTreatmentOptions;
 import com.example.petstore.api.options.AttachPetFilesOptions;
+import com.example.petstore.api.options.CreateAdoptionOptions;
 import com.example.petstore.api.options.DeletePetOptions;
 import com.example.petstore.api.options.DownloadPetDocumentOptions;
 import com.example.petstore.api.options.FindPetsBornOnOptions;
@@ -53,6 +54,7 @@ import com.example.petstore.api.options.UploadPetDocumentOptions;
 import com.example.petstore.api.options.UploadPetScanOptions;
 import com.example.petstore.auth.Authenticator;
 import com.example.petstore.errors.ApiException;
+import com.example.petstore.models.Adoption;
 import com.example.petstore.models.ApiResponse;
 import com.example.petstore.models.Pet;
 import com.example.petstore.models.PetAfterPage;
@@ -95,6 +97,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   private static final java.lang.reflect.Type attachPetFilesTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
+
+  private static final java.lang.reflect.Type createAdoptionTypeRef =
+      new TypeReference<Adoption>() {}.getType();
 
   private static final java.lang.reflect.Type findPetsBornOnTypeRef =
       new TypeReference<List<Pet>>() {}.getType();
@@ -814,6 +819,96 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "attachPetFiles",
         "/pet/{petId}/attachments",
+        callRawQuery);
+  }
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param adoption (required)
+   * @return {@code Adoption}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public Adoption createAdoption(Adoption adoption) {
+    return createAdoption(adoption, null);
+  }
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param adoption (required)
+   * @return the API result wrapping {@code Adoption}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Adoption> createAdoptionWithHttpInfo(Adoption adoption) {
+    return createAdoptionWithHttpInfo(adoption, null);
+  }
+
+  /**
+   * Create an adoption request
+   *
+   * @param adoption (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code Adoption}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public Adoption createAdoption(Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    return requireBody(createAdoptionWithHttpInfo(adoption, options), "createAdoption");
+  }
+
+  /**
+   * Create an adoption request
+   *
+   * @param adoption (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code Adoption}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Adoption> createAdoptionWithHttpInfo(
+      Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    if (adoption == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'adoption' when calling PetApi.createAdoption");
+    }
+    String path = "/adoptions";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "createAdoption",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        adoption,
+        new String[] {"application/json"},
+        "application/json",
+        createAdoptionTypeRef,
+        resolveSchemeAuth("adoptionAuth"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "createAdoption",
+        "/adoptions",
         callRawQuery);
   }
 

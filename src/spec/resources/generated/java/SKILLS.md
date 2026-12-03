@@ -177,6 +177,8 @@ import com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator;
 import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator;
 import com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator;
+import com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator;
+import com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
 
 class Credentials {
@@ -196,6 +198,8 @@ class Credentials {
             UserAuthAuthorizationCodeAuthenticator userAuth,
             BrowserAuthImplicitAuthenticator browserAuth,
             DeviceAuthDeviceAuthorizationAuthenticator deviceAuth,
+            AdoptionAuthAuthorizationCodeAuthenticator adoptionAuth,
+            AdoptionClientAuthClientCredentialsAuthenticator adoptionClientAuth,
             SsoAuthAuthenticator ssoAuth,
             TransportOptions transportOptions) {
         return Client.builder("https://api.example.com")
@@ -214,6 +218,8 @@ class Credentials {
             .userAuth(userAuth)
             .browserAuth(browserAuth)
             .deviceAuth(deviceAuth)
+            .adoptionAuth(adoptionAuth)
+            .adoptionClientAuth(adoptionClientAuth)
             .ssoAuth(ssoAuth)
             .transportOptions(transportOptions)
             .build();
@@ -229,6 +235,11 @@ The authenticator generated for a security scheme (in the `auth` package, named 
 | --- | --- | --- |
 | `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
@@ -361,13 +372,13 @@ import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.ClientException;
 import com.example.petstore.errors.NotFoundException;
 import com.example.petstore.errors.ServerException;
-import com.example.petstore.models.Pet;
-import com.example.petstore.api.options.AddPetOptions;
+import com.example.petstore.models.Adoption;
+import com.example.petstore.api.options.CreateAdoptionOptions;
 
 class ErrorHandling {
-    static void addPetOrReport(Client client, Pet pet, AddPetOptions options) {
+    static void createAdoptionOrReport(Client client, Adoption adoption, CreateAdoptionOptions options) {
         try {
-            var result = client.pet.addPet(pet, options);
+            var result = client.adoptions.createAdoption(adoption, options);
             System.out.println(result);
         } catch (NotFoundException e) {
             System.out.println("Not found: " + e.getMessage());
@@ -538,14 +549,14 @@ Interrupt the calling thread; the call throws `java.util.concurrent.Cancellation
 
 ```java file
 import com.example.petstore.Client;
-import com.example.petstore.models.Pet;
-import com.example.petstore.api.options.AddPetOptions;
+import com.example.petstore.models.Adoption;
+import com.example.petstore.api.options.CreateAdoptionOptions;
 import java.util.concurrent.Executors;
 
 class Cancellation {
-    static void addPetThenCancel(Client client, Pet pet, AddPetOptions options) {
+    static void createAdoptionThenCancel(Client client, Adoption adoption, CreateAdoptionOptions options) {
         var executor = Executors.newSingleThreadExecutor();
-        var task = executor.submit(() -> client.pet.addPet(pet, options));
+        var task = executor.submit(() -> client.adoptions.createAdoption(adoption, options));
         task.cancel(true);
         executor.shutdown();
     }
@@ -566,7 +577,7 @@ One optional hook runs around every call: `Client.builder(host).callHook(hook).b
 
 ## API Methods
 
-Each API group is exposed as a typed field on the client (e.g., `client.pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed field on the client (e.g., `client.adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 ## Models
 

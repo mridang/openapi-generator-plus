@@ -107,6 +107,8 @@ class ClientTest {
                 userAuth = null,
                 browserAuth = null,
                 deviceAuth = null,
+                adoptionAuth = null,
+                adoptionClientAuth = null,
                 ssoAuth = null,
                 transportOptions = TransportOptions.builder().build(),
             )
@@ -672,6 +674,8 @@ class ClientTest {
         assertNotNull(com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator::class.java)
+        assertNotNull(com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator::class.java)
+        assertNotNull(com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.SsoAuthAuthenticator::class.java)
     }
 
@@ -681,6 +685,7 @@ class ClientTest {
     fun apiGroupsAreAccessible() {
         val client = Client(authenticator)
 
+        assertNotNull(client.adoptions)
         assertNotNull(client.pet)
         assertNotNull(client.problems)
         assertNotNull(client.store)
@@ -690,6 +695,19 @@ class ClientTest {
     @Tag("mocking001")
     @DisplayName("every API group has an interface listing its operations and the with http info variants")
     fun everyGroupHasAnInterfaceTheClassImplements() {
+        assertTrue(
+            com.example.petstore.api.AdoptionsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.AdoptionsApi::class.java),
+        )
+        val adoptionsListed =
+            com.example.petstore.api.AdoptionsApiInterface::class.java.methods
+                .map { it.name }
+                .toSet()
+        assertTrue("createAdoption" in adoptionsListed)
+        assertTrue("createAdoptionWithHttpInfo" in adoptionsListed)
+        assertTrue("getAdoption" in adoptionsListed)
+        assertTrue("getAdoptionWithHttpInfo" in adoptionsListed)
+        assertTrue("uploadAdoptionContract" in adoptionsListed)
+        assertTrue("uploadAdoptionContractWithHttpInfo" in adoptionsListed)
         assertTrue(com.example.petstore.api.PetApiInterface::class.java.isAssignableFrom(com.example.petstore.api.PetApi::class.java))
         val petListed =
             com.example.petstore.api.PetApiInterface::class.java.methods
@@ -703,6 +721,8 @@ class ClientTest {
         assertTrue("addPetTreatmentWithHttpInfo" in petListed)
         assertTrue("attachPetFiles" in petListed)
         assertTrue("attachPetFilesWithHttpInfo" in petListed)
+        assertTrue("createAdoption" in petListed)
+        assertTrue("createAdoptionWithHttpInfo" in petListed)
         assertTrue("deletePet" in petListed)
         assertTrue("deletePetWithHttpInfo" in petListed)
         assertTrue("downloadPetDocument" in petListed)
@@ -870,6 +890,10 @@ class ClientTest {
     @DisplayName("the group interface lists exactly the public operations of the group class")
     fun groupInterfaceListsExactlyThePublicOperationsOfTheClass() {
         assertEquals(
+            publicMethodNames(com.example.petstore.api.AdoptionsApi::class.java.declaredMethods),
+            publicMethodNames(com.example.petstore.api.AdoptionsApiInterface::class.java.methods),
+        )
+        assertEquals(
             publicMethodNames(com.example.petstore.api.PetApi::class.java.declaredMethods),
             publicMethodNames(com.example.petstore.api.PetApiInterface::class.java.methods),
         )
@@ -890,6 +914,11 @@ class ClientTest {
         val client = Client(authenticator)
         val viaInterface: ClientInterface = client
 
+        assertEquals(
+            com.example.petstore.api.AdoptionsApiInterface::class.java,
+            ClientInterface::class.java.getMethod("getAdoptions").returnType,
+        )
+        assertSame(client.adoptions, viaInterface.adoptions)
         assertEquals(
             com.example.petstore.api.PetApiInterface::class.java,
             ClientInterface::class.java.getMethod("getPet").returnType,
@@ -918,6 +947,11 @@ class ClientTest {
         var closed = 0
         val fake =
             object : ClientInterface {
+                override val adoptions: com.example.petstore.api.AdoptionsApiInterface =
+                    java.lang.reflect.Proxy.newProxyInstance(
+                        com.example.petstore.api.AdoptionsApiInterface::class.java.classLoader,
+                        arrayOf(com.example.petstore.api.AdoptionsApiInterface::class.java),
+                    ) { _, _, _ -> null } as com.example.petstore.api.AdoptionsApiInterface
                 override val pet: com.example.petstore.api.PetApiInterface =
                     java.lang.reflect.Proxy.newProxyInstance(
                         com.example.petstore.api.PetApiInterface::class.java.classLoader,
@@ -939,6 +973,7 @@ class ClientTest {
                 }
             }
 
+        assertNotNull(fake.adoptions)
         assertNotNull(fake.pet)
         assertNotNull(fake.problems)
         assertNotNull(fake.store)

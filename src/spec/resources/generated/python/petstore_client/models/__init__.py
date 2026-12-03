@@ -7,9 +7,14 @@
 
 # import models into model package
 from petstore_client.models.account import Account as Account
+from petstore_client.models.adoption import Adoption as Adoption
+from petstore_client.models.adoption_result import AdoptionResult as AdoptionResult
 from petstore_client.models.allowance import Allowance as Allowance
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
 from petstore_client.models.api_response import ApiResponse as ApiResponse
+from petstore_client.models.approved_adoption import (
+    ApprovedAdoption as ApprovedAdoption,
+)
 from petstore_client.models.attach_pet_files_request import (
     AttachPetFilesRequest as AttachPetFilesRequest,
 )
@@ -22,6 +27,7 @@ from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
 from petstore_client.models.color import Color as Color
 from petstore_client.models.counters import Counters as Counters
+from petstore_client.models.coverage import Coverage as Coverage
 from petstore_client.models.defaults import Defaults as Defaults
 from petstore_client.models.defaults_measure import DefaultsMeasure as DefaultsMeasure
 from petstore_client.models.department import Department as Department
@@ -74,6 +80,9 @@ from petstore_client.models.reading_inline_level import (
 )
 from petstore_client.models.reading_level import ReadingLevel as ReadingLevel
 from petstore_client.models.reading_shape import ReadingShape as ReadingShape
+from petstore_client.models.rejected_adoption import (
+    RejectedAdoption as RejectedAdoption,
+)
 from petstore_client.models.rejected_request import RejectedRequest as RejectedRequest
 from petstore_client.models.required_nullable import (
     RequiredNullable as RequiredNullable,

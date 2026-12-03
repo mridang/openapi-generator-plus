@@ -1,0 +1,11 @@
+module Petstore::Client::Models
+  class Coverage
+    BASIC: String
+    TRY: String
+    CLASS: String
+    GOLD: String
+    VALUES: Array[String]
+    def self.all_vars: () -> Array[String]
+    def self.validate!: (String?) -> String?
+  end
+end

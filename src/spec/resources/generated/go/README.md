@@ -247,26 +247,26 @@ transport with `Proxy`, `CACertPath` or `VerifySsl(false)` is rejected by
 
 ### Testing your code
 
-Every API group has an interface (`PetApiInterface`) and the client has one (`Client`, a struct whose group fields are typed as those interfaces), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`AdoptionsApiInterface`) and the client has one (`Client`, a struct whose group fields are typed as those interfaces), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```go file
 import "petstore/pkg"
 
 // Code under test takes the group interface, never the generated struct.
-func use(api petstore.PetApiInterface) {}
+func use(api petstore.AdoptionsApiInterface) {}
 
 // The fake embeds the interface, so only the operations you fake are written.
-type fakePetApi struct {
-    petstore.PetApiInterface
+type fakeAdoptionsApi struct {
+    petstore.AdoptionsApiInterface
 }
 
 func example() {
-    fake := fakePetApi{}
+    fake := fakeAdoptionsApi{}
     use(fake)
 
-    client := &petstore.Client{ Pet: fake }
+    client := &petstore.Client{ Adoptions: fake }
     defer client.Close() // a client of fakes holds no transport, so Close returns nil
-    _ = client.Pet
+    _ = client.Adoptions
 }
 ```
 
@@ -286,6 +286,11 @@ Each security scheme has an authenticator of its own in `pkg/auth` (`pkg/auth/oa
 |---|---|---|
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` | `adminBasic` | `username` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` | `adminBasic` | `password` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` | `adoptionAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` | `adoptionAuth` | `clientSecret` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` | `adoptionAuth` | `redirectUri` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` | `adoptionClientAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` | `adoptionClientAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` | `apiKeyHeader` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` | `apiKeyQuery` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` | `api_key` | `apiKey` |

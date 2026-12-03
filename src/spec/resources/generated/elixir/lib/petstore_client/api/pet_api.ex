@@ -333,6 +333,30 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback create_adoption(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.Adoption.t(),
+              PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.Adoption.t()} | {:error, Exception.t()}
+
+  @callback create_adoption!(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.Adoption.t(),
+              PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.Adoption.t()
+
+  @callback create_adoption_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.Adoption.t(),
+              PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback delete_pet(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -1833,6 +1857,131 @@ defmodule PetstoreClient.Api.PetApi do
       "ApiResponse",
       auth,
       Keyword.put(call, :operation, {"attachPetFiles", "/pet/{petId}/attachments"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Create an adoption request
+
+  ## Parameters
+    * `adoption` - Adoption
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, Adoption}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec create_adoption(
+          t(),
+          PetstoreClient.Models.Adoption.t(),
+          PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.Adoption.t()} | {:error, Exception.t()}
+  @impl true
+  def create_adoption(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
+    case create_adoption_with_http_info(api, adoption, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiError rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiError.exception(
+           message: "Expected a response body for create_adoption but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `create_adoption`. Raises on error.
+  """
+  @spec create_adoption!(
+          t(),
+          PetstoreClient.Models.Adoption.t(),
+          PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.Models.Adoption.t()
+  @impl true
+  def create_adoption!(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
+    case create_adoption(api, adoption, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `create_adoption` but returns the full `ApiResult`.
+  """
+  @spec create_adoption_with_http_info(
+          t(),
+          PetstoreClient.Models.Adoption.t(),
+          PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def create_adoption_with_http_info(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["adoptionAuth"])
+
+    if is_nil(adoption) do
+      raise ArgumentError,
+            "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
+    end
+
+    path = "/adoptions"
+    query_params = []
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(adoption, PetstoreClient.Models.Adoption)
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "Adoption",
+      auth,
+      Keyword.put(call, :operation, {"createAdoption", "/adoptions"}),
       %{}
     )
   end

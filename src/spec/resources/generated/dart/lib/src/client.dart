@@ -15,6 +15,7 @@ import 'clock.dart';
 import 'configuration.dart';
 import 'default_api_client.dart';
 import 'transport_options.dart';
+import 'api/adoptions_api.dart';
 import 'api/pet_api.dart';
 import 'api/problems_api.dart';
 import 'api/store_api.dart';
@@ -24,6 +25,9 @@ import 'api/store_api.dart';
 /// own tests; a fake client built from fake groups opens no connection, and closing it does
 /// nothing.
 abstract interface class ClientInterface {
+  /// API operations for the AdoptionsApi group.
+  AdoptionsApiInterface get adoptions;
+
   /// API operations for the PetApi group.
   PetApiInterface get pet;
 
@@ -62,6 +66,10 @@ abstract interface class ClientInterface {
 /// );
 /// ```
 class Client implements ClientInterface {
+  /// API operations for the AdoptionsApi group.
+  @override
+  final AdoptionsApi adoptions;
+
   /// API operations for the PetApi group.
   @override
   final PetApi pet;
@@ -83,6 +91,13 @@ class Client implements ClientInterface {
     required DefaultApiClient apiClient,
     CallHook? callHook,
   }) : _apiClient = apiClient,
+       adoptions = _createAdoptionsApi(
+         host,
+         authenticator,
+         schemes,
+         apiClient,
+         callHook,
+       ),
        pet = _createPetApi(host, authenticator, schemes, apiClient, callHook),
        problems = _createProblemsApi(
          host,
@@ -102,7 +117,7 @@ class Client implements ClientInterface {
   /// Creates a new client from its credentials and transport options.
   ///
   /// Each security scheme of the API has one optional credential, named after
-  /// the scheme (`petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `ssoAuth`). An operation uses the credential
+  /// the scheme (`petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `adoptionClientAuth`, `ssoAuth`). An operation uses the credential
   /// of the scheme its spec requires, and there is no per-call override. When
   /// no scheme you configured matches, the operation uses [authenticator] if
   /// one is given and otherwise fails before a request is sent. The base URL
@@ -136,6 +151,8 @@ class Client implements ClientInterface {
     Authenticator? userAuth,
     Authenticator? browserAuth,
     Authenticator? deviceAuth,
+    Authenticator? adoptionAuth,
+    Authenticator? adoptionClientAuth,
     Authenticator? ssoAuth,
     TransportOptions? transportOptions,
     CallHook? callHook,
@@ -157,6 +174,8 @@ class Client implements ClientInterface {
       if (userAuth != null) 'userAuth': userAuth,
       if (browserAuth != null) 'browserAuth': browserAuth,
       if (deviceAuth != null) 'deviceAuth': deviceAuth,
+      if (adoptionAuth != null) 'adoptionAuth': adoptionAuth,
+      if (adoptionClientAuth != null) 'adoptionClientAuth': adoptionClientAuth,
       if (ssoAuth != null) 'ssoAuth': ssoAuth,
     };
     final host =
@@ -182,6 +201,25 @@ class Client implements ClientInterface {
       schemes: schemes,
       apiClient: apiClient,
       callHook: callHook,
+    );
+  }
+
+  static AdoptionsApi _createAdoptionsApi(
+    Authenticator host,
+    Authenticator? authenticator,
+    Map<String, Authenticator> schemes,
+    DefaultApiClient apiClient,
+    CallHook? callHook,
+  ) {
+    final config = ConfigurationBuilder()
+        .baseUrl(host.host())
+        .callHook(callHook)
+        .build();
+    return AdoptionsApi(
+      apiClient: apiClient,
+      config: config,
+      authenticator: authenticator,
+      schemeAuthenticators: schemes,
     );
   }
 

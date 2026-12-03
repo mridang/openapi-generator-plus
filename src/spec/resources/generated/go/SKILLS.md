@@ -283,8 +283,8 @@ import (
 	opts "petstore/pkg/options"
 )
 
-func addPetOrReport(ctx context.Context, client *petstore.Client, pet models.Pet, options *opts.AddPetOptions) {
-	_, err := client.Pet.AddPet(ctx, pet, options)
+func createAdoptionOrReport(ctx context.Context, client *petstore.Client, adoption models.Adoption, options *opts.CreateAdoptionOptions) {
+	_, err := client.Adoptions.CreateAdoption(ctx, adoption, options)
 	var notFound *petstore.NotFoundError
 	var clientErr *petstore.ClientError
 	var serverErr *petstore.ServerError
@@ -508,14 +508,14 @@ import (
 	opts "petstore/pkg/options"
 )
 
-func addPetWithCancel(client *petstore.Client, pet models.Pet, options *opts.AddPetOptions) {
+func createAdoptionWithCancel(client *petstore.Client, adoption models.Adoption, options *opts.CreateAdoptionOptions) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
 		time.Sleep(time.Second)
 		cancel()
 	}()
-	_, err := client.Pet.AddPet(ctx, pet, options)
+	_, err := client.Adoptions.CreateAdoption(ctx, adoption, options)
 	if errors.Is(err, context.Canceled) {
 		fmt.Println("cancelled")
 	}
@@ -538,6 +538,11 @@ Each operation has a `...WithHTTPInfo` variant returning `*ApiResult[T]` (`Statu
 
 - `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`: the `username` of the `adminBasic` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`: the `password` of the `adminBasic` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`: the `clientId` of the `adoptionAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`: the `clientSecret` of the `adoptionAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`: the `redirectUri` of the `adoptionAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`: the `clientId` of the `adoptionClientAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`: the `clientSecret` of the `adoptionClientAuth` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY`: the `apiKey` of the `apiKeyHeader` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY`: the `apiKey` of the `apiKeyQuery` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY`: the `apiKey` of the `api_key` scheme
@@ -578,7 +583,7 @@ One optional hook runs around every call: `petstore.NewClientWithToken(host, tok
 
 ## API Methods
 
-Every operation takes a `ctx context.Context` as its first parameter; cancelling it aborts the request (`errors.Is(err, context.Canceled)`), and `client.Close()` is graceful and idempotent: requests in flight finish and new ones return `ErrClientClosed`. Streams that are still open are cancelled. Each API group is exposed as a typed field on the client (e.g., `client.Pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Every operation takes a `ctx context.Context` as its first parameter; cancelling it aborts the request (`errors.Is(err, context.Canceled)`), and `client.Close()` is graceful and idempotent: requests in flight finish and new ones return `ErrClientClosed`. Streams that are still open are cancelled. Each API group is exposed as a typed field on the client (e.g., `client.Adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 ## Models
 

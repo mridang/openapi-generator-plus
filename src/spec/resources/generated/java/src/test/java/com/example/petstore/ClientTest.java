@@ -156,6 +156,8 @@ class ClientTest {
                 "userAuth",
                 "browserAuth",
                 "deviceAuth",
+                "adoptionAuth",
+                "adoptionClientAuth",
                 "ssoAuth",
                 "build",
                 "callHook",
@@ -360,6 +362,7 @@ class ClientTest {
   void apiGroupsAreAccessible() throws ApiException {
     Client client = new Client(authenticator);
 
+    assertNotNull(client.adoptions);
     assertNotNull(client.pet);
     assertNotNull(client.problems);
     assertNotNull(client.store);
@@ -521,6 +524,20 @@ class ClientTest {
       "every API group has an interface listing its operations and the with http info variants")
   void everyAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() {
     assertTrue(
+        com.example.petstore.api.AdoptionsApiInterface.class.isAssignableFrom(
+            com.example.petstore.api.AdoptionsApi.class));
+    java.util.Set<String> adoptionsListed = new java.util.HashSet<>();
+    for (java.lang.reflect.Method method :
+        com.example.petstore.api.AdoptionsApiInterface.class.getMethods()) {
+      adoptionsListed.add(method.getName());
+    }
+    assertTrue(adoptionsListed.contains("createAdoption"));
+    assertTrue(adoptionsListed.contains("createAdoptionWithHttpInfo"));
+    assertTrue(adoptionsListed.contains("getAdoption"));
+    assertTrue(adoptionsListed.contains("getAdoptionWithHttpInfo"));
+    assertTrue(adoptionsListed.contains("uploadAdoptionContract"));
+    assertTrue(adoptionsListed.contains("uploadAdoptionContractWithHttpInfo"));
+    assertTrue(
         com.example.petstore.api.PetApiInterface.class.isAssignableFrom(
             com.example.petstore.api.PetApi.class));
     java.util.Set<String> petListed = new java.util.HashSet<>();
@@ -536,6 +553,8 @@ class ClientTest {
     assertTrue(petListed.contains("addPetTreatmentWithHttpInfo"));
     assertTrue(petListed.contains("attachPetFiles"));
     assertTrue(petListed.contains("attachPetFilesWithHttpInfo"));
+    assertTrue(petListed.contains("createAdoption"));
+    assertTrue(petListed.contains("createAdoptionWithHttpInfo"));
     assertTrue(petListed.contains("deletePet"));
     assertTrue(petListed.contains("deletePetWithHttpInfo"));
     assertTrue(petListed.contains("downloadPetDocument"));
@@ -697,6 +716,9 @@ class ClientTest {
   @DisplayName("the group interface lists exactly the public operations of the group class")
   void theGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() {
     assertEquals(
+        publicMethodNames(com.example.petstore.api.AdoptionsApi.class.getDeclaredMethods()),
+        publicMethodNames(com.example.petstore.api.AdoptionsApiInterface.class.getMethods()));
+    assertEquals(
         publicMethodNames(com.example.petstore.api.PetApi.class.getDeclaredMethods()),
         publicMethodNames(com.example.petstore.api.PetApiInterface.class.getMethods()));
     assertEquals(
@@ -726,6 +748,10 @@ class ClientTest {
     ClientInterface viaInterface = client;
 
     assertEquals(
+        com.example.petstore.api.AdoptionsApiInterface.class,
+        ClientInterface.class.getMethod("getAdoptions").getReturnType());
+    assertSame(client.adoptions, viaInterface.getAdoptions());
+    assertEquals(
         com.example.petstore.api.PetApiInterface.class,
         ClientInterface.class.getMethod("getPet").getReturnType());
     assertSame(client.pet, viaInterface.getPet());
@@ -752,6 +778,15 @@ class ClientTest {
     int[] closed = {0};
     ClientInterface fake =
         new ClientInterface() {
+          @Override
+          public com.example.petstore.api.AdoptionsApiInterface getAdoptions() {
+            return (com.example.petstore.api.AdoptionsApiInterface)
+                java.lang.reflect.Proxy.newProxyInstance(
+                    com.example.petstore.api.AdoptionsApiInterface.class.getClassLoader(),
+                    new Class<?>[] {com.example.petstore.api.AdoptionsApiInterface.class},
+                    (proxy, method, args) -> null);
+          }
+
           @Override
           public com.example.petstore.api.PetApiInterface getPet() {
             return (com.example.petstore.api.PetApiInterface)
@@ -785,6 +820,7 @@ class ClientTest {
           }
         };
 
+    assertNotNull(fake.getAdoptions());
     assertNotNull(fake.getPet());
     assertNotNull(fake.getProblems());
     assertNotNull(fake.getStore());
@@ -1009,6 +1045,8 @@ class ClientTest {
             com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator.class,
             com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator.class,
             com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator.class,
+            com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator.class,
+            com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator.class,
             com.example.petstore.auth.oauth.SsoAuthAuthenticator.class,
             Authenticator.class)
         .forEach(

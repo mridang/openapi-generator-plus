@@ -49,6 +49,15 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterGoCodegen extends AbstractBetterCodegen {
 
+    /**
+     * A byte order mark is illegal anywhere in Go source, even inside a string literal or a
+     * comment, so U+FEFF is written as a Go escape sequence in both places.
+     */
+    @Override
+    protected List<String[]> getEnumStringEscapes() {
+        return List.<String[]>of(new String[] {"\uFEFF", "\\\\ufeff"});
+    }
+
     @Override
     protected String errorSuffix() {
         return "Error";

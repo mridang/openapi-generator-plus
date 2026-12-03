@@ -53,7 +53,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let withAuthenticator = try Client(
       authenticator: try BearerAuthenticator(host: "https://default.example.com", token: "t"))
     defer { withAuthenticator.close() }
-    #expect(withAuthenticator.pet.config.baseURL == "https://default.example.com")
+    #expect(withAuthenticator.adoptions.config.baseURL == "https://default.example.com")
   }
 
   // bhv: lifecycle012
@@ -683,6 +683,19 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try DeviceAuthDeviceAuthorizationAuthenticator(
       host: "https://api.example.com", clientId: nil,
       environment: ["SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID": "env-value"])
+    _ = try AdoptionAuthAuthorizationCodeAuthenticator(
+      host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
+      environment: [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI": "env-value",
+      ])
+    _ = try AdoptionClientAuthClientCredentialsAuthenticator(
+      host: "https://api.example.com", clientId: nil, clientSecret: nil,
+      environment: [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET": "env-value",
+      ])
     _ = try SsoAuthAuthenticator(
       host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
       environment: [
@@ -732,6 +745,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       host: "https://api.example.com", clientId: "explicit-value", environment: [:])
     _ = try DeviceAuthDeviceAuthorizationAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", environment: [:])
+    _ = try AdoptionAuthAuthorizationCodeAuthenticator(
+      host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
+      redirectUri: "explicit-value", environment: [:])
+    _ = try AdoptionClientAuthClientCredentialsAuthenticator(
+      host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
+      environment: [:])
     _ = try SsoAuthAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
       redirectUri: "explicit-value", environment: [:])
@@ -836,6 +855,18 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     do {
       let hostAlone: (String) throws -> DeviceAuthDeviceAuthorizationAuthenticator = {
         try DeviceAuthDeviceAuthorizationAuthenticator(host: $0)
+      }
+      _ = hostAlone
+    }
+    do {
+      let hostAlone: (String) throws -> AdoptionAuthAuthorizationCodeAuthenticator = {
+        try AdoptionAuthAuthorizationCodeAuthenticator(host: $0)
+      }
+      _ = hostAlone
+    }
+    do {
+      let hostAlone: (String) throws -> AdoptionClientAuthClientCredentialsAuthenticator = {
+        try AdoptionClientAuthClientCredentialsAuthenticator(host: $0)
       }
       _ = hostAlone
     }
@@ -1000,6 +1031,25 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       #expect(throws: missing) {
         _ = try DeviceAuthDeviceAuthorizationAuthenticator(
           host: "https://api.example.com", clientId: nil, environment: [:])
+      }
+    }
+    do {
+      let missing = ConfigurationError.invalidArgument(
+        "Missing the credential 'clientId': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID environment variable"
+      )
+      #expect(throws: missing) {
+        _ = try AdoptionAuthAuthorizationCodeAuthenticator(
+          host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
+          environment: [:])
+      }
+    }
+    do {
+      let missing = ConfigurationError.invalidArgument(
+        "Missing the credential 'clientId': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID environment variable"
+      )
+      #expect(throws: missing) {
+        _ = try AdoptionClientAuthClientCredentialsAuthenticator(
+          host: "https://api.example.com", clientId: nil, clientSecret: nil, environment: [:])
       }
     }
     do {
@@ -1459,6 +1509,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       UserAuthAuthorizationCodeAuthenticator.self,
       BrowserAuthImplicitAuthenticator.self,
       DeviceAuthDeviceAuthorizationAuthenticator.self,
+      AdoptionAuthAuthorizationCodeAuthenticator.self,
+      AdoptionClientAuthClientCredentialsAuthenticator.self,
       SsoAuthAuthenticator.self,
     ]
     #expect(
@@ -1515,6 +1567,15 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         ObjectIdentifier($0) == ObjectIdentifier(DeviceAuthDeviceAuthorizationAuthenticator.self)
       })
     #expect(
+      declared.contains {
+        ObjectIdentifier($0) == ObjectIdentifier(AdoptionAuthAuthorizationCodeAuthenticator.self)
+      })
+    #expect(
+      declared.contains {
+        ObjectIdentifier($0)
+          == ObjectIdentifier(AdoptionClientAuthClientCredentialsAuthenticator.self)
+      })
+    #expect(
       declared.contains { ObjectIdentifier($0) == ObjectIdentifier(SsoAuthAuthenticator.self) })
   }
 
@@ -1542,6 +1603,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(request.header("X-Hook") == "from-client")
     #expect(hook.starts == 1)
     #expect(hook.finishes == 1)
+    #expect(client.adoptions.config.callHook != nil)
     #expect(client.pet.config.callHook != nil)
     #expect(client.problems.config.callHook != nil)
     #expect(client.store.config.callHook != nil)
@@ -1552,6 +1614,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   func testAClientBuiltWithoutAHookHasNoneOnAnyAPI() throws {
     let client = try Client(authenticator: authenticator)
     defer { client.close() }
+    #expect(client.adoptions.config.callHook == nil)
     #expect(client.pet.config.callHook == nil)
     #expect(client.problems.config.callHook == nil)
     #expect(client.store.config.callHook == nil)
@@ -1568,7 +1631,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       host: "https://example.com", token: "t", callHook: hook)
     for client in [viaToken, viaAuthenticator, viaEnvironment] {
       defer { client.close() }
-      #expect(client.pet.config.callHook != nil)
+      #expect(client.adoptions.config.callHook != nil)
     }
   }
 
@@ -1577,6 +1640,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   func testApiGroupsAreAccessible() throws {
     let client = try Client(authenticator: authenticator)
 
+    _ = client.adoptions
     _ = client.pet
     _ = client.problems
     _ = client.store
@@ -1632,6 +1696,93 @@ private final class SchemeTransportProbe: BaseAuthenticator, HttpAwareAuthentica
 
   override func host() -> String { return "https://api.example.com" }
   override func authHeaders() async -> [String: String] { return [:] }
+}
+
+/* A hand-written fake of the AdoptionsApi group: it implements every operation, records each
+ * call as "operation(path arguments)" and fails with the typed not-found error. */
+private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable {
+  private let lock = NSLock()
+  private var recorded: [String] = []
+
+  var calls: [String] {
+    lock.lock()
+    defer { lock.unlock() }
+    return recorded
+  }
+
+  private func record(_ call: String) {
+    lock.lock()
+    recorded.append(call)
+    lock.unlock()
+  }
+
+  public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws
+    -> Adoption
+  {
+    let parts: [String] = []
+    var call = "createAdoption(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?)
+    async throws -> ApiResult<Adoption>
+  {
+    let parts: [String] = []
+    var call = "createAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws
+    -> AdoptionResult
+  {
+    let parts: [String] = [
+      String(describing: adoptionId)
+    ]
+    var call = "getAdoption(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions?) async throws
+    -> ApiResult<AdoptionResult>
+  {
+    let parts: [String] = [
+      String(describing: adoptionId)
+    ]
+    var call = "getAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadAdoptionContract(
+    adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
+  ) async throws {
+    let parts: [String] = [
+      String(describing: adoptionId)
+    ]
+    var call = "uploadAdoptionContract(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadAdoptionContractWithHTTPInfo(
+    adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: adoptionId)
+    ]
+    var call = "uploadAdoptionContractWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
 }
 
 /* A hand-written fake of the PetApi group: it implements every operation, records each
@@ -1734,6 +1885,26 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     ]
     var call = "attachPetFilesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws
+    -> Adoption
+  {
+    let parts: [String] = []
+    var call = "createAdoption(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?)
+    async throws -> ApiResult<Adoption>
+  {
+    let parts: [String] = []
+    var call = "createAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }
@@ -3309,6 +3480,7 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
 private final class FakeClient: ClientProtocol, @unchecked Sendable {
   private let lock = NSLock()
   private var count = 0
+  let adoptions = FakeAdoptionsApi()
   let pet = FakePetApi()
   let problems = FakeProblemsApi()
   let store = FakeStoreApi()
@@ -3327,6 +3499,7 @@ private final class FakeClient: ClientProtocol, @unchecked Sendable {
 }
 
 private func exposesEveryGroupAndCloses<C: ClientProtocol>(_ client: C) {
+  _ = client.adoptions
   _ = client.pet
   _ = client.problems
   _ = client.store
@@ -3353,7 +3526,7 @@ private func operationNames(file: String, from start: String, to end: String?, p
 }
 
 private func firstApiAuthenticator(of client: Client) -> Authenticator? {
-  return client.pet.authenticator
+  return client.adoptions.authenticator
 }
 
 private func environmentClient(
@@ -3380,6 +3553,17 @@ private func environmentClient(
   func testEveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() throws {
     let client = try Client(authenticator: authenticator)
 
+    func isAdoptionsApi<T: AdoptionsApiProtocol>(_ group: T) {}
+    isAdoptionsApi(client.adoptions)
+    let adoptionsListed = try operationNames(
+      file: "AdoptionsApiProtocol.swift", from: "public protocol AdoptionsApiProtocol",
+      to: "extension AdoptionsApiProtocol", prefix: "func ")
+    #expect(adoptionsListed.contains("createAdoption"))
+    #expect(adoptionsListed.contains("createAdoptionWithHTTPInfo"))
+    #expect(adoptionsListed.contains("getAdoption"))
+    #expect(adoptionsListed.contains("getAdoptionWithHTTPInfo"))
+    #expect(adoptionsListed.contains("uploadAdoptionContract"))
+    #expect(adoptionsListed.contains("uploadAdoptionContractWithHTTPInfo"))
     func isPetApi<T: PetApiProtocol>(_ group: T) {}
     isPetApi(client.pet)
     let petListed = try operationNames(
@@ -3393,6 +3577,8 @@ private func environmentClient(
     #expect(petListed.contains("addPetTreatmentWithHTTPInfo"))
     #expect(petListed.contains("attachPetFiles"))
     #expect(petListed.contains("attachPetFilesWithHTTPInfo"))
+    #expect(petListed.contains("createAdoption"))
+    #expect(petListed.contains("createAdoptionWithHTTPInfo"))
     #expect(petListed.contains("deletePet"))
     #expect(petListed.contains("deletePetWithHTTPInfo"))
     #expect(petListed.contains("downloadPetDocument"))
@@ -3554,6 +3740,13 @@ private func environmentClient(
   // bhv: mocking002
   @Test("the group interface lists exactly the public operations of the group class")
   func testTheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() throws {
+    let adoptionsListed = try operationNames(
+      file: "AdoptionsApiProtocol.swift", from: "public protocol AdoptionsApiProtocol",
+      to: "extension AdoptionsApiProtocol", prefix: "func ")
+    let adoptionsDeclared = try operationNames(
+      file: "AdoptionsApi.swift", from: "public final class AdoptionsApi", to: nil,
+      prefix: "public func ")
+    #expect(Set(adoptionsListed) == Set(adoptionsDeclared))
     let petListed = try operationNames(
       file: "PetApiProtocol.swift", from: "public protocol PetApiProtocol",
       to: "extension PetApiProtocol", prefix: "func ")

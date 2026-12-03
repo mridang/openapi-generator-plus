@@ -50,7 +50,7 @@ println!("{value:?}");
 ```
 
 Every operation is an `async` method on a typed API group, for example
-`client.pet`; call it with `.await`. Every operation returns
+`client.adoptions`; call it with `.await`. Every operation returns
 `Result<T, petstore::Error>`, a `#[non_exhaustive]` enum with one variant
 per kind of error, such as `Error::NotFound`, `Error::Network` and
 `Error::TooManyRequests`, and `Error::Other` for anything else. It implements
@@ -237,13 +237,13 @@ built.
 
 ### Testing your code
 
-Every API group has an interface (`PetApiTrait`) and the client has one (`ClientTrait`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`AdoptionsApiTrait`) and the client has one (`ClientTrait`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```rust file
-use petstore::api::PetApiTrait;
+use petstore::api::AdoptionsApiTrait;
 
 // Code under test takes the group trait, never the generated struct.
-fn use_group<A: PetApiTrait>(_api: &A) {}
+fn use_group<A: AdoptionsApiTrait>(_api: &A) {}
 
 // A fake implements the trait; the compiler lists the operations it still has to implement.
 // use_group(&MyFake);
@@ -286,6 +286,11 @@ token from a callback instead and reads no variable.
 |---|---|---|
 | `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |

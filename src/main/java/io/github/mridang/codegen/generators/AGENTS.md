@@ -689,6 +689,12 @@ Where: `src/main/java/io/github/mridang/codegen/OpenApi32ParserExtension.java` (
 | D197 | No Go initialism option: the fixed upper-case list (`URL`, `ID`, `HTTP`) stays; names change through the normaliser's `RUN_SCRIPT` rule, in all twelve at once. | Owner decision in #131: a Go-only naming option forks the naming rules (D40-D46). |
 | D198 | No generated command-line client (progenitor's `Generator::cli`). | Owner decision in #134: not a client SDK. The httpmock half is covered by the replaceable client and API groups (#122). |
 | D199 | No websocket upgrade operations (`x-dropshot-websocket`): such an operation is an ordinary HTTP call. | Owner decision in #134: driven by a vendor extension templates never read (root AGENTS.md), and no shape works in all twelve. The Dropshot pagination extension is only a D124 hint. |
+| D236 | An inline enum on a property whose name is a reserved word takes the property name without its escape: `class` gives `ClassEnum`, not `_classEnum` (or `Class_Enum` in dart, whose escape is a suffix), in all twelve. | Found by the petstore fixture (kotlin ktlint rejected `_classEnum`, dart analyzer rejected `Class_Enum`); `toEnumName` in `AbstractBetterCodegen`. |
+| D237 | Kotlin and Ruby enum entries named after a keyword drop the shared leading underscore: `try` is `TRY`, `class` is `CLASS`. | ktlint rejects `_TRY`, and an RBS constant cannot start with `_` (`_CLASS` is a syntax error); both accept `TRY`. Other languages keep their own escape. |
+| D238 | Go and Kotlin write U+FEFF inside an enum value as the `\ufeff` escape (Go in the literal and its comment; Kotlin as `\uFEFF` in the literal and in `@SerialName`). | A byte order mark is illegal anywhere in Go source, and a raw one in Kotlin's `@SerialName` made kotlinx.serialization miss the wire value; the other ten keep the raw character until a compile or a test forces the same, and the escape is the same value on the wire. |
+| D239 | An operation with two tags exports its options file (Dart barrel) or declares its module (Rust `mod.rs`) once. | Two tags register the operation twice; a duplicate Dart export is an analyzer warning and a duplicate Rust `pub mod` is a compile error. |
+| D240 | A required property of a value type a string format maps to (`Guid` for uuid, `DateTimeOffset` for date-time, and `DateOnly`, `TimeOnly`, `TimeSpan`) takes no null guard in C#, as an enum or a tuple already does. | `private readonly Guid _id = null!;` is not valid C#: a value type cannot be null. The wire value is never null, so the guard has nothing to check. |
+| D241 | C# turns off CA1720 (`Identifier contains type name`) for the whole project, so a wire property named `object` keeps the name `Object`. | The rule cannot be met without renaming every wire property that matches a type name; `JsonPropertyName` keeps the wire name. Named in `editorconfig.mustache` with its reason, as the shipped-config rule allows. |
 
 ## Known limitations and out of scope
 
@@ -701,6 +707,7 @@ Where: `src/main/java/io/github/mridang/codegen/OpenApi32ParserExtension.java` (
 - Partly implemented: D01/D12 (go and rust sync accessor), D04, D08, D38, D44, D49/D78, D72, D84-D91 residuals.
 - Kotlin `allWarningsAsErrors` and go golangci-lint on generated code are deferred (KT-1, KT-6). rust compiles only on CI (amd64), so rust changes are CI-validated.
 - Not harmonised: OAuth2 authenticator reprs, per-model no-match strings, operation-doc `\"` leakage, oneOf equality in some languages (D24 rollout), the unused `getBySwatch` default question.
+- A discriminator property that is itself a single-value enum (`outcome: {enum: [approved]}` on a oneOf variant) receives its mapping value as a quoted string default, which java rejects (the default must be the enum constant). The petstore fixture keeps the discriminator a plain string; the enum form is open.
 - Local golden regeneration is flaky (network-dependent Docker formatters; spurious php and swift drift): commit all twelve goldens current, never a subset.
 
 ## Build-breaking rules

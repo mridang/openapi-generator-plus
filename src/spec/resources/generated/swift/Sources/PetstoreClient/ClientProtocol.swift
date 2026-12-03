@@ -13,6 +13,9 @@ import Foundation
 /// nothing. Each group is an associated type so that ``Client`` keeps its concrete
 /// group classes.
 public protocol ClientProtocol: Sendable {
+  /// The type of the AdoptionsApi group.
+  associatedtype AdoptionsApiType: AdoptionsApiProtocol
+
   /// The type of the PetApi group.
   associatedtype PetApiType: PetApiProtocol
 
@@ -21,6 +24,9 @@ public protocol ClientProtocol: Sendable {
 
   /// The type of the StoreApi group.
   associatedtype StoreApiType: StoreApiProtocol
+
+  /// API operations for the AdoptionsApi group.
+  var adoptions: AdoptionsApiType { get }
 
   /// API operations for the PetApi group.
   var pet: PetApiType { get }

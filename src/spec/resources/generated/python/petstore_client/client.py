@@ -16,6 +16,7 @@ from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.clock import Clock
 from petstore_client.transport_options import TransportOptions
+from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
@@ -32,6 +33,11 @@ class ClientProtocol(Protocol):
     substitute a hand-written fake client in your own tests; a fake client built from fake groups
     opens no connection, and closing it does nothing.
     """
+
+    @property
+    def adoptions(self) -> AdoptionsApiProtocol:
+        """API operations for the AdoptionsApi group."""
+        ...
 
     @property
     def pet(self) -> PetApiProtocol:
@@ -62,7 +68,7 @@ class Client:
 
     Takes credentials and optionally :class:`TransportOptions`, then exposes
     each API group as a typed property. Each security scheme of the API has one
-    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``api_key``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``sso_auth``).
+    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``api_key``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``adoption_auth``, ``adoption_client_auth``, ``sso_auth``).
     An operation uses the credential of the first scheme its spec lists that
     you configured; there is no per-call override. A single ``authenticator``
     is the default for an operation none of whose schemes you configured. If a
@@ -113,6 +119,8 @@ class Client:
         user_auth: Optional[Authenticator] = None,
         browser_auth: Optional[Authenticator] = None,
         device_auth: Optional[Authenticator] = None,
+        adoption_auth: Optional[Authenticator] = None,
+        adoption_client_auth: Optional[Authenticator] = None,
         sso_auth: Optional[Authenticator] = None,
     ) -> None:
         """Creates a new client from its credentials and transport options.
@@ -158,6 +166,8 @@ class Client:
             user_auth: The credential of the ``userAuth`` security scheme.
             browser_auth: The credential of the ``browserAuth`` security scheme.
             device_auth: The credential of the ``deviceAuth`` security scheme.
+            adoption_auth: The credential of the ``adoptionAuth`` security scheme.
+            adoption_client_auth: The credential of the ``adoptionClientAuth`` security scheme.
             sso_auth: The credential of the ``ssoAuth`` security scheme.
 
         Raises:
@@ -194,6 +204,10 @@ class Client:
             schemes["browserAuth"] = browser_auth
         if device_auth is not None:
             schemes["deviceAuth"] = device_auth
+        if adoption_auth is not None:
+            schemes["adoptionAuth"] = adoption_auth
+        if adoption_client_auth is not None:
+            schemes["adoptionClientAuth"] = adoption_client_auth
         if sso_auth is not None:
             schemes["ssoAuth"] = sso_auth
         credentials = ([authenticator] if authenticator is not None else []) + list(
@@ -217,6 +231,10 @@ class Client:
             .base_url(credentials[0].get_host())
             .call_hook(call_hook)
             .build()
+        )
+        # API operations for the AdoptionsApi group.
+        self.adoptions: AdoptionsApi = AdoptionsApi(
+            api_client, config, authenticator, schemes
         )
         # API operations for the PetApi group.
         self.pet: PetApi = PetApi(api_client, config, authenticator, schemes)

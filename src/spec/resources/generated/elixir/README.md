@@ -175,14 +175,14 @@ Pass Req options such as an `:adapter` or a `:plug` through `TransportOptions.ne
 
 ### Testing your code
 
-Every API group has an interface (`PetstoreClient.Api.PetApiBehaviour`) and the client has one (`PetstoreClient.ClientBehaviour`), so a test can replace the SDK with a hand-written fake module: no mocking library, no network.
+Every API group has an interface (`PetstoreClient.Api.AdoptionsApiBehaviour`) and the client has one (`PetstoreClient.ClientBehaviour`), so a test can replace the SDK with a hand-written fake module: no mocking library, no network.
 
 ```elixir file
 defmodule FakeGroup do
-  @behaviour PetstoreClient.Api.PetApiBehaviour
+  @behaviour PetstoreClient.Api.AdoptionsApiBehaviour
 
   # Every callback gets a stub; replace the ones your code calls with the answers your test needs.
-  for {name, arity} <- PetstoreClient.Api.PetApiBehaviour.behaviour_info(:callbacks) do
+  for {name, arity} <- PetstoreClient.Api.AdoptionsApiBehaviour.behaviour_info(:callbacks) do
     arguments = for index <- 1..arity//1, do: Macro.var(:"_argument#{index}", __MODULE__)
 
     @impl true
@@ -232,7 +232,7 @@ end
 
 ### Credentials
 
-`PetstoreClient.Client.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
+`PetstoreClient.Client.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `adoption_client_auth`, `sso_auth`. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
 
 ```elixir file
 defmodule SchemeCredential do
@@ -250,6 +250,11 @@ Each security scheme reads its own variables, named `SWAGGER_PETSTORE_OPEN_API_3
 |---|---|---|
 | `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `client_id` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `client_secret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirect_uri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `client_id` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `client_secret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `api_key` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `api_key` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `api_key` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |

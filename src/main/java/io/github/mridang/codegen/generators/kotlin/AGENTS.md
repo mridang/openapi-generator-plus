@@ -196,7 +196,7 @@ Rule: the token manager is internal support code, so `oauth2tokenmanager.exchang
 Why: each is the idiomatic kotlin spelling of the same behaviour.
 
 ### Escaping and literals (D40, D41, D46, D45, D43)
-Rule: spec strings written into code literals go through one escaper (`escapeKotlinString`: backslash, quote, `$`, newline, carriage return, tab); enum literals add the `$` to `\$` rule through `getEnumStringEscapes`; KDoc prose goes through `escapeKdoc`, which neutralises both `*/` and `/*` because Kotlin block comments nest; long literals are chunked to 80 columns by `kotlinChunked` without splitting an escape; the Gradle description uses `lambda.kotlinDollar`; colliding model names get the Model prefix from the kotlin reserved set.
+Rule: spec strings written into code literals go through one escaper (`escapeKotlinString`: backslash, quote, `$`, newline, carriage return, tab); enum literals add the `$` to `\$` rule through `getEnumStringEscapes`, and write U+FEFF as the `\uFEFF` escape (a raw byte order mark in `@SerialName` made kotlinx.serialization miss the wire value); KDoc prose goes through `escapeKdoc`, which neutralises both `*/` and `/*` because Kotlin block comments nest; long literals are chunked to 80 columns by `kotlinChunked` without splitting an escape; the Gradle description uses `lambda.kotlinDollar`; colliding model names get the Model prefix from the kotlin reserved set.
 Why: value-preserving literals, and a `$` in a spec must not become a string template.
 Where: `BetterKotlinCodegen.java`, `servers.mustache`, `api/api.mustache`, `build_gradle.mustache`, `models/model.mustache`.
 Test: `BetterKotlinCodegenTypeMappingTest.escapesApiKeyNamesForAKotlinStringLiteral` and the formatting and build specs.

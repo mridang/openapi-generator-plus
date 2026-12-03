@@ -449,7 +449,7 @@ public class MetadataTest
         int end = readme.IndexOf("\n### ", start + 4, StringComparison.Ordinal);
         string section = end < 0 ? readme[start..] : readme[start..end];
 
-        Assert.Contains("IPetApi", section, StringComparison.Ordinal);
+        Assert.Contains("IAdoptionsApi", section, StringComparison.Ordinal);
         Assert.Contains("IClient", section, StringComparison.Ordinal);
     }
 

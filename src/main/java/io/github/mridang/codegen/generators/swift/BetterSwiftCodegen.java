@@ -569,6 +569,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 objs.put(name + "Group", group);
             }
         }
+        putGroupOperations(objs, "PetApi", "petGroup");
         return super.postProcessSupportingFileData(objs);
     }
 

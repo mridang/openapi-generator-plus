@@ -2037,16 +2037,30 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return result;
     }
 
+    /** The C# value types a string format maps to: {@code uuid} is Guid, {@code date-time} is DateTimeOffset. */
+    private static final Set<String> VALUE_TYPE_SCALARS =
+            Set.of("Guid", "DateTimeOffset", "DateOnly", "TimeOnly", "TimeSpan");
+
     /**
-     * Flags the properties whose type is a value type named by reference: an enum, or a tuple
-     * (ValueTuple). The model template gives such a required property no null guard, because a
-     * value type cannot be null, and the guarded-property check skips it.
+     * Whether a data type is one of the {@link #VALUE_TYPE_SCALARS}. A required property of such a
+     * type cannot be null, so it takes no null guard.
+     */
+    static boolean isValueTypeScalar(@Nullable final String dataType) {
+        return dataType != null && VALUE_TYPE_SCALARS.contains(dataType);
+    }
+
+    /**
+     * Flags the properties whose type is a value type named by reference: an enum, a tuple
+     * (ValueTuple), or a value type a format maps to (a uuid or a date-time). The model template
+     * gives such a required property no null guard, because a value type cannot be null, and the
+     * guarded-property check skips it.
      */
     private static void markValueTypeReferences(
             final CodegenModel model, final Set<String> tupleTypes) {
         for (final CodegenProperty property : model.vars) {
             final boolean tuple = !property.isContainer && tupleTypes.contains(property.dataType);
-            if (property.isEnumRef || tuple) {
+            final boolean scalar = !property.isContainer && isValueTypeScalar(property.dataType);
+            if (property.isEnumRef || tuple || scalar) {
                 property.vendorExtensions.put("valueTypeRef", true);
             }
         }

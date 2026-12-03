@@ -455,6 +455,8 @@ class TestReadmeAndSkillsText:
             "user_auth",
             "browser_auth",
             "device_auth",
+            "adoption_auth",
+            "adoption_client_auth",
             "sso_auth",
         ]:
             assert f"`{name}`" in self._read("README.md")
@@ -701,6 +703,27 @@ class TestEveryOperationTakesOptions:
 
     OPERATIONS = [
         (
+            "petstore_client.api.adoptions_api",
+            "AdoptionsApi",
+            "create_adoption",
+            "CreateAdoptionOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.adoptions_api",
+            "AdoptionsApi",
+            "get_adoption",
+            "GetAdoptionOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.adoptions_api",
+            "AdoptionsApi",
+            "upload_adoption_contract",
+            "UploadAdoptionContractOptions",
+            True,
+        ),
+        (
             "petstore_client.api.pet_api",
             "PetApi",
             "add_pet",
@@ -726,6 +749,13 @@ class TestEveryOperationTakesOptions:
             "PetApi",
             "attach_pet_files",
             "AttachPetFilesOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "create_adoption",
+            "CreateAdoptionOptions",
             False,
         ),
         (

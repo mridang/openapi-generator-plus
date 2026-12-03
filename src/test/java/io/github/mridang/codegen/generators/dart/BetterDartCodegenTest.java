@@ -504,4 +504,11 @@ class BetterDartCodegenTest {
 
     org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
   }
+
+    @Test
+    void duplicateBarrelFileNamesAreExportedOnce() {
+        assertThat(BetterDartCodegen.distinctExports(List.of("pet_options", "pet_options", "store_options")))
+                .extracting(e -> e.get("fileName"))
+                .containsExactly("pet_options", "store_options");
+    }
 }

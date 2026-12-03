@@ -1,0 +1,21 @@
+module Petstore::Client
+  module Api
+    interface _AdoptionsApiInterface
+      def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
+      def create_adoption_with_http_info: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::Adoption]
+      def get_adoption: (String adoption_id, ?Options::GetAdoptionOptions? options) -> Models::AdoptionResult
+      def get_adoption_with_http_info: (String adoption_id, ?Options::GetAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::AdoptionResult]
+      def upload_adoption_contract: (String adoption_id, ::Petstore::Client::BodySource body, ?Options::UploadAdoptionContractOptions? options) -> void
+      def upload_adoption_contract_with_http_info: (String adoption_id, ::Petstore::Client::BodySource body, ?Options::UploadAdoptionContractOptions? options) -> ::Petstore::Client::ApiResult[nil]
+    end
+    class AdoptionsApi < BaseApi
+      def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
+      def create_adoption_with_http_info: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::Adoption]
+      def get_adoption: (String adoption_id, ?Options::GetAdoptionOptions? options) -> Models::AdoptionResult
+      def get_adoption_with_http_info: (String adoption_id, ?Options::GetAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::AdoptionResult]
+      def upload_adoption_contract: (String adoption_id, ::Petstore::Client::BodySource body, ?Options::UploadAdoptionContractOptions? options) -> void
+      def upload_adoption_contract_with_http_info: (String adoption_id, ::Petstore::Client::BodySource body, ?Options::UploadAdoptionContractOptions? options) -> ::Petstore::Client::ApiResult[nil]
+    end
+  end
+end

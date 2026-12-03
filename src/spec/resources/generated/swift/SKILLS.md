@@ -260,9 +260,9 @@ Every error the SDK raises for a call derives from the root error `OpenAPIError`
 ```swift file
 import PetstoreClient
 
-func addPetOrReport(client: Client, pet: Pet, options: AddPetOptions?) async throws {
+func createAdoptionOrReport(client: Client, adoption: Adoption, options: CreateAdoptionOptions?) async throws {
     do {
-        let result = try await client.pet.addPet(pet: pet, options: options)
+        let result = try await client.adoptions.createAdoption(adoption: adoption, options: options)
         print(result)
     } catch let error as NotFoundError {
         print("Not found: \(error)")
@@ -410,7 +410,7 @@ An operation's options struct also takes `timeout` (milliseconds, greater than z
 
 ### One credential per security scheme
 
-`Client(host:...)` takes one optional ``Authenticator`` per security scheme, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `ssoAuth`. Each operation uses the credential of the first scheme its own spec lists that you gave the client; there is no per-call authenticator, an operation declared with `security: []` carries none, and an operation none of whose schemes has a credential uses the authenticator of `Client(authenticator:)` if the client was built from one and sends none otherwise.
+`Client(host:...)` takes one optional ``Authenticator`` per security scheme, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `adoptionClientAuth`, `ssoAuth`. Each operation uses the credential of the first scheme its own spec lists that you gave the client; there is no per-call authenticator, an operation declared with `security: []` carries none, and an operation none of whose schemes has a credential uses the authenticator of `Client(authenticator:)` if the client was built from one and sends none otherwise.
 
 ### Closing the client
 
@@ -428,6 +428,11 @@ Each scheme authenticator takes its credentials as optional arguments and reads 
 
 - `adminBasic` `username`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`
 - `adminBasic` `password`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`
+- `adoptionAuth` `clientId`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`
+- `adoptionAuth` `clientSecret`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`
+- `adoptionAuth` `redirectUri`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`
+- `adoptionClientAuth` `clientId`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`
+- `adoptionClientAuth` `clientSecret`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`
 - `apiKeyHeader` `apiKey`: `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY`
 - `apiKeyQuery` `apiKey`: `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY`
 - `api_key` `apiKey`: `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY`
@@ -490,7 +495,7 @@ func hookedClient(authenticator: any Authenticator) throws -> Client {
 
 ## API Methods
 
-Each API group is exposed as a typed property on the client (e.g., `client.pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed property on the client (e.g., `client.adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 All API methods are asynchronous; call them with `try await`.
 

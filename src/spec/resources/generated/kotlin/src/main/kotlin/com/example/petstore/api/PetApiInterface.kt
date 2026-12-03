@@ -17,6 +17,7 @@ import com.example.petstore.api.options.AddPetOptions
 import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
 import com.example.petstore.api.options.AttachPetFilesOptions
+import com.example.petstore.api.options.CreateAdoptionOptions
 import com.example.petstore.api.options.DeletePetOptions
 import com.example.petstore.api.options.DownloadPetDocumentOptions
 import com.example.petstore.api.options.FindPetsBornOnOptions
@@ -50,6 +51,7 @@ import com.example.petstore.api.options.UpdatePetOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
 import com.example.petstore.api.options.UploadPetScanOptions
+import com.example.petstore.models.Adoption
 import com.example.petstore.models.ApiResponse
 import com.example.petstore.models.Pet
 import com.example.petstore.models.PetAfterPage
@@ -124,6 +126,18 @@ interface PetApiInterface {
         petId: Long,
         options: AttachPetFilesOptions,
     ): ApiResult<ApiResponse>
+
+    /** The `createAdoption` operation. */
+    suspend fun createAdoption(
+        adoption: Adoption,
+        options: CreateAdoptionOptions? = null,
+    ): Adoption
+
+    /** The `createAdoption` operation with its status code, headers and body. */
+    suspend fun createAdoptionWithHttpInfo(
+        adoption: Adoption,
+        options: CreateAdoptionOptions? = null,
+    ): ApiResult<Adoption>
 
     /** The `deletePet` operation. */
     suspend fun deletePet(
