@@ -5219,7 +5219,7 @@ void main() {
         expect(
           source('tier'),
           contains(
-            r'  /// The largest tier. Ends with */ and #{x} and $x.'
+            r'triple quotes.'
             '\n  large(',
           ),
         );

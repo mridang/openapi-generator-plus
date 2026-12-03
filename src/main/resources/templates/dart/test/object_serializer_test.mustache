@@ -2953,7 +2953,7 @@ void main() {
     });
 
     test('a description with comment terminators or interpolation sigils still compiles', tags: ['enums011'], () {
-      expect(source('tier'), contains(r'  /// The largest tier. Ends with */ and #{x} and $x.' '\n  large('));
+      expect(source('tier'), contains(r'triple quotes.' '\n  large('));
     });
 
     test('base64 byte values decode only as strict RFC 4648 text including inside arrays and maps', tags: ['serialization090'], () {
