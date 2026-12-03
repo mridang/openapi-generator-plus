@@ -84,7 +84,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     spawn(fn ->
       case :gen_tcp.accept(listen_socket, 5000) do
         {:ok, socket} ->
-          {:ok, data} = :gen_tcp.recv(socket, 0, 5000)
+          data = recv_request(socket, "")
           headers = parse_request_headers(data)
           send(caller, {:captured_headers, headers})
 
@@ -110,6 +110,42 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     Process.sleep(20)
     {"http://127.0.0.1:#{port}", port}
+  end
+
+  # Reads one whole request: the header block, then the body up to its
+  # Content-Length. A body written after the headers (a multipart body is sent
+  # piece by piece) would otherwise be left unread, and closing the socket with
+  # unread bytes resets the connection under the client still sending it.
+  defp recv_request(socket, acc) do
+    case :binary.split(acc, "\r\n\r\n") do
+      [head, body] ->
+        if byte_size(body) >= content_length(head),
+          do: acc,
+          else: recv_more(socket, acc)
+
+      [_] ->
+        recv_more(socket, acc)
+    end
+  end
+
+  defp recv_more(socket, acc) do
+    {:ok, more} = :gen_tcp.recv(socket, 0, 5000)
+    recv_request(socket, acc <> more)
+  end
+
+  defp content_length(head) do
+    head
+    |> String.split("\r\n")
+    |> Enum.find_value(0, fn line ->
+      case String.split(line, ":", parts: 2) do
+        [name, value] ->
+          if String.downcase(String.trim(name)) == "content-length",
+            do: String.to_integer(String.trim(value))
+
+        _ ->
+          nil
+      end
+    end)
   end
 
   # Parses the raw HTTP request text and returns headers as a lowercase map.
