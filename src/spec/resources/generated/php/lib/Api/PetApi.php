@@ -25,6 +25,7 @@ use PetstoreClient\Api\Options\AddPetOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
+use PetstoreClient\Api\Options\CreateAdoptionOptions;
 use PetstoreClient\Api\Options\DeletePetOptions;
 use PetstoreClient\Api\Options\DownloadPetDocumentOptions;
 use PetstoreClient\Api\Options\FindPetsBornOnOptions;
@@ -444,6 +445,81 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'attachPetFiles',
             urlTemplate: '/pet/{petId}/attachments',
             cancellationToken: $options->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Create an adoption request
+     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function createAdoption(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): \PetstoreClient\Models\Adoption
+    {
+        $apiResult = $this->createAdoptionWithHttpInfo($adoption, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for createAdoption but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\Adoption $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\Adoption>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function createAdoptionWithHttpInfo(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ApiResult
+    {
+        $path = '/adoptions';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = $adoption;
+
+        /** @var ApiResult<\PetstoreClient\Models\Adoption> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            \PetstoreClient\Models\Adoption::class,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['adoptionAuth']],
+            operationId: 'createAdoption',
+            urlTemplate: '/adoptions',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }

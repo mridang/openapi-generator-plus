@@ -24,6 +24,8 @@ tags:
     description: Access to Petstore orders
   - name: problems
     description: Operations that declare typed error responses
+  - name: adoptions
+    description: Pet adoption requests and their signed contracts
 servers:
   - url: /api/v3
     description: Relative URL (no variables)
@@ -2501,6 +2503,92 @@ paths:
   # schema, one with a plain string payload). They are real operations so that
   # the generator emits their stream methods; none of them is x-internal.
 
+  /adoptions:
+    post:
+      tags:
+        - adoptions
+        - pet
+      summary: Create an adoption request
+      operationId: createAdoption
+      security:
+        - adoptionAuth:
+            - adoptions:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Adoption'
+      responses:
+        '201':
+          description: Adoption request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Adoption'
+
+  /adoptions/{adoptionId}:
+    get:
+      tags:
+        - adoptions
+      summary: Fetch the decision on an adoption
+      operationId: getAdoption
+      security:
+        - adoptionClientAuth:
+            - adoptions:read
+      parameters:
+        - name: adoptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: maxFee
+          in: query
+          description: Highest fee in USD the caller will pay
+          schema:
+            type: number
+            default: 10.5
+        - name: minFee
+          in: query
+          schema:
+            type: number
+      responses:
+        '200':
+          description: The approval or the rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdoptionResult'
+        '404':
+          description: Adoption not found
+
+  /adoptions/{adoptionId}/contract:
+    put:
+      tags:
+        - adoptions
+      summary: Upload the signed adoption contract
+      operationId: uploadAdoptionContract
+      parameters:
+        - name: adoptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          description: Contract stored
+        '404':
+          description: Adoption not found
+
   /store/orders/export:
     get:
       tags:
@@ -2668,6 +2756,24 @@ components:
           scopes:
             pets:read: Read pets
             pets:write: Write pets
+    adoptionAuth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/authorize
+          tokenUrl: https://auth.example.com/oauth/token
+          refreshUrl: https://auth.example.com/oauth/refresh
+          scopes:
+            adoptions:read: Read adoptions
+            adoptions:write: Write adoptions
+    # No refreshUrl on this flow: the generator must accept a flow that omits it.
+    adoptionClientAuth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/oauth/token
+          scopes:
+            adoptions:read: Read adoptions
     ssoAuth:
       type: openIdConnect
       openIdConnectUrl: https://auth.example.com/.well-known/openid-configuration
@@ -3996,6 +4102,99 @@ components:
 
     # Model names that collide with language / SDK types (Error, Result) get the
     # Model prefix in all twelve SDKs.
+    Adoption:
+      description: An adoption request for a pet
+      type: object
+      required:
+        - id
+        - petId
+        - adoptedAt
+        - homeVisit
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        petId:
+          type: integer
+          format: int64
+        adoptedAt:
+          type: string
+          format: date-time
+        homeVisit:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+        feeUsd:
+          type: number
+          default: 0.5
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+        object:
+          type: string
+        type:
+          type: string
+        class:
+          type: string
+          enum:
+            - economy
+            - business
+
+    Coverage:
+      description: Insurance cover, including values that are keywords in some languages
+      type: string
+      enum:
+        - basic
+        - try
+        - class
+        - "gold\uFEFF"
+
+    AdoptionResult:
+      description: The decision on an adoption, discriminated by outcome
+      oneOf:
+        - $ref: '#/components/schemas/ApprovedAdoption'
+        - $ref: '#/components/schemas/RejectedAdoption'
+      discriminator:
+        propertyName: outcome
+        mapping:
+          approved: '#/components/schemas/ApprovedAdoption'
+          rejected: '#/components/schemas/RejectedAdoption'
+
+    ApprovedAdoption:
+      type: object
+      required:
+        - outcome
+        - adoptionId
+        - approvedAt
+      properties:
+        outcome:
+          type: string
+        adoptionId:
+          type: string
+          format: uuid
+        approvedAt:
+          type: string
+          format: date-time
+
+    RejectedAdoption:
+      type: object
+      required:
+        - outcome
+        - adoptionId
+        - reason
+      properties:
+        outcome:
+          type: string
+        adoptionId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+
     Error:
       type: object
       properties:

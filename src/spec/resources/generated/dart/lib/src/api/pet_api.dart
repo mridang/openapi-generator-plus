@@ -16,6 +16,7 @@ import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
+import '../models/adoption.dart';
 import '../models/api_response.dart';
 import '../models/pet.dart';
 import '../models/pet_after_page.dart';
@@ -35,6 +36,7 @@ import 'options/add_pet_options.dart';
 import 'options/add_pet_photos_options.dart';
 import 'options/add_pet_treatment_options.dart';
 import 'options/attach_pet_files_options.dart';
+import 'options/create_adoption_options.dart';
 import 'options/delete_pet_options.dart';
 import 'options/download_pet_document_options.dart';
 import 'options/find_pets_born_on_options.dart';
@@ -279,6 +281,15 @@ abstract interface class PetApiInterface {
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
     AttachPetFilesOptions options,
+  );
+  Future<Adoption> createAdoption(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  );
+
+  Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
   );
   Future<void> deletePet(int petId, DeletePetOptions? options);
 
@@ -1021,6 +1032,71 @@ class PetApi extends BaseApi implements PetApiInterface {
 
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    );
+  }
+
+  /// Create an adoption request
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<Adoption> createAdoption(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  ) async {
+    final result = await createAdoptionWithHttpInfo(adoption, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as Adoption` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for createAdoption but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the createAdoption operation and returns the full API result.
+  @override
+  Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  ) async {
+    final Authenticator? auth = schemeAuthenticator(const ['adoptionAuth']);
+
+    var path = '/adoptions';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = adoption;
+
+    return invokeApiForResult<Adoption>(
+      method: 'POST',
+      operation: 'PetApi.createAdoption',
+      operationId: 'createAdoption',
+      urlTemplate: '/adoptions',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Adoption',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+
+      deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
     );
   }
 

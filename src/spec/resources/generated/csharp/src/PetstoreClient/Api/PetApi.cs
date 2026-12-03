@@ -255,6 +255,8 @@ public class PetApi : BaseApi, IPetApi
 
     private static readonly string[] AttachPetFilesAccepts = ["application/json"];
 
+    private static readonly string[] CreateAdoptionAccepts = ["application/json"];
+
     private static readonly string[] DownloadPetDocumentAccepts = ["application/octet-stream"];
 
     private static readonly string[] FindPetsBornOnAccepts = ["application/json"];
@@ -783,6 +785,90 @@ public class PetApi : BaseApi, IPetApi
                 operationName: "PetApi.AttachPetFiles",
                 operationId: "attachPetFiles",
                 urlTemplate: "/pet/{petId}/attachments",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Create an adoption request
+    /// </summary>
+    /// <param name="adoption"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[Adoption]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<Adoption> CreateAdoptionAsync(
+        Adoption adoption,
+        CreateAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<Adoption>> task = CreateAdoptionWithHttpInfoAsync(
+            adoption,
+            options,
+            cancellationToken
+        );
+        ApiResult<Adoption> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for CreateAdoption but received none",
+                new Dictionary<string, string>(result.Headers),
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Create an adoption request (with HTTP info)
+    /// </summary>
+    /// <param name="adoption"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
+        Adoption adoption,
+        CreateAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/adoptions";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<Adoption>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                adoption,
+                CreateAdoptionAccepts,
+                "application/json",
+                typeof(Adoption),
+                ResolveSchemeAuth("adoptionAuth"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.CreateAdoption",
+                operationId: "createAdoption",
+                urlTemplate: "/adoptions",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

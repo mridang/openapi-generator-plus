@@ -194,9 +194,10 @@ TLS on the client you supply.
 
 ## Testing your code
 
-Every API group has an interface (`PetApiInterface`) and the client has one (`ClientInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`AdoptionsApiInterface`) and the client has one (`ClientInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```kotlin file
+import com.example.petstore.api.AdoptionsApiInterface
 import com.example.petstore.api.PetApiInterface
 import com.example.petstore.api.ProblemsApiInterface
 import com.example.petstore.api.StoreApiInterface
@@ -204,7 +205,7 @@ import com.example.petstore.ClientInterface
 import java.lang.reflect.Proxy
 
 // Code under test takes the group interface, never the generated class.
-fun use(api: PetApiInterface) {}
+fun use(api: AdoptionsApiInterface) {}
 
 // A fake is any implementation of the interface; this one records every call it receives.
 inline fun <reified T : Any> fake(calls: MutableList<String>): T =
@@ -215,10 +216,11 @@ inline fun <reified T : Any> fake(calls: MutableList<String>): T =
 
 fun main() {
     val calls = mutableListOf<String>()
-    use(fake<PetApiInterface>(calls))
+    use(fake<AdoptionsApiInterface>(calls))
 
     val client =
         object : ClientInterface {
+            override val adoptions: AdoptionsApiInterface = fake(calls)
             override val pet: PetApiInterface = fake(calls)
             override val problems: ProblemsApiInterface = fake(calls)
             override val store: StoreApiInterface = fake(calls)
@@ -290,6 +292,11 @@ scheme, so two schemes never read each other's secret:
 |---|---|---|
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` | `adminBasic` | `username` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` | `adminBasic` | `password` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` | `adoptionAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` | `adoptionAuth` | `clientSecret` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` | `adoptionAuth` | `redirectUri` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` | `adoptionClientAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` | `adoptionClientAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` | `apiKeyHeader` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` | `apiKeyQuery` | `apiKey` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` | `api_key` | `apiKey` |
@@ -331,7 +338,7 @@ fun rotatingAuthenticator(currentToken: suspend () -> String): BearerAuthenticat
 ## Credentials per security scheme
 
 `Client(host, <scheme> = credential, transportOptions)` takes one optional
-credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `ssoAuth`.
+credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `adoptionClientAuth`, `ssoAuth`.
 Each operation uses the credential of the first scheme its spec lists that you passed.
 There is no per-call override, so an operation's options object carries no authenticator.
 An operation none of whose schemes you passed a credential for uses the authenticator of

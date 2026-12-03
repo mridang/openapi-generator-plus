@@ -1,3 +1,5 @@
+mod adoptions_api;
+pub use adoptions_api::*;
 pub(crate) mod base_api;
 mod pet_api;
 pub use pet_api::*;

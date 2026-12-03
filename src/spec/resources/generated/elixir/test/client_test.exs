@@ -129,7 +129,10 @@ defmodule PetstoreClient.ClientTest do
   defmodule FakeClient do
     @behaviour PetstoreClient.ClientBehaviour
 
-    defstruct [:notify, :pet, :problems, :store]
+    defstruct [:notify, :adoptions, :pet, :problems, :store]
+
+    @impl true
+    def adoptions(%__MODULE__{} = client), do: client.adoptions
 
     @impl true
     def pet(%__MODULE__{} = client), do: client.pet
@@ -152,11 +155,13 @@ defmodule PetstoreClient.ClientTest do
     fake =
       struct!(FakeClient,
         notify: self(),
+        adoptions: :fake_adoptions,
         pet: :fake_pet,
         problems: :fake_problems,
         store: :fake_store
       )
 
+    assert FakeClient.adoptions(fake) == :fake_adoptions
     assert FakeClient.pet(fake) == :fake_pet
     assert FakeClient.problems(fake) == :fake_problems
     assert FakeClient.store(fake) == :fake_store
@@ -397,8 +402,8 @@ defmodule PetstoreClient.ClientTest do
 
     assert client.authenticator == nil
     assert client.schemes == %{"petStoreBasic" => credential}
-    assert client.pet.scheme_authenticators == client.schemes
-    assert client.pet.authenticator == nil
+    assert client.adoptions.scheme_authenticators == client.schemes
+    assert client.adoptions.authenticator == nil
   end
 
   @tag bhv: "lifecycle030"
@@ -407,10 +412,10 @@ defmodule PetstoreClient.ClientTest do
     credential = PetstoreClient.Auth.BearerAuthenticator.new("https://scheme.example.com", "t")
 
     with_default = PetstoreClient.Client.new(default, nil, pet_store_basic: credential)
-    assert with_default.pet.config.base_url == "https://default.example.com"
+    assert with_default.adoptions.config.base_url == "https://default.example.com"
 
     schemes_only = PetstoreClient.Client.new(nil, nil, pet_store_basic: credential)
-    assert schemes_only.pet.config.base_url == "https://scheme.example.com"
+    assert schemes_only.adoptions.config.base_url == "https://scheme.example.com"
   end
 
   @tag bhv: "langelixir022"
@@ -697,6 +702,7 @@ defmodule PetstoreClient.ClientTest do
 
     client = PetstoreClient.Client.new(authenticator)
 
+    assert client.adoptions != nil
     assert client.pet != nil
     assert client.problems != nil
     assert client.store != nil
@@ -847,8 +853,8 @@ defmodule PetstoreClient.ClientTest do
     client =
       PetstoreClient.Client.new(authenticator, nil, pet_store_basic: credential)
 
-    assert client.pet.authenticator == authenticator
-    assert client.pet.scheme_authenticators == client.schemes
+    assert client.adoptions.authenticator == authenticator
+    assert client.adoptions.scheme_authenticators == client.schemes
   end
 
   @tag bhv: "misc075"
@@ -862,6 +868,27 @@ defmodule PetstoreClient.ClientTest do
 
   @tag bhv: "mocking001"
   test "every API group has an interface listing its operations and the with http info variants" do
+    adoptions_behaviours =
+      PetstoreClient.Api.AdoptionsApi.module_info(:attributes)
+      |> Keyword.get_values(:behaviour)
+      |> List.flatten()
+
+    assert PetstoreClient.Api.AdoptionsApiBehaviour in adoptions_behaviours
+
+    adoptions_listed =
+      PetstoreClient.Api.AdoptionsApiBehaviour.behaviour_info(:callbacks)
+      |> Enum.map(&elem(&1, 0))
+
+    assert :create_adoption in adoptions_listed
+    assert :create_adoption! in adoptions_listed
+    assert :create_adoption_with_http_info in adoptions_listed
+    assert :get_adoption in adoptions_listed
+    assert :get_adoption! in adoptions_listed
+    assert :get_adoption_with_http_info in adoptions_listed
+    assert :upload_adoption_contract in adoptions_listed
+    assert :upload_adoption_contract! in adoptions_listed
+    assert :upload_adoption_contract_with_http_info in adoptions_listed
+
     pet_behaviours =
       PetstoreClient.Api.PetApi.module_info(:attributes)
       |> Keyword.get_values(:behaviour)
@@ -884,6 +911,9 @@ defmodule PetstoreClient.ClientTest do
     assert :attach_pet_files in pet_listed
     assert :attach_pet_files! in pet_listed
     assert :attach_pet_files_with_http_info in pet_listed
+    assert :create_adoption in pet_listed
+    assert :create_adoption! in pet_listed
+    assert :create_adoption_with_http_info in pet_listed
     assert :delete_pet in pet_listed
     assert :delete_pet! in pet_listed
     assert :delete_pet_with_http_info in pet_listed
@@ -1120,6 +1150,21 @@ defmodule PetstoreClient.ClientTest do
   @tag bhv: "mocking002"
   test "the group interface lists exactly the public operations of the group class" do
     listed =
+      PetstoreClient.Api.AdoptionsApiBehaviour.behaviour_info(:callbacks)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    declared =
+      PetstoreClient.Api.AdoptionsApi.__info__(:functions)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.reject(&(&1 == :new or String.starts_with?(Atom.to_string(&1), "__")))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    assert listed == declared
+
+    listed =
       PetstoreClient.Api.PetApiBehaviour.behaviour_info(:callbacks)
       |> Enum.map(&elem(&1, 0))
       |> Enum.uniq()
@@ -1172,6 +1217,7 @@ defmodule PetstoreClient.ClientTest do
 
     assert PetstoreClient.ClientBehaviour in List.flatten(behaviours)
 
+    assert :adoptions in keys
     assert :pet in keys
     assert :problems in keys
     assert :store in keys
@@ -1185,6 +1231,7 @@ defmodule PetstoreClient.ClientTest do
 
     client = PetstoreClient.Client.new(authenticator, nil, [], call_hook: hook)
 
+    assert client.adoptions.config.call_hook == hook
     assert client.pet.config.call_hook == hook
     assert client.problems.config.call_hook == hook
     assert client.store.config.call_hook == hook

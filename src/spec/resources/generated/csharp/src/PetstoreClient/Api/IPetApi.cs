@@ -76,6 +76,20 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>CreateAdoption</c> operation.</summary>
+    Task<Adoption> CreateAdoptionAsync(
+        Adoption adoption,
+        CreateAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>CreateAdoption</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
+        Adoption adoption,
+        CreateAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>DeletePet</c> operation.</summary>
     Task DeletePetAsync(
         long petId,

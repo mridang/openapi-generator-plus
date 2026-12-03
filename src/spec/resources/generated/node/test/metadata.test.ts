@@ -60,7 +60,7 @@ describe("Metadata", () => {
       expect(start).toBeGreaterThanOrEqual(0);
       const end = readme.indexOf("\n### ", start + 4);
       const section = end < 0 ? readme.slice(start) : readme.slice(start, end);
-      expect(section).toContain("PetApiInterface");
+      expect(section).toContain("AdoptionsApiInterface");
       expect(section).toContain("ClientInterface");
     });
 

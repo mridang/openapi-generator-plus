@@ -73,7 +73,7 @@ schemes, servers, custom transports, cancellation and testing are covered in
 
 The package declares `sideEffects`, so a bundler drops what you do not use. For a
 size-sensitive edge bundle, import a single API class (for example
-`PetApi`) instead of the `Client` facade, which
+`AdoptionsApi`) instead of the `Client` facade, which
 constructs every API group.
 
 ### Raw responses
@@ -197,6 +197,8 @@ share a variable:
 - `UserAuthAuthorizationCodeAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI`
 - `BrowserAuthImplicitAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID`
 - `DeviceAuthDeviceAuthorizationAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID`
+- `AdoptionAuthAuthorizationCodeAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`
+- `AdoptionClientAuthClientCredentialsAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`
 - `SsoAuthAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI`
 
 The OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A
@@ -221,7 +223,7 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 ### Credentials per security scheme
 
-`Client` takes one optional credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `ssoAuth`. Pass them as an object in place of the authenticator:
+`Client` takes one optional credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `adoptionClientAuth`, `ssoAuth`. Pass them as an object in place of the authenticator:
 
 ```typescript file
 import { Client, type Authenticator } from "petstore-client";
@@ -401,10 +403,11 @@ those belong on the `fetch` you provide.
 
 ### Testing your code
 
-Every API group has an interface (`PetApiInterface`) and the client has one (`ClientInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`AdoptionsApiInterface`) and the client has one (`ClientInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```typescript file
 import type {
+  AdoptionsApiInterface,
   PetApiInterface,
   ProblemsApiInterface,
   StoreApiInterface,
@@ -412,14 +415,15 @@ import type {
 } from "petstore-client";
 
 // Code under test takes the group interface, never the generated class.
-function use(api: PetApiInterface): void {}
+function use(api: AdoptionsApiInterface): void {}
 
 // A fake is any object of that shape; Partial keeps the operations you do not fake out of the way.
 const calls: string[] = [];
-const fake = {} as Partial<PetApiInterface> as PetApiInterface;
+const fake = {} as Partial<AdoptionsApiInterface> as AdoptionsApiInterface;
 use(fake);
 
 const client: ClientInterface = {
+  adoptions: fake as unknown as AdoptionsApiInterface,
   pet: fake as unknown as PetApiInterface,
   problems: fake as unknown as ProblemsApiInterface,
   store: fake as unknown as StoreApiInterface,

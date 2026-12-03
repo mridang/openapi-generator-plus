@@ -13,9 +13,12 @@
 <linker>
     <assembly fullname="PetstoreClient">
         <type fullname="PetstoreClient.Models.Account" preserve="all" />
+        <type fullname="PetstoreClient.Models.Adoption" preserve="all" />
+        <type fullname="PetstoreClient.Models.AdoptionResult" preserve="all" />
         <type fullname="PetstoreClient.Models.Allowance" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceTier" preserve="all" />
         <type fullname="PetstoreClient.Models.ApiResponse" preserve="all" />
+        <type fullname="PetstoreClient.Models.ApprovedAdoption" preserve="all" />
         <type fullname="PetstoreClient.Models.AttachPetFilesRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Audit" preserve="all" />
         <type fullname="PetstoreClient.Models.Availability" preserve="all" />
@@ -26,6 +29,7 @@
         <type fullname="PetstoreClient.Models.Circle" preserve="all" />
         <type fullname="PetstoreClient.Models.Color" preserve="all" />
         <type fullname="PetstoreClient.Models.Counters" preserve="all" />
+        <type fullname="PetstoreClient.Models.Coverage" preserve="all" />
         <type fullname="PetstoreClient.Models.Defaults" preserve="all" />
         <type fullname="PetstoreClient.Models.DefaultsMeasure" preserve="all" />
         <type fullname="PetstoreClient.Models.Department" preserve="all" />
@@ -70,6 +74,7 @@
         <type fullname="PetstoreClient.Models.ReadingInlineLevel" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingLevel" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingShape" preserve="all" />
+        <type fullname="PetstoreClient.Models.RejectedAdoption" preserve="all" />
         <type fullname="PetstoreClient.Models.RejectedRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.RequiredNullable" preserve="all" />
         <type fullname="PetstoreClient.Models.Reservation" preserve="all" />

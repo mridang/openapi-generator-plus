@@ -160,6 +160,7 @@ describe 'Client' do
 
     client = Petstore::Client::Petstore.new(authenticator)
 
+    _(client.adoptions).wont_be_nil
     _(client.pet).wont_be_nil
     _(client.problems).wont_be_nil
     _(client.store).wont_be_nil
@@ -255,7 +256,7 @@ describe 'Client' do
     keywords = Petstore::Client::Petstore.instance_method(:initialize).parameters
                                                   .filter_map { |kind, name| name if kind == :key }
 
-    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth sso_auth call_hook clock]
+    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth adoption_auth adoption_client_auth sso_auth call_hook clock]
   end
 
   # bhv: lifecycle030
@@ -494,6 +495,21 @@ describe 'Client' do
 
   # bhv: mocking001
   it 'every API group has an interface listing its operations and the with http info variants' do
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'adoptions_api.rbs')).fetch(0))
+    listed = interface_methods(source, '_AdoptionsApiInterface')
+    group = Petstore::Client::Api::AdoptionsApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'create_adoption'
+    _(listed).must_include 'create_adoption_with_http_info'
+    _(group).must_respond_to :create_adoption
+    _(group).must_respond_to :create_adoption_with_http_info
+    _(listed).must_include 'get_adoption'
+    _(listed).must_include 'get_adoption_with_http_info'
+    _(group).must_respond_to :get_adoption
+    _(group).must_respond_to :get_adoption_with_http_info
+    _(listed).must_include 'upload_adoption_contract'
+    _(listed).must_include 'upload_adoption_contract_with_http_info'
+    _(group).must_respond_to :upload_adoption_contract
+    _(group).must_respond_to :upload_adoption_contract_with_http_info
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'pet_api.rbs')).fetch(0))
     listed = interface_methods(source, '_PetApiInterface')
     group = Petstore::Client::Api::PetApi.new(nil, TEST_CONFIGURATION)
@@ -513,6 +529,10 @@ describe 'Client' do
     _(listed).must_include 'attach_pet_files_with_http_info'
     _(group).must_respond_to :attach_pet_files
     _(group).must_respond_to :attach_pet_files_with_http_info
+    _(listed).must_include 'create_adoption'
+    _(listed).must_include 'create_adoption_with_http_info'
+    _(group).must_respond_to :create_adoption
+    _(group).must_respond_to :create_adoption_with_http_info
     _(listed).must_include 'delete_pet'
     _(listed).must_include 'delete_pet_with_http_info'
     _(group).must_respond_to :delete_pet
@@ -799,6 +819,9 @@ describe 'Client' do
 
   # bhv: mocking002
   it 'the group interface lists exactly the public operations of the group class' do
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'adoptions_api.rbs')).fetch(0))
+    _(interface_methods(source, '_AdoptionsApiInterface'))
+      .must_equal Petstore::Client::Api::AdoptionsApi.public_instance_methods(false).map(&:to_s).sort
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'pet_api.rbs')).fetch(0))
     _(interface_methods(source, '_PetApiInterface'))
       .must_equal Petstore::Client::Api::PetApi.public_instance_methods(false).map(&:to_s).sort
@@ -817,6 +840,9 @@ describe 'Client' do
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')
     client = Petstore::Client::Petstore.new(authenticator)
 
+    _(listed).must_include 'adoptions'
+    _(source).must_include 'def adoptions: () -> Api::_AdoptionsApiInterface'
+    _(client).must_respond_to :adoptions
     _(listed).must_include 'pet'
     _(source).must_include 'def pet: () -> Api::_PetApiInterface'
     _(client).must_respond_to :pet
@@ -833,9 +859,9 @@ describe 'Client' do
   # bhv: mocking008
   it 'a fake client built from fake groups never opens a connection and closing it does not fail' do
     closed = 0
-    fake = Struct.new(:pet, :problems, :store, :closer) do
+    fake = Struct.new(:adoptions, :pet, :problems, :store, :closer) do
       define_method(:close) { closer.call }
-    end.new(Object.new, Object.new, Object.new, -> { closed += 1 })
+    end.new(Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
 
     fake.close
     fake.close

@@ -9,6 +9,8 @@ __version__ = "1.0.0"
 
 # Define package exports
 __all__ = [
+    "AdoptionsApi",
+    "AdoptionsApiProtocol",
     "PetApi",
     "PetApiProtocol",
     "ProblemsApi",
@@ -68,9 +70,12 @@ __all__ = [
     "OAuth2ServerException",
     "OAuth2TokenException",
     "Account",
+    "Adoption",
+    "AdoptionResult",
     "Allowance",
     "AllowanceTier",
     "ApiResponse",
+    "ApprovedAdoption",
     "AttachPetFilesRequest",
     "Audit",
     "Availability",
@@ -81,6 +86,7 @@ __all__ = [
     "Circle",
     "Color",
     "Counters",
+    "Coverage",
     "Defaults",
     "DefaultsMeasure",
     "Department",
@@ -127,6 +133,7 @@ __all__ = [
     "ReadingInlineLevel",
     "ReadingLevel",
     "ReadingShape",
+    "RejectedAdoption",
     "RejectedRequest",
     "RequiredNullable",
     "Reservation",
@@ -161,6 +168,10 @@ __all__ = [
 ]
 
 # import apis into sdk package
+from petstore_client.api.adoptions_api import AdoptionsApi as AdoptionsApi
+from petstore_client.api.adoptions_api import (
+    AdoptionsApiProtocol as AdoptionsApiProtocol,
+)
 from petstore_client.api.pet_api import PetApi as PetApi
 from petstore_client.api.pet_api import PetApiProtocol as PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi as ProblemsApi
@@ -241,6 +252,12 @@ from petstore_client.errors import OAuth2TokenException as OAuth2TokenException
 from petstore_client.models.account import (
     Account as Account,
 )
+from petstore_client.models.adoption import (
+    Adoption as Adoption,
+)
+from petstore_client.models.adoption_result import (
+    AdoptionResult as AdoptionResult,
+)
 from petstore_client.models.allowance import (
     Allowance as Allowance,
 )
@@ -249,6 +266,9 @@ from petstore_client.models.allowance_tier import (
 )
 from petstore_client.models.api_response import (
     ApiResponse as ApiResponse,
+)
+from petstore_client.models.approved_adoption import (
+    ApprovedAdoption as ApprovedAdoption,
 )
 from petstore_client.models.attach_pet_files_request import (
     AttachPetFilesRequest as AttachPetFilesRequest,
@@ -279,6 +299,9 @@ from petstore_client.models.color import (
 )
 from petstore_client.models.counters import (
     Counters as Counters,
+)
+from petstore_client.models.coverage import (
+    Coverage as Coverage,
 )
 from petstore_client.models.defaults import (
     Defaults as Defaults,
@@ -417,6 +440,9 @@ from petstore_client.models.reading_level import (
 )
 from petstore_client.models.reading_shape import (
     ReadingShape as ReadingShape,
+)
+from petstore_client.models.rejected_adoption import (
+    RejectedAdoption as RejectedAdoption,
 )
 from petstore_client.models.rejected_request import (
     RejectedRequest as RejectedRequest,

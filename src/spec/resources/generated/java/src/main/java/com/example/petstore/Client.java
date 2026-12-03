@@ -8,6 +8,7 @@
 
 package com.example.petstore;
 
+import com.example.petstore.api.AdoptionsApi;
 import com.example.petstore.api.PetApi;
 import com.example.petstore.api.ProblemsApi;
 import com.example.petstore.api.StoreApi;
@@ -24,6 +25,8 @@ import com.example.petstore.auth.PetStoreBasicAuthenticator;
 import com.example.petstore.auth.PetStoreBearerAuthenticator;
 import com.example.petstore.auth.ServiceTokenAuthenticator;
 import com.example.petstore.auth.SessionCookieAuthenticator;
+import com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator;
+import com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator;
 import com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator;
 import com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator;
 import com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator;
@@ -79,6 +82,8 @@ import javax.annotation.Nullable;
  *     .userAuth(...)
  *     .browserAuth(...)
  *     .deviceAuth(...)
+ *     .adoptionAuth(...)
+ *     .adoptionClientAuth(...)
  *     .ssoAuth(...)
  *     .transportOptions(transport)
  *     .build();
@@ -97,6 +102,9 @@ import javax.annotation.Nullable;
 public final class Client implements ClientInterface {
 
   private final ApiClient apiClient;
+
+  /** API operations for the AdoptionsApi group. */
+  public final AdoptionsApi adoptions;
 
   /** API operations for the PetApi group. */
   public final PetApi pet;
@@ -152,6 +160,7 @@ public final class Client implements ClientInterface {
     }
 
     Configuration config = Configuration.builder().baseUrl(host).callHook(callHook).build();
+    this.adoptions = new AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.pet = new PetApi(apiClient, config, authenticator, schemeAuthenticators);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.store = new StoreApi(apiClient, config, authenticator, schemeAuthenticators);
@@ -336,6 +345,28 @@ public final class Client implements ClientInterface {
     }
 
     /**
+     * Sets the credential for the {@code adoptionAuth} security scheme.
+     *
+     * @param authenticator the credential, or {@code null} for none
+     * @return this builder
+     */
+    public Builder adoptionAuth(
+        @Nullable AdoptionAuthAuthorizationCodeAuthenticator authenticator) {
+      return scheme("adoptionAuth", authenticator);
+    }
+
+    /**
+     * Sets the credential for the {@code adoptionClientAuth} security scheme.
+     *
+     * @param authenticator the credential, or {@code null} for none
+     * @return this builder
+     */
+    public Builder adoptionClientAuth(
+        @Nullable AdoptionClientAuthClientCredentialsAuthenticator authenticator) {
+      return scheme("adoptionClientAuth", authenticator);
+    }
+
+    /**
      * Sets the credential for the {@code ssoAuth} security scheme.
      *
      * @param authenticator the credential, or {@code null} for none
@@ -389,6 +420,17 @@ public final class Client implements ClientInterface {
       }
       return this;
     }
+  }
+
+  /**
+   * Returns the API operations of the AdoptionsApi group, the interface form of the {@link
+   * #adoptions} field.
+   *
+   * @return the group
+   */
+  @Override
+  public AdoptionsApi getAdoptions() {
+    return adoptions;
   }
 
   /**

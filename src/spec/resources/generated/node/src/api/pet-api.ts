@@ -18,6 +18,7 @@ import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
 import type { DeepInput } from "../deep-input.js";
 import {
+  Adoption,
   ApiResponse,
   Pet,
   PetAfterPage,
@@ -279,6 +280,14 @@ export interface PetApiInterface {
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  createAdoption(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<Adoption>;
+  createAdoptionWithHttpInfo(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Adoption>>;
   deletePet(
     petId: number,
     options?: DeletePetOptions,
@@ -1009,6 +1018,74 @@ export class PetApi extends BaseApi implements PetApiInterface {
       undefined,
       "attachPetFiles",
       "/pet/{petId}/attachments",
+    );
+  }
+
+  /**
+   * Create an adoption request
+   * @param adoption  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return Adoption
+   * @throws {ApiError} if fails to make API call
+   */
+  async createAdoption(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<Adoption> {
+    const createAdoptionResult = await this.createAdoptionWithHttpInfo(
+      adoption,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiError, never a silently-cast `undefined`. */
+    if (createAdoptionResult.data == null) {
+      throw new ApiError(
+        createAdoptionResult.statusCode,
+        "Expected a response body for createAdoption but received none",
+        createAdoptionResult.headers,
+        createAdoptionResult.rawBody,
+        null,
+      );
+    }
+    return createAdoptionResult.data as Adoption;
+  }
+
+  /**
+   * Create an adoption request (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async createAdoptionWithHttpInfo(
+    adoption: DeepInput<Adoption>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Adoption>> {
+    if (adoption == null) {
+      throw new TypeError(
+        "Missing the required parameter 'adoption' when calling PetApi.createAdoption",
+      );
+    }
+    const path = `/adoptions`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      adoption,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Adoption)!,
+      this.resolveSchemeAuth(["adoptionAuth"]),
+      false,
+      "model",
+      "createAdoption",
+      requestOptions,
+      undefined,
+      "createAdoption",
+      "/adoptions",
+      "Adoption",
     );
   }
 

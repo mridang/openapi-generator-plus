@@ -17,6 +17,9 @@ defmodule PetstoreClient.ClientBehaviour do
   built from fake groups never opens a connection.
   """
 
+  @doc "The `adoptions` group of the client."
+  @callback adoptions(client :: term()) :: term()
+
   @doc "The `pet` group of the client."
   @callback pet(client :: term()) :: term()
 
@@ -42,7 +45,7 @@ defmodule PetstoreClient.Client do
   discovery) use the same transport configuration as regular API calls.
 
   Each security scheme of the API also has one optional credential, named
-  after the scheme: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`. An operation uses the
+  after the scheme: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `adoption_client_auth`, `sso_auth`. An operation uses the
   credential of the first scheme its own security requirement lists that the
   client holds. When it holds none of them, the operation uses the
   authenticator. There is no per-call credential.
@@ -69,6 +72,7 @@ defmodule PetstoreClient.Client do
           api_client: PetstoreClient.DefaultApiClient.t(),
           authenticator: term() | nil,
           schemes: %{optional(String.t()) => term()},
+          adoptions: PetstoreClient.Api.AdoptionsApi.t(),
           pet: PetstoreClient.Api.PetApi.t(),
           problems: PetstoreClient.Api.ProblemsApi.t(),
           store: PetstoreClient.Api.StoreApi.t()
@@ -77,6 +81,7 @@ defmodule PetstoreClient.Client do
   defstruct [
     :api_client,
     :authenticator,
+    :adoptions,
     :pet,
     :problems,
     :store,
@@ -102,6 +107,8 @@ defmodule PetstoreClient.Client do
     {:user_auth, "userAuth"},
     {:browser_auth, "browserAuth"},
     {:device_auth, "deviceAuth"},
+    {:adoption_auth, "adoptionAuth"},
+    {:adoption_client_auth, "adoptionClientAuth"},
     {:sso_auth, "ssoAuth"}
   ]
 
@@ -121,7 +128,7 @@ defmodule PetstoreClient.Client do
     * `transport_options` - HTTP transport configuration (proxy, TLS, timeouts,
       etc.).
     * `schemes` - A keyword list with one optional credential per security
-      scheme, named after the scheme (`pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`). An operation
+      scheme, named after the scheme (`pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `adoption_auth`, `adoption_client_auth`, `sso_auth`). An operation
       uses the credential of the first scheme its spec lists that is given
       here. A key that is not a scheme of this API raises `ArgumentError`. The
       base URL comes from the first credential given, `authenticator` first.
@@ -178,6 +185,8 @@ defmodule PetstoreClient.Client do
       api_client: api_client,
       authenticator: authenticator,
       schemes: credentials,
+      adoptions:
+        PetstoreClient.Api.AdoptionsApi.new(api_client, config, authenticator, credentials),
       pet: PetstoreClient.Api.PetApi.new(api_client, config, authenticator, credentials),
       problems:
         PetstoreClient.Api.ProblemsApi.new(api_client, config, authenticator, credentials),
@@ -246,6 +255,11 @@ defmodule PetstoreClient.Client do
   def with_authenticator(authenticator, transport_options \\ nil, opts \\ []) do
     new(authenticator, transport_options, [], opts)
   end
+
+  @doc "The `adoptions` group of the client."
+  @impl true
+  @spec adoptions(t()) :: PetstoreClient.Api.AdoptionsApi.t()
+  def adoptions(%__MODULE__{} = client), do: client.adoptions
 
   @doc "The `pet` group of the client."
   @impl true

@@ -33,6 +33,12 @@ class _CloseTrackingClient extends http.BaseClient {
   }
 }
 
+class _FakeAdoptionsApi implements AdoptionsApiInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 class _FakePetApi implements PetApiInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -53,6 +59,9 @@ class _FakeStoreApi implements StoreApiInterface {
 
 class _FakeClient implements ClientInterface {
   int closed = 0;
+
+  @override
+  final AdoptionsApiInterface adoptions = _FakeAdoptionsApi();
 
   @override
   final PetApiInterface pet = _FakePetApi();
@@ -449,11 +458,11 @@ void main() {
         final schemeOnly = Client(petStoreBasic: scheme);
 
         expect(
-          withDefault.pet.config.baseUrl,
+          withDefault.adoptions.config.baseUrl,
           equals('https://default.example.com'),
         );
         expect(
-          schemeOnly.pet.config.baseUrl,
+          schemeOnly.adoptions.config.baseUrl,
           equals('https://scheme.example.com'),
         );
       },
@@ -479,11 +488,11 @@ void main() {
         final schemeOnly = Client(petStoreBasic: scheme);
 
         expect(
-          withDefault.pet.config.baseUrl,
+          withDefault.adoptions.config.baseUrl,
           equals('https://default.example.com'),
         );
         expect(
-          schemeOnly.pet.config.baseUrl,
+          schemeOnly.adoptions.config.baseUrl,
           equals('https://scheme.example.com'),
         );
       },
@@ -509,6 +518,8 @@ void main() {
         expect(() => Client(userAuth: null), throwsArgumentError);
         expect(() => Client(browserAuth: null), throwsArgumentError);
         expect(() => Client(deviceAuth: null), throwsArgumentError);
+        expect(() => Client(adoptionAuth: null), throwsArgumentError);
+        expect(() => Client(adoptionClientAuth: null), throwsArgumentError);
         expect(() => Client(ssoAuth: null), throwsArgumentError);
       },
     );
@@ -533,6 +544,8 @@ void main() {
       tags: ['misc073'],
       () {
         expect(AdminBasicAuthenticator, isNotNull);
+        expect(AdoptionAuthAuthorizationCodeAuthenticator, isNotNull);
+        expect(AdoptionClientAuthClientCredentialsAuthenticator, isNotNull);
         expect(ApiKeyHeaderAuthenticator, isNotNull);
         expect(ApiKeyQueryAuthenticator, isNotNull);
         expect(ApiKeySchemeAuthenticator, isNotNull);
@@ -558,6 +571,7 @@ void main() {
 
       final client = Client(authenticator: authenticator);
 
+      expect(client.adoptions, isNotNull);
       expect(client.pet, isNotNull);
       expect(client.problems, isNotNull);
       expect(client.store, isNotNull);
@@ -886,6 +900,26 @@ void main() {
       () {
         final client = Client(authenticator: authenticator);
 
+        final adoptionsGroup = client.adoptions as AdoptionsApiInterface;
+        expect(adoptionsGroup, isA<AdoptionsApi>());
+        final adoptionsSource = File(
+          'lib/src/api/adoptions_api.dart',
+        ).readAsStringSync();
+        final adoptionsInterface = adoptionsSource.substring(
+          adoptionsSource.indexOf(
+            'abstract interface class AdoptionsApiInterface {',
+          ),
+          adoptionsSource.indexOf('class AdoptionsApi extends BaseApi'),
+        );
+        expect(adoptionsInterface, contains(' createAdoption('));
+        expect(adoptionsInterface, contains(' createAdoptionWithHttpInfo('));
+        expect(adoptionsInterface, contains(' getAdoption('));
+        expect(adoptionsInterface, contains(' getAdoptionWithHttpInfo('));
+        expect(adoptionsInterface, contains(' uploadAdoptionContract('));
+        expect(
+          adoptionsInterface,
+          contains(' uploadAdoptionContractWithHttpInfo('),
+        );
         final petGroup = client.pet as PetApiInterface;
         expect(petGroup, isA<PetApi>());
         final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
@@ -901,6 +935,8 @@ void main() {
         expect(petInterface, contains(' addPetTreatmentWithHttpInfo('));
         expect(petInterface, contains(' attachPetFiles('));
         expect(petInterface, contains(' attachPetFilesWithHttpInfo('));
+        expect(petInterface, contains(' createAdoption('));
+        expect(petInterface, contains(' createAdoptionWithHttpInfo('));
         expect(petInterface, contains(' deletePet('));
         expect(petInterface, contains(' deletePetWithHttpInfo('));
         expect(petInterface, contains(' downloadPetDocument('));
@@ -1070,6 +1106,21 @@ void main() {
           r'^  Future<.*> ([a-zA-Z0-9]+)\(',
           multiLine: true,
         );
+        final adoptionsSource = File(
+          'lib/src/api/adoptions_api.dart',
+        ).readAsStringSync();
+        final adoptionsSplit = adoptionsSource.indexOf(
+          'class AdoptionsApi extends BaseApi',
+        );
+        final adoptionsListed = method
+            .allMatches(adoptionsSource.substring(0, adoptionsSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        final adoptionsDeclared = method
+            .allMatches(adoptionsSource.substring(adoptionsSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        expect(adoptionsDeclared, adoptionsListed);
         final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
         final petSplit = petSource.indexOf('class PetApi extends BaseApi');
         final petListed = method
@@ -1121,6 +1172,8 @@ void main() {
         final client = Client(authenticator: authenticator);
         final viaInterface = client as ClientInterface;
 
+        final adoptionsGroup = viaInterface.adoptions;
+        expect(adoptionsGroup, same(client.adoptions));
         final petGroup = viaInterface.pet;
         expect(petGroup, same(client.pet));
         final problemsGroup = viaInterface.problems;
@@ -1141,6 +1194,7 @@ void main() {
         final fake = _FakeClient();
         final viaInterface = fake as ClientInterface;
 
+        expect(viaInterface.adoptions, isNotNull);
         expect(viaInterface.pet, isNotNull);
         expect(viaInterface.problems, isNotNull);
         expect(viaInterface.store, isNotNull);
@@ -1196,6 +1250,7 @@ void main() {
           callHook: hook,
         );
 
+        expect(client.adoptions.config.callHook, same(hook));
         expect(client.pet.config.callHook, same(hook));
         expect(client.problems.config.callHook, same(hook));
         expect(client.store.config.callHook, same(hook));

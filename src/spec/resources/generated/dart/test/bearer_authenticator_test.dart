@@ -573,6 +573,33 @@ void main() {
           reason: 'AdminBasicAuthenticator',
         );
         expect(
+          () => AdoptionAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET':
+                  'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI':
+                  'value',
+            },
+          ),
+          returnsNormally,
+          reason: 'AdoptionAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
+          () => AdoptionClientAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID':
+                  'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET':
+                  'value',
+            },
+          ),
+          returnsNormally,
+          reason: 'AdoptionClientAuthClientCredentialsAuthenticator',
+        );
+        expect(
           () => ApiKeyHeaderAuthenticator(
             host: '/api/v3',
             environment: {
@@ -743,6 +770,36 @@ void main() {
             ),
           ),
           reason: 'AdminBasicAuthenticator',
+        );
+        expect(
+          () => AdoptionAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: const {'UNRELATED_CREDENTIAL': 'x'},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'AdoptionAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
+          () => AdoptionClientAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: const {'UNRELATED_CREDENTIAL': 'x'},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID',
+              ),
+            ),
+          ),
+          reason: 'AdoptionClientAuthClientCredentialsAuthenticator',
         );
         expect(
           () => ApiKeyHeaderAuthenticator(
@@ -963,6 +1020,36 @@ void main() {
           reason: 'AdminBasicAuthenticator',
         );
         expect(
+          () => AdoptionAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: const {},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'AdoptionAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
+          () => AdoptionClientAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: const {},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID',
+              ),
+            ),
+          ),
+          reason: 'AdoptionClientAuthClientCredentialsAuthenticator',
+        );
+        expect(
           () =>
               ApiKeyHeaderAuthenticator(host: '/api/v3', environment: const {}),
           throwsA(
@@ -1173,6 +1260,41 @@ void main() {
             ),
           ),
           reason: 'AdminBasicAuthenticator',
+        );
+        expect(
+          () => AdoptionAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID': '',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'AdoptionAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
+          () => AdoptionClientAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID':
+                  '',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID',
+              ),
+            ),
+          ),
+          reason: 'AdoptionClientAuthClientCredentialsAuthenticator',
         );
         expect(
           () => ApiKeyHeaderAuthenticator(
@@ -1419,6 +1541,33 @@ void main() {
           reason: 'AdminBasicAuthenticator',
         );
         expect(
+          AdoptionAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET':
+                  'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI':
+                  'value',
+            },
+          ).toString(),
+          startsWith('AdoptionAuthAuthorizationCodeAuthenticator('),
+          reason: 'AdoptionAuthAuthorizationCodeAuthenticator',
+        );
+        expect(
+          AdoptionClientAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID':
+                  'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET':
+                  'value',
+            },
+          ).toString(),
+          startsWith('AdoptionClientAuthClientCredentialsAuthenticator('),
+          reason: 'AdoptionClientAuthClientCredentialsAuthenticator',
+        );
+        expect(
           ApiKeyHeaderAuthenticator(
             host: '/api/v3',
             environment: {
@@ -1572,6 +1721,57 @@ void main() {
       },
     );
 
+    test(
+      'an empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme015'],
+      () {
+        expect(
+          () => AdoptionAuthAuthorizationCodeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID': '',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET':
+                  'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI':
+                  'value',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID'),
+            ),
+          ),
+        );
+      },
+    );
+    test(
+      'an empty environment variable for the client credentials scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme013'],
+      () {
+        expect(
+          () => AdoptionClientAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID':
+                  'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET':
+                  '',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET',
+              ),
+            ),
+          ),
+        );
+      },
+    );
     test(
       'an empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable',
       tags: ['authscheme016'],

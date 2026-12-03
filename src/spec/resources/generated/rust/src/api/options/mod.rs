@@ -1,3 +1,9 @@
+mod create_adoption_options;
+pub use create_adoption_options::*;
+mod get_adoption_options;
+pub use get_adoption_options::*;
+mod upload_adoption_contract_options;
+pub use upload_adoption_contract_options::*;
 mod add_pet_options;
 pub use add_pet_options::*;
 mod add_pet_photos_options;

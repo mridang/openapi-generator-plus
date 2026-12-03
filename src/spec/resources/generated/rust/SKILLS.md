@@ -54,6 +54,11 @@ The authenticator written for each security scheme takes every credential as an 
 |---|---|---|
 | `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
+| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |
+| `adoptionAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |
+| `adoptionAuth` | `redirectUri` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |
+| `adoptionClientAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |
+| `adoptionClientAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
 | `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
@@ -316,17 +321,17 @@ Every failure the SDK produces implements the `OpenAPIError` marker trait, so a 
 Every operation returns `Result<T, petstore::Error>`. `Error` is a `#[non_exhaustive]` enum with one variant per error above: `Error::NotFound` and the other named statuses, `Error::Client` and `Error::Server` for any other 4xx and 5xx, `Error::Api` for any other status, `Error::Network`, `Error::NetworkTimeout`, `Error::Serialization`, `Error::Configuration` and the OAuth2 errors, one variant per error schema the API declares, and `Error::Other` for anything else, so a `match` ends with a wildcard arm. It implements `std::error::Error`, so `?` works, and `api_error()` returns the `ApiError` of any HTTP failure.
 
 ```rust file
-use petstore::api::options::AddPetOptions;
-use petstore::models::Pet;
+use petstore::api::options::CreateAdoptionOptions;
+use petstore::models::Adoption;
 use petstore::Client;
 use petstore::Error;
 
-async fn add_pet_or_report(
+async fn create_adoption_or_report(
     client: &Client,
-    pet: Pet,
-    options: Option<&AddPetOptions>,
+    adoption: Adoption,
+    options: Option<&CreateAdoptionOptions>,
 ) {
-    match client.pet.add_pet(pet, options).await {
+    match client.adoptions.create_adoption(adoption, options).await {
         Ok(value) => println!("Found: {value:?}"),
         Err(Error::NotFound(e)) => println!("Not found: {e}"),
         Err(e) => match e.api_error().map(|api| api.status_code()) {
@@ -505,7 +510,7 @@ Each operation has a `..._with_http_info` variant returning `ApiResult<T>` (`sta
 
 ## API Methods
 
-Each API group is exposed as a typed field on the client (e.g., `client.pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed field on the client (e.g., `client.adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 All API methods are asynchronous; call them with `.await`.
 

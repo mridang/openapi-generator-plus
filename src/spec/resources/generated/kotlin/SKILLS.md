@@ -56,6 +56,11 @@ The authenticator generated for a security scheme reads its own variable instead
 
 - `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`: the `username` of the `adminBasic` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`: the `password` of the `adminBasic` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`: the `clientId` of the `adoptionAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`: the `clientSecret` of the `adoptionAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`: the `redirectUri` of the `adoptionAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`: the `clientId` of the `adoptionClientAuth` scheme
+- `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`: the `clientSecret` of the `adoptionClientAuth` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY`: the `apiKey` of the `apiKeyHeader` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY`: the `apiKey` of the `apiKeyQuery` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY`: the `apiKey` of the `api_key` scheme
@@ -84,7 +89,7 @@ The authenticator generated for a security scheme reads its own variable instead
 
 ### Credentials per security scheme
 
-`Client(host, <scheme> = credential, transportOptions)` takes one optional credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `ssoAuth`. Each operation uses the credential of the first scheme its spec lists that you passed; a call cannot pick another scheme, so an options object has no authenticator. An operation none of whose schemes you passed a credential for uses the authenticator of `Client(authenticator)` if you gave one and is otherwise sent without a credential, and an operation declared with no security never sends one.
+`Client(host, <scheme> = credential, transportOptions)` takes one optional credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `adoptionClientAuth`, `ssoAuth`. Each operation uses the credential of the first scheme its spec lists that you passed; a call cannot pick another scheme, so an options object has no authenticator. An operation none of whose schemes you passed a credential for uses the authenticator of `Client(authenticator)` if you gave one and is otherwise sent without a credential, and an operation declared with no security never sends one.
 
 ```kotlin statements
 import com.example.petstore.Client
@@ -289,13 +294,13 @@ import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.ClientException
 import com.example.petstore.errors.NotFoundException
 import com.example.petstore.errors.ServerException
-import com.example.petstore.models.Pet
-import com.example.petstore.api.options.AddPetOptions
+import com.example.petstore.models.Adoption
+import com.example.petstore.api.options.CreateAdoptionOptions
 
 /* Operations are suspend functions, so they must be called from a coroutine. */
-suspend fun addPetOrReport(client: Client, pet: Pet, options: AddPetOptions?) {
+suspend fun createAdoptionOrReport(client: Client, adoption: Adoption, options: CreateAdoptionOptions?) {
     try {
-        client.pet.addPet(pet, options)
+        client.adoptions.createAdoption(adoption, options)
     } catch (e: NotFoundException) {
         println("Not found: ${e.message}")
     } catch (e: ClientException) {
@@ -497,7 +502,7 @@ Operations are `suspend` functions: cancel the calling coroutine or wrap the cal
 
 ## API Methods
 
-Each API group is exposed as a typed property on the client (e.g., `client.pet`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed property on the client (e.g., `client.adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 All API methods are asynchronous; call them from a coroutine.
 

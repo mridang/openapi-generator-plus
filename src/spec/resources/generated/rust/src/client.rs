@@ -9,6 +9,7 @@
 
 use std::sync::Arc;
 
+use crate::api::AdoptionsApi;
 use crate::api::PetApi;
 use crate::api::ProblemsApi;
 use crate::api::StoreApi;
@@ -63,6 +64,8 @@ fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
 /// let client = Client::new(authenticator, Some(transport));
 /// ```
 pub struct Client {
+    /// API operations for the AdoptionsApi group.
+    pub adoptions: AdoptionsApi,
     /// API operations for the PetApi group.
     pub pet: PetApi,
     /// API operations for the ProblemsApi group.
@@ -108,6 +111,8 @@ impl Client {
         let by_scheme = credentials.by_scheme();
         Self {
             api_client: api_client.clone(),
+            adoptions: AdoptionsApi::new(api_client.clone(), config.clone(), None)
+                .with_scheme_authenticators(by_scheme.clone()),
             pet: PetApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
             problems: ProblemsApi::new(api_client.clone(), config.clone(), None)
@@ -134,6 +139,11 @@ impl Client {
 
         Self {
             api_client: api_client.clone(),
+            adoptions: AdoptionsApi::new(
+                api_client.clone(),
+                config.clone(),
+                Some(authenticator.clone()),
+            ),
             pet: PetApi::new(
                 api_client.clone(),
                 config.clone(),
@@ -183,6 +193,7 @@ impl Client {
     /// status or the error afterwards. It also runs when the transport was
     /// supplied with [`Self::with_http_client`].
     pub fn with_call_hook(mut self, hook: Arc<dyn CallHook>) -> Self {
+        self.adoptions = self.adoptions.with_call_hook(hook.clone());
         self.pet = self.pet.with_call_hook(hook.clone());
         self.problems = self.problems.with_call_hook(hook.clone());
         self.store = self.store.with_call_hook(hook.clone());
@@ -282,12 +293,17 @@ impl Client {
 /// hand-written fake client in your own tests; a fake client built from fake groups opens no
 /// connection, and closing it does nothing.
 pub trait ClientTrait {
+    /// The type of the AdoptionsApi group.
+    type Adoptions: crate::api::AdoptionsApiTrait;
     /// The type of the PetApi group.
     type Pet: crate::api::PetApiTrait;
     /// The type of the ProblemsApi group.
     type Problems: crate::api::ProblemsApiTrait;
     /// The type of the StoreApi group.
     type Store: crate::api::StoreApiTrait;
+
+    /// API operations for the AdoptionsApi group.
+    fn adoptions(&self) -> &Self::Adoptions;
 
     /// API operations for the PetApi group.
     fn pet(&self) -> &Self::Pet;
@@ -306,9 +322,14 @@ pub trait ClientTrait {
 }
 
 impl ClientTrait for Client {
+    type Adoptions = AdoptionsApi;
     type Pet = PetApi;
     type Problems = ProblemsApi;
     type Store = StoreApi;
+
+    fn adoptions(&self) -> &Self::Adoptions {
+        &self.adoptions
+    }
 
     fn pet(&self) -> &Self::Pet {
         &self.pet

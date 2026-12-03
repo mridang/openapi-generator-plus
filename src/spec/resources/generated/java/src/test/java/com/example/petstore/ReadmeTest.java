@@ -121,7 +121,7 @@ class ReadmeTest {
     assertTrue(start >= 0, "expected the README to contain the heading ### Testing your code");
     int end = readme.indexOf("\n### ", start + 4);
     String section = end < 0 ? readme.substring(start) : readme.substring(start, end);
-    assertTrue(section.contains("PetApiInterface"));
+    assertTrue(section.contains("AdoptionsApiInterface"));
     assertTrue(section.contains("ClientInterface"));
   }
 
@@ -133,6 +133,15 @@ class ReadmeTest {
     String[] rows = {
       "| `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |",
       "| `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |",
+      "| `adoptionAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` |",
+      "| `adoptionAuth` | `clientSecret` |"
+          + " `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` |",
+      "| `adoptionAuth` | `redirectUri` |"
+          + " `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` |",
+      "| `adoptionClientAuth` | `clientId` |"
+          + " `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` |",
+      "| `adoptionClientAuth` | `clientSecret` |"
+          + " `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` |",
       "| `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |",
       "| `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |",
       "| `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |",
