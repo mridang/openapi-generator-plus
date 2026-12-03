@@ -68,7 +68,7 @@ public class JavaFormattingSpec extends AbstractFormattingSpec implements JavaSp
     String src = java.nio.file.Files.readString(api);
     assertThat(src)
         .as("PetApi.java should attribute plural examples to their parameter")
-        .contains("@param petId ID of pet to return (required) Example — Small breed ID: {@code 1}")
+        .contains("triple quotes. (required)\n   *     Example — Small breed ID: {@code 1}")
         .contains("Example — Large");
   }
 }
