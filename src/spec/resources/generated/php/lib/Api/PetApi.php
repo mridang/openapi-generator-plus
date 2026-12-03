@@ -23,6 +23,7 @@ use PetstoreClient\Paginator;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
+use PetstoreClient\Auth\NoAuth;
 use PetstoreClient\Api\Options\AddPetOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
@@ -54,6 +55,7 @@ use PetstoreClient\Api\Options\ListPetNotesOptions;
 use PetstoreClient\Api\Options\ListPetOffsetsOptions;
 use PetstoreClient\Api\Options\ListPetPageNumbersOptions;
 use PetstoreClient\Api\Options\ListPetsAfterOptions;
+use PetstoreClient\Api\Options\PostNoteOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarThumbnailOptions;
 use PetstoreClient\Api\Options\SetPetPreferencesOptions;
@@ -3552,6 +3554,78 @@ class PetApi extends BaseApi implements PetApiInterface
         );
 
         return $pages;
+    }
+
+    /**
+     * Post a note in either JSON or XML
+     * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNote(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): void
+    {
+        $this->postNoteWithHttpInfo($postNoteRequest, $options, $requestContentType);
+    }
+
+    /**
+     * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNoteWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): ApiResult
+    {
+        $path = '/notes';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = $postNoteRequest;
+
+        /* Reject an unrecognised $requestContentType client-side so a typo never rides
+         * the wire as an undeclared Content-Type (matching java/elixir and the
+         * other SDKs); null defaults to the first declared type below. */
+        $declaredConsumes = ['application/json', 'application/xml'];
+        if ($requestContentType !== null && !in_array($requestContentType, $declaredConsumes, true)) {
+            throw new \InvalidArgumentException(
+                "Unsupported request content-type '" . $requestContentType
+                    . "' for postNote; declared types are [" . implode(', ', $declaredConsumes) . ']'
+            );
+        }
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            $requestContentType ?? 'application/json',
+            null,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [],
+            operationId: 'postNote',
+            urlTemplate: '/notes',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
     }
 
     /**

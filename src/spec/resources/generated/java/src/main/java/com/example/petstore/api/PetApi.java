@@ -47,6 +47,7 @@ import com.example.petstore.api.options.ListPetNotesOptions;
 import com.example.petstore.api.options.ListPetOffsetsOptions;
 import com.example.petstore.api.options.ListPetPageNumbersOptions;
 import com.example.petstore.api.options.ListPetsAfterOptions;
+import com.example.petstore.api.options.PostNoteOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions;
 import com.example.petstore.api.options.SetPetPreferencesOptions;
@@ -71,6 +72,7 @@ import com.example.petstore.models.PetPageNumberPage;
 import com.example.petstore.models.PetPassport;
 import com.example.petstore.models.PetTreatment;
 import com.example.petstore.models.Photo;
+import com.example.petstore.models.PostNoteRequest;
 import com.example.petstore.models.SetPetAvatarThumbnailRequest;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.time.LocalDate;
@@ -4117,6 +4119,162 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public Paginator<Pet, String> listPetsAfterPages() {
     return listPetsAfterPages(null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param postNoteRequest (required)
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void postNote(PostNoteRequest postNoteRequest) {
+    postNote(postNoteRequest, null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param postNoteRequest (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> postNoteWithHttpInfo(PostNoteRequest postNoteRequest) {
+    return postNoteWithHttpInfo(postNoteRequest, null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void postNote(PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
+    postNoteWithHttpInfo(postNoteRequest, options);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code application/json}, {@code application/xml}). The selected value is sent as the {@code
+   * Content-Type} request header. Passing {@code null} defaults to the first declared type,
+   * matching the overload without a selector.
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void postNote(
+      PostNoteRequest postNoteRequest,
+      @Nullable PostNoteOptions options,
+      @Nullable String requestContentType) {
+    postNoteWithHttpInfo(postNoteRequest, options, requestContentType);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code application/json}, {@code application/xml}). The selected value is sent as the {@code
+   * Content-Type} request header. Passing {@code null} defaults to the first declared type.
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> postNoteWithHttpInfo(
+      PostNoteRequest postNoteRequest,
+      @Nullable PostNoteOptions options,
+      @Nullable String requestContentType) {
+    return postNoteInternal(postNoteRequest, options, requestContentType);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> postNoteWithHttpInfo(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
+    return postNoteInternal(postNoteRequest, options, null);
+  }
+
+  private ApiResult<Void> postNoteInternal(
+      PostNoteRequest postNoteRequest,
+      @Nullable PostNoteOptions options,
+      @Nullable String requestContentType) {
+    if (postNoteRequest == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote");
+    }
+    String path = "/notes";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    /* This operation declares more than one request content-type. The
+     * optional {@code requestContentType} selector lets the caller pick
+     * among the declared types; when unset (null) it defaults to the first
+     * declared type, preserving the historical single-type behaviour. An
+     * unrecognised selector is rejected client-side so a typo never rides
+     * the wire as an undeclared Content-Type. */
+    String effectiveRequestContentType = "application/json";
+    if (requestContentType != null) {
+      java.util.List<String> declaredContentTypes =
+          java.util.List.of("application/json", "application/xml");
+      if (!declaredContentTypes.contains(requestContentType)) {
+        throw new IllegalArgumentException(
+            "Unsupported request content-type '"
+                + requestContentType
+                + "' for postNote; declared types are "
+                + declaredContentTypes);
+      }
+      effectiveRequestContentType = requestContentType;
+    }
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "postNote",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        postNoteRequest,
+        new String[] {},
+        effectiveRequestContentType,
+        null,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "postNote",
+        "/notes",
+        callRawQuery);
   }
 
   /**

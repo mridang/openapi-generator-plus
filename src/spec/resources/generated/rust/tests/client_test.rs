@@ -1593,6 +1593,35 @@ impl PetApiTrait for FakePetApi {
             futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
         })
     }
+    fn post_note(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("post_note( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn post_note_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "post_note_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -2906,6 +2935,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"list_pet_page_numbers_with_http_info".to_string()));
     assert!(pet_listed.contains(&"list_pets_after".to_string()));
     assert!(pet_listed.contains(&"list_pets_after_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"post_note".to_string()));
+    assert!(pet_listed.contains(&"post_note_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_thumbnail".to_string()));

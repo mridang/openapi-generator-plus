@@ -2580,6 +2580,26 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
   }
 
+  public func postNote(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
+  ) async throws {
+    let parts: [String] = []
+    var call = "postNote(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func postNoteWithHTTPInfo(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = []
+    var call = "postNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func setPetAvatar(
     petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?
   ) async throws {
@@ -3672,6 +3692,8 @@ private func environmentClient(
     #expect(petListed.contains("listPetsAfter"))
     #expect(petListed.contains("listPetsAfterWithHTTPInfo"))
     #expect(petListed.contains("listPetsAfterPages"))
+    #expect(petListed.contains("postNote"))
+    #expect(petListed.contains("postNoteWithHTTPInfo"))
     #expect(petListed.contains("setPetAvatar"))
     #expect(petListed.contains("setPetAvatarWithHTTPInfo"))
     #expect(petListed.contains("setPetAvatarThumbnail"))

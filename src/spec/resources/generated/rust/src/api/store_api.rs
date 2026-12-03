@@ -1744,11 +1744,7 @@ impl StoreApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "sessionId")))
         })?;
-        /* A required string must not be empty: an empty string is not a present
-         * value for a required parameter, so reject it like the other SDKs. */
-        if opts.session_id.is_empty() {
-            return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "sessionId"))));
-        }
+
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
         let object_pairs = object_serializer::object_query_pairs(&opts.session_id, "form", true)?;
@@ -1787,6 +1783,7 @@ impl StoreApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "since")))
         })?;
+
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
         let object_pairs = object_serializer::object_query_pairs(&opts.since, "form", true)?;

@@ -3247,6 +3247,24 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
+    def post_note(_api, _post_note_request, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :post_note, []})
+      {:error, failure()}
+    end
+
+    @impl true
+    def post_note!(_api, _post_note_request, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :post_note!, []})
+      raise failure()
+    end
+
+    @impl true
+    def post_note_with_http_info(_api, _post_note_request, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :post_note_with_http_info, []})
+      {:error, failure()}
+    end
+
+    @impl true
     def set_pet_avatar(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar, [pet_id]})
       {:error, failure()}

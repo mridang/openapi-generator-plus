@@ -2692,6 +2692,36 @@ paths:
         '200':
           description: Empty body
 
+  /notes:
+    post:
+      tags:
+        - pet
+      summary: Post a note in either JSON or XML
+      operationId: postNote
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+          application/xml:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+      responses:
+        '204':
+          description: Note stored
+
 security:
   - petStoreBasic: []
   - petStoreBearer: []

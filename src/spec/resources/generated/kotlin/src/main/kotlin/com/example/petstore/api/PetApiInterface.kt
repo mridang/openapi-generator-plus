@@ -46,6 +46,7 @@ import com.example.petstore.api.options.ListPetNotesOptions
 import com.example.petstore.api.options.ListPetOffsetsOptions
 import com.example.petstore.api.options.ListPetPageNumbersOptions
 import com.example.petstore.api.options.ListPetsAfterOptions
+import com.example.petstore.api.options.PostNoteOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions
 import com.example.petstore.api.options.SetPetPreferencesOptions
@@ -68,6 +69,7 @@ import com.example.petstore.models.PetPageNumberPage
 import com.example.petstore.models.PetPassport
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
+import com.example.petstore.models.PostNoteRequest
 import com.example.petstore.models.SetPetAvatarThumbnailRequest
 import java.time.LocalDate
 import kotlin.collections.List
@@ -498,6 +500,20 @@ interface PetApiInterface {
      * items or its pages, and each page is an ordinary call of [listPetsAfterWithHttpInfo].
      */
     fun listPetsAfterPages(options: ListPetsAfterOptions? = null): Paginator<Pet, String>
+
+    /** The `postNote` operation. */
+    suspend fun postNote(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteOptions? = null,
+        requestContentType: String? = null,
+    ): Unit
+
+    /** The `postNote` operation with its status code, headers and body. */
+    suspend fun postNoteWithHttpInfo(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteOptions? = null,
+        requestContentType: String? = null,
+    ): ApiResult<Unit>
 
     /** The `setPetAvatar` operation. */
     suspend fun setPetAvatar(

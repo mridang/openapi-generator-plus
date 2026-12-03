@@ -33,6 +33,7 @@ import '../models/pet_page_number_page.dart';
 import '../models/pet_passport.dart';
 import '../models/pet_treatment.dart';
 import '../models/photo.dart';
+import '../models/post_note_request.dart';
 import '../models/set_pet_avatar_thumbnail_request.dart';
 import 'options/add_pet_options.dart';
 import 'options/add_pet_photos_options.dart';
@@ -65,6 +66,7 @@ import 'options/list_pet_notes_options.dart';
 import 'options/list_pet_offsets_options.dart';
 import 'options/list_pet_page_numbers_options.dart';
 import 'options/list_pets_after_options.dart';
+import 'options/post_note_options.dart';
 import 'options/set_pet_avatar_options.dart';
 import 'options/set_pet_avatar_thumbnail_options.dart';
 import 'options/set_pet_preferences_options.dart';
@@ -570,6 +572,17 @@ abstract interface class PetApiInterface {
   /// and the list ends when its `has_more` is false.
   /// `options` options for query, header, form, and cookie parameters
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options);
+  Future<void> postNote(
+    PostNoteRequest postNoteRequest,
+    PostNoteOptions? options, [
+    String? requestContentType,
+  ]);
+
+  Future<ApiResult<void>> postNoteWithHttpInfo(
+    PostNoteRequest postNoteRequest,
+    PostNoteOptions? options, [
+    String? requestContentType,
+  ]);
   Future<void> setPetAvatar(
     int petId,
     BodySource body,
@@ -3905,6 +3918,63 @@ class PetApi extends BaseApi implements PetApiInterface {
       next: (page) => page.lastId,
       hasMore: (page) => page.hasMore,
       requestPath: '/pet/after',
+    );
+  }
+
+  /// Post a note in either JSON or XML
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<void> postNote(
+    PostNoteRequest postNoteRequest,
+    PostNoteOptions? options, [
+    String? requestContentType,
+  ]) async {
+    await postNoteWithHttpInfo(postNoteRequest, options, requestContentType);
+  }
+
+  /// Performs the postNote operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> postNoteWithHttpInfo(
+    PostNoteRequest postNoteRequest,
+    PostNoteOptions? options, [
+    String? requestContentType,
+  ]) async {
+    var path = '/notes';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = postNoteRequest;
+    /* Reject an unrecognised requestContentType client-side so a typo never
+     * rides the wire as an undeclared Content-Type (matching java/elixir and
+     * the other SDKs); null defaults to the first declared type below. */
+    const declaredConsumes = ['application/json', 'application/xml'];
+    if (requestContentType != null &&
+        !declaredConsumes.contains(requestContentType)) {
+      throw ArgumentError(
+        "Unsupported request content-type '$requestContentType' for postNote; declared types are $declaredConsumes",
+      );
+    }
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.postNote',
+      operationId: 'postNote',
+      urlTemplate: '/notes',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: requestContentType ?? 'application/json',
+      returnType: '',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
     );
   }
 

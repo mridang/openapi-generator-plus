@@ -944,6 +944,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "post_note",
+            "PostNoteOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "set_pet_avatar",
             "SetPetAvatarOptions",
             True,

@@ -4299,6 +4299,88 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
+    /// Post a note in either JSON or XML
+    /// </summary>
+    /// <param name="postNoteRequest"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (application/json, application/xml). Defaults to the first declared type when null.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task PostNoteAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = PostNoteWithHttpInfoAsync(
+            postNoteRequest,
+            options,
+            requestContentType,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Post a note in either JSON or XML (with HTTP info)
+    /// </summary>
+    /// <param name="postNoteRequest"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (application/json, application/xml). Defaults to the first declared type when null.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/notes";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        /* Multi-consume operation: reject an unrecognised requestContentType
+         * client-side so a typo never rides the wire as an undeclared
+         * Content-Type (matching java/elixir and the other SDKs); null defaults
+         * to the first declared type. */
+        string effectiveRequestContentType = "application/json";
+        if (requestContentType != null)
+        {
+            string[] declaredContentTypes = { "application/json", "application/xml" };
+            if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
+            {
+                throw new System.ArgumentException(
+                    $"Unsupported request content-type '{requestContentType}' for PostNote; declared types are [{string.Join(", ", declaredContentTypes)}]"
+                );
+            }
+            effectiveRequestContentType = requestContentType;
+        }
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                postNoteRequest,
+                [],
+                effectiveRequestContentType,
+                null,
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.PostNote",
+                operationId: "postNote",
+                urlTemplate: "/notes",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>

@@ -500,6 +500,22 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>PostNote</c> operation.</summary>
+    Task PostNoteAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>PostNote</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>SetPetAvatar</c> operation.</summary>
     Task SetPetAvatarAsync(
         long petId,

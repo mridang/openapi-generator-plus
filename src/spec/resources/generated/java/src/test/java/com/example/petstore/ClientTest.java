@@ -609,6 +609,8 @@ class ClientTest {
     assertTrue(petListed.contains("listPetPageNumbersWithHttpInfo"));
     assertTrue(petListed.contains("listPetsAfter"));
     assertTrue(petListed.contains("listPetsAfterWithHttpInfo"));
+    assertTrue(petListed.contains("postNote"));
+    assertTrue(petListed.contains("postNoteWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatar"));
     assertTrue(petListed.contains("setPetAvatarWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatarThumbnail"));

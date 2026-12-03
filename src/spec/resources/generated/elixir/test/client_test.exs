@@ -992,6 +992,9 @@ defmodule PetstoreClient.ClientTest do
     assert :list_pets_after in pet_listed
     assert :list_pets_after! in pet_listed
     assert :list_pets_after_with_http_info in pet_listed
+    assert :post_note in pet_listed
+    assert :post_note! in pet_listed
+    assert :post_note_with_http_info in pet_listed
     assert :set_pet_avatar in pet_listed
     assert :set_pet_avatar! in pet_listed
     assert :set_pet_avatar_with_http_info in pet_listed

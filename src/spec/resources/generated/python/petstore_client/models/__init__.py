@@ -74,6 +74,7 @@ from petstore_client.models.photo_metadata import PhotoMetadata as PhotoMetadata
 from petstore_client.models.photo_metadata_location import (
     PhotoMetadataLocation as PhotoMetadataLocation,
 )
+from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
 from petstore_client.models.price_bounds import PriceBounds as PriceBounds
 from petstore_client.models.priority import Priority as Priority
 from petstore_client.models.project_not_found import ProjectNotFound as ProjectNotFound

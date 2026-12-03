@@ -637,6 +637,10 @@ describe 'Client' do
     _(listed).must_include 'list_pets_after_with_http_info'
     _(group).must_respond_to :list_pets_after
     _(group).must_respond_to :list_pets_after_with_http_info
+    _(listed).must_include 'post_note'
+    _(listed).must_include 'post_note_with_http_info'
+    _(group).must_respond_to :post_note
+    _(group).must_respond_to :post_note_with_http_info
     _(listed).must_include 'set_pet_avatar'
     _(listed).must_include 'set_pet_avatar_with_http_info'
     _(group).must_respond_to :set_pet_avatar

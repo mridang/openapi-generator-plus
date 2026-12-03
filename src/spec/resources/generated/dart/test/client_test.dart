@@ -993,6 +993,8 @@ void main() {
         expect(petInterface, contains(' listPetPageNumbersWithHttpInfo('));
         expect(petInterface, contains(' listPetsAfter('));
         expect(petInterface, contains(' listPetsAfterWithHttpInfo('));
+        expect(petInterface, contains(' postNote('));
+        expect(petInterface, contains(' postNoteWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatarThumbnail('));

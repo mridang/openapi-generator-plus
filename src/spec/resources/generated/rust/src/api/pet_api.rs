@@ -2182,6 +2182,7 @@ impl PetApi {
                 )),
             )
         })?;
+
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.category.is_empty() {
@@ -2192,6 +2193,7 @@ impl PetApi {
                 )),
             ));
         }
+
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
         let object_pairs = object_serializer::object_query_pairs(&opts.category, "form", true)?;
@@ -2235,6 +2237,7 @@ impl PetApi {
                 )),
             )
         })?;
+
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.x_correlation_id.is_empty() {
             return Err(Box::new(
@@ -2244,6 +2247,7 @@ impl PetApi {
                 )),
             ));
         }
+
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "X-Correlation-Id",
             Some(&object_serializer::stringify_param(
@@ -2857,6 +2861,7 @@ impl PetApi {
                 )),
             )
         })?;
+
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.session.is_empty() {
             return Err(Box::new(
@@ -2866,6 +2871,7 @@ impl PetApi {
                 )),
             ));
         }
+
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "session",
             Some(&object_serializer::stringify(&opts.session)),
@@ -5129,6 +5135,110 @@ impl PetApi {
         )
     }
 
+    /// Post a note in either JSON or XML
+    /// * `request_content_type`: the request Content-Type to send, one of
+    ///   `application/json`, `application/xml`; `None` sends the first declared one. Only the header changes:
+    ///   the caller supplies a body the server accepts for the chosen type.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn post_note(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .post_note_with_http_info(post_note_request, options, request_content_type)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the post_note operation and returns the full API result.
+    pub async fn post_note_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * when the caller passes no `request_content_type`. */
+        self.post_note_invoke(post_note_request, options, request_content_type)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the post_note operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn post_note_invoke(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        /* Reject an unrecognised request content-type client-side so a typo
+         * never rides the wire as an undeclared Content-Type (matching
+         * java/elixir and the other SDKs). Only an explicit selection is
+         * checked; without one the default below is sent. */
+        if let Some(request_content_type) = request_content_type {
+            const DECLARED_CONSUMES: &[&str] = &["application/json", "application/xml"];
+            if !DECLARED_CONSUMES.contains(&request_content_type) {
+                return Err(Box::new(
+                    crate::errors::configuration_error::ConfigurationError::InvalidArgument(
+                        format!(
+                    "Unsupported request content-type '{}' for post_note; declared types are [{}]",
+                    request_content_type,
+                    DECLARED_CONSUMES.join(", ")
+                ),
+                    ),
+                ));
+            }
+        }
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/notes".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        self.base.validate_request_body(&post_note_request)?;
+        let request_body = Some(object_serializer::serialize(&post_note_request)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.post_note",
+            method: "POST",
+            path: &path,
+            operation_id: "postNote",
+            url_template: "/notes",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `request_content_type`: the request Content-Type to send, one of
@@ -5470,6 +5580,7 @@ impl PetApi {
             if opts.nickname.is_empty() {
                 return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.set_pet_preferences", "nickname"))));
             }
+
             form_pairs.push((
                 "nickname".to_string(),
                 serde_json::to_value(&opts.nickname)?,
@@ -5994,7 +6105,7 @@ impl PetApi {
             query_params,
             header_params,
             body: request_body,
-            source: request_source,
+            source: None,
             multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
@@ -6519,6 +6630,20 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> Paginator<Pet, String, PetAfterPage>;
+    fn post_note(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn post_note_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -7130,6 +7255,25 @@ impl PetApiTrait for PetApi {
         options: Option<&ListPetsAfterOptions>,
     ) -> Paginator<Pet, String, PetAfterPage> {
         PetApi::list_pets_after_pages(self, options)
+    }
+    fn post_note(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::post_note(self, post_note_request, options, request_content_type)
+    }
+
+    fn post_note_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::post_note_with_http_info(self, post_note_request, options, request_content_type)
     }
     fn set_pet_avatar(
         &self,

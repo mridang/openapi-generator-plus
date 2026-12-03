@@ -779,6 +779,8 @@ class ClientTest {
         assertTrue("listPetPageNumbersWithHttpInfo" in petListed)
         assertTrue("listPetsAfter" in petListed)
         assertTrue("listPetsAfterWithHttpInfo" in petListed)
+        assertTrue("postNote" in petListed)
+        assertTrue("postNoteWithHttpInfo" in petListed)
         assertTrue("setPetAvatar" in petListed)
         assertTrue("setPetAvatarWithHttpInfo" in petListed)
         assertTrue("setPetAvatarThumbnail" in petListed)

@@ -118,6 +118,8 @@ mod photo_metadata;
 pub use photo_metadata::*;
 mod photo_metadata_location;
 pub use photo_metadata_location::*;
+mod post_note_request;
+pub use post_note_request::*;
 mod price_bounds;
 pub use price_bounds::*;
 mod priority;

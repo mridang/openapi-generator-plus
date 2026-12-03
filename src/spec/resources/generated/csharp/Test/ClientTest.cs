@@ -794,6 +794,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("ListPetPageNumbersWithHttpInfoAsync", PetListed);
         Assert.Contains("ListPetsAfterAsync", PetListed);
         Assert.Contains("ListPetsAfterWithHttpInfoAsync", PetListed);
+        Assert.Contains("PostNoteAsync", PetListed);
+        Assert.Contains("PostNoteWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarAsync", PetListed);
         Assert.Contains("SetPetAvatarWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarThumbnailAsync", PetListed);

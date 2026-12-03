@@ -64,6 +64,8 @@ mod list_pet_page_numbers_options;
 pub use list_pet_page_numbers_options::*;
 mod list_pets_after_options;
 pub use list_pets_after_options::*;
+mod post_note_options;
+pub use post_note_options::*;
 mod set_pet_avatar_options;
 pub use set_pet_avatar_options::*;
 mod set_pet_avatar_thumbnail_options;

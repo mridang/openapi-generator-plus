@@ -49,6 +49,7 @@ use PetstoreClient\Api\Options\ListPetNotesOptions;
 use PetstoreClient\Api\Options\ListPetOffsetsOptions;
 use PetstoreClient\Api\Options\ListPetPageNumbersOptions;
 use PetstoreClient\Api\Options\ListPetsAfterOptions;
+use PetstoreClient\Api\Options\PostNoteOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarThumbnailOptions;
 use PetstoreClient\Api\Options\SetPetPreferencesOptions;
@@ -766,6 +767,24 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetsAfterPages(?ListPetsAfterOptions $options = null): Paginator;
+
+    /**
+     * Post a note in either JSON or XML
+     * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNote(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): void;
+
+    /**
+     * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNoteWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): ApiResult;
 
     /**
      * Set the pet's profile photo

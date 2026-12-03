@@ -129,6 +129,7 @@ __all__ = [
     "Photo",
     "PhotoMetadata",
     "PhotoMetadataLocation",
+    "PostNoteRequest",
     "PriceBounds",
     "Priority",
     "ProjectNotFound",
@@ -427,6 +428,9 @@ from petstore_client.models.photo_metadata import (
 )
 from petstore_client.models.photo_metadata_location import (
     PhotoMetadataLocation as PhotoMetadataLocation,
+)
+from petstore_client.models.post_note_request import (
+    PostNoteRequest as PostNoteRequest,
 )
 from petstore_client.models.price_bounds import (
     PriceBounds as PriceBounds,

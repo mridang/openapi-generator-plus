@@ -705,13 +705,13 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{baseName}}")))
         })?;
-{{#isString}}
+{{#isString}}{{^isUuid}}
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{baseName}}"))));
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#isArray}}
         let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -803,12 +803,12 @@ impl {{classname}} {
         header_params.insert("{{baseName}}".to_string(), object_serializer::serialize(&opts.{{paramName}})?);
 {{/vendorExtensions.param.queryContent}}
 {{^vendorExtensions.param.queryContent}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{baseName}}"))));
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#isArray}}
         let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -861,12 +861,12 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{baseName}}")))
         })?;
-{{#isString}}
+{{#isString}}{{^isUuid}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{baseName}}"))));
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#vendorExtensions.param.cookieStyle}}
         /* OpenAPI 3.2 `style: cookie`: cookie_pairs writes the whole fragment
          * and rejects anything outside the RFC 6265 cookie-octet set. */
@@ -1102,11 +1102,11 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{#formParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
             if opts.{{paramName}}.is_empty() {
                 return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{baseName}}"))));
             }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#vendorExtensions.param.formStyled}}
             /* D165: the Encoding Object declares style/explode, so the field is
              * styled like a query parameter and the result goes in as text. */
@@ -1214,7 +1214,7 @@ impl {{classname}} {
             query_params,
             header_params,
             body: request_body,
-            source: {{#vendorExtensions.op.uploadsBodySource}}request_source{{/vendorExtensions.op.uploadsBodySource}}{{^vendorExtensions.op.uploadsBodySource}}{{#vendorExtensions.op.hasMultipleConsumes}}request_source{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}None{{/vendorExtensions.op.hasMultipleConsumes}}{{/vendorExtensions.op.uploadsBodySource}},
+            source: {{#vendorExtensions.op.uploadsBodySource}}request_source{{/vendorExtensions.op.uploadsBodySource}}{{^vendorExtensions.op.uploadsBodySource}}None{{/vendorExtensions.op.uploadsBodySource}},
             multipart,
             accepts: vec![{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
             content_type: request_content_type,

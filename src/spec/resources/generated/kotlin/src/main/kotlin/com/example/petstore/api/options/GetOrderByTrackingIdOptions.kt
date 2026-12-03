@@ -1,7 +1,9 @@
+@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 
 package com.example.petstore.api.options
 
 import java.time.OffsetDateTime
+import kotlin.uuid.Uuid
 
 /**
  * Options for the getOrderByTrackingId operation.

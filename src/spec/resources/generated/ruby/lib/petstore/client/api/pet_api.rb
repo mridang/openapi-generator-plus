@@ -2295,6 +2295,68 @@ module Petstore::Client
         )
       end
 
+      # Post a note in either JSON or XML
+      # @param post_note_request [PostNoteRequest]
+      # @param options [PostNoteOptions] per-call options: the optional timeout, headers and max_retries
+      # @param request_content_type [String, nil] selects the request Content-Type among the declared types (application/json, application/xml); defaults to 'application/json' when nil
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      def post_note(post_note_request, options = nil, request_content_type: nil)
+        post_note_with_http_info(post_note_request, options, request_content_type: request_content_type).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def post_note_with_http_info(post_note_request, options = nil, request_content_type: nil)
+        if post_note_request.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
+        end
+
+        path = '/notes'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(post_note_request, 'PostNoteRequest')
+        # This operation declares multiple request content-types. The optional
+        # `request_content_type:` selector lets the caller choose among the declared
+        # types; when nil it defaults to the first declared type. An
+        # unrecognised selector is rejected client-side so a typo never rides
+        # the wire as an undeclared Content-Type (matching java/elixir and the
+        # other SDKs), rather than being silently dropped.
+        # NOTE: this only changes the Content-Type header — the caller must still
+        # supply a body the selected content-type accepts.
+        declared_consumes = ['application/json', 'application/xml']
+        resolved_content_type =
+          if request_content_type.nil?
+            declared_consumes.first
+          elsif declared_consumes.include?(request_content_type)
+            request_content_type
+          else
+            raise ArgumentError,
+                  "Unsupported request content-type '#{request_content_type}' for " \
+                  "post_note; declared types are [#{declared_consumes.join(', ')}]"
+          end
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          resolved_content_type,
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'PetApi.post_note',
+          spec_operation_id: 'postNote',
+          url_template: '/notes',
+          request_options: options
+        )
+      end
+
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]

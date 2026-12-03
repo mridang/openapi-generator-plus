@@ -47,6 +47,7 @@ from .list_pet_page_numbers_options import (
     ListPetPageNumbersOptions as ListPetPageNumbersOptions,
 )
 from .list_pets_after_options import ListPetsAfterOptions as ListPetsAfterOptions
+from .post_note_options import PostNoteOptions as PostNoteOptions
 from .set_pet_avatar_options import SetPetAvatarOptions as SetPetAvatarOptions
 from .set_pet_avatar_thumbnail_options import (
     SetPetAvatarThumbnailOptions as SetPetAvatarThumbnailOptions,
