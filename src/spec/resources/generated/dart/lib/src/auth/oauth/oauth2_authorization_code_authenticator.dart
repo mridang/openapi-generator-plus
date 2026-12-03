@@ -50,7 +50,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
 
   /// Creates a new authorization code authenticator.
   ///
-  /// If [refreshUrl] is empty, the [tokenUrl] is used for refresh requests.
+  /// If [refreshUrl] is null, the [tokenUrl] is used for refresh requests.
   ///
   /// Each credential not passed is read from its environment variable (default
   /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET` and
@@ -67,7 +67,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
     String? redirectUri,
     String? redirectUriVariable,
     List<String> scopes = const [],
-    String refreshUrl = '',
+    String? refreshUrl,
     Map<String, String>? environment,
   }) : _host = host,
        _clientId = requireCredential(
@@ -84,7 +84,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
        ),
        _authorizationUrl = authorizationUrl,
        _tokenUrl = tokenUrl,
-       _refreshUrl = refreshUrl.isEmpty ? tokenUrl : refreshUrl,
+       _refreshUrl = refreshUrl ?? tokenUrl,
        _redirectUri = requireCredential(
          redirectUri,
          redirectUriVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI',

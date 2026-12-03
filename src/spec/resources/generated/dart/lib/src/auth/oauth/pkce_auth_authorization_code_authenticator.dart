@@ -23,7 +23,6 @@ class PkceAuthAuthorizationCodeAuthenticator
          authorizationUrl: 'https://auth.example.com/authorize',
          tokenUrl: 'https://auth.example.com/oauth/token',
          scopes: ['pets:read'],
-         refreshUrl: '',
          clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID',
          clientSecretVariable:
              'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET',
