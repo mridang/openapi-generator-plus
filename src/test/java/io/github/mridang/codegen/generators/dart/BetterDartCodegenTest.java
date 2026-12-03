@@ -412,10 +412,10 @@ class BetterDartCodegenTest {
     requiredNullable.isNullable = true;
     final Map<String, Object> strictView = new HashMap<>();
     strictView.put("prop", strict);
-    strictView.put("checks", List.of(Map.of("isPattern", true)));
+    strictView.put("checks", List.of(new HashMap<>(Map.of("isPattern", true))));
     final Map<String, Object> nullableView = new HashMap<>();
     nullableView.put("prop", requiredNullable);
-    nullableView.put("checks", List.of(Map.of("isMaxItems", true)));
+    nullableView.put("checks", List.of(new HashMap<>(Map.of("isMaxItems", true))));
     final CodegenModel model = new CodegenModel();
     model.vendorExtensions.put("constraintProps", List.of(strictView, nullableView));
 
@@ -423,8 +423,48 @@ class BetterDartCodegenTest {
 
     assertThat(strictView).containsEntry("dartNonNull", true);
     assertThat(nullableView).containsEntry("dartNonNull", false);
-    assertThat(kinds).containsExactly(true, false, false, true);
-    assertThat(BetterDartCodegen.tagConstraintNullability(null)).containsExactly(false, false, false, false);
+    assertThat(kinds).containsExactly(true, false, false, true, false);
+    assertThat(BetterDartCodegen.tagConstraintNullability(null))
+        .containsExactly(false, false, false, false, false);
+  }
+
+  @Test
+  void aDecimalBoundIsComparedWithADecimalAndNeedsTheDecimalImport() {
+    final CodegenProperty amount = new CodegenProperty();
+    amount.required = true;
+    amount.vendorExtensions.put("isDecimalNumber", true);
+    final Map<String, Object> bound = new HashMap<>();
+    bound.put("isExclusiveMinimum", true);
+    bound.put("limit", "0");
+    final Map<String, Object> view = new HashMap<>();
+    view.put("prop", amount);
+    view.put("checks", List.of(bound));
+    final CodegenModel model = new CodegenModel();
+    model.vendorExtensions.put("constraintProps", List.of(view));
+
+    final boolean[] kinds = BetterDartCodegen.tagConstraintNullability(List.of(model));
+
+    assertThat(bound).containsEntry("comparand", "Decimal.parse('0')");
+    assertThat(kinds[4]).isTrue();
+  }
+
+  @Test
+  void aPlainIntegerBoundKeepsItsLiteralAndNoDecimalImport() {
+    final CodegenProperty count = new CodegenProperty();
+    count.required = true;
+    final Map<String, Object> bound = new HashMap<>();
+    bound.put("isMinimum", true);
+    bound.put("limit", "3");
+    final Map<String, Object> view = new HashMap<>();
+    view.put("prop", count);
+    view.put("checks", List.of(bound));
+    final CodegenModel model = new CodegenModel();
+    model.vendorExtensions.put("constraintProps", List.of(view));
+
+    final boolean[] kinds = BetterDartCodegen.tagConstraintNullability(List.of(model));
+
+    assertThat(bound).containsEntry("comparand", "3");
+    assertThat(kinds[4]).isFalse();
   }
 
   @Test
@@ -511,4 +551,34 @@ class BetterDartCodegenTest {
                 .extracting(e -> e.get("fileName"))
                 .containsExactly("pet_options", "store_options");
     }
+
+  /** Exposes the protected scheme renderer of BetterDartCodegen to this test. */
+  private static final class SchemeProbe extends BetterDartCodegen {
+    String render(String schemeId, SecurityScheme scheme) {
+      return renderSchemeAuthenticator(java.util.Objects.requireNonNull(buildSchemeAuthSpec(schemeId, scheme)));
+    }
+  }
+
+  @Test
+  void authorizationCodeWrapperWithoutRefreshUrlPassesAnEmptyString(@TempDir Path dir) {
+    final SecurityScheme scheme =
+        new SecurityScheme()
+            .type(SecurityScheme.Type.OAUTH2)
+            .flows(
+                new OAuthFlows()
+                    .authorizationCode(
+                        new OAuthFlow()
+                            .authorizationUrl("https://auth.example.com/authorize")
+                            .tokenUrl("https://auth.example.com/token")));
+    final SchemeProbe codegen = new SchemeProbe();
+    codegen.setOutputDir(dir.toString());
+    codegen.processOpts();
+    codegen.processOpenAPI(
+        new OpenAPI()
+            .info(new io.swagger.v3.oas.models.info.Info().title("Acme").version("1"))
+            .components(new Components().addSecuritySchemes("pkce", scheme)));
+    final String source = codegen.render("pkce", scheme);
+    assertThat(source).contains("refreshUrl: ''");
+    assertThat(source).doesNotContain("refreshUrl: null");
+  }
 }

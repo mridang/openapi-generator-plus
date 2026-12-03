@@ -72,7 +72,12 @@ class AdoptionResult {
   }
 
   /// Creates a [AdoptionResult] from a JSON value.
-  factory AdoptionResult.fromJson(Map<String, dynamic> json) {
+  factory AdoptionResult.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException(
+        'Data does not match any oneOf schemas for AdoptionResult',
+      );
+    }
     final disc = json['outcome'];
     if (disc == null) {
       throw SerializationException(

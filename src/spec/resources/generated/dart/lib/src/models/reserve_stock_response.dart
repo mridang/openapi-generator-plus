@@ -71,7 +71,12 @@ class ReserveStockResponse {
   }
 
   /// Creates a [ReserveStockResponse] from a JSON value.
-  factory ReserveStockResponse.fromJson(Map<String, dynamic> json) {
+  factory ReserveStockResponse.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException(
+        'Data does not match any oneOf schemas for ReserveStockResponse',
+      );
+    }
     try {
       return ReserveStockResponse._(Reservation.fromJson(json));
     } catch (_) {}

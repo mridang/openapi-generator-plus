@@ -1,4 +1,7 @@
 {{>api_info}}
+{{#dartConstraintHasDecimal}}
+import 'package:decimal/decimal.dart';
+{{/dartConstraintHasDecimal}}
 {{#constraintModels}}
 import 'models/{{classFilename}}.dart';
 {{/constraintModels}}
@@ -74,22 +77,22 @@ void _check{{classname}}({{classname}} value, String prefix) {
     }
 {{/isPattern}}
 {{#isMinimum}}
-    if (field < {{limit}}) {
+    if (field < {{{comparand}}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isMinimum}}
 {{#isMaximum}}
-    if (field > {{limit}}) {
+    if (field > {{{comparand}}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-    if (field <= {{limit}}) {
+    if (field <= {{{comparand}}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-    if (field >= {{limit}}) {
+    if (field >= {{{comparand}}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isExclusiveMaximum}}

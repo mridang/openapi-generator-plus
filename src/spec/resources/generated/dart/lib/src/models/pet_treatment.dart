@@ -104,7 +104,12 @@ class PetTreatment {
 
   /// Creates a [PetTreatment] from a JSON value, retaining every variant
   /// that decodes so a payload satisfying several variants keeps all data.
-  factory PetTreatment.fromJson(Map<String, dynamic> json) {
+  factory PetTreatment.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException(
+        'Data does not match any oneOf schemas for PetTreatment',
+      );
+    }
     final decoded = <Object?>[];
     try {
       decoded.add(Medication.fromJson(json));
