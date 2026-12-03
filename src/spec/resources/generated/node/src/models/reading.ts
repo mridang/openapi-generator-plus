@@ -65,7 +65,9 @@ export class Reading {
       const wire = (obj as Record<string, unknown>)["level"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, ReadingLevel);
+        : ObjectSerializer.deserialize(wire, {
+            ANY_OF_SCHEMAS: ["number", "string"],
+          } as unknown as new () => never);
     },
     { toClassOnly: true },
   )
@@ -78,7 +80,9 @@ export class Reading {
       const wire = (obj as Record<string, unknown>)["shape"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, ReadingShape);
+        : ObjectSerializer.deserialize(wire, {
+            ANY_OF_SCHEMAS: ["Array<string>", "{ [key: string]: string }"],
+          } as unknown as new () => never);
     },
     { toClassOnly: true },
   )
@@ -91,7 +95,9 @@ export class Reading {
       const wire = (obj as Record<string, unknown>)["inlineLevel"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserialize(wire, ReadingInlineLevel);
+        : ObjectSerializer.deserialize(wire, {
+            ANY_OF_SCHEMAS: ["number", "string"],
+          } as unknown as new () => never);
     },
     { toClassOnly: true },
   )

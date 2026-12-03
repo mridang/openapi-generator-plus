@@ -110,6 +110,7 @@ export 'src/json_lines_stream.dart';
 export 'src/object_serializer.dart' show Decimal, UuidValue;
 export 'src/models/account.dart';
 export 'src/models/adoption.dart';
+export 'src/models/adoption_outcome.dart';
 export 'src/models/adoption_result.dart';
 export 'src/models/allowance.dart';
 export 'src/models/allowance_tier.dart';

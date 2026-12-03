@@ -3176,6 +3176,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The runtime carrier a union-typed property decodes through: {@code ONE_OF_SCHEMAS} or
+     * {@code ANY_OF_SCHEMAS} with the member model names, or the empty string for a non-union.
+     * A union without a class (a TypeScript type alias) has no runtime value to pass, so the
+     * decoder needs the member list.
+     */
+    protected static String unionSchemasLiteral(@Nullable String typeName, List<Object> allModels) {
+        if (typeName == null) {
+            return "";
+        }
+        for (final Object candidate : allModels) {
+            if (!(candidate instanceof CodegenModel)) {
+                continue;
+            }
+            final CodegenModel model = (CodegenModel) candidate;
+            if (typeName.equals(model.classname)) {
+                final boolean anyOf = model.anyOf != null && !model.anyOf.isEmpty();
+                final java.util.Set<String> members = anyOf ? model.anyOf : model.oneOf;
+                if (members == null || members.isEmpty()) {
+                    return "";
+                }
+                final String key = anyOf ? "ANY_OF_SCHEMAS" : "ONE_OF_SCHEMAS";
+                return key + ": ["
+                        + members.stream().map(m -> "'" + m + "'").collect(java.util.stream.Collectors.joining(", "))
+                        + "]";
+            }
+        }
+        return "";
+    }
+
+    /**
      * Returns {@code true} when {@code typeName} names a generated model that is a
      * {@code oneOf} or {@code anyOf} wrapper, so a property of that type holds the
      * union's wire value (a scalar, an array or an object) rather than an object.
@@ -7071,6 +7101,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // the union an OAS 3.1 type array becomes) holds a wire value that need not
         // be an object, so a template decodes it through the union rules (#98).
         d.put("complexTypeIsUnion", isUnionModel(property.complexType, allModels));
+        d.put("complexTypeUnionSchemas", unionSchemasLiteral(property.complexType, allModels));
         final boolean itemsComplexTypeIsEnum =
                 property.items != null && isEnumModel(property.items.complexType);
         d.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);

@@ -9,6 +9,7 @@
 
 export * from "./account.js";
 export * from "./adoption.js";
+export * from "./adoption-outcome.js";
 export * from "./adoption-result.js";
 export * from "./allowance.js";
 export * from "./allowance-tier.js";

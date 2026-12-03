@@ -10,6 +10,7 @@
 # import models into model package
 from petstore_client.models.account import Account as Account
 from petstore_client.models.adoption import Adoption as Adoption
+from petstore_client.models.adoption_outcome import AdoptionOutcome as AdoptionOutcome
 from petstore_client.models.adoption_result import AdoptionResult as AdoptionResult
 from petstore_client.models.allowance import Allowance as Allowance
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier

@@ -14,6 +14,7 @@
     <assembly fullname="PetstoreClient">
         <type fullname="PetstoreClient.Models.Account" preserve="all" />
         <type fullname="PetstoreClient.Models.Adoption" preserve="all" />
+        <type fullname="PetstoreClient.Models.AdoptionOutcome" preserve="all" />
         <type fullname="PetstoreClient.Models.AdoptionResult" preserve="all" />
         <type fullname="PetstoreClient.Models.Allowance" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceTier" preserve="all" />

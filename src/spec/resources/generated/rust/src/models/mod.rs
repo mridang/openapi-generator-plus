@@ -2,6 +2,8 @@ mod account;
 pub use account::*;
 mod adoption;
 pub use adoption::*;
+mod adoption_outcome;
+pub use adoption_outcome::*;
 mod adoption_result;
 pub use adoption_result::*;
 mod allowance;

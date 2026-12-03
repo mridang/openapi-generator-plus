@@ -4108,6 +4108,13 @@ components:
 
     # readOnly / writeOnly have no wire effect in any SDK: a readOnly property
     # is still decoded from a response, a writeOnly one is still sent.
+    AdoptionOutcome:
+      type: object
+      required:
+        - result
+      properties:
+        result:
+          $ref: '#/components/schemas/AdoptionResult'
     PriceBounds:
       type: object
       required:

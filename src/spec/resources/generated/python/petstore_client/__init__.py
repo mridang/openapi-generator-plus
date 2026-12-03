@@ -73,6 +73,7 @@ __all__ = [
     "OAuth2TokenException",
     "Account",
     "Adoption",
+    "AdoptionOutcome",
     "AdoptionResult",
     "Allowance",
     "AllowanceTier",
@@ -258,6 +259,9 @@ from petstore_client.models.account import (
 )
 from petstore_client.models.adoption import (
     Adoption as Adoption,
+)
+from petstore_client.models.adoption_outcome import (
+    AdoptionOutcome as AdoptionOutcome,
 )
 from petstore_client.models.adoption_result import (
     AdoptionResult as AdoptionResult,
