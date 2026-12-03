@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# Benchmark a real-world OpenAPI spec: generate it into all twelve SDKs with this repository's
+# generator, then compile each generated SDK in the container image its Spec class uses.
+#
+#   etc/benchmarks/run.sh <name>            generate, then compile
+#   etc/benchmarks/run.sh <name> generate   stop after generation
+#
+# The spec URL is read from etc/benchmarks/<name>/spec.url. Everything produced lands in a fresh
+# directory under ${TMPDIR:-/tmp}, printed first; nothing is written into the repository except
+# the Maven build output under target/. Exits 1 when any generation crashed.
+set -euo pipefail
+
+LANGUAGES="java kotlin csharp php python ruby node dart go rust swift elixir"
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+name="${1:?usage: etc/benchmarks/run.sh <name> [generate]}"
+mode="${2:-compile}"
+case "$mode" in
+  compile | generate) ;;
+  *)
+    echo "usage: etc/benchmarks/run.sh <name> [generate]" >&2
+    exit 2
+    ;;
+esac
+
+spec_url="$(head -n 1 "$root/etc/benchmarks/$name/spec.url" | tr -d '[:space:]')"
+work="$(mktemp -d "${TMPDIR:-/tmp}/openapi-bench-$name.XXXXXX")"
+mkdir -p "$work/logs" "$work/sdk"
+echo "work dir: $work"
+
+spec="$work/$(basename "${spec_url%%\?*}")"
+curl -fsSL "$spec_url" -o "$spec"
+echo "spec:     $spec_url"
+echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "$spec" || echo unknown)"
+
+# The generator is the test-scope helper ClientGenerator, run through BenchmarkRunner, on the
+# classpath Maven resolves for the test scope. ci-local.sh supplies JDK 25 for both steps.
+"$root/etc/ci-local.sh" mvn -B -q test-compile dependency:build-classpath \
+  -Dmdep.outputFile=target/benchmark.classpath -Dmdep.includeScope=test \
+  > "$work/logs/maven.log" 2>&1 || {
+  echo "maven build failed: $work/logs/maven.log" >&2
+  exit 1
+}
+classpath="$root/target/test-classes:$root/target/classes:$(cat "$root/target/benchmark.classpath")"
+
+# The image, setup and compile command of each language, copied from the Spec classes: the
+# runtime image is getRuntimeImage(), SETUP is the part of getSetupCommands() that installs the
+# dependencies the compile needs (the docs, lint and tool installs are left out), and BUILD is the
+# compile command of the language's BuildSpec. The seven languages without a BuildSpec use the
+# type-check or static-analysis command of their spec instead, because they have no compile step.
+profile() {
+  SETUP=""
+  case "$1" in
+    java)
+      IMAGE="maven:3.9-eclipse-temurin-25-alpine"
+      BUILD="mvn compile -B"
+      ;;
+    kotlin)
+      IMAGE="gradle:9-jdk21@sha256:4a011ed0edfe2feb7dace27d1fedf22caf217918b59932a95605cb7beec142c4"
+      BUILD="gradle assemble compileTestKotlinJvm --console=plain"
+      ;;
+    csharp)
+      IMAGE="mcr.microsoft.com/dotnet/sdk:10.0-alpine"
+      BUILD="dotnet build src/PetstoreClient/PetstoreClient.csproj"
+      ;;
+    php)
+      IMAGE="composer:2@sha256:1b73755de4f19775ba6087fd5313664493e06fab72b6fc27dc2044e87bb7c4c3"
+      SETUP="COMPOSER_PROCESS_TIMEOUT=600 composer install --no-interaction --prefer-dist"
+      BUILD="vendor/bin/phpstan analyse --no-progress --memory-limit=-1"
+      ;;
+    python)
+      IMAGE="python:3.14-alpine"
+      SETUP="pip install --quiet -e . --group dev"
+      BUILD="mypy petstore_client/ test/"
+      ;;
+    ruby)
+      IMAGE="ruby:3.2-alpine"
+      SETUP="apk add --no-cache gcc g++ make musl-dev linux-headers > /dev/null 2>&1; bundle install --quiet"
+      BUILD="bundle exec steep check"
+      ;;
+    node)
+      IMAGE="node:24-alpine"
+      SETUP="npm install"
+      BUILD="npx tsc --noEmit && npx tsc -p tsconfig.jest.json"
+      ;;
+    dart)
+      IMAGE="dart:stable@sha256:6440c7d5fd8713b0706d0b6190eb2be7ad896101e225fc9d7657034b23ab0592"
+      SETUP="dart pub get"
+      BUILD="dart analyze --fatal-warnings --fatal-infos"
+      ;;
+    go)
+      IMAGE="golang:1.26-alpine"
+      BUILD="go build ./..."
+      ;;
+    rust)
+      IMAGE="rust:1.96-slim"
+      BUILD="CARGO_BUILD_JOBS=2 cargo build"
+      ;;
+    swift)
+      IMAGE="swift:6.2@sha256:4e50a9e711e8682a8c42bacfeed204568adfd6985a63b3789a165f28d296a28a"
+      SETUP="swift package resolve"
+      BUILD="SWIFT_SDK_STRICT_WARNINGS=1 swift build"
+      ;;
+    elixir)
+      IMAGE="elixir:1.19-alpine"
+      SETUP="mix local.hex --force && mix local.rebar --force && mix deps.get"
+      BUILD="mix compile --warnings-as-errors --force"
+      ;;
+  esac
+}
+
+results="$work/results.tsv"
+: > "$results"
+crashed=0
+
+for lang in $LANGUAGES; do
+  out="$work/sdk/$lang"
+  log="$work/logs/$lang.generate.log"
+
+  start=$(date +%s)
+  rc=0
+  "$root/etc/ci-local.sh" java -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
+    "$lang" "$spec" "$out" > "$log" 2>&1 || rc=$?
+  gen_s=$(($(date +%s) - start))
+  grep -iE 'warn' "$log" > "$work/logs/$lang.warnings.txt" || true
+
+  generated=yes
+  compiled=skipped
+  compile_s=0
+  first_error=""
+  if [ "$rc" -ne 0 ]; then
+    generated=no
+    crashed=$((crashed + 1))
+    sed -n '/Exception in thread/,$p' "$log" > "$work/logs/$lang.crash.txt" || true
+    first_error="$(grep -m1 'Caused by' "$log" || grep -m1 'Exception in thread' "$log" || true)"
+    [ -n "$first_error" ] || first_error="generator exit $rc"
+  elif [ "$mode" = compile ]; then
+    profile "$lang"
+    script="cp -a /src /work && cd /work"
+    [ -n "$SETUP" ] && script="$script && ($SETUP)"
+    script="$script && ($BUILD)"
+    clog="$work/logs/$lang.compile.log"
+    start=$(date +%s)
+    rc=0
+    docker run --rm --label com.mridang.openapi.benchmark=1 \
+      -v "$out:/src:ro" "$IMAGE" sh -c "$script" > "$clog" 2>&1 || rc=$?
+    compile_s=$(($(date +%s) - start))
+    if [ "$rc" -eq 0 ]; then
+      compiled=yes
+    else
+      compiled=no
+      first_error="$(grep -m1 -iE 'error|failed|fatal' "$clog" || true)"
+      [ -n "$first_error" ] || first_error="compile exit $rc"
+    fi
+  fi
+  first_error="$(printf '%s' "$first_error" | tr '\t' ' ' | cut -c1-160)"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$lang" "$generated" "$compiled" "$gen_s" "$compile_s" "$first_error" >> "$results"
+  echo "done  $lang  generated=$generated compiled=$compiled"
+done
+
+echo
+printf '%-9s %-10s %-9s %7s %9s  %s\n' language generated compiled "gen s" "compile s" "first error line"
+while IFS="$(printf '\t')" read -r lang generated compiled gen_s compile_s first_error; do
+  printf '%-9s %-10s %-9s %7s %9s  %s\n' "$lang" "$generated" "$compiled" "$gen_s" "$compile_s" "$first_error"
+done < "$results"
+echo
+echo "logs: $work/logs"
+echo "generated SDKs: $work/sdk"
+
+[ "$crashed" -eq 0 ]

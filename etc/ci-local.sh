@@ -3,6 +3,7 @@
 # allowed only after they pass locally on that commit.
 #
 #   etc/ci-local.sh mvn <args>        run maven with the project JDK (any checkout or worktree)
+#   etc/ci-local.sh java <args>       run java with the project JDK 25 (for the benchmark runner)
 #   etc/ci-local.sh check [Lang ...]  spotless, spotbugs, unit tests, the integration specs
 #                                     (all, or only the given spec prefixes such as Go Ruby),
 #                                     and a clean tree after regeneration; records a green
@@ -61,6 +62,10 @@ case "$cmd" in
   mvn)
     resolve_maven
     cd "$root" && exec "$m" "$@"
+    ;;
+  java)
+    resolve_maven
+    exec java "$@"
     ;;
   green)
     sha="$(git rev-parse "${1:-HEAD}")"
@@ -143,7 +148,7 @@ case "$cmd" in
     fi
     ;;
   *)
-    echo "usage: etc/ci-local.sh mvn <args> | check [Lang ...] | green [sha]" >&2
+    echo "usage: etc/ci-local.sh mvn|java <args> | check [Lang ...] | green [sha]" >&2
     exit 2
     ;;
 esac

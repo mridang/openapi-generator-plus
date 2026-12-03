@@ -37,6 +37,21 @@ public final class ClientGenerator {
    */
   public static void generateClient(
       String generatorName, Map<String, Object> properties, Path outputDir) throws IOException {
+    URL specUrl = ClientGenerator.class.getClassLoader().getResource(SPEC_RESOURCE);
+    if (specUrl == null) {
+      throw new IllegalStateException("Could not find spec resource: " + SPEC_RESOURCE);
+    }
+    generateClient(generatorName, properties, outputDir, specUrl.getPath());
+  }
+
+  /**
+   * Regenerates the SDK for {@code generatorName} from the OpenAPI document at {@code specPath}
+   * into {@code outputDir}. Used by the benchmark runner to generate real-world specs; the
+   * petstore overload above is the one the goldens use.
+   */
+  public static void generateClient(
+      String generatorName, Map<String, Object> properties, Path outputDir, String specPath)
+      throws IOException {
     if (Files.exists(outputDir)) {
       try (var entries = Files.list(outputDir)) {
         for (Path entry : entries.collect(Collectors.toList())) {
@@ -53,11 +68,6 @@ public final class ClientGenerator {
     }
     Files.createDirectories(outputDir);
 
-    URL specUrl = ClientGenerator.class.getClassLoader().getResource(SPEC_RESOURCE);
-    if (specUrl == null) {
-      throw new IllegalStateException("Could not find spec resource: " + SPEC_RESOURCE);
-    }
-
     Map<String, Object> props = new HashMap<>(properties);
     props.put("generateTests", "true");
     props.put("generateExamples", "true");
@@ -73,7 +83,7 @@ public final class ClientGenerator {
     CodegenConfigurator configurator =
         new CodegenConfigurator()
             .setGeneratorName(generatorName)
-            .setInputSpec(specUrl.getPath())
+            .setInputSpec(specPath)
             .setOutputDir(outputDir.toString().replace("\\", "/"))
             .setValidateSpec(false)
             .setAdditionalProperties(props);
