@@ -4009,6 +4009,7 @@ void main() {
         server.listen((request) {
           request.response
             ..statusCode = 200
+            ..headers.noFolding('X-Custom-Value')
             ..headers.add('X-Custom-Value', 'val1')
             ..headers.add('X-Custom-Value', 'val2')
             ..write('ok')
@@ -6821,6 +6822,7 @@ void main() {
         server.listen((request) {
           request.response
             ..statusCode = 200
+            ..headers.noFolding('X-Multi')
             ..headers.add('X-Multi', 'first')
             ..headers.add('X-Multi', 'second')
             ..close();
