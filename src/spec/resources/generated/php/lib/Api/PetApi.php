@@ -195,6 +195,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function addPetPhotosWithHttpInfo(int $petId, AddPetPhotosOptions $options): ApiResult
     {
+
         $path = '/pet/{petId}/photos';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -390,6 +391,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function attachPetFilesWithHttpInfo(int $petId, AttachPetFilesOptions $options): ApiResult
     {
+
         $path = '/pet/{petId}/attachments';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -1511,12 +1513,15 @@ class PetApi extends BaseApi implements PetApiInterface
         if ($name === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'name' when calling PetApi.getPetByName");
         }
+
         if ($options->category === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'category' when calling PetApi.getPetByName");
         }
+
         if ($options->xCorrelationId === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName");
         }
+
         $path = '/pet/byName/{name}';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -1626,9 +1631,11 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function getPetByNoteWithHttpInfo(GetPetByNoteOptions $options): ApiResult
     {
+
         if ($options->note === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'note' when calling PetApi.getPetByNote");
         }
+
         $path = '/pet/byNote';
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1938,9 +1945,11 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function getPetSummaryWithHttpInfo(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): ApiResult
     {
+
         if ($options->session === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'session' when calling PetApi.getPetSummary");
         }
+
         $path = '/pet/{petId}/summary/{asOf}';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -3843,9 +3852,11 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function setPetPreferencesWithHttpInfo(int $petId, SetPetPreferencesOptions $options): ApiResult
     {
+
         if ($options->nickname === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'nickname' when calling PetApi.setPetPreferences");
         }
+
         $path = '/pet/{petId}/preferences';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -4085,6 +4096,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function uploadPetCertificateWithHttpInfo(int $petId, UploadPetCertificateOptions $options): ApiResult
     {
+
         $path = '/pet/{petId}/certificate';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -4185,6 +4197,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function uploadPetDocumentWithHttpInfo(int $petId, UploadPetDocumentOptions $options, ?string $requestContentType = null): ApiResult
     {
+
         $path = '/pet/{petId}/documents';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(

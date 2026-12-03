@@ -1348,9 +1348,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      */
     public function getOrderByTrackingIdWithHttpInfo(\Symfony\Component\Uid\Uuid $trackingId, GetOrderByTrackingIdOptions $options): ApiResult
     {
-        if ($options->sessionId === '') {
-            throw new \InvalidArgumentException("Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId");
-        }
+
         $path = '/store/order/by-tracking/{trackingId}';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
