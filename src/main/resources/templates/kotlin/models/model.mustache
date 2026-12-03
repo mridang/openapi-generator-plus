@@ -22,7 +22,7 @@ import kotlinx.serialization.serializer
 {{#isEnum}}
 {{#isInteger}}
 {{#description}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
 @Serializable(with = {{classname}}.Serializer::class)
 enum class {{classname}}(val value: Int) {
@@ -62,7 +62,7 @@ enum class {{classname}}(val value: Int) {
 {{^isInteger}}
 {{#isLong}}
 {{#description}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
 @Serializable(with = {{classname}}.Serializer::class)
 enum class {{classname}}(val value: Long) {
@@ -101,7 +101,7 @@ enum class {{classname}}(val value: Long) {
 {{/isLong}}
 {{^isLong}}
 {{#description}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
 @Serializable
 enum class {{classname}}(val value: String) {
@@ -176,7 +176,7 @@ enum class {{classname}}(val value: String) {
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -190,13 +190,13 @@ enum class {{classname}}(val value: String) {
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/externalDocumentation}}
 {{/description}}
 {{^description}}
@@ -529,7 +529,7 @@ class {{classname}}(
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -543,13 +543,13 @@ class {{classname}}(
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/externalDocumentation}}
 {{/description}}
 {{^description}}
@@ -843,7 +843,7 @@ sealed interface {{classname}} {
 {{#isDeprecated}}
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
@@ -865,13 +865,13 @@ sealed interface {{classname}} {
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/externalDocumentation}}
 {{/description}}
 {{^description}}
@@ -902,14 +902,14 @@ data class {{classname}}(
       declaration, and ktlint rejects each of those. }}
   /**
   {{#description}}
-   * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+   * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
   {{/description}}
   {{^description}}
    * The `{{name}}` property.
   {{/description}}
   {{#example}}
    *
-   * Example: `{{{.}}}`
+   * Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
   {{/example}}
   {{#isReadOnly}}
    *

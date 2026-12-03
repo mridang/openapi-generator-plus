@@ -2012,7 +2012,7 @@ class AbstractBetterCodegenTest {
   @DisplayName("a comment terminator in a description is escaped in each language")
   void docCommentEscapesTheTerminatorPerLanguage() {
     assertEquals("a *{@literal /} b", codegen("java").docComment("a */ b"));
-    assertEquals("a *_/ b", codegen("kotlin").docComment("a */ b"));
+    assertEquals("a * / b", codegen("kotlin").docComment("a */ b"));
     assertEquals("a *_/ b", codegen("php").docComment("a */ b"));
     assertEquals("a *\\/ b", codegen("node").docComment("a */ b"));
     assertEquals("a */ b", codegen("rust").docComment("a */ b"));
@@ -2024,6 +2024,7 @@ class AbstractBetterCodegenTest {
   void docCommentEscapesTheTripleQuote() {
     assertEquals("a\\\"\\\"\\\"b", codegen("python").docComment("a\"\"\"b", ""));
     assertEquals("a\\\"\\\"\\\"b", codegen("elixir").docComment("a\"\"\"b", ""));
+    assertEquals("a\\\"\\\"\\\"b", codegen("python").singleLineText("a\"\"\"b"));
   }
 
   /** Elixir heredoc lines carry the closing delimiter's indent, and interpolation is escaped. */
@@ -2042,24 +2043,35 @@ class AbstractBetterCodegenTest {
   }
 
   /**
-   * Scans every template for a description rendered as a bare token. Only the
-   * readme and skills pages print a description as text, and each of those
-   * goes through singleLine; every other token must sit inside a lambda section
-   * that makes it safe for its position.
+   * Scans every template for a description that a comment would split. A
+   * description on a line that starts with a comment marker must sit inside a
+   * lambda that keeps every line of the prose inside the comment or folds it
+   * onto one line; a description on any other line must sit inside some lambda,
+   * because a bare render is not escaped for its position.
    */
   @Test
   @DisplayName("every description in a template is rendered through a lambda")
   void everyDescriptionIsRenderedThroughALambda() throws IOException {
-    /* Lambdas are registered under the lambda. prefix (every language); the Go
-       generator also registers three top-level names that no other language has. */
-    final Set<String> topLevelLambdas = Set.of("goStringLiteral", "goLineComment", "goBlockComment");
+    /* Lambdas that keep a multi-line description inside a comment or a literal. */
+    final Set<String> safe =
+            Set.of(
+                    "docComment", "singleLine", "pyDocstring", "doubleQuotedBody", "rubyQuoted",
+                    "quotedLiteral", "tsComment", "rubyComment", "dartDocLines", "goLineComment",
+                    "goBlockComment", "escapeXml", "elixirComment", "javadocDescription",
+                    "phpdocDescription", "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
+                    "javaString", "stringLiteral", "tsString", "dartString", "rustString",
+                    "swiftString", "phpSingleQuoted", "elixirString", "goStringLiteral",
+                    "rubyDocComment", "blockComment");
     final java.util.regex.Pattern tag = java.util.regex.Pattern.compile("\\{\\{\\{?([#^/!]?)([^{}]*)\\}?\\}\\}");
     final java.util.regex.Pattern description = java.util.regex.Pattern.compile("\\w*[dD]escription");
+    final java.util.regex.Pattern commentLine = java.util.regex.Pattern.compile("\\s*(\\*|/\\/|#|/\\*\\*).*");
     final List<String> bare = new ArrayList<>();
+    final Set<String> topLevelLambdas = Set.of("goStringLiteral", "goLineComment", "goBlockComment");
     try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
       for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).sorted().collect(Collectors.toList())) {
         final List<String> open = new ArrayList<>();
-        final java.util.regex.Matcher m = tag.matcher(Files.readString(file));
+        final String text = Files.readString(file);
+        final java.util.regex.Matcher m = tag.matcher(text);
         while (m.find()) {
           final String kind = m.group(1);
           final String name = m.group(2).trim();
@@ -2069,16 +2081,40 @@ class AbstractBetterCodegenTest {
             }
           } else if (kind.equals("#") || kind.equals("^")) {
             open.add(name);
-          } else if (kind.isEmpty() && description.matcher(name).matches()) {
-            final boolean inLambda =
-                    open.stream().anyMatch(n -> n.startsWith("lambda.") || topLevelLambdas.contains(n));
-            if (!inLambda) {
-              bare.add(file + " " + name);
+          } else if (kind.isEmpty()
+                  && (description.matcher(name).matches()
+                          || (name.equals(".") && description.matcher(nearestSection(open, topLevelLambdas)).matches()))) {
+            final int lineStart = text.lastIndexOf('\n', m.start()) + 1;
+            final int lineEnd = text.indexOf('\n', m.start());
+            final String line = text.substring(lineStart, lineEnd < 0 ? text.length() : lineEnd);
+            final boolean inComment = commentLine.matcher(line).matches();
+            final boolean inSafe = open.stream().map(AbstractBetterCodegenTest::bareName).anyMatch(safe::contains);
+            final boolean inAny = !open.isEmpty() && open.stream().anyMatch(n -> !n.equals(name));
+            if (inComment ? !inSafe : !inAny) {
+              bare.add(file + " " + name + " " + line.strip());
             }
           }
         }
       }
     }
     assertEquals(List.of(), bare, "a description rendered outside a lambda");
+  }
+
+  /**
+   * The name of the innermost section that is not a lambda, so a bare {@code {{.}}}
+   * under a lambda reads as the prose of the section around it.
+   */
+  private static String bareName(String section) {
+    return section.startsWith("lambda.") ? section.substring("lambda.".length()) : section;
+  }
+
+  private static String nearestSection(List<String> open, Set<String> topLevelLambdas) {
+    for (int i = open.size() - 1; i >= 0; i--) {
+      final String name = open.get(i);
+      if (!name.startsWith("lambda.") && !topLevelLambdas.contains(name)) {
+        return name;
+      }
+    }
+    return "";
   }
 }

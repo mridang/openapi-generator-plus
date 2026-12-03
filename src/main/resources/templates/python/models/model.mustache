@@ -472,7 +472,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 
 {{#vars}}
 {{#example}}
-    # Example: {{{.}}}
+    # Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
     # {{{summary}}}

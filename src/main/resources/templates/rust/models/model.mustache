@@ -80,7 +80,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
 {{#isEnum}}
 {{#isInteger}}{{>integer_enum}}{{/isInteger}}{{#isLong}}{{>integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
 {{#description}}
-/// {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed values.
@@ -151,13 +151,13 @@ impl {{classname}} {
 {{^oneOf}}
 {{^anyOf}}
 {{#description}}
-/// {{classname}} {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a model class generated from the OpenAPI schema.
 {{/description}}
 {{#externalDocumentation}}
-/// See <{{url}}> {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+/// See <{{url}}> {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/externalDocumentation}}
 {{#isDeprecated}}
 #[deprecated(note = "This schema is deprecated.")]
@@ -281,10 +281,10 @@ fn default_{{name}}() -> {{{dataType}}} {
 pub struct {{classname}} {
 {{#vars}}
 {{#description}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{#example}}
-    /// Example: `{{{.}}}`
+    /// Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
 {{/example}}
 {{#isReadOnly}}
     ///
@@ -298,7 +298,7 @@ pub struct {{classname}} {
 {{/isWriteOnly}}
 {{#vendorExtensions.pluralExamples}}
     /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
     /// {{{value}}}
     /// ```
@@ -511,7 +511,7 @@ impl Default for {{classname}} {
 {{#oneOf}}
 {{#-first}}
 {{#description}}
-/// {{classname}} {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (oneOf).
@@ -685,7 +685,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{#anyOf}}
 {{#-first}}
 {{#description}}
-/// {{classname}} {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (anyOf).

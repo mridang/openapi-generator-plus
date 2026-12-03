@@ -95,7 +95,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 // {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagDescription}}
 {{#tagParent}}
-// {{#goLineComment}}It belongs to the {{{.}}} API group.{{/goLineComment}}
+// {{#goLineComment}}It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.{{/goLineComment}}
 {{/tagParent}}
 {{#tagExternalDocs}}
 // See {{url}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}

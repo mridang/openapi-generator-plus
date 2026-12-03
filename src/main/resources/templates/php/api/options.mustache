@@ -22,7 +22,7 @@ class {{className}}
 {{#hasDocType}}
      * @param {{phpDocType}}{{^required}}|null{{/required}}{{#requiredNullable}}|null{{/requiredNullable}} ${{paramName}}{{#description}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}
 {{#exampleLines}}
-     * @example {{{.}}}
+     * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/exampleLines}}
 {{/hasDocType}}
 {{/params}}

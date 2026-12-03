@@ -33,7 +33,7 @@
 {{/vendorExtensions.op.pagination.isBody}}
      *
 {{#pathParams}}
-     * @param {{{dataType}}} ${{paramName}}{{#description}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/description}}
+     * @param {{{dataType}}} ${{paramName}}{{#description}} {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}{{/description}}
 {{/pathParams}}
 {{#vendorExtensions.op.hasOptionsParam}}
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.op.optionsParamRequired}}|null{{/vendorExtensions.op.optionsParamRequired}} $options Options for query, header, form, and cookie parameters

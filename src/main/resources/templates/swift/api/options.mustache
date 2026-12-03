@@ -4,7 +4,7 @@ import Foundation
 public struct {{className}}: Sendable {
 {{#params}}
 {{#description}}
-    /// {{{.}}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{#deprecated}}
     @available(*, deprecated, message: "This parameter is deprecated.")

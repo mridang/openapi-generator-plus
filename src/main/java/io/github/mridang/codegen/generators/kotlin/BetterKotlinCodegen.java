@@ -338,10 +338,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return " * ";
     }
 
-    /** Breaks a comment terminator in one line of KDoc prose. */
+    /** Neutralises the comment delimiters of one line of KDoc prose. */
     @Override
     protected String escapeDocCommentLine(String line) {
-        return line.replace("*/", "*_/");
+        return escapeKdoc(line);
     }
 
     /**
@@ -368,7 +368,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                         (fragment, writer) -> writer.write(chunkKotlinString(fragment.execute())))
                 .put(
                         "kdoc",
-                        (fragment, writer) -> writer.write(escapeKdoc(fragment.execute())));
+                        (fragment, writer) -> writer.write(docComment(fragment.execute())));
     }
 
     /** {@inheritDoc} */

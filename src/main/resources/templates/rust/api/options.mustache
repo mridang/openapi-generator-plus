@@ -27,11 +27,11 @@ use std::time::Duration;
 pub struct {{className}} {
 {{#params}}
 {{#description}}
-    /// {{{.}}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{#pluralExamples}}
     /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
     /// {{{value}}}
     /// ```

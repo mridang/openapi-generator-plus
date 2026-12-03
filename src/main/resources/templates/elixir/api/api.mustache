@@ -186,7 +186,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   ## Parameters
   {{#pathParams}}
-    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{{.}}}{{/description}}
+    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{#vendorExtensions.pluralExamples}}
 
   ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
@@ -195,7 +195,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/vendorExtensions.pluralExamples}}
   {{/pathParams}}
   {{#bodyParam}}
-    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{{.}}}{{/description}}
+    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{#vendorExtensions.pluralExamples}}
 
   ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
@@ -250,7 +250,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   ## See also
 
-    * [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
+    * [{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}]({{{url}}})
   {{/externalDocs}}
 
   """
@@ -839,10 +839,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   ## Parameters
   {{#pathParams}}
-    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{{.}}}{{/description}}
+    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{/pathParams}}
   {{#bodyParam}}
-    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{{.}}}{{/description}}
+    * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{/bodyParam}}
   {{#vendorExtensions.op.signatureArgsNoServer}}{{#isOptions}}
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.

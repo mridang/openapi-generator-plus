@@ -48,13 +48,13 @@ import {{modelPackage}}.{{{returnType}}}
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}
- * {{{.}}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagSummary}}
 {{#tagDescription}}
- * {{{.}}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagDescription}}
 {{#tagParent}}
- * It belongs to the {{{.}}} API group.
+ * It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
 {{/tagParent}}
 {{#tagExternalDocs}}
  * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
@@ -125,7 +125,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
     /**
      * {{{summary}}}
 {{#notes}}
-     * {{{.}}}
+     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
      * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
@@ -206,7 +206,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
     /**
      * {{{summary}}}
 {{#notes}}
-     * {{{.}}}
+     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
      * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}

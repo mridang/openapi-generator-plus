@@ -3499,11 +3499,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 writer.write(toDoubleQuotedLiteral(fragment.execute())))
                 .put(
                         "singleLine",
-                        (fragment, writer) ->
-                                writer.write(
-                                        fragment.execute()
-                                                .replaceAll("\\s*[\\r\\n]+\\s*", " ")
-                                                .trim()))
+                        (fragment, writer) -> writer.write(singleLineText(fragment.execute())))
                 .put("docComment", (fragment, writer) -> writer.write(docComment(fragment.execute())))
                 .put(
                         "doubleQuotedBody",
@@ -3511,6 +3507,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final String literal = toDoubleQuotedLiteral(fragment.execute());
                             writer.write(literal.substring(1, literal.length() - 1));
                         });
+    }
+
+    /**
+     * Folds a text onto one line for a one-line context (a parameter line, a
+     * list item, a link). Overridden where the one-line context is itself a
+     * literal that a language must escape.
+     *
+     * @param text the raw text
+     * @return the text on one line
+     */
+    protected String singleLineText(String text) {
+        return text.replaceAll("\\s*[\\r\\n]+\\s*", " ").trim();
     }
 
     /**

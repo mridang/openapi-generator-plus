@@ -1522,10 +1522,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                                                         .trim())))
                 .put(
                         "rubyDocComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        escapeYardLinkBraces(
-                                                unescapeSingleQuoted(fragment.execute()))));
+                        (fragment, writer) -> writer.write(docComment(fragment.execute())));
     }
 
     /** The YARD continuation marker (see {@link #docComment}). */

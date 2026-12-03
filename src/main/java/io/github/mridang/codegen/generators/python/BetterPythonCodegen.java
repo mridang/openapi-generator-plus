@@ -1388,6 +1388,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return "# ";
     }
 
+    /** A one-line python context sits in a docstring or a comment, so a triple quote is escaped here too. */
+    @Override
+    protected String singleLineText(String text) {
+        return super.singleLineText(text).replace("\"\"\"", "\\\"\\\"\\\"");
+    }
+
     /** Escapes a triple quote, which would end a docstring early, in one line of prose. */
     @Override
     protected String escapeDocCommentLine(String line) {
