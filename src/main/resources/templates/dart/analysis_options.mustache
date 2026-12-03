@@ -11,7 +11,7 @@ analyzer:
     strict-raw-types: true
 
 # No generated file carries an `// ignore_for_file:` directive, so every rule
-# in the ruleset above applies to every file in lib/ and test/ and a new
+# in the ruleset above applies to every file in lib/{{#generateTests}} and test/{{/generateTests}} and a new
 # finding fails the build. The two rules below are the only ones turned off,
 # and they are named one by one with the reason the generated shape cannot
 # satisfy them.

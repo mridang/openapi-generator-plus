@@ -24,12 +24,12 @@
         included: [
           "lib/",
           "src/",
-          "test/",
-          "web/",
+{{#generateTests}}          "test/",
+{{/generateTests}}          "web/",
           "apps/*/lib/",
           "apps/*/src/",
-          "apps/*/test/",
-          "apps/*/web/"
+{{#generateTests}}          "apps/*/test/",
+{{/generateTests}}          "apps/*/web/"
         ],
         excluded: [~r"/_build/", ~r"/deps/", ~r"/node_modules/"]
       },

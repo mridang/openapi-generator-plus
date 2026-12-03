@@ -596,6 +596,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(additionalProperties.get("generateUnitTests").toString());
         }
         additionalProperties.put("generateUnitTests", generateUnitTests);
+        additionalProperties.put("emitUnitTests", emitUnitTests());
         additionalProperties.put("hasOpenTelemetryAdapter", hasOpenTelemetryAdapter());
 
         if (additionalProperties.containsKey("generateExamples")) {

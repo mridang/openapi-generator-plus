@@ -1255,7 +1255,7 @@ fn join_collection(items: &[String], collection_format: &str) -> QueryValue {
     }
 }
 
-/* These tests live in-crate (rather than under tests/) because
+/* These tests live in-crate (rather than in a separate test directory) because
  * `object_serializer` is a crate-private module (an internal (de)serialization
  * detail, not part of the public API), so they would otherwise be unable to
  * reach the module from the external integration-test crate. */

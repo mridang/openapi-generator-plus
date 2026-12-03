@@ -139,7 +139,7 @@ kotlin {
             }
         }
         val jvmTest by getting {
-            kotlin.srcDirs("src/test/kotlin", "src/spec/kotlin"{{#generateExamples}}, "src/examples/kotlin"{{/generateExamples}})
+            kotlin.srcDirs({{#generateTests}}"src/test/kotlin", "src/spec/kotlin"{{#generateExamples}}, {{/generateExamples}}{{/generateTests}}{{#generateExamples}}"src/examples/kotlin"{{/generateExamples}})
             dependencies {
                 // Spelled as an explicit coordinate rather than kotlin("test-junit5")
                 // so .openapi-generator/DEV-DEPENDENCIES can be checked against this
@@ -169,7 +169,7 @@ detekt {
     buildUponDefaultConfig = true
     allRules = false
     autoCorrect = false
-    source.setFrom(files("src/main/kotlin", "src/jvmMain/kotlin", "src/test/kotlin", "src/spec/kotlin"{{#generateExamples}}, "src/examples/kotlin"{{/generateExamples}}))
+    source.setFrom(files("src/main/kotlin", "src/jvmMain/kotlin"{{#generateTests}}, "src/test/kotlin", "src/spec/kotlin"{{/generateTests}}{{#generateExamples}}, "src/examples/kotlin"{{/generateExamples}}))
     config.setFrom(files("detekt.yml"))
 }
 

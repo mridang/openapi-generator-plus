@@ -199,6 +199,7 @@
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <version>3.6.1</version>
                 <executions>
+{{#generateTests}}
                     <execution>
                         <id>add-spec-sources</id>
                         <phase>generate-test-sources</phase>
@@ -211,6 +212,7 @@
                             </sources>
                         </configuration>
                     </execution>
+{{/generateTests}}
 {{#generateExamples}}
                     <execution>
                         <!-- The examples compile as test sources, so `mvn test-compile`
@@ -230,6 +232,7 @@
 {{/generateExamples}}
                 </executions>
             </plugin>
+{{#generateTests}}
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
@@ -252,6 +255,7 @@
                     <reuseForks>true</reuseForks>
                 </configuration>
             </plugin>
+{{/generateTests}}
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
@@ -260,7 +264,9 @@
                     <java>
                         <includes>
                             <include>src/main/java/**/*.java</include>
+{{#generateTests}}
                             <include>src/test/java/**/*.java</include>
+{{/generateTests}}
 {{#generateExamples}}
                             <include>src/examples/java/**/*.java</include>
 {{/generateExamples}}
