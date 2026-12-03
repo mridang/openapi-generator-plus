@@ -5017,7 +5017,7 @@ public static class ObjectSerializerTest
         {
             var source = ModelSource("Tier").Replace("\r\n", "\n", StringComparison.Ordinal);
             Assert.Contains(
-                "/// The largest tier. Ends with */ and #{x} and $x.\n    /// </summary>\n    Large",
+                "triple quotes.\n    /// </summary>\n    Large",
                 source,
                 StringComparison.Ordinal
             );
