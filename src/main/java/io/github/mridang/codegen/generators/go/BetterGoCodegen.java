@@ -474,10 +474,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
 
         additionalProperties.put(
-                "docComment",
-                (Mustache.Lambda) (fragment, writer) -> writer.write(docComment(fragment.execute())));
-
-        additionalProperties.put(
                 "goLineComment",
                 (Mustache.Lambda)
                         (fragment, writer) ->

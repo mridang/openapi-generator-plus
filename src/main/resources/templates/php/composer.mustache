@@ -1,6 +1,6 @@
 {
     "name": "{{composerPackageName}}",
-    "description": "{{#appDescription}}{{{appDescription}}}{{/appDescription}}{{^appDescription}}API client for {{composerPackageName}}{{/appDescription}}",
+    "description": "{{#appDescription}}{{#lambda.doubleQuotedBody}}{{{appDescription}}}{{/lambda.doubleQuotedBody}}{{/appDescription}}{{^appDescription}}API client for {{composerPackageName}}{{/appDescription}}",
     "license": "{{licenseId}}",
 {{{composerExtras}}}    "version": "{{packageVersion}}",
     "require": {

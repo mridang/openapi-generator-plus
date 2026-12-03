@@ -33,7 +33,7 @@ class {{className}}:
 
 {{#responseHeaders}}
 {{#hasDescription}}
-    #: {{{description}}}
+    #: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
 {{#hasExample}}
     #: Example: >>> {{{example}}}

@@ -1,7 +1,7 @@
 use serde_repr::Serialize_repr;
 
 {{#description}}
-/// {{{description}}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed integer values.

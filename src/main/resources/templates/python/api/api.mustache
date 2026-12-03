@@ -49,7 +49,7 @@ class {{serverTypeName}}{{enumTypeName}}(str, Enum):
 
 class {{serverTypeName}}{{variantName}}({{serverTypeName}}):
 {{#hasDescription}}
-    """{{{description}}}"""
+    """{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}"""
 {{/hasDescription}}
 
     def __init__(self{{#serverVariables}}, {{snakeName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}str{{/hasEnumValues}}{{/serverVariables}}) -> None:
@@ -205,10 +205,10 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{{description}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
 {{#bodyParam}}
-        :param {{paramName}}: {{{description}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/bodyParam}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
@@ -307,18 +307,18 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{{description}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
-        # {{{description}}}
+        # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
         # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#bodyParam}}
-        :param {{paramName}}: {{{description}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
-        # {{{description}}}
+        # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
         # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
 {{/bodyParam}}
@@ -338,7 +338,7 @@ class {{classname}}(BaseApi):
 {{#externalDocs}}
 
         .. seealso::
-            `{{{description}}} <{{{url}}}>`_
+            `{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}} <{{{url}}}>`_
 {{/externalDocs}}
         """
         result = await self.{{operationId}}_with_http_info(
@@ -419,10 +419,10 @@ class {{classname}}(BaseApi):
         {{{.}}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#pathParams}}
-        :param {{paramName}}: {{{description}}}{{vendorExtensions.requiredLabel}}
+        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}
 {{/pathParams}}
 {{#bodyParam}}
-        :param {{paramName}}: {{{description}}}{{vendorExtensions.requiredLabel}}
+        :param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}
 {{/bodyParam}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
 {{#vendorExtensions.hasMultipleConsumes}}

@@ -62,7 +62,7 @@ const (
 
 // {{serverTypeName}}{{variantName}} is a server variant for {{serverTypeName}}.
 {{#hasDescription}}
-// {{#goLineComment}}{{{description}}}{{/goLineComment}}
+// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
 type {{serverTypeName}}{{variantName}} struct {
 {{#serverVariables}}
@@ -89,16 +89,16 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 
 // {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}
-// {{#goLineComment}}{{{.}}}{{/goLineComment}}
+// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagSummary}}
 {{#tagDescription}}
-// {{#goLineComment}}{{{.}}}{{/goLineComment}}
+// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagDescription}}
 {{#tagParent}}
 // {{#goLineComment}}It belongs to the {{{.}}} API group.{{/goLineComment}}
 {{/tagParent}}
 {{#tagExternalDocs}}
-// See {{url}} {{#goLineComment}}{{{description}}}{{/goLineComment}}
+// See {{url}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/tagExternalDocs}}
 type {{classname}} struct {
 	*baseApi
@@ -141,24 +141,24 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 // {{#vendorExtensions.op.streamOnly}}{{vendorExtensions.op.streamMethodName}}{{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}{{operationId}}{{/vendorExtensions.op.streamOnly}} {{{summary}}}
 {{/summary}}
 {{#notes}}
-// {{#goLineComment}}{{{.}}}{{/goLineComment}}
+// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
-// {{#goLineComment}}{{{.}}}{{/goLineComment}}
+// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#externalDocs}}
-// See {{url}} {{#goLineComment}}{{{description}}}{{/goLineComment}}
+// See {{url}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/externalDocs}}
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 {{#pathParams}}
 {{#description}}
-// param {{paramName}}: {{#goLineComment}}{{{description}}}{{/goLineComment}}
+// param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-// param {{paramName}}: {{#goLineComment}}{{{description}}}{{/goLineComment}}
+// param {{paramName}}: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/description}}
 {{/bodyParam}}
 {{#vendorExtensions.op.signatureArgs}}
@@ -183,7 +183,7 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 {{#vendorExtensions.op.operationExamples}}
 // {{#goLineComment}}{{{heading}}} example: {{{summary}}}{{/goLineComment}}
 {{#hasDescription}}
-// {{#goLineComment}}{{{description}}}{{/goLineComment}}
+// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
 // {{#goLineComment}}{{{value}}}{{/goLineComment}}
 {{/vendorExtensions.op.operationExamples}}

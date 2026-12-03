@@ -22,7 +22,7 @@ public enum {{serverTypeName}}{{enumTypeName}}: String {
 {{/variants}}
 {{#variants}}
 
-/// {{#hasDescription}}{{{description}}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
+/// {{#hasDescription}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
 public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{#serverVariables}}
     public let {{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}

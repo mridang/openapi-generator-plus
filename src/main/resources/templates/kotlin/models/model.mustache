@@ -181,7 +181,7 @@ enum class {{classname}}(val value: String) {
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated("This schema is deprecated.")
@@ -192,7 +192,7 @@ enum class {{classname}}(val value: String) {
 /**
  * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -204,7 +204,7 @@ enum class {{classname}}(val value: String) {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -534,7 +534,7 @@ class {{classname}}(
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated("This schema is deprecated.")
@@ -545,7 +545,7 @@ class {{classname}}(
 /**
  * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -557,7 +557,7 @@ class {{classname}}(
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -847,7 +847,7 @@ sealed interface {{classname}} {
  *
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -855,7 +855,7 @@ sealed interface {{classname}} {
 /**
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -867,7 +867,7 @@ sealed interface {{classname}} {
 /**
  * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -879,7 +879,7 @@ sealed interface {{classname}} {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -921,7 +921,7 @@ data class {{classname}}(
   {{/isWriteOnly}}
   {{#vendorExtensions.pluralExamples}}
    *
-   * Example "{{{summary}}}" — {{{description}}}; value: {{{value}}}
+   * Example "{{{summary}}}" — {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}; value: {{{value}}}
   {{/vendorExtensions.pluralExamples}}
   {{#deprecated}}
    *

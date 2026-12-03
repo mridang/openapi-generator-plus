@@ -57,7 +57,7 @@ import {{modelPackage}}.{{{returnType}}}
  * It belongs to the {{{.}}} API group.
 {{/tagParent}}
 {{#tagExternalDocs}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
 {{/tagExternalDocs}}
  */
 class {{classname}} : BaseApi, {{classname}}Interface {
@@ -132,10 +132,10 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.op.responseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-     * @param {{paramName}} {{{description}}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
 {{#bodyParam}}
-     * @param {{paramName}} {{{description}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
@@ -213,13 +213,13 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.op.responseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-     * @param {{paramName}} {{{description}}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#bodyParam}}
-     * @param {{paramName}} {{{description}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
@@ -247,8 +247,8 @@ class {{classname}} : BaseApi, {{classname}}Interface {
      * @deprecated This operation is deprecated.
 {{/isDeprecated}}
 {{#externalDocs}}
-     * {{{description}}}
-     * @see <a href="{{{url}}}">{{{description}}}</a>
+     * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+     * @see <a href="{{{url}}}">{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}</a>
 {{/externalDocs}}
      */
 {{! request-content-type selector: an operation that declares MORE THAN ONE

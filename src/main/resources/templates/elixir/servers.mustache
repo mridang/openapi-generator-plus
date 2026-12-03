@@ -20,7 +20,7 @@ defmodule {{moduleName}}.Servers do
   @doc ~S"""
   Server {{serverIndex}}: {{{serverUrl}}}{{#serverDescription}}
 
-  {{{serverDescription}}}{{/serverDescription}}
+  {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/serverDescription}}
   """
   @spec server_{{serverIndex}}() :: {{moduleName}}.ServerConfiguration.t()
   def server_{{serverIndex}} do

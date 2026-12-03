@@ -353,7 +353,7 @@ val transport = TransportOptions.builder().maxRetries(0).build()
 ### Security schemes
 
 {{#securitySchemeDescriptions}}
-- `{{schemeId}}`: {{{description}}}
+- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/securitySchemeDescriptions}}
 
 {{/hasSecuritySchemeDescriptions}}
