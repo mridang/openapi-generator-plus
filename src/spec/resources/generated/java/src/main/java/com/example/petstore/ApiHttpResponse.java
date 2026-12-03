@@ -50,13 +50,6 @@ public record ApiHttpResponse(int statusCode, String body, ResponseHeaders heade
     }
 
     /**
-     * Builds the headers from a transport's map of each name to every line of that name. Names are
-     * lower-cased, and a name with no lines is dropped.
-     *
-     * @param headers the headers as the transport received them
-     * @return the immutable response headers
-     */
-    /**
      * Builds the headers from one value per name, as in {@code ofSingle(Map.of("X-Id", "1"))}.
      *
      * @param headers each header name with its single value
@@ -70,7 +63,7 @@ public record ApiHttpResponse(int statusCode, String body, ResponseHeaders heade
 
     /**
      * Builds the headers from every line of each name, as in {@code Map.of("Set-Cookie",
-     * List.of(...))}.
+     * List.of(...))}. Names are lower-cased, and a name with no lines is dropped.
      *
      * @param headers each header name with the lines received for it, in order
      * @return the read-only response headers
