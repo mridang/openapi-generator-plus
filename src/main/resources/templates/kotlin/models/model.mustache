@@ -29,7 +29,7 @@ enum class {{classname}}(val value: Int) {
   {{#allowableValues}}
   {{#enumVars}}
   {{#enumDescription}}
-  /** {{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}} */
+  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
   {{/enumDescription}}
   {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
   {{/enumVars}}
@@ -69,7 +69,7 @@ enum class {{classname}}(val value: Long) {
   {{#allowableValues}}
   {{#enumVars}}
   {{#enumDescription}}
-  /** {{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}} */
+  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
   {{/enumDescription}}
   {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
   {{/enumVars}}
@@ -108,7 +108,7 @@ enum class {{classname}}(val value: String) {
   {{#allowableValues}}
   {{#enumVars}}
   {{#enumDescription}}
-  /** {{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}} */
+  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
   {{/enumDescription}}
   @SerialName({{{value}}})
   {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
@@ -987,7 +987,7 @@ data class {{classname}}(
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    /** {{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}} */
+    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
     {{/enumDescription}}
     {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/enumVars}}
@@ -1025,7 +1025,7 @@ data class {{classname}}(
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    /** {{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}} */
+    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
     {{/enumDescription}}
     {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/enumVars}}
@@ -1062,7 +1062,7 @@ data class {{classname}}(
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    /** {{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}} */
+    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
     {{/enumDescription}}
     @SerialName({{{value}}})
     {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}

@@ -22,7 +22,7 @@ enum {{classname}}: int
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}} */
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
 {{/enumDescription}}
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
@@ -46,7 +46,7 @@ enum {{classname}}: int
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}} */
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
 {{/enumDescription}}
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
@@ -69,7 +69,7 @@ enum {{classname}}: string
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}} */
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
 {{/enumDescription}}
     case {{{name}}} = {{{value}}};
 {{/enumVars}}

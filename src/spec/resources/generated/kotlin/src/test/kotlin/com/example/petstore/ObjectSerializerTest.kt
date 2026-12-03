@@ -4183,7 +4183,11 @@ class ObjectSerializerTest {
         @DisplayName("a description with comment terminators or interpolation sigils still compiles")
         fun hostileDescriptionStaysAComment() {
             val source = modelSource("Tier")
-            assertTrue(source.contains("triple quotes. */\n    @SerialName(\"l\")"))
+            assertTrue(
+                source.contains(
+                    "    /** The largest tier. Ends with * / and #{x} and \$x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes * / early, and one that holds \"\"\" triple quotes. */",
+                ),
+            )
         }
     }
 

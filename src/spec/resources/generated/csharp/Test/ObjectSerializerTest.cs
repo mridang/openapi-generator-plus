@@ -5017,7 +5017,7 @@ public static class ObjectSerializerTest
         {
             var source = ModelSource("Tier").Replace("\r\n", "\n", StringComparison.Ordinal);
             Assert.Contains(
-                "triple quotes.\n    /// </summary>\n    Large",
+                "/// The largest tier. Ends with */ and #{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.",
                 source,
                 StringComparison.Ordinal
             );
