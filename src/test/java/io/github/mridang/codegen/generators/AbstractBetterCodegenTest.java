@@ -1981,4 +1981,40 @@ class AbstractBetterCodegenTest {
 
     assertEquals(true, property.vendorExtensions.get("unionDefault"));
   }
+
+    @Test
+    @DisplayName("a require path shared by two groups is listed once")
+    void aRequirePathIsListedOnceWhenAnOperationIsInTwoGroups() {
+        final List<String> reqPaths = new ArrayList<>();
+
+        AbstractBetterCodegen.addRequirePath(reqPaths, "petstore/client/api/options/create_options");
+        AbstractBetterCodegen.addRequirePath(reqPaths, "petstore/client/api/options/create_options");
+        AbstractBetterCodegen.addRequirePath(reqPaths, null);
+
+        assertEquals(List.of("petstore/client/api/options/create_options"), reqPaths);
+    }
+
+    @Test
+    @DisplayName("the fake of a named group is the operations map of that group")
+    void theNamedGroupOperationsAreThePutUnderTheKey() {
+        final Map<String, Object> pet = Map.of("classname", "PetApi");
+        final Map<String, Object> store = Map.of("classname", "StoreApi");
+        final HashMap<String, Object> objs = new HashMap<>();
+        objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", store), Map.of("operations", pet))));
+
+        AbstractBetterCodegen.putGroupOperations(objs, "PetApi", "petGroup");
+
+        assertEquals(pet, objs.get("petGroup"));
+    }
+
+    @Test
+    @DisplayName("no group is put when the spec has no group of that name")
+    void noGroupIsPutWhenTheSpecHasNoGroupOfThatName() {
+        final HashMap<String, Object> objs = new HashMap<>();
+        objs.put("apiInfo", Map.of("apis", List.of(Map.of("operations", Map.of("classname", "StoreApi")))));
+
+        AbstractBetterCodegen.putGroupOperations(objs, "PetApi", "petGroup");
+
+        assertFalse(objs.containsKey("petGroup"));
+    }
 }
