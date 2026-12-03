@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace {{invokerPackage}}\Test\Api;
 
+use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\ApiClient;
 use {{invokerPackage}}\ApiHttpResponse;
 use {{invokerPackage}}\ByteStream;
@@ -34,7 +35,7 @@ class PetMockApiClient implements ApiClient, StreamingApiClient
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
-        return new ApiHttpResponse($this->statusCode, $this->body, ['Content-Type' => $this->contentType]);
+        return new ApiHttpResponse($this->statusCode, $this->body, new ResponseHeaders(['Content-Type' => $this->contentType]));
     }
 
     /**
@@ -55,7 +56,7 @@ class PetMockApiClient implements ApiClient, StreamingApiClient
 
         return new ByteStream(
             $this->statusCode,
-            ['content-type' => $this->contentType],
+            new ResponseHeaders(['content-type' => $this->contentType]),
             static function () use (&$pending): ?string {
                 return array_shift($pending);
             },

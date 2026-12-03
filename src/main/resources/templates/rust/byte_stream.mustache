@@ -1,6 +1,6 @@
 {{>api_info}}
 
-use std::collections::HashMap;
+use crate::api_http_response::ResponseHeaders;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
@@ -32,14 +32,14 @@ use crate::api_stream_response::BodyStream;
 /// delivered, never the headers, the URL or the content.
 pub struct ByteStream {
     status_code: u16,
-    headers: HashMap<String, String>,
+    headers: ResponseHeaders,
     body: Option<BodyStream>,
     delivered: u64,
 }
 
 impl ByteStream {
     /// Wraps an open response body.
-    pub fn new(status_code: u16, headers: HashMap<String, String>, body: BodyStream) -> Self {
+    pub fn new(status_code: u16, headers: ResponseHeaders, body: BodyStream) -> Self {
         Self {
             status_code,
             headers,
@@ -54,7 +54,7 @@ impl ByteStream {
     }
 
     /// Returns the response headers, with lower-cased names.
-    pub fn headers(&self) -> &HashMap<String, String> {
+    pub fn headers(&self) -> &ResponseHeaders {
         &self.headers
     }
 

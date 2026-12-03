@@ -12,7 +12,10 @@ defmodule PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders do
   @moduledoc """
   The headers the success response of the `options_memo` operation declares, in their
   declared types. `from_headers/1` reads them from the `headers` of the `ApiResult` that
-  the `_with_http_info` function returns; a header the response does not carry is `nil`.
+  the `_with_http_info` function returns; a header the response does not carry is `nil`, and
+  a declared `Set-Cookie` is the list of its lines (`[]` when absent), read with `get_all/2`,
+  because a cookie's `Expires` date holds a comma and the lines are never joined. A declared list
+  header takes every line of the header and splits each line on commas.
   """
 
   @typedoc """
@@ -25,21 +28,16 @@ defmodule PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders do
   defstruct allow: nil
 
   @doc """
-  Reads the declared headers from a response header map, matching each name in any letter
-  case. Raises `PetstoreClient.Errors.SerializationError` when a header value does not parse
+  Reads the declared headers from the `ResponseHeaders` of a response, matching each name in any
+  letter case. Raises `PetstoreClient.Errors.SerializationError` when a header value does not parse
   as its declared type.
   """
-  @spec from_headers(%{optional(String.t()) => String.t()} | nil) :: t()
+  @spec from_headers(PetstoreClient.ResponseHeaders.t() | nil) :: t()
   def from_headers(headers) do
-    lowered =
-      Map.new(headers || %{}, fn {name, value} ->
-        {String.downcase(to_string(name), :ascii), value}
-      end)
-
     %__MODULE__{
-      allow: header(lowered, "allow")
+      allow: header(headers, "allow")
     }
   end
 
-  defp header(lowered, name), do: Map.get(lowered, name)
+  defp header(headers, name), do: PetstoreClient.ResponseHeaders.get(headers, name)
 end

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test\Api;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Api\Options\GetInventoryOptions;
 use PetstoreClient\Api\Options\GetOrderByTrackingIdOptions;
 use PetstoreClient\Api\Options\GetMemoResponseHeaders;
@@ -74,7 +75,7 @@ function newHeaderCapturingStoreApi(): array
         public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->headers = $headers;
-            return new \PetstoreClient\ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+            return new \PetstoreClient\ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
     $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
@@ -99,7 +100,7 @@ test('an operation uses the first scheme of its security requirement that the cl
         {
             $this->captured['headers'] = $headers;
 
-            return new \PetstoreClient\ApiHttpResponse(200, '{"id":1}', ['Content-Type' => 'application/json']);
+            return new \PetstoreClient\ApiHttpResponse(200, '{"id":1}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
     $api = new StoreApi(
@@ -215,7 +216,7 @@ test('place order without an argument sends no body', function (): void {
             $this->captured['body'] = $body;
             $this->captured['headers'] = $headers;
 
-            return new \PetstoreClient\ApiHttpResponse(200, '{"id":1}', ['Content-Type' => 'application/json']);
+            return new \PetstoreClient\ApiHttpResponse(200, '{"id":1}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
     $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost:9999')->build());
@@ -431,7 +432,7 @@ function newCapturingStoreApi(): array
             return new \PetstoreClient\ApiHttpResponse(
                 200,
                 '{"id":1,"name":"sample"}',
-                ['Content-Type' => 'application/json']
+                new ResponseHeaders(['Content-Type' => 'application/json'])
             );
         }
     };
@@ -677,7 +678,7 @@ test('an operation whose parameters are all optional runs with no arguments and 
         {
             $this->captured['url'] = $url;
 
-            return new \PetstoreClient\ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+            return new \PetstoreClient\ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
     $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost:9999')->build());
@@ -763,9 +764,9 @@ function newMethodRecordingStoreApi(): array
             $this->recorded->methods[] = $method;
             $this->recorded->urls[] = $url;
             if ($method === 'GET' || $method === 'PATCH') {
-                return new \PetstoreClient\ApiHttpResponse(200, '{"memoId":"m1"}', ['Content-Type' => 'application/json']);
+                return new \PetstoreClient\ApiHttpResponse(200, '{"memoId":"m1"}', new ResponseHeaders(['Content-Type' => 'application/json']));
             }
-            return new \PetstoreClient\ApiHttpResponse($method === 'HEAD' ? 200 : 204, '', []);
+            return new \PetstoreClient\ApiHttpResponse($method === 'HEAD' ? 200 : 204, '', new ResponseHeaders([]));
         }
     };
     $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
@@ -784,7 +785,7 @@ test('an operation under a path item with its own servers is sent to a server ch
 })->group('servers031');
 
 test('typed response headers read each declared header in its type leaving absent ones empty', function (): void {
-    $headers = GetMemoResponseHeaders::from(['x-revision' => '7', 'X-LABELS' => 'a, b']);
+    $headers = GetMemoResponseHeaders::from(new ResponseHeaders(['x-revision' => '7', 'X-LABELS' => 'a, b']));
 
     expect($headers->xRevision)->toBe(7);
     expect($headers->xLabels)->toBe(['a', 'b']);
@@ -792,18 +793,18 @@ test('typed response headers read each declared header in its type leaving absen
 })->group('headers501');
 
 test('a response header that does not parse as its declared type raises a serialization error', function (): void {
-    expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(['x-revision' => 'seven']))
+    expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(new ResponseHeaders(['x-revision' => 'seven'])))
         ->toThrow(SerializationException::class, "Response header 'X-Revision' is not a valid integer: 'seven'");
 })->group('headers502');
 
 test('a date-time response header is read into the date-time type', function (): void {
-    $headers = GetMemoResponseHeaders::from(['x-expires-at' => '2024-05-06T07:08:09.123+02:00']);
+    $headers = GetMemoResponseHeaders::from(new ResponseHeaders(['x-expires-at' => '2024-05-06T07:08:09.123+02:00']));
 
     expect($headers->xExpiresAt?->format('Uv'))->toBe('1714972089123');
 })->group('headers800');
 
 test('a date-time response header that is not rfc3339 raises a serialization error', function (): void {
-    expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(['x-expires-at' => 'soon']))
+    expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(new ResponseHeaders(['x-expires-at' => 'soon'])))
         ->toThrow(SerializationException::class, "Response header 'X-Expires-At' is not a valid date-time: 'soon'");
 })->group('headers801');
 

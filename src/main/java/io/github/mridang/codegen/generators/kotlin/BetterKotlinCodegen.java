@@ -1407,8 +1407,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
             final Map<String, Object> row = new HashMap<>(source);
             final String itemType = String.valueOf(source.get("itemDataType"));
+            /* Set-Cookie is read line by line as a list of strings, never split on a comma. */
+            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
             final String parser;
-            switch (String.valueOf(source.get("kind"))) {
+            switch (setCookie ? "" : String.valueOf(source.get("kind"))) {
                 case "integer":
                     parser = "parseInteger";
                     break;
@@ -1438,10 +1440,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
             /* A header read as a string is typed String whatever its format (a uuid, a date), so
              * the value is assignable; a date-time is an OffsetDateTime. */
-            final String item = "date-time".equals(source.get("kind"))
+            final String item = !setCookie && "date-time".equals(source.get("kind"))
                     ? "OffsetDateTime"
                     : parser == null ? "String" : itemType;
-            final String fieldType = Boolean.TRUE.equals(source.get("isArray")) ? "List<" + item + ">" : item;
+            final boolean isArray = setCookie || Boolean.TRUE.equals(source.get("isArray"));
+            final String fieldType = isArray ? "List<" + item + ">" : item;
+            row.put("setCookie", setCookie);
             row.put("fieldType", fieldType);
             for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
                 if (mapping.getValue().startsWith("java.") && typeReferencesName(fieldType, mapping.getKey())) {
@@ -2204,5 +2208,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         // Word-boundary replace of bare "Any" not already annotated.
         return dataType.replaceAll("(?<![A-Za-z0-9_@])Any(?![A-Za-z0-9_])", "@Contextual Any");
+    }
+
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 }

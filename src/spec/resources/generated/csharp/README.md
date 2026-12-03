@@ -248,9 +248,7 @@ API adds a value.
 
 ### Response headers
 
-`ApiResult.Headers` and `ApiException.ResponseHeaders` are a plain map with lower-cased names.
-A header the server repeats (`Link`, `Set-Cookie`) is joined into one value with `, ` in the
-order it arrived, so a `Set-Cookie` value is not parsed for you.
+`ApiResult.Headers`, `ApiStreamResponse.Headers`, `ByteStream.Headers` and `ApiException.ResponseHeaders` are a `ResponseHeaders` container with lower-cased names. Every line the server sent for a name is kept as its own value, in the order it arrived, and nothing is joined. `GetValues(name)` returns every value (empty when the header is absent, never throwing), and `TryGetValues(name, out values)` reports whether the header is present, as `HttpHeaders.TryGetValues` does. Take the first value with `GetValues(name).FirstOrDefault()`. A `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Configuration and transport options
 

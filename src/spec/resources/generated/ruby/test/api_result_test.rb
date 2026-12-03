@@ -54,8 +54,8 @@ describe Petstore::Client::ApiResult do
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: headers
     )
-    _(result.headers).must_equal headers
-    _(result.headers['Content-Type']).must_equal 'application/json'
+    _(result.headers.to_h).must_equal('content-type' => ['application/json'], 'x-request-id' => ['abc123'])
+    _(result.headers.get('Content-Type')).must_equal 'application/json'
   end
 
   # bhv: results006

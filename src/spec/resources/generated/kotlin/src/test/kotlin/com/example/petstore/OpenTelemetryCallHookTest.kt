@@ -108,7 +108,7 @@ class OpenTelemetryCallHookTest {
             noRedirect: Boolean,
         ): ApiHttpResponse {
             super.sendRequest(method, url, headers, body, noRedirect)
-            return ApiHttpResponse(status, replyBody, mapOf("Content-Type" to "application/json"))
+            return ApiHttpResponse(status, replyBody, ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
         }
     }
 

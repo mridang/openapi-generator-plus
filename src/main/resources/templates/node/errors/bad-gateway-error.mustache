@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import { ApiError } from './api-error{{importFileExtension}}';
 import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
 import { ServerError } from './server-error{{importFileExtension}}';
@@ -10,7 +11,7 @@ import { ServerError } from './server-error{{importFileExtension}}';
 export class BadGatewayError<T = unknown> extends ServerError<T> {
   constructor(
     message: string = '',
-    responseHeaders: Record<string, string> | null = null,
+    responseHeaders: ResponseHeaders | null = null,
     responseBody: string | null = null,
     errorBody: T | null = null,
     options?: ApiErrorOptions

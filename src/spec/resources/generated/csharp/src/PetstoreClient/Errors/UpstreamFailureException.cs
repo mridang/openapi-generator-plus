@@ -48,7 +48,7 @@ public class UpstreamFailureException : ServerException
     public UpstreamFailureException(
         int statusCode,
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         UpstreamFailure? errorBody = null
     )
@@ -74,7 +74,7 @@ public class UpstreamFailureException : ServerException
         string requestMethod,
         string requestPath,
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody
     )
     {

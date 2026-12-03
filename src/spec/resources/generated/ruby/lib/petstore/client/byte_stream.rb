@@ -15,7 +15,7 @@ module Petstore::Client
   # large download never has to fit in memory.
   #
   # Read it with {#read}, walk it with {#each}, or take every byte with
-  # {#read_all}. It also carries the {#status_code} and the lower-cased
+  # {#read_all}. It also carries the {#status_code} and the
   # {#headers}.
   #
   # {#close} is idempotent and aborts the connection instead of draining the
@@ -34,8 +34,7 @@ module Petstore::Client
     # @return [Integer] the HTTP status code of the response
     attr_reader :status_code
 
-    # @return [Hash{String => String}] the response headers, with lower-cased
-    #   names and repeated values joined by +", "+
+    # @return [ResponseHeaders] the response headers
     attr_reader :headers
 
     # @return [Integer] how many bytes have been handed to the caller so far
@@ -44,13 +43,13 @@ module Petstore::Client
     # Wraps an open response body.
     #
     # @param status_code [Integer] the HTTP status code
-    # @param headers [Hash{String => String}] the response headers, lower-cased
+    # @param headers [ResponseHeaders] the response headers
     # @param source [#read, #close] the open body; this stream closes it.
     #   +read(length)+ returns up to +length+ bytes, at least one, and +nil+
     #   at the end.
     def initialize(status_code:, headers:, source:)
       @status_code = status_code
-      @headers = headers.dup.freeze
+      @headers = ResponseHeaders.wrap(headers)
       @source = source
       @buffer = ''.b
       @bytes_delivered = 0

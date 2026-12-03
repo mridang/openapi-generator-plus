@@ -395,7 +395,7 @@ describe("DefaultApiClient", () => {
 
   describe("multi-value response headers", () => {
     // bhv: transport022
-    test("repeated response headers are joined in order", async () => {
+    test("repeated Link lines stay separate values in order", async () => {
       const chasmUrl = process.env["CHASM_HTTP_URL"]!;
 
       const response = await new DefaultApiClient().sendRequest(
@@ -405,15 +405,31 @@ describe("DefaultApiClient", () => {
         null,
       );
 
-      expect(response.headers["x-custom-header"]).toBe("foo");
-      const link = response.headers["link"]!;
-      expect(link.indexOf('rel="next"')).toBeGreaterThanOrEqual(0);
-      expect(link.indexOf('rel="next"')).toBeLessThan(
-        link.indexOf('rel="prev"'),
+      expect(response.headers.get("x-custom-header")).toBe("foo");
+      /* fetch joins repeated lines other than Set-Cookie into one value (the Fetch standard), so the
+       * Link entries arrive as one string, still in order. */
+      const links = response.headers.getAll("link");
+      expect(links).toHaveLength(1);
+      expect(links[0].indexOf('rel="next"')).toBeLessThan(
+        links[0].indexOf('rel="prev"'),
       );
-      const cookies = response.headers["set-cookie"]!;
-      expect(cookies.indexOf("a=1")).toBeGreaterThanOrEqual(0);
-      expect(cookies.indexOf("a=1")).toBeLessThan(cookies.indexOf("b=2"));
+    });
+
+    // bhv: transport097
+    test("Set-Cookie lines stay unjoined and in order, and get returns the first", async () => {
+      const chasmUrl = process.env["CHASM_HTTP_URL"]!;
+      const first = "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/";
+      const second = "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/";
+
+      const response = await new DefaultApiClient().sendRequest(
+        "GET",
+        `${chasmUrl}/test/response-headers`,
+        {},
+        null,
+      );
+
+      expect(response.headers.getAll("set-cookie")).toEqual([first, second]);
+      expect(response.headers.get("set-cookie")).toBe(first);
     });
   });
 

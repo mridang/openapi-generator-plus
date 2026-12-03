@@ -28,7 +28,7 @@ interface ApiStreamBody : AutoCloseable {
 }
 
 /**
- * An HTTP response whose body has not been read yet: the status code, the lower-cased headers
+ * An HTTP response whose body has not been read yet: the status code, the response headers
  * and the open body. It is what [ApiClient.sendStreaming] returns. The caller owns the body and
  * must close it; closing aborts the connection instead of draining it.
  *
@@ -36,16 +36,14 @@ interface ApiStreamBody : AutoCloseable {
  * want it reads a bounded part with [readBounded] or closes it.
  *
  * @property statusCode the HTTP status code
- * @property headers the response headers, lower-cased (a read-only copy)
+ * @property headers the response headers, read-only (see [ResponseHeaders])
  * @property body the open response body, decoded when the server compressed it
  */
 class ApiStreamResponse(
     val statusCode: Int,
-    headers: Map<String, String>,
+    val headers: ResponseHeaders,
     val body: ApiStreamBody,
 ) : AutoCloseable {
-    val headers: Map<String, String> = java.util.Collections.unmodifiableMap(LinkedHashMap(headers))
-
     /**
      * Reads at most [maxBytes] of the body, closes it and returns the result as a buffered
      * response, so the same typed error as a buffered call can be raised from it. The body text is

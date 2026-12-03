@@ -46,7 +46,7 @@ defmodule PetstoreClient.SseStream do
 
   @type t :: %__MODULE__{
           status_code: integer(),
-          headers: %{optional(String.t()) => String.t()},
+          headers: PetstoreClient.ResponseHeaders.t(),
           cell: term(),
           counters: :atomics.atomics_ref(),
           config: map()
@@ -135,7 +135,7 @@ defmodule PetstoreClient.SseStream do
   end
 
   defp check_type(stream) do
-    type = Map.get(stream.headers, "content-type", "")
+    type = PetstoreClient.ResponseHeaders.get(stream.headers, "content-type") || ""
 
     if type |> String.downcase() |> String.starts_with?("text/event-stream") do
       {:ok, stream}

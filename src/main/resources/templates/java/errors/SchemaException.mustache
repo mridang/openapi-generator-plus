@@ -2,8 +2,8 @@
 
 package {{invokerPackage}}.errors;
 
+import {{invokerPackage}}.ApiHttpResponse;
 import {{modelPackage}}.{{schemaName}};
-import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
@@ -33,7 +33,7 @@ public class {{className}} extends {{parentClassName}} {
             int statusCode,
 {{/parentIsFamily}}
             String message,
-            @Nullable Map<String, String> responseHeaders,
+            @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody,
             @Nullable {{schemaName}} errorBody,
             @Nullable Throwable cause,
@@ -69,7 +69,7 @@ public class {{className}} extends {{parentClassName}} {
             String requestMethod,
             String requestPath,
             int statusCode,
-            @Nullable Map<String, String> responseHeaders,
+            @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody) {
         ApiException status =
                 ApiException.fromResponse(requestMethod, requestPath, statusCode, responseHeaders, responseBody);

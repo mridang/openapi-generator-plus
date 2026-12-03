@@ -25,7 +25,7 @@ type ResponseTooLargeError struct {
 
 // NewResponseTooLargeError creates the error for a response whose body passed
 // limit bytes, with the response's status code and lower-cased headers.
-func NewResponseTooLargeError(statusCode int, headers map[string]string, limit int64) *ResponseTooLargeError {
+func NewResponseTooLargeError(statusCode int, headers ResponseHeaders, limit int64) *ResponseTooLargeError {
 	return &ResponseTooLargeError{
 		ApiError: ApiError{
 			statusCode:      statusCode,

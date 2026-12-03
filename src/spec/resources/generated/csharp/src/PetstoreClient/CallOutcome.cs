@@ -14,12 +14,12 @@ namespace PetstoreClient;
 /// How one operation call ended, handed to <see cref="ICallObserver.Finish"/>.
 /// </summary>
 /// <param name="StatusCode">The HTTP status code, or 0 when no response arrived.</param>
-/// <param name="Headers">The response headers with lower-cased names, or null when no response arrived.</param>
+/// <param name="Headers">The response headers with lower-cased names and every repeated line kept, or null when no response arrived.</param>
 /// <param name="Error">The very error the caller receives, or null on success.</param>
 /// <param name="Duration">The time from the moment the hook's start returns to the end of the call, on the client's clock; the hook's own time is excluded.</param>
 public sealed record CallOutcome(
     int StatusCode,
-    IReadOnlyDictionary<string, string>? Headers,
+    ResponseHeaders? Headers,
     Exception? Error,
     TimeSpan Duration
 );

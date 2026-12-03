@@ -10,7 +10,7 @@
 
 package com.example.petstore.errors;
 
-import java.util.Map;
+import com.example.petstore.ApiHttpResponse;
 import javax.annotation.Nullable;
 
 /** Exception for HTTP 402 Payment Required. */
@@ -41,7 +41,7 @@ public class PaymentRequiredException extends ClientException {
    */
   public PaymentRequiredException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody) {
     super(402, message, responseHeaders, responseBody, errorBody);
@@ -58,7 +58,7 @@ public class PaymentRequiredException extends ClientException {
    */
   public PaymentRequiredException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause) {
@@ -78,7 +78,7 @@ public class PaymentRequiredException extends ClientException {
    */
   public PaymentRequiredException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable Object errorBody,
       @Nullable Throwable cause,

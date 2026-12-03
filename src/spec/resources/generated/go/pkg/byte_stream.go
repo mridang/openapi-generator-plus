@@ -14,7 +14,6 @@ package petstore
 import (
 	"fmt"
 	"io"
-	"maps"
 	"sync/atomic"
 )
 
@@ -38,7 +37,7 @@ import (
 // headers, the URL or the content.
 type ByteStream struct {
 	statusCode int
-	headers    map[string]string
+	headers    ResponseHeaders
 	body       io.ReadCloser
 	delivered  atomic.Int64
 	closed     atomic.Bool
@@ -46,18 +45,18 @@ type ByteStream struct {
 
 var _ io.ReadCloser = (*ByteStream)(nil)
 
-// NewByteStream wraps an open response body. The headers are copied and the
+// NewByteStream wraps an open response body. The headers are kept and the
 // stream closes the body.
-func NewByteStream(statusCode int, headers map[string]string, body io.ReadCloser) *ByteStream {
-	return &ByteStream{statusCode: statusCode, headers: maps.Clone(headers), body: body}
+func NewByteStream(statusCode int, headers ResponseHeaders, body io.ReadCloser) *ByteStream {
+	return &ByteStream{statusCode: statusCode, headers: headers, body: body}
 }
 
 // StatusCode returns the HTTP status code of the response.
 func (s *ByteStream) StatusCode() int { return s.statusCode }
 
-// Headers returns the response headers, with lower-cased names and repeated
-// values joined by ", ". Go has no immutable map, so callers must not mutate it.
-func (s *ByteStream) Headers() map[string]string { return s.headers }
+// Headers returns the response headers. Get reads one value and Values every
+// line of a repeated header.
+func (s *ByteStream) Headers() ResponseHeaders { return s.headers }
 
 // Read reads the next bytes of the body. It returns io.EOF at the end, and an
 // error satisfying io.ErrClosedPipe once the stream was closed.

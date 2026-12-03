@@ -11,7 +11,11 @@
 
 package auth
 
-import "context"
+import (
+	"context"
+
+	errors_pkg "petstore/pkg/errors"
+)
 
 // ApiHttpResponse represents an HTTP API response.
 //
@@ -24,7 +28,7 @@ type ApiHttpResponse struct {
 	Body string
 
 	/* Headers are the response headers. */
-	Headers map[string]string
+	Headers errors_pkg.ResponseHeaders
 }
 
 // RequestOptions carries per-request transport overrides for ApiClient calls

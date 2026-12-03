@@ -333,12 +333,16 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
             final Map<String, Object> copy = new HashMap<>(row);
             copy.put("isDecimal", "ExactDecimal".equals(row.get("itemDataType")));
+            /* A declared Set-Cookie row is every line the response carried, so it is a list of
+             * strings read with getAll, never a comma split of one joined value. */
+            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
+            copy.put("isSetCookie", setCookie);
             /* A header read as a string is a String whatever its format (a uuid, a date), so the
              * value is assignable; a date-time is a Date. */
             final String item = Boolean.TRUE.equals(row.get("isString"))
                     ? "String"
                     : Boolean.TRUE.equals(row.get("isDateTime")) ? "Date" : String.valueOf(row.get("itemDataType"));
-            copy.put("fieldType", Boolean.TRUE.equals(row.get("isArray")) ? "[" + item + "]" : item);
+            copy.put("fieldType", setCookie || Boolean.TRUE.equals(row.get("isArray")) ? "[" + item + "]" : item);
             /* The description arrives escaped for a string literal; a doc comment wants it as
              * written, one `///` line per line. */
             final Object description = row.get("description");
@@ -1923,5 +1927,13 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> getReservedEnumMemberNames() {
         return Set.of("description");
+    }
+
+    /**
+     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
+     * case-insensitive region match needs no locale-sensitive case mapping.
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 }

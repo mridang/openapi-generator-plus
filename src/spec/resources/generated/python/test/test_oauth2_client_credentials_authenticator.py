@@ -18,7 +18,7 @@ from petstore_client.auth.oauth.client_auth_method import ClientAuthMethod
 from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import (
     OAuth2ClientCredentialsAuthenticator,
 )
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import ApiException, OAuth2ServerException
 
 
@@ -89,7 +89,7 @@ def _create_authenticator_with_client() -> tuple[
                     "expires_in": 3600,
                 }
             ),
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
     )
     auth.set_api_client(api_client)
@@ -140,7 +140,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -175,7 +175,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
             ApiHttpResponse(
                 status_code=401,
                 body=json.dumps({"error": "invalid_client"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -193,7 +193,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
             ApiHttpResponse(
                 status_code=400,
                 body=json.dumps({"error": "invalid_client"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -235,7 +235,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "at", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -278,7 +278,7 @@ class TestOAuth2ClientCredentialsRequiredConfiguration:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "expiring-cc-token", "expires_in": 0}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         ]
         assert auth.get_auth_headers() == {"Authorization": "Bearer expiring-cc-token"}
@@ -287,7 +287,7 @@ class TestOAuth2ClientCredentialsRequiredConfiguration:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "open-cc-token"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         ]
         assert auth.get_auth_headers() == {"Authorization": "Bearer open-cc-token"}
@@ -321,7 +321,7 @@ def _reply_token() -> ApiHttpResponse:
     return ApiHttpResponse(
         status_code=200,
         body=json.dumps({"access_token": "at", "expires_in": 3600}),
-        headers={"content-type": "application/json"},
+        headers=ResponseHeaders({"content-type": "application/json"}),
     )
 
 

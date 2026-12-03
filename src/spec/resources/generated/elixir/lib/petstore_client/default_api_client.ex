@@ -27,6 +27,8 @@ defmodule PetstoreClient.DefaultApiClient do
 
   import Bitwise
 
+  alias PetstoreClient.ResponseHeaders
+
   @behaviour PetstoreClient.ApiClient
 
   @closed_message "ApiClient has been closed and can no longer send requests"
@@ -262,9 +264,9 @@ defmodule PetstoreClient.DefaultApiClient do
         )
       end)
 
-    headers = normalize_headers(response.headers)
-    content_type = Map.get(headers, "content-type") || ""
-    content_encoding = Map.get(headers, "content-encoding") || ""
+    headers = ResponseHeaders.new(response.headers)
+    content_type = ResponseHeaders.get(headers, "content-type") || ""
+    content_encoding = ResponseHeaders.get(headers, "content-encoding") || ""
 
     body_binary =
       try do
@@ -297,7 +299,9 @@ defmodule PetstoreClient.DefaultApiClient do
         String.downcase(String.trim(content_encoding)) not in ["", "identity"]
 
     headers =
-      if decoded?, do: Map.drop(headers, ["content-encoding", "content-length"]), else: headers
+      if decoded?,
+        do: ResponseHeaders.drop(headers, ["content-encoding", "content-length"]),
+        else: headers
 
     %PetstoreClient.ApiHttpResponse{
       status_code: response.status,
@@ -371,7 +375,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
     %PetstoreClient.ApiStreamResponse{
       status_code: response.status,
-      headers: response.headers,
+      headers: ResponseHeaders.new(response.headers),
       body: response.stream,
       close: fn -> PetstoreClient.StreamBody.close(response.stream) end
     }
@@ -392,9 +396,9 @@ defmodule PetstoreClient.DefaultApiClient do
   @doc false
   # A response body as the text an error is built from: decoded for a text
   # content type, Base64 text otherwise, as a buffered response carries it.
-  @spec response_text(binary(), %{optional(String.t()) => String.t()}) :: String.t()
+  @spec response_text(binary(), ResponseHeaders.t() | nil) :: String.t()
   def response_text(bytes, headers) do
-    content_type = Map.get(headers, "content-type") || ""
+    content_type = ResponseHeaders.get(headers, "content-type") || ""
 
     if text_content_type?(content_type),
       do: decode_text_body(bytes, content_type),
@@ -820,7 +824,7 @@ defmodule PetstoreClient.DefaultApiClient do
       raise PetstoreClient.Errors.ResponseTooLargeError,
         status_code: response.status,
         limit: limit,
-        response_headers: normalize_headers(response.headers)
+        response_headers: ResponseHeaders.new(response.headers)
     end
 
     response
@@ -1675,6 +1679,9 @@ defmodule PetstoreClient.DefaultApiClient do
   defp redirect_status?(code) when code in [301, 302, 303, 307, 308], do: true
   defp redirect_status?(_), do: false
 
+  defp redirect_location(%ResponseHeaders{} = headers),
+    do: ResponseHeaders.get(headers, "location")
+
   defp redirect_location(headers) when is_map(headers) do
     Enum.find_value(headers, fn {k, v} ->
       if String.downcase(to_string(k)) == "location" do
@@ -2069,30 +2076,6 @@ defmodule PetstoreClient.DefaultApiClient do
     else
       "application/octet-stream"
     end
-  end
-
-  # Response header keys are normalised to lowercase so callers can
-  # look them up consistently regardless of the casing the server used (HTTP
-  # header names are case-insensitive per RFC 7230 section 3.2, and HTTP/2
-  # mandates lowercase on the wire). Repeated header lines are joined with
-  # ", " to preserve order per RFC 7230 section 3.2.2. The joined form is
-  # not directly parseable for Set-Cookie; callers that need structured
-  # cookie access should split on ", " with care or use a dedicated cookie
-  # library such as `:cookies` or parse the original `Req.Response.headers/0`
-  # map themselves.
-  @doc false
-  @spec normalize_headers(term()) :: %{optional(String.t()) => String.t()}
-  def normalize_headers(headers) do
-    Enum.reduce(headers, %{}, fn {key, values}, acc ->
-      value =
-        case values do
-          list when is_list(list) -> Enum.join(list, ", ")
-          v when is_binary(v) -> v
-          _ -> to_string(values)
-        end
-
-      Map.put(acc, String.downcase(to_string(key)), value)
-    end)
   end
 
   defp text_content_type?(content_type) do

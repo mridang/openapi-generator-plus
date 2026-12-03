@@ -70,7 +70,7 @@ Closing the client is graceful: a request already sent finishes, every later req
 
 ### Raw responses
 
-Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with the public properties `statusCode`, `data`, `rawBody` and the lower-cased `headers`. It is the way to read a response header; a header repeated by the server arrives as one value joined with `, `. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` class in `Api\Options`; `<Operation>ResponseHeaders::from($result->headers)` reads them in their declared types.
+Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with the public properties `statusCode`, `data`, `rawBody` and `headers`, a `ResponseHeaders` whose names are lower-cased. It is the way to read a response header: `$result->headers->get('x-revision')` returns the lines of the header joined with `, `, or `null` when it is absent, and `$result->headers->getAll('set-cookie')` returns every `Set-Cookie` line in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` class in `Api\Options`; `<Operation>ResponseHeaders::from($result->headers)` reads them in their declared types.
 
 ### Timeouts
 
@@ -500,7 +500,7 @@ A response value that is not in a declared enum, or a `oneOf` payload whose disc
 
 ### Repeated response headers
 
-A header the server repeats arrives in `ApiResult::$headers` and in `ApiException::getResponseHeaders()` as one value joined with `, `, under its lower-cased name.
+A header the server repeats arrives in `ApiResult::$headers` and in `ApiException::getResponseHeaders()` as a `ResponseHeaders` that keeps every line as its own value, in order, and never joins them. `getFirstHeader($name)` returns the first value, or `null` when the header is absent. `getHeader($name)` returns a list of every value, empty when the header is absent, so a `Set-Cookie` whose `Expires` date contains a comma comes back intact.
 
 ### Configuration and transport options are separate
 

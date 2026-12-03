@@ -349,30 +349,27 @@ public partial class OpenIdConnectAuthenticator
     /// is absent or does not contain a <c>max-age</c> directive. A larger value
     /// is clamped to one year.
     /// </returns>
-    private static long ParseMaxAge(IReadOnlyDictionary<string, string> headers)
+    private static long ParseMaxAge(ResponseHeaders headers)
     {
-        foreach (KeyValuePair<string, string> entry in headers)
+        if (ResponseHeaders.FirstOf(headers.GetValues("Cache-Control")) is not string cacheControl)
         {
-            if (string.Equals(entry.Key, "Cache-Control", StringComparison.OrdinalIgnoreCase))
-            {
-                Match match = MaxAgePattern().Match(entry.Value);
-                if (!match.Success)
-                {
-                    return DefaultMaxAgeSeconds;
-                }
-                /* The pattern matched only digits, so a failed parse is an
-                 * overflow: that value is beyond the ceiling as well. */
-                return long.TryParse(
-                    match.Groups[1].Value,
-                    System.Globalization.NumberStyles.None,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out long seconds
-                )
-                    ? Math.Min(seconds, MaxDiscoveryMaxAgeSeconds)
-                    : MaxDiscoveryMaxAgeSeconds;
-            }
+            return DefaultMaxAgeSeconds;
         }
-        return DefaultMaxAgeSeconds;
+        Match match = MaxAgePattern().Match(cacheControl);
+        if (!match.Success)
+        {
+            return DefaultMaxAgeSeconds;
+        }
+        /* The pattern matched only digits, so a failed parse is an
+         * overflow: that value is beyond the ceiling as well. */
+        return long.TryParse(
+            match.Groups[1].Value,
+            System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out long seconds
+        )
+            ? Math.Min(seconds, MaxDiscoveryMaxAgeSeconds)
+            : MaxDiscoveryMaxAgeSeconds;
     }
 
     /// <summary>

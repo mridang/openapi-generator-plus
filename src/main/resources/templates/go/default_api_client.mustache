@@ -516,7 +516,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		limit = *maxBytes
 	}
 	if limit > 0 && resp.ContentLength > limit {
-		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, lowerCaseHeaders(resp.Header), limit)
+		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, NewResponseHeaders(resp.Header), limit)
 	}
 
 	// A failure reading the body AFTER headers were received (connection reset,
@@ -530,7 +530,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		return nil, newTransportError(fmt.Sprintf("failed to read response body: %s", err.Error()), err)
 	}
 
-	respHeaders := lowerCaseHeaders(resp.Header)
+	respHeaders := NewResponseHeaders(resp.Header)
 	if tooLarge {
 		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, respHeaders, limit)
 	}
@@ -553,8 +553,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 	/* D92: once the body was decoded the headers describe the body the caller
 	 * receives, so the encoding and the encoded length are dropped. */
 	if encoding := strings.ToLower(resp.Header.Get("Content-Encoding")); encoding != "" && encoding != "identity" && len(rawBody) > 0 {
-		delete(respHeaders, "content-encoding")
-		delete(respHeaders, "content-length")
+		respHeaders = decodedResponseHeaders(resp.Header)
 	}
 
 	contentType := resp.Header.Get("Content-Type")
@@ -684,7 +683,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		return nil, errors_pkg.NewNetworkTimeoutError("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
 	}
 
-	respHeaders := lowerCaseHeaders(resp.Header)
+	respHeaders := NewResponseHeaders(resp.Header)
 	encoding := strings.ToLower(strings.TrimSpace(resp.Header.Get("Content-Encoding")))
 	switch encoding {
 	case "", "identity":
@@ -692,8 +691,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	case "gzip", "x-gzip", "deflate", "br", "zstd":
 		/* D92: the body the caller receives is decoded, so the headers drop the
 		 * encoding and the encoded length. */
-		delete(respHeaders, "content-encoding")
-		delete(respHeaders, "content-length")
+		respHeaders = decodedResponseHeaders(resp.Header)
 	default:
 		_ = resp.Body.Close()
 		cancel()
@@ -767,7 +765,7 @@ func (b *trackedBody) Close() error { return b.inner.Close() }
 type streamBody struct {
 	client   *DefaultApiClient
 	status   int
-	headers  map[string]string
+	headers  ResponseHeaders
 	raw      *trackedBody
 	encoding string
 	cancel   context.CancelFunc
@@ -938,34 +936,26 @@ func newDecodingReader(encoding string, body io.Reader) (io.Reader, func(), erro
 	return nil, nil, fmt.Errorf("unsupported Content-Encoding '%s'", encoding)
 }
 
-// lowerCaseHeaders flattens response headers into a map.
-//
-// Gap BE+BF: response header keys are normalised to lowercase so callers
-// can look them up consistently regardless of the casing the server used
-// (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
-// HTTP/2 mandates lowercase on the wire). Repeated header lines (for
-// example multiple Link or Set-Cookie headers) are joined with ", " to
-// preserve order per RFC 7230 section 3.2.2. The joined form is not
-// directly parseable for Set-Cookie; callers needing structured cookie
-// access should use resp.Cookies() on the underlying *http.Response.
-func lowerCaseHeaders(header http.Header) map[string]string {
-	respHeaders := make(map[string]string, len(header))
-	for k, vs := range header {
-		respHeaders[strings.ToLower(k)] = strings.Join(vs, ", ")
-	}
-	return respHeaders
+// decodedResponseHeaders is NewResponseHeaders for a body the SDK decoded: the
+// encoding and the encoded length no longer describe the body the caller
+// receives, so both are dropped (D92).
+func decodedResponseHeaders(header http.Header) ResponseHeaders {
+	decoded := header.Clone()
+	decoded.Del("Content-Encoding")
+	decoded.Del("Content-Length")
+	return NewResponseHeaders(decoded)
 }
 
-// refusedResponseHeaders is lowerCaseHeaders for a refused redirect. The
+// refusedResponseHeaders is NewResponseHeaders for a refused redirect. The
 // Location of that response is the URL the SDK refused to follow, and it can
 // carry a query-parameter credential, so it is redacted as it is in the
 // refusal message. Without it the error text would repeat the secret.
-func refusedResponseHeaders(header http.Header) map[string]string {
-	respHeaders := lowerCaseHeaders(header)
-	if location, ok := respHeaders["location"]; ok {
-		respHeaders["location"] = redactLocation(location)
+func refusedResponseHeaders(header http.Header) ResponseHeaders {
+	redacted := header.Clone()
+	for i, location := range redacted["Location"] {
+		redacted["Location"][i] = redactLocation(location)
 	}
-	return respHeaders
+	return NewResponseHeaders(redacted)
 }
 
 // redactLocation renders a Location value as redactURL does. A value that does

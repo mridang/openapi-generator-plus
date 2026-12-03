@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'api_http_response.dart';
 import 'byte_stream.dart';
 import 'clock.dart';
 import 'errors/api_exception.dart';
@@ -130,8 +131,8 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
   /// The HTTP status code of the current connection.
   int get statusCode => _current.statusCode;
 
-  /// The lower-cased headers of the current connection.
-  Map<String, String> get headers => _current.headers;
+  /// The headers of the current connection (see [ResponseHeaders]).
+  ResponseHeaders get headers => _current.headers;
 
   /// The last event id seen, which a reconnect sends; empty when none.
   String get lastEventId => _lastEventId;
@@ -147,7 +148,7 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     if (stream.statusCode == 204) {
       return stream;
     }
-    final type = stream.headers['content-type'] ?? '';
+    final type = stream.headers.value('content-type') ?? '';
     if (!type.toLowerCase().startsWith('text/event-stream')) {
       await stream.close();
       final semicolon = type.indexOf(';');

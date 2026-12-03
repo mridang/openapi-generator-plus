@@ -15,7 +15,7 @@ class _FakeApiClient implements ApiClient {
   Object? failure;
 
   void enqueue(String body, {int statusCode = 200}) {
-    _responses.add(ApiHttpResponse(statusCode: statusCode, body: body, headers: {}));
+    _responses.add(ApiHttpResponse(statusCode: statusCode, body: body, headers: ResponseHeaders.fromMap({})));
   }
 
   @override

@@ -326,6 +326,7 @@ pub(crate) fn remove_header(headers: &mut HashMap<String, String>, name: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::api_http_response::ResponseHeaders;
 
     /* The later layer replaces an earlier spelling of the same header and
      * keeps its own spelling, so only one line reaches the wire. */
@@ -380,7 +381,13 @@ mod tests {
                     + '_,
             >,
         > {
-            Box::pin(async { Ok(ApiHttpResponse::new(200, String::new(), HashMap::new())) })
+            Box::pin(async {
+                Ok(ApiHttpResponse::new(
+                    200,
+                    String::new(),
+                    ResponseHeaders::default(),
+                ))
+            })
         }
     }
 

@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\ApiHttpResponse;
@@ -28,7 +29,7 @@ function makeOpenIdConnectMockClientWithDiscovery(): MockTokenApiClient
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     return $client;
 }
 
@@ -94,7 +95,7 @@ test('throws when discovery issuer does not match the discovery url', function (
         'issuer' => 'https://evil.example.com',
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -115,7 +116,7 @@ test('discovery accepts a matching issuer with a trailing slash', function (): v
         'issuer' => 'https://auth.example.com/',
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -134,7 +135,7 @@ test('discovery rejects a clear text endpoint unless it is loopback', function (
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => $endpoint,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -186,12 +187,12 @@ test('obtains token after code exchange', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     // Token exchange response
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'oidc-token',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -220,12 +221,12 @@ test('get auth headers returns bearer after exchange', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     // Token exchange response
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'oidc-tok',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -249,7 +250,7 @@ test('fetches discovery document only once', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -295,8 +296,8 @@ test('a cached discovery document is fetched again once its max age has elapsed'
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, ['Cache-Control' => 'max-age=60']));
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, ['Cache-Control' => 'max-age=60']));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=60'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=60'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -325,7 +326,7 @@ test('a discovered endpoint that is not https is rejected', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'http://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -343,7 +344,7 @@ test('a discovered endpoint that is not https is rejected', function (): void {
 
 test('a failed discovery request reports its method and path in the error', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(500, 'oops', ['Content-Type' => 'text/plain']));
+    $client->enqueueResponse(new ApiHttpResponse(500, 'oops', new ResponseHeaders(['Content-Type' => 'text/plain'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -370,7 +371,7 @@ test('throws when discovery returns a non 2xx status', function (): void {
     $client->enqueueResponse(new ApiHttpResponse(
         500,
         '<html>internal server error</html>',
-        ['Content-Type' => 'text/html']
+        new ResponseHeaders(['Content-Type' => 'text/html'])
     ));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -409,7 +410,7 @@ function makeOpenIdConnectAuthenticatorForErrors(MockTokenApiClient $client): Op
 
 test('discovery404 raises not found exception', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(404, 'not found', []));
+    $client->enqueueResponse(new ApiHttpResponse(404, 'not found', new ResponseHeaders([])));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
 
     expect(fn () => $authenticator->buildAuthorizationUrl())
@@ -435,7 +436,7 @@ test('discovery transport failure propagates network exception', function (): vo
 
 test('malformed discovery document raises serialization exception', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, '{not json', []));
+    $client->enqueueResponse(new ApiHttpResponse(200, '{not json', new ResponseHeaders([])));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
 
     expect(fn () => $authenticator->buildAuthorizationUrl())
@@ -500,7 +501,7 @@ test('throws when discovery missing authorization endpoint', function (): void {
     // Discovery document missing authorization_endpoint must fail loudly.
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -521,7 +522,7 @@ test('throws when discovery missing token endpoint', function (): void {
     // Discovery document missing token_endpoint must fail loudly.
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -564,8 +565,8 @@ test('a discovery document served with max age of zero is fetched again on every
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, ['Cache-Control' => 'public, max-age=0']));
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, ['Cache-Control' => 'public, max-age=0']));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'public, max-age=0'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'public, max-age=0'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -589,13 +590,13 @@ test('rediscovery after max age expiry keeps the exchanged session', function ()
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $expired = ['Cache-Control' => 'max-age=0'];
+    $expired = new ResponseHeaders(['Cache-Control' => 'max-age=0']);
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, $expired));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at-1',
         'token_type' => 'Bearer',
         'expires_in' => 3600,
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $client->enqueueResponse(new ApiHttpResponse(200, $discovery, $expired));
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -626,10 +627,10 @@ function oidcDiscoveryFor(string $host): string
 
 test('failed rediscovery keeps the old delegate', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), ['Cache-Control' => 'max-age=0']));
-    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"oidc-tok","expires_in":3600}', []));
-    $client->enqueueResponse(new ApiHttpResponse(500, '{}', []));
-    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), []));
+    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"oidc-tok","expires_in":3600}', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(500, '{}', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders([])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -655,9 +656,9 @@ test('failed rediscovery keeps the old delegate', function (): void {
 
 test('invalidate access token keeps the session and the refresh token', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), []));
-    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"at1","refresh_token":"rt","expires_in":3600}', []));
-    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"at2","refresh_token":"rt","expires_in":3600}', []));
+    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"at1","refresh_token":"rt","expires_in":3600}', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"at2","refresh_token":"rt","expires_in":3600}', new ResponseHeaders([])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -683,9 +684,9 @@ test('invalidate access token keeps the session and the refresh token', function
 
 test('rediscovery keeps the pkce verifier of the authorization url', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), ['Cache-Control' => 'max-age=0']));
-    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('login'), ['Cache-Control' => 'max-age=0']));
-    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"oidc-tok","expires_in":3600}', []));
+    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('login'), new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"oidc-tok","expires_in":3600}', new ResponseHeaders([])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -711,7 +712,7 @@ test('rediscovery keeps the pkce verifier of the authorization url', function ()
 
 test('generated scheme wrapper discovers from its spec url and sends the open id scope', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), []));
+    $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), new ResponseHeaders([])));
 
     $authenticator = new SsoAuthAuthenticator(
         'https://api.example.com',
@@ -732,7 +733,7 @@ test('caches the discovery document for the Cache Control max age', function ():
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Cache-Control' => 'public, max-age=3600']));
+    ]), new ResponseHeaders(['Cache-Control' => 'public, max-age=3600'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -755,7 +756,7 @@ test('a max age beyond one year is clamped to one year', function (string $maxAg
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Cache-Control' => 'public, max-age=' . $maxAge]));
+    ]), new ResponseHeaders(['Cache-Control' => 'public, max-age=' . $maxAge])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -800,8 +801,8 @@ test('a discovery response without a usable max age is cached for the default li
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, $headers));
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, $headers));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders($headers)));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders($headers)));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -828,11 +829,11 @@ test('after the cached discovery document expires later calls use the newly fetc
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Cache-Control' => 'max-age=60']));
+    ]), new ResponseHeaders(['Cache-Control' => 'max-age=60'])));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth2.example.com/authorize',
         'token_endpoint' => 'https://auth2.example.com/token',
-    ]), ['Cache-Control' => 'max-age=60']));
+    ]), new ResponseHeaders(['Cache-Control' => 'max-age=60'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -855,7 +856,7 @@ test('after the cached discovery document expires later calls use the newly fetc
 
 test('a discovery document that is not a JSON object raises a serialization error without the body', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(200, '"leaked-body"', ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, '"leaked-body"', new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
 
     $caught = null;
@@ -901,8 +902,8 @@ test('OIDC discovery runs again when the cached document expires or its max age 
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, ['Cache-Control' => 'max-age=0']));
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, ['Cache-Control' => 'max-age=0']));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Cache-Control' => 'max-age=0'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -926,7 +927,7 @@ test('a discovery document whose issuer names another server is rejected', funct
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
     ]);
-    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, $discovery, new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -944,7 +945,7 @@ test('a discovery document whose issuer names another server is rejected', funct
 
 test('a failed OIDC discovery request reports its request path without the query string', function (): void {
     $client = new MockTokenApiClient();
-    $client->enqueueResponse(new ApiHttpResponse(503, 'down', ['Content-Type' => 'text/plain']));
+    $client->enqueueResponse(new ApiHttpResponse(503, 'down', new ResponseHeaders(['Content-Type' => 'text/plain'])));
 
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -966,7 +967,7 @@ test('a failed OIDC discovery request reports its request path without the query
 test('a call made during a code exchange reuses the discovered configuration', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
     $client->enqueueFailure(new \PetstoreClient\Errors\NetworkException('connection dropped', new \RuntimeException('dropped')));
-    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 'tok', 'expires_in' => 3600]), ['Content-Type' => 'application/json']));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 'tok', 'expires_in' => 3600]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -1027,7 +1028,7 @@ function oidcAuthenticatorReturning(\Closure $idTokenForNonce): OpenIdConnectAut
         'issuer' => 'https://auth.example.com',
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token',
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -1044,7 +1045,7 @@ function oidcAuthenticatorReturning(\Closure $idTokenForNonce): OpenIdConnectAut
         'access_token' => 'oidc-tok',
         'expires_in' => 3600,
         'id_token' => $idTokenForNonce($nonce),
-    ]), ['Content-Type' => 'application/json']));
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     return $authenticator;
 }

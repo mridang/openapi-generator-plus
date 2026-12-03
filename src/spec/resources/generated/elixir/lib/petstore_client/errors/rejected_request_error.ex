@@ -33,7 +33,7 @@ defmodule PetstoreClient.Errors.RejectedRequestError do
   @type t :: %__MODULE__{
           message: String.t(),
           status_code: integer() | nil,
-          response_headers: map() | nil,
+          response_headers: PetstoreClient.ResponseHeaders.t() | nil,
           response_body: String.t() | nil,
           error_body: PetstoreClient.Models.RejectedRequest.t() | nil,
           cause: Exception.t() | nil,
@@ -97,11 +97,7 @@ defmodule PetstoreClient.Errors.RejectedRequestError do
     * `headers` - The HTTP response headers, if available.
     * `body` - The raw HTTP response body, if available.
   """
-  @spec from_error_response(
-          integer(),
-          %{optional(String.t()) => String.t()} | nil,
-          String.t() | nil
-        ) ::
+  @spec from_error_response(integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) ::
           Exception.t()
   def from_error_response(status_code, headers, body) do
     status = ApiError.from_response(status_code, headers, body)
@@ -121,7 +117,7 @@ defmodule PetstoreClient.Errors.RejectedRequestError do
             exception(%{
               message: status.message,
               status_code: status_code,
-              response_headers: headers,
+              response_headers: status.response_headers,
               response_body: body,
               error_body: decoded
             })

@@ -117,7 +117,7 @@ A cookie parameter is sent as it is, without percent-encoding, when every charac
 
 ### Streaming
 
-An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close` that aborts the connection instead of draining it, so close it when you stop early (`ensure`). `read_all` reads the rest into memory and leaves the stream closed.
+An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the response headers (a `ResponseHeaders`) and an idempotent `close` that aborts the connection instead of draining it, so close it when you stop early (`ensure`). `read_all` reads the rest into memory and leaves the stream closed.
 
 ```ruby file
 require 'petstore_client'
@@ -237,7 +237,7 @@ An operation that declares an error response with a schema raises a class of its
 
 ### Raw responses
 
-Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen copy, lower-cased names) and `data`. It is the way to read a response header. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types.
+Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types.
 
 ### Cancellation
 
@@ -257,7 +257,7 @@ The SDK writes no log. To log requests, supply a `Faraday::Connection` with the 
 
 Every operation calls one small, optional hook around the call. The hook can edit the request headers before the request is sent and observe the status or the error afterwards, and without a hook set the call does nothing extra.
 
-A hook is any object that responds to `start(info, headers)`. `info` is a `CallInfo` with `operation_id` (exactly as the spec writes it), `http_method`, `url_template` (the spec path, for example `/items/{id}`), `url` (without query string and fragment) and `server_address` (the host, lower-case, without port or IPv6 brackets) and `clock` (the clock the client was built with). `headers` is the final, mutable set of request headers: defaults, call headers, authentication, cookies and trace context are already in it. `start` returns an observer, an object that responds to `finish(outcome)`, or `nil`. `outcome` is a `CallOutcome` with `status_code` (0 when no response arrived), `headers` (lower-cased names, `nil` when no response arrived) and `error` (the very error the caller receives, or `nil`) and `duration` (the time from the start of the call to its end, on the client's clock). Set the hook with `Configuration.builder.call_hook(hook)` or the `call_hook:` keyword of the client, and use `CallHook.chain(first, second)` to run several: they start in the order given and finish in the reverse order.
+A hook is any object that responds to `start(info, headers)`. `info` is a `CallInfo` with `operation_id` (exactly as the spec writes it), `http_method`, `url_template` (the spec path, for example `/items/{id}`), `url` (without query string and fragment) and `server_address` (the host, lower-case, without port or IPv6 brackets) and `clock` (the clock the client was built with). `headers` is the final, mutable set of request headers: defaults, call headers, authentication, cookies and trace context are already in it. `start` returns an observer, an object that responds to `finish(outcome)`, or `nil`. `outcome` is a `CallOutcome` with `status_code` (0 when no response arrived), `headers` (a read-only `ResponseHeaders`, `nil` when no response arrived) and `error` (the very error the caller receives, or `nil`) and `duration` (the time from the start of the call to its end, on the client's clock). Set the hook with `Configuration.builder.call_hook(hook)` or the `call_hook:` keyword of the client, and use `CallHook.chain(first, second)` to run several: they start in the order given and finish in the reverse order.
 
 `start` runs once per operation call, however many times the transport sends the request, and `finish` runs exactly once on every way the call can end. A header the hook sets is on every send of the call, and the fresh credentials of the one replay after a 401 still replace a header of the same name. An error raised by `start` reaches the caller unchanged and nothing is sent. An error raised by `finish` is swallowed. The hook runs above the transport, so it also runs when you supply your own, and it runs inline on the calling thread, so it must not block. Headers are a plain `Hash`: reuse the spelling of an existing name to replace it.
 
@@ -424,9 +424,9 @@ A property that is optional and a property that is nullable both read as `nil` w
 
 A response holding an enum value the SDK does not list, or a discriminator it does not map, raises `SerializationError` instead of being kept as a raw value.
 
-### Repeated response headers are joined
+### Repeated response headers
 
-`headers` of a response is a map of lower-cased name to one string: a header the server sent several times is joined with `, ` in the order received, `Set-Cookie` included.
+`headers` of a response is a `ResponseHeaders`: every line of a header the server sent several times is kept as its own value, in the order received, and nothing is joined. `get(name)` returns the first value, or `nil` when the header is absent. `get_fields(name)` returns an array of every value, `Set-Cookie` included, and an empty array when the header is absent. Names are matched without regard to case, and a `Set-Cookie` whose `Expires` date contains a comma comes back intact.
 
 ### Several 2xx responses decode by status
 

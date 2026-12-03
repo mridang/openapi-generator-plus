@@ -76,7 +76,7 @@ module Petstore::Client
       stream = opener.call(last_event_id)
       return stream if stream.status_code == 204
 
-      type = stream.headers['content-type'].to_s
+      type = stream.headers.get('content-type').to_s
       unless type.downcase.start_with?('text/event-stream')
         stream.close
         raise Errors::SerializationError.new(
@@ -137,7 +137,7 @@ module Petstore::Client
       @current.status_code
     end
 
-    # @return [Hash{String => String}] the lower-cased headers of the current connection
+    # @return [ResponseHeaders] the response headers of the current connection
     def headers
       @current.headers
     end
@@ -285,7 +285,7 @@ module Petstore::Client
       return nil unless failure.is_a?(Errors::ApiError) && !failure.is_a?(Errors::NetworkError)
       return nil unless [429, 502, 503, 504].include?(failure.status_code)
 
-      value = failure.response_headers&.fetch('retry-after', nil).to_s.strip
+      value = failure.response_headers&.get('retry-after').to_s.strip
       millis = if value.match?(/\A\d+\z/)
                  value.to_i * 1000
                else

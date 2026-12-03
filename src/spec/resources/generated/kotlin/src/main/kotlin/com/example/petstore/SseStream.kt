@@ -73,8 +73,8 @@ class SseStream<T> private constructor(
     val statusCode: Int
         get() = current.statusCode
 
-    /** The lower-cased headers of the current connection. */
-    val headers: Map<String, String>
+    /** The headers of the current connection. */
+    val headers: ResponseHeaders
         get() = current.headers
 
     /**
@@ -386,11 +386,7 @@ class SseStream<T> private constructor(
             if (status != 429 && status != 502 && status != 503 && status != 504) {
                 return null
             }
-            val value =
-                failure.responseHeaders
-                    ?.entries
-                    ?.firstOrNull { it.key.equals("retry-after", ignoreCase = true) }
-                    ?.value
+            val value = failure.responseHeaders?.get("retry-after")
             return RetryPolicy.parseRetryAfter(value, clock.now())
         }
 

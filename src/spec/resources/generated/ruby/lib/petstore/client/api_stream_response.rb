@@ -13,7 +13,7 @@ require 'base64'
 
 module Petstore::Client
   # An HTTP response whose body has not been read yet: the status code, the
-  # lower-cased headers and the open body. It is what
+  # ResponseHeaders and the open body. It is what
   # {ApiClient#send_streaming} returns. The caller owns the body and must close
   # it; closing aborts the connection instead of draining it.
   #
@@ -24,7 +24,7 @@ module Petstore::Client
     # @return [Integer] the HTTP status code
     attr_reader :status_code
 
-    # @return [Hash{String => String}] the response headers, lower-cased
+    # @return [ResponseHeaders] the response headers
     attr_reader :headers
 
     # @return [#read, #close] the open response body: +read(length)+ returns up
@@ -32,11 +32,11 @@ module Petstore::Client
     attr_reader :body
 
     # @param status_code [Integer] the HTTP status code
-    # @param headers [Hash{String => String}] the response headers, lower-cased
+    # @param headers [ResponseHeaders] the response headers
     # @param body [#read, #close] the open body, decoded when the server compressed it
     def initialize(status_code:, headers:, body:)
       @status_code = status_code
-      @headers = headers.dup.freeze
+      @headers = ResponseHeaders.wrap(headers)
       @body = body
     end
 
@@ -49,7 +49,7 @@ module Petstore::Client
     # @return [ApiHttpResponse] the buffered response
     def read_bounded(max_bytes)
       bytes = read_up_to(max_bytes)
-      content_type = @headers['content-type'].to_s
+      content_type = @headers.get('content-type').to_s
       text = text_content_type?(content_type) ? decode_text(bytes, content_type) : Base64.strict_encode64(bytes)
       ApiHttpResponse.new(status_code: @status_code, body: text, headers: @headers)
     ensure

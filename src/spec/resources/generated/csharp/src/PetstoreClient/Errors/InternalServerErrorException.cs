@@ -26,7 +26,7 @@ public class InternalServerErrorException : ServerException
 
     public InternalServerErrorException(
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         object? errorBody = null
     )

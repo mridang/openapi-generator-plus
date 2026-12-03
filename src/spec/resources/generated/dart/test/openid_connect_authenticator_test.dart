@@ -26,10 +26,14 @@ class _FakeApiClient implements ApiClient {
   void enqueue(
     String body, {
     int statusCode = 200,
-    Map<String, String> headers = const {},
+    Map<String, String>? headers,
   }) {
     _responses.add(
-      ApiHttpResponse(statusCode: statusCode, body: body, headers: headers),
+      ApiHttpResponse(
+        statusCode: statusCode,
+        body: body,
+        headers: ResponseHeaders.fromMap(headers ?? const {}),
+      ),
     );
   }
 

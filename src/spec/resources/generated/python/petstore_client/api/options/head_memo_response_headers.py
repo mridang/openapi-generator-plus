@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable, List, Mapping, Optional, TypeVar
+from typing import Callable, List, Optional, TypeVar
 
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.errors.serialization_exception import SerializationException
 
 _T = TypeVar("_T")
@@ -36,16 +37,19 @@ class HeadMemoResponseHeaders:
     x_revision: Optional[int] = None
 
     @classmethod
-    def from_headers(cls, headers: Mapping[str, str]) -> HeadMemoResponseHeaders:
+    def from_headers(cls, headers: ResponseHeaders) -> HeadMemoResponseHeaders:
         """Read the declared headers from ``headers``, matching each name in any case.
+
+        A ``Set-Cookie`` field takes each line as one item (:meth:`ResponseHeaders.get_all`),
+        so its values are never split on a comma; every other field reads its first
+        value (:meth:`ResponseHeaders.get`), and an array field splits each line on commas.
 
         Raises:
             SerializationException: If a header value does not parse as its
                 declared type.
         """
-        lowered = {name.lower(): value for name, value in headers.items()}
         return cls(
-            x_revision=_read(lowered, "X-Revision", "integer", _to_int),
+            x_revision=_read(headers, "X-Revision", "integer", _to_int),
         )
 
 
@@ -83,16 +87,26 @@ def _parse(name: str, kind: str, value: str, parse: Callable[[str], _T]) -> _T:
 
 
 def _read(
-    headers: Mapping[str, str], name: str, kind: str, parse: Callable[[str], _T]
+    headers: ResponseHeaders, name: str, kind: str, parse: Callable[[str], _T]
 ) -> Optional[_T]:
-    value = headers.get(name.lower())
+    value = headers.get(name)
     return None if value is None else _parse(name, kind, value, parse)
 
 
 def _read_list(
-    headers: Mapping[str, str], name: str, kind: str, parse: Callable[[str], _T]
+    headers: ResponseHeaders, name: str, kind: str, parse: Callable[[str], _T]
 ) -> Optional[List[_T]]:
-    value = headers.get(name.lower())
-    if value is None:
+    if name.lower() == "set-cookie":
+        # Each Set-Cookie line is one value; a comma inside a cookie is not a separator.
+        lines = headers.get_all(name)
+        if not lines:
+            return None
+        return [_parse(name, kind, line, parse) for line in lines]
+    lines = headers.get_all(name)
+    if not lines:
         return None
-    return [_parse(name, kind, item.strip(), parse) for item in value.split(",")]
+    return [
+        _parse(name, kind, item.strip(), parse)
+        for line in lines
+        for item in line.split(",")
+    ]

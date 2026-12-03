@@ -11,8 +11,6 @@
 
 package petstore
 
-import "maps"
-
 // ApiResult represents a typed API response with deserialized data, status code,
 // raw body, and headers. Returned by WithHTTPInfo methods.
 //
@@ -27,16 +25,16 @@ type ApiResult[T any] struct {
 	/* RawBody is the raw response body string (never nil; empty for no body). */
 	RawBody string
 
-	/* Headers are the response headers, copied at construction. Go has no immutable map, so callers must not mutate it. */
-	Headers map[string]string
+	/* Headers are the response headers. Get reads one value and Values every line of a repeated header. */
+	Headers ResponseHeaders
 }
 
 // NewApiResult creates a new ApiResult with the given values.
-func NewApiResult[T any](statusCode int, data *T, rawBody string, headers map[string]string) *ApiResult[T] {
+func NewApiResult[T any](statusCode int, data *T, rawBody string, headers ResponseHeaders) *ApiResult[T] {
 	return &ApiResult[T]{
 		StatusCode: statusCode,
 		Data:       data,
 		RawBody:    rawBody,
-		Headers:    maps.Clone(headers),
+		Headers:    headers,
 	}
 }

@@ -12,7 +12,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 from opentelemetry.trace import SpanKind, StatusCode
 
 from {{packageName}}.api.base_api import BaseApi
-from {{packageName}}.api_http_response import ApiHttpResponse
+from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.call_hook import CallHook
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
@@ -26,7 +26,7 @@ from {{packageName}}.opentelemetry_call_hook import OpenTelemetryCallHook
 from {{packageName}}.transport_options import TransportOptions
 
 _JSON = {'content-type': 'application/json'}
-_OK = ApiHttpResponse(status_code=200, body='{}', headers=_JSON)
+_OK = ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders(_JSON))
 
 
 class _Transport(DefaultApiClient):
@@ -216,7 +216,7 @@ class TestSpan:
     async def test_a_4xx_or_5xx_response_sets_the_error_type_to_the_status_code_and_marks_the_span_as_an_error(
         self, recorded: _Recorded, status: int
     ) -> None:
-        reply = ApiHttpResponse(status_code=status, body='{}', headers=_JSON)
+        reply = ApiHttpResponse(status_code=status, body='{}', headers=ResponseHeaders(_JSON))
 
         with pytest.raises(Exception):
             await recorded.api(_Transport(reply)).get()
@@ -232,7 +232,7 @@ class TestSpan:
             (NetworkTimeoutException('budget'), 'timeout'),
             (NetworkException('refused'), 'network_error'),
             (RuntimeError('boom'), '_OTHER'),
-            (ApiHttpResponse(status_code=200, body='{"id": 1, ', headers=_JSON), 'serialization_error'),
+            (ApiHttpResponse(status_code=200, body='{"id": 1, ', headers=ResponseHeaders(_JSON)), 'serialization_error'),
         ],
     )
     @pytest.mark.bhv("telemetry004")
@@ -297,7 +297,7 @@ class TestSpan:
     async def test_a_call_retried_by_the_transport_records_one_span_and_one_count(
         self, recorded: _Recorded
     ) -> None:
-        busy = ApiHttpResponse(status_code=503, body='{}', headers={**_JSON, 'retry-after': '0'})
+        busy = ApiHttpResponse(status_code=503, body='{}', headers=ResponseHeaders({**_JSON, 'retry-after': '0'}))
         transport = _Transport(busy, _OK, max_retries=1)
 
         await recorded.api(transport).get()
@@ -311,7 +311,7 @@ class TestSpan:
     async def test_the_span_ends_exactly_once_also_when_the_call_throws(
         self, recorded: _Recorded, caplog: pytest.LogCaptureFixture
     ) -> None:
-        reply = ApiHttpResponse(status_code=404, body='{}', headers=_JSON)
+        reply = ApiHttpResponse(status_code=404, body='{}', headers=ResponseHeaders(_JSON))
 
         with caplog.at_level(logging.WARNING):
             await _fail(recorded.api(_Transport(reply)), NotFoundException)

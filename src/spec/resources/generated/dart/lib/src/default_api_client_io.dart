@@ -26,7 +26,7 @@ export 'abstract_api_client.dart';
 /// mobile/desktop, and server runtimes (anywhere `dart:io` is available). It is
 /// chosen automatically by the conditional export in `default_api_client.dart`.
 ///
-/// Backed by `dart:io`'s [HttpClient] via [IOClient], so it supports full
+/// Backed by `dart:io`'s [HttpClient] via [_SplitLinesClient], so it supports full
 /// transport configuration from [TransportOptions]: TLS verification, custom CA
 /// certificates, proxy routing (incl. basic-auth), and timeouts. All
 /// redirect handling, multipart encoding, charset decoding, and header
@@ -97,7 +97,7 @@ class DefaultApiClient extends AbstractApiClient {
       error is TlsException ||
       error is HttpException;
 
-  /// Creates an [IOClient] configured from the given [TransportOptions].
+  /// Creates the [http.Client] configured from the given [TransportOptions].
   ///
   /// Configures TLS certificate verification, custom CA certificates,
   /// and proxy routing based on transport option settings.
@@ -175,7 +175,7 @@ class DefaultApiClient extends AbstractApiClient {
       ioClient.connectionTimeout = Duration(milliseconds: options.timeout!);
     }
 
-    return IOClient(ioClient);
+    return _SplitLinesClient(ioClient);
   }
 
   /// Decompresses [bytes] according to [contentEncoding] using dart:io's
@@ -291,4 +291,84 @@ class _CappedSink implements Sink<List<int>> {
 
   /// The bytes collected so far.
   Uint8List takeBytes() => _bytes.takeBytes();
+}
+
+/// An [http.Client] over dart:io's [HttpClient] that keeps every response
+/// header line. package:http's IOClient joins repeated lines with ",", so
+/// Set-Cookie lines run together; this client reads the lines from dart:io
+/// and exposes them as [_SplitLinesStreamedResponse.headersSplitValues].
+final class _SplitLinesClient extends http.BaseClient {
+  _SplitLinesClient(this._inner) : _cancellable = IOClient(_inner);
+
+  final HttpClient _inner;
+
+  /* A cancellable request is sent through package:http's IOClient, which drops
+   * the connection of a cancelled request. This client cannot do that on a
+   * shared HttpClient, so such a request keeps the joined header lines of
+   * package:http. */
+  final http.Client _cancellable;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request is http.AbortableRequest && request.abortTrigger != null) {
+      return _cancellable.send(request);
+    }
+    try {
+      final ioRequest = await _inner.openUrl(request.method, request.url);
+      ioRequest.followRedirects = request.followRedirects;
+      ioRequest.maxRedirects = request.maxRedirects;
+      ioRequest.contentLength = request.contentLength ?? -1;
+      ioRequest.persistentConnection = request.persistentConnection;
+      request.headers.forEach((name, value) {
+        ioRequest.headers.set(name, value);
+      });
+      await ioRequest.addStream(request.finalize());
+      final response = await ioRequest.close();
+      final headers = <String, String>{};
+      final split = <String, List<String>>{};
+      response.headers.forEach((name, values) {
+        headers[name] = values.join(',');
+        split[name] = List<String>.of(values);
+      });
+      return _SplitLinesStreamedResponse(
+        response,
+        response.statusCode,
+        contentLength: response.contentLength == -1
+            ? null
+            : response.contentLength,
+        request: request,
+        headers: headers,
+        isRedirect: response.isRedirect,
+        persistentConnection: response.persistentConnection,
+        reasonPhrase: response.reasonPhrase,
+        headersSplitValues: split,
+      );
+    } on HttpException catch (error) {
+      throw http.ClientException(error.message, error.uri);
+    }
+  }
+
+  @override
+  void close() {
+    _cancellable.close();
+    _inner.close(force: true);
+  }
+}
+
+/// A streamed response that also carries each header name's lines, in order.
+final class _SplitLinesStreamedResponse extends http.StreamedResponse {
+  _SplitLinesStreamedResponse(
+    super.stream,
+    super.statusCode, {
+    super.contentLength,
+    super.request,
+    super.headers,
+    super.isRedirect,
+    super.persistentConnection,
+    super.reasonPhrase,
+    required this.headersSplitValues,
+  });
+
+  /// Every line received for each lower-cased header name.
+  final Map<String, List<String>> headersSplitValues;
 }

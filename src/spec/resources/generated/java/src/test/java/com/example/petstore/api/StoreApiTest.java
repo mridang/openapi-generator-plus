@@ -258,7 +258,10 @@ class StoreApiTest {
           capturedUrl[0] = url;
           capturedHeaders.putAll(headers);
           return new ApiHttpResponse(
-              200, "{\"id\":1,\"name\":\"x\"}", Map.of("Content-Type", "application/json"));
+              200,
+              "{\"id\":1,\"name\":\"x\"}",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -284,7 +287,8 @@ class StoreApiTest {
           return new ApiHttpResponse(
               200,
               "{\"id\":7,\"username\":\"u\",\"password\":\"p\"}",
-              Map.of("Content-Type", "application/json"));
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -310,7 +314,10 @@ class StoreApiTest {
           capturedUrl[0] = url;
           capturedHeaders.putAll(headers);
           return new ApiHttpResponse(
-              200, "{\"id\":1,\"name\":\"x\"}", Map.of("Content-Type", "application/json"));
+              200,
+              "{\"id\":1,\"name\":\"x\"}",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -434,7 +441,11 @@ class StoreApiTest {
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
           capturedHeaders.putAll(headers);
-          return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "[]",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -466,7 +477,11 @@ class StoreApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
-          return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "[]",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -487,7 +502,11 @@ class StoreApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
-          return new ApiHttpResponse(200, "{\"id\":1}", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "{\"id\":1}",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -601,7 +620,11 @@ class StoreApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           capturedBody[0] = body;
-          return new ApiHttpResponse(200, "{\"id\":1}", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "{\"id\":1}",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -636,7 +659,11 @@ class StoreApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           requests[0]++;
-          return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "[]",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -687,7 +714,11 @@ class StoreApiTest {
     ApiClient recording =
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
-          return new ApiHttpResponse(200, "[]", Map.of("Content-Type", "application/json"));
+          return new ApiHttpResponse(
+              200,
+              "[]",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -725,7 +756,7 @@ class StoreApiTest {
     ApiClient counting =
         (method, url, headers, body) -> {
           sends[0]++;
-          return new ApiHttpResponse(200, "", Map.of());
+          return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     StoreApi counted =
         new StoreApi(counting, Configuration.builder().baseUrl("http://localhost").build());
@@ -761,7 +792,9 @@ class StoreApiTest {
   @DisplayName(
       "the request path an error reports keeps the base URL path prefix and drops the query")
   void theRequestPathAnErrorReportsKeepsTheBaseURLPathPrefixAndDropsTheQuery() {
-    ApiClient failing = (method, url, headers, body) -> new ApiHttpResponse(404, "", Map.of());
+    ApiClient failing =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(404, "", ApiHttpResponse.ResponseHeaders.empty());
     StoreApi failingApi =
         new StoreApi(failing, Configuration.builder().baseUrl("http://localhost/v1").build());
     assertThatThrownBy(() -> failingApi.getInventory())
@@ -791,7 +824,9 @@ class StoreApiTest {
   @Tag("misc025")
   @DisplayName("a typed operation call fails when the server answers with a client error status")
   void typedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus() {
-    ApiClient notFound = (method, url, headers, body) -> new ApiHttpResponse(404, "{}", Map.of());
+    ApiClient notFound =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(404, "{}", ApiHttpResponse.ResponseHeaders.empty());
     StoreApi notFoundApi =
         new StoreApi(notFound, Configuration.builder().baseUrl("http://localhost").build());
     assertThatThrownBy(() -> notFoundApi.getInventory())
@@ -828,7 +863,10 @@ class StoreApiTest {
           capturedUrl[0] = url;
           capturedHeaders.putAll(headers);
           return new ApiHttpResponse(
-              200, "{\"id\":1,\"name\":\"x\"}", Map.of("Content-Type", "application/json"));
+              200,
+              "{\"id\":1,\"name\":\"x\"}",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -896,7 +934,10 @@ class StoreApiTest {
         (method, url, headers, body) -> {
           capturedUrl[0] = url;
           return new ApiHttpResponse(
-              200, "{\"memoId\":\"m1\"}", Map.of("Content-Type", "application/json"));
+              200,
+              "{\"memoId\":\"m1\"}",
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Content-Type", java.util.List.of("application/json"))));
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -916,9 +957,12 @@ class StoreApiTest {
           methods.add(method);
           if ("PATCH".equals(method)) {
             return new ApiHttpResponse(
-                200, "{\"memoId\":\"m1\"}", Map.of("Content-Type", "application/json"));
+                200,
+                "{\"memoId\":\"m1\"}",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", java.util.List.of("application/json"))));
           }
-          return new ApiHttpResponse(204, "", Map.of());
+          return new ApiHttpResponse(204, "", ApiHttpResponse.ResponseHeaders.empty());
         };
     StoreApi mockedApi =
         new StoreApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -937,7 +981,9 @@ class StoreApiTest {
       "typed response headers read each declared header in its type leaving absent ones empty")
   void typedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
     GetMemoResponseHeaders headers =
-        GetMemoResponseHeaders.from(Map.of("x-revision", "7", "X-LABELS", "a, b"));
+        GetMemoResponseHeaders.from(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+                Map.of("x-revision", "7", "X-LABELS", "a, b")));
 
     assertThat(headers.xRevision()).isEqualTo(7);
     assertThat(headers.xLabels()).containsExactly("a", "b");
@@ -949,7 +995,11 @@ class StoreApiTest {
   @DisplayName(
       "a response header that does not parse as its declared type raises a serialization error")
   void responseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError() {
-    assertThatThrownBy(() -> GetMemoResponseHeaders.from(Map.of("x-revision", "seven")))
+    assertThatThrownBy(
+            () ->
+                GetMemoResponseHeaders.from(
+                    com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+                        Map.of("x-revision", "seven"))))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Revision' is not a valid integer: 'seven'");
   }
@@ -959,7 +1009,9 @@ class StoreApiTest {
   @DisplayName("a date time response header is read into the date time type")
   void dateTimeResponseHeaderIsReadIntoTheDateTimeType() {
     GetMemoResponseHeaders headers =
-        GetMemoResponseHeaders.from(Map.of("x-expires-at", "2024-05-06T07:08:09.123+02:00"));
+        GetMemoResponseHeaders.from(
+            com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+                Map.of("x-expires-at", "2024-05-06T07:08:09.123+02:00")));
 
     assertThat(java.util.Objects.requireNonNull(headers.xExpiresAt()).toInstant())
         .isEqualTo(java.time.Instant.parse("2024-05-06T05:08:09.123Z"));
@@ -969,7 +1021,11 @@ class StoreApiTest {
   @Tag("headers801")
   @DisplayName("a date time response header that is not rfc 3339 raises a serialization error")
   void dateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError() {
-    assertThatThrownBy(() -> GetMemoResponseHeaders.from(Map.of("x-expires-at", "soon")))
+    assertThatThrownBy(
+            () ->
+                GetMemoResponseHeaders.from(
+                    com.example.petstore.ApiHttpResponse.ResponseHeaders.ofSingle(
+                        Map.of("x-expires-at", "soon"))))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Expires-At' is not a valid date-time: 'soon'");
   }

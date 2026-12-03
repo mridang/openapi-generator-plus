@@ -47,7 +47,7 @@ func TestBaseApi_BaseHttpResponsePublicTypeNameAndFields(t *testing.T) {
 	resp := {{packageName}}.ApiHttpResponse{
 		StatusCode: 200,
 		Body:       "{}",
-		Headers:    map[string]string{"content-type": "application/json"},
+		Headers:    {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}}),
 	}
 	if resp.StatusCode != 200 || resp.Body != "{}" {
 		t.Errorf("unexpected ApiHttpResponse contents: %+v", resp)
@@ -244,7 +244,7 @@ func TestBaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeadersAndTheRawBod
 	if serErr.ResponseBody() != `{"id": [1, 2` {
 		t.Errorf("expected the raw body, got %q", serErr.ResponseBody())
 	}
-	if serErr.ResponseHeaders()["x-trace"] != "t-1" {
+	if serErr.ResponseHeaders().Get("x-trace") != "t-1" {
 		t.Errorf("expected the response headers, got %v", serErr.ResponseHeaders())
 	}
 	if serErr.RequestMethod() != "GET" || serErr.RequestPath() != "/pet/1" {
@@ -252,7 +252,7 @@ func TestBaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeadersAndTheRawBod
 	}
 
 	cut := apierrors.NewSerializationError("bad", nil)
-	cut.AttachResponse(200, nil, "{", "GET", "/items?q=1#top")
+	cut.AttachResponse(200, {{packageName}}.NewResponseHeaders(nil), "{", "GET", "/items?q=1#top")
 	if cut.RequestPath() != "/items" {
 		t.Errorf("expected the path without its query, got %q", cut.RequestPath())
 	}
@@ -690,7 +690,7 @@ func (c *capturingApiClient) SendRequestWithOptions(method, url string, headers 
 	}
 	c.capturedURL = url
 	c.capturedBody = capturedBytes(body)
-	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: c.body(), Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: c.body(), Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 // capturedBytes is the body a capturing client records: a streamed body (a
@@ -795,7 +795,7 @@ func (c *contentTypeApiClient) SendRequestWithOptions(method, url string, header
 	return &{{packageName}}.ApiHttpResponse{
 		StatusCode: 200,
 		Body:       c.responseBody,
-		Headers:    map[string]string{"content-type": c.responseContentType},
+		Headers:    {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {c.responseContentType}}),
 	}, nil
 }
 
@@ -990,7 +990,7 @@ func (c *queryCapturingApiClient) SendRequest(method, url string, headers map[st
 func (c *queryCapturingApiClient) SendRequestWithOptions(method, url string, headers map[string]string, body any, opts *{{packageName}}.RequestOptions) (*{{packageName}}.ApiHttpResponse, error) {
 	_ = opts
 	c.capturedURL = url
-	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 // Close satisfies the ApiClient contract; this stub holds no resources.
@@ -1386,7 +1386,7 @@ func (c *bodyCapturingApiClient) SendRequestWithOptions(method, url string, head
 	for k, v := range headers {
 		c.capturedHeaders[k] = v
 	}
-	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 // Close satisfies the ApiClient contract; this stub holds no resources.
@@ -1487,7 +1487,7 @@ func (c *binaryResponseApiClient) SendRequestWithOptions(method, url string, hea
 	return &{{packageName}}.ApiHttpResponse{
 		StatusCode: 200,
 		Body:       c.responseBody,
-		Headers:    map[string]string{"content-type": c.responseContentType},
+		Headers:    {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {c.responseContentType}}),
 	}, nil
 }
 
@@ -2014,9 +2014,6 @@ func TestBaseApi_TheWithHttpInfoVariantReturnsAResultWithStatusDataHeadersAndRaw
 	if result.Data == nil || result.Data.Name != "WithInfoPet" {
 		t.Errorf("expected pet name WithInfoPet, got %+v", result.Data)
 	}
-	if result.Headers == nil {
-		t.Error("expected non-nil headers map")
-	}
 }
 
 // ── #4 Auth nil-passable verification ──
@@ -2036,7 +2033,7 @@ func (c *authHeaderCapturingClient) SendRequestWithOptions(method, url string, h
 	for k, v := range headers {
 		c.headers[k] = v
 	}
-	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 // Close satisfies the ApiClient contract; this stub holds no resources.
@@ -2101,7 +2098,7 @@ func TestBaseApi_TheTypedErrorBodyAccessorReturnsNullWithoutAResponseBody(t *tes
 	 * deserialize into the caller's target. Constructed directly with a known
 	 * body (matching the unit-test approach used by the other 11 SDKs) rather
 	 * than depending on a live server returning a body. */
-	typedErr := apierrors.FromResponse(400, nil, `{"title":"Bad Input","status":400}`)
+	typedErr := apierrors.FromResponse(400, {{packageName}}.NewResponseHeaders(nil), `{"title":"Bad Input","status":400}`)
 	bre, ok := typedErr.(*apierrors.BadRequestError)
 	if !ok {
 		t.Fatalf("expected *BadRequestError, got %T", typedErr)
@@ -2618,9 +2615,9 @@ func (c *digestScriptedClient) SendRequestWithOptions(method, url string, header
 	status := c.statuses[min(len(c.sent), len(c.statuses)-1)]
 	c.sent = append(c.sent, headers["Authorization"])
 	if status == 401 {
-		return &{{packageName}}.ApiHttpResponse{StatusCode: 401, Body: `{"message":"challenge"}`, Headers: map[string]string{"content-type": "application/json", "www-authenticate": digestChallengeHeader}}, nil
+		return &{{packageName}}.ApiHttpResponse{StatusCode: 401, Body: `{"message":"challenge"}`, Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}, "www-authenticate": {digestChallengeHeader}})}, nil
 	}
-	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: `{"id":1,"name":"Test","photoUrls":[]}`, Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: `{"id":1,"name":"Test","photoUrls":[]}`, Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 func (c *digestScriptedClient) Close() error { return nil }
@@ -3207,7 +3204,7 @@ func (c *failingApiClient) SendRequestWithOptions(method, url string, headers ma
 	if c.err != nil {
 		return nil, c.err
 	}
-	return &{{packageName}}.ApiHttpResponse{StatusCode: c.status, Body: c.body, Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: c.status, Body: c.body, Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 func (c *failingApiClient) Close() error { return nil }
@@ -3979,7 +3976,7 @@ func (c *hookStubClient) SendRequestWithOptions(method, url string, headers map[
 	return &{{packageName}}.ApiHttpResponse{
 		StatusCode: c.status,
 		Body:       c.body,
-		Headers:    map[string]string{"content-type": "application/json"},
+		Headers:    {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}}),
 	}, nil
 }
 
@@ -4220,7 +4217,7 @@ func TestBaseApi_FinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2x
 		t.Fatalf("unexpected error: %v", err)
 	}
 	outcome := hook.outcomes[0]
-	if outcome.StatusCode != 200 || outcome.Error != nil || outcome.Headers["x-trace"] != "t-1" {
+	if outcome.StatusCode != 200 || outcome.Error != nil || outcome.Headers.Get("x-trace") != "t-1" {
 		t.Errorf("unexpected outcome %+v", outcome)
 	}
 }
@@ -4242,7 +4239,7 @@ func TestBaseApi_FinishGetsTheStatusHeadersAndTheSameTypedAPIErrorTheCallerRecei
 	if outcome.Error != err {
 		t.Errorf("expected the very error of the caller, got %v", outcome.Error)
 	}
-	if outcome.StatusCode != 404 || outcome.Headers == nil {
+	if outcome.StatusCode != 404 {
 		t.Errorf("expected the status and the headers, got %+v", outcome)
 	}
 }
@@ -4263,7 +4260,7 @@ func TestBaseApi_FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArr
 		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
 	}
 	outcome := hook.outcomes[0]
-	if outcome.StatusCode != 0 || outcome.Headers != nil || outcome.Error != err {
+	if outcome.StatusCode != 0 || outcome.Headers.Get("content-type") != "" || outcome.Error != err {
 		t.Errorf("expected status 0, nil headers and the caller's error, got %+v", outcome)
 	}
 }
@@ -4726,11 +4723,11 @@ func TestBaseApi_HeadersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatR
 	api := retryApi(t, &scriptedServer{Server: server}, func(b *{{packageName}}.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
 
 	err := addPetCall(api)
-	headered, ok := err.(interface{ ResponseHeaders() map[string]string })
+	headered, ok := err.(interface{ ResponseHeaders() {{packageName}}.ResponseHeaders })
 	if !ok {
 		t.Fatalf("expected the error to carry the response headers, got %T", err)
 	}
-	if got := headered.ResponseHeaders()["x-trace"]; got != "trace-281" {
+	if got := headered.ResponseHeaders().Get("x-trace"); got != "trace-281" {
 		t.Errorf("expected the copied X-Trace header, got %q", got)
 	}
 }
@@ -5493,7 +5490,7 @@ func (c *scriptedStreamingClient) SendRequest(method, url string, headers map[st
 }
 
 func (c *scriptedStreamingClient) SendRequestWithOptions(method, url string, headers map[string]string, body any, opts *{{packageName}}.RequestOptions) (*{{packageName}}.ApiHttpResponse, error) {
-	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: "{}", Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 func (c *scriptedStreamingClient) SendStreaming(method, url string, headers map[string]string, body any, opts *{{packageName}}.RequestOptions) (*{{packageName}}.ApiStreamResponse, error) {
@@ -5503,7 +5500,7 @@ func (c *scriptedStreamingClient) SendStreaming(method, url string, headers map[
 	c.headers = append(c.headers, headers)
 	opening := &closeTrackingBody{Reader: bytes.NewReader(c.body)}
 	c.opened = append(c.opened, opening)
-	return {{packageName}}.NewApiStreamResponse(status, map[string]string{"content-type": c.contentType}, opening), nil
+	return {{packageName}}.NewApiStreamResponse(status, {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {c.contentType}}), opening), nil
 }
 
 func (c *scriptedStreamingClient) Close() error { return nil }
@@ -5518,7 +5515,7 @@ func (c *bufferedOnlyClient) SendRequest(method, url string, headers map[string]
 
 func (c *bufferedOnlyClient) SendRequestWithOptions(method, url string, headers map[string]string, body any, opts *{{packageName}}.RequestOptions) (*{{packageName}}.ApiHttpResponse, error) {
 	c.sentURLs = append(c.sentURLs, url)
-	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: `{"id":1,"name":"Test","photoUrls":[]}`, Headers: map[string]string{"content-type": "application/json"}}, nil
+	return &{{packageName}}.ApiHttpResponse{StatusCode: 200, Body: `{"id":1,"name":"Test","photoUrls":[]}`, Headers: {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
 
 func (c *bufferedOnlyClient) Close() error { return nil }

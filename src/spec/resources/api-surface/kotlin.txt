@@ -11,35 +11,35 @@ com/example/petstore/ApiClient: public fun sendStreaming (Ljava/lang/String;Ljav
 com/example/petstore/ApiClient: public fun sendTokenRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiHttpResponse: public final fun component1 ()I
 com/example/petstore/ApiHttpResponse: public final fun component2 ()Ljava/lang/String;
-com/example/petstore/ApiHttpResponse: public final fun component3 ()Ljava/util/Map;
-com/example/petstore/ApiHttpResponse: public final fun copy (ILjava/lang/String;Ljava/util/Map;)Lcom/example/petstore/ApiHttpResponse;
+com/example/petstore/ApiHttpResponse: public final fun component3 ()Lcom/example/petstore/ResponseHeaders;
+com/example/petstore/ApiHttpResponse: public final fun copy (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/ApiHttpResponse;
 com/example/petstore/ApiHttpResponse: public final fun getBody ()Ljava/lang/String;
-com/example/petstore/ApiHttpResponse: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/ApiHttpResponse: public final fun getHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/ApiHttpResponse: public final fun getStatusCode ()I
-com/example/petstore/ApiHttpResponse: public fun <init> (ILjava/lang/String;Ljava/util/Map;)V
+com/example/petstore/ApiHttpResponse: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;)V
 com/example/petstore/ApiHttpResponse: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/ApiHttpResponse: public fun hashCode ()I
 com/example/petstore/ApiHttpResponse: public fun toString ()Ljava/lang/String;
 com/example/petstore/ApiResult: public final fun component1 ()I
 com/example/petstore/ApiResult: public final fun component2 ()Ljava/lang/Object;
 com/example/petstore/ApiResult: public final fun component3 ()Ljava/lang/String;
-com/example/petstore/ApiResult: public final fun component4 ()Ljava/util/Map;
-com/example/petstore/ApiResult: public final fun copy (ILjava/lang/Object;Ljava/lang/String;Ljava/util/Map;)Lcom/example/petstore/ApiResult;
+com/example/petstore/ApiResult: public final fun component4 ()Lcom/example/petstore/ResponseHeaders;
+com/example/petstore/ApiResult: public final fun copy (ILjava/lang/Object;Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/ApiResult;
 com/example/petstore/ApiResult: public final fun getData ()Ljava/lang/Object;
-com/example/petstore/ApiResult: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/ApiResult: public final fun getHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/ApiResult: public final fun getRawBody ()Ljava/lang/String;
 com/example/petstore/ApiResult: public final fun getStatusCode ()I
-com/example/petstore/ApiResult: public fun <init> (ILjava/lang/Object;Ljava/lang/String;Ljava/util/Map;)V
+com/example/petstore/ApiResult: public fun <init> (ILjava/lang/Object;Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;)V
 com/example/petstore/ApiResult: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/ApiResult: public fun hashCode ()I
 com/example/petstore/ApiResult: public fun toString ()Ljava/lang/String;
 com/example/petstore/ApiStreamBody: public abstract fun close ()V
 com/example/petstore/ApiStreamBody: public abstract fun read ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiStreamResponse: public final fun getBody ()Lcom/example/petstore/ApiStreamBody;
-com/example/petstore/ApiStreamResponse: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/ApiStreamResponse: public final fun getHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/ApiStreamResponse: public final fun getStatusCode ()I
 com/example/petstore/ApiStreamResponse: public final fun readBounded (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/ApiStreamResponse: public fun <init> (ILjava/util/Map;Lcom/example/petstore/ApiStreamBody;)V
+com/example/petstore/ApiStreamResponse: public fun <init> (ILcom/example/petstore/ResponseHeaders;Lcom/example/petstore/ApiStreamBody;)V
 com/example/petstore/ApiStreamResponse: public fun close ()V
 com/example/petstore/ApiStreamResponse: public fun toString ()Ljava/lang/String;
 com/example/petstore/BodySource$Companion: public final fun fromFlow (Ljava/lang/Long;Lkotlin/jvm/functions/Function0;)Lcom/example/petstore/BodySource;
@@ -55,11 +55,11 @@ com/example/petstore/BodySource: public final fun length ()Ljava/lang/Long;
 com/example/petstore/BodySource: public fun toString ()Ljava/lang/String;
 com/example/petstore/BodySource: public static final field Companion Lcom/example/petstore/BodySource$Companion;
 com/example/petstore/ByteStream: public final fun chunks ()Lkotlinx/coroutines/flow/Flow;
-com/example/petstore/ByteStream: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/ByteStream: public final fun getHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/ByteStream: public final fun getStatusCode ()I
 com/example/petstore/ByteStream: public final fun read ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ByteStream: public final fun readAll (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/ByteStream: public fun <init> (ILjava/util/Map;Lcom/example/petstore/ApiStreamBody;)V
+com/example/petstore/ByteStream: public fun <init> (ILcom/example/petstore/ResponseHeaders;Lcom/example/petstore/ApiStreamBody;)V
 com/example/petstore/ByteStream: public fun close ()V
 com/example/petstore/ByteStream: public fun toString ()Ljava/lang/String;
 com/example/petstore/ByteStream: public static final field CHUNK_SIZE I
@@ -85,20 +85,20 @@ com/example/petstore/CallInfo: public fun hashCode ()I
 com/example/petstore/CallInfo: public fun toString ()Ljava/lang/String;
 com/example/petstore/CallObserver: public abstract fun finish (Lcom/example/petstore/CallOutcome;)V
 com/example/petstore/CallOutcome: public final fun component1 ()I
-com/example/petstore/CallOutcome: public final fun component2 ()Ljava/util/Map;
+com/example/petstore/CallOutcome: public final fun component2 ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/CallOutcome: public final fun component3 ()Ljava/lang/Throwable;
 com/example/petstore/CallOutcome: public final fun component4 ()Ljava/time/Duration;
-com/example/petstore/CallOutcome: public final fun copy (ILjava/util/Map;Ljava/lang/Throwable;Ljava/time/Duration;)Lcom/example/petstore/CallOutcome;
+com/example/petstore/CallOutcome: public final fun copy (ILcom/example/petstore/ResponseHeaders;Ljava/lang/Throwable;Ljava/time/Duration;)Lcom/example/petstore/CallOutcome;
 com/example/petstore/CallOutcome: public final fun getDuration ()Ljava/time/Duration;
 com/example/petstore/CallOutcome: public final fun getError ()Ljava/lang/Throwable;
-com/example/petstore/CallOutcome: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/CallOutcome: public final fun getHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/CallOutcome: public final fun getStatusCode ()I
-com/example/petstore/CallOutcome: public fun <init> (ILjava/util/Map;Ljava/lang/Throwable;Ljava/time/Duration;)V
+com/example/petstore/CallOutcome: public fun <init> (ILcom/example/petstore/ResponseHeaders;Ljava/lang/Throwable;Ljava/time/Duration;)V
 com/example/petstore/CallOutcome: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/CallOutcome: public fun hashCode ()I
 com/example/petstore/CallOutcome: public fun toString ()Ljava/lang/String;
 com/example/petstore/CallTracker: public final fun finishError (Ljava/lang/Throwable;)V
-com/example/petstore/CallTracker: public final fun finishOk (ILjava/util/Map;)V
+com/example/petstore/CallTracker: public final fun finishOk (ILcom/example/petstore/ResponseHeaders;)V
 com/example/petstore/CallTracker: public final fun start (Lkotlin/jvm/functions/Function0;Ljava/util/Map;)V
 com/example/petstore/CallTracker: public fun <init> (Lcom/example/petstore/CallHook;Lcom/example/petstore/Clock;)V
 com/example/petstore/Client$Companion: public final fun withAuthenticator (Lcom/example/petstore/auth/Authenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)Lcom/example/petstore/Client;
@@ -148,7 +148,7 @@ com/example/petstore/HeaderSelector: public final fun isJsonMime (Ljava/lang/Str
 com/example/petstore/HeaderSelector: public final fun selectAcceptHeader ([Ljava/lang/String;)Ljava/lang/String;
 com/example/petstore/HeaderSelector: public final fun selectHeaders ([Ljava/lang/String;Ljava/lang/String;Z)Ljava/util/Map;
 com/example/petstore/HeaderSelector: public fun <init> ()V
-com/example/petstore/JsonLinesStream: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/JsonLinesStream: public final fun getHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/JsonLinesStream: public final fun getStatusCode ()I
 com/example/petstore/JsonLinesStream: public final fun items ()Lkotlinx/coroutines/flow/Flow;
 com/example/petstore/JsonLinesStream: public final fun next (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -191,6 +191,14 @@ com/example/petstore/Page: public fun <init> (Ljava/util/List;Ljava/lang/Object;
 com/example/petstore/Page: public fun toString ()Ljava/lang/String;
 com/example/petstore/Paginator: public final fun items ()Lkotlinx/coroutines/flow/Flow;
 com/example/petstore/Paginator: public final fun pages ()Lkotlinx/coroutines/flow/Flow;
+com/example/petstore/ResponseHeaders$Companion: public final fun of (Ljava/util/Map;)Lcom/example/petstore/ResponseHeaders;
+com/example/petstore/ResponseHeaders: public final fun get (Ljava/lang/String;)Ljava/lang/String;
+com/example/petstore/ResponseHeaders: public final fun getAll (Ljava/lang/String;)Ljava/util/List;
+com/example/petstore/ResponseHeaders: public final fun names ()Ljava/util/Set;
+com/example/petstore/ResponseHeaders: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/ResponseHeaders: public fun hashCode ()I
+com/example/petstore/ResponseHeaders: public fun toString ()Ljava/lang/String;
+com/example/petstore/ResponseHeaders: public static final field Companion Lcom/example/petstore/ResponseHeaders$Companion;
 com/example/petstore/ServerConfiguration: public final fun getDescription ()Ljava/lang/String;
 com/example/petstore/ServerConfiguration: public final fun getName ()Ljava/lang/String;
 com/example/petstore/ServerConfiguration: public final fun getUrl (Ljava/util/Map;)Ljava/lang/String;
@@ -233,7 +241,7 @@ com/example/petstore/Servers: public static final field INSTANCE Lcom/example/pe
 com/example/petstore/SseStream$Companion: public final fun open (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;ZLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/SseStream$Companion: public final fun open (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/example/petstore/StreamOptions;ZZLjava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/SseStream: public final fun events ()Lkotlinx/coroutines/flow/Flow;
-com/example/petstore/SseStream: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/SseStream: public final fun getHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/SseStream: public final fun getStatusCode ()I
 com/example/petstore/SseStream: public final fun next (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/SseStream: public fun close ()V
@@ -923,7 +931,7 @@ com/example/petstore/api/options/GetMemoOptions: public final fun getRawQuery ()
 com/example/petstore/api/options/GetMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetMemoOptions: public fun <init> ()V
 com/example/petstore/api/options/GetMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
-com/example/petstore/api/options/GetMemoResponseHeaders$Companion: public final fun from (Ljava/util/Map;)Lcom/example/petstore/api/options/GetMemoResponseHeaders;
+com/example/petstore/api/options/GetMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/GetMemoResponseHeaders;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXArchived ()Ljava/lang/Boolean;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXExpiresAt ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXLabels ()Ljava/util/List;
@@ -1094,7 +1102,7 @@ com/example/petstore/api/options/HeadMemoOptions: public final fun getRawQuery (
 com/example/petstore/api/options/HeadMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/HeadMemoOptions: public fun <init> ()V
 com/example/petstore/api/options/HeadMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
-com/example/petstore/api/options/HeadMemoResponseHeaders$Companion: public final fun from (Ljava/util/Map;)Lcom/example/petstore/api/options/HeadMemoResponseHeaders;
+com/example/petstore/api/options/HeadMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/HeadMemoResponseHeaders;
 com/example/petstore/api/options/HeadMemoResponseHeaders: public final fun getXRevision ()Ljava/lang/Integer;
 com/example/petstore/api/options/HeadMemoResponseHeaders: public fun <init> ()V
 com/example/petstore/api/options/HeadMemoResponseHeaders: public fun <init> (Ljava/lang/Integer;)V
@@ -1134,7 +1142,7 @@ com/example/petstore/api/options/ListPetFeedOptions: public final fun getRawQuer
 com/example/petstore/api/options/ListPetFeedOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ListPetFeedOptions: public fun <init> ()V
 com/example/petstore/api/options/ListPetFeedOptions: public fun <init> (Ljava/lang/Integer;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
-com/example/petstore/api/options/ListPetFeedResponseHeaders$Companion: public final fun from (Ljava/util/Map;)Lcom/example/petstore/api/options/ListPetFeedResponseHeaders;
+com/example/petstore/api/options/ListPetFeedResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/ListPetFeedResponseHeaders;
 com/example/petstore/api/options/ListPetFeedResponseHeaders: public final fun getLink ()Ljava/lang/String;
 com/example/petstore/api/options/ListPetFeedResponseHeaders: public fun <init> ()V
 com/example/petstore/api/options/ListPetFeedResponseHeaders: public fun <init> (Ljava/lang/String;)V
@@ -1190,7 +1198,7 @@ com/example/petstore/api/options/OptionsMemoOptions: public final fun getRawQuer
 com/example/petstore/api/options/OptionsMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/OptionsMemoOptions: public fun <init> ()V
 com/example/petstore/api/options/OptionsMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
-com/example/petstore/api/options/OptionsMemoResponseHeaders$Companion: public final fun from (Ljava/util/Map;)Lcom/example/petstore/api/options/OptionsMemoResponseHeaders;
+com/example/petstore/api/options/OptionsMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/OptionsMemoResponseHeaders;
 com/example/petstore/api/options/OptionsMemoResponseHeaders: public final fun getAllow ()Ljava/lang/String;
 com/example/petstore/api/options/OptionsMemoResponseHeaders: public fun <init> ()V
 com/example/petstore/api/options/OptionsMemoResponseHeaders: public fun <init> (Ljava/lang/String;)V
@@ -1201,7 +1209,7 @@ com/example/petstore/api/options/PatchMemoOptions: public final fun getRawQuery 
 com/example/petstore/api/options/PatchMemoOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PatchMemoOptions: public fun <init> ()V
 com/example/petstore/api/options/PatchMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
-com/example/petstore/api/options/PatchMemoResponseHeaders$Companion: public final fun from (Ljava/util/Map;)Lcom/example/petstore/api/options/PatchMemoResponseHeaders;
+com/example/petstore/api/options/PatchMemoResponseHeaders$Companion: public final fun from (Lcom/example/petstore/ResponseHeaders;)Lcom/example/petstore/api/options/PatchMemoResponseHeaders;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXArchived ()Ljava/lang/Boolean;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXExpiresAt ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXLabels ()Ljava/util/List;
@@ -1481,63 +1489,63 @@ com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun toString 
 com/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/SsoAuthAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException$Companion: public final fun statusFallback (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException$Companion: public final fun statusFallback (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/ApiException: public final fun getRequestId ()Ljava/lang/String;
 com/example/petstore/errors/ApiException: public final fun getRequestMethod ()Ljava/lang/String;
 com/example/petstore/errors/ApiException: public final fun getRequestPath ()Ljava/lang/String;
 com/example/petstore/errors/ApiException: public final fun getResponseBody ()Ljava/lang/String;
-com/example/petstore/errors/ApiException: public final fun getResponseHeaders ()Ljava/util/Map;
+com/example/petstore/errors/ApiException: public final fun getResponseHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/errors/ApiException: public final fun getStatusCode ()I
+com/example/petstore/errors/ApiException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ApiException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/Throwable;)V
 com/example/petstore/errors/ApiException: public fun <init> (ILjava/lang/String;Ljava/lang/Throwable;)V
-com/example/petstore/errors/ApiException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/ApiException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/Throwable;)V
 com/example/petstore/errors/ApiException: public fun <init> (Ljava/lang/String;)V
 com/example/petstore/errors/ApiException: public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/ApiException: public fun getErrorBody ()Ljava/lang/Object;
 com/example/petstore/errors/ApiException: public fun isRetryable ()Z
 com/example/petstore/errors/ApiException: public fun toString ()Ljava/lang/String;
 com/example/petstore/errors/ApiException: public static final field Companion Lcom/example/petstore/errors/ApiException$Companion;
-com/example/petstore/errors/ApiException: public static final fun fromResponse (ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException: public static final fun fromResponse (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException: public static final fun fromResponse (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException: public static final fun fromResponse (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/ApiException: public static final fun statusFallback (ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException: public static final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException: public static final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException: public static final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException: public static final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ApiException: public static final fun statusFallback (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/BadGatewayException: public fun <init> ()V
-com/example/petstore/errors/BadGatewayException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/BadGatewayException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/BadRequestException: public fun <init> ()V
-com/example/petstore/errors/BadRequestException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/ClientException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/BadRequestException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ClientException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/ConflictException: public fun <init> ()V
-com/example/petstore/errors/ConflictException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/ErrorFactory: public abstract fun create (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/ConflictException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ErrorFactory: public abstract fun create (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/ForbiddenException: public fun <init> ()V
-com/example/petstore/errors/ForbiddenException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ForbiddenException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/GatewayTimeoutException: public fun <init> ()V
-com/example/petstore/errors/GatewayTimeoutException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/GatewayTimeoutException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/GoneException: public fun <init> ()V
-com/example/petstore/errors/GoneException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/GoneException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/InternalServerErrorException: public fun <init> ()V
-com/example/petstore/errors/InternalServerErrorException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/InternalServerErrorException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/LockedException: public fun <init> ()V
-com/example/petstore/errors/LockedException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/MemberNotFoundException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/LockedException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/MemberNotFoundException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/MemberNotFoundException: public fun <init> ()V
-com/example/petstore/errors/MemberNotFoundException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/example/petstore/models/MemberNotFound;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/MemberNotFoundException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Lcom/example/petstore/models/MemberNotFound;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/MemberNotFoundException: public fun getErrorBody ()Lcom/example/petstore/models/MemberNotFound;
 com/example/petstore/errors/MemberNotFoundException: public static final field Companion Lcom/example/petstore/errors/MemberNotFoundException$Companion;
-com/example/petstore/errors/MemberNotFoundException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/MemberNotFoundException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/MethodNotAllowedException: public fun <init> ()V
-com/example/petstore/errors/MethodNotAllowedException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/MethodNotAllowedException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/NetworkException: public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/NetworkTimeoutException: public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/NotFoundException: public fun <init> ()V
-com/example/petstore/errors/NotFoundException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/NotFoundException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/NotImplementedException: public fun <init> ()V
-com/example/petstore/errors/NotImplementedException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/NotImplementedException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/OAuth2ServerException: public final fun getCode ()Ljava/lang/String;
 com/example/petstore/errors/OAuth2ServerException: public final fun getDescription ()Ljava/lang/String;
 com/example/petstore/errors/OAuth2ServerException: public final fun getRawBody ()Ljava/lang/String;
@@ -1551,59 +1559,59 @@ com/example/petstore/errors/OpenAPIException: public fun <init> (Ljava/lang/Stri
 com/example/petstore/errors/PaginationException: public final fun getRequestPath ()Ljava/lang/String;
 com/example/petstore/errors/PaginationException: public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/PayloadTooLargeException: public fun <init> ()V
-com/example/petstore/errors/PayloadTooLargeException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/PayloadTooLargeException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/PaymentRequiredException: public fun <init> ()V
-com/example/petstore/errors/PaymentRequiredException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/ProjectNotFoundException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/PaymentRequiredException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ProjectNotFoundException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/ProjectNotFoundException: public fun <init> ()V
-com/example/petstore/errors/ProjectNotFoundException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/example/petstore/models/ProjectNotFound;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ProjectNotFoundException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Lcom/example/petstore/models/ProjectNotFound;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/ProjectNotFoundException: public fun getErrorBody ()Lcom/example/petstore/models/ProjectNotFound;
 com/example/petstore/errors/ProjectNotFoundException: public static final field Companion Lcom/example/petstore/errors/ProjectNotFoundException$Companion;
-com/example/petstore/errors/ProjectNotFoundException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/RejectedRequestException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/RejectedRequestException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/example/petstore/models/RejectedRequest;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ProjectNotFoundException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/RejectedRequestException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/RejectedRequestException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Lcom/example/petstore/models/RejectedRequest;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/RejectedRequestException: public fun getErrorBody ()Lcom/example/petstore/models/RejectedRequest;
 com/example/petstore/errors/RejectedRequestException: public static final field Companion Lcom/example/petstore/errors/RejectedRequestException$Companion;
-com/example/petstore/errors/RejectedRequestException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/RejectedRequestException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/RequestTimeoutException: public fun <init> ()V
-com/example/petstore/errors/RequestTimeoutException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/RequestTimeoutException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/ResponseTooLargeException: public final fun getLimit ()J
-com/example/petstore/errors/ResponseTooLargeException: public fun <init> (ILjava/util/Map;JLjava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ResponseTooLargeException: public fun <init> (ILcom/example/petstore/ResponseHeaders;JLjava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/ResponseTooLargeException: public fun isRetryable ()Z
 com/example/petstore/errors/SerializationException: public final fun getRequestMethod ()Ljava/lang/String;
 com/example/petstore/errors/SerializationException: public final fun getRequestPath ()Ljava/lang/String;
 com/example/petstore/errors/SerializationException: public final fun getResponseBody ()Ljava/lang/String;
-com/example/petstore/errors/SerializationException: public final fun getResponseHeaders ()Ljava/util/Map;
+com/example/petstore/errors/SerializationException: public final fun getResponseHeaders ()Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/errors/SerializationException: public final fun getStatusCode ()I
 com/example/petstore/errors/SerializationException: public fun <init> (Ljava/lang/String;)V
 com/example/petstore/errors/SerializationException: public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
-com/example/petstore/errors/ServerException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ServerException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/ServiceUnavailableException: public fun <init> ()V
-com/example/petstore/errors/ServiceUnavailableException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/StateConflictException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/StateConflictException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/example/petstore/models/StateConflict;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/ServiceUnavailableException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/StateConflictException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/StateConflictException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Lcom/example/petstore/models/StateConflict;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/StateConflictException: public fun getErrorBody ()Lcom/example/petstore/models/StateConflict;
 com/example/petstore/errors/StateConflictException: public static final field Companion Lcom/example/petstore/errors/StateConflictException$Companion;
-com/example/petstore/errors/StateConflictException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/StateConflictException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/StreamException: public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/TooManyRequestsException: public fun <init> ()V
-com/example/petstore/errors/TooManyRequestsException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/TooManyRequestsException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/UnauthorizedException: public fun <init> ()V
-com/example/petstore/errors/UnauthorizedException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/UnexpectedFailureException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/UnexpectedFailureException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/example/petstore/models/UnexpectedFailure;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/UnauthorizedException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/UnexpectedFailureException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/UnexpectedFailureException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Lcom/example/petstore/models/UnexpectedFailure;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/UnexpectedFailureException: public fun getErrorBody ()Lcom/example/petstore/models/UnexpectedFailure;
 com/example/petstore/errors/UnexpectedFailureException: public static final field Companion Lcom/example/petstore/errors/UnexpectedFailureException$Companion;
-com/example/petstore/errors/UnexpectedFailureException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/UnexpectedFailureException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/errors/UnprocessableEntityException: public fun <init> ()V
-com/example/petstore/errors/UnprocessableEntityException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/UnprocessableEntityException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/UnsupportedMediaTypeException: public fun <init> ()V
-com/example/petstore/errors/UnsupportedMediaTypeException: public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
-com/example/petstore/errors/UpstreamFailureException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
-com/example/petstore/errors/UpstreamFailureException: public fun <init> (ILjava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/example/petstore/models/UpstreamFailure;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/UnsupportedMediaTypeException: public fun <init> (Ljava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/errors/UpstreamFailureException$Companion: public final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/UpstreamFailureException: public fun <init> (ILjava/lang/String;Lcom/example/petstore/ResponseHeaders;Ljava/lang/String;Lcom/example/petstore/models/UpstreamFailure;Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/UpstreamFailureException: public fun getErrorBody ()Lcom/example/petstore/models/UpstreamFailure;
 com/example/petstore/errors/UpstreamFailureException: public static final field Companion Lcom/example/petstore/errors/UpstreamFailureException$Companion;
-com/example/petstore/errors/UpstreamFailureException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
+com/example/petstore/errors/UpstreamFailureException: public static final fun fromErrorResponse (Ljava/lang/String;Ljava/lang/String;ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
 com/example/petstore/models/Account$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Account: public final fun component1 ()Ljava/lang/Long;
 com/example/petstore/models/Account: public final fun component2 ()Ljava/lang/String;
@@ -3188,6 +3196,8 @@ public final class com/example/petstore/OpenTelemetryCallHook : com/example/pets
 public final class com/example/petstore/OpenTelemetryCallHook$Companion
 public final class com/example/petstore/Page
 public final class com/example/petstore/Paginator
+public final class com/example/petstore/ResponseHeaders
+public final class com/example/petstore/ResponseHeaders$Companion
 public final class com/example/petstore/ServerConfiguration
 public final class com/example/petstore/ServerSentEvent
 public final class com/example/petstore/ServerVariable

@@ -39,7 +39,7 @@ public class ProjectNotFoundException : NotFoundException
     /// <param name="errorBody">The response body decoded as <see cref="ProjectNotFound"/>, if available.</param>
     public ProjectNotFoundException(
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         ProjectNotFound? errorBody = null
     )
@@ -65,7 +65,7 @@ public class ProjectNotFoundException : NotFoundException
         string requestMethod,
         string requestPath,
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody
     )
     {

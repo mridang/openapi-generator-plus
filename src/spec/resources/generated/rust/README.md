@@ -427,9 +427,7 @@ the inner type and stores `Some(value)`.
   and a discriminator value that is not in the mapping, make decoding fail with a
   `SerializationError` that names the value; they are never replaced by a
   default.
-- **Repeated response headers.** `ApiResult::headers()` is a map with one entry
-  per lower-cased name, and a header the server sent more than once is joined
-  into that entry with `, ` in wire order (RFC 9110 section 5.3).
+- **Repeated response headers.** `ApiResult::headers()` is a `ResponseHeaders` keyed by lower-cased name. Every value of a header the server sent more than once is kept as its own value, in wire order, and nothing is joined. `get(name)` returns the first value, and `get_all(name)` returns every value as a `Vec<String>`, empty when the header is absent. Names match without regard to case, and a `Set-Cookie` whose `Expires` contains a comma comes back intact through `get_all`. A declared `Set-Cookie` header in a `<Operation>ResponseHeaders` type is a list read through `get_all`.
 - **`Configuration` and `TransportOptions` are separate on purpose.**
   `Configuration` describes the API the operations talk to (the base URL and the
   headers an API group adds to its calls); `TransportOptions` configures the HTTP

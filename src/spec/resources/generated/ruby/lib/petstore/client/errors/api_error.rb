@@ -26,7 +26,7 @@ module Petstore::Client
       # discovery both use it.
       #
       # @param status_code [Integer] the HTTP status code of the response
-      # @param headers [Hash{String => String}] the response headers
+      # @param headers [ResponseHeaders, Hash{String => String}, nil] the response headers
       # @param body [String, nil] the raw response body
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
@@ -102,7 +102,7 @@ module Petstore::Client
       # failure as its +cause+.
       #
       # @param status_code [Integer] the HTTP status code of the response
-      # @param headers [Hash{String => String}, nil] the response headers
+      # @param headers [ResponseHeaders, nil] the response headers
       # @param body [String, nil] the raw response body
       # @param cause [Exception] why the body could not be decoded
       # @param request_method [String, nil] the HTTP method of the request
@@ -159,6 +159,7 @@ module Petstore::Client
         # string, which can hold a credential.
         @request_method = @request_method.to_s.upcase unless @request_method.nil?
         @request_path = @request_path.to_s.split('?', 2).first unless @request_path.nil?
+        @response_headers = ResponseHeaders.wrap(@response_headers)
       end
 
       # Whether repeating the request can succeed: the status is 408, 409, 429 or
@@ -173,10 +174,7 @@ module Petstore::Client
       #
       # @return [String, nil] the request id, or nil when the header is absent
       def request_id
-        return nil if response_headers.nil?
-
-        pair = response_headers.find { |name, _| name.to_s.casecmp?('x-request-id') }
-        pair&.last
+        response_headers&.get('x-request-id')
       end
 
       # Override to_s to display a friendly error message
@@ -234,12 +232,20 @@ module Petstore::Client
       private
 
       # The response headers with every credential value replaced by +***+.
+      # Every value of a credential header is masked, so each Set-Cookie line
+      # shows as +***+. A header sent once is a string; a repeated header is an
+      # array of every value, so no value is joined.
       #
-      # @return [Hash{String => String}]
+      # @return [Hash{String => String, Array<String>}]
       def rendered_headers
-        headers = ::Petstore::Client::TransportOptions.redact_headers(response_headers || {})
-        headers.each_key { |name| headers[name] = '***' if CREDENTIAL_RESPONSE_HEADERS.include?(name.to_s.downcase) }
-        headers
+        rendered = {} # : Hash[String, String | Array[String]]
+        (response_headers || ResponseHeaders.new).to_h.each do |name, values|
+          masked = ::Petstore::Client::TransportOptions.sensitive_header?(name) ||
+                   CREDENTIAL_RESPONSE_HEADERS.include?(name.to_s.downcase)
+          lines = values.map { |value| masked ? '***' : value }
+          rendered[name] = lines.size == 1 ? lines.first : lines
+        end
+        rendered
       end
 
       # The response body cut at {MAX_RENDERED_BODY_BYTES} bytes, control

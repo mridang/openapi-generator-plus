@@ -9,6 +9,7 @@
 
 import 'dart:convert';
 
+import '../api_http_response.dart';
 import '../object_serializer.dart';
 import 'bad_gateway_exception.dart';
 import 'bad_request_exception.dart';
@@ -44,7 +45,7 @@ import 'unsupported_media_type_exception.dart';
 typedef ErrorFactory =
     ApiException Function({
       required int statusCode,
-      Map<String, String>? responseHeaders,
+      ResponseHeaders? responseHeaders,
       String? responseBody,
       String? requestMethod,
       String? requestPath,
@@ -71,11 +72,11 @@ class ApiException extends OpenAPIException {
   /// is distinct from an empty body.
   final String? responseBody;
 
-  /// The HTTP response headers, if available.
+  /// The HTTP response headers, if available (see [ResponseHeaders]).
   ///
   /// Null when the transport failed before any headers were received. A null
-  /// value is distinct from an empty header map.
-  final Map<String, String>? responseHeaders;
+  /// value is distinct from an empty container.
+  final ResponseHeaders? responseHeaders;
 
   /// The deserialized error body, or null if not available.
   final Object? errorBody;
@@ -133,7 +134,7 @@ class ApiException extends OpenAPIException {
   /// first `?` or `#`, so a query string never reaches the message.
   static ApiException fromResponse(
     int statusCode,
-    Map<String, String>? responseHeaders,
+    ResponseHeaders? responseHeaders,
     String? responseBody, {
     String? requestMethod,
     String? requestPath,
@@ -420,18 +421,7 @@ class ApiException extends OpenAPIException {
 
   /// The request id the server sent in the `x-request-id` response header, or
   /// null when the header is absent.
-  String? get requestId {
-    final headers = responseHeaders;
-    if (headers == null) {
-      return null;
-    }
-    for (final entry in headers.entries) {
-      if (entry.key.toLowerCase() == 'x-request-id') {
-        return entry.value;
-      }
-    }
-    return null;
-  }
+  String? get requestId => responseHeaders?.value('x-request-id');
 
   /// This error with the request that raised it recorded.
   ///
@@ -533,15 +523,12 @@ class ApiException extends OpenAPIException {
       buf.write('\nHTTP status code: $statusCode');
     }
     final headers = responseHeaders;
-    if (headers != null && headers.isNotEmpty) {
-      final sorted = Map<String, String>.fromEntries(
-        headers.entries
-            .map(
-              (e) => MapEntry(e.key, _isSecretHeader(e.key) ? '***' : e.value),
-            )
-            .toList()
-          ..sort((a, b) => a.key.compareTo(b.key)),
-      );
+    if (headers != null && headers.names.isNotEmpty) {
+      /* A header sent once is a string; a repeated header is a list of every value. */
+      final sorted = <String, Object>{
+        for (final name in headers.names.toList()..sort())
+          name: _renderedHeader(name, headers.values(name)),
+      };
       buf.write('\nResponse headers: ${jsonEncode(sorted)}');
     }
     final body = responseBody;
@@ -564,6 +551,15 @@ class ApiException extends OpenAPIException {
     'www-authenticate',
     'proxy-authenticate',
   };
+
+  /// The rendered value of the header [name]: every value masked when it is a
+  /// credential, one string for a header sent once and a list for a repeated one.
+  static Object _renderedHeader(String name, List<String> values) {
+    final lines = [
+      for (final value in values) _isSecretHeader(name) ? '***' : value,
+    ];
+    return lines.length == 1 ? lines.first : lines;
+  }
 
   /// Whether the value of the header [name] is a credential: one of the fixed
   /// names, or any name containing `key`, `token` or `secret`.

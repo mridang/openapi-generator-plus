@@ -78,7 +78,7 @@ HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See
 ### Raw responses
 
 Every operation has a `...WithHttpInfo` variant returning an `ApiResult<T>`
-with `statusCode`, `data`, `rawBody` and the lower-cased `headers`. It is the
+with `statusCode`, `data`, `rawBody` and `headers`, a `ResponseHeaders`. It is the
 way to read a response header.
 An operation whose success response declares headers also has a
 `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from(result.headers)`
@@ -172,7 +172,7 @@ Future<void> getDefaultsCancelled(Client client) async {
 
 ### Streaming
 
-An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`try`/`finally`). `readAll()` reads the rest into memory and leaves the stream closed.
+An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`try`/`finally`). `readAll()` reads the rest into memory and leaves the stream closed.
 
 ```dart file
 import 'dart:io';
@@ -688,8 +688,7 @@ the SDK never maps an unknown value to a default.
 
 ### Response headers
 
-`headers` on a response is a lower-cased map with one string per name; a header
-sent on several lines is joined with `, ` in the order received.
+`headers` on a response is a `ResponseHeaders` with lower-cased names. Every line of a repeated header is its own value, in the order received, and nothing is joined. `value(name)` returns the first value, or `null` when it is absent, and does not throw on a repeated header (unlike `dart:io`'s `HttpHeaders.value`). `values(name)` returns every value as a list (an empty list when absent). `Set-Cookie` keeps each cookie whole, so `values('set-cookie')` holds every cookie even when its `Expires` contains a comma.
 
 ### `Configuration` and `TransportOptions` are separate
 

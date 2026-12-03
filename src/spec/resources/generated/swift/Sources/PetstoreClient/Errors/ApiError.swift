@@ -25,7 +25,7 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
 
   /// The HTTP response headers, if available (nil if the transport failed
   /// before producing them).
-  public let responseHeaders: [String: String]?
+  public let responseHeaders: ResponseHeaders?
 
   /// The deserialized error body, if available (nil if the body is not JSON).
   public let errorBody: Any?
@@ -52,7 +52,7 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
     statusCode: Int = 0,
     message: String = "",
     responseBody: String? = nil,
-    responseHeaders: [String: String]? = nil,
+    responseHeaders: ResponseHeaders? = nil,
     errorBody: Any? = nil,
     underlyingError: Error? = nil,
     requestMethod: String? = nil,
@@ -115,9 +115,7 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
   /// (any letter case), or nil when the header is absent or there was no
   /// response.
   public var requestId: String? {
-    guard let headers = responseHeaders else { return nil }
-    return headers.first(where: { $0.key.caseInsensitiveCompare("x-request-id") == .orderedSame })?
-      .value
+    return responseHeaders?.value(forName: "x-request-id")
   }
 
   public var errorDescription: String? {
@@ -166,28 +164,35 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
     return out
   }
 
+  /// The configured headers with every credential-bearing value shown as `***`.
+  static func maskingSecrets(_ headers: [String: String]) -> [String: Any] {
+    return maskingSecrets(ResponseHeaders(lines: headers.mapValues { [$0] }))
+  }
+
   /// The headers with every credential-bearing value shown as `***`:
   /// authorization, cookie and challenge headers and any name containing
   /// `key`, `token` or `secret`.
-  static func maskingSecrets(_ headers: [String: String]) -> [String: String] {
+  static func maskingSecrets(_ headers: ResponseHeaders) -> [String: Any] {
     let secretNames: Set<String> = [
       "authorization", "proxy-authorization", "cookie", "set-cookie",
       "www-authenticate", "proxy-authenticate",
     ]
-    var shown: [String: String] = [:]
-    for (name, value) in headers {
+    var shown: [String: Any] = [:]
+    for name in headers.names {
       let lower = name.lowercased()
       let secret =
         secretNames.contains(lower) || lower.contains("key") || lower.contains("token")
         || lower.contains("secret")
-      shown[name] = secret ? "***" : value
+      /* A header sent once is a string; a repeated header is an array of every value. */
+      let lines = headers.values(forName: name).map { secret ? "***" : $0 }
+      shown[name] = lines.count == 1 ? lines[0] : lines
     }
     return shown
   }
 
   /// The headers as compact JSON with the keys sorted and `/` left as it is
   /// (`{"a":"b"}`), so the rendered text is the same on every run.
-  static func compactJson(_ headers: [String: String]) -> String {
+  static func compactJson(_ headers: [String: Any]) -> String {
     guard
       let data = try? JSONSerialization.data(
         withJSONObject: headers, options: [.sortedKeys, .withoutEscapingSlashes]),
@@ -242,7 +247,7 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
   /// - Returns: The error for the status; the caller throws it.
   public static func fromResponse(
     statusCode: Int,
-    headers: [String: String]?,
+    headers: ResponseHeaders?,
     body: String,
     requestMethod: String? = nil,
     requestPath: String? = nil,
@@ -289,7 +294,7 @@ public class ApiError: OpenAPIError, LocalizedError, @unchecked Sendable {
   /// ``fromResponse(statusCode:headers:body:requestMethod:requestPath:errorSchemas:)``.
   public static func fromResponse(
     statusCode: Int,
-    headers: [String: String]?,
+    headers: ResponseHeaders?,
     body: String,
     requestMethod: String? = nil,
     requestPath: String? = nil

@@ -9,6 +9,8 @@
 
 package com.example.petstore.errors
 
+import com.example.petstore.ResponseHeaders
+
 /**
  * Exception for HTTP 4xx client errors.
  *
@@ -24,7 +26,7 @@ package com.example.petstore.errors
 open class ClientException(
     statusCode: Int,
     message: String,
-    responseHeaders: Map<String, String>? = null,
+    responseHeaders: ResponseHeaders? = null,
     responseBody: String? = null,
     errorBody: Any? = null,
     cause: Throwable? = null,

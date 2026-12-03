@@ -66,7 +66,7 @@ abstract class ApiClient {
 /// falling back to buffering, which would never end on an endless body.
 /// [DefaultApiClient] implements it.
 abstract class StreamingApiClient implements ApiClient {
-  /// Sends a request and returns the status, the lower-cased headers and the
+  /// Sends a request and returns the status, the headers and the
   /// open body.
   ///
   /// The redirect, header and authentication rules are those of

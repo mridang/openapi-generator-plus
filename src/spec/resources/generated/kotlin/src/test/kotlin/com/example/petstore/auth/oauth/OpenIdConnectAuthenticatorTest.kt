@@ -11,6 +11,7 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
+import com.example.petstore.ResponseHeaders
 import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.OpenAPIException
@@ -42,7 +43,7 @@ class OpenIdConnectAuthenticatorTest {
             statusCode: Int = 200,
             headers: Map<String, String> = emptyMap(),
         ) {
-            responses.add(ApiHttpResponse(statusCode, body, headers))
+            responses.add(ApiHttpResponse(statusCode, body, ResponseHeaders.of(headers.mapValues { listOf(it.value) })))
         }
 
         override suspend fun sendRequest(
@@ -840,7 +841,7 @@ class OpenIdConnectAuthenticatorTest {
                 ): ApiHttpResponse {
                     gets++
                     gate.await()
-                    return ApiHttpResponse(200, discovery("https://auth.example.com/authorize"), emptyMap())
+                    return ApiHttpResponse(200, discovery("https://auth.example.com/authorize"), ResponseHeaders.of(emptyMap()))
                 }
             }
         val auth = createAuthenticator()

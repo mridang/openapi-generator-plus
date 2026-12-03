@@ -18,11 +18,13 @@ void main() {
       'exposes status code message body headers error body',
       tags: ['errors004'],
       () {
-        const err = ApiException(
+        final err = ApiException(
           statusCode: 404,
           message: 'not found',
           responseBody: '{"id":7,"name":"missing"}',
-          responseHeaders: {'content-type': 'application/json'},
+          responseHeaders: ResponseHeaders.fromMap({
+            'content-type': 'application/json',
+          }),
           errorBody: null,
         );
 
@@ -30,7 +32,7 @@ void main() {
         expect(err.message, equals('not found'));
         expect(err.responseBody, equals('{"id":7,"name":"missing"}'));
         expect(
-          err.responseHeaders?['content-type'],
+          err.responseHeaders?.value('content-type'),
           equals('application/json'),
         );
         expect(err.errorBody, isNull);
@@ -218,20 +220,20 @@ void main() {
       'a 400 response maps to the bad request error',
       tags: ['errors058'],
       () {
-        final err = ApiException.fromResponse(400, const {}, null);
+        final err = ApiException.fromResponse(400, ResponseHeaders.empty, null);
 
         expect(err, isA<BadRequestException>());
       },
     );
 
     test('a 403 response maps to the forbidden error', tags: ['errors059'], () {
-      final err = ApiException.fromResponse(403, const {}, null);
+      final err = ApiException.fromResponse(403, ResponseHeaders.empty, null);
 
       expect(err, isA<ForbiddenException>());
     });
 
     test('a 404 response maps to the not found error', tags: ['errors060'], () {
-      final err = ApiException.fromResponse(404, const {}, null);
+      final err = ApiException.fromResponse(404, ResponseHeaders.empty, null);
 
       expect(err, isA<NotFoundException>());
     });
@@ -240,7 +242,7 @@ void main() {
       'a 429 response becomes a too many requests error that is a client error',
       tags: ['errors066'],
       () {
-        final err = ApiException.fromResponse(429, const {}, null);
+        final err = ApiException.fromResponse(429, ResponseHeaders.empty, null);
 
         expect(err, isA<TooManyRequestsException>());
         expect(err, isA<ClientException>());
@@ -248,7 +250,7 @@ void main() {
     );
 
     test('a 409 response becomes a conflict error', tags: ['errors067'], () {
-      final err = ApiException.fromResponse(409, const {}, null);
+      final err = ApiException.fromResponse(409, ResponseHeaders.empty, null);
 
       expect(err, isA<ConflictException>());
     });
@@ -257,7 +259,7 @@ void main() {
       'a 422 response becomes an unprocessable entity error',
       tags: ['errors068'],
       () {
-        final err = ApiException.fromResponse(422, const {}, null);
+        final err = ApiException.fromResponse(422, ResponseHeaders.empty, null);
 
         expect(err, isA<UnprocessableEntityException>());
       },
@@ -267,14 +269,14 @@ void main() {
       'a 500 response becomes an internal server error',
       tags: ['errors069'],
       () {
-        final err = ApiException.fromResponse(500, const {}, null);
+        final err = ApiException.fromResponse(500, ResponseHeaders.empty, null);
 
         expect(err, isA<InternalServerErrorException>());
       },
     );
 
     test('a 502 response becomes a server error', tags: ['errors070'], () {
-      final err = ApiException.fromResponse(502, const {}, null);
+      final err = ApiException.fromResponse(502, ResponseHeaders.empty, null);
 
       expect(err, isA<ServerException>());
     });
@@ -539,13 +541,15 @@ void main() {
         };
 
         cases.forEach((status, expected) {
-          final err = ApiException.fromResponse(status, {
-            'x-request-id': 'abc',
-          }, '{"code":7}');
+          final err = ApiException.fromResponse(
+            status,
+            ResponseHeaders.fromMap({'x-request-id': 'abc'}),
+            '{"code":7}',
+          );
 
           expect(err.runtimeType, equals(expected));
           expect(err.statusCode, equals(status));
-          expect(err.responseHeaders, equals({'x-request-id': 'abc'}));
+          expect(err.responseHeaders?.value('x-request-id'), equals('abc'));
           expect(err.responseBody, equals('{"code":7}'));
           expect(err.errorBody, equals({'code': 7}));
         });
@@ -558,9 +562,11 @@ void main() {
       () {
         // The 5xx arm is bounded at < 600: a status outside 400-599 yields the
         // base ApiException, never ServerException.
-        final err = ApiException.fromResponse(600, {
-          'x-request-id': 'abc',
-        }, null);
+        final err = ApiException.fromResponse(
+          600,
+          ResponseHeaders.fromMap({'x-request-id': 'abc'}),
+          null,
+        );
 
         expect(err.runtimeType, equals(ApiException));
         expect(err, isNot(isA<ServerException>()));
@@ -573,7 +579,7 @@ void main() {
       // over-deep payload leaves errorBody null instead of crashing the VM.
       final body = '${'[' * 2000}${']' * 2000}';
 
-      final err = ApiException.fromResponse(400, const {}, body);
+      final err = ApiException.fromResponse(400, ResponseHeaders.empty, body);
 
       expect(err.runtimeType, equals(BadRequestException));
       expect(err.responseBody, equals(body));
@@ -583,7 +589,7 @@ void main() {
     test('a BOM prefixed error body is parsed', tags: ['errors008'], () {
       final err = ApiException.fromResponse(
         400,
-        const {},
+        ResponseHeaders.empty,
         '\u{FEFF}{"code": 7}',
       );
 
@@ -598,7 +604,7 @@ void main() {
       () {
         final err = ApiException.fromResponse(
           404,
-          const {},
+          ResponseHeaders.empty,
           null,
           requestMethod: 'GET',
           requestPath: '/items/7?token=secret#top',
@@ -619,7 +625,7 @@ void main() {
       'from Response without a request keeps the plain message',
       tags: ['errors012'],
       () {
-        final err = ApiException.fromResponse(500, const {}, null);
+        final err = ApiException.fromResponse(500, ResponseHeaders.empty, null);
 
         expect(err.requestMethod, isNull);
         expect(err.requestPath, isNull);
@@ -646,7 +652,7 @@ void main() {
         ]) {
           final err = ApiException.fromResponse(
             status,
-            const {},
+            ResponseHeaders.empty,
             null,
             requestMethod: 'POST',
             requestPath: '/x',
@@ -664,7 +670,7 @@ void main() {
       () {
         final err = ApiException.fromResponse(
           404,
-          const {},
+          ResponseHeaders.empty,
           null,
           requestMethod: 'GET',
           requestPath: '/items/7?token=secret',
@@ -682,7 +688,7 @@ void main() {
       'the typed error body accessor returns null without a response body',
       tags: ['errors015'],
       () {
-        final err = ApiException.fromResponse(500, const {}, null);
+        final err = ApiException.fromResponse(500, ResponseHeaders.empty, null);
 
         expect(err.getTypedErrorBody(Category.fromJson), isNull);
       },
@@ -690,11 +696,11 @@ void main() {
 
     test('throws correct exception', tags: ['errors037'], () {
       expect(
-        ApiException.fromResponse(404, const {}, null),
+        ApiException.fromResponse(404, ResponseHeaders.empty, null),
         isA<NotFoundException>(),
       );
       expect(
-        ApiException.fromResponse(500, const {}, null),
+        ApiException.fromResponse(500, ResponseHeaders.empty, null),
         isA<InternalServerErrorException>(),
       );
     });
@@ -735,14 +741,22 @@ void main() {
       () {
         for (final status in [408, 409, 429, 500, 502, 503, 504, 599]) {
           expect(
-            ApiException.fromResponse(status, const {}, null).isRetryable,
+            ApiException.fromResponse(
+              status,
+              ResponseHeaders.empty,
+              null,
+            ).isRetryable,
             isTrue,
             reason: 'status $status',
           );
         }
         for (final status in [400, 401, 403, 404, 422, 501, 302]) {
           expect(
-            ApiException.fromResponse(status, const {}, null).isRetryable,
+            ApiException.fromResponse(
+              status,
+              ResponseHeaders.empty,
+              null,
+            ).isRetryable,
             isFalse,
             reason: 'status $status',
           );
@@ -755,21 +769,27 @@ void main() {
       tags: ['errors202'],
       () {
         expect(
-          ApiException.fromResponse(500, const {
-            'X-Request-ID': 'abc',
-          }, null).requestId,
+          ApiException.fromResponse(
+            500,
+            ResponseHeaders.fromMap({'X-Request-ID': 'abc'}),
+            null,
+          ).requestId,
           equals('abc'),
         );
         expect(
-          ApiException.fromResponse(500, const {
-            'x-request-id': 'abc',
-          }, null).requestId,
+          ApiException.fromResponse(
+            500,
+            ResponseHeaders.fromMap({'x-request-id': 'abc'}),
+            null,
+          ).requestId,
           equals('abc'),
         );
         expect(
-          ApiException.fromResponse(500, const {
-            'other': 'abc',
-          }, null).requestId,
+          ApiException.fromResponse(
+            500,
+            ResponseHeaders.fromMap({'other': 'abc'}),
+            null,
+          ).requestId,
           isNull,
         );
         expect(
@@ -800,7 +820,7 @@ void main() {
         expect(
           ApiException.fromResponse(
             404,
-            const {},
+            ResponseHeaders.empty,
             '{}',
             errorSchemas: factories,
           ).message,
@@ -809,7 +829,7 @@ void main() {
         expect(
           ApiException.fromResponse(
             418,
-            const {},
+            ResponseHeaders.empty,
             '{}',
             errorSchemas: factories,
           ).message,
@@ -818,7 +838,7 @@ void main() {
         expect(
           ApiException.fromResponse(
             502,
-            const {},
+            ResponseHeaders.empty,
             '{}',
             errorSchemas: factories,
           ).message,
@@ -827,14 +847,14 @@ void main() {
         expect(
           ApiException.fromResponse(
             502,
-            const {},
+            ResponseHeaders.empty,
             '{}',
             errorSchemas: const <String, ErrorFactory>{},
           ),
           isA<BadGatewayException>(),
         );
         expect(
-          ApiException.fromResponse(404, const {}, '{}'),
+          ApiException.fromResponse(404, ResponseHeaders.empty, '{}'),
           isA<NotFoundException>(),
         );
       },
@@ -846,7 +866,7 @@ void main() {
       () {
         final err = UnexpectedFailureException.fromErrorResponse(
           statusCode: 400,
-          responseHeaders: const {},
+          responseHeaders: ResponseHeaders.empty,
           responseBody: '[1, 2',
           requestMethod: 'GET',
           requestPath: '/x',
@@ -854,7 +874,13 @@ void main() {
 
         expect(
           err.runtimeType,
-          equals(ApiException.fromResponse(400, const {}, '[1, 2').runtimeType),
+          equals(
+            ApiException.fromResponse(
+              400,
+              ResponseHeaders.empty,
+              '[1, 2',
+            ).runtimeType,
+          ),
         );
         expect(err.responseBody, equals('[1, 2'));
         expect(err.statusCode, equals(400));
@@ -865,11 +891,11 @@ void main() {
 
   group('ApiException rendering', () {
     test('renders the message status headers and body', tags: ['errors024'], () {
-      const err = ApiException(
+      final err = ApiException(
         statusCode: 404,
         message: 'not found',
         responseBody: '{"id":7}',
-        responseHeaders: {'x-request-id': 'abc'},
+        responseHeaders: ResponseHeaders.fromMap({'x-request-id': 'abc'}),
       );
 
       expect(
@@ -884,10 +910,10 @@ void main() {
       'response headers render in the error text as compact sorted JSON',
       tags: ['errors050'],
       () {
-        const err = ApiException(
+        final err = ApiException(
           statusCode: 500,
           message: 'boom',
-          responseHeaders: {'b': '2', 'a': 'x/y'},
+          responseHeaders: ResponseHeaders.fromMap({'b': '2', 'a': 'x/y'}),
         );
         expect(
           err.toString(),
@@ -975,10 +1001,10 @@ void main() {
     );
 
     test('rendered form masks credential headers', tags: ['errors023'], () {
-      const err = ApiException(
+      final err = ApiException(
         statusCode: 401,
         message: 'denied',
-        responseHeaders: {
+        responseHeaders: ResponseHeaders.fromMap({
           'Authorization': 'Bearer s1',
           'Proxy-Authorization': 'Basic s2',
           'Cookie': 's3',
@@ -989,14 +1015,14 @@ void main() {
           'X-Refresh-Token': 's8',
           'X-Client-Secret': 's9',
           'X-Request-Id': 'visible',
-        },
+        }),
       );
 
       final text = err.toString();
-      expect(text, contains('"X-Request-Id":"visible"'));
-      expect(text, contains('"Authorization":"***"'));
-      expect(text, contains('"WWW-Authenticate":"***"'));
-      expect(text, contains('"X-Api-Key":"***"'));
+      expect(text, contains('"x-request-id":"visible"'));
+      expect(text, contains('"authorization":"***"'));
+      expect(text, contains('"www-authenticate":"***"'));
+      expect(text, contains('"x-api-key":"***"'));
       for (final leaked in [
         's1',
         's2',
@@ -1011,29 +1037,29 @@ void main() {
         expect(text, isNot(contains('"$leaked"')));
         expect(text, isNot(contains(': $leaked')));
       }
-      expect(err.responseHeaders!['Authorization'], equals('Bearer s1'));
+      expect(err.responseHeaders!.value('Authorization'), equals('Bearer s1'));
     });
 
     test(
       'sensitive header names includes static triple',
       tags: ['transport057'],
       () {
-        const err = ApiException(
+        final err = ApiException(
           statusCode: 401,
           message: 'denied',
-          responseHeaders: {
+          responseHeaders: ResponseHeaders.fromMap({
             'Authorization': 'Bearer t1',
             'Cookie': 't2',
             'Proxy-Authorization': 'Basic t3',
             'X-Trace': 'visible',
-          },
+          }),
         );
 
         final text = err.toString();
-        expect(text, contains('"Authorization":"***"'));
-        expect(text, contains('"Cookie":"***"'));
-        expect(text, contains('"Proxy-Authorization":"***"'));
-        expect(text, contains('"X-Trace":"visible"'));
+        expect(text, contains('"authorization":"***"'));
+        expect(text, contains('"cookie":"***"'));
+        expect(text, contains('"proxy-authorization":"***"'));
+        expect(text, contains('"x-trace":"visible"'));
         for (final leaked in ['t1', 't2', 't3']) {
           expect(text, isNot(contains(leaked)));
         }
@@ -1044,20 +1070,20 @@ void main() {
       'sensitive header names includes api key header names',
       tags: ['transport056'],
       () {
-        const err = ApiException(
+        final err = ApiException(
           statusCode: 401,
           message: 'denied',
-          responseHeaders: {
+          responseHeaders: ResponseHeaders.fromMap({
             'X-Api-Key': 'k1',
             'api_key': 'k2',
             'X-Trace': 'visible',
-          },
+          }),
         );
 
         final text = err.toString();
-        expect(text, contains('"X-Api-Key":"***"'));
+        expect(text, contains('"x-api-key":"***"'));
         expect(text, contains('"api_key":"***"'));
-        expect(text, contains('"X-Trace":"visible"'));
+        expect(text, contains('"x-trace":"visible"'));
         for (final leaked in ['k1', 'k2']) {
           expect(text, isNot(contains(leaked)));
         }
@@ -1075,11 +1101,11 @@ void main() {
     );
 
     test('omits empty headers and an empty body', tags: ['errors022'], () {
-      const err = ApiException(
+      final err = ApiException(
         statusCode: 500,
         message: 'boom',
         responseBody: '',
-        responseHeaders: {},
+        responseHeaders: ResponseHeaders.fromMap({}),
       );
 
       expect(err.toString(), equals('boom\nHTTP status code: 500'));
@@ -1117,7 +1143,11 @@ void main() {
       'from Response keeps a scalar json body as the error body',
       tags: ['errors010'],
       () {
-        final err = ApiException.fromResponse(400, const {}, '"boom"');
+        final err = ApiException.fromResponse(
+          400,
+          ResponseHeaders.empty,
+          '"boom"',
+        );
 
         expect(err.errorBody, equals('boom'));
         expect(
@@ -1256,7 +1286,7 @@ void main() {
       () {
         Object? caught;
         try {
-          throw ApiException.fromResponse(404, const {}, null);
+          throw ApiException.fromResponse(404, ResponseHeaders.empty, null);
         } on OpenAPIException catch (e) {
           caught = e;
         }
@@ -1352,13 +1382,13 @@ void main() {
       'authorization cookie and challenge headers are masked in the rendered message',
       tags: ['errors087'],
       () {
-        const err = ApiException(
+        final err = ApiException(
           statusCode: 401,
           message: 'denied',
-          responseHeaders: {
+          responseHeaders: ResponseHeaders.fromMap({
             'Authorization': 'Bearer abc',
             'WWW-Authenticate': 'Basic realm=x',
-          },
+          }),
           responseBody: '',
         );
 
@@ -1371,10 +1401,10 @@ void main() {
       'the rendered message omits the status header and body sections that are absent or empty',
       tags: ['errors088'],
       () {
-        const err = ApiException(
+        final err = ApiException(
           statusCode: 500,
           message: 'down',
-          responseHeaders: {},
+          responseHeaders: ResponseHeaders.fromMap({}),
           responseBody: '',
         );
 
@@ -1435,7 +1465,7 @@ void main() {
       tags: ['errors093'],
       () {
         const raw = '\u{FEFF}{"code": 7}';
-        final err = ApiException.fromResponse(400, const {}, raw);
+        final err = ApiException.fromResponse(400, ResponseHeaders.empty, raw);
 
         expect(err.errorBody, equals({'code': 7}));
         expect(err.responseBody, equals(raw));
@@ -1446,7 +1476,7 @@ void main() {
       'a typed error for a 4xx or 5xx status is found by its status class family check',
       tags: ['errors095'],
       () {
-        final err = ApiException.fromResponse(404, const {}, null);
+        final err = ApiException.fromResponse(404, ResponseHeaders.empty, null);
 
         expect(err, isA<ClientException>());
         expect(err, isA<NotFoundException>());
@@ -1458,7 +1488,11 @@ void main() {
       tags: ['errors096'],
       () {
         for (final status in [399, 600]) {
-          final err = ApiException.fromResponse(status, const {}, null);
+          final err = ApiException.fromResponse(
+            status,
+            ResponseHeaders.empty,
+            null,
+          );
 
           expect(err.runtimeType, equals(ApiException), reason: '$status');
           expect(err, isNot(isA<ClientException>()), reason: '$status');
@@ -1471,7 +1505,7 @@ void main() {
       'an unrecognised 4xx status raises the generic client error',
       tags: ['errors097'],
       () {
-        final err = ApiException.fromResponse(499, const {}, null);
+        final err = ApiException.fromResponse(499, ResponseHeaders.empty, null);
 
         expect(err.runtimeType, equals(ClientException));
       },
@@ -1519,7 +1553,7 @@ void main() {
     'a server error is an SDK root error whose cause is the API error it wraps',
     tags: ['misc022'],
     () {
-      final err = ApiException.fromResponse(503, const {}, '{}');
+      final err = ApiException.fromResponse(503, ResponseHeaders.empty, '{}');
 
       expect(err, isA<OpenAPIException>());
       expect(err, isA<ServerException>());
@@ -1531,11 +1565,11 @@ void main() {
     tags: ['misc023'],
     () {
       expect(
-        ApiException.fromResponse(599, const {}, '{}'),
+        ApiException.fromResponse(599, ResponseHeaders.empty, '{}'),
         isA<ServerException>(),
       );
 
-      final other = ApiException.fromResponse(399, const {}, '{}');
+      final other = ApiException.fromResponse(399, ResponseHeaders.empty, '{}');
       expect(other, isA<ApiException>());
       expect(other, isNot(isA<ServerException>()));
       expect(other, isNot(isA<ClientException>()));
@@ -1546,9 +1580,13 @@ void main() {
     'headers from a received response are copied onto the error raised for that response',
     tags: ['misc281'],
     () {
-      final err = ApiException.fromResponse(503, {'retry-after': '5'}, '{}');
+      final err = ApiException.fromResponse(
+        503,
+        ResponseHeaders.fromMap({'retry-after': '5'}),
+        '{}',
+      );
 
-      expect(err.responseHeaders, containsPair('retry-after', '5'));
+      expect(err.responseHeaders?.value('retry-after'), equals('5'));
     },
   );
 

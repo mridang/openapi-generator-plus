@@ -211,19 +211,15 @@ func tearDownContainers() async throws {
 ///
 /// - Parameter onClose: Runs when the response is closed.
 func stubStreamResponse(
-  status: Int, headers: [String: String], body: Data, onClose: (@Sendable () -> Void)? = nil
+  status: Int, headers: ResponseHeaders, body: Data, onClose: (@Sendable () -> Void)? = nil
 ) -> ApiStreamResponse {
   let (stream, continuation) = AsyncThrowingStream<Data, Error>.makeStream()
   if !body.isEmpty {
     continuation.yield(body)
   }
   continuation.finish()
-  var lowered: [String: String] = [:]
-  for (name, value) in headers {
-    lowered[name.lowercased()] = value
-  }
   return ApiStreamResponse(
-    statusCode: status, headers: lowered, body: stream, close: { onClose?() })
+    statusCode: status, headers: headers, body: stream, close: { onClose?() })
 }
 
 /// The bytes a stub transport serves for a canned response body: the text itself

@@ -20,5 +20,5 @@ type ApiHttpResponse struct {
 	Body string
 
 	/* Headers are the response headers. */
-	Headers map[string]string
+	Headers ResponseHeaders
 }

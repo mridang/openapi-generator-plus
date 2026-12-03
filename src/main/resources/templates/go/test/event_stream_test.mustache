@@ -15,12 +15,12 @@ import (
 
 // eventsResponse is a 200 event stream response over canned bytes.
 func eventsResponse(text string) *ApiStreamResponse {
-	return NewApiStreamResponse(200, map[string]string{"content-type": "text/event-stream"}, io.NopCloser(strings.NewReader(text)))
+	return NewApiStreamResponse(200, NewResponseHeaders(map[string][]string{"content-type": {"text/event-stream"}}), io.NopCloser(strings.NewReader(text)))
 }
 
 // noContentResponse is a 204 response.
 func noContentResponse() *ApiStreamResponse {
-	return NewApiStreamResponse(204, map[string]string{}, io.NopCloser(strings.NewReader("")))
+	return NewApiStreamResponse(204, NewResponseHeaders(nil), io.NopCloser(strings.NewReader("")))
 }
 
 // parseEvents reads every event of text with the parser.
@@ -433,14 +433,14 @@ func TestEventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamRe
 		t.Errorf("expected an empty end after one request, got %q (%v) after %d", data, err, len(none.lastIDs))
 	}
 
-	refused := scripted("data: a\n\n", pkgerrors.NewApiError(404, "missing", "{}", nil, nil, nil))
+	refused := scripted("data: a\n\n", pkgerrors.NewApiError(404, "missing", "{}", NewResponseHeaders(nil), nil, nil))
 	_, err := dataOf(sseOf(t, refused.open, fast()))
 	var api *pkgerrors.ApiError
 	if !errors.As(err, &api) || api.StatusCode() != 404 {
 		t.Errorf("expected the 404 to be raised, got %v", err)
 	}
 
-	wrongType := scripted("data: a\n\n", NewApiStreamResponse(200, map[string]string{"content-type": "text/html"}, io.NopCloser(strings.NewReader(""))))
+	wrongType := scripted("data: a\n\n", NewApiStreamResponse(200, NewResponseHeaders(map[string][]string{"content-type": {"text/html"}}), io.NopCloser(strings.NewReader(""))))
 	_, err = dataOf(sseOf(t, wrongType.open, fast()))
 	var serialization *pkgerrors.SerializationError
 	if !errors.As(err, &serialization) || len(wrongType.lastIDs) != 2 {

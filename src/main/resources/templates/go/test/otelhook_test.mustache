@@ -65,7 +65,7 @@ func (c *otelStubClient) SendRequestWithOptions(method, url string, headers map[
 	return &{{packageName}}.ApiHttpResponse{
 		StatusCode: reply.status,
 		Body:       reply.body,
-		Headers:    map[string]string{"content-type": "application/json"},
+		Headers:    {{packageName}}.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}}),
 	}, nil
 }
 

@@ -10,8 +10,8 @@
 
 package com.example.petstore.errors;
 
+import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.models.StateConflict;
-import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Exception for a response whose body is a {@link StateConflict}, declared under HTTP 409, 423. */
@@ -33,7 +33,7 @@ public class StateConflictException extends ClientException {
   public StateConflictException(
       int statusCode,
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable StateConflict errorBody,
       @Nullable Throwable cause,
@@ -77,7 +77,7 @@ public class StateConflictException extends ClientException {
       String requestMethod,
       String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     ApiException status =
         ApiException.fromResponse(

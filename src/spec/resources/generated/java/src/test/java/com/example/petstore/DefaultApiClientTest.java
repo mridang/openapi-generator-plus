@@ -449,6 +449,26 @@ class DefaultApiClientTest {
   class ResponseHeaderFixtures {
 
     @Test
+    @Tag("transport097")
+    @DisplayName(
+        "each Set-Cookie response line stays its own value, in order, and get returns the first")
+    void setCookieLinesStayUnjoinedInOrder() {
+      DefaultApiClient client = new DefaultApiClient();
+      ApiHttpResponse response =
+          client.sendRequest(
+              "GET", ChasmContainer.getBaseUrl() + "/test/response-headers", new HashMap<>(), null);
+      assertEquals(200, response.statusCode());
+      assertEquals(
+          java.util.List.of(
+              "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+              "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/"),
+          response.headers().allValues("set-cookie"));
+      assertEquals(
+          "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+          response.headers().firstValue("set-cookie").orElse(null));
+    }
+
+    @Test
     @Tag("transport003")
     @DisplayName(
         "a caller header in any letter case suppresses the injected User Agent and X Request ID")
@@ -459,7 +479,8 @@ class DefaultApiClientTest {
               "GET", ChasmContainer.getBaseUrl() + "/test/response-headers", new HashMap<>(), null);
       assertEquals(200, response.statusCode());
       assertTrue(
-          response.headers().containsKey("x-custom-header"), "headers were: " + response.headers());
+          response.headers().firstValue("x-custom-header").orElse(null) != null,
+          "headers were: " + response.headers());
     }
   }
 
@@ -1690,7 +1711,7 @@ class DefaultApiClientTest {
                     "http://127.0.0.1:" + server.getAddress().getPort() + "/resource",
                     new HashMap<>(),
                     null);
-        String values = String.join("|", response.headers().values());
+        String values = String.join("|", response.headers().allValues("X-Repeated"));
         assertTrue(values.contains("one") && values.contains("two"), values);
       } finally {
         server.stop(0);

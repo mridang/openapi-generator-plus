@@ -9,6 +9,7 @@
 
 from typing import Any, Optional
 
+from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.errors.client_exception import ClientException
 
 
@@ -18,7 +19,7 @@ class UnauthorizedException(ClientException):
     def __init__(
         self,
         message: Optional[str] = None,
-        response_headers: Optional[Any] = None,
+        response_headers: Optional[ResponseHeaders] = None,
         response_body: Optional[str] = None,
         error_body: Optional[Any] = None,
         cause: Optional[BaseException] = None,

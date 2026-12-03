@@ -10,8 +10,8 @@
 
 package com.example.petstore.errors;
 
+import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.models.ProjectNotFound;
-import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Exception for a response whose body is a {@link ProjectNotFound}, declared under HTTP 404. */
@@ -31,7 +31,7 @@ public class ProjectNotFoundException extends NotFoundException {
    */
   public ProjectNotFoundException(
       String message,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable ProjectNotFound errorBody,
       @Nullable Throwable cause,
@@ -67,7 +67,7 @@ public class ProjectNotFoundException extends NotFoundException {
       String requestMethod,
       String requestPath,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
     ApiException status =
         ApiException.fromResponse(

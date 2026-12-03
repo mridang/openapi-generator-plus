@@ -488,6 +488,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.php"),
             new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.php"),
             new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.php"),
+            new SupportingFileSpec("response_headers.mustache", invokerFolder, "ResponseHeaders.php"),
             new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.php"),
             new SupportingFileSpec("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php"),
             new SupportingFileSpec("cancellation_token.mustache", invokerFolder, "CancellationToken.php"),
@@ -2513,7 +2514,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             row.put("phpItemType", item);
             row.put("phpType", array ? "array" : item);
             row.put("phpDocType", array ? "list<" + item + ">" : item);
-            row.put("lowerWireName", String.valueOf(row.get("wireName")).toLowerCase(Locale.ROOT));
         }
         final String className = String.valueOf(decorators.get("responseHeadersClassName"));
         final Map<String, Object> ctx = new HashMap<>();
@@ -2524,6 +2524,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         ctx.put("parsesBool", scalars.contains("bool"));
         ctx.put("parsesDateTime", scalars.contains("\\DateTime"));
         ctx.put("parsesAny", scalars.size() > 1 || !scalars.contains("string"));
+        ctx.put("hasListHeader", rows.stream().anyMatch(row -> Boolean.TRUE.equals(row.get("isArray"))));
         ctx.put("className", className);
         ctx.put("namespace", invokerPackage + "\\Api\\Options");
         ctx.put("invokerPackage", invokerPackage);

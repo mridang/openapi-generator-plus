@@ -1502,7 +1502,7 @@ auth058 | A request that needs a new token uses the refresh grant first when a r
 config026 | A configuration built through the builder entry point returns the base URL that was set on the builder.
 errors085 | A carriage return, line feed or other control character in an error's response body appears escaped in the rendered message, never as a raw line break.
 errors086 | The rendered message truncates a response body only when it exceeds 1 KiB, a body of exactly that size is shown whole, and the full body stays available on the error.
-errors087 | Authentication, session and challenge headers such as authorization, cookie, and WWW-Authenticate or Proxy-Authenticate are masked in the rendered message.
+errors087 | Authentication, session and challenge headers such as authorization, cookie, and WWW-Authenticate or Proxy-Authenticate are masked in the rendered message. | multi
 errors088 | The rendered message leaves out the status, headers and body sections when they are absent or empty, and still renders the parts that are present.
 errors089 | An error with no message, whether null or empty, renders a default message text.
 errors090 | An error that has no response data keeps its response body and headers as null rather than empty values, including when a request fails before any response arrives.
@@ -1923,6 +1923,7 @@ transport093 | A server whose certificate is signed by a CA other than the confi
 transport094 | A per-call timeout bounds the whole call, body included: a body that trickles in past the budget fails with the network timeout error within the budget.
 transport095 | With maxResponseBytes set, a buffered body larger than it fails with the response-too-large error carrying the status and the limit; with no limit the same body is returned.
 transport096 | With maxResponseBytes set, a small compressed body that inflates past it fails with the response-too-large error.
+transport097 | Keeps each Set-Cookie response line as its own value, intact, in the order received, and out of the joined response headers.
 transport800 | One client instance shared by 50 concurrent calls, each sending its own distinct header, returns every call the response to its own request: no call sees another call's request or response
 transport801 | A decoder registered in the transport options under a Content-Encoding name is advertised in Accept-Encoding after the built-in codecs and decodes a response sent with that encoding
 transport802 | A content decoder registered under a name that is not an HTTP token, or under identity, is refused with an error naming the bad name

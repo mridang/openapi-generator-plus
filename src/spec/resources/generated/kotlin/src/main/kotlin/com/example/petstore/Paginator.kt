@@ -169,11 +169,7 @@ class Paginator<T, C> private constructor(
                 fetch,
                 items,
                 { result ->
-                    LinkHeader.next(
-                        result.headers.entries
-                            .firstOrNull { it.key.equals("link", ignoreCase = true) }
-                            ?.value,
-                    )
+                    LinkHeader.next(result.headers["link"])
                 },
                 requestPath,
             )

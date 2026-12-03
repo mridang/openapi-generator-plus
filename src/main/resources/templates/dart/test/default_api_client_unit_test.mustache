@@ -1239,12 +1239,7 @@ void main() {
           null,
         );
         expect(resp.statusCode, equals(200));
-        final headerValue = resp.headers.entries
-            .firstWhere(
-              (e) => e.key.toLowerCase() == 'x-test-header',
-              orElse: () => const MapEntry('', ''),
-            )
-            .value;
+        final headerValue = resp.headers.value('x-test-header');
         expect(headerValue, equals('test-value'));
       } finally {
         await server.close();
@@ -2375,8 +2370,8 @@ void main() {
                 .having((e) => e.statusCode, 'statusCode', 302)
                 .having((e) => e.message, 'message',
                     equals('Too many redirects (exceeded 3)'))
-                .having((e) => e.responseHeaders?.containsKey('location'),
-                    'lower-cased location header', isTrue),
+                .having((e) => e.responseHeaders?.value('location'),
+                    'lower-cased location header', isNotNull),
           ),
         );
       } finally {
@@ -3344,11 +3339,12 @@ void main() {
       );
     });
 
-    test('joins multi value response headers', tags: ['transport044'], () async {
+    test('keeps multi value response headers as separate values', tags: ['transport044'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
           ..statusCode = 200
+          ..headers.noFolding('X-Custom-Value')
           ..headers.add('X-Custom-Value', 'val1')
           ..headers.add('X-Custom-Value', 'val2')
           ..write('ok')
@@ -3364,12 +3360,7 @@ void main() {
           null,
         );
         expect(resp.statusCode, equals(200));
-        final headerEntry = resp.headers.entries.firstWhere(
-          (e) => e.key.toLowerCase() == 'x-custom-value',
-          orElse: () => const MapEntry('', ''),
-        );
-        expect(headerEntry.value, contains('val1'));
-        expect(headerEntry.value, contains('val2'));
+        expect(resp.headers.values('x-custom-value'), equals(['val1', 'val2']));
       } finally {
         await server.close();
       }
@@ -4228,8 +4219,8 @@ void main() {
           null,
         );
         expect(resp.body, equals('{"ok":true}'));
-        expect(resp.headers.containsKey('content-encoding'), isFalse);
-        expect(resp.headers.containsKey('content-length'), isFalse);
+        expect(resp.headers.value('content-encoding'), isNull);
+        expect(resp.headers.value('content-length'), isNull);
       } finally {
         await server.close();
       }
@@ -4878,7 +4869,7 @@ void main() {
 
       expect(response.statusCode, equals(201));
       expect(response.body, equals('raw-body'));
-      expect(response.headers['x-raw'], equals('yes'));
+      expect(response.headers.value('x-raw'), equals('yes'));
     });
 
     test('a callers body part stays readable after the request it was sent with fails', tags: ['misc036'], () async {
@@ -4907,7 +4898,7 @@ void main() {
       final response =
           await client.sendRequest('GET', 'http://example.com/data', {}, null);
 
-      expect(response.headers['content-length'], equals('2'));
+      expect(response.headers.value('content-length'), equals('2'));
     });
 
     test('with no CA certificate configured certificates are verified against the platform store', tags: ['misc038'], () async {
@@ -4963,8 +4954,8 @@ void main() {
       final response =
           await client.sendRequest('GET', 'http://example.com/names', {}, null);
 
-      expect(response.headers['x-mixed-case'], equals('v'));
-      expect(response.headers.keys.where((k) => k != k.toLowerCase()), isEmpty);
+      expect(response.headers.value('x-mixed-case'), equals('v'));
+      expect(response.headers.names.where((k) => k != k.toLowerCase()), isEmpty);
     });
 
     test('a request with an HTTP method outside the standard set is sent with its body intact', tags: ['misc041'], () async {
@@ -5494,6 +5485,7 @@ void main() {
       server.listen((request) {
         request.response
           ..statusCode = 200
+          ..headers.noFolding('X-Multi')
           ..headers.add('X-Multi', 'first')
           ..headers.add('X-Multi', 'second')
           ..close();
@@ -5506,7 +5498,7 @@ void main() {
           {},
           null,
         );
-        expect(resp.headers['x-multi'], allOf(contains('first'), contains('second')));
+        expect(resp.headers.values('x-multi'), equals(['first', 'second']));
       } finally {
         await server.close(force: true);
       }
@@ -6419,8 +6411,8 @@ void main() {
         final response = await client.sendRequest('GET', '$baseUrl/content-encoding-reverse', {}, null);
         expect(response.statusCode, equals(200));
         expect(response.body, equals('{"ok":true}'));
-        expect(response.headers['x-seen-accept-encoding'], endsWith(', x-reverse'));
-        expect(response.headers.containsKey('content-encoding'), isFalse);
+        expect(response.headers.value('x-seen-accept-encoding'), endsWith(', x-reverse'));
+        expect(response.headers.value('content-encoding'), isNull);
       } finally {
         client.close();
       }

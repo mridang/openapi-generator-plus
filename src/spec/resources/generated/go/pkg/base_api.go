@@ -745,7 +745,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if err != nil {
 			attachRequestContext(err, params.method, requestPath)
 			if !streamBody && retries < maxRetries && isIdempotentMethod(params.method) && isRetryableTransportError(err) {
-				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, nil)
+				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, ResponseHeaders{})
 				if cancelErr != nil {
 					return nil, nil, cancelErr
 				}
@@ -771,7 +771,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		 * cannot be replayed is not sent again. */
 		if response.StatusCode == http.StatusUnauthorized && !replayed && !streamBody {
 			if challenger, ok := effectiveAuth.(auth.ChallengeAuthenticator); ok {
-				if challenge := headerValue(response.Headers, "WWW-Authenticate"); challenge != "" && challenger.AcceptChallenge(challenge) {
+				if challenge := response.Headers.Get("WWW-Authenticate"); challenge != "" && challenger.AcceptChallenge(challenge) {
 					replayed = true
 					lastFailure = failure
 					continue
@@ -881,14 +881,8 @@ func isIdempotentMethod(method string) bool {
 // retryAfterDelay reads a Retry-After header (delay in seconds or an HTTP
 // date) and returns the wait it asks for, capped at retryAfterCap. The second
 // result is false when the header is absent or unusable.
-func retryAfterDelay(headers map[string]string, now time.Time) (time.Duration, bool) {
-	value := ""
-	for name, v := range headers {
-		if strings.EqualFold(name, "Retry-After") {
-			value = strings.TrimSpace(v)
-			break
-		}
-	}
+func retryAfterDelay(headers ResponseHeaders, now time.Time) (time.Duration, bool) {
+	value := strings.TrimSpace(headers.Get("Retry-After"))
 	if value == "" {
 		return 0, false
 	}
@@ -923,7 +917,7 @@ func clockAndJitter(client ApiClient) (clock.Clock, bool) {
 // retryDelay is the wait before retry number retries+1: the Retry-After the
 // response asked for, else the exponential backoff, reduced by up to a quarter
 // when jitter is on.
-func retryDelay(retries int, headers map[string]string, now time.Time, jitter bool) time.Duration {
+func retryDelay(retries int, headers ResponseHeaders, now time.Time, jitter bool) time.Duration {
 	if delay, ok := retryAfterDelay(headers, now); ok {
 		return delay
 	}
@@ -942,7 +936,7 @@ func retryDelay(retries int, headers map[string]string, now time.Time, jitter bo
 // when the delay would outlast the budget (budgetDeadline, read from the clock;
 // zero for none), which ends the retries, and returns a cancellation error when
 // the caller cancels the context while it waits.
-func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers map[string]string) (bool, error) {
+func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers ResponseHeaders) (bool, error) {
 	delay := retryDelay(retries, headers, clk.Now(), jitter)
 	if !budgetDeadline.IsZero() && budgetDeadline.Sub(clk.Now()) <= delay {
 		return false, nil
@@ -1635,7 +1629,7 @@ func rfc5987EncodeValue(s string) string {
 // (non-WithHTTPInfo) method when a body-returning operation receives no
 // decodable body. The empty-body condition must surface as a catchable, typed
 // error instead of a silent nil/zero-value.
-func newEmptyBodyError(operationID string, statusCode int, rawBody string, headers map[string]string) error {
+func newEmptyBodyError(operationID string, statusCode int, rawBody string, headers ResponseHeaders) error {
 	return errors_pkg.NewApiError(
 		statusCode,
 		fmt.Sprintf("expected a response body for %s but received none", operationID),

@@ -48,7 +48,7 @@ from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.auth.api_key_authenticator import ApiKeyAuthenticator
 from petstore_client.auth.api_key_location import ApiKeyLocation
 from petstore_client.api_client import ApiClient
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.body_source import BodySource
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
@@ -98,7 +98,7 @@ class _RecordingApiClient:
         return ApiHttpResponse(
             status_code=200,
             body=self.reply,
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
 
@@ -495,7 +495,9 @@ class TestPetApi:
         assert info.data is not None
         async with info.data as streamed:
             assert info.status_code == streamed.status_code
-            assert dict(info.headers) == dict(streamed.headers)
+            assert {name: info.headers.get_all(name) for name in info.headers} == {
+                name: streamed.headers.get_all(name) for name in streamed.headers
+            }
             assert info.raw_body == ""
 
     @pytest.mark.bhv("operations046")
@@ -803,7 +805,7 @@ class TestPetApi:
                 return ApiHttpResponse(
                     status_code=200,
                     body="{}",
-                    headers={"content-type": "application/json"},
+                    headers=ResponseHeaders({"content-type": "application/json"}),
                 )
 
         client = _Capturing()
@@ -1651,7 +1653,7 @@ class TestPetApiErrorHandling:
                 return ApiHttpResponse(
                     status_code=200,
                     body="{}",
-                    headers={"content-type": "application/json"},
+                    headers=ResponseHeaders({"content-type": "application/json"}),
                 )
 
         client = _Capturing()

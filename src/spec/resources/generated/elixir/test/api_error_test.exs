@@ -7,14 +7,18 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 404,
         message: "not found",
-        response_headers: %{"content-type" => "application/json"},
+        response_headers:
+          PetstoreClient.ResponseHeaders.new(%{"content-type" => "application/json"}),
         response_body: ~s({"id":7,"name":"missing"}),
         error_body: nil
       )
 
     assert err.status_code == 404
     assert err.response_body == ~s({"id":7,"name":"missing"})
-    assert err.response_headers["content-type"] == "application/json"
+
+    assert PetstoreClient.ResponseHeaders.get(err.response_headers, "content-type") ==
+             "application/json"
+
     assert err.error_body == nil
   end
 
@@ -45,7 +49,8 @@ defmodule PetstoreClient.ApiErrorTest do
   test "headers from a received response are copied onto the error raised for that response" do
     error = PetstoreClient.Errors.ApiError.from_response(500, %{"x-trace-id" => "abc123"}, "boom")
 
-    assert error.response_headers == %{"x-trace-id" => "abc123"}
+    assert error.response_headers ==
+             PetstoreClient.ResponseHeaders.new(%{"x-trace-id" => "abc123"})
   end
 
   @tag bhv: "misc264"
@@ -117,7 +122,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         message: "boom",
         status_code: 502,
-        response_headers: %{"x-id" => "1"},
+        response_headers: PetstoreClient.ResponseHeaders.new(%{"x-id" => "1"}),
         response_body: "upstream down"
       )
 
@@ -127,7 +132,7 @@ defmodule PetstoreClient.ApiErrorTest do
     sorted =
       PetstoreClient.Errors.ApiError.exception(
         message: "boom",
-        response_headers: %{"b" => "2", "a" => "1"}
+        response_headers: PetstoreClient.ResponseHeaders.new(%{"b" => "2", "a" => "1"})
       )
 
     assert PetstoreClient.Errors.ApiError.message(sorted) ==
@@ -140,7 +145,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         message: "boom",
         status_code: 0,
-        response_headers: %{},
+        response_headers: PetstoreClient.ResponseHeaders.new(%{}),
         response_body: ""
       )
 
@@ -207,7 +212,7 @@ defmodule PetstoreClient.ApiErrorTest do
       "authorization" => "Bearer s1",
       "proxy-authorization" => "Basic s2",
       "cookie" => "sid=s3",
-      "Set-Cookie" => "sid=s4",
+      "Set-Cookie" => ["sid=s4", "pref=s4b"],
       "www-authenticate" => "Bearer realm=s5",
       "proxy-authenticate" => "Basic realm=s6",
       "x-api-key" => "s7",
@@ -216,7 +221,12 @@ defmodule PetstoreClient.ApiErrorTest do
       "x-id" => "1"
     }
 
-    err = PetstoreClient.Errors.ApiError.exception(message: "boom", response_headers: headers)
+    err =
+      PetstoreClient.Errors.ApiError.exception(
+        message: "boom",
+        response_headers: PetstoreClient.ResponseHeaders.new(headers)
+      )
+
     rendered = PetstoreClient.Errors.ApiError.message(err)
 
     for secret <- ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"] do
@@ -225,8 +235,8 @@ defmodule PetstoreClient.ApiErrorTest do
 
     assert rendered =~ ~s("x-id":"1")
     assert rendered =~ ~s("authorization":"***")
-    assert rendered =~ ~s("Set-Cookie":"***")
-    assert err.response_headers == headers
+    assert rendered =~ ~s("set-cookie":["***","***"])
+    assert err.response_headers == PetstoreClient.ResponseHeaders.new(headers)
   end
 
   @tag bhv: "errors011"
@@ -418,7 +428,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 500,
         response_body: "<html>oops</html>",
-        response_headers: %{}
+        response_headers: PetstoreClient.ResponseHeaders.new(%{})
       )
 
     assert_raise PetstoreClient.Errors.SerializationError, fn ->
@@ -502,7 +512,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 400,
         response_body: ~s({"id":42,"name":"Dogs"}),
-        response_headers: %{}
+        response_headers: PetstoreClient.ResponseHeaders.new(%{})
       )
 
     body = PetstoreClient.Errors.ApiError.typed_error_body(err, "Category")
@@ -517,7 +527,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 500,
         response_body: "",
-        response_headers: %{}
+        response_headers: PetstoreClient.ResponseHeaders.new(%{})
       )
 
     assert PetstoreClient.Errors.ApiError.typed_error_body(err, "Category") == nil
@@ -529,7 +539,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 500,
         response_body: nil,
-        response_headers: %{}
+        response_headers: PetstoreClient.ResponseHeaders.new(%{})
       )
 
     assert PetstoreClient.Errors.ApiError.typed_error_body(err, "Category") == nil
@@ -541,7 +551,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 422,
         response_body: ~s({"id":1,"name":"Cat","extra":"drop-me"}),
-        response_headers: %{}
+        response_headers: PetstoreClient.ResponseHeaders.new(%{})
       )
 
     body = PetstoreClient.Errors.ApiError.typed_error_body(err, "Category")
@@ -895,7 +905,7 @@ defmodule PetstoreClient.ApiErrorTest do
 
         assert err.__struct__ == module
         assert err.status_code == status
-        assert err.response_headers == headers
+        assert err.response_headers == PetstoreClient.ResponseHeaders.new(headers)
         assert err.response_body == ~s({"k":"v"})
         assert err.error_body == %{"k" => "v"}
         assert PetstoreClient.Errors.ApiError.api_error?(err)
@@ -909,7 +919,11 @@ defmodule PetstoreClient.ApiErrorTest do
       error =
         PetstoreClient.Errors.ApiError.exception(
           message: "boom",
-          response_headers: %{"x-zeta" => "2", "x-alpha" => "https://example.com/a/b"}
+          response_headers:
+            PetstoreClient.ResponseHeaders.new(%{
+              "x-zeta" => "2",
+              "x-alpha" => "https://example.com/a/b"
+            })
         )
 
       assert PetstoreClient.Errors.ApiError.message(error) =~
@@ -1040,10 +1054,11 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 401,
         message: "denied",
-        response_headers: %{
-          "authorization" => "Bearer abc",
-          "www-authenticate" => "Basic realm=x"
-        },
+        response_headers:
+          PetstoreClient.ResponseHeaders.new(%{
+            "authorization" => "Bearer abc",
+            "www-authenticate" => "Basic realm=x"
+          }),
         response_body: ""
       )
 
@@ -1058,7 +1073,7 @@ defmodule PetstoreClient.ApiErrorTest do
       PetstoreClient.Errors.ApiError.exception(
         status_code: 500,
         message: "down",
-        response_headers: %{},
+        response_headers: PetstoreClient.ResponseHeaders.new(%{}),
         response_body: ""
       )
 

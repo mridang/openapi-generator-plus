@@ -10,8 +10,10 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'api_http_response.dart';
+
 /// An HTTP response whose body has not been read yet: the status code, the
-/// lower-cased headers and the open body. It is what
+/// headers and the open body. It is what
 /// [StreamingApiClient.sendStreaming] returns. The caller owns the body and
 /// must either listen to it or call [close]; closing aborts the connection
 /// instead of draining it.
@@ -20,18 +22,18 @@ import 'dart:typed_data';
 /// that does not want it reads a bounded part with [readBounded] or calls
 /// [close].
 class ApiStreamResponse {
-  /// Creates a response with defensively copied headers.
+  /// Creates a response.
   ApiStreamResponse({
     required this.statusCode,
-    required Map<String, String> headers,
+    required this.headers,
     required this.body,
-  }) : headers = Map.unmodifiable(headers);
+  });
 
   /// The HTTP status code.
   final int statusCode;
 
-  /// The response headers, with lower-cased names.
-  final Map<String, String> headers;
+  /// The response headers (see [ResponseHeaders]).
+  final ResponseHeaders headers;
 
   /// The open response body, decoded when the server compressed it. It can be
   /// listened to once.

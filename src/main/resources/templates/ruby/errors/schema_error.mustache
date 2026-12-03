@@ -12,7 +12,7 @@ module {{moduleName}}
       # the decoding failure as its +cause+.
       #
       # @param status_code [Integer] the HTTP status code of the response
-      # @param headers [Hash{String => String}, nil] the response headers
+      # @param headers [ResponseHeaders, nil] the response headers
       # @param body [String, nil] the raw response body
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped

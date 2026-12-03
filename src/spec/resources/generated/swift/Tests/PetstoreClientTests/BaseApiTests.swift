@@ -124,7 +124,7 @@ import Testing
     var lastBody: Data? = nil
     var responseStatusCode: Int = 200
     var responseBody: String = "{}"
-    var responseHeaders: [String: String] = ["Content-Type": "application/json"]
+    var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
     var calls = 0
 
     /// The bytes a send carries. A pumped body has no bytes until it is read, so the mock reads
@@ -177,7 +177,7 @@ import Testing
       lastURL = url
       lastHeaders = headers
       lastBody = MockApiClient.bodyBytes(body)
-      let contentType = responseHeaders.first { $0.key.lowercased() == "content-type" }?.value
+      let contentType = responseHeaders.value(forName: "content-type")
       return stubStreamResponse(
         status: responseStatusCode, headers: responseHeaders,
         body: stubBodyBytes(responseBody, contentType: contentType))
@@ -244,7 +244,7 @@ import Testing
   /// One answer of ``ScriptedTransport``.
   private enum Step {
     case status(
-      Int, headers: [String: String] = ["Content-Type": "application/json"], body: String? = nil)
+      Int, headers: ResponseHeaders = ["Content-Type": "application/json"], body: String? = nil)
     case fail(any Error)
   }
 
@@ -848,12 +848,15 @@ import Testing
     {
       let status = statuses[min(seenAuthorization.count, statuses.count - 1)]
       seenAuthorization.append(headers["Authorization"])
-      var responseHeaders = ["Content-Type": "application/json"]
+      var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
       if status == 401 {
-        responseHeaders["WWW-Authenticate"] =
-          "Digest realm=\"http-auth@example.org\", qop=\"auth\", algorithm=MD5, "
-          + "nonce=\"7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v\", "
-          + "opaque=\"FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS\""
+        responseHeaders = [
+          "Content-Type": "application/json",
+          "WWW-Authenticate":
+            "Digest realm=\"http-auth@example.org\", qop=\"auth\", algorithm=MD5, "
+            + "nonce=\"7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v\", "
+            + "opaque=\"FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS\"",
+        ]
       }
       return ApiHttpResponse(
         statusCode: status, body: "{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}",
@@ -1177,9 +1180,9 @@ import Testing
     let outcome = try #require(hook.outcomes.first)
     #expect(hook.outcomes.count == 1)
     #expect(outcome.statusCode == 200)
-    #expect(outcome.headers?["x-request-id"] == "abc")
-    #expect(outcome.headers?["content-type"] == "application/json")
-    #expect(outcome.headers?["X-Request-Id"] == nil)
+    #expect(outcome.headers?.value(forName: "x-request-id") == "abc")
+    #expect(outcome.headers?.value(forName: "content-type") == "application/json")
+    #expect(outcome.headers?.names.contains("X-Request-Id") == false)
     #expect(outcome.error == nil)
   }
 
@@ -1195,7 +1198,7 @@ import Testing
     } catch let thrown as NotFoundError {
       let outcome = try #require(hook.outcomes.first)
       #expect(outcome.statusCode == 404)
-      #expect(outcome.headers?["x-reason"] == "gone")
+      #expect(outcome.headers?.value(forName: "x-reason") == "gone")
       #expect((outcome.error as? NotFoundError) === thrown)
     }
     #expect(hook.outcomes.count == 1)
@@ -1267,7 +1270,7 @@ import Testing
     let outcome = try #require(hook.outcomes.first)
     #expect(hook.outcomes.count == 1)
     #expect(outcome.statusCode == 200)
-    #expect(outcome.headers?["x-seen"] == "1")
+    #expect(outcome.headers?.value(forName: "x-seen") == "1")
     #expect(outcome.error is SerializationError)
   }
 
@@ -2709,7 +2712,7 @@ import Testing
     let result = try await api.getPetByIdWithHTTPInfo(petId: 42)
     #expect(result.statusCode == 200)
     #expect(result.data?.id == 42)
-    #expect(result.headers["X-Trace-Id"] == "trace-123")
+    #expect(result.headers.value(forName: "X-Trace-Id") == "trace-123")
     #expect(result.rawBody.contains("Rex"))
   }
 
@@ -2966,7 +2969,7 @@ import Testing
       Issue.record("expected a SerializationError")
     } catch let error as SerializationError {
       #expect(error.statusCode == 200)
-      #expect(error.responseHeaders?["X-Request-Id"] == "req-9")
+      #expect(error.responseHeaders?.value(forName: "X-Request-Id") == "req-9")
       #expect(error.responseBody == "[1, 2")
       #expect(error.requestMethod == "GET")
       #expect(error.requestPath == "/items")
@@ -4279,8 +4282,8 @@ extension TraceContextUtilTests {
     #expect(pages.count == 2)
     #expect(pages[0].items.map(\.name) == ["p0-0", "p0-1"])
     #expect(pages[0].result.statusCode == 200)
-    #expect(pages[0].result.headers["x-page"] == "0")
-    #expect(pages[1].result.headers["x-page"] == "1")
+    #expect(pages[0].result.headers.value(forName: "x-page") == "0")
+    #expect(pages[1].result.headers.value(forName: "x-page") == "1")
     #expect(pages[0].result.data is PetCatalogPage)
     #expect(pages[0].nextCursor == "c1")
     #expect(pages[1].nextCursor == nil)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Test;
 
 use PetstoreClient\Api\BaseApi;
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\Servers;
@@ -65,7 +66,7 @@ function makeBaseApiTestableApi(): TestableApi
 }
 
 test('the request path an error reports keeps the base URL path prefix and drops the query', function (): void {
-    $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', ['Content-Type' => 'application/json'])]);
+    $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', new ResponseHeaders(['Content-Type' => 'application/json']))]);
     $api = new TestableApi($client, new Configuration('https://example.test/v1'));
 
     try {
@@ -77,7 +78,7 @@ test('the request path an error reports keeps the base URL path prefix and drops
 })->group('misc021');
 
 test('a typed operation call fails when the server answers with a client error status', function (): void {
-    $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', ['Content-Type' => 'application/json'])]);
+    $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', new ResponseHeaders(['Content-Type' => 'application/json']))]);
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
     expect(fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], 'application/json', 'object'))
@@ -129,7 +130,7 @@ test('a 401 response surfaces as an unauthorized error', function (): void {
 })->group('errors071');
 
 test('get Typed Error Body deserializes the raw body into the requested type', function (): void {
-    $ex = new ApiException(400, 'boom', [], '{"id":42,"name":"Dogs"}');
+    $ex = new ApiException(400, 'boom', new ResponseHeaders([]), '{"id":42,"name":"Dogs"}');
     $typed = $ex->getTypedErrorBody(Category::class);
 
     expect($typed)->toBeInstanceOf(Category::class);
@@ -139,12 +140,12 @@ test('get Typed Error Body deserializes the raw body into the requested type', f
 })->group('errors029');
 
 test('get typed error body returns null for empty body', function (): void {
-    $ex = new ApiException(400, 'boom', [], '');
+    $ex = new ApiException(400, 'boom', new ResponseHeaders([]), '');
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 })->group('errors028');
 
 test('the typed error body accessor returns null without a response body', function (): void {
-    $ex = new ApiException(400, 'boom', [], "   \n\t");
+    $ex = new ApiException(400, 'boom', new ResponseHeaders([]), "   \n\t");
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 })->group('errors015');
 
@@ -486,11 +487,11 @@ function tokenRotatingApiClient(\ArrayObject $requests): ApiClient
                 return new ApiHttpResponse(
                     200,
                     (string) json_encode(['access_token' => 't' . $this->issued, 'expires_in' => 3600]),
-                    ['Content-Type' => 'application/json']
+                    new ResponseHeaders(['Content-Type' => 'application/json'])
                 );
             }
             $status = ($headers['Authorization'] ?? '') === 'Bearer t2' ? 200 : 401;
-            return new ApiHttpResponse($status, '{}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse($status, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
 }
@@ -510,7 +511,7 @@ test('a decode failure of a response carries the status the headers and the raw 
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '[1, 2', ['Content-Type' => 'application/json', 'x-request-id' => 'r1']);
+            return new ApiHttpResponse(200, '[1, 2', new ResponseHeaders(['Content-Type' => 'application/json', 'x-request-id' => 'r1']));
         }
     };
     $api = new TestableApi($client, new Configuration('http://localhost'));
@@ -520,7 +521,7 @@ test('a decode failure of a response carries the status the headers and the raw 
         test()->fail('Expected exception not thrown');
     } catch (\PetstoreClient\Errors\SerializationException $e) {
         expect($e->getStatusCode())->toBe(200);
-        expect($e->getResponseHeaders())->toBe(['Content-Type' => 'application/json', 'x-request-id' => 'r1']);
+        expect($e->getResponseHeaders()?->lines())->toBe(['content-type' => ['application/json'], 'x-request-id' => ['r1']]);
         expect($e->getResponseBody())->toBe('[1, 2');
         expect($e->getRequestMethod())->toBe('POST');
         expect($e->getRequestPath())->toBe('/items');
@@ -1075,7 +1076,7 @@ test('skips deserialization for non json content type', function (): void {
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'hello', ['Content-Type' => 'text/plain']);
+            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1108,7 +1109,7 @@ test('a text plain body for a model return is rejected naming the content type',
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'hello', ['Content-Type' => 'text/plain; charset=utf-8']);
+            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => 'text/plain; charset=utf-8']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1145,7 +1146,7 @@ test('an unexpected content type error names the operation rather than the HTTP 
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'hello', ['Content-Type' => 'text/plain']);
+            return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
     };
     $testApi = new TestableApi($client, new Configuration('http://localhost'));
@@ -1174,7 +1175,7 @@ test('a binary return type gets the raw bytes of a JSON body', function (): void
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '{"id":7,"name":"photo"}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(200, '{"id":7,"name":"photo"}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1207,7 +1208,7 @@ test('vendor JSON media types such as application problem json are parsed as JSO
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '{"title":"Not Found"}', ['Content-Type' => 'application/problem+json']);
+            return new ApiHttpResponse(200, '{"title":"Not Found"}', new ResponseHeaders(['Content-Type' => 'application/problem+json']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1596,7 +1597,7 @@ test('octet stream response decoded as base64 bytes', function (): void {
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, $this->body, ['Content-Type' => 'application/octet-stream']);
+            return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
         }
     };
     $client->body = $encoded;
@@ -1632,7 +1633,7 @@ test('image png response decoded as bytes', function (): void {
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, $this->body, ['Content-Type' => 'image/png']);
+            return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'image/png']));
         }
     };
     $client->body = $encoded;
@@ -1670,7 +1671,7 @@ test('octet stream binary response roundtrips exactly via base64 decode', functi
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, $this->body, ['Content-Type' => 'application/octet-stream']);
+            return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
         }
     };
     $client->body = $encoded;
@@ -1705,7 +1706,7 @@ test('empty binary body yields null', function (): void {
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '', ['Content-Type' => 'application/octet-stream']);
+            return new ApiHttpResponse(200, '', new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1736,7 +1737,7 @@ test('an application json response is parsed to an object', function (): void {
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '{"id":42,"name":"test"}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(200, '{"id":42,"name":"test"}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1768,7 +1769,7 @@ test('a text plain response returns a string', function (): void {
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'hello world', ['Content-Type' => 'text/plain']);
+            return new ApiHttpResponse(200, 'hello world', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1801,7 +1802,7 @@ test('empty body yields null', function (): void {
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '', ['Content-Type' => 'application/octet-stream']);
+            return new ApiHttpResponse(200, '', new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -1996,15 +1997,15 @@ function alwaysUnauthorizedApiClient(\ArrayObject $requests, int $tokens): ApiCl
             if ($url === 'https://auth.example.com/token') {
                 $this->issued++;
                 if ($this->issued > $this->tokens) {
-                    return new ApiHttpResponse(500, '{"error":"server_error"}', ['Content-Type' => 'application/json']);
+                    return new ApiHttpResponse(500, '{"error":"server_error"}', new ResponseHeaders(['Content-Type' => 'application/json']));
                 }
                 return new ApiHttpResponse(
                     200,
                     (string) json_encode(['access_token' => 't' . $this->issued, 'expires_in' => 3600]),
-                    ['Content-Type' => 'application/json']
+                    new ResponseHeaders(['Content-Type' => 'application/json'])
                 );
             }
-            return new ApiHttpResponse(401, '{}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(401, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
 }
@@ -2120,10 +2121,10 @@ function digestAuthenticator(): DigestAuthenticator
  */
 function digestChallenge(): ApiHttpResponse
 {
-    return new ApiHttpResponse(401, '{}', [
+    return new ApiHttpResponse(401, '{}', new ResponseHeaders([
         'content-type' => 'application/json',
         'www-authenticate' => 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"',
-    ]);
+    ]));
 }
 
 /**
@@ -2499,20 +2500,20 @@ test('a hook set on the configuration still fires when the caller supplied the t
 test('finish gets the status and lower cased response headers with no error on a 2xx', function (): void {
     $hook = new RecordingCallHook();
     $client = new ScriptedApiClient([
-        new ApiHttpResponse(200, '', ['Content-Type' => 'application/json', 'X-Request-Id' => 'r1']),
+        new ApiHttpResponse(200, '', new ResponseHeaders(['Content-Type' => 'application/json', 'X-Request-Id' => 'r1'])),
     ]);
 
     hookedPetApi($client, $hook)->deletePet(7);
 
     $outcome = $hook->outcomes[0];
     expect($outcome->statusCode)->toBe(200);
-    expect($outcome->headers)->toBe(['content-type' => 'application/json', 'x-request-id' => 'r1']);
+    expect($outcome->headers?->lines())->toBe(['content-type' => ['application/json'], 'x-request-id' => ['r1']]);
     expect($outcome->error)->toBeNull();
 })->group('hooks011');
 
 test('finish gets the status headers and the same typed API error the caller receives', function (): void {
     $hook = new RecordingCallHook();
-    $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', ['X-Request-Id' => 'r2'])]);
+    $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', new ResponseHeaders(['X-Request-Id' => 'r2']))]);
     $caught = null;
 
     try {
@@ -2524,7 +2525,7 @@ test('finish gets the status headers and the same typed API error the caller rec
     expect($caught)->toBeInstanceOf(NotFoundException::class);
     $outcome = $hook->outcomes[0];
     expect($outcome->statusCode)->toBe(404);
-    expect($outcome->headers)->toBe(['x-request-id' => 'r2']);
+    expect($outcome->headers?->lines())->toBe(['x-request-id' => ['r2']]);
     expect($outcome->error)->toBe($caught);
 })->group('hooks012');
 
@@ -2561,7 +2562,7 @@ test('finish gets the timeout error when the end to end budget runs out', functi
 test('finish gets the serialization error with the status that arrived when decoding fails', function (): void {
     $hook = new RecordingCallHook();
     $client = new ScriptedApiClient([
-        new ApiHttpResponse(200, '[1, 2', ['Content-Type' => 'application/json', 'x-request-id' => 'r1']),
+        new ApiHttpResponse(200, '[1, 2', new ResponseHeaders(['Content-Type' => 'application/json', 'x-request-id' => 'r1'])),
     ]);
     $api = new TestableApi($client, new Configuration('http://localhost', [], $hook));
     $caught = null;
@@ -2575,7 +2576,7 @@ test('finish gets the serialization error with the status that arrived when deco
     expect($caught)->toBeInstanceOf(SerializationException::class);
     $outcome = $hook->outcomes[0];
     expect($outcome->statusCode)->toBe(200);
-    expect($outcome->headers)->toBe(['content-type' => 'application/json', 'x-request-id' => 'r1']);
+    expect($outcome->headers?->lines())->toBe(['content-type' => ['application/json'], 'x-request-id' => ['r1']]);
     expect($outcome->error)->toBe($caught);
 })->group('hooks016');
 
@@ -2625,7 +2626,7 @@ test('an error thrown by finish is swallowed and the caller still gets its own r
     expect($result->statusCode)->toBe(200);
 
     expect(function () use ($hook): void {
-        hookedPetApi(new ScriptedApiClient([new ApiHttpResponse(404, '{}', [])]), $hook)->deletePet(7);
+        hookedPetApi(new ScriptedApiClient([new ApiHttpResponse(404, '{}', new ResponseHeaders([]))]), $hook)->deletePet(7);
     })->toThrow(NotFoundException::class);
     expect(count($hook->outcomes))->toBe(3);
 })->group('hooks019');
@@ -2819,7 +2820,7 @@ test('a text plain response is returned as raw text and never decoded even if it
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, 'aGVsbG8=', ['Content-Type' => 'text/plain']);
+            return new ApiHttpResponse(200, 'aGVsbG8=', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
     };
     $testApi = new TestableApi($client, new Configuration('http://localhost'));
@@ -2918,7 +2919,7 @@ test('an operation whose schemes the client does not hold is served by the defau
 
 test('a void operation ignores a success body of any kind and returns no data', function (): void {
     foreach (['text/plain' => 'plain words', 'application/json' => '42'] as $contentType => $body) {
-        $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, $body, ['Content-Type' => $contentType])]), new Configuration('https://example.test'));
+        $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, $body, new ResponseHeaders(['Content-Type' => $contentType]))]), new Configuration('https://example.test'));
         expect($api->call('GET', '/items', [], [], null, ['application/json'], 'application/json'))->toBeNull();
     }
 })->group('misc209');
@@ -2932,13 +2933,13 @@ test('a date time form field is encoded in canonical form with colons and plus s
 
 test('a 404 or 500 response raises the corresponding error through the API layer', function (): void {
     foreach ([[404, NotFoundException::class], [500, InternalServerErrorException::class]] as [$status, $class]) {
-        $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse($status, '{"message":"failed"}', ['Content-Type' => 'application/json'])]), new Configuration('https://example.test'));
+        $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse($status, '{"message":"failed"}', new ResponseHeaders(['Content-Type' => 'application/json']))]), new Configuration('https://example.test'));
         expect(fn () => $api->call('GET', '/items', [], [], null, ['application/json'], 'application/json', 'string'))->toThrow($class);
     }
 })->group('misc212');
 
 test('a binary response is returned as decoded bytes while the raw body keeps the encoded text', function (): void {
-    $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, 'aGVsbG8=', ['Content-Type' => 'application/octet-stream'])]), new Configuration('https://example.test'));
+    $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, 'aGVsbG8=', new ResponseHeaders(['Content-Type' => 'application/octet-stream']))]), new Configuration('https://example.test'));
     $result = $api->callOperation('getBytes', '/x', 'GET', '/x', [], [], null, ['application/octet-stream'], 'application/json', 'bytes');
     expect($result->data)->toBe('hello');
     expect($result->rawBody)->toBe('aGVsbG8=');
@@ -2953,7 +2954,7 @@ test('a per call header is sent and takes precedence over a configured header of
 })->group('misc218');
 
 test('a call returning the full response keeps the status code and decodes the bodys union type', function (): void {
-    $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(201, '{"drugName":"Amoxicillin","dosage":"250mg"}', ['Content-Type' => 'application/json'])]), new Configuration('https://example.test'));
+    $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(201, '{"drugName":"Amoxicillin","dosage":"250mg"}', new ResponseHeaders(['Content-Type' => 'application/json']))]), new Configuration('https://example.test'));
     $result = $api->callOperation('create', '/x', 'POST', '/x', [], [], null, ['application/json'], 'application/json', 'object');
     expect($result->statusCode)->toBe(201);
     expect($result->data)->toBe(['drugName' => 'Amoxicillin', 'dosage' => '250mg']);
@@ -2968,7 +2969,7 @@ test('a credential is sent with the security scheme the operation declares such 
 })->group('misc221');
 
 test('a success response with a 201 status and an empty body returns no data without an error', function (): void {
-    $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(201, '', ['Content-Type' => 'application/json'])]), new Configuration('https://example.test'));
+    $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(201, '', new ResponseHeaders(['Content-Type' => 'application/json']))]), new Configuration('https://example.test'));
     expect($api->call('POST', '/x', [], [], null, ['application/json'], 'application/json', 'object'))->toBeNull();
 })->group('misc222');
 
@@ -3002,7 +3003,7 @@ test('a string result under a binary content type is the decoded body never base
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, base64_encode("\x89PNG\r\n"), ['Content-Type' => 'image/png']);
+            return new ApiHttpResponse(200, base64_encode("\x89PNG\r\n"), new ResponseHeaders(['Content-Type' => 'image/png']));
         }
     };
     $testApi = new TestableApi($client, new Configuration('http://localhost'));
@@ -3054,7 +3055,7 @@ test('a response declared as bytes or string is returned unchanged whatever its 
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            return new ApiHttpResponse(200, '{"id":7,"name":"photo"}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(200, '{"id":7,"name":"photo"}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
     $config = new Configuration('http://localhost');
@@ -3202,7 +3203,7 @@ function inFlightTransport(
                 throw $this->thenFail;
             }
 
-            return new ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
 }
@@ -3535,7 +3536,7 @@ function cancellationAwareTransport(\ArrayObject $tokens, \ArrayObject $values, 
             \Fiber::suspend('in flight');
             CancellationScope::throwIfCancelled($cancellation);
 
-            return new ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+            return new ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
 }
@@ -3772,7 +3773,7 @@ test('concurrent operations each send the traceparent of their own callers span'
 })->group('tracing015');
 
 test('a non 2xx streaming call raises the typed error with the status and body never a stream', function (int $status, string $expected): void {
-    $client = new ScriptedApiClient([new ApiHttpResponse($status, '{"error":"went wrong"}', ['Content-Type' => 'application/json'])]);
+    $client = new ScriptedApiClient([new ApiHttpResponse($status, '{"error":"went wrong"}', new ResponseHeaders(['Content-Type' => 'application/json']))]);
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
     try {
@@ -3852,7 +3853,7 @@ test('a 401 on a streaming call refreshes the OAuth2 token and replays once befo
             return new ApiHttpResponse(
                 200,
                 (string) json_encode(['access_token' => 't' . $this->issued, 'expires_in' => 3600]),
-                ['Content-Type' => 'application/json']
+                new ResponseHeaders(['Content-Type' => 'application/json'])
             );
         }
 
@@ -3872,7 +3873,7 @@ test('a 401 on a streaming call refreshes the OAuth2 token and replays once befo
 
             return new ByteStream(
                 $status,
-                ['content-type' => 'application/octet-stream'],
+                new ResponseHeaders(['content-type' => 'application/octet-stream']),
                 static function () use (&$pending): ?string {
                     return array_shift($pending);
                 },
@@ -3925,8 +3926,8 @@ function eventStreamTransport(array $bodies): ScriptedApiClient
 {
     return new ScriptedApiClient(array_map(
         static fn (string $text): ApiHttpResponse => $text === ''
-            ? new ApiHttpResponse(204, '', [])
-            : new ApiHttpResponse(200, $text, ['Content-Type' => 'text/event-stream']),
+            ? new ApiHttpResponse(204, '', new ResponseHeaders([]))
+            : new ApiHttpResponse(200, $text, new ResponseHeaders(['Content-Type' => 'text/event-stream'])),
         $bodies
     ));
 }

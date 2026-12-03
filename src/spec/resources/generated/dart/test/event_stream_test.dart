@@ -16,13 +16,13 @@ import 'package:petstore_client/src/event_stream.dart';
 
 ByteStream _bytes(String text) => ByteStream(
   statusCode: 200,
-  headers: {'content-type': 'text/event-stream'},
+  headers: ResponseHeaders.fromMap({'content-type': 'text/event-stream'}),
   source: Stream<List<int>>.value(utf8.encode(text)),
 );
 
 ByteStream _noContent() => ByteStream(
   statusCode: 204,
-  headers: const {},
+  headers: ResponseHeaders.empty,
   source: const Stream<List<int>>.empty(),
 );
 
@@ -484,7 +484,7 @@ void main() {
           'data: a\n\n',
           ByteStream(
             statusCode: 200,
-            headers: {'content-type': 'text/html'},
+            headers: ResponseHeaders.fromMap({'content-type': 'text/html'}),
             source: const Stream<List<int>>.empty(),
           ),
         ]);

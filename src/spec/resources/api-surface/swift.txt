@@ -99,17 +99,6 @@ PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to Swi
 PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: convenience init(host: String, clientId: String? = nil, clientSecret: String? = nil) throws
 PetstoreClient.AdoptionClientAuthClientCredentialsAuthenticator: inherits from PetstoreClient.OAuth2ClientCredentialsAuthenticator
-PetstoreClient.AdoptionOutcome: conforms to Swift.Decodable
-PetstoreClient.AdoptionOutcome: conforms to Swift.Encodable
-PetstoreClient.AdoptionOutcome: conforms to Swift.Equatable
-PetstoreClient.AdoptionOutcome: conforms to Swift.Hashable
-PetstoreClient.AdoptionOutcome: conforms to Swift.Sendable
-PetstoreClient.AdoptionOutcome: conforms to Swift.SendableMetatype
-PetstoreClient.AdoptionOutcome: func copy(result: AdoptionResult? = nil) -> AdoptionOutcome
-PetstoreClient.AdoptionOutcome: func encode(to: any Encoder) throws
-PetstoreClient.AdoptionOutcome: init(from: any Decoder) throws
-PetstoreClient.AdoptionOutcome: init(result: AdoptionResult)
-PetstoreClient.AdoptionOutcome: let result: AdoptionResult
 PetstoreClient.AdoptionResult: conforms to Swift.Copyable
 PetstoreClient.AdoptionResult: conforms to Swift.Decodable
 PetstoreClient.AdoptionResult: conforms to Swift.Encodable
@@ -228,13 +217,13 @@ PetstoreClient.ApiError: conforms to Swift.Error
 PetstoreClient.ApiError: conforms to Swift.Sendable
 PetstoreClient.ApiError: conforms to Swift.SendableMetatype
 PetstoreClient.ApiError: func getTypedErrorBody<T>(_: T.Type) throws -> T? where T: Decodable
-PetstoreClient.ApiError: init(statusCode: Int = 0, message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ApiError: init(statusCode: Int = 0, message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.ApiError: let errorBody: Any?
 PetstoreClient.ApiError: let responseBody: String?
-PetstoreClient.ApiError: let responseHeaders: [String: String]?
+PetstoreClient.ApiError: let responseHeaders: ResponseHeaders?
 PetstoreClient.ApiError: let statusCode: Int
-PetstoreClient.ApiError: static func fromResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String? = nil, requestPath: String? = nil) -> ApiError
-PetstoreClient.ApiError: static func fromResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String? = nil, requestPath: String? = nil, errorSchemas: [String: ErrorFactory]?) -> ApiError
+PetstoreClient.ApiError: static func fromResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String? = nil, requestPath: String? = nil) -> ApiError
+PetstoreClient.ApiError: static func fromResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String? = nil, requestPath: String? = nil, errorSchemas: [String: ErrorFactory]?) -> ApiError
 PetstoreClient.ApiError: static func statusFallback(_: ApiError, cause: any Error) -> ApiError
 PetstoreClient.ApiError: var errorDescription: String? { get }
 PetstoreClient.ApiError: var isRetryable: Bool { get }
@@ -245,9 +234,9 @@ PetstoreClient.ApiError: var requestPath: String? { get }
 PetstoreClient.ApiError: var underlyingError: (any Error)? { get }
 PetstoreClient.ApiHttpResponse: conforms to Swift.Sendable
 PetstoreClient.ApiHttpResponse: conforms to Swift.SendableMetatype
-PetstoreClient.ApiHttpResponse: init(statusCode: Int, body: String, headers: [String: String])
+PetstoreClient.ApiHttpResponse: init(statusCode: Int, body: String, headers: ResponseHeaders)
 PetstoreClient.ApiHttpResponse: let body: String
-PetstoreClient.ApiHttpResponse: let headers: [String: String]
+PetstoreClient.ApiHttpResponse: let headers: ResponseHeaders
 PetstoreClient.ApiHttpResponse: let statusCode: Int
 PetstoreClient.ApiKeyAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.ApiKeyAuthenticator: conforms to Swift.Copyable
@@ -311,9 +300,9 @@ PetstoreClient.ApiResponse: let message: String?
 PetstoreClient.ApiResponse: let type: String?
 PetstoreClient.ApiResult: conforms to Swift.Sendable
 PetstoreClient.ApiResult: conforms to Swift.SendableMetatype
-PetstoreClient.ApiResult: init(statusCode: Int, data: T?, rawBody: String, headers: [String: String])
+PetstoreClient.ApiResult: init(statusCode: Int, data: T?, rawBody: String, headers: ResponseHeaders)
 PetstoreClient.ApiResult: let data: T?
-PetstoreClient.ApiResult: let headers: [String: String]
+PetstoreClient.ApiResult: let headers: ResponseHeaders
 PetstoreClient.ApiResult: let rawBody: String
 PetstoreClient.ApiResult: let statusCode: Int
 PetstoreClient.ApiStreamResponse: conforms to Swift.Copyable
@@ -321,11 +310,11 @@ PetstoreClient.ApiStreamResponse: conforms to Swift.CustomDebugStringConvertible
 PetstoreClient.ApiStreamResponse: conforms to Swift.CustomStringConvertible
 PetstoreClient.ApiStreamResponse: conforms to Swift.Sendable
 PetstoreClient.ApiStreamResponse: conforms to Swift.SendableMetatype
-PetstoreClient.ApiStreamResponse: convenience init(statusCode: Int, headers: [String: String], body: AsyncThrowingStream<Data, any Error>, close: @escaping () -> Void)
+PetstoreClient.ApiStreamResponse: convenience init(statusCode: Int, headers: ResponseHeaders, body: AsyncThrowingStream<Data, any Error>, close: @escaping () -> Void)
 PetstoreClient.ApiStreamResponse: func close()
 PetstoreClient.ApiStreamResponse: func readBounded(maxBytes: Int) async -> ApiHttpResponse
 PetstoreClient.ApiStreamResponse: let body: AsyncThrowingStream<Data, any Error>
-PetstoreClient.ApiStreamResponse: let headers: [String: String]
+PetstoreClient.ApiStreamResponse: let headers: ResponseHeaders
 PetstoreClient.ApiStreamResponse: let statusCode: Int
 PetstoreClient.ApiStreamResponse: var debugDescription: String { get }
 PetstoreClient.ApiStreamResponse: var description: String { get }
@@ -414,14 +403,14 @@ PetstoreClient.BadGatewayError: conforms to Swift.Error
 PetstoreClient.BadGatewayError: conforms to Swift.Sendable
 PetstoreClient.BadGatewayError: conforms to Swift.SendableMetatype
 PetstoreClient.BadGatewayError: inherits from PetstoreClient.ServerError
-PetstoreClient.BadGatewayError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.BadGatewayError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.BadRequestError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.BadRequestError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.BadRequestError: conforms to Swift.Error
 PetstoreClient.BadRequestError: conforms to Swift.Sendable
 PetstoreClient.BadRequestError: conforms to Swift.SendableMetatype
 PetstoreClient.BadRequestError: inherits from PetstoreClient.ClientError
-PetstoreClient.BadRequestError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.BadRequestError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.BaseApi: conforms to Swift.Sendable
 PetstoreClient.BaseApi: conforms to Swift.SendableMetatype
 PetstoreClient.BaseAuthenticator: conforms to PetstoreClient.Authenticator
@@ -521,7 +510,7 @@ PetstoreClient.ByteStream: func close()
 PetstoreClient.ByteStream: func makeAsyncIterator() -> ByteStream.AsyncIterator
 PetstoreClient.ByteStream: func readAll() async throws -> Data
 PetstoreClient.ByteStream: init(response: ApiStreamResponse)
-PetstoreClient.ByteStream: let headers: [String: String]
+PetstoreClient.ByteStream: let headers: ResponseHeaders
 PetstoreClient.ByteStream: let statusCode: Int
 PetstoreClient.ByteStream: struct AsyncIterator
 PetstoreClient.ByteStream: typealias Element = Data
@@ -546,10 +535,10 @@ PetstoreClient.CallObserver: conforms to Swift.SendableMetatype
 PetstoreClient.CallObserver: func finish(_: CallOutcome) throws
 PetstoreClient.CallOutcome: conforms to Swift.Sendable
 PetstoreClient.CallOutcome: conforms to Swift.SendableMetatype
-PetstoreClient.CallOutcome: init(statusCode: Int, headers: [String: String]?, error: (any Error)?, duration: Duration = .zero)
+PetstoreClient.CallOutcome: init(statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero)
 PetstoreClient.CallOutcome: let duration: Duration
 PetstoreClient.CallOutcome: let error: (any Error)?
-PetstoreClient.CallOutcome: let headers: [String: String]?
+PetstoreClient.CallOutcome: let headers: ResponseHeaders?
 PetstoreClient.CallOutcome: let statusCode: Int
 PetstoreClient.CancellationToken: conforms to Swift.Sendable
 PetstoreClient.CancellationToken: conforms to Swift.SendableMetatype
@@ -599,7 +588,7 @@ PetstoreClient.Client: conforms to Swift.Sendable
 PetstoreClient.Client: conforms to Swift.SendableMetatype
 PetstoreClient.Client: convenience init(authenticator: any Authenticator, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
 PetstoreClient.Client: convenience init(host: String, accessToken: String, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
-PetstoreClient.Client: convenience init(host: String, petStoreBasic: (any Authenticator)? = nil, adminBasic: (any Authenticator)? = nil, archiveDigest: (any Authenticator)? = nil, petStoreBearer: (any Authenticator)? = nil, serviceToken: (any Authenticator)? = nil, apiKeyHeader: (any Authenticator)? = nil, internalApiKey: (any Authenticator)? = nil, apiKeyQuery: (any Authenticator)? = nil, sessionCookie: (any Authenticator)? = nil, apiKey: (any Authenticator)? = nil, machineAuth: (any Authenticator)? = nil, legacyAuth: (any Authenticator)? = nil, userAuth: (any Authenticator)? = nil, browserAuth: (any Authenticator)? = nil, deviceAuth: (any Authenticator)? = nil, adoptionAuth: (any Authenticator)? = nil, pkceAuth: (any Authenticator)? = nil, adoptionClientAuth: (any Authenticator)? = nil, ssoAuth: (any Authenticator)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
+PetstoreClient.Client: convenience init(host: String, petStoreBasic: (any Authenticator)? = nil, adminBasic: (any Authenticator)? = nil, archiveDigest: (any Authenticator)? = nil, petStoreBearer: (any Authenticator)? = nil, serviceToken: (any Authenticator)? = nil, apiKeyHeader: (any Authenticator)? = nil, internalApiKey: (any Authenticator)? = nil, apiKeyQuery: (any Authenticator)? = nil, sessionCookie: (any Authenticator)? = nil, apiKey: (any Authenticator)? = nil, machineAuth: (any Authenticator)? = nil, legacyAuth: (any Authenticator)? = nil, userAuth: (any Authenticator)? = nil, browserAuth: (any Authenticator)? = nil, deviceAuth: (any Authenticator)? = nil, adoptionAuth: (any Authenticator)? = nil, adoptionClientAuth: (any Authenticator)? = nil, ssoAuth: (any Authenticator)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
 PetstoreClient.Client: func close()
 PetstoreClient.Client: let adoptions: AdoptionsApi
 PetstoreClient.Client: let pet: PetApi
@@ -689,7 +678,7 @@ PetstoreClient.ConflictError: conforms to Swift.Error
 PetstoreClient.ConflictError: conforms to Swift.Sendable
 PetstoreClient.ConflictError: conforms to Swift.SendableMetatype
 PetstoreClient.ConflictError: inherits from PetstoreClient.ClientError
-PetstoreClient.ConflictError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ConflictError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.Counters: conforms to Swift.Decodable
 PetstoreClient.Counters: conforms to Swift.Encodable
 PetstoreClient.Counters: conforms to Swift.Equatable
@@ -1014,7 +1003,7 @@ PetstoreClient.ForbiddenError: conforms to Swift.Error
 PetstoreClient.ForbiddenError: conforms to Swift.Sendable
 PetstoreClient.ForbiddenError: conforms to Swift.SendableMetatype
 PetstoreClient.ForbiddenError: inherits from PetstoreClient.ClientError
-PetstoreClient.ForbiddenError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ForbiddenError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.Freeform: conforms to Swift.Decodable
 PetstoreClient.Freeform: conforms to Swift.Encodable
 PetstoreClient.Freeform: conforms to Swift.Equatable
@@ -1033,7 +1022,7 @@ PetstoreClient.GatewayTimeoutError: conforms to Swift.Error
 PetstoreClient.GatewayTimeoutError: conforms to Swift.Sendable
 PetstoreClient.GatewayTimeoutError: conforms to Swift.SendableMetatype
 PetstoreClient.GatewayTimeoutError: inherits from PetstoreClient.ServerError
-PetstoreClient.GatewayTimeoutError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.GatewayTimeoutError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.GetAdoptionOptions: conforms to Swift.Sendable
 PetstoreClient.GetAdoptionOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetAdoptionOptions: init(maxFee: Double? = nil, minFee: Double? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1132,7 +1121,7 @@ PetstoreClient.GetMemoResponseHeaders: let xArchived: Bool?
 PetstoreClient.GetMemoResponseHeaders: let xExpiresAt: Date?
 PetstoreClient.GetMemoResponseHeaders: let xLabels: [String]?
 PetstoreClient.GetMemoResponseHeaders: let xRevision: Int?
-PetstoreClient.GetMemoResponseHeaders: static func from(_: [String: String]) throws -> GetMemoResponseHeaders
+PetstoreClient.GetMemoResponseHeaders: static func from(_: ResponseHeaders) throws -> GetMemoResponseHeaders
 PetstoreClient.GetMemoServer: func getUrl() -> String
 PetstoreClient.GetMemoServerMemos: conforms to PetstoreClient.GetMemoServer
 PetstoreClient.GetMemoServerMemos: func getUrl() -> String
@@ -1203,12 +1192,10 @@ PetstoreClient.GetOrderByIdOptions: let rawQuery: String?
 PetstoreClient.GetOrderByIdOptions: let timeout: Int?
 PetstoreClient.GetOrderByTrackingIdOptions: conforms to Swift.Sendable
 PetstoreClient.GetOrderByTrackingIdOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetOrderByTrackingIdOptions: init(sessionId: UUID, since: Date, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetOrderByTrackingIdOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetOrderByTrackingIdOptions: let headers: [String: String]?
 PetstoreClient.GetOrderByTrackingIdOptions: let maxRetries: Int?
 PetstoreClient.GetOrderByTrackingIdOptions: let rawQuery: String?
-PetstoreClient.GetOrderByTrackingIdOptions: let sessionId: UUID
-PetstoreClient.GetOrderByTrackingIdOptions: let since: Date
 PetstoreClient.GetOrderByTrackingIdOptions: let timeout: Int?
 PetstoreClient.GetPetAvatarOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetAvatarOptions: conforms to Swift.SendableMetatype
@@ -1381,7 +1368,7 @@ PetstoreClient.GoneError: conforms to Swift.Error
 PetstoreClient.GoneError: conforms to Swift.Sendable
 PetstoreClient.GoneError: conforms to Swift.SendableMetatype
 PetstoreClient.GoneError: inherits from PetstoreClient.ClientError
-PetstoreClient.GoneError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.GoneError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.HeadMemoOptions: conforms to Swift.Sendable
 PetstoreClient.HeadMemoOptions: conforms to Swift.SendableMetatype
 PetstoreClient.HeadMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1392,7 +1379,7 @@ PetstoreClient.HeadMemoOptions: let timeout: Int?
 PetstoreClient.HeadMemoResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.HeadMemoResponseHeaders: conforms to Swift.SendableMetatype
 PetstoreClient.HeadMemoResponseHeaders: let xRevision: Int?
-PetstoreClient.HeadMemoResponseHeaders: static func from(_: [String: String]) throws -> HeadMemoResponseHeaders
+PetstoreClient.HeadMemoResponseHeaders: static func from(_: ResponseHeaders) throws -> HeadMemoResponseHeaders
 PetstoreClient.HttpAwareAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.HttpAwareAuthenticator: conforms to Swift.Sendable
 PetstoreClient.HttpAwareAuthenticator: conforms to Swift.SendableMetatype
@@ -1424,7 +1411,7 @@ PetstoreClient.InternalServerError: conforms to Swift.Error
 PetstoreClient.InternalServerError: conforms to Swift.Sendable
 PetstoreClient.InternalServerError: conforms to Swift.SendableMetatype
 PetstoreClient.InternalServerError: inherits from PetstoreClient.ServerError
-PetstoreClient.InternalServerError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.InternalServerError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.JsonLinesStream.AsyncIterator: conforms to _Concurrency.AsyncIteratorProtocol
 PetstoreClient.JsonLinesStream.AsyncIterator: mutating func next() async throws -> T?
 PetstoreClient.JsonLinesStream: conforms to Swift.Copyable
@@ -1439,7 +1426,7 @@ PetstoreClient.JsonLinesStream: struct AsyncIterator
 PetstoreClient.JsonLinesStream: typealias Element = T
 PetstoreClient.JsonLinesStream: var debugDescription: String { get }
 PetstoreClient.JsonLinesStream: var description: String { get }
-PetstoreClient.JsonLinesStream: var headers: [String: String] { get }
+PetstoreClient.JsonLinesStream: var headers: ResponseHeaders { get }
 PetstoreClient.JsonLinesStream: var statusCode: Int { get }
 PetstoreClient.Ledger: conforms to Swift.Decodable
 PetstoreClient.Ledger: conforms to Swift.Encodable
@@ -1523,7 +1510,7 @@ PetstoreClient.ListPetFeedOptions: let timeout: Int?
 PetstoreClient.ListPetFeedResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.ListPetFeedResponseHeaders: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetFeedResponseHeaders: let link: String?
-PetstoreClient.ListPetFeedResponseHeaders: static func from(_: [String: String]) throws -> ListPetFeedResponseHeaders
+PetstoreClient.ListPetFeedResponseHeaders: static func from(_: ResponseHeaders) throws -> ListPetFeedResponseHeaders
 PetstoreClient.ListPetMatchesOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetMatchesOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetMatchesOptions: init(cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1585,7 +1572,7 @@ PetstoreClient.LockedError: conforms to Swift.Error
 PetstoreClient.LockedError: conforms to Swift.Sendable
 PetstoreClient.LockedError: conforms to Swift.SendableMetatype
 PetstoreClient.LockedError: inherits from PetstoreClient.ClientError
-PetstoreClient.LockedError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.LockedError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.MachineAuthClientCredentialsAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
 PetstoreClient.MachineAuthClientCredentialsAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.MachineAuthClientCredentialsAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
@@ -1628,8 +1615,8 @@ PetstoreClient.MemberNotFoundError: conforms to Swift.Error
 PetstoreClient.MemberNotFoundError: conforms to Swift.Sendable
 PetstoreClient.MemberNotFoundError: conforms to Swift.SendableMetatype
 PetstoreClient.MemberNotFoundError: inherits from PetstoreClient.NotFoundError
-PetstoreClient.MemberNotFoundError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: MemberNotFound? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
-PetstoreClient.MemberNotFoundError: static func fromErrorResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
+PetstoreClient.MemberNotFoundError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: MemberNotFound? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.MemberNotFoundError: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
 PetstoreClient.MemberNotFoundError: var typedErrorBody: MemberNotFound? { get }
 PetstoreClient.Memo: conforms to Swift.Decodable
 PetstoreClient.Memo: conforms to Swift.Encodable
@@ -1661,7 +1648,7 @@ PetstoreClient.MethodNotAllowedError: conforms to Swift.Error
 PetstoreClient.MethodNotAllowedError: conforms to Swift.Sendable
 PetstoreClient.MethodNotAllowedError: conforms to Swift.SendableMetatype
 PetstoreClient.MethodNotAllowedError: inherits from PetstoreClient.ClientError
-PetstoreClient.MethodNotAllowedError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.MethodNotAllowedError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.ModelError: conforms to Swift.Decodable
 PetstoreClient.ModelError: conforms to Swift.Encodable
 PetstoreClient.ModelError: conforms to Swift.Equatable
@@ -1736,14 +1723,14 @@ PetstoreClient.NotFoundError: conforms to Swift.Error
 PetstoreClient.NotFoundError: conforms to Swift.Sendable
 PetstoreClient.NotFoundError: conforms to Swift.SendableMetatype
 PetstoreClient.NotFoundError: inherits from PetstoreClient.ClientError
-PetstoreClient.NotFoundError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.NotFoundError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.NotImplementedError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.NotImplementedError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.NotImplementedError: conforms to Swift.Error
 PetstoreClient.NotImplementedError: conforms to Swift.Sendable
 PetstoreClient.NotImplementedError: conforms to Swift.SendableMetatype
 PetstoreClient.NotImplementedError: inherits from PetstoreClient.ServerError
-PetstoreClient.NotImplementedError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.NotImplementedError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
@@ -1913,7 +1900,7 @@ PetstoreClient.OptionsMemoOptions: let timeout: Int?
 PetstoreClient.OptionsMemoResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.OptionsMemoResponseHeaders: conforms to Swift.SendableMetatype
 PetstoreClient.OptionsMemoResponseHeaders: let allow: String?
-PetstoreClient.OptionsMemoResponseHeaders: static func from(_: [String: String]) throws -> OptionsMemoResponseHeaders
+PetstoreClient.OptionsMemoResponseHeaders: static func from(_: ResponseHeaders) throws -> OptionsMemoResponseHeaders
 PetstoreClient.Order: conforms to Swift.Decodable
 PetstoreClient.Order: conforms to Swift.Encodable
 PetstoreClient.Order: conforms to Swift.Equatable
@@ -2036,21 +2023,21 @@ PetstoreClient.PatchMemoResponseHeaders: let xArchived: Bool?
 PetstoreClient.PatchMemoResponseHeaders: let xExpiresAt: Date?
 PetstoreClient.PatchMemoResponseHeaders: let xLabels: [String]?
 PetstoreClient.PatchMemoResponseHeaders: let xRevision: Int?
-PetstoreClient.PatchMemoResponseHeaders: static func from(_: [String: String]) throws -> PatchMemoResponseHeaders
+PetstoreClient.PatchMemoResponseHeaders: static func from(_: ResponseHeaders) throws -> PatchMemoResponseHeaders
 PetstoreClient.PayloadTooLargeError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.PayloadTooLargeError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.PayloadTooLargeError: conforms to Swift.Error
 PetstoreClient.PayloadTooLargeError: conforms to Swift.Sendable
 PetstoreClient.PayloadTooLargeError: conforms to Swift.SendableMetatype
 PetstoreClient.PayloadTooLargeError: inherits from PetstoreClient.ClientError
-PetstoreClient.PayloadTooLargeError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.PayloadTooLargeError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.PaymentRequiredError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.PaymentRequiredError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.PaymentRequiredError: conforms to Swift.Error
 PetstoreClient.PaymentRequiredError: conforms to Swift.Sendable
 PetstoreClient.PaymentRequiredError: conforms to Swift.SendableMetatype
 PetstoreClient.PaymentRequiredError: inherits from PetstoreClient.ClientError
-PetstoreClient.PaymentRequiredError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.PaymentRequiredError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.Pet: conforms to Swift.Decodable
 PetstoreClient.Pet: conforms to Swift.Encodable
 PetstoreClient.Pet: conforms to Swift.Equatable
@@ -2162,8 +2149,6 @@ PetstoreClient.PetApi: func listPetPageNumbersWithHTTPInfo(options: ListPetPageN
 PetstoreClient.PetApi: func listPetsAfter(options: ListPetsAfterOptions? = nil) async throws -> PetAfterPage
 PetstoreClient.PetApi: func listPetsAfterPages(options: ListPetsAfterOptions? = nil) -> Paginator<Pet, String>
 PetstoreClient.PetApi: func listPetsAfterWithHTTPInfo(options: ListPetsAfterOptions? = nil) async throws -> ApiResult<PetAfterPage>
-PetstoreClient.PetApi: func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil, requestContentType: String? = nil) async throws
-PetstoreClient.PetApi: func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil, requestContentType: String? = nil) async throws -> ApiResult<Void>
 PetstoreClient.PetApi: func setPetAvatar(petId: Int64, body: BodySource, options: SetPetAvatarOptions? = nil, requestContentType: String? = nil) async throws
 PetstoreClient.PetApi: func setPetAvatarThumbnail(petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest, options: SetPetAvatarThumbnailOptions? = nil) async throws
 PetstoreClient.PetApi: func setPetAvatarThumbnailWithHTTPInfo(petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest, options: SetPetAvatarThumbnailOptions? = nil) async throws -> ApiResult<Void>
@@ -2312,10 +2297,6 @@ PetstoreClient.PetApiProtocol: func listPetsAfterPages() -> Paginator<Pet, Strin
 PetstoreClient.PetApiProtocol: func listPetsAfterPages(options: ListPetsAfterOptions?) -> Paginator<Pet, String>
 PetstoreClient.PetApiProtocol: func listPetsAfterWithHTTPInfo() async throws -> ApiResult<PetAfterPage>
 PetstoreClient.PetApiProtocol: func listPetsAfterWithHTTPInfo(options: ListPetsAfterOptions?) async throws -> ApiResult<PetAfterPage>
-PetstoreClient.PetApiProtocol: func postNote(postNoteRequest: PostNoteRequest) async throws
-PetstoreClient.PetApiProtocol: func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?) async throws
-PetstoreClient.PetApiProtocol: func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest) async throws -> ApiResult<Void>
-PetstoreClient.PetApiProtocol: func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?) async throws -> ApiResult<Void>
 PetstoreClient.PetApiProtocol: func setPetAvatar(petId: Int64, body: BodySource) async throws
 PetstoreClient.PetApiProtocol: func setPetAvatar(petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?) async throws
 PetstoreClient.PetApiProtocol: func setPetAvatarThumbnail(petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest) async throws
@@ -2616,16 +2597,6 @@ PetstoreClient.PhotoMetadataLocation: init(from: any Decoder) throws
 PetstoreClient.PhotoMetadataLocation: init(lat: Double? = nil, lng: Double? = nil)
 PetstoreClient.PhotoMetadataLocation: let lat: Double?
 PetstoreClient.PhotoMetadataLocation: let lng: Double?
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.Authenticator
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to Swift.CustomDebugStringConvertible
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to Swift.CustomReflectable
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to Swift.CustomStringConvertible
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to Swift.Sendable
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to Swift.SendableMetatype
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: convenience init(host: String, clientId: String? = nil, clientSecret: String? = nil, redirectUri: String? = nil) throws
-PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: inherits from PetstoreClient.OAuth2AuthorizationCodeAuthenticator
 PetstoreClient.PlaceOrderOptions: conforms to Swift.Sendable
 PetstoreClient.PlaceOrderOptions: conforms to Swift.SendableMetatype
 PetstoreClient.PlaceOrderOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -2633,35 +2604,6 @@ PetstoreClient.PlaceOrderOptions: let headers: [String: String]?
 PetstoreClient.PlaceOrderOptions: let maxRetries: Int?
 PetstoreClient.PlaceOrderOptions: let rawQuery: String?
 PetstoreClient.PlaceOrderOptions: let timeout: Int?
-PetstoreClient.PostNoteOptions: conforms to Swift.Sendable
-PetstoreClient.PostNoteOptions: conforms to Swift.SendableMetatype
-PetstoreClient.PostNoteOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
-PetstoreClient.PostNoteOptions: let headers: [String: String]?
-PetstoreClient.PostNoteOptions: let maxRetries: Int?
-PetstoreClient.PostNoteOptions: let rawQuery: String?
-PetstoreClient.PostNoteOptions: let timeout: Int?
-PetstoreClient.PostNoteRequest: conforms to Swift.Decodable
-PetstoreClient.PostNoteRequest: conforms to Swift.Encodable
-PetstoreClient.PostNoteRequest: conforms to Swift.Equatable
-PetstoreClient.PostNoteRequest: conforms to Swift.Hashable
-PetstoreClient.PostNoteRequest: conforms to Swift.Sendable
-PetstoreClient.PostNoteRequest: conforms to Swift.SendableMetatype
-PetstoreClient.PostNoteRequest: func copy(text: String? = nil) -> PostNoteRequest
-PetstoreClient.PostNoteRequest: func encode(to: any Encoder) throws
-PetstoreClient.PostNoteRequest: init(from: any Decoder) throws
-PetstoreClient.PostNoteRequest: init(text: String)
-PetstoreClient.PostNoteRequest: let text: String
-PetstoreClient.PriceBounds: conforms to Swift.Decodable
-PetstoreClient.PriceBounds: conforms to Swift.Encodable
-PetstoreClient.PriceBounds: conforms to Swift.Equatable
-PetstoreClient.PriceBounds: conforms to Swift.Hashable
-PetstoreClient.PriceBounds: conforms to Swift.Sendable
-PetstoreClient.PriceBounds: conforms to Swift.SendableMetatype
-PetstoreClient.PriceBounds: func copy(amount: ExactDecimal? = nil) -> PriceBounds
-PetstoreClient.PriceBounds: func encode(to: any Encoder) throws
-PetstoreClient.PriceBounds: init(amount: ExactDecimal)
-PetstoreClient.PriceBounds: init(from: any Decoder) throws
-PetstoreClient.PriceBounds: let amount: ExactDecimal
 PetstoreClient.Priority: case number1
 PetstoreClient.Priority: case number2
 PetstoreClient.Priority: case number3
@@ -2737,8 +2679,8 @@ PetstoreClient.ProjectNotFoundError: conforms to Swift.Error
 PetstoreClient.ProjectNotFoundError: conforms to Swift.Sendable
 PetstoreClient.ProjectNotFoundError: conforms to Swift.SendableMetatype
 PetstoreClient.ProjectNotFoundError: inherits from PetstoreClient.NotFoundError
-PetstoreClient.ProjectNotFoundError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: ProjectNotFound? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
-PetstoreClient.ProjectNotFoundError: static func fromErrorResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
+PetstoreClient.ProjectNotFoundError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: ProjectNotFound? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ProjectNotFoundError: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
 PetstoreClient.ProjectNotFoundError: var typedErrorBody: ProjectNotFound? { get }
 PetstoreClient.Rank: case high
 PetstoreClient.Rank: case low
@@ -2859,8 +2801,8 @@ PetstoreClient.RejectedRequestError: conforms to Swift.Error
 PetstoreClient.RejectedRequestError: conforms to Swift.Sendable
 PetstoreClient.RejectedRequestError: conforms to Swift.SendableMetatype
 PetstoreClient.RejectedRequestError: inherits from PetstoreClient.ClientError
-PetstoreClient.RejectedRequestError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: RejectedRequest? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
-PetstoreClient.RejectedRequestError: static func fromErrorResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
+PetstoreClient.RejectedRequestError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: RejectedRequest? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.RejectedRequestError: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
 PetstoreClient.RejectedRequestError: var typedErrorBody: RejectedRequest? { get }
 PetstoreClient.RequestTimeoutError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.RequestTimeoutError: conforms to PetstoreClient.OpenAPIError
@@ -2868,7 +2810,7 @@ PetstoreClient.RequestTimeoutError: conforms to Swift.Error
 PetstoreClient.RequestTimeoutError: conforms to Swift.Sendable
 PetstoreClient.RequestTimeoutError: conforms to Swift.SendableMetatype
 PetstoreClient.RequestTimeoutError: inherits from PetstoreClient.ClientError
-PetstoreClient.RequestTimeoutError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.RequestTimeoutError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.RequiredNullable: conforms to Swift.Decodable
 PetstoreClient.RequiredNullable: conforms to Swift.Encodable
 PetstoreClient.RequiredNullable: conforms to Swift.Equatable
@@ -2932,25 +2874,25 @@ PetstoreClient.ReserveStockResponse: var asReservation: Reservation? { get }
 PetstoreClient.ReserveStockResponse: var asReservationReceipt: ReservationReceipt? { get }
 PetstoreClient.ReserveStockResponse: var isReservation: Bool { get }
 PetstoreClient.ReserveStockResponse: var isReservationReceipt: Bool { get }
-PetstoreClient.ReservedWordRequired: conforms to Swift.Decodable
-PetstoreClient.ReservedWordRequired: conforms to Swift.Encodable
-PetstoreClient.ReservedWordRequired: conforms to Swift.Equatable
-PetstoreClient.ReservedWordRequired: conforms to Swift.Hashable
-PetstoreClient.ReservedWordRequired: conforms to Swift.Sendable
-PetstoreClient.ReservedWordRequired: conforms to Swift.SendableMetatype
-PetstoreClient.ReservedWordRequired: func copy(type: String? = nil, event: String? = nil) -> ReservedWordRequired
-PetstoreClient.ReservedWordRequired: func encode(to: any Encoder) throws
-PetstoreClient.ReservedWordRequired: init(from: any Decoder) throws
-PetstoreClient.ReservedWordRequired: init(type: String, event: String)
-PetstoreClient.ReservedWordRequired: let event: String
-PetstoreClient.ReservedWordRequired: let type: String
+PetstoreClient.ResponseHeaders: conforms to Swift.Equatable
+PetstoreClient.ResponseHeaders: conforms to Swift.ExpressibleByDictionaryLiteral
+PetstoreClient.ResponseHeaders: conforms to Swift.Sendable
+PetstoreClient.ResponseHeaders: conforms to Swift.SendableMetatype
+PetstoreClient.ResponseHeaders: func removing(_: [String]) -> ResponseHeaders
+PetstoreClient.ResponseHeaders: func value(forName: String) -> String?
+PetstoreClient.ResponseHeaders: func values(forName: String) -> [String]
+PetstoreClient.ResponseHeaders: init(dictionaryLiteral: (String, String)...)
+PetstoreClient.ResponseHeaders: init(lines: [String: [String]])
+PetstoreClient.ResponseHeaders: var cookies: [HTTPCookie] { get }
+PetstoreClient.ResponseHeaders: var isEmpty: Bool { get }
+PetstoreClient.ResponseHeaders: var names: [String] { get }
 PetstoreClient.ResponseTooLargeError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.ResponseTooLargeError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.ResponseTooLargeError: conforms to Swift.Error
 PetstoreClient.ResponseTooLargeError: conforms to Swift.Sendable
 PetstoreClient.ResponseTooLargeError: conforms to Swift.SendableMetatype
 PetstoreClient.ResponseTooLargeError: inherits from PetstoreClient.ApiError
-PetstoreClient.ResponseTooLargeError: init(statusCode: Int, limit: Int, responseHeaders: [String: String]? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ResponseTooLargeError: init(statusCode: Int, limit: Int, responseHeaders: ResponseHeaders? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.ResponseTooLargeError: let limit: Int
 PetstoreClient.ResponseTooLargeError: override var isRetryable: Bool { get }
 PetstoreClient.Roster: conforms to Swift.Decodable
@@ -3014,13 +2956,13 @@ PetstoreClient.SerializationError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.SerializationError: conforms to Swift.Error
 PetstoreClient.SerializationError: conforms to Swift.Sendable
 PetstoreClient.SerializationError: conforms to Swift.SendableMetatype
-PetstoreClient.SerializationError: init(message: String, cause: (any Error)? = nil, statusCode: Int? = nil, responseHeaders: [String: String]? = nil, responseBody: String? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.SerializationError: init(message: String, cause: (any Error)? = nil, statusCode: Int? = nil, responseHeaders: ResponseHeaders? = nil, responseBody: String? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.SerializationError: let cause: (any Error)?
 PetstoreClient.SerializationError: let message: String
 PetstoreClient.SerializationError: let requestMethod: String?
 PetstoreClient.SerializationError: let requestPath: String?
 PetstoreClient.SerializationError: let responseBody: String?
-PetstoreClient.SerializationError: let responseHeaders: [String: String]?
+PetstoreClient.SerializationError: let responseHeaders: ResponseHeaders?
 PetstoreClient.SerializationError: let statusCode: Int?
 PetstoreClient.SerializationError: var errorDescription: String? { get }
 PetstoreClient.ServerConfiguration: conforms to Swift.Sendable
@@ -3078,7 +3020,7 @@ PetstoreClient.ServiceUnavailableError: conforms to Swift.Error
 PetstoreClient.ServiceUnavailableError: conforms to Swift.Sendable
 PetstoreClient.ServiceUnavailableError: conforms to Swift.SendableMetatype
 PetstoreClient.ServiceUnavailableError: inherits from PetstoreClient.ServerError
-PetstoreClient.ServiceUnavailableError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ServiceUnavailableError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.SessionCookieAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.SessionCookieAuthenticator: conforms to Swift.CustomDebugStringConvertible
 PetstoreClient.SessionCookieAuthenticator: conforms to Swift.CustomReflectable
@@ -3225,7 +3167,7 @@ PetstoreClient.SseStream: struct AsyncIterator
 PetstoreClient.SseStream: typealias Element = ServerSentEvent<T>
 PetstoreClient.SseStream: var debugDescription: String { get }
 PetstoreClient.SseStream: var description: String { get }
-PetstoreClient.SseStream: var headers: [String: String] { get }
+PetstoreClient.SseStream: var headers: ResponseHeaders { get }
 PetstoreClient.SseStream: var lastEventId: String { get }
 PetstoreClient.SseStream: var statusCode: Int { get }
 PetstoreClient.SsoAuthAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
@@ -3270,8 +3212,8 @@ PetstoreClient.StateConflictError: conforms to Swift.Error
 PetstoreClient.StateConflictError: conforms to Swift.Sendable
 PetstoreClient.StateConflictError: conforms to Swift.SendableMetatype
 PetstoreClient.StateConflictError: inherits from PetstoreClient.ClientError
-PetstoreClient.StateConflictError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: StateConflict? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
-PetstoreClient.StateConflictError: static func fromErrorResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
+PetstoreClient.StateConflictError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: StateConflict? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.StateConflictError: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
 PetstoreClient.StateConflictError: var typedErrorBody: StateConflict? { get }
 PetstoreClient.StockItem: conforms to Swift.Decodable
 PetstoreClient.StockItem: conforms to Swift.Encodable
@@ -3317,8 +3259,8 @@ PetstoreClient.StoreApi: func getNativeValues(options: GetNativeValuesOptions? =
 PetstoreClient.StoreApi: func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions? = nil) async throws -> ApiResult<NativeValues>
 PetstoreClient.StoreApi: func getOrderById(orderId: Int64, options: GetOrderByIdOptions? = nil) async throws -> Order
 PetstoreClient.StoreApi: func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions? = nil) async throws -> ApiResult<Order>
-PetstoreClient.StoreApi: func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions) async throws -> Order
-PetstoreClient.StoreApi: func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions) async throws -> ApiResult<Order>
+PetstoreClient.StoreApi: func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions? = nil) async throws -> Order
+PetstoreClient.StoreApi: func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions? = nil) async throws -> ApiResult<Order>
 PetstoreClient.StoreApi: func getStockItem(options: GetStockItemOptions? = nil) async throws -> StockItem
 PetstoreClient.StoreApi: func getStockItemWithHTTPInfo(options: GetStockItemOptions? = nil) async throws -> ApiResult<StockItem>
 PetstoreClient.StoreApi: func getSwatch(options: GetSwatchOptions? = nil) async throws -> Swatch
@@ -3409,8 +3351,10 @@ PetstoreClient.StoreApiProtocol: func getOrderById(orderId: Int64) async throws 
 PetstoreClient.StoreApiProtocol: func getOrderById(orderId: Int64, options: GetOrderByIdOptions?) async throws -> Order
 PetstoreClient.StoreApiProtocol: func getOrderByIdWithHTTPInfo(orderId: Int64) async throws -> ApiResult<Order>
 PetstoreClient.StoreApiProtocol: func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions?) async throws -> ApiResult<Order>
-PetstoreClient.StoreApiProtocol: func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions) async throws -> Order
-PetstoreClient.StoreApiProtocol: func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions) async throws -> ApiResult<Order>
+PetstoreClient.StoreApiProtocol: func getOrderByTrackingId(trackingId: UUID) async throws -> Order
+PetstoreClient.StoreApiProtocol: func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions?) async throws -> Order
+PetstoreClient.StoreApiProtocol: func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID) async throws -> ApiResult<Order>
+PetstoreClient.StoreApiProtocol: func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions?) async throws -> ApiResult<Order>
 PetstoreClient.StoreApiProtocol: func getStockItem() async throws -> StockItem
 PetstoreClient.StoreApiProtocol: func getStockItem(options: GetStockItemOptions?) async throws -> StockItem
 PetstoreClient.StoreApiProtocol: func getStockItemWithHTTPInfo() async throws -> ApiResult<StockItem>
@@ -3610,7 +3554,7 @@ PetstoreClient.TooManyRequestsError: conforms to Swift.Error
 PetstoreClient.TooManyRequestsError: conforms to Swift.Sendable
 PetstoreClient.TooManyRequestsError: conforms to Swift.SendableMetatype
 PetstoreClient.TooManyRequestsError: inherits from PetstoreClient.ClientError
-PetstoreClient.TooManyRequestsError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.TooManyRequestsError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.TraceContextUtil: static func injectTraceContext(headers: inout [String: String])
 PetstoreClient.TraceContextUtil: static var propagator: ((inout [String: String]) -> Void)?
 PetstoreClient.TraceMemoOptions: conforms to Swift.Sendable
@@ -3717,7 +3661,7 @@ PetstoreClient.UnauthorizedError: conforms to Swift.Error
 PetstoreClient.UnauthorizedError: conforms to Swift.Sendable
 PetstoreClient.UnauthorizedError: conforms to Swift.SendableMetatype
 PetstoreClient.UnauthorizedError: inherits from PetstoreClient.ClientError
-PetstoreClient.UnauthorizedError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.UnauthorizedError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.UnexpectedFailure: conforms to Swift.Decodable
 PetstoreClient.UnexpectedFailure: conforms to Swift.Encodable
 PetstoreClient.UnexpectedFailure: conforms to Swift.Equatable
@@ -3736,8 +3680,8 @@ PetstoreClient.UnexpectedFailureError: conforms to Swift.Error
 PetstoreClient.UnexpectedFailureError: conforms to Swift.Sendable
 PetstoreClient.UnexpectedFailureError: conforms to Swift.SendableMetatype
 PetstoreClient.UnexpectedFailureError: inherits from PetstoreClient.ApiError
-PetstoreClient.UnexpectedFailureError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: UnexpectedFailure? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
-PetstoreClient.UnexpectedFailureError: static func fromErrorResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
+PetstoreClient.UnexpectedFailureError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: UnexpectedFailure? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.UnexpectedFailureError: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
 PetstoreClient.UnexpectedFailureError: var typedErrorBody: UnexpectedFailure? { get }
 PetstoreClient.UnprocessableEntityError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.UnprocessableEntityError: conforms to PetstoreClient.OpenAPIError
@@ -3745,14 +3689,14 @@ PetstoreClient.UnprocessableEntityError: conforms to Swift.Error
 PetstoreClient.UnprocessableEntityError: conforms to Swift.Sendable
 PetstoreClient.UnprocessableEntityError: conforms to Swift.SendableMetatype
 PetstoreClient.UnprocessableEntityError: inherits from PetstoreClient.ClientError
-PetstoreClient.UnprocessableEntityError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.UnprocessableEntityError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.UnsupportedMediaTypeError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.UnsupportedMediaTypeError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.UnsupportedMediaTypeError: conforms to Swift.Error
 PetstoreClient.UnsupportedMediaTypeError: conforms to Swift.Sendable
 PetstoreClient.UnsupportedMediaTypeError: conforms to Swift.SendableMetatype
 PetstoreClient.UnsupportedMediaTypeError: inherits from PetstoreClient.ClientError
-PetstoreClient.UnsupportedMediaTypeError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.UnsupportedMediaTypeError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.UpdatePetOptions: conforms to Swift.Sendable
 PetstoreClient.UpdatePetOptions: conforms to Swift.SendableMetatype
 PetstoreClient.UpdatePetOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -3814,8 +3758,8 @@ PetstoreClient.UpstreamFailureError: conforms to Swift.Error
 PetstoreClient.UpstreamFailureError: conforms to Swift.Sendable
 PetstoreClient.UpstreamFailureError: conforms to Swift.SendableMetatype
 PetstoreClient.UpstreamFailureError: inherits from PetstoreClient.ServerError
-PetstoreClient.UpstreamFailureError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: UpstreamFailure? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
-PetstoreClient.UpstreamFailureError: static func fromErrorResponse(statusCode: Int, headers: [String: String]?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
+PetstoreClient.UpstreamFailureError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: UpstreamFailure? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.UpstreamFailureError: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
 PetstoreClient.UpstreamFailureError: var typedErrorBody: UpstreamFailure? { get }
 PetstoreClient.UserAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
 PetstoreClient.UserAuthAuthorizationCodeAuthenticator: conforms to PetstoreClient.Authenticator
@@ -3977,7 +3921,6 @@ PetstoreClient: final class OAuth2TokenManager
 PetstoreClient: final class PetApi
 PetstoreClient: final class PetStoreBasicAuthenticator
 PetstoreClient: final class PetStoreBearerAuthenticator
-PetstoreClient: final class PkceAuthAuthorizationCodeAuthenticator
 PetstoreClient: final class ProblemsApi
 PetstoreClient: final class ServiceTokenAuthenticator
 PetstoreClient: final class SessionCookieAuthenticator
@@ -4012,7 +3955,6 @@ PetstoreClient: struct AddPetOptions
 PetstoreClient: struct AddPetPhotosOptions
 PetstoreClient: struct AddPetTreatmentOptions
 PetstoreClient: struct Adoption
-PetstoreClient: struct AdoptionOutcome
 PetstoreClient: struct AdoptionResult
 PetstoreClient: struct Allowance
 PetstoreClient: struct AllowanceTier
@@ -4147,9 +4089,6 @@ PetstoreClient: struct Photo
 PetstoreClient: struct PhotoMetadata
 PetstoreClient: struct PhotoMetadataLocation
 PetstoreClient: struct PlaceOrderOptions
-PetstoreClient: struct PostNoteOptions
-PetstoreClient: struct PostNoteRequest
-PetstoreClient: struct PriceBounds
 PetstoreClient: struct ProjectNotFound
 PetstoreClient: struct Reading
 PetstoreClient: struct ReadingInlineLevel
@@ -4162,7 +4101,7 @@ PetstoreClient: struct Reservation
 PetstoreClient: struct ReservationReceipt
 PetstoreClient: struct ReserveStockOptions
 PetstoreClient: struct ReserveStockResponse
-PetstoreClient: struct ReservedWordRequired
+PetstoreClient: struct ResponseHeaders
 PetstoreClient: struct Roster
 PetstoreClient: struct SearchStoreOptions
 PetstoreClient: struct Sensors
@@ -4204,6 +4143,6 @@ PetstoreClient: struct Vehicle
 PetstoreClient: struct WatchNoticesOptions
 PetstoreClient: struct WatchOrdersOptions
 PetstoreClient: struct WetFood
-PetstoreClient: typealias ErrorFactory = (Int, [String: String]?, String, String?, String?) -> ApiError
+PetstoreClient: typealias ErrorFactory = (Int, ResponseHeaders?, String, String?, String?) -> ApiError
 PetstoreClient: typealias GeoPoint = (Double, Double, String)
 PetstoreClient: typealias LetterRoute = (String, Int)

@@ -546,7 +546,7 @@ public final class DefaultApiClient implements ApiClient {
       PreparedCall call, HttpResponse<InputStream> response, @Nullable Integer idleMillis)
       throws IOException {
     final int status = response.statusCode();
-    Map<String, String> responseHeaders = copyResponseHeaders(response.headers());
+    ApiHttpResponse.ResponseHeaders responseHeaders = copyResponseHeaders(response.headers());
     String encoding =
         response
             .headers()
@@ -558,7 +558,7 @@ public final class DefaultApiClient implements ApiClient {
         !"HEAD".equalsIgnoreCase(call.method) && status != 204 && status != 304 && status >= 200;
     long declaredLength = -1L;
     if (hasBody) {
-      String declared = responseHeaders.get("content-length");
+      String declared = responseHeaders.firstValue("content-length").orElse(null);
       if (declared != null
           && declared.trim().chars().allMatch(c -> c >= '0' && c <= '9')
           && !declared.trim().isEmpty()
@@ -582,8 +582,7 @@ public final class DefaultApiClient implements ApiClient {
       }
       /* D92: the headers describe the body the caller receives, so the wire
        * encoding and length of an encoded body go. */
-      responseHeaders.remove("content-encoding");
-      responseHeaders.remove("content-length");
+      responseHeaders = responseHeaders.without("content-encoding").without("content-length");
     }
     StreamBody body =
         new StreamBody(
@@ -796,7 +795,7 @@ public final class DefaultApiClient implements ApiClient {
     private final String method;
     private final String url;
     private final int status;
-    private final Map<String, String> headers;
+    private final ApiHttpResponse.ResponseHeaders headers;
     private final InputStream raw;
     private final WireGuard wire;
     private final InputStream chain;
@@ -816,7 +815,7 @@ public final class DefaultApiClient implements ApiClient {
         String method,
         String url,
         int status,
-        Map<String, String> headers,
+        ApiHttpResponse.ResponseHeaders headers,
         InputStream raw,
         long declaredLength,
         @Nullable String encoding,
@@ -1101,27 +1100,10 @@ public final class DefaultApiClient implements ApiClient {
       HttpResponse<byte[]> response =
           sendHeaderPhase(call, bufferedBodyHandler(method, maxResponseBytes), ignored -> {});
 
-      /* Gap BE+BF: response header keys are normalised to lowercase so
-      callers can look them up consistently regardless of the casing
-      the server used (HTTP header names are case-insensitive per
-      RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
-      wire). Repeated header lines (for example multiple Link or
-      Set-Cookie headers) are joined with ", " to preserve order
-      per RFC 7230 section 3.2.2. The joined form is not directly
-      parseable for Set-Cookie; callers needing structured cookie
-      access should configure java.net.CookieManager on the
-      underlying HttpClient or read the raw HttpHeaders themselves. */
-      Map<String, String> responseHeaders = new HashMap<>();
-      response
-          .headers()
-          .map()
-          .forEach(
-              (name, values) -> {
-                if (!values.isEmpty()) {
-                  responseHeaders.put(
-                      name.toLowerCase(java.util.Locale.ROOT), String.join(", ", values));
-                }
-              });
+      /* Header names are lower-cased and every repeated line is kept as its own value,
+      in order: firstValue() returns the first and allValues() every one. Nothing is
+      joined (HTTP sends one cookie per line, and Expires holds a comma). */
+      ApiHttpResponse.ResponseHeaders responseHeaders = copyResponseHeaders(response.headers());
 
       String contentEncoding = response.headers().firstValue("content-encoding").orElse("identity");
       String contentType = response.headers().firstValue("content-type").orElse("");
@@ -1153,8 +1135,7 @@ public final class DefaultApiClient implements ApiClient {
       if (!"identity".equalsIgnoreCase(contentEncoding.trim())) {
         /* D92: the returned headers describe the body the caller
          * receives, so the encoding and length of the wire body go. */
-        responseHeaders.remove("content-encoding");
-        responseHeaders.remove("content-length");
+        responseHeaders = responseHeaders.without("content-encoding").without("content-length");
       }
       Charset responseCharset = parseCharset(contentType);
       String responseBody =
@@ -1218,14 +1199,13 @@ public final class DefaultApiClient implements ApiClient {
 
     final long limit;
     final int statusCode;
-    /* A serializable copy, so the exception keeps its headers if it is ever serialized. */
-    final java.util.LinkedHashMap<String, String> headers;
+    final transient ApiHttpResponse.ResponseHeaders headers;
 
-    BodyTooLarge(long limit, int statusCode, Map<String, String> headers) {
+    BodyTooLarge(long limit, int statusCode, ApiHttpResponse.ResponseHeaders headers) {
       super("Response body exceeds the limit of " + limit + " bytes");
       this.limit = limit;
       this.statusCode = statusCode;
-      this.headers = new java.util.LinkedHashMap<>(headers);
+      this.headers = headers;
     }
   }
 
@@ -1250,7 +1230,7 @@ public final class DefaultApiClient implements ApiClient {
   private static final class CappedBodySubscriber implements HttpResponse.BodySubscriber<byte[]> {
     private final long limit;
     private final int statusCode;
-    private final Map<String, String> headers;
+    private final ApiHttpResponse.ResponseHeaders headers;
     private final boolean head;
     private final java.util.concurrent.CompletableFuture<byte[]> body =
         new java.util.concurrent.CompletableFuture<>();
@@ -1258,7 +1238,8 @@ public final class DefaultApiClient implements ApiClient {
     @Nullable private java.util.concurrent.Flow.Subscription subscription;
     private long received;
 
-    CappedBodySubscriber(long limit, int statusCode, Map<String, String> headers, boolean head) {
+    CappedBodySubscriber(
+        long limit, int statusCode, ApiHttpResponse.ResponseHeaders headers, boolean head) {
       this.limit = limit;
       this.statusCode = statusCode;
       this.headers = headers;
@@ -1316,7 +1297,7 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     private long declaredLength() {
-      String declared = headers.get("content-length");
+      String declared = headers.firstValue("content-length").orElse(null);
       if (declared == null) {
         return -1L;
       }
@@ -1595,7 +1576,7 @@ public final class DefaultApiClient implements ApiClient {
          * a local-file or scripting URL. */
         String redirectScheme = redirectUri.getScheme();
         if (!"http".equalsIgnoreCase(redirectScheme) && !"https".equalsIgnoreCase(redirectScheme)) {
-          Map<String, String> failedHeaders = copyResponseHeaders(response.headers());
+          ApiHttpResponse.ResponseHeaders failedHeaders = copyResponseHeaders(response.headers());
           discard.accept(response);
           throw new ApiException(
               response.statusCode(),
@@ -1619,7 +1600,7 @@ public final class DefaultApiClient implements ApiClient {
             redirectUri,
             response.statusCode(),
             currentBody != NO_BODY && currentBody.contentLength() != 0)) {
-          Map<String, String> failedHeaders = copyResponseHeaders(response.headers());
+          ApiHttpResponse.ResponseHeaders failedHeaders = copyResponseHeaders(response.headers());
           discard.accept(response);
           throw new ApiException(
               response.statusCode(),
@@ -1654,7 +1635,7 @@ public final class DefaultApiClient implements ApiClient {
         if (call.singleUseBody && !rewriteToGet) {
           /* The one stream was read to its end by the first request, so there is
            * nothing to send again, and it is never buffered to make that possible. */
-          Map<String, String> failedHeaders = copyResponseHeaders(response.headers());
+          ApiHttpResponse.ResponseHeaders failedHeaders = copyResponseHeaders(response.headers());
           discard.accept(response);
           throw new ApiException(
               statusCode, "Refusing to replay a streamed request body", failedHeaders, null);
@@ -1713,7 +1694,7 @@ public final class DefaultApiClient implements ApiClient {
       if (redirectsRemaining <= 0
           && isRedirect(response.statusCode())
           && hasUsableLocation(response, originalUri)) {
-        Map<String, String> failedHeaders = copyResponseHeaders(response.headers());
+        ApiHttpResponse.ResponseHeaders failedHeaders = copyResponseHeaders(response.headers());
         discard.accept(response);
         throw new ApiException(
             response.statusCode(),
@@ -2270,18 +2251,12 @@ public final class DefaultApiClient implements ApiClient {
         || mediaType.endsWith("+xml");
   }
 
-  /** Copies the response headers into a lower-cased map with comma-joined values. */
-  private static Map<String, String> copyResponseHeaders(java.net.http.HttpHeaders headers) {
-    Map<String, String> copy = new HashMap<>();
-    headers
-        .map()
-        .forEach(
-            (name, values) -> {
-              if (!values.isEmpty()) {
-                copy.put(name.toLowerCase(java.util.Locale.ROOT), String.join(", ", values));
-              }
-            });
-    return copy;
+  /**
+   * Copies the transport headers: every repeated line kept, in order, under its lower-cased name.
+   */
+  private static ApiHttpResponse.ResponseHeaders copyResponseHeaders(
+      java.net.http.HttpHeaders headers) {
+    return ApiHttpResponse.ResponseHeaders.of(headers.map());
   }
 
   /**
@@ -2322,7 +2297,7 @@ public final class DefaultApiClient implements ApiClient {
         throw new IOException(e.getMessage(), e);
       }
       if (decoded.length > limit) {
-        throw new BodyTooLarge(limit, 0, Map.of());
+        throw new BodyTooLarge(limit, 0, ApiHttpResponse.ResponseHeaders.empty());
       }
       return decoded;
     }
@@ -2365,7 +2340,7 @@ public final class DefaultApiClient implements ApiClient {
     while ((read = in.read(chunk)) >= 0) {
       total += read;
       if (total > limit) {
-        throw new BodyTooLarge(limit, 0, Map.of());
+        throw new BodyTooLarge(limit, 0, ApiHttpResponse.ResponseHeaders.empty());
       }
       out.write(chunk, 0, read);
     }

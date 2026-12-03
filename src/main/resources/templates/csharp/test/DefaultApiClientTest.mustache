@@ -109,9 +109,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "repeated response headers are joined in order")]
+    [Fact(DisplayName = "repeated response headers are kept as separate values in order")]
     [Trait("bhv", "transport022")]
-    public async Task RepeatedResponseHeadersAreJoinedInOrder()
+    public async Task RepeatedResponseHeadersAreKeptAsSeparateValuesInOrder()
     {
         var client = new DefaultApiClient();
 
@@ -123,17 +123,39 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
-        Assert.True(response.Headers.ContainsKey("x-custom-header"));
-        string link = response.Headers["link"];
-        Assert.True(
-            link.IndexOf("next", StringComparison.Ordinal) is var next and >= 0
-                && link.IndexOf("prev", StringComparison.Ordinal) > next,
-            "both Link entries in order, got " + link);
-        string cookie = response.Headers["set-cookie"];
-        Assert.True(
-            cookie.IndexOf("a=1", StringComparison.Ordinal) is var a and >= 0
-                && cookie.IndexOf("b=2", StringComparison.Ordinal) > a,
-            "both Set-Cookie entries in order, got " + cookie);
+        Assert.NotNull((response.Headers.GetValues("x-custom-header") is [var first12, ..] ? first12 : null));
+        IReadOnlyList<string> links = response.Headers.GetValues("link");
+        Assert.Equal(2, links.Count);
+        Assert.Contains("next", links[0], StringComparison.Ordinal);
+        Assert.Contains("prev", links[1], StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "each Set-Cookie response line stays its own value, in order, and get returns the first")]
+    [Trait("bhv", "transport097")]
+    public async Task SetCookieLinesStayUnjoinedInOrder()
+    {
+        var client = new DefaultApiClient();
+
+        var response = await client.SendRequestAsync(
+            "GET",
+            new Uri(_fixture.BaseUrl + "/test/response-headers"),
+            new Dictionary<string, string>(),
+            null
+        );
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(
+            new List<string>
+            {
+                "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+                "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/",
+            },
+            response.Headers.GetValues("set-cookie")
+        );
+        Assert.Equal(
+            "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/",
+            (response.Headers.GetValues("set-cookie") is [var first13, ..] ? first13 : null)!
+        );
     }
 
     [Fact(DisplayName = "with certificate verification on an address the certificate does not name is rejected")]
@@ -1315,8 +1337,8 @@ public class DefaultApiClientTest
             null
         );
 
-        Assert.False(response.Headers.ContainsKey("content-encoding"));
-        Assert.False(response.Headers.ContainsKey("content-length"));
+        Assert.Null((response.Headers.GetValues("content-encoding") is [var first14, ..] ? first14 : null));
+        Assert.Null((response.Headers.GetValues("content-length") is [var first15, ..] ? first15 : null));
     }
 
     [Fact(DisplayName = "a br response is decoded with the SDK codec where available or a registered br decoder")]
@@ -1609,8 +1631,10 @@ public class DefaultApiClientTest
         );
 
         Assert.Equal(200, response.StatusCode);
-        Assert.Contains("next", response.Headers["link"], StringComparison.Ordinal);
-        Assert.Contains("prev", response.Headers["link"], StringComparison.Ordinal);
+        IReadOnlyList<string> links = response.Headers.GetValues("link");
+        Assert.Equal(2, links.Count);
+        Assert.Contains("next", links[0], StringComparison.Ordinal);
+        Assert.Contains("prev", links[1], StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "a server certificate signed by another CA than the configured one is rejected as a network error")]

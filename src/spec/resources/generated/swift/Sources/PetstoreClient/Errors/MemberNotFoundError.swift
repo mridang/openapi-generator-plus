@@ -16,7 +16,7 @@ public class MemberNotFoundError: NotFoundError, @unchecked Sendable {
   public init(
     message: String = "",
     responseBody: String? = nil,
-    responseHeaders: [String: String]? = nil,
+    responseHeaders: ResponseHeaders? = nil,
     errorBody: MemberNotFound? = nil,
     underlyingError: Error? = nil,
     requestMethod: String? = nil,
@@ -44,7 +44,7 @@ public class MemberNotFoundError: NotFoundError, @unchecked Sendable {
   /// the decoding failure as its ``ApiError/underlyingError``.
   public static func fromErrorResponse(
     statusCode: Int,
-    headers: [String: String]?,
+    headers: ResponseHeaders?,
     body: String,
     requestMethod: String?,
     requestPath: String?

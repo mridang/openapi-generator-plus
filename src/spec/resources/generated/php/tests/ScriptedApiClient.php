@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiClient;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ByteStream;
@@ -41,7 +42,7 @@ final class ScriptedApiClient implements ApiClient, StreamingApiClient
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
         $this->requests[] = ['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $body];
-        $next = array_shift($this->script) ?? new ApiHttpResponse(200, '', ['Content-Type' => 'application/json']);
+        $next = array_shift($this->script) ?? new ApiHttpResponse(200, '', new ResponseHeaders(['Content-Type' => 'application/json']));
         if ($next instanceof \Throwable) {
             throw $next;
         }
@@ -64,7 +65,7 @@ final class ScriptedApiClient implements ApiClient, StreamingApiClient
 
         return new ByteStream(
             $next->statusCode,
-            array_change_key_case($next->headers, CASE_LOWER),
+            $next->headers,
             static function () use (&$pending): ?string {
                 return array_shift($pending);
             },

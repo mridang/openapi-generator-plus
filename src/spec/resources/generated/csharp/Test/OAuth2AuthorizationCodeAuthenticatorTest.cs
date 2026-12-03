@@ -25,9 +25,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
         internal void Enqueue(string body, int statusCode = 200)
         {
-            _responses.Enqueue(
-                new ApiHttpResponse(statusCode, body, new Dictionary<string, string>())
-            );
+            _responses.Enqueue(new ApiHttpResponse(statusCode, body, ResponseHeaders.Empty));
         }
 
         public string? LastBody { get; private set; }

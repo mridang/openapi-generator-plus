@@ -658,20 +658,10 @@ class DefaultApiClient internal constructor(
             throw e
         }
 
-        // Response header keys are normalised to lowercase so
-        // callers can look them up consistently regardless of the casing
-        // the server used (HTTP header names are case-insensitive per
-        // RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
-        // wire). Repeated header lines (for example multiple Link or
-        // Set-Cookie headers) are joined with ", " to preserve order
-        // per RFC 7230 section 3.2.2. The joined form is not directly
-        // parseable for Set-Cookie; callers needing structured cookie
-        // access should use the Ktor HttpCookies plugin or read the raw
-        // response.headers themselves.
-        val responseHeaders = mutableMapOf<String, String>()
-        hop.response.headers.forEach { name, values ->
-            responseHeaders[name.lowercase(java.util.Locale.ROOT)] = values.joinToString(", ")
-        }
+        // Every repeated header line is kept, in order, under its lower-cased name
+        // (HTTP header names are case-insensitive, RFC 9110 section 5.1). ResponseHeaders keeps
+        // each line as its own value: get returns the first and getAll returns every one.
+        val responseHeaders = responseHeadersOf(hop.response)
 
         if (stream) {
             return Sent(null, openStream(method, url, hop, responseHeaders))
@@ -737,7 +727,7 @@ class DefaultApiClient internal constructor(
             wireBytes.isNotEmpty() && contentEncoding.trim().lowercase() !in listOf("", "identity")
         val returnedHeaders =
             if (decodedBody) {
-                responseHeaders.filterKeys { !it.equals("content-encoding", true) && !it.equals("content-length", true) }
+                responseHeaders.without("content-encoding").without("content-length")
             } else {
                 responseHeaders
             }
@@ -761,7 +751,7 @@ class DefaultApiClient internal constructor(
         method: String,
         url: String,
         hop: Hop,
-        responseHeaders: Map<String, String>,
+        responseHeaders: ResponseHeaders,
         limit: Long,
         budget: TimeoutBudget,
     ): ByteArray {
@@ -1071,7 +1061,7 @@ class DefaultApiClient internal constructor(
         method: String,
         url: String,
         hop: Hop,
-        responseHeaders: MutableMap<String, String>,
+        responseHeaders: ResponseHeaders,
     ): ApiStreamResponse {
         val status = hop.response.status.value
         val handle = hop.handle!!
@@ -1097,17 +1087,17 @@ class DefaultApiClient internal constructor(
                     e,
                 )
             }
-            /* D92: the headers describe the body the caller receives, so the wire encoding and
-             * length of an encoded body go. */
-            responseHeaders.remove("content-encoding")
-            responseHeaders.remove("content-length")
         }
+        /* D92: the headers describe the body the caller receives, so the wire encoding and
+         * length of an encoded body go. */
+        val streamHeaders =
+            if (identity) responseHeaders else responseHeaders.without("content-encoding").without("content-length")
         val body =
             StreamBody(
                 method,
                 requestPathOf(url),
                 status,
-                responseHeaders,
+                streamHeaders,
                 hop.response.bodyAsChannel(),
                 handle,
                 declaredLength,
@@ -1121,7 +1111,7 @@ class DefaultApiClient internal constructor(
             throw IllegalStateException(CLOSED_MESSAGE)
         }
         transportOptions.cancellationToken?.let { body.followToken(it) }
-        return ApiStreamResponse(status, responseHeaders, body)
+        return ApiStreamResponse(status, streamHeaders, body)
     }
 
     /**
@@ -1160,7 +1150,7 @@ class DefaultApiClient internal constructor(
         private val method: String,
         private val path: String,
         private val status: Int,
-        private val headers: Map<String, String>,
+        private val headers: ResponseHeaders,
         private val channel: ByteReadChannel,
         private val handle: StreamHandle,
         private val declaredLength: Long,
@@ -1406,7 +1396,7 @@ private class Sent(
     val streamed: ApiStreamResponse?,
 ) {
     val statusCode: Int get() = buffered?.statusCode ?: streamed!!.statusCode
-    val headers: Map<String, String> get() = buffered?.headers ?: streamed!!.headers
+    val headers: ResponseHeaders get() = buffered?.headers ?: streamed!!.headers
 
     /** Drops a stream that will not be handed to the caller, such as the answer to a retried status. */
     fun discard() {
@@ -1803,13 +1793,11 @@ internal fun declaredMultipartType(declared: String?): ContentType {
     }
 }
 
-/** The response headers as a lower-cased map with comma-joined values. */
-internal fun responseHeadersOf(response: HttpResponse): Map<String, String> {
-    val copy = mutableMapOf<String, String>()
-    response.headers.forEach { name, values ->
-        copy[name.lowercase(java.util.Locale.ROOT)] = values.joinToString(", ")
-    }
-    return copy
+/** The response headers of a transport response: every line of every name, in order. */
+internal fun responseHeadersOf(response: HttpResponse): ResponseHeaders {
+    val lines = LinkedHashMap<String, List<String>>()
+    response.headers.forEach { name, values -> lines[name] = values }
+    return ResponseHeaders.of(lines)
 }
 
 /**

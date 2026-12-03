@@ -85,7 +85,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for CreateAdoption but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }
@@ -170,7 +170,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
             throw new ApiException(
                 result.StatusCode,
                 "Expected a response body for GetAdoption but received none",
-                new Dictionary<string, string>(result.Headers),
+                result.Headers,
                 result.RawBody
             );
         }

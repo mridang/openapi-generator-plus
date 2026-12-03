@@ -244,7 +244,7 @@ module {{moduleName}}
             # HTTP Digest (D192): the first request goes without credentials. A
             # Digest challenge the authenticator accepts is answered and the
             # request replayed once; anything else leaves the 401 as is.
-            challenge = header_value(response.headers, 'WWW-Authenticate')
+            challenge = response.headers.get('WWW-Authenticate')
             if challenge && effective_auth.accept_challenge(challenge)
               # The refused response is closed unread before the replay.
               response.close if stream
@@ -283,7 +283,7 @@ module {{moduleName}}
             headers: response.headers
           )
           outcome = ::{{moduleName}}::CallOutcome.new(
-            status_code: result.status_code, headers: lower_cased_headers(result.headers), error: nil,
+            status_code: result.status_code, headers: result.headers, error: nil,
             duration: call_duration(call_started_at)
           )
           result
@@ -551,19 +551,12 @@ module {{moduleName}}
         ''
       end
 
-      # Response headers as the hook sees them: lower-cased names, read-only.
-      def lower_cased_headers(headers)
-        return nil if headers.nil?
-
-        headers.transform_keys { |name| name.to_s.downcase }.freeze
-      end
-
       # How a call that raised ended: the status and headers of the response
       # the error carries (none for a failure before one arrived), the error
       # itself and the duration since +call_started_at+.
       def error_outcome(error, call_started_at)
         status = error.respond_to?(:status_code) ? error.status_code.to_i : 0
-        headers = status.positive? && error.respond_to?(:response_headers) ? lower_cased_headers(error.response_headers) : nil
+        headers = status.positive? && error.respond_to?(:response_headers) ? error.response_headers : nil
         ::{{moduleName}}::CallOutcome.new(status_code: status, headers: headers, error: error,
                                          duration: call_duration(call_started_at))
       end
@@ -662,8 +655,8 @@ module {{moduleName}}
       # @raise [Errors::SerializationError] if the body cannot be decoded
       def decode_success_body(response, decode_type, operation_id)
         # @type var resp_content_type: String?
-        ct_pair = response.headers.find { |k, _| k.downcase == 'content-type' }
-        resp_content_type = ct_pair ? ct_pair.last.split(';').first.strip : nil
+        content_type = response.headers.get('content-type')
+        resp_content_type = content_type ? content_type.split(';').first.strip : nil
         if binary_return_type?(decode_type)
           # Binary return types (File) must never be JSON-deserialized,
           # even when content negotiation makes the server label the
@@ -785,13 +778,6 @@ module {{moduleName}}
       def request_target_of(url)
         target = url.split('#', 2).first.to_s.sub(%r{\A[A-Za-z][A-Za-z0-9+.-]*://[^/?]*}, '')
         target.start_with?('/') ? target : "/#{target}"
-      end
-
-      # The value of a response header, matched case-insensitively; repeated
-      # lines are joined with a comma.
-      def header_value(headers, name)
-        values = headers.select { |key, _value| key.to_s.casecmp?(name) }.values.flatten
-        values.empty? ? nil : values.join(', ')
       end
 
       def build_query_string(query_params)

@@ -46,7 +46,7 @@ type fakeResponse struct {
 	body       string
 	statusCode int
 	err        error
-	headers    map[string]string
+	headers    map[string][]string
 }
 
 func (c *fakeTokenClient) SendRequest(method, url string, headers map[string]string, body any) (*auth.ApiHttpResponse, error) {
@@ -74,7 +74,6 @@ func (c *fakeTokenClient) SendRequestWithOptions(method, url string, headers map
 	return &auth.ApiHttpResponse{
 		StatusCode: resp.statusCode,
 		Body:       resp.body,
-		Headers:    map[string]string{},
 	}, nil
 }
 
@@ -446,7 +445,7 @@ func (c *slowFakeTokenClient) SendRequestWithOptions(_, _ string, _ map[string]s
 	if c.delay > 0 {
 		time.Sleep(c.delay)
 	}
-	return &auth.ApiHttpResponse{StatusCode: 200, Body: c.body, Headers: map[string]string{}}, nil
+	return &auth.ApiHttpResponse{StatusCode: 200, Body: c.body}, nil
 }
 
 // bhv: authoauthtwotokenmgr027
@@ -1062,7 +1061,7 @@ func (c *numberingSlowTokenClient) SendRequestWithOptions(_, _ string, _ map[str
 		time.Sleep(c.delay)
 	}
 	body := `{"access_token":"tok` + string(rune('0'+n)) + `","expires_in":3600}`
-	return &auth.ApiHttpResponse{StatusCode: 200, Body: body, Headers: map[string]string{}}, nil
+	return &auth.ApiHttpResponse{StatusCode: 200, Body: body}, nil
 }
 
 // bhv: authoauthtwotokenmgr019
@@ -1157,11 +1156,7 @@ func (c *recordingTokenClient) SendRequestWithOptions(method, url string, header
 	if resp.err != nil {
 		return nil, resp.err
 	}
-	responseHeaders := resp.headers
-	if responseHeaders == nil {
-		responseHeaders = map[string]string{}
-	}
-	return &auth.ApiHttpResponse{StatusCode: resp.statusCode, Body: resp.body, Headers: responseHeaders}, nil
+	return &auth.ApiHttpResponse{StatusCode: resp.statusCode, Body: resp.body, Headers: apierrors.NewResponseHeaders(resp.headers)}, nil
 }
 
 // requestCount reports how many requests the client has received.

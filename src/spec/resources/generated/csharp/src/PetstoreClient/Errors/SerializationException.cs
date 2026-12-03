@@ -52,7 +52,7 @@ public class SerializationException : OpenAPIException
     /// The headers of the response whose body could not be decoded, or null when
     /// the failure did not come from a response.
     /// </summary>
-    public IReadOnlyDictionary<string, string>? ResponseHeaders { get; private set; }
+    public ResponseHeaders? ResponseHeaders { get; private set; }
 
     /// <summary>
     /// The raw body of the response that could not be decoded, or null when the
@@ -75,7 +75,7 @@ public class SerializationException : OpenAPIException
     /// <summary>Records the response and the request whose body could not be decoded.</summary>
     internal void AttachResponse(
         int statusCode,
-        IReadOnlyDictionary<string, string> responseHeaders,
+        ResponseHeaders responseHeaders,
         string? responseBody,
         string requestMethod,
         string requestPath

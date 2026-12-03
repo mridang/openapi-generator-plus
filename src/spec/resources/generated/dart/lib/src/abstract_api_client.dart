@@ -390,7 +390,7 @@ abstract class AbstractApiClient
         unawaited(opened.stream.listen(null).cancel());
         throw const CancelledException();
       }
-      final responseHeaders = _lowerResponseHeaders(opened);
+      final responseLines = _lowerResponseLines(opened);
       final contentEncoding = (opened.headers['content-encoding'] ?? '')
           .toLowerCase()
           .trim();
@@ -412,15 +412,15 @@ abstract class AbstractApiClient
           throw ApiException(
             statusCode: status,
             message: e.message,
-            responseHeaders: opened.headers,
+            responseHeaders: _responseHeaders(opened),
             cause: e.cause,
           );
         }
         /* Once an encoding is decoded, the headers describe the body the
          * caller receives: the encoding and the length of the wire body are
          * dropped. */
-        responseHeaders.remove('content-encoding');
-        responseHeaders.remove('content-length');
+        responseLines.remove('content-encoding');
+        responseLines.remove('content-length');
       }
       final requestPath = ApiException.stripQuery(Uri.parse(url).path);
       final idle = idleTimeout ?? _transportOptions.idleTimeout;
@@ -450,7 +450,7 @@ abstract class AbstractApiClient
       handedOut = true;
       return ApiStreamResponse(
         statusCode: status,
-        headers: responseHeaders,
+        headers: ResponseHeaders(responseLines),
         body: guard.stream,
       );
     } finally {
@@ -631,7 +631,7 @@ abstract class AbstractApiClient
       throw ApiException(
         statusCode: streamedResponse.statusCode,
         message: e.message,
-        responseHeaders: streamedResponse.headers,
+        responseHeaders: _responseHeaders(streamedResponse),
         cause: e.cause,
       );
     }
@@ -640,7 +640,7 @@ abstract class AbstractApiClient
         ? decodeText(responseBytes, contentType)
         : base64Encode(responseBytes);
 
-    final responseHeaders = _lowerResponseHeaders(streamedResponse);
+    final responseLines = _lowerResponseLines(streamedResponse);
 
     /* Once a non-identity encoding has been decoded, the returned headers
      * describe the body the caller receives: the encoding and the length of
@@ -648,14 +648,14 @@ abstract class AbstractApiClient
     if (contentEncoding.isNotEmpty &&
         contentEncoding != 'identity' &&
         rawBytes.isNotEmpty) {
-      responseHeaders.remove('content-encoding');
-      responseHeaders.remove('content-length');
+      responseLines.remove('content-encoding');
+      responseLines.remove('content-length');
     }
 
     return ApiHttpResponse(
       statusCode: streamedResponse.statusCode,
       body: responseBody,
-      headers: responseHeaders,
+      headers: ResponseHeaders(responseLines),
     );
   }
 
@@ -694,35 +694,44 @@ abstract class AbstractApiClient
   ) => ResponseTooLargeException(
     limit: limit,
     statusCode: response.statusCode,
-    responseHeaders: _lowerResponseHeaders(response),
+    responseHeaders: _responseHeaders(response),
   );
 
-  /// The response headers of [streamedResponse] with lower-cased names.
-  static Map<String, String> _lowerResponseHeaders(
-    http.StreamedResponse streamedResponse,
+  /// The response headers of [streamedResponse] as the container the caller
+  /// sees.
+  static ResponseHeaders _responseHeaders(http.BaseResponse streamedResponse) =>
+      ResponseHeaders(_lowerResponseLines(streamedResponse));
+
+  /// The response header lines of [streamedResponse], each name lower-cased and
+  /// mapped to every line received, in order.
+  static Map<String, List<String>> _lowerResponseLines(
+    http.BaseResponse streamedResponse,
   ) {
     /* Response header keys are normalised to lowercase so callers
        can look them up consistently regardless of the casing the server used
        (HTTP header names are case-insensitive per RFC 7230 section 3.2, and
-       HTTP/2 mandates lowercase on the wire). Repeated header lines are
-       joined with ", " to preserve order per RFC 7230 section 3.2.2.
-       package:http already joins multi-value headers with ", " in
-       `headers`, but Set-Cookie is collapsed to the first occurrence;
-       we recover the full list via `headersSplitValues` when available. */
-    final responseHeaders = <String, String>{};
+       HTTP/2 mandates lowercase on the wire). package:http joins repeated
+       lines with ", " in `headers`, and collapses Set-Cookie to its first
+       line, so the lines are read from `headersSplitValues` when the
+       transport offers it: every Set-Cookie line then survives. */
+    final lines = <String, List<String>>{};
     final dynamic dynResp = streamedResponse;
+    Map<String, List<String>>? split;
     try {
-      final Map<String, List<String>> split =
-          (dynResp.headersSplitValues as Map<String, List<String>>);
-      split.forEach((key, values) {
-        responseHeaders[key.toLowerCase()] = values.join(', ');
-      });
+      split = dynResp.headersSplitValues as Map<String, List<String>>;
     } catch (_) {
+      split = null;
+    }
+    if (split != null) {
+      split.forEach((key, values) {
+        lines.putIfAbsent(key.toLowerCase(), () => <String>[]).addAll(values);
+      });
+    } else {
       streamedResponse.headers.forEach((key, value) {
-        responseHeaders[key.toLowerCase()] = value;
+        lines.putIfAbsent(key.toLowerCase(), () => <String>[]).add(value);
       });
     }
-    return responseHeaders;
+    return lines;
   }
 
   /// Runs [run] and maps what it raises to the SDK errors: a typed SDK error
@@ -980,7 +989,7 @@ abstract class AbstractApiClient
             statusCode: streamedResponse.statusCode,
             message:
                 'Refusing to follow redirect to non-HTTP(S) URL: ${redactUrl(nextUri.toString())}',
-            responseHeaders: _lowerHeaders(streamedResponse.headers),
+            responseHeaders: _responseHeaders(streamedResponse),
           );
         }
         /* Anchor the downgrade check on the CURRENT hop (currentUri, whose
@@ -1034,7 +1043,7 @@ abstract class AbstractApiClient
             message:
                 'Refusing to replay request body across HTTPS->HTTP '
                 'redirect: ${redactUrl(currentUri.toString())} -> ${redactUrl(nextUri.toString())}',
-            responseHeaders: _lowerHeaders(streamedResponse.headers),
+            responseHeaders: _responseHeaders(streamedResponse),
           );
         }
 
@@ -1077,7 +1086,7 @@ abstract class AbstractApiClient
           throw ApiException(
             statusCode: statusCode,
             message: 'Refusing to replay a streamed request body',
-            responseHeaders: _lowerHeaders(streamedResponse.headers),
+            responseHeaders: _responseHeaders(streamedResponse),
           );
         }
         final http.BaseRequest next;
@@ -1151,7 +1160,7 @@ abstract class AbstractApiClient
         throw ApiException(
           statusCode: streamedResponse.statusCode,
           message: 'Too many redirects (exceeded $maxRedirects)',
-          responseHeaders: _lowerHeaders(streamedResponse.headers),
+          responseHeaders: _responseHeaders(streamedResponse),
         );
       }
     }
@@ -1594,11 +1603,6 @@ abstract class AbstractApiClient
         mediaType.endsWith('+json') ||
         mediaType.endsWith('+xml');
   }
-
-  /// Returns a copy of [headers] with every name lower-cased.
-  static Map<String, String> _lowerHeaders(Map<String, String> headers) => {
-    for (final e in headers.entries) e.key.toLowerCase(): e.value,
-  };
 
   /// Whether a request body carries nothing: absent, an empty string, no
   /// bytes, or a body source of known length zero.

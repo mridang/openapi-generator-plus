@@ -1679,15 +1679,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final Map<String, Object> row = new HashMap<>(source);
             final boolean isString = Boolean.TRUE.equals(source.get("isString"));
             final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
+            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
             final String itemType = isString
                     ? "string"
                     : Boolean.TRUE.equals(source.get("isDateTime"))
                             ? "DateTimeOffset" : String.valueOf(source.get("itemDataType"));
             row.put("itemType", itemType);
-            row.put("fieldType", isArray ? "List<" + itemType + ">" : itemType);
+            row.put("isSetCookie", setCookie);
+            row.put("fieldType", setCookie ? "List<string>" : isArray ? "List<" + itemType + ">" : itemType);
             row.put("propertyName", NamingConvention.PASCAL_CASE.apply(String.valueOf(source.get("varName"))));
             row.put("localName", "header" + index);
-            hasParsed |= !isString;
+            hasParsed |= !isString && !setCookie;
             rows.add(row);
             index++;
         }
@@ -1700,6 +1702,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         final String filePath = getOptionsFilePath(op.operationId, className);
         writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
         postProcessFile(Path.of(filePath).toFile(), "source");
+    }
+
+    /**
+     * Whether a header name is {@code Set-Cookie}, in any case. It is compared without a case mapping,
+     * which SpotBugs rejects in the generator (IMPROPER_UNICODE).
+     */
+    private static boolean isSetCookie(final String name) {
+        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 
     /**

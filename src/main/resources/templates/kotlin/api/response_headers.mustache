@@ -1,6 +1,7 @@
 
 package {{package}}
 
+import {{invokerPackage}}.ResponseHeaders
 import {{invokerPackage}}.errors.SerializationException
 {{#extraImports}}
 import {{{.}}}
@@ -44,30 +45,37 @@ class {{className}}(
 
         /**
          * Reads the declared headers from the response headers of a call, matching each name in
-         * any letter case. A header the response does not carry stays null; an array header is
-         * split on commas and each item trimmed.
+         * any letter case. A header the response does not carry stays null; a `Set-Cookie` row
+         * takes every line, and an array header takes every line split on commas, each item trimmed.
          *
          * @param headers the response headers, as `ApiResult.headers` holds them
          * @return the declared headers in their declared types
          * @throws SerializationException when a declared header does not parse as its type
          */
-        fun from(headers: Map<String, String>): {{className}} =
+        fun from(headers: ResponseHeaders): {{className}} =
             {{className}}(
 {{#rows}}
+{{#setCookie}}
+                {{varName}} = headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() },
+{{/setCookie}}
+{{^setCookie}}
 {{#isArray}}
                 {{varName}} =
-                    header(headers, "{{{wireName}}}")?.split(',')?.map { {{#parser}}{{parser}}("{{{wireName}}}", it.trim()){{/parser}}{{^parser}}it.trim(){{/parser}} },
+                    headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() }
+                        ?.flatMap { it.split(',') }
+                        ?.map { {{#parser}}{{parser}}("{{{wireName}}}", it.trim()){{/parser}}{{^parser}}it.trim(){{/parser}} },
 {{/isArray}}
 {{^isArray}}
                 {{varName}} = header(headers, "{{{wireName}}}"){{#parser}}?.let { {{parser}}("{{{wireName}}}", it) }{{/parser}},
 {{/isArray}}
+{{/setCookie}}
 {{/rows}}
             )
 
         private fun header(
-            headers: Map<String, String>,
+            headers: ResponseHeaders,
             name: String,
-        ): String? = headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
+        ): String? = headers[name]
 {{#hasParser}}
 
         private fun invalid(

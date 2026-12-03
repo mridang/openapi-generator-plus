@@ -51,7 +51,7 @@ module Petstore::Client
     # @return [Integer, nil] the status code, once the head has arrived
     attr_reader :status
 
-    # @return [Hash{String => String}, nil] the lower-cased headers, once the head has arrived
+    # @return [ResponseHeaders, nil] the response headers, once the head has arrived
     attr_reader :headers
 
     # @param method [String] the HTTP method of the request, named in errors
@@ -110,7 +110,7 @@ module Petstore::Client
       return if @headed
 
       @headed = true
-      @queue.push([:head, status.to_i, self.class.lower_cased(headers)])
+      @queue.push([:head, status.to_i, ResponseHeaders.new(headers)])
     end
 
     # Reports a chunk of the body; an empty chunk is dropped.
@@ -119,18 +119,6 @@ module Petstore::Client
     # @return [void]
     def push_data(chunk)
       @queue.push([:data, chunk]) unless chunk.empty?
-    end
-
-    # The headers with lower-cased names and repeated values joined by +", "+.
-    #
-    # @param headers [Hash{String => Object}] the headers as the HTTP library has them
-    # @return [Hash{String => String}]
-    def self.lower_cased(headers)
-      lowered = {} # : Hash[String, String]
-      headers.each do |name, value|
-        lowered[name.to_s.downcase] = value.is_a?(Array) ? value.join(', ') : value.to_s
-      end
-      lowered
     end
 
     # Waits for the response head.

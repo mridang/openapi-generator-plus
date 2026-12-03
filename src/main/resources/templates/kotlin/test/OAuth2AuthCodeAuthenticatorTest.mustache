@@ -4,6 +4,7 @@ package {{invokerPackage}}.auth.oauth
 
 import {{invokerPackage}}.ApiClient
 import {{invokerPackage}}.ApiHttpResponse
+import {{invokerPackage}}.ResponseHeaders
 import {{invokerPackage}}.auth.CredentialEnvironment
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
@@ -24,7 +25,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             private set
 
         fun enqueue(body: String, statusCode: Int = 200) {
-            responses.add(ApiHttpResponse(statusCode, body, emptyMap()))
+            responses.add(ApiHttpResponse(statusCode, body, ResponseHeaders.of(emptyMap())))
         }
 
         override suspend fun sendRequest(

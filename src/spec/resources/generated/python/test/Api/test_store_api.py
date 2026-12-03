@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlsplit
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Any, Dict
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from pydantic import SecretStr
 from petstore_client.api.options.get_by_swatch_options import GetBySwatchOptions
 from petstore_client.api.options.get_order_by_tracking_id_options import (
@@ -193,7 +193,7 @@ class _RecordingApiClient:
         return ApiHttpResponse(
             status_code=200,
             body=self.reply,
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
 
 
@@ -782,10 +782,12 @@ class _MethodRecordingApiClient:
             return ApiHttpResponse(
                 status_code=200,
                 body='{"memoId":"m1"}',
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         return ApiHttpResponse(
-            status_code=200 if method == "HEAD" else 204, body="", headers={}
+            status_code=200 if method == "HEAD" else 204,
+            body="",
+            headers=ResponseHeaders({}),
         )
 
 
@@ -838,7 +840,7 @@ class TestGetMemoResponseHeaders:
         self,
     ) -> None:
         headers = GetMemoResponseHeaders.from_headers(
-            {"x-revision": "7", "X-LABELS": "a, b"}
+            ResponseHeaders({"x-revision": "7", "X-LABELS": "a, b"})
         )
 
         assert headers.x_revision == 7
@@ -850,7 +852,9 @@ class TestGetMemoResponseHeaders:
         self,
     ) -> None:
         with pytest.raises(SerializationException) as excinfo:
-            GetMemoResponseHeaders.from_headers({"x-revision": "seven"})
+            GetMemoResponseHeaders.from_headers(
+                ResponseHeaders({"x-revision": "seven"})
+            )
 
         assert (
             excinfo.value.message
@@ -860,7 +864,7 @@ class TestGetMemoResponseHeaders:
     @pytest.mark.bhv("headers800")
     def test_a_date_time_response_header_is_read_into_the_date_time_type(self) -> None:
         headers = GetMemoResponseHeaders.from_headers(
-            {"x-expires-at": "2024-05-06T07:08:09.123+02:00"}
+            ResponseHeaders({"x-expires-at": "2024-05-06T07:08:09.123+02:00"})
         )
 
         assert headers.x_expires_at is not None
@@ -871,7 +875,9 @@ class TestGetMemoResponseHeaders:
         self,
     ) -> None:
         with pytest.raises(SerializationException) as excinfo:
-            GetMemoResponseHeaders.from_headers({"x-expires-at": "soon"})
+            GetMemoResponseHeaders.from_headers(
+                ResponseHeaders({"x-expires-at": "soon"})
+            )
 
         assert (
             excinfo.value.message

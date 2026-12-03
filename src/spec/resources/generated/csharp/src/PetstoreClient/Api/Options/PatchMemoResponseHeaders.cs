@@ -27,17 +27,18 @@ public sealed class PatchMemoResponseHeaders
     /// <summary>
     /// Reads the declared headers from the raw response headers, such as
     /// <see cref="ApiResult{T}.Headers"/>. A header name is matched whatever its case, and a
-    /// header the response does not carry stays null.
+    /// header the response does not carry stays null. A declared Set-Cookie header is the list of
+    /// its lines, and every other header is its joined value.
     /// </summary>
     /// <param name="headers">The response headers.</param>
     /// <returns>The declared headers in their declared types.</returns>
     /// <exception cref="PetstoreClient.Errors.SerializationException">A header value does not parse as its declared type.</exception>
-    public static PatchMemoResponseHeaders From(IReadOnlyDictionary<string, string> headers)
+    public static PatchMemoResponseHeaders From(ResponseHeaders headers)
     {
         ArgumentNullException.ThrowIfNull(headers);
         return new PatchMemoResponseHeaders
         {
-            XRevision = Find(headers, "X-Revision") is string header0
+            XRevision = ResponseHeaders.FirstOf(headers.GetValues("X-Revision")) is string header0
                 ? int.TryParse(
                     header0,
                     System.Globalization.NumberStyles.AllowLeadingSign,
@@ -47,10 +48,10 @@ public sealed class PatchMemoResponseHeaders
                     ? header0Value
                     : throw Invalid("X-Revision", "integer", header0)
                 : null,
-            XLabels = Find(headers, "X-Labels") is string header1
-                ? [.. header1.Split(',').Select(item => item.Trim())]
+            XLabels = headers.GetValues("X-Labels") is { Count: > 0 } header1
+                ? [.. header1.SelectMany(line => line.Split(',')).Select(item => item.Trim())]
                 : null,
-            XArchived = Find(headers, "X-Archived") is string header2
+            XArchived = ResponseHeaders.FirstOf(headers.GetValues("X-Archived")) is string header2
                 ? header2 switch
                 {
                     "true" => true,
@@ -58,24 +59,12 @@ public sealed class PatchMemoResponseHeaders
                     _ => throw Invalid("X-Archived", "boolean", header2),
                 }
                 : null,
-            XExpiresAt = Find(headers, "X-Expires-At") is string header3
+            XExpiresAt = ResponseHeaders.FirstOf(headers.GetValues("X-Expires-At"))
+                is string header3
                 ? PetstoreClient.ObjectSerializer.ParseDateTimeOrNull(header3)
                     ?? throw Invalid("X-Expires-At", "date-time", header3)
                 : null,
         };
-    }
-
-    /// <summary>The value of the header with the given name, compared without case, or null.</summary>
-    private static string? Find(IReadOnlyDictionary<string, string> headers, string name)
-    {
-        foreach (KeyValuePair<string, string> header in headers)
-        {
-            if (string.Equals(header.Key, name, StringComparison.OrdinalIgnoreCase))
-            {
-                return header.Value;
-            }
-        }
-        return null;
     }
 
     /// <summary>The error raised for a header value that does not parse as its declared type.</summary>

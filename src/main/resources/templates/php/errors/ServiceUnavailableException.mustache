@@ -1,6 +1,7 @@
 {{>api_info}}
 namespace {{invokerPackage}}\Errors;
 
+use {{invokerPackage}}\ResponseHeaders;
 use Throwable;
 
 /**
@@ -10,7 +11,7 @@ class ServiceUnavailableException extends ServerException
 {
     public function __construct(
         string $message = "",
-        ?array $responseHeaders = null,
+        ?ResponseHeaders $responseHeaders = null,
         ?string $responseBody = null,
         mixed $errorBody = null,
         ?Throwable $previous = null,

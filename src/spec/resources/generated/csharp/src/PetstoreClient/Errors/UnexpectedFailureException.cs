@@ -48,7 +48,7 @@ public class UnexpectedFailureException : ApiException
     public UnexpectedFailureException(
         int statusCode,
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         UnexpectedFailure? errorBody = null
     )
@@ -74,7 +74,7 @@ public class UnexpectedFailureException : ApiException
         string requestMethod,
         string requestPath,
         int statusCode,
-        IReadOnlyDictionary<string, string>? responseHeaders,
+        ResponseHeaders? responseHeaders,
         string? responseBody
     )
     {

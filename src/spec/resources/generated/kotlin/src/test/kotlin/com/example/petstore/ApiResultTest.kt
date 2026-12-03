@@ -25,7 +25,7 @@ class ApiResultTest {
                 statusCode = 200,
                 data = "payload",
                 rawBody = "{\"value\":\"payload\"}",
-                headers = mapOf("Content-Type" to "application/json"),
+                headers = ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))),
             )
         assertEquals(200, result.statusCode)
         assertEquals("payload", result.data)
@@ -42,20 +42,20 @@ class ApiResultTest {
                 statusCode = 204,
                 data = null,
                 rawBody = "",
-                headers = emptyMap(),
+                headers = ResponseHeaders.of(emptyMap()),
             )
         assertEquals(204, result.statusCode)
         assertNull(result.data)
         assertTrue(result.rawBody.isEmpty())
-        assertTrue(result.headers.isEmpty())
+        assertTrue(result.headers.names().isEmpty())
     }
 
     @Test
     @Tag("langkotlin004")
     @DisplayName("two result values with equal fields compare equal and hash alike")
     fun twoResultValuesWithEqualFieldsCompareEqualAndHashAlike() {
-        val a = ApiResult(200, "x", "raw", mapOf("h" to "v"))
-        val b = ApiResult(200, "x", "raw", mapOf("h" to "v"))
+        val a = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("h" to listOf("v"))))
+        val b = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("h" to listOf("v"))))
         assertEquals(a, b)
         assertEquals(a.hashCode(), b.hashCode())
     }
@@ -64,27 +64,27 @@ class ApiResultTest {
     @Tag("serialization079")
     @DisplayName("copying a model with named changes returns a new instance with only those fields changed")
     fun copyingAModelWithNamedChangesReturnsANewInstanceWithOnlyThoseFieldsChanged() {
-        val original = ApiResult(200, "x", "raw", mapOf("h" to "v"))
+        val original = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("h" to listOf("v"))))
         val copied = original.copy(statusCode = 201)
         assertEquals(201, copied.statusCode)
         assertEquals("x", copied.data)
         assertEquals("raw", copied.rawBody)
-        assertEquals(mapOf("h" to "v"), copied.headers)
+        assertEquals(ResponseHeaders.of(mapOf("h" to listOf("v"))), copied.headers)
     }
 
     @Test
     @Tag("results002")
     @DisplayName("exposes headers")
     fun exposesHeaders() {
-        val result = ApiResult(200, "x", "raw", mapOf("X-Request-ID" to "abc"))
-        assertEquals(mapOf("X-Request-ID" to "abc"), result.headers)
+        val result = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("X-Request-ID" to listOf("abc"))))
+        assertEquals(ResponseHeaders.of(mapOf("X-Request-ID" to listOf("abc"))), result.headers)
     }
 
     @Test
     @Tag("results004")
     @DisplayName("an API result exposes the deserialized data")
     fun exposesDeserializedData() {
-        val result = ApiResult(200, 42, "42", emptyMap())
+        val result = ApiResult(200, 42, "42", ResponseHeaders.of(emptyMap()))
         assertEquals(42, result.data)
     }
 
@@ -92,7 +92,7 @@ class ApiResultTest {
     @Tag("results005")
     @DisplayName("a result exposes the raw response body")
     fun exposesRawBody() {
-        val result = ApiResult(200, "x", "{\"raw\":true}", emptyMap())
+        val result = ApiResult(200, "x", "{\"raw\":true}", ResponseHeaders.of(emptyMap()))
         assertEquals("{\"raw\":true}", result.rawBody)
     }
 
@@ -106,7 +106,7 @@ class ApiResultTest {
                     statusCode = 201,
                     data = "payload",
                     rawBody = "{\"value\":\"payload\"}",
-                    headers = mapOf("X-Id" to "42"),
+                    headers = ResponseHeaders.of(mapOf("X-Id" to listOf("42"))),
                 )
             assertEquals("payload", result.data)
             assertEquals("{\"value\":\"payload\"}", result.rawBody)

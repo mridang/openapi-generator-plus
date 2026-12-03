@@ -18,7 +18,7 @@ from urllib.parse import urlparse, parse_qs
 from petstore_client.auth.oauth.oauth2_authorization_code_authenticator import (
     OAuth2AuthorizationCodeAuthenticator,
 )
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import OpenAPIException
 
 
@@ -185,7 +185,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -217,7 +217,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
                         "expires_in": 0,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         ]
         auth.set_api_client(api_client)
@@ -233,7 +233,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         ]
         headers = auth.get_auth_headers()
@@ -315,7 +315,7 @@ def _code_reply(**fields: object) -> ApiHttpResponse:
     return ApiHttpResponse(
         status_code=200,
         body=json.dumps(fields),
-        headers={"content-type": "application/json"},
+        headers=ResponseHeaders({"content-type": "application/json"}),
     )
 
 
@@ -504,7 +504,7 @@ def _code_error(error: str) -> ApiHttpResponse:
     return ApiHttpResponse(
         status_code=400,
         body=json.dumps({"error": error}),
-        headers={"content-type": "application/json"},
+        headers=ResponseHeaders({"content-type": "application/json"}),
     )
 
 

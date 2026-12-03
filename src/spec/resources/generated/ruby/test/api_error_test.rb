@@ -29,7 +29,7 @@ describe Petstore::Client::Errors::ApiError do
 
     _(err.status_code).must_equal(404)
     _(err.response_body).must_equal('{"id":7,"name":"missing"}')
-    _(err.response_headers['content-type']).must_equal('application/json')
+    _(err.response_headers.get('content-type')).must_equal('application/json')
     assert_nil(err.error_body)
   end
 
@@ -166,7 +166,15 @@ describe Petstore::Client::Errors::ApiError do
     )
 
     _(err.message).must_equal("boom\nHTTP status code: 500\nResponse headers: {\"set-cookie\":\"***\",\"x-api-key\":\"***\",\"x-id\":\"1\"}")
-    _(err.response_headers['set-cookie']).must_equal 'sid=abc'
+    _(err.response_headers.get('set-cookie')).must_equal 'sid=abc'
+  end
+
+  # bhv: errors087
+  it 'rendered form masks every Set-Cookie line and keeps both lines' do
+    headers = Petstore::Client::ResponseHeaders.new('set-cookie' => ['a=1; Path=/', 'b=2; Path=/'])
+    err = Petstore::Client::Errors::ApiError.new(status_code: 500, message: 'boom', response_headers: headers)
+
+    _(err.message).must_equal("boom\nHTTP status code: 500\nResponse headers: {\"set-cookie\":[\"***\",\"***\"]}")
   end
 
   # bhv: errors087
@@ -176,8 +184,8 @@ describe Petstore::Client::Errors::ApiError do
       status_code: 401, message: 'denied', response_headers: headers, response_body: nil
     )
 
-    _(err.message).must_include('"Proxy-Authenticate":"***","WWW-Authenticate":"***","x-id":"1"')
-    _(err.response_headers['WWW-Authenticate']).must_equal 'Bearer realm="x"'
+    _(err.message).must_include('"proxy-authenticate":"***","www-authenticate":"***","x-id":"1"')
+    _(err.response_headers.get('WWW-Authenticate')).must_equal 'Bearer realm="x"'
   end
 
   # bhv: errors064
@@ -249,7 +257,7 @@ describe Petstore::Client::Errors::ApiError do
   it 'headers from a received response are copied onto the error raised for that response' do
     err = Petstore::Client::Errors::ApiError.from_response(404, { 'x-request-id' => 'req-7' }, 'no such thing')
 
-    _(err.response_headers).must_equal('x-request-id' => 'req-7')
+    _(err.response_headers.get('x-request-id')).must_equal('req-7')
   end
 
   # bhv: misc283
@@ -457,7 +465,7 @@ describe Petstore::Client::Errors::ApiError do
       _(err).must_be_instance_of(expected)
       _(err).must_be_kind_of(::Petstore::Client::Errors::OpenAPIError)
       _(err.status_code).must_equal(status)
-      _(err.response_headers).must_equal({ 'x-request-id' => 'abc' })
+      _(err.response_headers.to_h).must_equal({ 'x-request-id' => ['abc'] })
       _(err.response_body).must_equal('{"code":7}')
       _(err.error_body).must_equal({ 'code' => 7 })
     end
@@ -526,7 +534,7 @@ describe Petstore::Client::Errors::ApiError do
     err = Petstore::Client::Errors::ApiError.from_response(500, {}, '<html>oops</html>')
 
     _(err).must_be_instance_of(Petstore::Client::Errors::InternalServerError)
-    _(err.response_headers).must_equal({})
+    _(err.response_headers.to_h).must_equal({})
     _(err.response_body).must_equal('<html>oops</html>')
     _(err.error_body).must_be_nil
   end

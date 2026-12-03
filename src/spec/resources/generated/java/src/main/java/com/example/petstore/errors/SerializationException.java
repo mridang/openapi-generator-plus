@@ -10,9 +10,7 @@
 
 package com.example.petstore.errors;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import com.example.petstore.ApiHttpResponse;
 import javax.annotation.Nullable;
 
 /**
@@ -32,7 +30,7 @@ public class SerializationException extends OpenAPIException {
   private final int statusCode;
 
   /** The headers of that response, or {@code null} when there is none. */
-  @Nullable private final HashMap<String, String> responseHeaders;
+  @Nullable private final transient ApiHttpResponse.ResponseHeaders responseHeaders;
 
   /** The raw body of that response, or {@code null} when there is none. */
   @Nullable private final String responseBody;
@@ -77,7 +75,7 @@ public class SerializationException extends OpenAPIException {
       String message,
       @Nullable Throwable cause,
       int statusCode,
-      @Nullable Map<String, String> responseHeaders,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
       @Nullable String requestMethod,
       @Nullable String requestPath) {
@@ -86,7 +84,7 @@ public class SerializationException extends OpenAPIException {
       initCause(cause);
     }
     this.statusCode = statusCode;
-    this.responseHeaders = responseHeaders == null ? null : new HashMap<>(responseHeaders);
+    this.responseHeaders = responseHeaders;
     this.responseBody = responseBody;
     this.requestMethod = requestMethod;
     this.requestPath = requestPath == null ? null : ApiException.stripQuery(requestPath);
@@ -107,8 +105,8 @@ public class SerializationException extends OpenAPIException {
    * @return the headers, or {@code null} when no response was involved
    */
   @Nullable
-  public Map<String, String> getResponseHeaders() {
-    return responseHeaders == null ? null : Collections.unmodifiableMap(responseHeaders);
+  public ApiHttpResponse.ResponseHeaders getResponseHeaders() {
+    return responseHeaders;
   }
 
   /**

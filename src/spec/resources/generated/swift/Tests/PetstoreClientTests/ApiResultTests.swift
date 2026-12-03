@@ -38,9 +38,9 @@ import Testing
       rawBody: "42",
       headers: ["X-Request-Id": "abc", "X-RateLimit-Remaining": "99"]
     )
-    #expect(result.headers.count == 2)
-    #expect(result.headers["X-Request-Id"] == "abc")
-    #expect(result.headers["X-RateLimit-Remaining"] == "99")
+    #expect(result.headers.names.count == 2)
+    #expect(result.headers.value(forName: "X-Request-Id") == "abc")
+    #expect(result.headers.value(forName: "X-RateLimit-Remaining") == "99")
   }
 
   // bhv: results002
@@ -82,9 +82,10 @@ import Testing
   // bhv: results006
   @Test("the headers of an API result are a read only copy taken when the result is built")
   func testTheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt() {
-    var source = ["X-Trace": "1"]
-    let result = ApiResult<String>(statusCode: 200, data: nil, rawBody: "", headers: source)
-    source["X-Trace"] = "2"
-    #expect(result.headers["X-Trace"] == "1")
+    var source = ["X-Trace": ["1"]]
+    let result = ApiResult<String>(
+      statusCode: 200, data: nil, rawBody: "", headers: ResponseHeaders(lines: source))
+    source["X-Trace"] = ["2"]
+    #expect(result.headers.value(forName: "X-Trace") == "1")
   }
 }

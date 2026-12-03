@@ -2,7 +2,7 @@
 
 package {{invokerPackage}}.errors;
 
-import java.util.Map;
+import {{invokerPackage}}.ApiHttpResponse;
 import javax.annotation.Nullable;
 
 /**
@@ -38,7 +38,7 @@ public class ConflictException extends ClientException {
      */
     public ConflictException(
             String message,
-            @Nullable Map<String, String> responseHeaders,
+            @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody,
             @Nullable Object errorBody) {
         super(409, message, responseHeaders, responseBody, errorBody);
@@ -55,7 +55,7 @@ public class ConflictException extends ClientException {
      */
     public ConflictException(
             String message,
-            @Nullable Map<String, String> responseHeaders,
+            @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody,
             @Nullable Object errorBody,
             @Nullable Throwable cause) {
@@ -75,7 +75,7 @@ public class ConflictException extends ClientException {
      */
     public ConflictException(
             String message,
-            @Nullable Map<String, String> responseHeaders,
+            @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody,
             @Nullable Object errorBody,
             @Nullable Throwable cause,

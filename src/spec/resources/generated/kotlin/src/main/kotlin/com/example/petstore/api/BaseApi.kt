@@ -23,6 +23,7 @@ import com.example.petstore.DefaultApiClient
 import com.example.petstore.HeaderSelector
 import com.example.petstore.JsonLinesStream
 import com.example.petstore.ObjectSerializer
+import com.example.petstore.ResponseHeaders
 import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
 import com.example.petstore.TraceContextUtil
@@ -314,7 +315,7 @@ abstract class BaseApi {
 
         fun statusOf(answer: R): Int
 
-        fun headersOf(answer: R): Map<String, String>
+        fun headersOf(answer: R): ResponseHeaders
 
         /** Gives up an answer that will not be used, such as the 401 that a replay replaces. */
         fun discard(answer: R)
@@ -603,12 +604,7 @@ abstract class BaseApi {
             /* A Digest authenticator answers the server's challenge and the request is replayed once
              * under the same rules as the token replay below; a second 401 stands (D192). */
             if (transport.statusOf(response) == 401 && effectiveAuth is DigestAuthenticator) {
-                val challenge =
-                    transport
-                        .headersOf(response)
-                        .entries
-                        .lastOrNull { it.key.equals("WWW-Authenticate", ignoreCase = true) }
-                        ?.value
+                val challenge = transport.headersOf(response)["WWW-Authenticate"]
                 if (challenge != null &&
                     effectiveAuth.acceptChallenge(challenge) &&
                     isReplayableRequestBody(requestBody)
@@ -728,7 +724,7 @@ abstract class BaseApi {
         path: String,
     ): com.example.petstore.errors.SerializationException {
         failure.statusCode = response.statusCode
-        failure.responseHeaders = response.headers.toMap()
+        failure.responseHeaders = response.headers
         failure.responseBody = response.body
         failure.requestMethod = method
         failure.requestPath = requestPathOf(resolveUrl(path))
@@ -827,10 +823,7 @@ abstract class BaseApi {
                 tracker,
                 callRawQuery,
             )
-        val responseContentType =
-            response.headers.entries
-                .firstOrNull { it.key.equals("content-type", ignoreCase = true) }
-                ?.value ?: ""
+        val responseContentType = response.headers["content-type"] ?: ""
         // A void operation (T is Unit) never decodes its body: any success body,
         // JSON or not, is ignored rather than cast or deserialized into Unit.
         val data: T? =
@@ -929,13 +922,12 @@ abstract class BaseApi {
                 throw e
             }
         tracker.finishOk(response.statusCode, response.headers)
-        // The result owns a read-only copy: mutating the map the transport handed over
-        // must never change what the caller already holds, and the caller cannot change it.
+        // The response headers are read-only, so the result can hold them as they are.
         return ApiResult(
             response.statusCode,
             data,
             response.body,
-            java.util.Collections.unmodifiableMap(LinkedHashMap(response.headers)),
+            response.headers,
         )
     }
 

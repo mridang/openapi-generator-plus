@@ -902,8 +902,8 @@ final class PetApiTests {
     let stream = try await api.getPetAvatar(petId: 1)
     defer { stream.close() }
     #expect(stream.statusCode == 200)
-    #expect(stream.headers.keys.contains("content-type"))
-    #expect(stream.headers.keys.allSatisfy { $0 == $0.lowercased() })
+    #expect(stream.headers.names.contains("content-type"))
+    #expect(stream.headers.names.allSatisfy { $0 == $0.lowercased() })
 
     let result = try await api.getPetAvatarWithHTTPInfo(petId: 1)
     let info = try #require(result.data)
@@ -1936,8 +1936,8 @@ final class PetApiTests {
     let response = try await client.sendRequest(
       method: "GET", url: "\(chasmHttpUrl)/test/response-headers", headers: [:], body: nil)
     #expect(response.statusCode == 200)
-    #expect(response.headers["x-custom-header"] == "foo")
-    let link = try #require(response.headers["link"])
+    #expect(response.headers.value(forName: "x-custom-header") == "foo")
+    let link = try #require(response.headers.value(forName: "link"))
     #expect(link.contains("rel=\"next\""))
     #expect(link.contains("rel=\"prev\""))
   }
@@ -2722,7 +2722,7 @@ final class PetApiTests {
     let error = await #expect(throws: ApiError.self) {
       _ = try await api.getPetById(petId: 1)
     }
-    #expect(error?.responseHeaders?["x-trace"] == "abc")
+    #expect(error?.responseHeaders?.value(forName: "x-trace") == "abc")
   }
 
   /* A generated call raises the typed error for each listed error status. */
@@ -2808,7 +2808,7 @@ private final class MockApiClient: ApiClient, @unchecked Sendable {
   var lastBody: Data? = nil
   var responseStatusCode: Int = 200
   var responseBody: String = "{}"
-  var responseHeaders: [String: String] = ["Content-Type": "application/json"]
+  var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
 
   /// Satisfies the ApiClient requirement that carries no request options.
   func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
@@ -2842,7 +2842,7 @@ private final class MockApiClient: ApiClient, @unchecked Sendable {
     lastURL = url
     lastHeaders = headers
     lastBody = body as? Data ?? (body as? BodySource).flatMap { try? $0.open().data }
-    let contentType = responseHeaders.first { $0.key.lowercased() == "content-type" }?.value
+    let contentType = responseHeaders.value(forName: "content-type")
     return stubStreamResponse(
       status: responseStatusCode, headers: responseHeaders,
       body: stubBodyBytes(responseBody, contentType: contentType))

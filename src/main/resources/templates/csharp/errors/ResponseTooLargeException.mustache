@@ -35,7 +35,7 @@ public class ResponseTooLargeException : ApiException
     public ResponseTooLargeException(
         int statusCode,
         long limit,
-        Dictionary<string, string>? responseHeaders
+        ResponseHeaders? responseHeaders
     )
         : base(
             statusCode,

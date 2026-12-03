@@ -11,7 +11,7 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
 {{/parentIsFamily}}
         message: String = "",
         responseBody: String? = nil,
-        responseHeaders: [String: String]? = nil,
+        responseHeaders: ResponseHeaders? = nil,
         errorBody: {{{schemaName}}}? = nil,
         underlyingError: Error? = nil,
         requestMethod: String? = nil,
@@ -42,7 +42,7 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
     /// the decoding failure as its ``ApiError/underlyingError``.
     public static func fromErrorResponse(
         statusCode: Int,
-        headers: [String: String]?,
+        headers: ResponseHeaders?,
         body: String,
         requestMethod: String?,
         requestPath: String?

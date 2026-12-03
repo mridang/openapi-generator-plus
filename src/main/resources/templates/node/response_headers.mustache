@@ -1,0 +1,72 @@
+{{>api_info}}
+
+/**
+ * The headers of an HTTP response. Every line of a repeated header is kept as
+ * its own value, in the order received, under its lower-cased name: nothing is
+ * joined, because a Set-Cookie line holds a comma in its `Expires` attribute.
+ * `get` returns the first value of a header and `getAll` returns every value.
+ * Names match without regard to case. A ResponseHeaders is read-only.
+ */
+export class ResponseHeaders {
+  private readonly lines: ReadonlyMap<string, readonly string[]>;
+
+  /**
+   * Holds the given headers. A name is matched without regard to case.
+   *
+   * @param headers each header by name, with one line or with every line of a repeated header
+   */
+  constructor(headers: Readonly<Record<string, string | readonly string[]>> = {}) {
+    const lines = new Map<string, string[]>();
+    for (const [name, value] of Object.entries(headers)) {
+      const key = name.toLowerCase();
+      lines.set(key, [...(lines.get(key) ?? []), ...(typeof value === 'string' ? [value] : value)]);
+    }
+    this.lines = lines;
+  }
+
+  /**
+   * The first value of a header, matched without regard to case.
+   *
+   * @param name the header name
+   * @returns the first value, or undefined when the response carried no such header
+   */
+  get(name: string): string | undefined {
+    return this.lines.get(name.toLowerCase())?.[0];
+  }
+
+  /**
+   * Every value of a header, in the order received, matched without regard to case.
+   *
+   * @param name the header name
+   * @returns a new array of the lines, empty when the response carried no such header
+   */
+  getAll(name: string): string[] {
+    return [...(this.lines.get(name.toLowerCase()) ?? [])];
+  }
+
+  /**
+   * The names of the headers the response carried, lower-cased, in the order received.
+   *
+   * @returns a new array of the names
+   */
+  names(): string[] {
+    return [...this.lines.keys()];
+  }
+
+  /**
+   * A copy without the named headers.
+   *
+   * @param names the header names to drop, matched without regard to case
+   * @returns the headers that are left
+   */
+  without(names: readonly string[]): ResponseHeaders {
+    const drop = new Set(names.map((name) => name.toLowerCase()));
+    const kept: Record<string, string[]> = {};
+    for (const [key, lines] of this.lines) {
+      if (!drop.has(key)) {
+        kept[key] = [...lines];
+      }
+    }
+    return new ResponseHeaders(kept);
+  }
+}

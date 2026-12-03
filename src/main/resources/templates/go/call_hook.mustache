@@ -36,9 +36,9 @@ type CallInfo struct {
 type CallOutcome struct {
 	// StatusCode is the status of the last response, or 0 when no response arrived.
 	StatusCode int
-	// Headers are the lower-cased response headers of the last response, or nil
-	// when no response arrived. Do not modify them.
-	Headers map[string]string
+	// Headers are the response headers of the last response, or the zero value
+	// when no response arrived. Get reads one value and Values every line.
+	Headers ResponseHeaders
 	// Error is the very error the caller receives, or nil on success.
 	Error error
 	// Duration is the time the call took on the clock of the client, from just
@@ -149,7 +149,7 @@ type callState struct {
 	set       map[string]string
 	removed   []string
 	status    int
-	headers   map[string]string
+	headers   ResponseHeaders
 }
 
 // begin runs the hook once, on the final headers of the first attempt, and
@@ -199,7 +199,7 @@ func (s *callState) reapply(headers map[string]string, fresh map[string]struct{}
 // when the last send got none.
 func (s *callState) record(response *ApiHttpResponse) {
 	if response == nil {
-		s.status, s.headers = 0, nil
+		s.status, s.headers = 0, ResponseHeaders{}
 		return
 	}
 	s.status, s.headers = response.StatusCode, response.Headers
@@ -212,7 +212,7 @@ func (s *callState) end(failure *error) {
 	}
 	outcome := CallOutcome{
 		StatusCode: s.status,
-		Headers:    maps.Clone(s.headers),
+		Headers:    s.headers,
 		Error:      *failure,
 		Duration:   s.clk.Since(s.startedAt),
 	}

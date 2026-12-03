@@ -1,5 +1,6 @@
 {{>api_info}}
 
+import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
 import { concatBytes } from './bytes{{importFileExtension}}';
 
 /**
@@ -25,8 +26,8 @@ export class ByteStream extends ReadableStream<Uint8Array> {
   /** The HTTP status code of the response. */
   readonly statusCode: number;
 
-  /** The response headers, with lower-cased names and repeated values joined by `", "` (frozen). */
-  readonly headers: Readonly<Record<string, string>>;
+  /** The response headers, with lower-cased names and every line of a repeated header. */
+  readonly headers: ResponseHeaders;
 
   private readonly state: {
     delivered: number;
@@ -41,7 +42,7 @@ export class ByteStream extends ReadableStream<Uint8Array> {
    * @param headers the response headers, lower-cased
    * @param source the open body; this stream closes it
    */
-  constructor(statusCode: number, headers: Readonly<Record<string, string>>, source: ReadableStream<Uint8Array>) {
+  constructor(statusCode: number, headers: ResponseHeaders, source: ReadableStream<Uint8Array>) {
     const state = { delivered: 0, closed: false, reader: source.getReader() };
     super(
       {
@@ -68,7 +69,7 @@ export class ByteStream extends ReadableStream<Uint8Array> {
       { highWaterMark: 0 }
     );
     this.statusCode = statusCode;
-    this.headers = Object.freeze({ ...headers });
+    this.headers = headers;
     this.state = state;
   }
 

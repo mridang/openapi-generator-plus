@@ -140,19 +140,22 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             header.put("name", NamingConvention.SNAKE_CASE.apply(String.valueOf(row.get("varName"))));
             header.put("lowerName", String.valueOf(row.get("wireName")).toLowerCase(Locale.ROOT));
             final String parserKind = "long".equals(kind) ? "integer" : kind.replace('-', '_');
+            // A Set-Cookie row is a list of its lines, read with get_all, and is never parsed or joined.
+            final boolean setCookie = "set-cookie".equals(header.get("lowerName"));
+            header.put("setCookie", setCookie);
             header.put("parser", "parse_" + parserKind);
-            header.put("typespec", (array ? "[" : "") + headerTypespec(kind) + (array ? "]" : ""));
-            header.put("plainText", text && !array);
-            header.put("textList", text && array);
-            header.put("parsedScalar", !text && !array);
-            header.put("parsedList", !text && array);
-            if (!(text && !array)) {
+            header.put("typespec", setCookie ? "[String.t()]" : (array ? "[" : "") + headerTypespec(kind) + (array ? "]" : ""));
+            header.put("plainText", !setCookie && text && !array);
+            header.put("textList", !setCookie && text && array);
+            header.put("parsedScalar", !setCookie && !text && !array);
+            header.put("parsedList", !setCookie && !text && array);
+            if (!setCookie && !(text && !array)) {
                 context.put("usesWithValue", true);
             }
-            if (array) {
+            if (array && !setCookie) {
                 context.put("usesSplit", true);
             }
-            if (!text) {
+            if (!text && !setCookie) {
                 context.put("usesParser", true);
                 context.put("uses" + NamingConvention.PASCAL_CASE.apply(parserKind), true);
             }
@@ -703,6 +706,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("page.mustache", libDir, "page.ex"),
             new SupportingFileSpec("api_client.mustache", libDir, "api_client.ex"),
             new SupportingFileSpec("default_api_client.mustache", libDir, "default_api_client.ex"),
+            new SupportingFileSpec("response_headers.mustache", libDir, "response_headers.ex"),
             new SupportingFileSpec("base_api.mustache", Path.of(libDir, "api").toString(), "base_api.ex"),
             new SupportingFileSpec("authenticator.mustache", Path.of(libDir, "auth").toString(), "authenticator.ex"),
             new SupportingFileSpec("main_module.mustache", "lib", pkg + ".ex"),

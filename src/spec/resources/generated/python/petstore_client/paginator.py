@@ -374,10 +374,8 @@ def _page_following(
 
 def _link_header_next(result: "ApiResult[B]") -> Optional[str]:
     """The ``rel="next"`` target of the ``Link`` header of a page, or ``None`` when it names none."""
-    for name, value in result.headers.items():
-        if name.lower() == "link":
-            return next_link(value)
-    return None
+    value = result.headers.get("link")
+    return None if value is None else next_link(value)
 
 
 def _body_next_url(

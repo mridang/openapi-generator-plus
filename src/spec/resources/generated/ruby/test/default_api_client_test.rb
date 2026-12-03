@@ -1206,8 +1206,8 @@ describe Petstore::Client::DefaultApiClient do
       )
 
       _(response.status_code).must_equal(200)
-      _(response.headers.key?('content-encoding')).must_equal(false)
-      _(response.headers.key?('content-length')).must_equal(false)
+      _(response.headers.get('content-encoding')).must_be_nil
+      _(response.headers.get('content-length')).must_be_nil
       _(JSON.parse(response.body)['title']).must_equal('compressed fixture body')
     end
 
@@ -1273,23 +1273,39 @@ describe Petstore::Client::DefaultApiClient do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
-      _(response.headers['x-custom-header']).must_equal('foo')
-      link = response.headers['link']
-      _(link.index('rel="next"')).must_be :<, link.index('rel="prev"')
-      cookies = response.headers['set-cookie']
-      _(cookies.index('a=1')).must_be :<, cookies.index('b=2')
+      _(response.headers.get('x-custom-header')).must_equal('foo')
+      links = response.headers.get_fields('link')
+      _(links.size).must_equal(2)
+      _(links[0]).must_include('rel="next"')
+      _(links[1]).must_include('rel="prev"')
+      cookies = response.headers.get_fields('set-cookie')
+      a_index = cookies.index { |line| line.start_with?('a=1') }
+      b_index = cookies.index { |line| line.start_with?('b=2') }
+      _(a_index).must_be :<, b_index
     end
 
     # bhv: transport022
-    it 'repeated response headers are joined in order' do
+    it 'repeated response headers are kept as separate values in order' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
-      _(response.headers['x-custom-header']).must_equal('foo')
-      link = response.headers['link']
-      _(link.index('rel="next"')).must_be :<, link.index('rel="prev"')
-      cookies = response.headers['set-cookie']
-      _(cookies.index('a=1')).must_be :<, cookies.index('b=2')
+      _(response.headers.get('x-custom-header')).must_equal('foo')
+      links = response.headers.get_fields('link')
+      _(links.size).must_equal(2)
+      _(links[0]).must_include('rel="next"')
+      _(links[1]).must_include('rel="prev"')
+    end
+
+    # bhv: transport097
+    it 'each Set-Cookie line is kept whole and in order, and get returns the first value' do
+      chasm_url = ENV.fetch('CHASM_HTTP_URL')
+      response = Petstore::Client::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
+
+      _(response.headers.get_fields('set-cookie')).must_equal([
+                                                                'a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/',
+                                                                'b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/'
+                                                              ])
+      _(response.headers.get('set-cookie')).must_equal('a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/')
     end
 
     # bhv: transport067

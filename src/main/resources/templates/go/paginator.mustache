@@ -221,7 +221,7 @@ func pageNextURL(value any) (string, bool) {
 // baseURL is refused with a *PaginationError and nothing is sent to it.
 func newLinkPaginator[T any, B any](baseURL, requestPath string, fetch func(*string) (*ApiResult[B], error), items func(B) []T) *Paginator[T, NoCursor] {
 	return newNextURLPaginator(baseURL, requestPath, fetch, items, func(result *ApiResult[B]) (string, bool) {
-		return linkNext(headerValue(result.Headers, "link"))
+		return linkNext(result.Headers.Get("link"))
 	})
 }
 
@@ -263,16 +263,6 @@ func newNextURLPaginator[T any, B any](baseURL, requestPath string, fetch func(*
 			current = &target
 		}
 	}}
-}
-
-// headerValue reads a response header by its lower-cased name.
-func headerValue(headers map[string]string, name string) string {
-	for key, value := range headers {
-		if strings.EqualFold(key, name) {
-			return value
-		}
-	}
-	return ""
 }
 
 // resolveLink resolves a link against the page just read and refuses a scheme,

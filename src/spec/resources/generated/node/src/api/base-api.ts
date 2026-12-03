@@ -13,6 +13,7 @@ import type {
   SendStreamingOptions,
 } from "../api-client.js";
 import type { ApiResult } from "../api-result.js";
+import type { ResponseHeaders } from "../response-headers.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import type { CallHook, CallObserver } from "../call-hook.js";
 import { isNoAuth } from "../auth/authenticator.js";
@@ -758,7 +759,7 @@ export abstract class BaseApi {
     const durationStart = this.clockOf().monotonic();
     /* What the observer is told: no response yet, no error yet. */
     let statusCode = 0;
-    let responseHeaders: Record<string, string> | null = null;
+    let responseHeaders: ResponseHeaders | null = null;
     let failure: unknown = null;
     try {
       const serializedBody = this.serializeBody(body, contentType, rawBody);
@@ -811,7 +812,7 @@ export abstract class BaseApi {
               headers: opened.headers,
               body: AbstractApiClient.textOrBase64(
                 failedBytes,
-                opened.headers["content-type"] ?? "",
+                opened.headers.get("content-type") ?? "",
               ),
             },
             method,
@@ -950,9 +951,8 @@ export abstract class BaseApi {
         statusCode: response.statusCode,
         data,
         rawBody: response.body,
-        /* A frozen copy: a caller that edits the transport's map afterwards
-         * cannot change a result it already holds (D27). */
-        headers: Object.freeze({ ...response.headers }),
+        /* Read-only: a caller cannot change the headers of a result it holds (D27). */
+        headers: response.headers,
       };
     } catch (error) {
       failure = error;
@@ -1170,11 +1170,9 @@ export abstract class BaseApi {
     auth: ChallengeAuthenticator,
     method: string,
     url: string,
-    responseHeaders: Record<string, string>,
+    responseHeaders: ResponseHeaders,
   ): string | null {
-    const challenge = Object.entries(responseHeaders).find(
-      ([name]) => name.toLowerCase() === "www-authenticate",
-    )?.[1];
+    const challenge = responseHeaders.get("www-authenticate");
     if (challenge === undefined || !auth.acceptChallenge(challenge)) {
       return null;
     }
@@ -1267,26 +1265,20 @@ export abstract class BaseApi {
   private static finishCall(
     observer: CallObserver | undefined,
     statusCode: number,
-    responseHeaders: Record<string, string> | null,
+    responseHeaders: ResponseHeaders | null,
     error: unknown,
     duration: Temporal.Duration,
   ): void {
     if (observer === undefined) {
       return;
     }
-    const headers =
-      responseHeaders === null
-        ? null
-        : Object.freeze(
-            Object.fromEntries(
-              Object.entries(responseHeaders).map(([k, v]) => [
-                k.toLowerCase(),
-                v,
-              ]),
-            ),
-          );
     try {
-      observer.finish({ statusCode, headers, error, duration });
+      observer.finish({
+        statusCode,
+        headers: responseHeaders,
+        error,
+        duration,
+      });
     } catch {
       /* A failing observer never changes the outcome of the call. */
     }
@@ -1306,17 +1298,14 @@ export abstract class BaseApi {
    */
   private decodeResponseBody<T>(
     statusCode: number,
-    headers: Record<string, string>,
+    headers: ResponseHeaders,
     body: string,
     returnType: (json: unknown, statusCode: number) => T,
     returnKind: "model" | "string" | "binary" | undefined,
     operationName: string,
   ): T {
     const respContentType =
-      Object.entries(headers)
-        .find(([k]) => k.toLowerCase() === "content-type")?.[1]
-        ?.split(";")[0]
-        ?.trim() ?? "";
+      headers.get("content-type")?.split(";")[0]?.trim() ?? "";
     const isJson =
       respContentType === "" || this.headerSelector.isJsonMime(respContentType);
     if (returnKind === "string") {
@@ -1399,7 +1388,7 @@ export abstract class BaseApi {
     response: {
       statusCode: number;
       body: string | null;
-      headers: Record<string, string>;
+      headers: ResponseHeaders;
     },
     method: string,
     url: string,

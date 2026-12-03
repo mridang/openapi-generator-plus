@@ -10,6 +10,7 @@
 package com.example.petstore.errors
 
 import com.example.petstore.ObjectSerializer
+import com.example.petstore.ResponseHeaders
 import com.example.petstore.models.RejectedRequest
 
 /**
@@ -28,7 +29,7 @@ import com.example.petstore.models.RejectedRequest
 open class RejectedRequestException(
     statusCode: Int,
     message: String = "",
-    responseHeaders: Map<String, String>? = null,
+    responseHeaders: ResponseHeaders? = null,
     responseBody: String? = null,
     errorBody: RejectedRequest? = null,
     cause: Throwable? = null,
@@ -57,7 +58,7 @@ open class RejectedRequestException(
             requestMethod: String?,
             requestPath: String?,
             statusCode: Int,
-            responseHeaders: Map<String, String>?,
+            responseHeaders: ResponseHeaders?,
             responseBody: String?,
         ): ApiException {
             val status = ApiException.fromResponse(statusCode, responseHeaders, responseBody, requestMethod, requestPath)

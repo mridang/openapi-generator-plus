@@ -18,7 +18,7 @@ from petstore_client.auth.oauth.client_auth_method import ClientAuthMethod
 from petstore_client.auth.oauth.oauth2_password_authenticator import (
     OAuth2PasswordAuthenticator,
 )
-from petstore_client.api_http_response import ApiHttpResponse
+from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 
 
 class _SentRequest(NamedTuple):
@@ -90,7 +90,7 @@ def _create_authenticator_with_client() -> tuple[
                     "expires_in": 3600,
                 }
             ),
-            headers={"content-type": "application/json"},
+            headers=ResponseHeaders({"content-type": "application/json"}),
         )
     )
     auth.set_api_client(api_client)
@@ -155,7 +155,7 @@ class TestOAuth2PasswordAuthenticator:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -177,7 +177,7 @@ class TestOAuth2PasswordAuthenticator:
                         "expires_in": 0,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
@@ -187,7 +187,7 @@ class TestOAuth2PasswordAuthenticator:
                         "expires_in": 3600,
                     }
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
         auth.set_api_client(api_client)
@@ -227,7 +227,7 @@ class TestOAuth2PasswordAuthenticator:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "at", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             )
         )
         auth.set_api_client(api_client)
@@ -303,7 +303,7 @@ def _token_reply(**fields: object) -> ApiHttpResponse:
     return ApiHttpResponse(
         status_code=200,
         body=json.dumps(fields),
-        headers={"content-type": "application/json"},
+        headers=ResponseHeaders({"content-type": "application/json"}),
     )
 
 
@@ -501,7 +501,7 @@ class TestPasswordRefreshClientAuthentication:
             ApiHttpResponse(
                 status_code=400,
                 body=json.dumps({"error": "invalid_grant"}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             _token_reply(access_token="t3", expires_in=3600),
         )
@@ -632,12 +632,12 @@ class TestInvalidateAccessToken:
                 body=json.dumps(
                     {"access_token": "t1", "refresh_token": "r1", "expires_in": 3600}
                 ),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps({"access_token": "t2", "expires_in": 3600}),
-                headers={"content-type": "application/json"},
+                headers=ResponseHeaders({"content-type": "application/json"}),
             ),
         )
         auth.set_api_client(api_client)

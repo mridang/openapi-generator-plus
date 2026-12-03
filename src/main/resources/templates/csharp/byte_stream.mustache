@@ -1,7 +1,5 @@
 {{>api_info}}
 
-using System.Collections.ObjectModel;
-
 namespace {{packageName}};
 
 /// <summary>
@@ -34,22 +32,22 @@ public sealed class ByteStream : Stream
 
     /// <summary>Wraps an open response body.</summary>
     /// <param name="statusCode">The HTTP status code.</param>
-    /// <param name="headers">The response headers, lower-cased.</param>
+    /// <param name="headers">The response headers, lower-cased, with every repeated line kept.</param>
     /// <param name="source">The open body; this stream disposes it.</param>
-    public ByteStream(int statusCode, IReadOnlyDictionary<string, string> headers, Stream source)
+    public ByteStream(int statusCode, ResponseHeaders headers, Stream source)
     {
         ArgumentNullException.ThrowIfNull(headers);
         ArgumentNullException.ThrowIfNull(source);
         StatusCode = statusCode;
-        Headers = new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(headers));
+        Headers = headers;
         _source = source;
     }
 
     /// <summary>The HTTP status code of the response.</summary>
     public int StatusCode { get; }
 
-    /// <summary>The response headers, with lower-cased names and repeated values joined by <c>", "</c> (unmodifiable).</summary>
-    public IReadOnlyDictionary<string, string> Headers { get; }
+    /// <summary>The response headers, with lower-cased names (unmodifiable). Every value of a repeated header is kept as its own value; <see cref="ResponseHeaders.GetValues"/> returns them all.</summary>
+    public ResponseHeaders Headers { get; }
 
     /// <inheritdoc/>
     public override bool CanRead => Volatile.Read(ref _closed) == 0 && _source.CanRead;

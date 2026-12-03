@@ -27,7 +27,7 @@ public struct SerializationError: OpenAPIError, LocalizedError {
   /// The HTTP status code of the response that could not be decoded, if any.
   public let statusCode: Int?
   /// The HTTP response headers of that response, if any.
-  public let responseHeaders: [String: String]?
+  public let responseHeaders: ResponseHeaders?
   /// The raw HTTP response body that could not be decoded, if any.
   public let responseBody: String?
   /// The HTTP method of the request that drew that response, if any.
@@ -41,7 +41,7 @@ public struct SerializationError: OpenAPIError, LocalizedError {
     message: String,
     cause: Error? = nil,
     statusCode: Int? = nil,
-    responseHeaders: [String: String]? = nil,
+    responseHeaders: ResponseHeaders? = nil,
     responseBody: String? = nil,
     requestMethod: String? = nil,
     requestPath: String? = nil
@@ -58,7 +58,7 @@ public struct SerializationError: OpenAPIError, LocalizedError {
   /// The same error with the response that failed to decode and the request
   /// that drew it attached.
   func withResponse(
-    statusCode: Int, headers: [String: String], body: String,
+    statusCode: Int, headers: ResponseHeaders, body: String,
     requestMethod: String, requestPath: String
   ) -> SerializationError {
     return SerializationError(

@@ -12,7 +12,10 @@ defmodule PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders do
   @moduledoc """
   The headers the success response of the `get_memo` operation declares, in their
   declared types. `from_headers/1` reads them from the `headers` of the `ApiResult` that
-  the `_with_http_info` function returns; a header the response does not carry is `nil`.
+  the `_with_http_info` function returns; a header the response does not carry is `nil`, and
+  a declared `Set-Cookie` is the list of its lines (`[]` when absent), read with `get_all/2`,
+  because a cookie's `Expires` date holds a comma and the lines are never joined. A declared list
+  header takes every line of the header and splits each line on commas.
   """
 
   @typedoc """
@@ -41,37 +44,40 @@ defmodule PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders do
             x_expires_at: nil
 
   @doc """
-  Reads the declared headers from a response header map, matching each name in any letter
-  case. Raises `PetstoreClient.Errors.SerializationError` when a header value does not parse
+  Reads the declared headers from the `ResponseHeaders` of a response, matching each name in any
+  letter case. Raises `PetstoreClient.Errors.SerializationError` when a header value does not parse
   as its declared type.
   """
-  @spec from_headers(%{optional(String.t()) => String.t()} | nil) :: t()
+  @spec from_headers(PetstoreClient.ResponseHeaders.t() | nil) :: t()
   def from_headers(headers) do
-    lowered =
-      Map.new(headers || %{}, fn {name, value} ->
-        {String.downcase(to_string(name), :ascii), value}
-      end)
-
     %__MODULE__{
       x_revision:
-        with_value(header(lowered, "x-revision"), &parse_integer(&1, "X-Revision", "integer")),
-      x_labels: with_value(header(lowered, "x-labels"), &split/1),
+        with_value(header(headers, "x-revision"), &parse_integer(&1, "X-Revision", "integer")),
+      x_labels: split_lines(headers, "x-labels"),
       x_archived:
-        with_value(header(lowered, "x-archived"), &parse_boolean(&1, "X-Archived", "boolean")),
+        with_value(header(headers, "x-archived"), &parse_boolean(&1, "X-Archived", "boolean")),
       x_expires_at:
         with_value(
-          header(lowered, "x-expires-at"),
+          header(headers, "x-expires-at"),
           &parse_date_time(&1, "X-Expires-At", "date-time")
         )
     }
   end
 
-  defp header(lowered, name), do: Map.get(lowered, name)
+  defp header(headers, name), do: PetstoreClient.ResponseHeaders.get(headers, name)
 
   defp with_value(nil, _parse), do: nil
   defp with_value(value, parse), do: parse.(value)
 
-  defp split(value), do: value |> String.split(",") |> Enum.map(&String.trim/1)
+  defp split_lines(headers, name) do
+    case PetstoreClient.ResponseHeaders.get_all(headers, name) do
+      [] ->
+        nil
+
+      lines ->
+        Enum.flat_map(lines, fn line -> line |> String.split(",") |> Enum.map(&String.trim/1) end)
+    end
+  end
 
   defp parse_integer(value, wire_name, kind) do
     case Integer.parse(value) do

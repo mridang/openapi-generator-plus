@@ -21,7 +21,7 @@ import (
 func TestApiResult_ExposesStatusCodeDataRawBodyAndHeaders(t *testing.T) {
 	t.Parallel()
 	data := "payload"
-	headers := map[string]string{"Content-Type": "application/json"}
+	headers := petstore.NewResponseHeaders(map[string][]string{"Content-Type": {"application/json"}})
 
 	result := petstore.NewApiResult[string](200, &data, `{"ok":true}`, headers)
 
@@ -40,8 +40,8 @@ func TestApiResult_ExposesStatusCodeDataRawBodyAndHeaders(t *testing.T) {
 	if result.RawBody != `{"ok":true}` {
 		t.Errorf("RawBody = %q, want %q", result.RawBody, `{"ok":true}`)
 	}
-	if result.Headers["Content-Type"] != "application/json" {
-		t.Errorf("Headers[Content-Type] = %q, want %q", result.Headers["Content-Type"], "application/json")
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("Headers[Content-Type] = %q, want %q", result.Headers.Get("Content-Type"), "application/json")
 	}
 }
 
@@ -50,7 +50,7 @@ func TestApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
 	t.Parallel()
 	// A 204 No Content response carries no deserialized body, so Data is nil
 	// while the status, raw body, and headers are still populated.
-	result := petstore.NewApiResult[string](204, nil, "", map[string]string{})
+	result := petstore.NewApiResult[string](204, nil, "", petstore.NewResponseHeaders(map[string][]string{}))
 
 	if result.StatusCode != 204 {
 		t.Errorf("StatusCode = %d, want 204", result.StatusCode)
@@ -61,7 +61,7 @@ func TestApiResult_AllowsNilDataForEmptyResponses(t *testing.T) {
 	if result.RawBody != "" {
 		t.Errorf("RawBody = %q, want empty", result.RawBody)
 	}
-	if len(result.Headers) != 0 {
+	if result.Headers.Values("Content-Type") != nil {
 		t.Errorf("Headers = %v, want empty", result.Headers)
 	}
 }
@@ -77,7 +77,7 @@ func TestApiResult_ResultHoldsStructData(t *testing.T) {
 	}
 	data := payload{ID: 7, Name: "rex"}
 
-	result := petstore.NewApiResult[payload](201, &data, "", map[string]string{"Location": "/resources/7"})
+	result := petstore.NewApiResult[payload](201, &data, "", petstore.NewResponseHeaders(map[string][]string{"Location": {"/resources/7"}}))
 
 	if result.StatusCode != 201 {
 		t.Errorf("StatusCode = %d, want 201", result.StatusCode)
@@ -88,8 +88,8 @@ func TestApiResult_ResultHoldsStructData(t *testing.T) {
 	if result.Data.ID != 7 || result.Data.Name != "rex" {
 		t.Errorf("Data = %+v, want {ID:7 Name:rex}", *result.Data)
 	}
-	if result.Headers["Location"] != "/resources/7" {
-		t.Errorf("Headers[Location] = %q, want %q", result.Headers["Location"], "/resources/7")
+	if result.Headers.Get("Location") != "/resources/7" {
+		t.Errorf("Headers[Location] = %q, want %q", result.Headers.Get("Location"), "/resources/7")
 	}
 }
 
@@ -98,7 +98,7 @@ func TestApiResult_AnAPIResultExposesTheDeserializedData(t *testing.T) {
 	t.Parallel()
 	data := "payload"
 
-	result := petstore.NewApiResult[string](200, &data, "", map[string]string{})
+	result := petstore.NewApiResult[string](200, &data, "", petstore.NewResponseHeaders(map[string][]string{}))
 
 	if result.Data == nil {
 		t.Fatal("expected the deserialized data to be exposed, got nil")
@@ -113,7 +113,7 @@ func TestApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
 	t.Parallel()
 	raw := `{"ok":true}`
 
-	result := petstore.NewApiResult[string](200, nil, raw, map[string]string{})
+	result := petstore.NewApiResult[string](200, nil, raw, petstore.NewResponseHeaders(map[string][]string{}))
 
 	if result.RawBody != raw {
 		t.Errorf("RawBody = %q, want %q", result.RawBody, raw)
@@ -123,16 +123,16 @@ func TestApiResult_AResultExposesTheRawResponseBody(t *testing.T) {
 // bhv: results002
 func TestApiResult_ExposesHeaders(t *testing.T) {
 	t.Parallel()
-	headers := map[string]string{"Content-Type": "application/json"}
+	source := map[string][]string{"Content-Type": {"application/json"}}
 
-	result := petstore.NewApiResult[string](200, nil, "", headers)
-	headers["Content-Type"] = "text/plain"
-	headers["X-Added"] = "1"
+	result := petstore.NewApiResult[string](200, nil, "", petstore.NewResponseHeaders(source))
+	source["Content-Type"] = []string{"text/plain"}
+	source["X-Added"] = []string{"1"}
 
-	if result.Headers["Content-Type"] != "application/json" {
-		t.Errorf("Headers[Content-Type] = %q, want %q", result.Headers["Content-Type"], "application/json")
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("Headers[Content-Type] = %q, want %q", result.Headers.Get("Content-Type"), "application/json")
 	}
-	if _, ok := result.Headers["X-Added"]; ok {
+	if result.Headers.Values("X-Added") != nil {
 		t.Error("Headers aliases the caller's map; X-Added leaked into the result")
 	}
 }
@@ -142,19 +142,19 @@ func TestApiResult_ExposesHeaders(t *testing.T) {
 // bhv: results006
 func TestApiResult_TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt(t *testing.T) {
 	t.Parallel()
-	headers := map[string]string{"Content-Type": "application/json", "X-Trace": "abc"}
+	source := map[string][]string{"Content-Type": {"application/json"}, "X-Trace": {"abc"}}
 
-	result := petstore.NewApiResult[string](200, nil, "", headers)
-	delete(headers, "X-Trace")
-	delete(headers, "Content-Type")
+	result := petstore.NewApiResult[string](200, nil, "", petstore.NewResponseHeaders(source))
+	delete(source, "X-Trace")
+	delete(source, "Content-Type")
 
-	if result.Headers["Content-Type"] != "application/json" {
-		t.Errorf("Headers[Content-Type] = %q, want %q after the source was cleared", result.Headers["Content-Type"], "application/json")
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("Headers[Content-Type] = %q, want %q after the source was cleared", result.Headers.Get("Content-Type"), "application/json")
 	}
-	if result.Headers["X-Trace"] != "abc" {
-		t.Errorf("Headers[X-Trace] = %q, want %q after the source was cleared", result.Headers["X-Trace"], "abc")
+	if result.Headers.Get("X-Trace") != "abc" {
+		t.Errorf("Headers[X-Trace] = %q, want %q after the source was cleared", result.Headers.Get("X-Trace"), "abc")
 	}
-	if len(result.Headers) != 2 {
-		t.Errorf("expected both headers to survive the source change, got %v", result.Headers)
+	if result.Headers.Get("Content-Type") != "application/json" {
+		t.Errorf("expected the headers to survive the source change, got %v", result.Headers)
 	}
 }

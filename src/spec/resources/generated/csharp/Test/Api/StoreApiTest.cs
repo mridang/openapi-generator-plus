@@ -97,7 +97,9 @@ public class StoreApiTest
                 new ApiHttpResponse(
                     200,
                     "{\"id\":1}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -188,7 +190,9 @@ public class StoreApiTest
                 new PetstoreClient.ApiHttpResponse(
                     _statusCode,
                     _body,
-                    new Dictionary<string, string> { { "Content-Type", _contentType } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", _contentType } }
+                    )
                 )
             );
         }
@@ -514,7 +518,9 @@ public class StoreApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     ResponseBody,
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -535,7 +541,9 @@ public class StoreApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "{}",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -574,7 +582,9 @@ public class StoreApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "[]",
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -951,7 +961,9 @@ public class StoreApiTest
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     Body,
-                    new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
                 )
             );
         }
@@ -1059,7 +1071,9 @@ public class StoreApiTest
     public void TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty()
     {
         var headers = GetMemoResponseHeaders.From(
-            new Dictionary<string, string> { ["x-revision"] = "7", ["X-LABELS"] = "a, b" }
+            ResponseHeaders.From(
+                new Dictionary<string, string> { ["x-revision"] = "7", ["X-LABELS"] = "a, b" }
+            )
         );
 
         Assert.Equal(7, headers.XRevision);
@@ -1078,7 +1092,9 @@ public class StoreApiTest
     public void AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError()
     {
         var error = Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
-            GetMemoResponseHeaders.From(new Dictionary<string, string> { ["x-revision"] = "seven" })
+            GetMemoResponseHeaders.From(
+                ResponseHeaders.From(new Dictionary<string, string> { ["x-revision"] = "seven" })
+            )
         );
 
         Assert.Equal("Response header 'X-Revision' is not a valid integer: 'seven'", error.Message);
@@ -1089,7 +1105,12 @@ public class StoreApiTest
     public void ADateTimeResponseHeaderIsReadIntoTheDateTimeType()
     {
         var headers = GetMemoResponseHeaders.From(
-            new Dictionary<string, string> { ["x-expires-at"] = "2024-05-06T07:08:09.123+02:00" }
+            ResponseHeaders.From(
+                new Dictionary<string, string>
+                {
+                    ["x-expires-at"] = "2024-05-06T07:08:09.123+02:00",
+                }
+            )
         );
 
         Assert.Equal(1714972089123L, headers.XExpiresAt!.Value.ToUnixTimeMilliseconds());
@@ -1103,7 +1124,7 @@ public class StoreApiTest
     {
         var error = Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
             GetMemoResponseHeaders.From(
-                new Dictionary<string, string> { ["x-expires-at"] = "soon" }
+                ResponseHeaders.From(new Dictionary<string, string> { ["x-expires-at"] = "soon" })
             )
         );
 
@@ -1326,13 +1347,18 @@ public class StoreApiTest
                     new PetstoreClient.ApiHttpResponse(
                         200,
                         "{\"memoId\":\"m1\"}",
-                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                        ResponseHeaders.From(
+                            new Dictionary<string, string>
+                            {
+                                { "Content-Type", "application/json" },
+                            }
+                        )
                     )
                 );
             }
 
             return Task.FromResult(
-                new PetstoreClient.ApiHttpResponse(204, "", new Dictionary<string, string>())
+                new PetstoreClient.ApiHttpResponse(204, "", ResponseHeaders.Empty)
             );
         }
     }

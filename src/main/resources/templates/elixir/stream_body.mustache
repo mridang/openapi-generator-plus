@@ -256,8 +256,8 @@ defmodule {{moduleName}}.StreamBody do
   end
 
   defp start_state(%Req.Response{} = response, spec, monitor, clock) do
-    headers = {{moduleName}}.DefaultApiClient.normalize_headers(response.headers)
-    decoder = decoder_for(Map.get(headers, "content-encoding"))
+    headers = {{moduleName}}.ResponseHeaders.new(response.headers)
+    decoder = decoder_for({{moduleName}}.ResponseHeaders.get(headers, "content-encoding"))
 
     {mode, pending} =
       case response.body do
@@ -288,14 +288,14 @@ defmodule {{moduleName}}.StreamBody do
   # Once the body is decoded the headers no longer describe it, so
   # Content-Encoding and Content-Length are dropped.
   defp shown_headers(headers, nil), do: headers
-  defp shown_headers(headers, _decoder), do: Map.drop(headers, ["content-encoding", "content-length"])
+  defp shown_headers(headers, _decoder), do: {{moduleName}}.ResponseHeaders.drop(headers, ["content-encoding", "content-length"])
 
   defp declared_length(method, status, headers) do
-    chunked? = headers |> Map.get("transfer-encoding", "") |> String.downcase() |> String.contains?("chunked")
+    chunked? = ({{moduleName}}.ResponseHeaders.get(headers, "transfer-encoding") || "") |> String.downcase() |> String.contains?("chunked")
 
     with false <- chunked?,
          false <- method == :head or status in [204, 304] or status < 200,
-         value when is_binary(value) <- Map.get(headers, "content-length"),
+         value when is_binary(value) <- {{moduleName}}.ResponseHeaders.get(headers, "content-length"),
          {length, ""} <- Integer.parse(String.trim(value)) do
       length
     else

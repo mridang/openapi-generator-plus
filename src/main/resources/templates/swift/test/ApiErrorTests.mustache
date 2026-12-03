@@ -22,7 +22,7 @@ import Testing
         #expect(err.statusCode == 404)
         #expect(err.message == "not found")
         #expect(err.responseBody == #"{"id":7,"name":"missing"}"#)
-        #expect(err.responseHeaders?["content-type"] == "application/json")
+        #expect(err.responseHeaders?.value(forName: "content-type") == "application/json")
         #expect(err.errorBody == nil)
     }
 
@@ -218,7 +218,7 @@ import Testing
 
         #expect(text.contains("\"x-request-id\":\"abc\""))
         #expect(text.contains("\"set-cookie\":\"***\""))
-        #expect(text.contains("\"X-Api-Key\":\"***\""))
+        #expect(text.contains("\"x-api-key\":\"***\""))
         #expect(text.contains("\"authorization\":\"***\""))
         #expect(!text.contains("Bearer t"))
         #expect(text.contains(String(repeating: "a", count: 1024) + "... (17 more bytes)"))
@@ -1064,7 +1064,7 @@ import Testing
         let description = error.errorDescription ?? ""
         #expect(description.contains("teapot"))
         #expect(description.contains("418"))
-        #expect(description.contains("X-Brew"))
+        #expect(description.contains("x-brew"))
         #expect(description.contains("short-and-stout"))
     }
 
@@ -1339,7 +1339,7 @@ import Testing
 private final class MockApiClient: ApiClient, @unchecked Sendable {
     var responseStatusCode: Int = 200
     var responseBody: String = "{}"
-    var responseHeaders: [String: String] = ["Content-Type": "application/json"]
+    var responseHeaders: ResponseHeaders = ["Content-Type": "application/json"]
 
     func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
         async throws -> ApiHttpResponse

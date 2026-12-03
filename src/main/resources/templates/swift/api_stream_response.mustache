@@ -28,7 +28,7 @@ public final class ApiStreamResponse: @unchecked Sendable {
     public let statusCode: Int
 
     /// The response headers, with lower-cased names.
-    public let headers: [String: String]
+    public let headers: ResponseHeaders
 
     /// The open body, decoded when the server compressed it. A failure after
     /// the headers ends the sequence with an error; `nil` from `next()` is the
@@ -48,14 +48,14 @@ public final class ApiStreamResponse: @unchecked Sendable {
     ///   - body: The open body.
     ///   - close: Aborts the connection; called once, however often ``close()`` is.
     public convenience init(
-        statusCode: Int, headers: [String: String], body: AsyncThrowingStream<Data, Error>,
+        statusCode: Int, headers: ResponseHeaders, body: AsyncThrowingStream<Data, Error>,
         close: @escaping @Sendable () -> Void
     ) {
         self.init(statusCode: statusCode, headers: headers, body: body, close: close, control: nil)
     }
 
     init(
-        statusCode: Int, headers: [String: String], body: AsyncThrowingStream<Data, Error>,
+        statusCode: Int, headers: ResponseHeaders, body: AsyncThrowingStream<Data, Error>,
         close: @escaping @Sendable () -> Void, control: StreamFlowControl?
     ) {
         self.statusCode = statusCode
@@ -108,7 +108,7 @@ public final class ApiStreamResponse: @unchecked Sendable {
             collected.append(chunk.prefix(maxBytes - collected.count))
         }
         close()
-        let contentType = headers["content-type"] ?? ""
+        let contentType = headers.value(forName: "content-type") ?? ""
         let text =
             DefaultApiClient.isTextContentType(contentType)
             ? DefaultApiClient.decodeText(collected, contentType: contentType)

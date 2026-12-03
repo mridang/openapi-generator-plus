@@ -26,7 +26,7 @@ public class UnsupportedMediaTypeException : ClientException
 
     public UnsupportedMediaTypeException(
         string message,
-        Dictionary<string, string>? responseHeaders = null,
+        ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
         object? errorBody = null
     )
