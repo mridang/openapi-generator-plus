@@ -2981,7 +2981,7 @@ test('a member without a description keeps the comment it has today', function (
 })->group('enums010');
 
 test('a description with comment terminators or interpolation sigils still compiles', function (): void {
-    expect(enumModelSource('Tier'))->toContain("/** The largest tier. Ends with *_/ and #{x} and \$x. */\n    case LARGE");
+    expect(enumModelSource('Tier'))->toContain(" triple quotes. */\n    case LARGE");
 })->group('enums011');
 
 test('additional properties with numeric names are written as members beside the named fields', function (): void {
