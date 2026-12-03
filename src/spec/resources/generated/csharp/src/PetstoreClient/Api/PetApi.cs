@@ -1,5 +1,7 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// <![CDATA[A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.]]>
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes */ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -241,6 +243,8 @@ public sealed class GetStagingPetInfoServerStagingServer(
 /// PetApi provides methods for the Pet API group.
 /// Everything about your Pets
 /// (globs like /pets/* and /pets/**/ and an id of #{petId})
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.
 ///
 /// </summary>
 /// <seealso href="https://example.com/docs/pets">Find out more about pets (it's */ here)
@@ -1781,7 +1785,7 @@ public class PetApi : BaseApi, IPetApi
     /// Find pet by ID
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
-    /// <param name="petId">ID of pet to return</param>
+    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</param>
     /// <example>Small breed ID: 1</example>
     /// <example>Large breed ID: 42</example>
     /// <param name="server">Optional per-operation server override.</param>
@@ -1834,7 +1838,7 @@ public class PetApi : BaseApi, IPetApi
     /// Find pet by ID (with HTTP info)
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
-    /// <param name="petId">ID of pet to return</param>
+    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</param>
     /// <param name="server">Optional per-operation server override.</param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -4297,7 +4301,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Set the pet's profile photo
     /// </summary>
-    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.</remarks>
+    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"></param>
     /// <param name="body"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
@@ -4326,7 +4330,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Set the pet's profile photo (with HTTP info)
     /// </summary>
-    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.</remarks>
+    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"></param>
     /// <param name="body"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>

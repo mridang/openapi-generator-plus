@@ -6,13 +6,13 @@ import Foundation
 public struct {{className}}: Sendable {
 {{#rows}}
 {{#hasDescription}}
-    /// {{{description}}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
 {{^hasDescription}}
     /// The `{{{wireName}}}` response header.
 {{/hasDescription}}
 {{#hasExample}}
-    /// Example: {{#lambda.singleLine}}{{{example}}}{{/lambda.singleLine}}
+    /// Example: {{#lambda.docCommentLine}}{{{example}}}{{/lambda.docCommentLine}}
 {{/hasExample}}
     public let {{varName}}: {{{fieldType}}}?
 {{/rows}}

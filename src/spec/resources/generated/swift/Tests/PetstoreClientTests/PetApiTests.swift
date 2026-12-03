@@ -1,5 +1,7 @@
 // Swagger Petstore - OpenAPI 3.0
 // A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes */ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -89,7 +91,7 @@ final class PetApiTests {
   @Test("deprecation markers sit on every variant of a deprecated operation")
   func testDeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() throws {
     let block = try leadingDocBlock(before: "public func getPetById(", in: "PetApi.swift")
-    #expect(block.contains("///   - petId: ID of pet to return"))
+    #expect(block.contains(where: { $0.hasPrefix("///   - petId: ID of pet to return") }))
     #expect(block.contains("///   - server: Optional per-operation server override."))
     #expect(block.last == "@available(*, deprecated, message: \"This operation is deprecated.\")")
   }

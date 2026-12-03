@@ -114,7 +114,7 @@ function getDefaultsWithinTwoSeconds(Client $client): void
 
 ### Security schemes
 
-- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header.
+- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 
 ### Credentials
 

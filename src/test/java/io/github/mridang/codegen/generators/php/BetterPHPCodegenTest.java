@@ -14,7 +14,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -461,4 +463,46 @@ class BetterPHPCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterPHPCodegen().formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "float", "1.5"));
   }
+
+    private static final String QUOTED_PARAM_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Quotes, version: '1'}",
+                    "paths:",
+                    "  /pets/{name}:",
+                    "    get:",
+                    "      operationId: getPet",
+                    "      parameters:",
+                    "        - {name: name, in: path, required: true, description: 'Holds \"\"\" triple quotes', schema: {type: string}}",
+                    "      responses:",
+                    "        '200': {description: ok}",
+                    "");
+
+    /** A PHP docblock reads a parameter description with the triple quotes raw. */
+    @Test
+    void phpParamDocKeepsRawTripleQuotes(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, QUOTED_PARAM_SPEC);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate(
+                "php-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        final String doc = lineHolding(out, "triple quotes");
+        assertTrue(doc.contains("Holds \"\"\" triple quotes"), doc);
+        assertFalse(doc.contains("Holds \\\"\\\"\\\""), doc);
+    }
+
+    private static String lineHolding(Path out, String marker) throws IOException {
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {
+                for (final String line : Files.readAllLines(file)) {
+                    if (line.contains(marker)) {
+                        return line;
+                    }
+                }
+            }
+        }
+        throw new AssertionError("no line holds " + marker);
+    }
 }

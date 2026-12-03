@@ -53,15 +53,15 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
     /**
      * {{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}
 {{#notes}}
-     * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
-     * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.op.responseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -74,7 +74,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -179,7 +179,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{{.}}}
+     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -189,7 +189,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{{.}}}
+     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -297,7 +297,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{{.}}}
+     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
@@ -307,7 +307,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{{.}}}
+     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}

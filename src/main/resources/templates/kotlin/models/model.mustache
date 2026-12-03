@@ -22,14 +22,14 @@ import kotlinx.serialization.serializer
 {{#isEnum}}
 {{#isInteger}}
 {{#description}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
 @Serializable(with = {{classname}}.Serializer::class)
 enum class {{classname}}(val value: Int) {
   {{#allowableValues}}
   {{#enumVars}}
   {{#enumDescription}}
-  /** {{#lambda.singleLine}}{{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}}{{/lambda.singleLine}} */
+  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
   {{/enumDescription}}
   {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
   {{/enumVars}}
@@ -62,14 +62,14 @@ enum class {{classname}}(val value: Int) {
 {{^isInteger}}
 {{#isLong}}
 {{#description}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
 @Serializable(with = {{classname}}.Serializer::class)
 enum class {{classname}}(val value: Long) {
   {{#allowableValues}}
   {{#enumVars}}
   {{#enumDescription}}
-  /** {{#lambda.singleLine}}{{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}}{{/lambda.singleLine}} */
+  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
   {{/enumDescription}}
   {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
   {{/enumVars}}
@@ -101,14 +101,14 @@ enum class {{classname}}(val value: Long) {
 {{/isLong}}
 {{^isLong}}
 {{#description}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
 @Serializable
 enum class {{classname}}(val value: String) {
   {{#allowableValues}}
   {{#enumVars}}
   {{#enumDescription}}
-  /** {{#lambda.singleLine}}{{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}}{{/lambda.singleLine}} */
+  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
   {{/enumDescription}}
   @SerialName({{{value}}})
   {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
@@ -176,12 +176,12 @@ enum class {{classname}}(val value: String) {
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated("This schema is deprecated.")
@@ -190,13 +190,13 @@ enum class {{classname}}(val value: String) {
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/externalDocumentation}}
 {{/description}}
 {{^description}}
@@ -204,7 +204,7 @@ enum class {{classname}}(val value: String) {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -529,12 +529,12 @@ class {{classname}}(
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated("This schema is deprecated.")
@@ -543,13 +543,13 @@ class {{classname}}(
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/externalDocumentation}}
 {{/description}}
 {{^description}}
@@ -557,7 +557,7 @@ class {{classname}}(
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -843,11 +843,11 @@ sealed interface {{classname}} {
 {{#isDeprecated}}
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -855,7 +855,7 @@ sealed interface {{classname}} {
 /**
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -865,13 +865,13 @@ sealed interface {{classname}} {
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
-/** {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/externalDocumentation}}
 {{/description}}
 {{^description}}
@@ -879,7 +879,7 @@ sealed interface {{classname}} {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{{description}}}</a>
+ * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}</a>
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -902,14 +902,14 @@ data class {{classname}}(
       declaration, and ktlint rejects each of those. }}
   /**
   {{#description}}
-   * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+   * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
   {{/description}}
   {{^description}}
    * The `{{name}}` property.
   {{/description}}
   {{#example}}
    *
-   * Example: `{{{.}}}`
+   * Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
   {{/example}}
   {{#isReadOnly}}
    *
@@ -921,7 +921,7 @@ data class {{classname}}(
   {{/isWriteOnly}}
   {{#vendorExtensions.pluralExamples}}
    *
-   * Example "{{{summary}}}" — {{{description}}}; value: {{{value}}}
+   * Example "{{{summary}}}" — {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}; value: {{{value}}}
   {{/vendorExtensions.pluralExamples}}
   {{#deprecated}}
    *
@@ -987,7 +987,7 @@ data class {{classname}}(
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    /** {{#lambda.singleLine}}{{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}}{{/lambda.singleLine}} */
+    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
     {{/enumDescription}}
     {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/enumVars}}
@@ -1025,7 +1025,7 @@ data class {{classname}}(
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    /** {{#lambda.singleLine}}{{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}}{{/lambda.singleLine}} */
+    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
     {{/enumDescription}}
     {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/enumVars}}
@@ -1062,7 +1062,7 @@ data class {{classname}}(
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    /** {{#lambda.singleLine}}{{#lambda.kdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.kdoc}}{{/lambda.singleLine}} */
+    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
     {{/enumDescription}}
     @SerialName({{{value}}})
     {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}

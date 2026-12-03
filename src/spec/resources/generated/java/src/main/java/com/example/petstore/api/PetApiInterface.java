@@ -1,6 +1,8 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted"
-// text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets {@literal &} owners, {@literal
+// <}admin{@literal >} notes, "quoted" text, it's $USD and #{x}.
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes *{@literal /} early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -790,8 +792,9 @@ public interface PetApiInterface {
   /**
    * Find pet by ID Returns a single pet
    *
-   * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
-   *     breed ID: {@code 42}
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -807,8 +810,9 @@ public interface PetApiInterface {
   /**
    * Find pet by ID Returns a single pet
    *
-   * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
-   *     breed ID: {@code 42}
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -828,8 +832,9 @@ public interface PetApiInterface {
    * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
    * client's configured settings apply.
    *
-   * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
-   *     breed ID: {@code 42}
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -847,8 +852,9 @@ public interface PetApiInterface {
    * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
    * client's configured settings apply.
    *
-   * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
-   *     breed ID: {@code 42}
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -862,8 +868,9 @@ public interface PetApiInterface {
   /**
    * Find pet by ID Returns a single pet
    *
-   * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
-   *     breed ID: {@code 42}
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Pet}
@@ -879,8 +886,9 @@ public interface PetApiInterface {
   /**
    * Find pet by ID Returns a single pet
    *
-   * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
-   *     breed ID: {@code 42}
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42}
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Pet}
@@ -1908,7 +1916,9 @@ public interface PetApiInterface {
 
   /**
    * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
+   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
+   * and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)
@@ -1963,7 +1973,9 @@ public interface PetApiInterface {
 
   /**
    * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
+   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
+   * and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)

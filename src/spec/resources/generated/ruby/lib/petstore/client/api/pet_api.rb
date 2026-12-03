@@ -2,6 +2,8 @@
 
 # Swagger Petstore - OpenAPI 3.0
 # A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and <tt>#{x}.</tt>
+# # A line that starts with a hash mark, which a comment reads as a marker.
+# A line that closes */ early, and one that holds """ triple quotes.
 #
 # The version of the OpenAPI document: 1.0.0
 #
@@ -168,7 +170,7 @@ module Petstore::Client
     end
 
     # PetApi provides methods for the Pet API group.
-    # Everything about your Pets (globs like /pets/* and /pets/**/ and an id of <tt>#{petId})</tt>
+    # Everything about your Pets (globs like /pets/* and /pets/**/ and an id of <tt>#{petId})</tt> # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
     # @see https://example.com/docs/pets Find out more about pets (it's */ here) on two lines
     class PetApi < BaseApi
       def initialize(api_client = nil, config = ::Petstore::Client::Configuration.default_configuration, authenticator = nil,
@@ -937,7 +939,7 @@ module Petstore::Client
 
       # Find pet by ID
       # Returns a single pet
-      # @param pet_id [Integer] ID of pet to return
+      # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # Example for +pet_id+ — Small breed ID: 1
       # Example for +pet_id+ — Large breed ID: 42
       # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
@@ -2294,7 +2296,7 @@ module Petstore::Client
       end
 
       # Set the pet's profile photo
-      # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow.
+      # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]
       # @param body [BodySource]
       # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries

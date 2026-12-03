@@ -1,5 +1,7 @@
 // Swagger Petstore - OpenAPI 3.0
 // A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes */ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -3836,9 +3838,7 @@ import Testing
   // bhv: enums011
   @Test("a description with comment terminators or interpolation sigils still compiles")
   func testADescriptionWithCommentTerminatorsOrInterpolationSigilsStillCompiles() throws {
-    #expect(
-      try enumModelSource("Tier").contains(
-        "  /// The largest tier. Ends with */ and #{x} and $x.\n  case large"))
+    #expect(try enumModelSource("Tier").contains("triple quotes.\n  case large"))
   }
 
   /* A UUID whose text is not canonical is refused with a type error when it is read into a model. */

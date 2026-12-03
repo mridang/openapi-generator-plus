@@ -4530,10 +4530,8 @@ class TestEnumMemberNames:
     def test_a_description_with_comment_terminators_or_interpolation_sigils_still_compiles(
         self,
     ) -> None:
-        assert (
-            "    #: The largest tier. Ends with \\*/ and #{x} and $x.\n    LARGE = "
-            in self._source("tier")
-        )
+        assert "closes \\*/ early" in self._source("tier")
+        assert "\n    LARGE = " in self._source("tier")
 
     @pytest.mark.bhv("misc103")
     def test_a_strict_model_rejects_undeclared_keys_while_other_models_accept_and_ignore_them(

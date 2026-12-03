@@ -1522,10 +1522,25 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                                                         .trim())))
                 .put(
                         "rubyDocComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        escapeYardLinkBraces(
-                                                unescapeSingleQuoted(fragment.execute()))));
+                        (fragment, writer) -> writer.write(docComment(fragment.execute())));
+    }
+
+    /** The YARD continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "# ";
+    }
+
+    /** Sets a brace-named word of one line of YARD prose in code font. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return escapeYardLinkBraces(line);
+    }
+
+    /** Reverses the single-quote escaping of a Ruby literal (see {@link #unescapeSingleQuoted}). */
+    @Override
+    protected String unescapeDocCommentProse(String text) {
+        return unescapeSingleQuoted(text);
     }
 
     /**

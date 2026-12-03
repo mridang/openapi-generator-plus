@@ -18,7 +18,9 @@ publishing {
             pom {
                 description.set(
                     "A simplified Pet Store API for integration testing. Covers pets & owners, <admin" +
-                        "> notes, \"quoted\" text, it's \$USD and #{x}.",
+                        "> notes, \"quoted\" text, it's \$USD and #{x}. # A line that starts with a hash " +
+                        "mark, which a comment reads as a marker. A line that closes *_/ early, and one t" +
+                        "hat holds \"\"\" triple quotes.",
                 )
                 licenses {
                     license {

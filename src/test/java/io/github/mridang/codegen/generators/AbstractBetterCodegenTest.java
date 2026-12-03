@@ -1990,6 +1990,143 @@ class AbstractBetterCodegenTest {
 
     assertEquals(true, property.vendorExtensions.get("unionDefault"));
   }
+  /**
+   * Every continuation line of a description carries the language's comment
+   * marker, so a multi-line description cannot leave the comment (the first
+   * line gets its marker from the template). Blank lines keep the bare marker.
+   */
+  @Test
+  @DisplayName("a multi-line description keeps every continuation line inside the comment")
+  void docCommentPrefixesEveryContinuationLine() {
+    assertEquals("first\n * second\n *\n * third", codegen("java").docComment("first\nsecond\n\nthird"));
+    assertEquals("first\n/// second", codegen("rust").docComment("first\nsecond"));
+    assertEquals("first\n// second", codegen("go").docComment("first\r\nsecond"));
+    assertEquals("first\n# second", codegen("ruby").docComment("first\rsecond"));
+    assertEquals("first\n/// second", codegen("swift").docComment("first\nsecond  "));
+    assertEquals("first\nsecond", codegen("python").docComment("first\nsecond", ""));
+  }
+
+  /** A single line, with no break and no markup, comes out as it went in. */
+  @Test
+  @DisplayName("a single line description is written unchanged in every language")
+  void docCommentKeepsASingleLineUnchanged() {
+    for (final String lang : CODEGENS.keySet()) {
+      assertEquals("A plain sentence, with punctuation.", codegen(lang).docComment("A plain sentence, with punctuation."), lang);
+    }
+    assertEquals("", codegen("java").docComment(null));
+  }
+
+  /** A comment terminator in spec prose must not end the comment early, in each language's own spelling. */
+  @Test
+  @DisplayName("a comment terminator in a description is escaped in each language")
+  void docCommentEscapesTheTerminatorPerLanguage() {
+    assertEquals("a *{@literal /} b", codegen("java").docComment("a */ b"));
+    assertEquals("a * / b", codegen("kotlin").docComment("a */ b"));
+    assertEquals("a *_/ b", codegen("php").docComment("a */ b"));
+    assertEquals("a *\\/ b", codegen("node").docComment("a */ b"));
+    assertEquals("a */ b", codegen("rust").docComment("a */ b"));
+    assertEquals("a *{@literal /} b", codegen("java").escapeDocCommentLine(codegen("java").singleLineText("a */\nb")));
+  }
+
+  /** A python docstring ends at a triple quote, and an elixir heredoc at its closing delimiter. */
+  @Test
+  @DisplayName("a triple quote in a description is escaped for python and elixir")
+  void docCommentEscapesTheTripleQuote() {
+    assertEquals("a\\\"\\\"\\\"b", codegen("python").docComment("a\"\"\"b", ""));
+    assertEquals("a\\\"\\\"\\\"b", codegen("elixir").docComment("a\"\"\"b", ""));
+    assertEquals("a\\\"\\\"\\\"b", codegen("python").singleLineText("a\"\"\"b"));
+  }
+
+  /** Elixir heredoc lines carry the closing delimiter's indent, and interpolation is escaped. */
+  @Test
+  @DisplayName("an elixir heredoc keeps continuation lines at the delimiter indent")
+  void docCommentKeepsElixirHeredocIndent() {
+    assertEquals("first\n  second \\\\ \\#{x}", codegen("elixir").docComment("first\nsecond \\ #{x}"));
+  }
+
+  /** Each language reads its own escapes in prose: a string-literal escape is reversed, a YARD brace is code font. */
+  @Test
+  @DisplayName("a quoted description is read back as prose in a comment")
+  void docCommentReversesTheLiteralEscapes() {
+    assertEquals("say \"hi\"", codegen("java").docComment("say \\\"hi\\\""));
+    assertEquals("a 'b' <tt>{petId}</tt>", codegen("ruby").docComment("a \\'b\\' {petId}"));
+  }
+
+  /**
+   * Scans every template for a description that a comment would split. A
+   * description on a line that starts with a comment marker must sit inside a
+   * lambda that keeps every line of the prose inside the comment or folds it
+   * onto one line; a description on any other line must sit inside some lambda,
+   * because a bare render is not escaped for its position.
+   */
+  @Test
+  @DisplayName("every description in a template is rendered through a lambda")
+  void everyDescriptionIsRenderedThroughALambda() throws IOException {
+    /* Lambdas that keep a multi-line description inside a comment or a literal. */
+    final Set<String> safe =
+            Set.of(
+                    "docComment", "singleLine", "pyDocstring", "doubleQuotedBody", "rubyQuoted",
+                    "quotedLiteral", "tsComment", "rubyComment", "dartDocLines", "goLineComment",
+                    "goBlockComment", "escapeXml", "elixirComment", "javadocDescription",
+                    "phpdocDescription", "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
+                    "javaString", "stringLiteral", "tsString", "dartString", "rustString",
+                    "swiftString", "phpSingleQuoted", "elixirString", "goStringLiteral",
+                    "rubyDocComment", "blockComment", "docCommentLine", "docCommentInner");
+    final java.util.regex.Pattern tag = java.util.regex.Pattern.compile("\\{\\{\\{?([#^/!]?)([^{}]*)\\}?\\}\\}");
+    final java.util.regex.Pattern description = java.util.regex.Pattern.compile("\\w*[dD]escription");
+    final java.util.regex.Pattern commentLine = java.util.regex.Pattern.compile("\\s*(\\*|/\\/|#|/\\*\\*).*");
+    final List<String> bare = new ArrayList<>();
+    final Set<String> topLevelLambdas = Set.of("goStringLiteral", "goLineComment", "goBlockComment");
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).sorted().collect(Collectors.toList())) {
+        final List<String> open = new ArrayList<>();
+        final String text = Files.readString(file);
+        final java.util.regex.Matcher m = tag.matcher(text);
+        while (m.find()) {
+          final String kind = m.group(1);
+          final String name = m.group(2).trim();
+          if (kind.equals("/")) {
+            if (!open.isEmpty()) {
+              open.remove(open.size() - 1);
+            }
+          } else if (kind.equals("#") || kind.equals("^")) {
+            open.add(name);
+          } else if (kind.isEmpty()
+                  && (description.matcher(name).matches()
+                          || (name.equals(".") && description.matcher(nearestSection(open, topLevelLambdas)).matches()))) {
+            final int lineStart = text.lastIndexOf('\n', m.start()) + 1;
+            final int lineEnd = text.indexOf('\n', m.start());
+            final String line = text.substring(lineStart, lineEnd < 0 ? text.length() : lineEnd);
+            final boolean inComment = commentLine.matcher(line).matches();
+            final boolean inSafe = open.stream().map(AbstractBetterCodegenTest::bareName).anyMatch(safe::contains);
+            final boolean inAny = !open.isEmpty() && open.stream().anyMatch(n -> !n.equals(name));
+            if (inComment ? !inSafe : !inAny) {
+              bare.add(file + " " + name + " " + line.strip());
+            }
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), bare, "a description rendered outside a lambda");
+  }
+
+  /**
+   * The name of the innermost section that is not a lambda, so a bare {@code {{.}}}
+   * under a lambda reads as the prose of the section around it.
+   */
+  private static String bareName(String section) {
+    return section.startsWith("lambda.") ? section.substring("lambda.".length()) : section;
+  }
+
+  private static String nearestSection(List<String> open, Set<String> topLevelLambdas) {
+    for (int i = open.size() - 1; i >= 0; i--) {
+      final String name = open.get(i);
+      if (!name.startsWith("lambda.") && !topLevelLambdas.contains(name)) {
+        return name;
+      }
+    }
+    return "";
+  }
 
     @Test
     @DisplayName("a require path shared by two groups is listed once")

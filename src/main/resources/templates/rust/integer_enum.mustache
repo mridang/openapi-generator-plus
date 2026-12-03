@@ -1,7 +1,7 @@
 use serde_repr::Serialize_repr;
 
 {{#description}}
-/// {{{description}}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed integer values.
@@ -17,7 +17,7 @@ pub enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
     /// Represents the value {{{value}}}.

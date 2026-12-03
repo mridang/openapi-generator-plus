@@ -5,7 +5,7 @@ import Foundation
 {{#model}}
 {{#isEnum}}
 {{#description}}
-/// {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed values.
@@ -14,7 +14,7 @@ public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLon
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
     case {{name}} = {{{value}}}
 {{/enumVars}}
@@ -31,7 +31,7 @@ public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLon
 {{^oneOf}}
 {{^anyOf}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a model class generated from the OpenAPI schema.
@@ -40,7 +40,7 @@ public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLon
 @available(*, deprecated, message: "This schema is deprecated.")
 {{/isDeprecated}}
 {{#externalDocumentation}}
-/// See {{{url}}} {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+/// See {{{url}}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
 {{#vars}}
 {{#vendorExtensions.enumClass}}
@@ -49,7 +49,7 @@ public enum {{classname}}{{enumName}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
     case {{name}} = {{{value}}}
 {{/enumVars}}
@@ -71,7 +71,7 @@ public typealias {{classname}} = ({{#vars}}{{{dataType}}}{{^-last}}, {{/-last}}{
 public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#vars}}
 {{#description}}
-    /// {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{! The "null" example placeholder the generator synthesises when a schema
     declares no example is nulled by AbstractBetterCodegen.sanitizeByteArrayExample
@@ -79,11 +79,11 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     through cleanly for exampleless properties and only real scalar examples
     are rendered. }}
 {{#example}}
-    /// Example: {{{.}}}
+    /// Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
-    /// ## {{#lambda.singleLine}}{{{summary}}}{{/lambda.singleLine}}
-    /// {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
+    /// ## {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
+    /// {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     /// ```json
     /// {{{value}}}
     /// ```
@@ -732,7 +732,7 @@ private struct DynamicCodingKey: CodingKey {
 {{#oneOf}}
 {{#-first}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (oneOf).
@@ -744,7 +744,7 @@ public struct {{classname}}: Codable, @unchecked Sendable {
     private let _value: Any
 {{#oneOf}}
 
-    /// Wraps a `{{{.}}}` as this union's value, so a request body can be
+    /// Wraps a `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}` as this union's value, so a request body can be
     /// built in code and not only decoded from JSON.
     public init(_ value: {{{.}}}) {
         self._value = value
@@ -876,7 +876,7 @@ extension {{classname}}: Hashable {
 {{#anyOf}}
 {{#-first}}
 {{#description}}
-/// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is a union type (anyOf).

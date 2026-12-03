@@ -22,7 +22,7 @@ import "fmt"
 var (
 {{#serverConfigs}}
 	/* Server{{serverIndex}} is the server configuration for: {{#goBlockComment}}{{{serverUrl}}}{{/goBlockComment}}{{#serverDescription}}
-	 * {{#goBlockComment}}{{{serverDescription}}}{{/goBlockComment}}{{/serverDescription}} */
+	 * {{#goBlockComment}}{{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/goBlockComment}}{{/serverDescription}} */
 	Server{{serverIndex}} = NewNamedServerConfiguration(
 		"{{#serverName}}{{#goStringLiteral}}{{{serverName}}}{{/goStringLiteral}}{{/serverName}}",
 		"{{#goStringLiteral}}{{{serverUrl}}}{{/goStringLiteral}}",

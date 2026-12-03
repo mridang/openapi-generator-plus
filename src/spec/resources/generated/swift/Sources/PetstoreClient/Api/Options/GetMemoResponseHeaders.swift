@@ -5,6 +5,8 @@ import Foundation
 /// `GetMemoResponseHeaders.from(result.headers)`.
 public struct GetMemoResponseHeaders: Sendable {
   /// The revision of the memo
+  ///     /// # A line that starts with a hash mark, which a comment reads as a marker.
+  ///     /// A line that closes */ early, and one that holds """ triple quotes.
   public let xRevision: Int?
   /// The labels of the memo
   public let xLabels: [String]?
