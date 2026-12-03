@@ -169,6 +169,7 @@ describe Petstore::Client::Errors::ApiError do
     _(err.response_headers.get('set-cookie')).must_equal 'sid=abc'
   end
 
+  # bhv: errors087
   it 'rendered form masks every Set-Cookie line and keeps both lines' do
     headers = Petstore::Client::ResponseHeaders.new('set-cookie' => ['a=1; Path=/', 'b=2; Path=/'])
     err = Petstore::Client::Errors::ApiError.new(status_code: 500, message: 'boom', response_headers: headers)

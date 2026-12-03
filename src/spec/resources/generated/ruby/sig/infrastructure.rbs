@@ -515,9 +515,9 @@ module Petstore::Client
       attr_reader error_body: untyped
       attr_reader request_method: String?
       attr_reader request_path: String?
-      def self.from_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?, ?error_schemas: Hash[String, untyped]?) -> ApiError
+      def self.from_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?error_schemas: Hash[String, untyped]?) -> ApiError
       def self.declared_error_class: (Hash[String, untyped]?, Integer) -> untyped
-      def self.status_fallback: (Integer, ResponseHeaders?, String?, Exception, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.status_fallback: (Integer, (ResponseHeaders | Hash[String, String])?, String?, Exception, ?request_method: String?, ?request_path: String?) -> ApiError
       def self.parse_error_body: (String?) -> untyped
       def initialize: (?untyped) -> void
       def detail_message: () -> String
@@ -538,82 +538,82 @@ module Petstore::Client
     end
 
     class BadRequestError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class UnauthorizedError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ForbiddenError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class NotFoundError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ConflictError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class PaymentRequiredError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class MethodNotAllowedError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class RequestTimeoutError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class GoneError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class PayloadTooLargeError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class UnsupportedMediaTypeError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class LockedError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class NotImplementedError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class BadGatewayError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ServiceUnavailableError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class GatewayTimeoutError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class UnprocessableEntityError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class TooManyRequestsError < ClientError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class ServerError < ApiError
     end
 
     class InternalServerError < ServerError
-      def initialize: (?message: String?, ?response_body: String?, ?response_headers: ResponseHeaders?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (?message: String?, ?response_body: String?, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?error_body: untyped, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class NetworkError < ApiError
@@ -632,7 +632,7 @@ module Petstore::Client
 
     class ResponseTooLargeError < ApiError
       attr_reader limit: Integer
-      def initialize: (limit: Integer, ?status_code: Integer, ?response_headers: ResponseHeaders?, ?request_method: String?, ?request_path: String?) -> void
+      def initialize: (limit: Integer, ?status_code: Integer, ?response_headers: (ResponseHeaders | Hash[String, String])?, ?request_method: String?, ?request_path: String?) -> void
     end
 
     class PaginationError < ::Petstore::Client::Errors::OpenAPIError
@@ -652,32 +652,32 @@ module Petstore::Client
     end
 
     class UnexpectedFailureError < ApiError
-      def self.from_error_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
       def error_body: () -> ::Petstore::Client::Models::UnexpectedFailure
     end
 
     class MemberNotFoundError < NotFoundError
-      def self.from_error_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
       def error_body: () -> ::Petstore::Client::Models::MemberNotFound
     end
 
     class ProjectNotFoundError < NotFoundError
-      def self.from_error_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
       def error_body: () -> ::Petstore::Client::Models::ProjectNotFound
     end
 
     class RejectedRequestError < ClientError
-      def self.from_error_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
       def error_body: () -> ::Petstore::Client::Models::RejectedRequest
     end
 
     class UpstreamFailureError < ServerError
-      def self.from_error_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
       def error_body: () -> ::Petstore::Client::Models::UpstreamFailure
     end
 
     class StateConflictError < ClientError
-      def self.from_error_response: (Integer, ResponseHeaders?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiError
       def error_body: () -> ::Petstore::Client::Models::StateConflict
     end
 
@@ -728,6 +728,7 @@ module Petstore::Client
       def initialize: ((Integer | Float)?) -> void
     end
     module HeadSignal
+      RAW_HEAD_KEY: Symbol
       def request: (untyped, ?untyped) ?{ (untyped) -> untyped } -> untyped
     end
     module StrictEof
