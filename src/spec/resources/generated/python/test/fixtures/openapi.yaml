@@ -1906,6 +1906,12 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: since
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
       responses:
         '200':
           description: Successful operation
@@ -4072,6 +4078,15 @@ components:
 
     # readOnly / writeOnly have no wire effect in any SDK: a readOnly property
     # is still decoded from a response, a writeOnly one is still sent.
+    PriceBounds:
+      type: object
+      required:
+        - amount
+      properties:
+        amount:
+          type: number
+          format: decimal
+          exclusiveMinimum: 0
     ReservedWordRequired:
       type: object
       description: A required property named after a keyword in Go and C#.

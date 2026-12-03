@@ -149,6 +149,10 @@ var constraintsPetWithOwnerNickname = []constraintCheck{
 	{kind: constraintPattern, pattern: "^(?!admin)[a-z']+$", rule: "must match the pattern ^(?!admin)[a-z']+$"},
 }
 
+var constraintsPriceBoundsAmount = []constraintCheck{
+	{kind: constraintExclusiveMinimum, limit: 0, rule: "must be greater than 0"},
+}
+
 /* validateRequestBody checks a request body against the validation keywords of
  * its schema and of every model it holds, depth first in declaration order, and
  * returns the first violation. A body that is not a model with a keyword (a map,
@@ -357,6 +361,20 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
+	case models.PriceBounds:
+		return validatePriceBoundsConstraints(&v, path)
+	case *models.PriceBounds:
+		return validatePriceBoundsConstraints(v, path)
+	case []models.PriceBounds:
+		for i := range v {
+			if err := validatePriceBoundsConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.PriceBounds:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
 	}
 	return nil
 }
@@ -528,6 +546,16 @@ func validatePetWithOwnerConstraints(o *models.PetWithOwner, path string) error 
 		return nil
 	}
 	if err := checkConstraints(o.Nickname, joinConstraintPath(path, "nickname"), constraintsPetWithOwnerNickname); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validatePriceBoundsConstraints(o *models.PriceBounds, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.Amount, joinConstraintPath(path, "amount"), constraintsPriceBoundsAmount); err != nil {
 		return err
 	}
 	return nil

@@ -1591,6 +1591,11 @@ class StoreApi(BaseApi):
                 "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
             )
 
+        if options is None or options.since is None:
+            raise ValueError(
+                "Missing the required parameter 'since' when calling StoreApi.get_order_by_tracking_id"
+            )
+
         path = "/store/order/by-tracking/{trackingId}"
         path = path.replace(
             "{" + "trackingId" + "}",
@@ -1617,6 +1622,24 @@ class StoreApi(BaseApi):
                             options.session_id,
                             "query",
                             "uuid.UUID",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.since is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "since",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "since",
+                            options.since,
+                            "query",
+                            "AwareDatetime",
                             None,
                             "form",
                             True,

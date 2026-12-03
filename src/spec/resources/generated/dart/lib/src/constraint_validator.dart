@@ -19,6 +19,7 @@ import 'models/pet_offset_page.dart';
 import 'models/pet_page_number_page.dart';
 import 'models/pet_passport.dart';
 import 'models/pet_with_owner.dart';
+import 'models/price_bounds.dart';
 
 /// Checks a request body against the validation keywords of its schema
 /// (minLength, maxLength, pattern, minimum, maximum, exclusiveMinimum,
@@ -97,6 +98,10 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == PetWithOwner) {
     _checkPetWithOwner(value as PetWithOwner, prefix);
+    return;
+  }
+  if (value.runtimeType == PriceBounds) {
+    _checkPriceBounds(value as PriceBounds, prefix);
     return;
   }
 }
@@ -322,6 +327,17 @@ void _checkPetWithOwner(PetWithOwner value, String prefix) {
     }
     if (_mismatch(_petWithOwnerNicknamePattern, field)) {
       _fail(path, 'must match the pattern ^(?!admin)[a-z\']+\$');
+    }
+  }
+}
+
+/// Checks the properties of a [PriceBounds] in declaration order.
+void _checkPriceBounds(PriceBounds value, String prefix) {
+  {
+    final field = value.amount;
+    final path = _at(prefix, 'amount');
+    if (field <= 0) {
+      _fail(path, 'must be greater than 0');
     }
   }
 }

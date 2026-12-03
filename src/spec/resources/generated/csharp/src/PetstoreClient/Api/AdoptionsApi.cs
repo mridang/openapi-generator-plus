@@ -207,7 +207,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.MaxFee != null)
+        if (options != null && options.MaxFee is not null)
         {
             queryParams["maxFee"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -222,7 +222,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 false
             );
         }
-        if (options != null && options.MinFee != null)
+        if (options != null && options.MinFee is not null)
         {
             queryParams["minFee"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(

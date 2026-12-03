@@ -496,3 +496,24 @@ extension PetWithOwner: ConstraintValidated {
       checks: Self.constraintChecks.first { $0.name == "nickname" }?.checks ?? [])
   }
 }
+
+extension PriceBounds: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "amount",
+      [
+        ConstraintCheck(
+          .exclusiveMinimum,
+          limit: 0,
+          rule: "must be greater than 0")
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.amount, path: ConstraintValidator.join(path, "amount"),
+      checks: Self.constraintChecks.first { $0.name == "amount" }?.checks ?? [])
+  }
+}

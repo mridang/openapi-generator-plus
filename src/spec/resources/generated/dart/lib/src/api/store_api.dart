@@ -1349,6 +1349,8 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   ) async {
     ArgumentError.checkNotNull(options.sessionId, 'sessionId');
 
+    ArgumentError.checkNotNull(options.since, 'since');
+
     var path = '/store/order/by-tracking/{trackingId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1380,6 +1382,19 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         options.sessionId,
         'query',
         'UuidValue',
+        '',
+        'form',
+        true,
+      ),
+      false,
+    );
+
+    queryParams['since'] = maybeAllowReserved(
+      serializeStyled(
+        'since',
+        options.since,
+        'query',
+        'DateTime',
         '',
         'form',
         true,

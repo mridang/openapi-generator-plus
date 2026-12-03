@@ -63,6 +63,7 @@ export * from "./pet-with-owner.js";
 export * from "./photo.js";
 export * from "./photo-metadata.js";
 export * from "./photo-metadata-location.js";
+export * from "./price-bounds.js";
 export * from "./priority.js";
 export * from "./project-not-found.js";
 export * from "./rank.js";

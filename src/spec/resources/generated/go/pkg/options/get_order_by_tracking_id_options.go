@@ -3,10 +3,13 @@
 package options
 
 import (
+	. "petstore/pkg/models"
+
 	"github.com/google/uuid"
 )
 
 // GetOrderByTrackingIdOptions carries the parameters for the GetOrderByTrackingId operation.
 type GetOrderByTrackingIdOptions struct {
 	SessionId uuid.UUID
+	Since     DateTime
 }

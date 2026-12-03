@@ -64,6 +64,7 @@ module Petstore::Client
       return check_pet_page_number_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetPageNumberPage)
       return check_pet_passport(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetPassport)
       return check_pet_with_owner(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetWithOwner)
+      return check_price_bounds(value, prefix) if value.instance_of?(::Petstore::Client::Models::PriceBounds)
 
       nil
     end
@@ -301,6 +302,19 @@ module Petstore::Client
       nil
     end
 
+    # Checks the properties of a {Models::PriceBounds} in declaration order.
+    # @param value [Models::PriceBounds] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_price_bounds(value, prefix)
+      field = value.amount
+      unless field.nil?
+        path = "#{prefix}amount"
+        fail_at(path, 'must be greater than 0') unless above?(field, 0)
+      end
+      nil
+    end
+
     # Whether a compiled pattern finds no match in the text; a pattern that
     # did not compile never fails.
     # @param pattern [Regexp, nil] the compiled pattern
@@ -358,6 +372,7 @@ module Petstore::Client
                          :check_pet_offset_page,
                          :check_pet_page_number_page,
                          :check_pet_passport,
-                         :check_pet_with_owner
+                         :check_pet_with_owner,
+                         :check_price_bounds
   end
 end

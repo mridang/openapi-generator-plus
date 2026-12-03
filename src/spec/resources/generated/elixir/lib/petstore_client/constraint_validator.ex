@@ -70,6 +70,9 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.PetWithOwner{} = value, prefix),
     do: check_pet_with_owner(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.PriceBounds{} = value, prefix),
+    do: check_price_bounds(value, prefix)
+
   defp validate_value(_value, _prefix), do: :ok
 
   # Checks the properties of a `PetstoreClient.Models.Allowance` in declaration order.
@@ -299,6 +302,16 @@ defmodule PetstoreClient.ConstraintValidator do
       if mismatch?("^(?!admin)[a-z']+$", field),
         do: fail(path, "must match the pattern ^(?!admin)[a-z']+$")
 
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of a `PetstoreClient.Models.PriceBounds` in declaration order.
+  defp check_price_bounds(value, prefix) do
+    check_field(value.amount, prefix <> "amount", fn field, path ->
+      if field <= 0, do: fail(path, "must be greater than 0")
       :ok
     end)
 

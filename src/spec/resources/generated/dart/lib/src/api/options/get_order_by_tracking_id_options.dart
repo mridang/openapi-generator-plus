@@ -5,6 +5,8 @@ import '../../object_serializer.dart';
 class GetOrderByTrackingIdOptions {
   final UuidValue sessionId;
 
+  final DateTime since;
+
   /// End-to-end timeout in milliseconds for this call only. When non-null it
   /// replaces the transport's timeout; null keeps it. Must not be negative.
   final int? timeout;
@@ -32,6 +34,7 @@ class GetOrderByTrackingIdOptions {
 
   const GetOrderByTrackingIdOptions({
     required this.sessionId,
+    required this.since,
     this.timeout,
     this.headers,
     this.maxRetries,

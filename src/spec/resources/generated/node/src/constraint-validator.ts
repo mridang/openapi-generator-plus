@@ -573,6 +573,27 @@ function checkPetWithOwner(
   }
 }
 
+/**
+ * Check a value of the PriceBounds model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkPriceBounds(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["amount"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "amount");
+      if (Number(property) <= 0) {
+        ConstraintValidator.refuse(path, "must be greater than 0");
+      }
+    }
+  }
+}
+
 /** The check of every model that has one, by model name. */
 const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   Allowance: checkAllowance,
@@ -589,4 +610,5 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   PetPageNumberPage: checkPetPageNumberPage,
   PetPassport: checkPetPassport,
   PetWithOwner: checkPetWithOwner,
+  PriceBounds: checkPriceBounds,
 };

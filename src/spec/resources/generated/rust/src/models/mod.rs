@@ -116,6 +116,8 @@ mod photo_metadata;
 pub use photo_metadata::*;
 mod photo_metadata_location;
 pub use photo_metadata_location::*;
+mod price_bounds;
+pub use price_bounds::*;
 mod priority;
 pub use priority::*;
 mod project_not_found;

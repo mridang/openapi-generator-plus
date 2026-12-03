@@ -13,6 +13,7 @@ defmodule PetstoreClient.Api.Options.GetOrderByTrackingIdOptions do
 
   @type t :: %__MODULE__{
           session_id: String.t(),
+          since: DateTime.t(),
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,
           max_retries: non_neg_integer() | nil,
@@ -20,6 +21,7 @@ defmodule PetstoreClient.Api.Options.GetOrderByTrackingIdOptions do
         }
 
   defstruct session_id: nil,
+            since: nil,
             # Per-call settings: milliseconds for this call (replacing the transport's
             # timeout), headers added to this call, and how many times it is retried
             # (0 for none, replacing the transport's `max_retries`). nil keeps the

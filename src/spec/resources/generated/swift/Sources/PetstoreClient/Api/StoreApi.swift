@@ -930,6 +930,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
           "sessionId", value: val, location: "query", schemaType: "UUID", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
+    do {
+      let val = options.since
+      queryParams["since"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "since", value: val, location: "query", schemaType: "Date", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
 
     let headerParams: [String: String] = [:]
 

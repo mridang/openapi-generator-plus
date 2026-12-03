@@ -5,4 +5,5 @@ import type { UUID } from "../../brand.js";
  */
 export interface GetOrderByTrackingIdOptions {
   readonly sessionId: UUID;
+  readonly since: Date;
 }

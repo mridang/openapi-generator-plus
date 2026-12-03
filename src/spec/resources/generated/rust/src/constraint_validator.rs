@@ -512,6 +512,21 @@ impl Validated for crate::models::PetWithOwner {
     }
 }
 
+impl Validated for crate::models::PriceBounds {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+        {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::ExclusiveMinimum,
+                limit: 0.0,
+                pattern: "",
+                rule: "must be greater than 0",
+            }];
+            check(&self.amount, &join(path, "amount"), CHECKS)?;
+        }
+        Ok(())
+    }
+}
+
 /// Checks a request body against the validation keywords of its schema and of
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
@@ -641,6 +656,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::PetWithOwner>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::PriceBounds>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::PriceBounds>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::PriceBounds>>() {
         return model.validate("");
     }
     Ok(())

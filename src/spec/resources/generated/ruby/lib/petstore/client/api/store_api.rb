@@ -788,6 +788,11 @@ module Petstore::Client
                 "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
         end
 
+        if options.nil? || options.since.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'since' when calling StoreApi.get_order_by_tracking_id"
+        end
+
         path = '/store/order/by-tracking/{trackingId}'
         path = path.gsub('{trackingId}', ::Petstore::Client::ValueSerializer.serialize_styled('trackingId', ::Petstore::Client::ObjectSerializer.validate_uuid(tracking_id), :path, 'String', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
@@ -796,6 +801,14 @@ module Petstore::Client
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
               'sessionId', ::Petstore::Client::ObjectSerializer.validate_uuid(options.session_id), 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.since.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'since', options.since, 'Time', nil, 'form', true,
               false
             )
           )

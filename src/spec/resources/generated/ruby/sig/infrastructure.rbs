@@ -924,6 +924,7 @@ module Petstore::Client
     def self.check_pet_page_number_page: (untyped, String) -> void
     def self.check_pet_passport: (untyped, String) -> void
     def self.check_pet_with_owner: (untyped, String) -> void
+    def self.check_price_bounds: (untyped, String) -> void
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool
     def self.above?: (Integer | Float, Integer | Float) -> bool

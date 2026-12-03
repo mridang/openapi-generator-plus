@@ -1580,6 +1580,10 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       throw new IllegalArgumentException(
           "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId");
     }
+    if (java.util.Objects.isNull(options) || options.since() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'since' when calling StoreApi.getOrderByTrackingId");
+    }
     String path =
         "/store/order/by-tracking/{trackingId}"
             .replace(
@@ -1594,6 +1598,14 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           "sessionId",
           ValueSerializer.serializeStyled(
               "sessionId", options.sessionId(), "query", "UUID", null, "form", true),
+          false);
+    }
+    if (options.since() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "since",
+          ValueSerializer.serializeStyled(
+              "since", options.since(), "query", "OffsetDateTime", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();

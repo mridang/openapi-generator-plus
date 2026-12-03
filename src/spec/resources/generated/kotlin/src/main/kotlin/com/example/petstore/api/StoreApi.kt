@@ -922,6 +922,9 @@ class StoreApi :
         requireNotNull(options.sessionId) {
             "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId"
         }
+        requireNotNull(options.since) {
+            "Missing the required parameter 'since' when calling StoreApi.getOrderByTrackingId"
+        }
         var path =
             "/store/order/by-tracking/{trackingId}"
                 .replace(
@@ -933,6 +936,12 @@ class StoreApi :
             queryParams,
             "sessionId",
             ValueSerializer.serializeStyled("sessionId", options.sessionId, "query", "Uuid", null, "form", true),
+            false,
+        )
+        ValueSerializer.putQuery(
+            queryParams,
+            "since",
+            ValueSerializer.serializeStyled("since", options.since, "query", "OffsetDateTime", null, "form", true),
             false,
         )
         val headerParams = mutableMapOf<String, String>()

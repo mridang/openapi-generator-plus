@@ -1381,6 +1381,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', \Symfony\Component\Uid\Uuid::class, null, 'form', true));
+        /* Required query param: always present (non-nullable on the Options
+         * object), so it is emitted unconditionally. An empty string is a
+         * legitimate value and is sent as-is. */
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'since', ValueSerializer::serializeStyled('since', $options->since, 'query', '\DateTime', null, 'form', true));
         $headerParams = [];
         $requestBody = null;
 

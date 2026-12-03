@@ -161,6 +161,7 @@ export 'src/models/pet_with_owner.dart';
 export 'src/models/photo.dart';
 export 'src/models/photo_metadata.dart';
 export 'src/models/photo_metadata_location.dart';
+export 'src/models/price_bounds.dart';
 export 'src/models/priority.dart';
 export 'src/models/project_not_found.dart';
 export 'src/models/rank.dart';

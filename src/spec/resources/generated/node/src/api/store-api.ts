@@ -1281,6 +1281,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param trackingId  (required)
    * @param options options for query, header, form, and cookie parameters
    * @param options.sessionId  (required)
+   * @param options.since  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Order
    * @throws {ApiError} if fails to make API call
@@ -1331,6 +1332,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId",
       );
     }
+    if (options?.since == null) {
+      throw new TypeError(
+        "Missing the required parameter 'since' when calling StoreApi.getOrderByTrackingId",
+      );
+    }
     let path = `/store/order/by-tracking/{trackingId}`;
     path = path.replace(
       `{${"trackingId"}}`,
@@ -1353,6 +1359,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
           options.sessionId,
           "query",
           "UUID",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    if (options?.since != null) {
+      queryParams["since"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "since",
+          options.since,
+          "query",
+          "Date",
           null,
           "form",
           true,

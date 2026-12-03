@@ -2844,6 +2844,16 @@ defmodule PetstoreClient.Api.StoreApi do
             "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
     end
 
+    # required-nested-param-validation: this query param is REQUIRED. A nil
+    # Options struct, a nil value, or an empty string is treated as missing and
+    # raises before any HTTP call rather than silently omitting the parameter.
+    # A required nullable param is the exception: a nil value is sent as an
+    # empty value, so only a nil Options struct or an empty string is refused.
+    if is_nil(options) or is_nil(options.since) or options.since == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'since' when calling StoreApi.get_order_by_tracking_id"
+    end
+
     path = "/store/order/by-tracking/{trackingId}"
 
     path =
@@ -2875,6 +2885,28 @@ defmodule PetstoreClient.Api.StoreApi do
                  PetstoreClient.ObjectSerializer.encode_uuid_param(options.session_id),
                  :query,
                  "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.since) and options.since != [] do
+        query_params ++
+          [
+            {"since",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "since",
+                 options.since,
+                 :query,
+                 "DateTime.t()",
                  nil,
                  "form",
                  true

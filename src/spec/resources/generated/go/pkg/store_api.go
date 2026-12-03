@@ -2083,6 +2083,15 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 		}
 		queryParams["sessionId"] = maybeAllowReserved(styledValue, false)
 	}
+	/* Required query param: the Options field is a non-pointer value, so it is
+	 * always present (validated above) and serialized directly. */
+	{
+		styledValue, styledErr := serializeStyledChecked("since", options.Since, "query", "DateTime", "", "form", true)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		queryParams["since"] = maybeAllowReserved(styledValue, false)
+	}
 
 	headerParams := make(map[string]string)
 
@@ -2094,7 +2103,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 		operationID:  "getOrderByTrackingId",
 		urlTemplate:  "/store/order/by-tracking/{trackingId}",
 		call:         call,
-		order:        []string{"sessionId"},
+		order:        []string{"sessionId", "since"},
 		method:       "GET",
 		path:         path,
 		queryParams:  queryParams,

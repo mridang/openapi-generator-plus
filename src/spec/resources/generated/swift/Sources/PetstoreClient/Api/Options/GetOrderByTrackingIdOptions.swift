@@ -3,6 +3,7 @@ import Foundation
 /// Options for the getOrderByTrackingId operation.
 public struct GetOrderByTrackingIdOptions: Sendable {
   public let sessionId: UUID
+  public let since: Date
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
   public let timeout: Int?
@@ -18,10 +19,11 @@ public struct GetOrderByTrackingIdOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    sessionId: UUID, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil,
-    rawQuery: String? = nil
+    sessionId: UUID, since: Date, timeout: Int? = nil, headers: [String: String]? = nil,
+    maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.sessionId = sessionId
+    self.since = since
     self.timeout = timeout
     self.headers = headers
     self.maxRetries = maxRetries

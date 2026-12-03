@@ -1,5 +1,6 @@
 package com.example.petstore.api.options;
 
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -7,6 +8,7 @@ import javax.annotation.Nullable;
 /** Options for the getOrderByTrackingId operation. */
 public final class GetOrderByTrackingIdOptions {
   private final UUID sessionId;
+  private final OffsetDateTime since;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
   @Nullable private Map<String, String> headers;
@@ -16,9 +18,11 @@ public final class GetOrderByTrackingIdOptions {
    * Creates an options instance with the required parameters.
    *
    * @param sessionId the {@code sessionId} parameter
+   * @param since the {@code since} parameter
    */
-  public GetOrderByTrackingIdOptions(UUID sessionId) {
+  public GetOrderByTrackingIdOptions(UUID sessionId, OffsetDateTime since) {
     this.sessionId = sessionId;
+    this.since = since;
   }
 
   /**
@@ -28,6 +32,15 @@ public final class GetOrderByTrackingIdOptions {
    */
   public UUID sessionId() {
     return sessionId;
+  }
+
+  /**
+   * Returns the {@code since} parameter.
+   *
+   * @return the {@code since} parameter
+   */
+  public OffsetDateTime since() {
+    return since;
   }
 
   /**
